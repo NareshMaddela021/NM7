@@ -1,0 +1,1463 @@
+{
+  "lesson": "dsa-11-5",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A binary search tree made by adding 8, 3, 10, 1, 6 and 14.",
+      "views": [
+        {
+          "kind": "tree",
+          "nodes": [
+            {
+              "id": "t0",
+              "v": 8,
+              "l": "t1",
+              "r": "t2"
+            },
+            {
+              "id": "t1",
+              "v": 3,
+              "l": "t3",
+              "r": "t4"
+            },
+            {
+              "id": "t2",
+              "v": 10,
+              "l": null,
+              "r": "t6"
+            },
+            {
+              "id": "t3",
+              "v": 1,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "t4",
+              "v": 6,
+              "l": null,
+              "r": null
+            },
+            {
+              "id": "t6",
+              "v": 14,
+              "l": null,
+              "r": null
+            }
+          ],
+          "root": "t0"
+        }
+      ]
+    },
+    "example": "Guessing a number from 1 to 100 with the hints higher or lower: each answer sends you to one side and you never look at the other.",
+    "name": "Binary search tree (BST)",
+    "definition": "A binary tree where every node has smaller values on its left and bigger values on its right.",
+    "usedIn": "Sorted sets and maps, database indexes, and finding the nearest value quickly."
+  },
+  "questions": [
+    {
+      "id": "dsa-11-5-q1",
+      "display": "13.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Is it in the tree?",
+      "prompt": "The numbers are added one by one into a BST for you, with insert. Give back true if x is in the tree. The code goes the wrong way for a smaller x. Change one line.",
+      "type": "function",
+      "fn": "bst_contains",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "bool",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            6
+          ],
+          true
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            7
+          ],
+          false
+        ],
+        [
+          [
+            [],
+            1
+          ],
+          false
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            1
+          ],
+          true
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            14
+          ],
+          true
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "8, left to 3, right to 6: found."
+        },
+        {
+          "test": 1,
+          "why": "Between 6 and 8 there is nothing."
+        },
+        {
+          "test": 2,
+          "why": "An empty tree."
+        }
+      ],
+      "hints": {
+        "idea": "Smaller than the node: the value can only be on the left.",
+        "approach": "Bigger: only on the right.",
+        "outline": "For a smaller x, move to node.left."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree.",
+          "node = root. While node: if x == node.val give back true.",
+          "If x < node.val go left, else go right.",
+          "Give back false."
+        ],
+        "why": "Going right for a smaller x walks away from where x can be, so it is never found."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_contains(values, x):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    node = root\n    while node:\n        if x == node.val:\n            return True\n        if x < node.val:\n            node = node.left\n        else:\n            node = node.right\n    return False\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstContains(values, x) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let node = root;\n  while (node) {\n    if (x === node.val) return true;\n    if (x < node.val) node = node.left;\n    else node = node.right;\n  }\n  return false;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public boolean bstContains(long[] values, long x) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        Node node = root;\n        while (node != null) {\n            if (x == node.val) return true;\n            node = x < node.val ? node.left : node.right;\n        }\n        return false;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    bool bstContains(vector<long long> values, long long x) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        Node* node = root;\n        while (node) {\n            if (x == node->val) return true;\n            node = x < node->val ? node->left : node->right;\n        }\n        return false;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_contains(values, x):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    node = root\n    while node:\n        if x == node.val:\n            return True\n        if x < node.val:\n            node = node.right\n        else:\n            node = node.right\n    return False\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstContains(values, x) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let node = root;\n  while (node) {\n    if (x === node.val) return true;\n    if (x < node.val) node = node.left;\n    else node = node.left;\n  }\n  return false;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q2",
+      "display": "13.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "The smallest value",
+      "prompt": "The numbers are added into a BST for you. Give back the smallest value: keep going left. Fill the blank. The list is never empty.",
+      "type": "function",
+      "fn": "bst_min",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              5,
+              7,
+              9
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              4,
+              2,
+              3,
+              1,
+              0
+            ]
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Left, left: 1."
+        },
+        {
+          "test": 1,
+          "why": "One node."
+        },
+        {
+          "test": 2,
+          "why": "Nothing on the left of 5."
+        }
+      ],
+      "hints": {
+        "idea": "Smaller values are always on the left.",
+        "approach": "Keep moving left while there is a left child.",
+        "outline": "The blank is left."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree. node = root.",
+          "While node.left: node = node.left.",
+          "Give back node.val."
+        ],
+        "why": "The leftmost node has nothing smaller anywhere in the tree."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_min(values):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    node = root\n    while node.left:\n        node = node.left\n    return node.val\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstMin(values) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let node = root;\n  while (node.left) node = node.left;\n  return node.val;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long bstMin(long[] values) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        Node node = root;\n        while (node.left != null) node = node.left;\n        return node.val;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long bstMin(vector<long long> values) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        Node* node = root;\n        while (node->left) node = node->left;\n        return node->val;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_min(values):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    node = root\n    while node.___:\n        node = node.left\n    return node.val\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstMin(values) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let node = root;\n  while (node.___) node = node.left;\n  return node.val;\n}\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q3",
+      "display": "13.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "The biggest value",
+      "prompt": "The numbers are added into a BST for you. Give back the biggest value. The list is never empty.",
+      "type": "function",
+      "fn": "bst_max",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ]
+          ],
+          14
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              9,
+              7,
+              5
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              3,
+              8,
+              6
+            ]
+          ],
+          8
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Right, right: 14."
+        },
+        {
+          "test": 1,
+          "why": "One node."
+        },
+        {
+          "test": 2,
+          "why": "Nothing on the right of 9."
+        }
+      ],
+      "hints": {
+        "idea": "Bigger values are on the right.",
+        "approach": "Keep moving right while you can.",
+        "outline": "Give back the value where you stop."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree. node = root.",
+          "While node.right: node = node.right.",
+          "Give back node.val."
+        ],
+        "why": "The rightmost node has nothing bigger anywhere in the tree."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_max(values):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    node = root\n    while node.right:\n        node = node.right\n    return node.val\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstMax(values) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let node = root;\n  while (node.right) node = node.right;\n  return node.val;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long bstMax(long[] values) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        Node node = root;\n        while (node.right != null) node = node.right;\n        return node.val;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long bstMax(vector<long long> values) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        Node* node = root;\n        while (node->right) node = node->right;\n        return node->val;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_max(values):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstMax(values) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long bstMax(long[] values) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long bstMax(vector<long long> values) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q4",
+      "display": "13.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Sorted for free",
+      "prompt": "The numbers are added into a BST for you. Give back the in-order of the tree (13.2). What do you notice?",
+      "type": "function",
+      "fn": "bst_in_order",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ]
+          ],
+          [
+            1,
+            3,
+            6,
+            8,
+            10,
+            14
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              1
+            ]
+          ],
+          [
+            1,
+            5,
+            5
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The in-order of a BST is sorted."
+        },
+        {
+          "test": 1,
+          "why": "An empty tree."
+        },
+        {
+          "test": 2,
+          "why": "Sorted, whatever the order they were added in."
+        }
+      ],
+      "hints": {
+        "idea": "In-order: left part, node, right part.",
+        "approach": "In a BST the left part is smaller and the right part bigger.",
+        "outline": "So the in-order comes out sorted."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree.",
+          "walk(node): if None stop. walk(left), write node.val, walk(right).",
+          "Give back the list."
+        ],
+        "why": "Everything on the left is written before the node and everything on the right after it, which is sorted order."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef walk(node, out):\n    if node is None:\n        return\n    walk(node.left, out)\n    out.append(node.val)\n    walk(node.right, out)\n\n\ndef bst_in_order(values):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    out = []\n    walk(root, out)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction walk(node, out) {\n  if (node === null) return;\n  walk(node.left, out);\n  out.push(node.val);\n  walk(node.right, out);\n}\n\nfunction bstInOrder(values) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  const out = [];\n  walk(root, out);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    void walk(Node node, List<Long> out) {\n        if (node == null) return;\n        walk(node.left, out);\n        out.add(node.val);\n        walk(node.right, out);\n    }\n\n    public long[] bstInOrder(long[] values) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        List<Long> out = new ArrayList<>();\n        walk(root, out);\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    void walk(Node* node, vector<long long>& out) {\n        if (!node) return;\n        walk(node->left, out);\n        out.push_back(node->val);\n        walk(node->right, out);\n    }\n\n    vector<long long> bstInOrder(vector<long long> values) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        vector<long long> out;\n        walk(root, out);\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_in_order(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstInOrder(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long[] bstInOrder(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    vector<long long> bstInOrder(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q5",
+      "display": "13.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "How many checks?",
+      "prompt": "The numbers are added into a BST for you. Search for x and give back how many nodes you compared x with, whether x is found or not.",
+      "type": "function",
+      "fn": "search_checks",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            6
+          ],
+          3
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            8
+          ],
+          1
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            7
+          ],
+          3
+        ],
+        [
+          [
+            [],
+            4
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            5
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "8, 3, 6."
+        },
+        {
+          "test": 1,
+          "why": "The root."
+        },
+        {
+          "test": 2,
+          "why": "8, 3, 6, then the empty right of 6."
+        }
+      ],
+      "hints": {
+        "idea": "Count 1 for each node you look at.",
+        "approach": "Stop when you find x or reach an empty spot.",
+        "outline": "Numbers added in sorted order make a chain, so the count can be n."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree. node = root, count = 0.",
+          "While node: count += 1. If x == node.val stop.",
+          "Go left or right.",
+          "Give back count."
+        ],
+        "why": "The count is the length of one path, so it is at most the height of the tree."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef search_checks(values, x):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    node = root\n    count = 0\n    while node:\n        count += 1\n        if x == node.val:\n            break\n        if x < node.val:\n            node = node.left\n        else:\n            node = node.right\n    return count\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction searchChecks(values, x) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let node = root;\n  let count = 0;\n  while (node) {\n    count += 1;\n    if (x === node.val) break;\n    node = x < node.val ? node.left : node.right;\n  }\n  return count;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long searchChecks(long[] values, long x) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        Node node = root;\n        long count = 0;\n        while (node != null) {\n            count++;\n            if (x == node.val) break;\n            node = x < node.val ? node.left : node.right;\n        }\n        return count;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long searchChecks(vector<long long> values, long long x) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        Node* node = root;\n        long long count = 0;\n        while (node) {\n            count++;\n            if (x == node->val) break;\n            node = x < node->val ? node->left : node->right;\n        }\n        return count;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef search_checks(values, x):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction searchChecks(values, x) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long searchChecks(long[] values, long x) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long searchChecks(vector<long long> values, long long x) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q6",
+      "display": "13.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "The floor of x",
+      "prompt": "The numbers are added into a BST for you. Give back the biggest value in the tree that is x or less, or -1 if there is none. All values are 0 or more.",
+      "type": "function",
+      "fn": "bst_floor",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            7
+          ],
+          6
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            8
+          ],
+          8
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            0
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            100
+          ],
+          14
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            2
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "6 is the biggest value not above 7."
+        },
+        {
+          "test": 1,
+          "why": "8 itself is in the tree."
+        },
+        {
+          "test": 2,
+          "why": "Everything is bigger than 0."
+        }
+      ],
+      "hints": {
+        "idea": "Walk down as in a search.",
+        "approach": "A node with value x or less is a candidate: remember it and go right to look for a bigger one.",
+        "outline": "A node bigger than x cannot be the answer: go left."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree. best = -1, node = root.",
+          "While node: if node.val <= x, best = node.val and go right.",
+          "Else go left.",
+          "Give back best."
+        ],
+        "why": "Each step throws away one side, just like binary search, so it takes O(height) steps."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_floor(values, x):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    best = -1\n    node = root\n    while node:\n        if node.val <= x:\n            best = node.val\n            node = node.right\n        else:\n            node = node.left\n    return best\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstFloor(values, x) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let best = -1;\n  let node = root;\n  while (node) {\n    if (node.val <= x) {\n      best = node.val;\n      node = node.right;\n    } else node = node.left;\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long bstFloor(long[] values, long x) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        long best = -1;\n        Node node = root;\n        while (node != null) {\n            if (node.val <= x) {\n                best = node.val;\n                node = node.right;\n            } else node = node.left;\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long bstFloor(vector<long long> values, long long x) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        long long best = -1;\n        Node* node = root;\n        while (node) {\n            if (node->val <= x) {\n                best = node->val;\n                node = node->right;\n            } else node = node->left;\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_floor(values, x):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstFloor(values, x) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long bstFloor(long[] values, long x) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long bstFloor(vector<long long> values, long long x) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q7",
+      "display": "13.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "How many in a range?",
+      "prompt": "The numbers are added into a BST for you. Give back how many values are between lo and hi, both included. Skip the parts of the tree that cannot hold such values.",
+      "type": "function",
+      "fn": "count_range",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "lo",
+          "type": "long"
+        },
+        {
+          "name": "hi",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            3,
+            10
+          ],
+          4
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            15,
+            20
+          ],
+          0
+        ],
+        [
+          [
+            [],
+            1,
+            2
+          ],
+          0
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            1,
+            14
+          ],
+          6
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            6,
+            6
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3, 6, 8 and 10."
+        },
+        {
+          "test": 1,
+          "why": "Nothing above 14."
+        },
+        {
+          "test": 2,
+          "why": "An empty tree."
+        }
+      ],
+      "hints": {
+        "idea": "If node.val < lo, everything on its left is smaller still: only look right.",
+        "approach": "If node.val > hi, only look left.",
+        "outline": "Otherwise count the node and look on both sides."
+      },
+      "tutorial": {
+        "steps": [
+          "cnt(node): if None give back 0.",
+          "If node.val < lo give back cnt(right). If node.val > hi give back cnt(left).",
+          "Else give back 1 + cnt(left) + cnt(right)."
+        ],
+        "why": "Whole parts of the tree are skipped when they are out of range, which is why a BST answers range questions fast."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef cnt(node, lo, hi):\n    if node is None:\n        return 0\n    if node.val < lo:\n        return cnt(node.right, lo, hi)\n    if node.val > hi:\n        return cnt(node.left, lo, hi)\n    return 1 + cnt(node.left, lo, hi) + cnt(node.right, lo, hi)\n\n\ndef count_range(values, lo, hi):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    return cnt(root, lo, hi)\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction cnt(node, lo, hi) {\n  if (node === null) return 0;\n  if (node.val < lo) return cnt(node.right, lo, hi);\n  if (node.val > hi) return cnt(node.left, lo, hi);\n  return 1 + cnt(node.left, lo, hi) + cnt(node.right, lo, hi);\n}\n\nfunction countRange(values, lo, hi) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  return cnt(root, lo, hi);\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    long cnt(Node node, long lo, long hi) {\n        if (node == null) return 0;\n        if (node.val < lo) return cnt(node.right, lo, hi);\n        if (node.val > hi) return cnt(node.left, lo, hi);\n        return 1 + cnt(node.left, lo, hi) + cnt(node.right, lo, hi);\n    }\n\n    public long countRange(long[] values, long lo, long hi) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        return cnt(root, lo, hi);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long cnt(Node* node, long long lo, long long hi) {\n        if (!node) return 0;\n        if (node->val < lo) return cnt(node->right, lo, hi);\n        if (node->val > hi) return cnt(node->left, lo, hi);\n        return 1 + cnt(node->left, lo, hi) + cnt(node->right, lo, hi);\n    }\n\n    long long countRange(vector<long long> values, long long lo, long long hi) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        return cnt(root, lo, hi);\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef count_range(values, lo, hi):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction countRange(values, lo, hi) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long countRange(long[] values, long lo, long hi) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long countRange(vector<long long> values, long long lo, long long hi) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q8",
+      "display": "13.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Insert with a loop",
+      "prompt": "Write your own insert that uses a loop instead of recursion: walk down from the root to the empty spot and link the new node to its parent. Add the numbers one by one, then give back the level order of the tree (13.3).",
+      "type": "function",
+      "fn": "insert_loop_levels",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ]
+          ],
+          [
+            8,
+            3,
+            10,
+            1,
+            6,
+            14
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              5,
+              3,
+              4,
+              7,
+              6
+            ]
+          ],
+          [
+            5,
+            3,
+            7,
+            4,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The tree of the lesson, level by level."
+        },
+        {
+          "test": 1,
+          "why": "An empty tree."
+        },
+        {
+          "test": 2,
+          "why": "Sorted numbers make a chain going right."
+        }
+      ],
+      "hints": {
+        "idea": "If the tree is empty, the new node is the root.",
+        "approach": "Otherwise walk down: go left if x < node.val, else right, until the next spot is empty.",
+        "outline": "Put the new node in that empty spot: node.left or node.right. Equal values go right."
+      },
+      "tutorial": {
+        "steps": [
+          "For each x: if root is None, root = Node(x).",
+          "Else node = root. Loop: if x < node.val, if node.left is empty put it there and stop, else go left.",
+          "Otherwise the same on the right.",
+          "Then do a BFS from the root and give back the values."
+        ],
+        "why": "The loop stops one step early, on the parent, so it can link the new node. Equal values go right, like the insert in the lesson."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef add(root, x):\n    new = Node(x)\n    if root is None:\n        return new\n    node = root\n    while True:\n        if x < node.val:\n            if node.left is None:\n                node.left = new\n                return root\n            node = node.left\n        else:\n            if node.right is None:\n                node.right = new\n                return root\n            node = node.right\n\n\ndef insert_loop_levels(values):\n    root = None\n    for v in values:\n        root = add(root, v)\n    out = []\n    queue = []\n    if root:\n        queue.append(root)\n    front = 0\n    while front < len(queue):\n        node = queue[front]\n        front += 1\n        out.append(node.val)\n        if node.left:\n            queue.append(node.left)\n        if node.right:\n            queue.append(node.right)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction add(root, x) {\n  const node0 = new Node(x);\n  if (root === null) return node0;\n  let node = root;\n  while (true) {\n    if (x < node.val) {\n      if (node.left === null) {\n        node.left = node0;\n        return root;\n      }\n      node = node.left;\n    } else {\n      if (node.right === null) {\n        node.right = node0;\n        return root;\n      }\n      node = node.right;\n    }\n  }\n}\n\nfunction insertLoopLevels(values) {\n  let root = null;\n  for (const v of values) root = add(root, v);\n  const out = [];\n  const queue = root ? [root] : [];\n  for (let front = 0; front < queue.length; front++) {\n    const node = queue[front];\n    out.push(node.val);\n    if (node.left) queue.push(node.left);\n    if (node.right) queue.push(node.right);\n  }\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    Node add(Node root, long x) {\n        Node fresh = new Node(x);\n        if (root == null) return fresh;\n        Node node = root;\n        while (true) {\n            if (x < node.val) {\n                if (node.left == null) { node.left = fresh; return root; }\n                node = node.left;\n            } else {\n                if (node.right == null) { node.right = fresh; return root; }\n                node = node.right;\n            }\n        }\n    }\n\n    public long[] insertLoopLevels(long[] values) {\n        Node root = null;\n        for (long v : values) root = add(root, v);\n        List<Long> out = new ArrayList<>();\n        ArrayDeque<Node> queue = new ArrayDeque<>();\n        if (root != null) queue.add(root);\n        while (!queue.isEmpty()) {\n            Node node = queue.poll();\n            out.add(node.val);\n            if (node.left != null) queue.add(node.left);\n            if (node.right != null) queue.add(node.right);\n        }\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    Node* add(Node* root, long long x) {\n        Node* fresh = new Node(x);\n        if (!root) return fresh;\n        Node* node = root;\n        while (true) {\n            if (x < node->val) {\n                if (!node->left) { node->left = fresh; return root; }\n                node = node->left;\n            } else {\n                if (!node->right) { node->right = fresh; return root; }\n                node = node->right;\n            }\n        }\n    }\n\n    vector<long long> insertLoopLevels(vector<long long> values) {\n        Node* root = nullptr;\n        for (long long v : values) root = add(root, v);\n        vector<long long> out;\n        queue<Node*> q;\n        if (root) q.push(root);\n        while (!q.empty()) {\n            Node* node = q.front();\n            q.pop();\n            out.push_back(node->val);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef insert_loop_levels(values):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction insertLoopLevels(values) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long[] insertLoopLevels(long[] values) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    vector<long long> insertLoopLevels(vector<long long> values) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q9",
+      "display": "13.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Delete from a BST",
+      "prompt": "The numbers (all different) are added into a BST for you. Delete x from it, if it is there, and give back the pre-order (13.2) of the tree. To delete a node with two children, copy into it the smallest value of its right part, then delete that value from the right part.",
+      "type": "function",
+      "fn": "bst_delete",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            3
+          ],
+          [
+            8,
+            6,
+            1,
+            10,
+            14
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            14
+          ],
+          [
+            8,
+            3,
+            1,
+            6,
+            10
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            10
+          ],
+          [
+            8,
+            3,
+            1,
+            6,
+            14
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            8
+          ],
+          [
+            10,
+            3,
+            1,
+            6,
+            14
+          ]
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            7
+          ],
+          [
+            8,
+            3,
+            1,
+            6,
+            10,
+            14
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ],
+            5
+          ],
+          []
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "3 has two children: 6, the smallest on its right, takes its place."
+        },
+        {
+          "test": 1,
+          "why": "14 is a leaf: just remove it."
+        },
+        {
+          "test": 2,
+          "why": "10 has one child, 14, which moves up."
+        }
+      ],
+      "hints": {
+        "idea": "Find x with the usual left or right rule, as a recursive function that gives back the new root of each part.",
+        "approach": "A node with no left child is replaced by its right child, and the other way round.",
+        "outline": "With two children: find the smallest value m on the right, copy m into the node, and delete m from the right part."
+      },
+      "tutorial": {
+        "steps": [
+          "delete(node, x): if None give back None.",
+          "If x < node.val: node.left = delete(node.left, x). If bigger: the same on the right.",
+          "Equal: if no left child give back node.right. If no right child give back node.left.",
+          "Else m = the smallest value on the right. node.val = m. node.right = delete(node.right, m).",
+          "Give back node. Then write the pre-order."
+        ],
+        "why": "The smallest value on the right is bigger than everything on the left and smaller than the rest of the right, so it keeps the BST rule in that spot."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef delete(node, x):\n    if node is None:\n        return None\n    if x < node.val:\n        node.left = delete(node.left, x)\n    elif x > node.val:\n        node.right = delete(node.right, x)\n    else:\n        if node.left is None:\n            return node.right\n        if node.right is None:\n            return node.left\n        m = node.right\n        while m.left:\n            m = m.left\n        node.val = m.val\n        node.right = delete(node.right, m.val)\n    return node\n\n\ndef pre(node, out):\n    if node is None:\n        return\n    out.append(node.val)\n    pre(node.left, out)\n    pre(node.right, out)\n\n\ndef bst_delete(values, x):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    root = delete(root, x)\n    out = []\n    pre(root, out)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction remove(node, x) {\n  if (node === null) return null;\n  if (x < node.val) node.left = remove(node.left, x);\n  else if (x > node.val) node.right = remove(node.right, x);\n  else {\n    if (node.left === null) return node.right;\n    if (node.right === null) return node.left;\n    let m = node.right;\n    while (m.left) m = m.left;\n    node.val = m.val;\n    node.right = remove(node.right, m.val);\n  }\n  return node;\n}\n\nfunction pre(node, out) {\n  if (node === null) return;\n  out.push(node.val);\n  pre(node.left, out);\n  pre(node.right, out);\n}\n\nfunction bstDelete(values, x) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  root = remove(root, x);\n  const out = [];\n  pre(root, out);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    Node remove(Node node, long x) {\n        if (node == null) return null;\n        if (x < node.val) node.left = remove(node.left, x);\n        else if (x > node.val) node.right = remove(node.right, x);\n        else {\n            if (node.left == null) return node.right;\n            if (node.right == null) return node.left;\n            Node m = node.right;\n            while (m.left != null) m = m.left;\n            node.val = m.val;\n            node.right = remove(node.right, m.val);\n        }\n        return node;\n    }\n\n    void pre(Node node, List<Long> out) {\n        if (node == null) return;\n        out.add(node.val);\n        pre(node.left, out);\n        pre(node.right, out);\n    }\n\n    public long[] bstDelete(long[] values, long x) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        root = remove(root, x);\n        List<Long> out = new ArrayList<>();\n        pre(root, out);\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    Node* remove(Node* node, long long x) {\n        if (!node) return nullptr;\n        if (x < node->val) node->left = remove(node->left, x);\n        else if (x > node->val) node->right = remove(node->right, x);\n        else {\n            if (!node->left) return node->right;\n            if (!node->right) return node->left;\n            Node* m = node->right;\n            while (m->left) m = m->left;\n            node->val = m->val;\n            node->right = remove(node->right, m->val);\n        }\n        return node;\n    }\n\n    void pre(Node* node, vector<long long>& out) {\n        if (!node) return;\n        out.push_back(node->val);\n        pre(node->left, out);\n        pre(node->right, out);\n    }\n\n    vector<long long> bstDelete(vector<long long> values, long long x) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        root = remove(root, x);\n        vector<long long> out;\n        pre(root, out);\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef bst_delete(values, x):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction bstDelete(values, x) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long[] bstDelete(long[] values, long x) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    vector<long long> bstDelete(vector<long long> values, long long x) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q10",
+      "display": "13.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "A balanced tree from a sorted list",
+      "prompt": "nums is sorted and all different. Build a balanced BST from it: the middle value (index (lo + hi) // 2) is the root, the values left of it build the left part the same way, and the values right of it build the right part. Give back the pre-order of the tree.",
+      "type": "function",
+      "fn": "balanced_pre_order",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ],
+          [
+            4,
+            2,
+            1,
+            3,
+            6,
+            5,
+            7
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            2,
+            1,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            [
+              -3,
+              0,
+              9
+            ]
+          ],
+          [
+            0,
+            -3,
+            9
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "4 is the middle, 2 and 6 are the middles of each half."
+        },
+        {
+          "test": 1,
+          "why": "An empty list."
+        },
+        {
+          "test": 2,
+          "why": "Middle index 0: 1 is the root, 2 goes right."
+        }
+      ],
+      "hints": {
+        "idea": "Write make(lo, hi) that builds the tree from nums[lo] to nums[hi].",
+        "approach": "If lo > hi there is nothing: give back None. Else mid = (lo + hi) // 2.",
+        "outline": "The root is Node(nums[mid]); its left is make(lo, mid - 1) and its right make(mid + 1, hi)."
+      },
+      "tutorial": {
+        "steps": [
+          "make(lo, hi): if lo > hi give back None.",
+          "mid = (lo + hi) // 2, node = Node(nums[mid]).",
+          "node.left = make(lo, mid - 1), node.right = make(mid + 1, hi).",
+          "Give back node. Then write the pre-order of make(0, n - 1)."
+        ],
+        "why": "Each half has about the same size, so the tree is about log n tall, the best possible for n values."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef make(nums, lo, hi):\n    if lo > hi:\n        return None\n    mid = (lo + hi) // 2\n    node = Node(nums[mid])\n    node.left = make(nums, lo, mid - 1)\n    node.right = make(nums, mid + 1, hi)\n    return node\n\n\ndef pre(node, out):\n    if node is None:\n        return\n    out.append(node.val)\n    pre(node.left, out)\n    pre(node.right, out)\n\n\ndef balanced_pre_order(nums):\n    out = []\n    pre(make(nums, 0, len(nums) - 1), out)\n    return out\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction make(nums, lo, hi) {\n  if (lo > hi) return null;\n  const mid = Math.floor((lo + hi) / 2);\n  const node = new Node(nums[mid]);\n  node.left = make(nums, lo, mid - 1);\n  node.right = make(nums, mid + 1, hi);\n  return node;\n}\n\nfunction pre(node, out) {\n  if (node === null) return;\n  out.push(node.val);\n  pre(node.left, out);\n  pre(node.right, out);\n}\n\nfunction balancedPreOrder(nums) {\n  const out = [];\n  pre(make(nums, 0, nums.length - 1), out);\n  return out;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    Node make(long[] nums, int lo, int hi) {\n        if (lo > hi) return null;\n        int mid = (lo + hi) / 2;\n        Node node = new Node(nums[mid]);\n        node.left = make(nums, lo, mid - 1);\n        node.right = make(nums, mid + 1, hi);\n        return node;\n    }\n\n    void pre(Node node, List<Long> out) {\n        if (node == null) return;\n        out.add(node.val);\n        pre(node.left, out);\n        pre(node.right, out);\n    }\n\n    public long[] balancedPreOrder(long[] nums) {\n        List<Long> out = new ArrayList<>();\n        pre(make(nums, 0, nums.length - 1), out);\n        return out.stream().mapToLong(Long::longValue).toArray();\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    Node* make(const vector<long long>& nums, int lo, int hi) {\n        if (lo > hi) return nullptr;\n        int mid = (lo + hi) / 2;\n        Node* node = new Node(nums[mid]);\n        node->left = make(nums, lo, mid - 1);\n        node->right = make(nums, mid + 1, hi);\n        return node;\n    }\n\n    void pre(Node* node, vector<long long>& out) {\n        if (!node) return;\n        out.push_back(node->val);\n        pre(node->left, out);\n        pre(node->right, out);\n    }\n\n    vector<long long> balancedPreOrder(vector<long long> nums) {\n        vector<long long> out;\n        pre(make(nums, 0, (int) nums.size() - 1), out);\n        return out;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef balanced_pre_order(nums):\n    # Write your code here\n    return []\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction balancedPreOrder(nums) {\n  // Write your code here\n  return [];\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long[] balancedPreOrder(long[] nums) {\n        // Write your code here\n        return new long[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    vector<long long> balancedPreOrder(vector<long long> nums) {\n        // Write your code here\n        return {};\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-11-5-q11",
+      "display": "Assignment 13.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "The closest value",
+      "prompt": "The numbers are added into a BST for you. Give back the value in the tree closest to target. If two values are equally close, give back the smaller one. The list is never empty.",
+      "type": "function",
+      "fn": "closest_value",
+      "params": [
+        {
+          "name": "values",
+          "type": "long[]"
+        },
+        {
+          "name": "target",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            7
+          ],
+          6
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            12
+          ],
+          10
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            100
+          ],
+          14
+        ],
+        [
+          [
+            [
+              5
+            ],
+            -3
+          ],
+          5
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            9
+          ],
+          8
+        ],
+        [
+          [
+            [
+              8,
+              3,
+              10,
+              1,
+              6,
+              14
+            ],
+            4
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "6 is 1 away, 8 is 1 away too: the smaller, 6, wins."
+        },
+        {
+          "test": 1,
+          "why": "10 is 2 away, 14 is 2 away: 10."
+        },
+        {
+          "test": 2,
+          "why": "14 is the closest."
+        }
+      ],
+      "hints": {
+        "idea": "Walk down as in a search, and check every node you pass.",
+        "approach": "Keep the best value so far: closer wins, and on a tie the smaller wins.",
+        "outline": "Go left if target < node.val, else right."
+      },
+      "tutorial": {
+        "steps": [
+          "Build the tree. best = root.val, node = root.",
+          "While node: compare abs(node.val - target) with abs(best - target), and keep the better one.",
+          "Go left or right as in a search.",
+          "Give back best."
+        ],
+        "why": "The closest value is always on the search path of target, so one path is enough: O(height)."
+      },
+      "solution": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef closest_value(values, target):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    best = root.val\n    node = root\n    while node:\n        d = abs(node.val - target)\n        if d < abs(best - target) or (d == abs(best - target) and node.val < best):\n            best = node.val\n        if target < node.val:\n            node = node.left\n        else:\n            node = node.right\n    return best\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction closestValue(values, target) {\n  let root = null;\n  for (const v of values) root = insert(root, v);\n  let best = root.val;\n  let node = root;\n  while (node) {\n    const d = Math.abs(node.val - target);\n    const e = Math.abs(best - target);\n    if (d < e || (d === e && node.val < best)) best = node.val;\n    node = target < node.val ? node.left : node.right;\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long closestValue(long[] values, long target) {\n        Node root = null;\n        for (long v : values) root = insert(root, v);\n        long best = root.val;\n        Node node = root;\n        while (node != null) {\n            long d = Math.abs(node.val - target), e = Math.abs(best - target);\n            if (d < e || (d == e && node.val < best)) best = node.val;\n            node = target < node.val ? node.left : node.right;\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long closestValue(vector<long long> values, long long target) {\n        Node* root = nullptr;\n        for (long long v : values) root = insert(root, v);\n        long long best = root->val;\n        Node* node = root;\n        while (node) {\n            long long d = llabs(node->val - target), e = llabs(best - target);\n            if (d < e || (d == e && node->val < best)) best = node->val;\n            node = target < node->val ? node->left : node->right;\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef insert(node, x):\n    if node is None:\n        return Node(x)\n    if x < node.val:\n        node.left = insert(node.left, x)\n    else:\n        node.right = insert(node.right, x)\n    return node\n\n\ndef closest_value(values, target):\n    # Write your code here\n    return 0\n",
+        "javascript": "class Node {\n  constructor(val) {\n    this.val = val;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, x) {\n  if (node === null) return new Node(x);\n  if (x < node.val) node.left = insert(node.left, x);\n  else node.right = insert(node.right, x);\n  return node;\n}\n\nfunction closestValue(values, target) {\n  // Write your code here\n  return 0;\n}\n",
+        "java": "import java.util.*;\n\nclass Node {\n    long val;\n    Node left, right;\n    Node(long val) { this.val = val; }\n}\n\nclass Solution {\n    Node insert(Node node, long x) {\n        if (node == null) return new Node(x);\n        if (x < node.val) node.left = insert(node.left, x);\n        else node.right = insert(node.right, x);\n        return node;\n    }\n\n    public long closestValue(long[] values, long target) {\n        // Write your code here\n        return 0;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(long long v) : val(v) {}\n};\n\nclass Solution {\npublic:\n    Node* insert(Node* node, long long x) {\n        if (node == nullptr) return new Node(x);\n        if (x < node->val) node->left = insert(node->left, x);\n        else node->right = insert(node->right, x);\n        return node;\n    }\n\n    long long closestValue(vector<long long> values, long long target) {\n        // Write your code here\n        return 0;\n    }\n};\n"
+      }
+    }
+  ]
+}
