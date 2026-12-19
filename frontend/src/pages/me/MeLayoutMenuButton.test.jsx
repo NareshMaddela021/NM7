@@ -26,14 +26,14 @@ beforeEach(() => {
   window.matchMedia = (m) => ({ matches: m.includes('max-width: 899px') && phone, media: m, addEventListener() {}, removeEventListener() {} });
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); document.body.innerHTML = ''; });
-async function mount() {
+async function mount(path = '/me/resumes') {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={['/me/resumes']}>
-        <Routes><Route path="/me" element={<MeLayout />}><Route path="resumes" element={<MeHead title="My resumes" />} /></Route></Routes>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes><Route path="/me" element={<MeLayout />}><Route path="resumes" element={<MeHead title="My resumes" />} /><Route path="courses/sql/*" element={<p>course</p>} /></Route></Routes>
       </MemoryRouter>,
     );
   });
@@ -83,5 +83,24 @@ describe('the top bar menu button', () => {
     expect(btn().getAttribute('aria-expanded')).toBe('true');
     expect(document.getElementById('me-more-sheet')).toBeTruthy();
     expect(shell().hasAttribute('data-collapsed')).toBe(false); // the computer's fold is left alone
+  });
+
+  it('the SQL course mode on a phone: the same button opens the whole dashboard menu (no tabs there); none on a computer', async () => {
+    phone = true;
+    await mount('/me/courses/sql/sql-3-2');
+    expect(host.querySelector('.site-header').hasAttribute('data-minimal')).toBe(true);
+    expect(host.querySelector('.me-tabs')).toBe(null);
+    const b = btn();
+    expect(b.getAttribute('aria-label')).toBe('Open the menu');
+    expect(b.nextElementSibling.classList.contains('logo')).toBe(true);
+    await click(b);
+    const sheet = document.getElementById('me-more-sheet');
+    expect(sheet).toBeTruthy();
+    // the pages the bottom tabs hold elsewhere are in the sheet here (Home among them)
+    expect([...sheet.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toContain('/me');
+    act(() => root.unmount()); host.remove();
+    phone = false;
+    await mount('/me/courses/sql/sql-3-2');
+    expect(btn()).toBe(null); // a computer keeps the side menu
   });
 });

@@ -6,11 +6,11 @@
 // A lesson without course questions shows a clean "coming soon" card in the same layout: the course mode never shows
 // the old Try it and Practise page.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { IcArrowRight } from '../../../../components/icons';
 import { lazyRetry } from '../../../../lib/chunks';
 import { DB_NAMES, chapterDbs, loadCourseQuestions, loadDatabase } from './sources';
-import { questionPath } from './items';
+import { questionOf, questionPath, questionSlug } from './items';
 import { questionState, useQuestionStore as useLocalCourse } from './questionStore';
 import { rememberQuestions } from './progress';
 
@@ -71,7 +71,7 @@ export function CodingList({ item, list, local, dbs }) {
       </div>
       <div className="cm-table-wrap" onPointerOver={preloadEditor} onFocus={preloadEditor}>
         <table className="cm-qt">
-          <thead><tr><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Checks passed</th><th scope="col">Score</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
+          <thead><tr><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Checks passed</th><th scope="col">Score</th><th scope="col">Status</th><td className="cm-qt-go" aria-hidden="true" /></tr></thead>
           <tbody>
             {list.map((qq) => {
               const st = questionState(local, qq.id);
@@ -80,19 +80,18 @@ export function CodingList({ item, list, local, dbs }) {
               const score = st.best?.score ?? 0;
               return (
                 <tr key={qq.id} data-testid={`cm-qrow-${qq.id}`}>
-                  <td><Link to={questionPath(item, qq.id)} className="cm-qlink"><span className="sr-only">{qq.display} </span>{qq.title}</Link></td>
+                  <td><Link to={questionPath(item, qq)} className="cm-qlink"><span className="sr-only">{qq.display} </span>{qq.title}</Link></td>
                   <td><span className={`cm-diff cm-diff-${String(qq.level || 'easy').toLowerCase()}`}>{qq.level}</span></td>
                   <td><span data-testid={`cm-qrow-${qq.id}-checks`}><b>{checks}</b>/3</span><Mini v={checks / 3} /></td>
                   <td><span data-testid={`cm-qrow-${qq.id}-score`}><b>{score}</b>/10</span><Mini v={score / 10} /></td>
                   <td><span className={`cm-pill ${s.key === 'solved' ? 'cm-pill-g' : s.key === 'tried' ? 'cm-pill-a' : 'cm-pill-n'}`} data-testid={`cm-qrow-${qq.id}-status`}>{s.label}</span></td>
-                  <td><Link to={questionPath(item, qq.id)} className="cm-go" aria-label={`Open ${qq.display} ${qq.title}`} data-testid={`cm-qrow-${qq.id}-open`}><IcArrowRight size={14} /></Link></td>
+                  <td><Link to={questionPath(item, qq)} className="cm-go" aria-label={`Open question ${qq.display} ${qq.title}`} data-testid={`cm-qrow-${qq.id}-open`}><IcArrowRight size={14} /></Link></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="cm-mut cm-coding-note">Open a question to solve it in the editor. You stay inside the course: Back returns here, Next unit moves on.</p>
     </div>
   );
 }
@@ -103,8 +102,7 @@ function AssignmentCard({ item, question }) {
     <div className="cm-card cm-read" data-testid="cm-asg-card">
       <h1>{item.title}</h1>
       <p>{question.prompt}</p>
-      <p className="cm-mut">Opens in the same full-screen editor as coding questions, with Submit and each check shown as passed or failed.</p>
-      <Link className="cm-btn cm-btn-p" to={questionPath(item, question.id)} data-testid="cm-asg-open">Open the assignment<IcArrowRight size={15} /></Link>
+      <Link className="cm-btn cm-btn-p" to={questionPath(item, question)} data-testid="cm-asg-open">Open the assignment<IcArrowRight size={15} /></Link>
     </div>
   );
 }
@@ -154,13 +152,17 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
   if (set === undefined || lr?.data === undefined) return q ? <WsLoading db={dbs[0]?.name} /> : <Wait />;
   if (!lr.data?.lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
   const listItem = items.find((i) => i.lessonId === item.lessonId && i.part === 'practise') || item;
+  // an old link names a question by its internal id: the same question opens at its number's address
+  const byNumber = (x) => (q && x && q !== questionSlug(x) ? <Navigate to={questionPath(item, x)} replace /> : null);
   if (item.part === 'assignment') {
     if (!assignment) return <QuestionsSoon kind="assignment" dbs={dbs} />;
-    if (q !== assignment.id) return <AssignmentCard item={item} question={assignment} />;
+    if (!questionOf([assignment], q)) return <AssignmentCard item={item} question={assignment} />;
+    if (byNumber(assignment)) return byNumber(assignment);
     return <Suspense fallback={<WsLoading db={dbName(assignment)} />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} phone={phone} assignment /></Suspense>;
   }
   if (!set || !practice.length) return <QuestionsSoon kind="practise" dbs={dbs} />;
-  const open = q ? practice.find((x) => x.id === q) : null;
+  const open = questionOf(practice, q);
+  if (open && byNumber(open)) return byNumber(open);
   if (open) return <Suspense fallback={<WsLoading db={dbName(open)} />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} phone={phone} /></Suspense>;
   return <CodingList item={item} list={practice} local={local} dbs={dbs} />;
 }

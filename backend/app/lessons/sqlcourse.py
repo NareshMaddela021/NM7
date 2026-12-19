@@ -27,10 +27,24 @@ list. A wall-clock limit (WALL_S), SQLite's hard heap limit, length limits (MAX_
 statements, at most 1000 rows read back) and at most RUNNERS runs at once (503 judge_busy when every one is busy).
 Submissions are rate limited per person (SUBMIT_RULES).
 
-Owner only. DPDP: stored in lesson_steps (per question: best score, best checks passed, solved, tries, when solved and
-the last SUBMISSIONS_KEPT submissions with the query, the checks and the score), which is in the retention schedule
-(3 years after the last change), erased with the account (app/me/erase.py) and in Download my data
-(app/hire/vetting/trust.py).
+The SQL a student is writing follows them to their other devices (PLAN SQL-COURSE-FIX E18):
+
+  GET  /api/me/sqlcourse/code/{lesson}               {lesson, questions: {id: {sql, at, from}}, playground: {sql, at}
+                                                     | null}: my latest SQL in each of the lesson's coding questions
+                                                     (from: "draft", or "submission" when I never typed after my last
+                                                     Submit there, e.g. before drafts were kept) and in the SQL
+                                                     playground beside the lesson's video
+  PUT  /api/me/sqlcourse/code/{lesson} {key, sql}    key: one of the lesson's question ids or "playground"; the latest
+                                                     copy replaces the one before (last write wins; the page sends it a
+                                                     moment after typing stops); an empty sql clears it. At most
+                                                     MAX_SQL characters.
+
+Owner only. DPDP: the SQL being written is stored in sqlcourse_code (one row per person and lesson: the latest SQL per
+question and for the playground, with when), in the retention schedule (3 years after the last change), erased with
+the account (app/me/erase.py) and in Download my data (app/hire/vetting/trust.py). The rest is stored in lesson_steps
+(per question: best score, best checks passed, solved, tries, when solved and the last SUBMISSIONS_KEPT submissions
+with the query, the checks and the score), which is in the retention schedule (3 years after the last change), erased
+with the account (app/me/erase.py) and in Download my data (app/hire/vetting/trust.py).
 """
 
 import asyncio
@@ -49,13 +63,14 @@ from pydantic import Field
 from app.auth.deps import CustomerAuth
 from app.contests import sqljudge as J
 from app.core import rate_limit
-from app.core.db import DB, LESSON_STEPS
+from app.core.db import DB, LESSON_STEPS, SQLCOURSE_CODE
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.core.time import now
 from app.lessons import catalog as C
 from app.lessons import steps as S
 from app.me.service import ms
+from app.trust import retention as R
 
 me = APIRouter(prefix="/api/me/sqlcourse", tags=["job seekers"])
 
@@ -75,7 +90,14 @@ _PRAGMA, _ATTACH, _DETACH, _FUNCTION, _CREATE_VTABLE, _DROP_VTABLE = 19, 24, 25,
 PRAGMAS_OK = frozenset({"foreign_keys", "table_info", "table_xinfo", "index_list", "index_info", "foreign_key_list",
                         "foreign_key_check"})  # fmt: skip
 
+PLAYGROUND = "playground"  # the code key of the SQL playground beside a lesson's video
+
 _slots = threading.BoundedSemaphore(RUNNERS)
+
+R.register(R.DataType("course_code", "Courses: the SQL you are writing in the SQL course (each coding question and the "
+                      "playground beside each video; the latest copy only)",
+                      1095, 90, 1825, SQLCOURSE_CODE, field="updated_at",
+                      note="Deleted by the daily job 3 years after the last change, or with the account"))  # fmt: skip
 
 
 @lru_cache(maxsize=1)
@@ -316,3 +338,68 @@ async def submit(qid: str, body: SubmitIn, auth: CustomerAuth, db: DB) -> dict[s
         await db[LESSON_STEPS].update_one({"_id": _id}, {"$set": newly})
         doc = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
     return {"questionId": qid, **r, "progress": lesson_view(doc, lesson)}
+
+
+# ---------- the SQL being written (E18: it follows the student to other devices) ----------
+
+
+def _code_keys(lesson: str) -> set[str]:
+    k = lesson_keys(lesson) or {"practice": [], "assignment": None}
+    return {PLAYGROUND, *k["practice"], *([k["assignment"]] if k["assignment"] else [])}
+
+
+async def _sql_lesson(db, lesson: str) -> str:
+    course = await S._live(db, lesson)
+    if course != "sql":
+        raise ApiError(404, "not_found", "This lesson isn't here.")
+    return course
+
+
+def code_view(doc: dict[str, Any] | None, steps_doc: dict[str, Any] | None, lesson: str) -> dict[str, Any]:
+    """My latest SQL per question of the lesson (a draft, else my last submission's SQL) and the playground's."""
+    code = (doc or {}).get("code") or {}
+    subs = (steps_doc or {}).get("course_questions") or {}
+    questions: dict[str, Any] = {}
+    for qid in sorted(_code_keys(lesson) - {PLAYGROUND}):
+        d = code.get(qid) or {}
+        last = ((subs.get(qid) or {}).get("submissions") or [None])[-1] or {}
+        if d and (not last.get("at") or not d.get("at") or d["at"] >= last["at"]):
+            if d.get("sql"):  # typed after the last Submit (an emptied editor shows the starter)
+                questions[qid] = {"sql": d["sql"], "at": ms(d.get("at")), "from": "draft"}
+        elif last.get("sql"):
+            questions[qid] = {"sql": last["sql"], "at": ms(last.get("at")), "from": "submission"}
+    pg = code.get(PLAYGROUND) or {}
+    playground = {"sql": pg["sql"], "at": ms(pg.get("at"))} if pg.get("sql") else None
+    return {"lesson": lesson, "questions": questions, "playground": playground}
+
+
+@me.get("/code/{lesson}")
+async def my_code(lesson: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    await _sql_lesson(db, lesson)
+    _id = f"{auth.user.id}:{C.stored_id(lesson)}"
+    doc = await db[SQLCOURSE_CODE].find_one({"_id": _id})
+    steps_doc = await db[LESSON_STEPS].find_one({"_id": _id}) if lesson_keys(lesson) else None
+    return code_view(doc, steps_doc, lesson)
+
+
+class CodeIn(CamelModel):
+    key: str = Field(min_length=1, max_length=80)
+    sql: str = Field(max_length=MAX_SQL)
+
+
+@me.put("/code/{lesson}")
+async def save_code(lesson: str, body: CodeIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+    course = await _sql_lesson(db, lesson)
+    if body.key not in _code_keys(lesson):
+        raise ApiError(404, "not_found", "This question isn't here.")
+    uid, t = auth.user.id, now()
+    _id = f"{uid}:{C.stored_id(lesson)}"
+    f = f"code.{body.key}"
+    sql = body.sql if body.sql.strip() else ""  # an empty editor is kept as empty (shown as the starter again)
+    await db[SQLCOURSE_CODE].update_one(
+        {"_id": _id},
+        {"$set": {f: {"sql": sql, "at": t}, "updated_at": t},
+         "$setOnInsert": {"user_id": uid, "course": course, "lesson": C.stored_id(lesson), "created_at": t}},
+        upsert=True,
+    )  # fmt: skip
+    return {"key": body.key, "at": ms(t)}

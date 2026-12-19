@@ -8,7 +8,9 @@
 //   /me/courses/sql/start/<id>                 a Start here item
 //   /me/courses/sql/topic/<chapter id>         a chapter's Introduction
 //   /me/courses/sql/<lesson id>?part=<part>    a lesson item (watch, cheatsheet, quiz, practise, assignment);
-//                                              &q=<question id> opens one coding question in the workspace
+//                                              &q=<question number> opens one coding question in the workspace
+//                                              (1.5.1, or 1.5.a for the assignment; an old &q=<question id> link
+//                                              still opens it and is replaced by the number)
 //   /me/courses/sql/grand/<chapter id>         a chapter's Grand assignment
 //   /me/courses/sql/quiz/<chapter id>          a chapter's Chapter quiz
 //   /me/courses/sql/exam                       the Course exam
@@ -129,5 +131,18 @@ export function timeText(minutes) {
   return [hs, ms].filter(Boolean).join(' ');
 }
 
-/** A coding question's workspace address. */
-export const questionPath = (item, qid) => `${BASE}/${item.lessonId}?part=${item.part}&q=${encodeURIComponent(qid)}`;
+/** A coding question's number in its address: the number the student sees ("1.5.1"; the lesson's assignment,
+ *  shown as "Assignment 1.5", is "1.5.a"). The stable internal id (sql-1-4-q5, which saved progress uses) stays out of
+ *  the address; a question without a number keeps its id. */
+export function questionSlug(question) {
+  const shown = String(question?.display || '').trim();
+  if (question?.kind === 'assignment') {
+    const n = shown.match(/(\d+(?:\.\d+)+)/);
+    return n ? `${n[1]}.a` : question.id;
+  }
+  return /^\d+(\.\d+)+$/.test(shown) ? shown : question?.id;
+}
+/** The question an address's q= names: by its number, or by its internal id (links made before numbers were used). */
+export const questionOf = (list, q) => (q ? (list || []).find((x) => questionSlug(x) === q) || (list || []).find((x) => x.id === q) || null : null);
+/** A coding question's workspace address (a question object; an id string still works for old callers). */
+export const questionPath = (item, question) => `${BASE}/${item.lessonId}?part=${item.part}&q=${encodeURIComponent(typeof question === 'string' ? question : questionSlug(question))}`;

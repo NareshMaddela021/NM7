@@ -1,7 +1,8 @@
 // SQL course mode (PR CM1, /me/courses/sql/...): the SQL course, one item per screen. Left of the item, the full-height
 // dark navy course sidebar (CourseSidebar.jsx: Start here, Chapter 1..10, Course exam; items on a timeline). Above the
-// item, a slim title line with the button that hides or shows the sidebar (remembered in this browser; it hides by
-// itself on a Video, and on a phone it slides in over the page). Under every item, the bottom bar: Previous, Mark as
+// item, a slim title line with the button that hides or shows the sidebar (one choice, remembered in this browser, the
+// same on every item; it steps aside only while a coding question is open in the workspace, and on a phone it slides in
+// over the page). Under every item, the bottom bar: Previous, Mark as
 // complete (only on what you watch or read: Video, Cheat sheet, the readings and the Introduction) and Next unit.
 // The screens (each its own chunk, loaded when it opens): a) Video (VideoScreen), b) Cheat sheet and readings
 // (ReadingScreen), c) MCQ practice (McqScreen), d) Coding practice list and e) one coding question in the SQL practice
@@ -36,8 +37,9 @@ const SIDE_KEY = 'nm7-sqlcourse-side'; // the sidebar hidden (1) or shown, remem
 const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== '1'; } catch { return true; } };
 const saveSide = (open) => { try { localStorage.setItem(SIDE_KEY, open ? '0' : '1'); } catch { /* not remembered */ } };
 
-/** The sidebar shown or not: the saved choice on a computer, hidden by itself on a Video (until the button shows it
- *  for that item), closed at first on a phone. */
+/** The sidebar shown or not: the saved choice on a computer (a Video keeps it too: picking a lesson never hides the
+ *  menu and Next unit never brings it back), hidden by itself in the workspace (until the button shows it for that
+ *  question), closed at first on a phone. */
 function useSidebar(itemKey, autoHide) {
   const phone = useMedia(PHONE);
   const [saved, setSaved] = useState(readSide);
@@ -84,9 +86,8 @@ export default function CourseMode() {
   const progress = useCourseProgress(items);
   const loc = useMemo(() => (order ? itemOfLocation(pathname, search, items) : null), [order, pathname, search, items]);
   const item = loc?.key ? items.find((i) => i.key === loc.key) || null : null;
-  // the sidebar steps aside by itself on a video and on an open question in the workspace (the button brings it back)
-  const inWorkspace = (item?.screen === 'coding' || item?.screen === 'assignment') && !!loc?.q;
-  const autoHide = item?.screen === 'video' || inWorkspace;
+  // the sidebar steps aside by itself only on an open question in the workspace (the button brings it back)
+  const autoHide = (item?.screen === 'coding' || item?.screen === 'assignment') && !!loc?.q;
   const [sideOpen, setSide, phone] = useSidebar(`${item?.key || ''}${loc?.q ? `:${loc.q}` : ''}`, autoHide);
   const lessonId = item?.lessonId || (item?.kind === 'topic' ? item.firstLesson : null);
   const lr = useLessonRecord(lessonId, progress);

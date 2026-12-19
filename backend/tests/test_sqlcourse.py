@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.core import rate_limit
-from app.core.db import CODING_PROGRESS, LESSON_STEPS, POINTS_LEDGER
+from app.core.db import CODING_PROGRESS, COLLECTIONS, LESSON_STEPS, POINTS_LEDGER, SQLCOURSE_CODE
 from app.core.errors import ApiError
 from app.lessons import router as L
 from app.lessons import sqlcourse as Q
@@ -263,7 +263,59 @@ async def test_submissions_are_rate_limited(fake, monkeypatch):
     assert Q.SUBMIT_RULES[0][0] <= 30 and Q.MAX_SQL <= 10_000 and Q.WALL_S <= 2.0
 
 
+async def save(db, key: str, sql: str, auth=AUTH, lesson: str = "sql-1-1"):
+    return await Q.save_code(lesson, Q.CodeIn(key=key, sql=sql), auth, db)
+
+
+async def test_the_sql_being_written_follows_the_student_to_other_devices(fake):
+    db = fake
+    empty = await Q.my_code("sql-1-1", AUTH, db)
+    assert empty == {"lesson": "sql-1-1", "questions": {}, "playground": None}
+    await save(db, "sql-1-1-q1", "SELECT name\nFROM pupils")
+    await save(db, "sql-1-1-q1", "SELECT name FROM pupils WHERE town = 'Pune'")  # the latest copy wins
+    await save(db, "playground", "SELECT * FROM pupils;")
+    mine = await Q.my_code("sql-1-1", AUTH, db)
+    assert mine["questions"]["sql-1-1-q1"]["sql"] == "SELECT name FROM pupils WHERE town = 'Pune'"
+    assert mine["questions"]["sql-1-1-q1"]["from"] == "draft" and isinstance(mine["questions"]["sql-1-1-q1"]["at"], int)
+    assert mine["playground"]["sql"] == "SELECT * FROM pupils;"
+    doc = db[SQLCOURSE_CODE].docs[f"{UID}:sql-1-1"]
+    assert doc["user_id"] == UID and doc["course"] == "sql" and doc["lesson"] == "sql-1-1" and doc["updated_at"]
+    # the owner's only
+    assert await Q.my_code("sql-1-1", OTHER, db) == empty
+    # a question only submitted (before drafts were kept, or never typed in since): its last submission's SQL
+    await send(db, "sql-1-1-q3", "SELECT town FROM pupils;")
+    q3 = (await Q.my_code("sql-1-1", AUTH, db))["questions"]["sql-1-1-q3"]
+    assert q3 == {"sql": "SELECT town FROM pupils;", "at": q3["at"], "from": "submission"}
+    # typing after the Submit: the draft is newer and wins; a Submit after typing: its SQL is newer and wins
+    await save(db, "sql-1-1-q3", "SELECT town, name FROM pupils;")
+    assert (await Q.my_code("sql-1-1", AUTH, db))["questions"]["sql-1-1-q3"]["from"] == "draft"
+    await send(db, "sql-1-1-q3", "SELECT DISTINCT town FROM pupils;")
+    latest = (await Q.my_code("sql-1-1", AUTH, db))["questions"]["sql-1-1-q3"]
+    assert latest["sql"] == "SELECT DISTINCT town FROM pupils;" and latest["from"] == "submission"
+    # an emptied editor clears the copy (the starter shows again)
+    await save(db, "sql-1-1-q1", "   ")
+    assert "sql-1-1-q1" not in (await Q.my_code("sql-1-1", AUTH, db))["questions"]
+    # Practice progress is never written
+    assert not db[CODING_PROGRESS].docs and not db[POINTS_LEDGER].docs
+
+
+async def test_the_sql_being_written_is_checked(fake):
+    db = fake
+    wrong = [("sql-1-1-q7", "sql-1-1"), ("sql-2-1-q1", "sql-1-1"), ("anything", "sql-1-1"), ("playground", "dsa-1-1")]
+    for key, lesson in [*wrong, ("playground", "sql-99-9")]:
+        with pytest.raises(ApiError) as e:
+            await save(db, key, "SELECT 1;", lesson=lesson)
+        assert e.value.status == 404, (key, lesson)
+    with pytest.raises(ValueError):
+        Q.CodeIn(key="playground", sql="x" * (Q.MAX_SQL + 1))
+    # a lesson with no course questions still keeps its playground
+    await save(db, "playground", "SELECT 1;", lesson="sql-2-1")
+    assert (await Q.my_code("sql-2-1", AUTH, db))["playground"]["sql"] == "SELECT 1;"
+
+
 def test_dpdp_lines():
+    assert R.TYPES["course_code"].collection == SQLCOURSE_CODE and R.TYPES["course_code"].days == 1095
+    assert R.TYPES["course_code"].field == "updated_at" and SQLCOURSE_CODE in COLLECTIONS
     assert R.TYPES["course_steps"].collection == LESSON_STEPS
     assert "coding question" in R.TYPES["course_steps"].label
     legal = (ROOT / "frontend" / "src" / "pages" / "legal" / "Legal.jsx").read_text(encoding="utf-8")
@@ -271,6 +323,8 @@ def test_dpdp_lines():
     erase = (ROOT / "backend" / "app" / "me" / "erase.py").read_text(encoding="utf-8")
     trust = (ROOT / "backend" / "app" / "hire" / "vetting" / "trust.py").read_text(encoding="utf-8")
     assert "LESSON_STEPS" in erase and "LESSON_STEPS" in trust
+    assert "SQLCOURSE_CODE" in erase and "courseCode" in trust and "SQLCOURSE_CODE" in trust
+    assert "the SQL you are writing in each coding question" in legal
 
 
 def _db_dir() -> Path | None:

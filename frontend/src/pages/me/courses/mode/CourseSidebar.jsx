@@ -1,16 +1,31 @@
 // SQL course mode (PR CM1): the full-height dark navy course sidebar. The header: Course, SQL step by step, "X of N
 // done", 10 chapters, the total time and a bar. Then the rows: Start here, Chapter 1..10 and Course exam, each with its
 // time and Completed (green) or "x/y done"; the exam row says Locked until every chapter is complete (PR #593). A click
-// opens or closes a row (several can be open; the row holding the item on screen opens by itself). Inside, the items
+// opens or closes a row (several can be open). The row holding the item on screen opens when the student arrives in it;
+// after that each row keeps what the student chose while they move through items (a row they opened or closed stays
+// so), remembered for this course in this browser (ROWS_KEY), so a pick or Next unit never flips a row by itself. The menu opens scrolled to the
+// item on screen (only when it is out of sight, so a pick never makes the list jump). Inside, the items
 // sit on a vertical timeline: a dot (a green tick when done), the type icon (video, read, pen, code, lock), the name,
 // a New or Moved badge on a lesson's Video, and the time. On a phone it slides in over the page (Esc or a pick closes).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcBookOpen, IcChevronRight, IcClock, IcCode, IcLock, IcPen, IcVideo, IcX } from '../../../../components/icons';
 import { countOf, timeText } from './items';
 
 const ICONS = { video: IcVideo, read: IcBookOpen, pen: IcPen, code: IcCode, lock: IcLock };
 const BADGE = { new: 'New', moved: 'Moved' };
+export const ROWS_KEY = 'nm7-sqlcourse-rows'; // { rowId: true (open) | false (closed) }: the student's own choices
+const readRows = () => { try { const v = JSON.parse(localStorage.getItem(ROWS_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+const saveRows = (v) => { try { localStorage.setItem(ROWS_KEY, JSON.stringify(v)); } catch { /* not remembered */ } };
+
+/** Scrolls the list so the item on screen is in sight (centred), only when it is not already fully in sight. */
+export function scrollToCurrent(list, el) {
+  if (!list || !el) return;
+  const a = list.getBoundingClientRect();
+  const b = el.getBoundingClientRect();
+  if (b.top >= a.top && b.bottom <= a.bottom) return;
+  list.scrollTop += (b.top - a.top) - (a.height - b.height) / 2;
+}
 
 function ItemRow({ item, done, now, locked, onPick }) {
   const Icon = ICONS[item.icon] || IcBookOpen;
@@ -35,15 +50,27 @@ function ItemRow({ item, done, now, locked, onPick }) {
 
 export default function CourseSidebar({ title, rows, items, isDone, exam, current, open, phone, onClose }) {
   const here = items.find((i) => i.key === current)?.group || null;
-  const [openRows, setOpenRows] = useState(() => new Set(here ? ['start', here] : ['start']));
-  useEffect(() => { if (here) setOpenRows((s) => (s.has(here) ? s : new Set([...s, here]))); }, [here]);
+  // the student's choices per row; a row never chosen is open when it holds the item on screen
+  const arrive = (c, id) => { if (!id || c[id] !== false) return c; const { [id]: _closed, ...rest } = c; return rest; };
+  const [chosen, setChosen] = useState(() => arrive(readRows(), here));
+  const [hereWas, setHereWas] = useState(here);
+  if (hereWas !== here) { // arriving in another row opens it; moving inside a row changes nothing
+    setHereWas(here);
+    setChosen((c) => arrive(c, here));
+  }
+  useEffect(() => { saveRows(chosen); }, [chosen]);
+  const isOpenRow = (id) => (id in chosen ? !!chosen[id] : id === here);
+  const nav = useRef(null);
+  useEffect(() => { // in sight when the menu opens and when the item on screen changes
+    if (open && current) scrollToCurrent(nav.current, nav.current?.querySelector('[aria-current="page"]'));
+  }, [open, current]);
   useEffect(() => {
     if (!phone || !open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); onClose?.(); } };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [phone, open, onClose]);
-  const toggle = (id) => setOpenRows((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id) => setChosen((c) => ({ ...c, [id]: !isOpenRow(id) }));
   const all = countOf(items, isDone);
   const chapters = rows.filter((r) => r.n).length;
   const pct = all.total ? Math.round((all.done / all.total) * 100) : 0;
@@ -52,7 +79,7 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
   return (
     <>
       {phone && open && <button type="button" className="cm-backdrop" aria-label="Close the course menu" onClick={onClose} data-testid="cm-backdrop" />}
-      <nav id="cm-side" className="cm-side" aria-label="Course contents" data-open={open ? 'true' : 'false'} data-phone={phone || undefined} hidden={!open && !phone} data-testid="cm-sidebar">
+      <nav id="cm-side" ref={nav} className="cm-side" aria-label="Course contents" data-open={open ? 'true' : 'false'} data-phone={phone || undefined} hidden={!open && !phone} data-testid="cm-sidebar">
         <div className="cm-side-head">
           <div className="cm-side-top">
             <span className="cm-side-kicker">Course</span>
@@ -68,7 +95,7 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
             const isStart = r.id === 'start';
             const c = countOf(r.items, isDone);
             const complete = c.total > 0 && c.done === c.total;
-            const isOpen = openRows.has(r.id);
+            const isOpen = isOpenRow(r.id);
             const status = isExam
               ? (exam?.passed ? <span className="cm-row-ok">Completed</span> : examLocked ? <span className="cm-row-lock" data-testid="cm-exam-locked">Locked</span> : <span>Open</span>)
               : isStart ? <span data-testid="cm-row-status-start">{complete ? <span className="cm-row-ok">Completed</span> : 'Begin with this'}</span>
