@@ -1,0 +1,144 @@
+{
+ "chapter": "dsa-ch9",
+ "finished": true,
+ "problem": {
+  "id": "dsa-ch9-grand",
+  "display": "Grand assignment 9",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Rank list with ties",
+  "prompt": "marks[i] is the mark of student i. Write ranks(marks): the rank of each student, in the same order as marks. Rank 1 is the highest mark. Students with equal marks share a rank, and the next rank skips: for 90, 85, 85, 70 the ranks are 1, 2, 2, 4. A student's rank is 1 plus the number of students with a strictly higher mark.",
+  "type": "function",
+  "fn": "ranks",
+  "params": [
+   {
+    "name": "marks",
+    "type": "long[]"
+   }
+  ],
+  "returns": "long[]",
+  "tests": [
+   [
+    [
+     [
+      70,
+      90,
+      85,
+      85
+     ]
+    ],
+    [
+     4,
+     1,
+     2,
+     2
+    ]
+   ],
+   [
+    [
+     []
+    ],
+    []
+   ],
+   [
+    [
+     [
+      50,
+      50,
+      50
+     ]
+    ],
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     4,
+     3,
+     2,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      88,
+      92,
+      75,
+      92,
+      60,
+      88,
+      100
+     ]
+    ],
+    [
+     4,
+     2,
+     6,
+     2,
+     7,
+     4,
+     1
+    ]
+   ],
+   [
+    [
+     [
+      -5,
+      0,
+      -5
+     ]
+    ],
+    [
+     2,
+     1,
+     2
+    ]
+   ]
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "90 is 1st, the two 85s share 2nd, 70 is 4th: 4, 1, 2, 2."
+   },
+   {
+    "test": 1,
+    "why": "No students."
+   },
+   {
+    "test": 2,
+    "why": "All equal: everyone is 1st."
+   }
+  ],
+  "hints": {
+   "idea": "Sort the marks biggest first.",
+   "approach": "The first box where a mark appears in that sorted list is how many marks are higher than it.",
+   "outline": "Store that first box plus 1 for each mark in a dictionary, then look up each student."
+  },
+  "tutorial": {
+   "steps": [
+    "s = sorted(marks, reverse=True), rank_of = {}.",
+    "For each i, if s[i] is not in rank_of yet, rank_of[s[i]] = i + 1.",
+    "Give back rank_of[m] for each m in marks, in the original order."
+   ],
+   "why": "Counting higher marks for every student is O(n squared). Sorting once and remembering the first place of each mark makes it O(n log n)."
+  },
+  "solution": {
+   "python": "def ranks(marks):\n    s = sorted(marks, reverse=True)\n    rank_of = {}\n    for i in range(len(s)):\n        if s[i] not in rank_of:\n            rank_of[s[i]] = i + 1\n    out = []\n    for m in marks:\n        out.append(rank_of[m])\n    return out\n\n",
+   "javascript": "function ranks(marks) {\n  const s = marks.slice().sort((x, y) => y - x);\n  const rankOf = new Map();\n  for (let i = 0; i < s.length; i++) {\n    if (!rankOf.has(s[i])) {\n      rankOf.set(s[i], i + 1);\n    }\n  }\n  const out = [];\n  for (const m of marks) {\n    out.push(rankOf.get(m));\n  }\n  return out;\n}\n\n",
+   "java": "import java.util.*;\n\nclass Solution {\n    public long[] ranks(long[] marks) {\n        long[] s = marks.clone();\n        Arrays.sort(s);\n        int n = s.length;\n        Map<Long, Long> rankOf = new HashMap<>();\n        for (int i = 0; i < n; i++) {\n            long m = s[n - 1 - i];\n            if (!rankOf.containsKey(m)) {\n                rankOf.put(m, (long) i + 1);\n            }\n        }\n        long[] out = new long[n];\n        for (int i = 0; i < n; i++) out[i] = rankOf.get(marks[i]);\n        return out;\n    }\n}\n",
+   "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> ranks(vector<long long> marks) {\n        vector<long long> s = marks;\n        sort(s.begin(), s.end(), greater<long long>());\n        map<long long, long long> rankOf;\n        for (size_t i = 0; i < s.size(); i++) {\n            if (!rankOf.count(s[i])) {\n                rankOf[s[i]] = i + 1;\n            }\n        }\n        vector<long long> out;\n        for (long long m : marks) out.push_back(rankOf[m]);\n        return out;\n    }\n};\n"
+  }
+ }
+}

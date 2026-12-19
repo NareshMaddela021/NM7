@@ -1,0 +1,95 @@
+{
+ "lesson": "dsa-6-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Quick sort picks a pivot, puts smaller numbers on its left, and sorts each side the same way.",
+   "After one partition the pivot is in its final place.",
+   "Good pivots split parts in half: O(n log n) on average.",
+   "Bad pivots, like the last number of a sorted list, give O(n squared).",
+   "It sorts in place, with no extra list, but it is not stable."
+  ],
+  "syntax": [
+   {
+    "code": "def quick_sort(nums):\n    sort_part(nums, 0, len(nums) - 1)\n    return nums\n\ndef sort_part(nums, lo, hi):\n    if lo >= hi:\n        return\n    pivot = nums[hi]\n    i = lo\n    for j in range(lo, hi):\n        if nums[j] < pivot:\n            nums[i], nums[j] = nums[j], nums[i]\n            i += 1\n    nums[i], nums[hi] = nums[hi], nums[i]\n    sort_part(nums, lo, i - 1)\n    sort_part(nums, i + 1, hi)",
+    "note": "Partition around the last number, then sort both sides.",
+    "langs": {
+     "javascript": "function quickSort(nums) {\n  sortPart(nums, 0, nums.length - 1);\n  return nums;\n}\n\nfunction sortPart(nums, lo, hi) {\n  if (lo >= hi) {\n    return;\n  }\n  const pivot = nums[hi];\n  let i = lo;\n  for (let j = lo; j < hi; j++) {\n    if (nums[j] < pivot) {\n      [nums[i], nums[j]] = [nums[j], nums[i]];\n      i += 1;\n    }\n  }\n  [nums[i], nums[hi]] = [nums[hi], nums[i]];\n  sortPart(nums, lo, i - 1);\n  sortPart(nums, i + 1, hi);\n}"
+    }
+   },
+   {
+    "code": "print(quick_sort([7, 2, 1, 8, 6, 3, 5, 4]))",
+    "note": "Sorted smallest first.",
+    "output": "[1, 2, 3, 4, 5, 6, 7, 8]",
+    "langs": {
+     "javascript": "console.log(quickSort([7, 2, 1, 8, 6, 3, 5, 4]));"
+    }
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sorting from lo to i instead of lo to i - 1.",
+    "fix": "The pivot in box i is already final. Including it can make a part that never shrinks."
+   },
+   {
+    "mistake": "Forgetting the base case lo >= hi.",
+    "fix": "A part with 0 or 1 numbers is sorted. Without the check the calls never end."
+   },
+   {
+    "mistake": "Always using the last number as pivot on data that is often already sorted.",
+    "fix": "That is the worst case. Pick the middle number or a random one and swap it to the end first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "After one partition of 7, 2, 1, 8, 6, 3, 5, 4 around 4, where is 4?",
+   "options": [
+    "Box 0",
+    "Box 3",
+    "Box 7"
+   ],
+   "answer": 1,
+   "explain": "Three numbers, 2, 1 and 3, are smaller, so 4 lands in box 3."
+  },
+  {
+   "q": "What is the average time of quick sort?",
+   "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(n squared)"
+   ],
+   "answer": 1,
+   "explain": "Good pivots split each part in about half."
+  },
+  {
+   "q": "When is quick sort with the last number as pivot slowest?",
+   "options": [
+    "On a random list",
+    "On an already sorted list",
+    "On a list of two numbers"
+   ],
+   "answer": 1,
+   "explain": "The pivot is always the biggest, so each part shrinks by only one."
+  },
+  {
+   "q": "Which is true of quick sort but not merge sort?",
+   "options": [
+    "It sorts in place without a second list",
+    "It is always O(n log n)",
+    "It is stable"
+   ],
+   "answer": 0,
+   "explain": "Quick sort swaps inside the list; merge sort builds merged lists."
+  },
+  {
+   "q": "After the pivot lands in box i, which parts are sorted next?",
+   "options": [
+    "lo to i and i to hi",
+    "lo to i - 1 and i + 1 to hi",
+    "Only lo to i - 1"
+   ],
+   "answer": 1,
+   "explain": "The pivot itself is final, so it is left out of both parts."
+  }
+ ]
+}
