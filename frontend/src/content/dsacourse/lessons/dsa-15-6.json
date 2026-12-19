@@ -1,0 +1,1626 @@
+{
+  "lesson": "dsa-15-6",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "A grid of 3 rows and 4 columns with two blocked cells. Each open cell holds the number of routes that reach it moving right or down.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "routes",
+          "cells": [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              0,
+              2,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    "example": "An auto-rickshaw driver in a city of square blocks can only go east or south to reach the station. Some roads are closed. How many routes are there?",
+    "name": "Grid paths (2D DP)",
+    "definition": "Each cell of a grid gets its answer from the cell above and the cell to its left, filled row by row.",
+    "usedIn": "Robots and warehouse carts, city route counts, picture editing and text alignment tables."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-6-q1",
+      "display": "18.5.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Above plus left",
+      "prompt": "unique_paths(rows, cols) counts the routes from the top-left to the bottom-right of an open grid, moving only right or down. The top row and left column are already 1. The line that fills a cell only adds the cell above. Change it so it adds the cell above and the cell to the left.",
+      "type": "function",
+      "fn": "unique_paths",
+      "params": [
+        {
+          "name": "rows",
+          "type": "long"
+        },
+        {
+          "name": "cols",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            3,
+            4
+          ],
+          10
+        ],
+        [
+          [
+            1,
+            5
+          ],
+          1
+        ],
+        [
+          [
+            2,
+            2
+          ],
+          2
+        ],
+        [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        [
+          [
+            3,
+            7
+          ],
+          28
+        ],
+        [
+          [
+            10,
+            10
+          ],
+          48620
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Three rows, four columns: 10 routes."
+        },
+        {
+          "test": 1,
+          "why": "One row: only straight right."
+        },
+        {
+          "test": 2,
+          "why": "Right then down, or down then right."
+        }
+      ],
+      "hints": {
+        "idea": "Every route into a cell comes from above or from the left.",
+        "approach": "So a cell is the sum of two cells.",
+        "outline": "Change the fill line to add ways[y][x - 1] as well."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the top row and the left column with 1.",
+          "Every other cell = above + left.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "The two ways in are separate routes, so their counts add up."
+      },
+      "solution": {
+        "python": "def unique_paths(rows, cols):\n    ways = [[1] * cols for _ in range(rows)]\n    for y in range(1, rows):\n        for x in range(1, cols):\n            ways[y][x] = ways[y - 1][x] + ways[y][x - 1]\n    return ways[rows - 1][cols - 1]\n",
+        "javascript": "function uniquePaths(rows, cols) {\n  const ways = [];\n  for (let y = 0; y < rows; y++) ways.push(new Array(cols).fill(1));\n  for (let y = 1; y < rows; y++) {\n    for (let x = 1; x < cols; x++) {\n      ways[y][x] = ways[y - 1][x] + ways[y][x - 1];\n    }\n  }\n  return ways[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long uniquePaths(long rows, long cols) {\n        long[][] ways = new long[(int) rows][(int) cols];\n        for (long[] row : ways) Arrays.fill(row, 1);\n        for (int y = 1; y < rows; y++) {\n            for (int x = 1; x < cols; x++) {\n                ways[y][x] = ways[y - 1][x] + ways[y][x - 1];\n            }\n        }\n        return ways[(int) rows - 1][(int) cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long uniquePaths(long long rows, long long cols) {\n        vector<vector<long long>> ways(rows, vector<long long>(cols, 1));\n        for (int y = 1; y < rows; y++) {\n            for (int x = 1; x < cols; x++) {\n                ways[y][x] = ways[y - 1][x] + ways[y][x - 1];\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def unique_paths(rows, cols):\n    ways = [[1] * cols for _ in range(rows)]\n    for y in range(1, rows):\n        for x in range(1, cols):\n            ways[y][x] = ways[y - 1][x]\n    return ways[rows - 1][cols - 1]\n",
+        "javascript": "function uniquePaths(rows, cols) {\n  const ways = [];\n  for (let y = 0; y < rows; y++) ways.push(new Array(cols).fill(1));\n  for (let y = 1; y < rows; y++) {\n    for (let x = 1; x < cols; x++) {\n      ways[y][x] = ways[y - 1][x];\n    }\n  }\n  return ways[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long uniquePaths(long rows, long cols) {\n        long[][] ways = new long[(int) rows][(int) cols];\n        for (long[] row : ways) Arrays.fill(row, 1);\n        for (int y = 1; y < rows; y++) {\n            for (int x = 1; x < cols; x++) {\n                ways[y][x] = ways[y - 1][x];\n            }\n        }\n        return ways[(int) rows - 1][(int) cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long uniquePaths(long long rows, long long cols) {\n        vector<vector<long long>> ways(rows, vector<long long>(cols, 1));\n        for (int y = 1; y < rows; y++) {\n            for (int x = 1; x < cols; x++) {\n                ways[y][x] = ways[y - 1][x];\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q2",
+      "display": "18.5.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Around the blocks",
+      "prompt": "grid_paths(grid) counts routes moving right or down. A 1 in the grid is a blocked cell, a 0 is open. Fill the blank (___) so an open cell gets the routes from above plus the routes from the left.",
+      "type": "function",
+      "fn": "grid_paths",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The grid from the lesson: 4 routes."
+        },
+        {
+          "test": 1,
+          "why": "An open 2 by 2 grid: 2 routes."
+        },
+        {
+          "test": 2,
+          "why": "Both ways out of the start are blocked."
+        }
+      ],
+      "hints": {
+        "idea": "An open cell adds two numbers.",
+        "approach": "above and left are already worked out on the lines before.",
+        "outline": "The blank is above + left."
+      },
+      "tutorial": {
+        "steps": [
+          "A blocked cell gets 0.",
+          "The start cell gets 1 if it is open.",
+          "Every other open cell gets above + left (0 past the edge).",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Treating a missing cell past the edge as 0 makes the edge cells copy the cell before them."
+      },
+      "solution": {
+        "python": "def grid_paths(grid):\n    rows, cols = len(grid), len(grid[0])\n    ways = [[0] * cols for _ in range(rows)]\n    for y in range(rows):\n        for x in range(cols):\n            if grid[y][x] == 1:\n                ways[y][x] = 0\n            elif y == 0 and x == 0:\n                ways[y][x] = 1\n            else:\n                above = ways[y - 1][x] if y > 0 else 0\n                left = ways[y][x - 1] if x > 0 else 0\n                ways[y][x] = above + left\n    return ways[rows - 1][cols - 1]\n",
+        "javascript": "function gridPaths(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const ways = [];\n  for (let y = 0; y < rows; y++) ways.push(new Array(cols).fill(0));\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      if (grid[y][x] === 1) {\n        ways[y][x] = 0;\n      } else if (y === 0 && x === 0) {\n        ways[y][x] = 1;\n      } else {\n        const above = y > 0 ? ways[y - 1][x] : 0;\n        const left = x > 0 ? ways[y][x - 1] : 0;\n        ways[y][x] = above + left;\n      }\n    }\n  }\n  return ways[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long gridPaths(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] ways = new long[rows][cols];\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    ways[y][x] = 0;\n                } else if (y == 0 && x == 0) {\n                    ways[y][x] = 1;\n                } else {\n                    long above = y > 0 ? ways[y - 1][x] : 0;\n                    long left = x > 0 ? ways[y][x - 1] : 0;\n                    ways[y][x] = above + left;\n                }\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long gridPaths(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> ways(rows, vector<long long>(cols, 0));\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    ways[y][x] = 0;\n                } else if (y == 0 && x == 0) {\n                    ways[y][x] = 1;\n                } else {\n                    long long above = y > 0 ? ways[y - 1][x] : 0;\n                    long long left = x > 0 ? ways[y][x - 1] : 0;\n                    ways[y][x] = above + left;\n                }\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def grid_paths(grid):\n    rows, cols = len(grid), len(grid[0])\n    ways = [[0] * cols for _ in range(rows)]\n    for y in range(rows):\n        for x in range(cols):\n            if grid[y][x] == 1:\n                ways[y][x] = 0\n            elif y == 0 and x == 0:\n                ways[y][x] = 1\n            else:\n                above = ways[y - 1][x] if y > 0 else 0\n                left = ways[y][x - 1] if x > 0 else 0\n                ways[y][x] = ___\n    return ways[rows - 1][cols - 1]\n",
+        "javascript": "function gridPaths(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const ways = [];\n  for (let y = 0; y < rows; y++) ways.push(new Array(cols).fill(0));\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      if (grid[y][x] === 1) {\n        ways[y][x] = 0;\n      } else if (y === 0 && x === 0) {\n        ways[y][x] = 1;\n      } else {\n        const above = y > 0 ? ways[y - 1][x] : 0;\n        const left = x > 0 ? ways[y][x - 1] : 0;\n        ways[y][x] = ___;\n      }\n    }\n  }\n  return ways[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long gridPaths(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] ways = new long[rows][cols];\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    ways[y][x] = 0;\n                } else if (y == 0 && x == 0) {\n                    ways[y][x] = 1;\n                } else {\n                    long above = y > 0 ? ways[y - 1][x] : 0;\n                    long left = x > 0 ? ways[y][x - 1] : 0;\n                    ways[y][x] = ___;\n                }\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long gridPaths(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> ways(rows, vector<long long>(cols, 0));\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    ways[y][x] = 0;\n                } else if (y == 0 && x == 0) {\n                    ways[y][x] = 1;\n                } else {\n                    long long above = y > 0 ? ways[y - 1][x] : 0;\n                    long long left = x > 0 ? ways[y][x - 1] : 0;\n                    ways[y][x] = ___;\n                }\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q3",
+      "display": "18.5.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Collect the most coins",
+      "prompt": "Each cell of the grid holds some coins (0 or more). Start at the top-left, move only right or down, and end at the bottom-right. Give back the most coins you can collect, counting the first and the last cell.",
+      "type": "function",
+      "fn": "max_coins_path",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                1,
+                5,
+                1
+              ],
+              [
+                4,
+                2,
+                1
+              ]
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0,
+                9
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 3, 5, 2, 1: 12 coins."
+        },
+        {
+          "test": 1,
+          "why": "Only one cell."
+        },
+        {
+          "test": 2,
+          "why": "One row: you collect every cell."
+        }
+      ],
+      "hints": {
+        "idea": "Now a cell keeps a largest total, not a count.",
+        "approach": "best[y][x] = grid[y][x] + the larger of the cell above and the cell to the left.",
+        "outline": "On the top row only the left is possible; on the left column only above."
+      },
+      "tutorial": {
+        "steps": [
+          "best of the start = its coins.",
+          "Top row: add the cell to the left. Left column: add the cell above.",
+          "Other cells: add the larger of above and left.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "The same grid table, keeping the best total instead of adding the routes."
+      },
+      "solution": {
+        "python": "def max_coins_path(grid):\n    rows, cols = len(grid), len(grid[0])\n    best = [[0] * cols for _ in range(rows)]\n    for y in range(rows):\n        for x in range(cols):\n            if y == 0 and x == 0:\n                before = 0\n            elif y == 0:\n                before = best[y][x - 1]\n            elif x == 0:\n                before = best[y - 1][x]\n            else:\n                before = max(best[y - 1][x], best[y][x - 1])\n            best[y][x] = grid[y][x] + before\n    return best[rows - 1][cols - 1]\n",
+        "javascript": "function maxCoinsPath(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const best = [];\n  for (let y = 0; y < rows; y++) best.push(new Array(cols).fill(0));\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      let before = 0;\n      if (y === 0 && x > 0) before = best[y][x - 1];\n      else if (x === 0 && y > 0) before = best[y - 1][x];\n      else if (y > 0 && x > 0) before = Math.max(best[y - 1][x], best[y][x - 1]);\n      best[y][x] = grid[y][x] + before;\n    }\n  }\n  return best[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long maxCoinsPath(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] best = new long[rows][cols];\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                long before = 0;\n                if (y == 0 && x > 0) before = best[y][x - 1];\n                else if (x == 0 && y > 0) before = best[y - 1][x];\n                else if (y > 0 && x > 0) before = Math.max(best[y - 1][x], best[y][x - 1]);\n                best[y][x] = grid[y][x] + before;\n            }\n        }\n        return best[rows - 1][cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long maxCoinsPath(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> best(rows, vector<long long>(cols, 0));\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                long long before = 0;\n                if (y == 0 && x > 0) before = best[y][x - 1];\n                else if (x == 0 && y > 0) before = best[y - 1][x];\n                else if (y > 0 && x > 0) before = max(best[y - 1][x], best[y][x - 1]);\n                best[y][x] = grid[y][x] + before;\n            }\n        }\n        return best[rows - 1][cols - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q4",
+      "display": "18.5.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "Three ways to move",
+      "prompt": "Now a move can go right, down, or diagonally down-right (one row down and one column right). Count the routes from the top-left to the bottom-right of an open grid.",
+      "type": "function",
+      "fn": "paths_diagonal",
+      "params": [
+        {
+          "name": "rows",
+          "type": "long"
+        },
+        {
+          "name": "cols",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            2,
+            2
+          ],
+          3
+        ],
+        [
+          [
+            1,
+            4
+          ],
+          1
+        ],
+        [
+          [
+            3,
+            3
+          ],
+          13
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          5
+        ],
+        [
+          [
+            4,
+            4
+          ],
+          63
+        ],
+        [
+          [
+            5,
+            3
+          ],
+          41
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Right-down, down-right, or one diagonal step: 3."
+        },
+        {
+          "test": 1,
+          "why": "One row: straight right."
+        },
+        {
+          "test": 2,
+          "why": "Each cell adds above, left and up-left: 13."
+        }
+      ],
+      "hints": {
+        "idea": "A third way into a cell: from up-left.",
+        "approach": "cell = above + left + up-left.",
+        "outline": "Edges are still 1; fill the rest with the three-cell sum."
+      },
+      "tutorial": {
+        "steps": [
+          "Top row and left column are 1.",
+          "Every other cell = above + left + up-left.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Each allowed move adds one more cell to look back at."
+      },
+      "solution": {
+        "python": "def paths_diagonal(rows, cols):\n    ways = [[1] * cols for _ in range(rows)]\n    for y in range(1, rows):\n        for x in range(1, cols):\n            ways[y][x] = ways[y - 1][x] + ways[y][x - 1] + ways[y - 1][x - 1]\n    return ways[rows - 1][cols - 1]\n",
+        "javascript": "function pathsDiagonal(rows, cols) {\n  const ways = [];\n  for (let y = 0; y < rows; y++) ways.push(new Array(cols).fill(1));\n  for (let y = 1; y < rows; y++) {\n    for (let x = 1; x < cols; x++) {\n      ways[y][x] = ways[y - 1][x] + ways[y][x - 1] + ways[y - 1][x - 1];\n    }\n  }\n  return ways[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long pathsDiagonal(long rows, long cols) {\n        long[][] ways = new long[(int) rows][(int) cols];\n        for (long[] row : ways) Arrays.fill(row, 1);\n        for (int y = 1; y < rows; y++) {\n            for (int x = 1; x < cols; x++) {\n                ways[y][x] = ways[y - 1][x] + ways[y][x - 1] + ways[y - 1][x - 1];\n            }\n        }\n        return ways[(int) rows - 1][(int) cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long pathsDiagonal(long long rows, long long cols) {\n        vector<vector<long long>> ways(rows, vector<long long>(cols, 1));\n        for (int y = 1; y < rows; y++) {\n            for (int x = 1; x < cols; x++) {\n                ways[y][x] = ways[y - 1][x] + ways[y][x - 1] + ways[y - 1][x - 1];\n            }\n        }\n        return ways[rows - 1][cols - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q5",
+      "display": "18.5.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Cheapest route",
+      "prompt": "Each cell has a toll (0 or more). Moving only right or down from the top-left to the bottom-right, give back the smallest total toll, counting the first and the last cell.",
+      "type": "function",
+      "fn": "min_path_sum",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                1,
+                5,
+                1
+              ],
+              [
+                4,
+                2,
+                1
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ]
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                5,
+                1
+              ],
+              [
+                1,
+                5
+              ]
+            ]
+          ],
+          11
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          6
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "1, 3, 1, 1, 1: 7."
+        },
+        {
+          "test": 1,
+          "why": "1, 2, 3, 6: 12."
+        },
+        {
+          "test": 2,
+          "why": "A single free cell."
+        }
+      ],
+      "hints": {
+        "idea": "Same as collecting coins, but keep the smaller total.",
+        "approach": "best[y][x] = grid[y][x] + the smaller of above and left.",
+        "outline": "Edges only have one way in."
+      },
+      "tutorial": {
+        "steps": [
+          "best of the start = its toll.",
+          "Top row adds from the left; left column adds from above.",
+          "Other cells add the smaller of above and left.",
+          "Give back the bottom-right cell."
+        ],
+        "why": "Swapping max for min turns the best-route table into a cheapest-route table."
+      },
+      "solution": {
+        "python": "def min_path_sum(grid):\n    rows, cols = len(grid), len(grid[0])\n    best = [[0] * cols for _ in range(rows)]\n    for y in range(rows):\n        for x in range(cols):\n            if y == 0 and x == 0:\n                before = 0\n            elif y == 0:\n                before = best[y][x - 1]\n            elif x == 0:\n                before = best[y - 1][x]\n            else:\n                before = min(best[y - 1][x], best[y][x - 1])\n            best[y][x] = grid[y][x] + before\n    return best[rows - 1][cols - 1]\n",
+        "javascript": "function minPathSum(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const best = [];\n  for (let y = 0; y < rows; y++) best.push(new Array(cols).fill(0));\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      let before = 0;\n      if (y === 0 && x > 0) before = best[y][x - 1];\n      else if (x === 0 && y > 0) before = best[y - 1][x];\n      else if (y > 0 && x > 0) before = Math.min(best[y - 1][x], best[y][x - 1]);\n      best[y][x] = grid[y][x] + before;\n    }\n  }\n  return best[rows - 1][cols - 1];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minPathSum(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] best = new long[rows][cols];\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                long before = 0;\n                if (y == 0 && x > 0) before = best[y][x - 1];\n                else if (x == 0 && y > 0) before = best[y - 1][x];\n                else if (y > 0 && x > 0) before = Math.min(best[y - 1][x], best[y][x - 1]);\n                best[y][x] = grid[y][x] + before;\n            }\n        }\n        return best[rows - 1][cols - 1];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minPathSum(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> best(rows, vector<long long>(cols, 0));\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                long long before = 0;\n                if (y == 0 && x > 0) before = best[y][x - 1];\n                else if (x == 0 && y > 0) before = best[y - 1][x];\n                else if (y > 0 && x > 0) before = min(best[y - 1][x], best[y][x - 1]);\n                best[y][x] = grid[y][x] + before;\n            }\n        }\n        return best[rows - 1][cols - 1];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q6",
+      "display": "18.5.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Cheapest route with walls",
+      "prompt": "Now a cell with -1 is a wall you cannot enter; other cells hold a toll (0 or more). Moving right or down, give back the smallest total toll from the top-left to the bottom-right, or -1 if the corner cannot be reached.",
+      "type": "function",
+      "fn": "min_path_walls",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                1,
+                -1,
+                1
+              ],
+              [
+                4,
+                2,
+                1
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                -1
+              ],
+              [
+                -1,
+                1
+              ]
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              [
+                -1,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          -1
+        ],
+        [
+          [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              [
+                1,
+                9,
+                9
+              ],
+              [
+                1,
+                -1,
+                9
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                -1
+              ]
+            ]
+          ],
+          -1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Around the wall: 1, 3, 1, 1, 1 = 7."
+        },
+        {
+          "test": 1,
+          "why": "Both ways out of the start are walls."
+        },
+        {
+          "test": 2,
+          "why": "The start itself is a wall."
+        }
+      ],
+      "hints": {
+        "idea": "A wall and a cell that cannot be reached should both say \"no route\".",
+        "approach": "Use a very big number (or none) for such cells, and skip them when choosing.",
+        "outline": "Mark walls as unreachable. For other cells take the smaller reachable neighbour; if neither is reachable, this cell is unreachable too."
+      },
+      "tutorial": {
+        "steps": [
+          "Use a big number to mean no route.",
+          "A wall gets no route. The start gets its toll if it is not a wall.",
+          "Other cells: the smaller of above and left; if both are no route, this one is too.",
+          "At the end, no route becomes -1."
+        ],
+        "why": "A special value for unreachable cells keeps the min rule working without extra cases."
+      },
+      "solution": {
+        "python": "def min_path_walls(grid):\n    rows, cols = len(grid), len(grid[0])\n    none = 10 ** 18\n    best = [[none] * cols for _ in range(rows)]\n    for y in range(rows):\n        for x in range(cols):\n            if grid[y][x] == -1:\n                continue\n            if y == 0 and x == 0:\n                best[y][x] = grid[y][x]\n                continue\n            above = best[y - 1][x] if y > 0 else none\n            left = best[y][x - 1] if x > 0 else none\n            before = min(above, left)\n            if before < none:\n                best[y][x] = grid[y][x] + before\n    answer = best[rows - 1][cols - 1]\n    return answer if answer < none else -1\n",
+        "javascript": "function minPathWalls(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const none = Infinity;\n  const best = [];\n  for (let y = 0; y < rows; y++) best.push(new Array(cols).fill(none));\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      if (grid[y][x] === -1) continue;\n      if (y === 0 && x === 0) {\n        best[y][x] = grid[y][x];\n        continue;\n      }\n      const above = y > 0 ? best[y - 1][x] : none;\n      const left = x > 0 ? best[y][x - 1] : none;\n      const before = Math.min(above, left);\n      if (before < none) best[y][x] = grid[y][x] + before;\n    }\n  }\n  const answer = best[rows - 1][cols - 1];\n  return answer < none ? answer : -1;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minPathWalls(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long none = Long.MAX_VALUE;\n        long[][] best = new long[rows][cols];\n        for (long[] row : best) Arrays.fill(row, none);\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == -1) continue;\n                if (y == 0 && x == 0) {\n                    best[y][x] = grid[y][x];\n                    continue;\n                }\n                long above = y > 0 ? best[y - 1][x] : none;\n                long left = x > 0 ? best[y][x - 1] : none;\n                long before = Math.min(above, left);\n                if (before < none) best[y][x] = grid[y][x] + before;\n            }\n        }\n        long answer = best[rows - 1][cols - 1];\n        return answer < none ? answer : -1;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minPathWalls(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        const long long none = LLONG_MAX;\n        vector<vector<long long>> best(rows, vector<long long>(cols, none));\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == -1) continue;\n                if (y == 0 && x == 0) {\n                    best[y][x] = grid[y][x];\n                    continue;\n                }\n                long long above = y > 0 ? best[y - 1][x] : none;\n                long long left = x > 0 ? best[y][x - 1] : none;\n                long long before = min(above, left);\n                if (before < none) best[y][x] = grid[y][x] + before;\n            }\n        }\n        long long answer = best[rows - 1][cols - 1];\n        return answer < none ? answer : -1;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q7",
+      "display": "18.5.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Down the triangle",
+      "prompt": "A triangle of numbers has 1 number in row 0, 2 in row 1, and so on. From number j in one row you may step to number j or j + 1 in the next row. Start at the top and give back the smallest total down to the bottom row.",
+      "type": "function",
+      "fn": "triangle_min",
+      "params": [
+        {
+          "name": "tri",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                6,
+                5,
+                7
+              ],
+              [
+                4,
+                1,
+                8,
+                3
+              ]
+            ]
+          ],
+          11
+        ],
+        [
+          [
+            [
+              [
+                -10
+              ]
+            ]
+          ],
+          -10
+        ],
+        [
+          [
+            [
+              [
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                5
+              ],
+              [
+                9,
+                6
+              ],
+              [
+                4,
+                6,
+                8
+              ],
+              [
+                0,
+                7,
+                1,
+                5
+              ]
+            ]
+          ],
+          18
+        ],
+        [
+          [
+            [
+              [
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "2, 3, 5, 1: 11."
+        },
+        {
+          "test": 1,
+          "why": "One number."
+        },
+        {
+          "test": 2,
+          "why": "1 + 2."
+        }
+      ],
+      "hints": {
+        "idea": "Work from the bottom row up: then each number has exactly two numbers below it to choose from.",
+        "approach": "below[j] = tri[row][j] + the smaller of below[j] and below[j + 1] of the row under it.",
+        "outline": "Start with a copy of the bottom row and update it row by row upward; the answer is the first box."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy the bottom row.",
+          "For each row from the second last up to the top, replace box j with tri[row][j] + the smaller of boxes j and j + 1.",
+          "Give back box 0."
+        ],
+        "why": "Filling from the bottom gives every cell exactly the two choices it needs."
+      },
+      "solution": {
+        "python": "def triangle_min(tri):\n    below = list(tri[-1])\n    for row in range(len(tri) - 2, -1, -1):\n        for j in range(row + 1):\n            below[j] = tri[row][j] + min(below[j], below[j + 1])\n    return below[0]\n",
+        "javascript": "function triangleMin(tri) {\n  const below = [...tri[tri.length - 1]];\n  for (let row = tri.length - 2; row >= 0; row--) {\n    for (let j = 0; j <= row; j++) {\n      below[j] = tri[row][j] + Math.min(below[j], below[j + 1]);\n    }\n  }\n  return below[0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long triangleMin(long[][] tri) {\n        long[] below = tri[tri.length - 1].clone();\n        for (int row = tri.length - 2; row >= 0; row--) {\n            for (int j = 0; j <= row; j++) {\n                below[j] = tri[row][j] + Math.min(below[j], below[j + 1]);\n            }\n        }\n        return below[0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long triangleMin(vector<vector<long long>> tri) {\n        vector<long long> below = tri.back();\n        for (int row = (int) tri.size() - 2; row >= 0; row--) {\n            for (int j = 0; j <= row; j++) {\n                below[j] = tri[row][j] + min(below[j], below[j + 1]);\n            }\n        }\n        return below[0];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q8",
+      "display": "18.5.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Largest square of 1s",
+      "prompt": "A grid holds 0s and 1s. Give back the side length of the largest square made only of 1s.",
+      "type": "function",
+      "fn": "largest_square",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          3
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "A 2 by 2 block of 1s in the middle rows."
+        },
+        {
+          "test": 1,
+          "why": "Single 1s only."
+        },
+        {
+          "test": 2,
+          "why": "No 1 at all."
+        }
+      ],
+      "hints": {
+        "idea": "Let side[y][x] be the largest square of 1s whose bottom-right corner is cell (y, x).",
+        "approach": "A 1 cell can grow the squares ending above, left and up-left.",
+        "outline": "side[y][x] = 1 + the smallest of those three (only for a 1 cell; 0 cells get 0). Keep the largest side seen."
+      },
+      "tutorial": {
+        "steps": [
+          "Make a table of the same size, all 0.",
+          "For a 1 cell on the top row or left column, side is 1.",
+          "For other 1 cells, side = 1 + the smallest of above, left and up-left.",
+          "Give back the largest side."
+        ],
+        "why": "A square needs all three neighbours to be squares too, so the smallest of them limits it."
+      },
+      "solution": {
+        "python": "def largest_square(grid):\n    rows, cols = len(grid), len(grid[0])\n    side = [[0] * cols for _ in range(rows)]\n    biggest = 0\n    for y in range(rows):\n        for x in range(cols):\n            if grid[y][x] == 1:\n                if y == 0 or x == 0:\n                    side[y][x] = 1\n                else:\n                    side[y][x] = 1 + min(side[y - 1][x], side[y][x - 1], side[y - 1][x - 1])\n                biggest = max(biggest, side[y][x])\n    return biggest\n",
+        "javascript": "function largestSquare(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const side = [];\n  for (let y = 0; y < rows; y++) side.push(new Array(cols).fill(0));\n  let biggest = 0;\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      if (grid[y][x] === 1) {\n        if (y === 0 || x === 0) side[y][x] = 1;\n        else side[y][x] = 1 + Math.min(side[y - 1][x], side[y][x - 1], side[y - 1][x - 1]);\n        biggest = Math.max(biggest, side[y][x]);\n      }\n    }\n  }\n  return biggest;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long largestSquare(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] side = new long[rows][cols];\n        long biggest = 0;\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    if (y == 0 || x == 0) side[y][x] = 1;\n                    else side[y][x] = 1 + Math.min(side[y - 1][x], Math.min(side[y][x - 1], side[y - 1][x - 1]));\n                    biggest = Math.max(biggest, side[y][x]);\n                }\n            }\n        }\n        return biggest;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long largestSquare(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> side(rows, vector<long long>(cols, 0));\n        long long biggest = 0;\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    if (y == 0 || x == 0) side[y][x] = 1;\n                    else side[y][x] = 1 + min({side[y - 1][x], side[y][x - 1], side[y - 1][x - 1]});\n                    biggest = max(biggest, side[y][x]);\n                }\n            }\n        }\n        return biggest;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q9",
+      "display": "18.5.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Enough health to the end",
+      "prompt": "A hero walks from the top-left to the bottom-right of a grid, moving right or down. Each cell adds to health (a positive number) or takes it away (a negative number). Health must stay at least 1 at every moment, including the first and last cells. Give back the smallest starting health that makes it.",
+      "type": "function",
+      "fn": "min_start_health",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                -2,
+                -3,
+                3
+              ],
+              [
+                -5,
+                -10,
+                1
+              ],
+              [
+                10,
+                30,
+                -5
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                5
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                -5
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              [
+                1,
+                -3,
+                3
+              ],
+              [
+                0,
+                -2,
+                0
+              ],
+              [
+                -3,
+                -3,
+                -3
+              ]
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                -4,
+                0
+              ]
+            ]
+          ],
+          1
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Go right, right, down, down: start with 7 and health never drops below 1."
+        },
+        {
+          "test": 1,
+          "why": "Nothing changes: 1 is enough."
+        },
+        {
+          "test": 2,
+          "why": "A gift cell: still at least 1 to start."
+        }
+      ],
+      "hints": {
+        "idea": "Going forward, you do not know what is coming. Go backward from the end instead.",
+        "approach": "need[y][x] = the health needed when you step into cell (y, x). At the last cell it is the larger of 1 and 1 - its value.",
+        "outline": "For other cells: next = the smaller need of the cell below and the cell to the right; need = the larger of 1 and next - grid[y][x]."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill the table from the bottom-right corner back to the top-left.",
+          "For each cell, pick the easier next cell (smaller need).",
+          "need = the larger of 1 and that next need minus this cell.",
+          "Give back the need of the top-left cell."
+        ],
+        "why": "Some DP problems only work in reverse: the future decides what you need now."
+      },
+      "solution": {
+        "python": "def min_start_health(grid):\n    rows, cols = len(grid), len(grid[0])\n    big = 10 ** 18\n    need = [[big] * (cols + 1) for _ in range(rows + 1)]\n    need[rows][cols - 1] = 1\n    need[rows - 1][cols] = 1\n    for y in range(rows - 1, -1, -1):\n        for x in range(cols - 1, -1, -1):\n            nxt = min(need[y + 1][x], need[y][x + 1])\n            need[y][x] = max(1, nxt - grid[y][x])\n    return need[0][0]\n",
+        "javascript": "function minStartHealth(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const need = [];\n  for (let y = 0; y <= rows; y++) need.push(new Array(cols + 1).fill(Infinity));\n  need[rows][cols - 1] = 1;\n  need[rows - 1][cols] = 1;\n  for (let y = rows - 1; y >= 0; y--) {\n    for (let x = cols - 1; x >= 0; x--) {\n      const next = Math.min(need[y + 1][x], need[y][x + 1]);\n      need[y][x] = Math.max(1, next - grid[y][x]);\n    }\n  }\n  return need[0][0];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long minStartHealth(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long big = Long.MAX_VALUE / 4;\n        long[][] need = new long[rows + 1][cols + 1];\n        for (long[] row : need) Arrays.fill(row, big);\n        need[rows][cols - 1] = 1;\n        need[rows - 1][cols] = 1;\n        for (int y = rows - 1; y >= 0; y--) {\n            for (int x = cols - 1; x >= 0; x--) {\n                long next = Math.min(need[y + 1][x], need[y][x + 1]);\n                need[y][x] = Math.max(1, next - grid[y][x]);\n            }\n        }\n        return need[0][0];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long minStartHealth(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        const long long big = LLONG_MAX / 4;\n        vector<vector<long long>> need(rows + 1, vector<long long>(cols + 1, big));\n        need[rows][cols - 1] = 1;\n        need[rows - 1][cols] = 1;\n        for (int y = rows - 1; y >= 0; y--) {\n            for (int x = cols - 1; x >= 0; x--) {\n                long long next = min(need[y + 1][x], need[y][x + 1]);\n                need[y][x] = max(1LL, next - grid[y][x]);\n            }\n        }\n        return need[0][0];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Filling the table from the top-left, adding up values.",
+        "why": "The lowest point on the way matters, not the total; working backward from the end handles it."
+      }
+    },
+    {
+      "id": "dsa-15-6-q10",
+      "display": "18.5.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Gold mine",
+      "prompt": "A gold mine is a grid; each cell holds some gold. A miner starts in any row of the first column. From a cell he may move to the next column: straight right, right and one row up, or right and one row down. Give back the most gold he can collect by the last column.",
+      "type": "function",
+      "fn": "gold_mine",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                1,
+                3,
+                3
+              ],
+              [
+                2,
+                1,
+                4
+              ],
+              [
+                0,
+                6,
+                4
+              ]
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              [
+                1,
+                3,
+                1,
+                5
+              ],
+              [
+                2,
+                2,
+                4,
+                1
+              ],
+              [
+                5,
+                0,
+                2,
+                3
+              ],
+              [
+                0,
+                6,
+                1,
+                2
+              ]
+            ]
+          ],
+          16
+        ],
+        [
+          [
+            [
+              [
+                7
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              [
+                10
+              ],
+              [
+                20
+              ]
+            ]
+          ],
+          20
+        ],
+        [
+          [
+            [
+              [
+                10,
+                33,
+                13,
+                15
+              ],
+              [
+                22,
+                21,
+                4,
+                1
+              ],
+              [
+                5,
+                0,
+                2,
+                3
+              ],
+              [
+                0,
+                6,
+                14,
+                2
+              ]
+            ]
+          ],
+          83
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Start at 2, move right and down to 6, then right to 4: 12."
+        },
+        {
+          "test": 1,
+          "why": "Start at 5, then 2 (up), 4 (straight) and 5 (up): 16."
+        },
+        {
+          "test": 2,
+          "why": "One cell."
+        }
+      ],
+      "hints": {
+        "idea": "Fill the table column by column, from left to right.",
+        "approach": "best[y][x] = grid[y][x] + the largest of the three cells it could come from in column x - 1.",
+        "outline": "Column 0 is just the grid. Rows outside the grid are skipped. The answer is the largest box in the last column."
+      },
+      "tutorial": {
+        "steps": [
+          "Copy column 0 of the grid into the table.",
+          "For each next column and each row, look at rows y - 1, y and y + 1 of the column before (if they exist).",
+          "Add the largest of them to this cell.",
+          "Give back the largest box of the last column."
+        ],
+        "why": "Here the table moves across columns instead of down rows: pick the order where every box needs only boxes already filled."
+      },
+      "solution": {
+        "python": "def gold_mine(grid):\n    rows, cols = len(grid), len(grid[0])\n    best = [[0] * cols for _ in range(rows)]\n    for y in range(rows):\n        best[y][0] = grid[y][0]\n    for x in range(1, cols):\n        for y in range(rows):\n            came = best[y][x - 1]\n            if y > 0:\n                came = max(came, best[y - 1][x - 1])\n            if y < rows - 1:\n                came = max(came, best[y + 1][x - 1])\n            best[y][x] = grid[y][x] + came\n    return max(best[y][cols - 1] for y in range(rows))\n",
+        "javascript": "function goldMine(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const best = [];\n  for (let y = 0; y < rows; y++) best.push(new Array(cols).fill(0));\n  for (let y = 0; y < rows; y++) best[y][0] = grid[y][0];\n  for (let x = 1; x < cols; x++) {\n    for (let y = 0; y < rows; y++) {\n      let came = best[y][x - 1];\n      if (y > 0) came = Math.max(came, best[y - 1][x - 1]);\n      if (y < rows - 1) came = Math.max(came, best[y + 1][x - 1]);\n      best[y][x] = grid[y][x] + came;\n    }\n  }\n  let answer = 0;\n  for (let y = 0; y < rows; y++) answer = Math.max(answer, best[y][cols - 1]);\n  return answer;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long goldMine(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] best = new long[rows][cols];\n        for (int y = 0; y < rows; y++) best[y][0] = grid[y][0];\n        for (int x = 1; x < cols; x++) {\n            for (int y = 0; y < rows; y++) {\n                long came = best[y][x - 1];\n                if (y > 0) came = Math.max(came, best[y - 1][x - 1]);\n                if (y < rows - 1) came = Math.max(came, best[y + 1][x - 1]);\n                best[y][x] = grid[y][x] + came;\n            }\n        }\n        long answer = 0;\n        for (int y = 0; y < rows; y++) answer = Math.max(answer, best[y][cols - 1]);\n        return answer;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long goldMine(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> best(rows, vector<long long>(cols, 0));\n        for (int y = 0; y < rows; y++) best[y][0] = grid[y][0];\n        for (int x = 1; x < cols; x++) {\n            for (int y = 0; y < rows; y++) {\n                long long came = best[y][x - 1];\n                if (y > 0) came = max(came, best[y - 1][x - 1]);\n                if (y < rows - 1) came = max(came, best[y + 1][x - 1]);\n                best[y][x] = grid[y][x] + came;\n            }\n        }\n        long long answer = 0;\n        for (int y = 0; y < rows; y++) answer = max(answer, best[y][cols - 1]);\n        return answer;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-6-q11",
+      "display": "Assignment 18.5",
+      "kind": "assignment",
+      "level": "Medium",
+      "title": "Count the squares",
+      "prompt": "A grid holds 0s and 1s. Count every square (of any size) made only of 1s.",
+      "type": "function",
+      "fn": "count_squares",
+      "params": [
+        {
+          "name": "grid",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          15
+        ],
+        [
+          [
+            [
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ],
+          7
+        ],
+        [
+          [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                1
+              ]
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          5
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "10 squares of side 1, 4 of side 2 and 1 of side 3: 15."
+        },
+        {
+          "test": 1,
+          "why": "6 squares of side 1 and 1 of side 2: 7."
+        },
+        {
+          "test": 2,
+          "why": "No 1 at all."
+        }
+      ],
+      "hints": {
+        "idea": "Use the largest-square table: side[y][x] for the largest square ending at (y, x).",
+        "approach": "A cell with side 3 is the corner of one square of side 1, one of side 2 and one of side 3.",
+        "outline": "So add up every box of the side table."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill side[y][x] like in the largest square problem.",
+          "Add every box of the table into a total.",
+          "Give back the total."
+        ],
+        "why": "Each box counts the squares that end at that cell, so the sum counts every square once."
+      },
+      "solution": {
+        "python": "def count_squares(grid):\n    rows, cols = len(grid), len(grid[0])\n    side = [[0] * cols for _ in range(rows)]\n    total = 0\n    for y in range(rows):\n        for x in range(cols):\n            if grid[y][x] == 1:\n                if y == 0 or x == 0:\n                    side[y][x] = 1\n                else:\n                    side[y][x] = 1 + min(side[y - 1][x], side[y][x - 1], side[y - 1][x - 1])\n                total += side[y][x]\n    return total\n",
+        "javascript": "function countSquares(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const side = [];\n  for (let y = 0; y < rows; y++) side.push(new Array(cols).fill(0));\n  let total = 0;\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      if (grid[y][x] === 1) {\n        if (y === 0 || x === 0) side[y][x] = 1;\n        else side[y][x] = 1 + Math.min(side[y - 1][x], side[y][x - 1], side[y - 1][x - 1]);\n        total += side[y][x];\n      }\n    }\n  }\n  return total;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long countSquares(long[][] grid) {\n        int rows = grid.length, cols = grid[0].length;\n        long[][] side = new long[rows][cols];\n        long total = 0;\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    if (y == 0 || x == 0) side[y][x] = 1;\n                    else side[y][x] = 1 + Math.min(side[y - 1][x], Math.min(side[y][x - 1], side[y - 1][x - 1]));\n                    total += side[y][x];\n                }\n            }\n        }\n        return total;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long countSquares(vector<vector<long long>> grid) {\n        int rows = grid.size(), cols = grid[0].size();\n        vector<vector<long long>> side(rows, vector<long long>(cols, 0));\n        long long total = 0;\n        for (int y = 0; y < rows; y++) {\n            for (int x = 0; x < cols; x++) {\n                if (grid[y][x] == 1) {\n                    if (y == 0 || x == 0) side[y][x] = 1;\n                    else side[y][x] = 1 + min({side[y - 1][x], side[y][x - 1], side[y - 1][x - 1]});\n                    total += side[y][x];\n                }\n            }\n        }\n        return total;\n    }\n};\n"
+      }
+    }
+  ]
+}

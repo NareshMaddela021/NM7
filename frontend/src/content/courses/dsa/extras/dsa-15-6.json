@@ -1,0 +1,107 @@
+{
+  "lesson": "dsa-15-6",
+  "cheatSheet": {
+    "keyPoints": [
+      "A cell is reached from above or from the left, so its routes are above + left.",
+      "A blocked cell has 0 routes; a missing cell past the edge counts as 0.",
+      "For a best or cheapest route, take the larger or smaller of above and left, plus this cell.",
+      "Fill in an order where every cell you need is already done: row by row, column by column, or backward.",
+      "Rows times columns steps."
+    ],
+    "syntax": [
+      {
+        "code": "ways = [[1] * cols for _ in range(rows)]\nfor y in range(1, rows):\n    for x in range(1, cols):\n        ways[y][x] = ways[y - 1][x] + ways[y][x - 1]",
+        "note": "Routes in an open grid.",
+        "langs": {
+          "javascript": "const ways = [];\nfor (let y = 0; y < rows; y++) ways.push(new Array(cols).fill(1));\nfor (let y = 1; y < rows; y++)\n  for (let x = 1; x < cols; x++) ways[y][x] = ways[y - 1][x] + ways[y][x - 1];",
+          "java": "long[][] ways = new long[rows][cols];\nfor (long[] r : ways) Arrays.fill(r, 1);\nfor (int y = 1; y < rows; y++)\n    for (int x = 1; x < cols; x++) ways[y][x] = ways[y - 1][x] + ways[y][x - 1];",
+          "cpp": "vector<vector<long long>> ways(rows, vector<long long>(cols, 1));\nfor (int y = 1; y < rows; y++)\n    for (int x = 1; x < cols; x++) ways[y][x] = ways[y - 1][x] + ways[y][x - 1];"
+        }
+      },
+      {
+        "code": "best[y][x] = grid[y][x] + min(best[y - 1][x], best[y][x - 1])",
+        "note": "Cheapest route: this cell plus the cheaper way in.",
+        "langs": {
+          "javascript": "best[y][x] = grid[y][x] + Math.min(best[y - 1][x], best[y][x - 1]);",
+          "java": "best[y][x] = grid[y][x] + Math.min(best[y - 1][x], best[y][x - 1]);",
+          "cpp": "best[y][x] = grid[y][x] + min(best[y - 1][x], best[y][x - 1]);"
+        }
+      },
+      {
+        "code": "side[y][x] = 1 + min(side[y - 1][x], side[y][x - 1], side[y - 1][x - 1])",
+        "note": "Largest square of 1s ending at a cell.",
+        "langs": {
+          "javascript": "side[y][x] = 1 + Math.min(side[y - 1][x], side[y][x - 1], side[y - 1][x - 1]);",
+          "java": "side[y][x] = 1 + Math.min(side[y - 1][x], Math.min(side[y][x - 1], side[y - 1][x - 1]));",
+          "cpp": "side[y][x] = 1 + min({side[y - 1][x], side[y][x - 1], side[y - 1][x - 1]});"
+        }
+      }
+    ],
+    "mistakes": [
+      {
+        "mistake": "Setting every top-row and left-column cell to 1 when there are blocks.",
+        "fix": "An edge cell copies the cell before it, so a block stops the routes after it."
+      },
+      {
+        "mistake": "Reading ways[y - 1][x] on the top row.",
+        "fix": "Past the edge counts as 0: check y > 0 and x > 0 first."
+      },
+      {
+        "mistake": "Filling in the wrong order.",
+        "fix": "Check that every cell a box reads is filled before it."
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "In an open grid, moving right or down, how do you get the routes into a cell?",
+      "options": [
+        "Above times left",
+        "Above + left",
+        "The larger of above and left"
+      ],
+      "answer": 1,
+      "explain": "Every route comes from above or from the left, and those are different routes, so add them."
+    },
+    {
+      "q": "How many routes are there in an open grid of 2 rows and 3 columns?",
+      "options": [
+        "2",
+        "3",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "The rows are 1, 1, 1 and 1, 2, 3, so the corner is 3."
+    },
+    {
+      "q": "A cell is blocked. How many routes does it hold?",
+      "options": [
+        "1",
+        "The same as the cell before it",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "No route can pass through a blocked cell."
+    },
+    {
+      "q": "For the cheapest route with tolls, what does a cell hold?",
+      "options": [
+        "Its toll + the smaller of above and left",
+        "Its toll + above + left",
+        "The smallest toll in the grid"
+      ],
+      "answer": 0,
+      "explain": "We only arrive one way, so we pick the cheaper one and add this cell."
+    },
+    {
+      "q": "How many steps does the table take for a grid of R rows and C columns?",
+      "options": [
+        "R + C",
+        "R times C",
+        "2 to the power R + C"
+      ],
+      "answer": 1,
+      "explain": "Each cell is filled once with a few looks back."
+    }
+  ]
+}

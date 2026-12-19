@@ -1,0 +1,1353 @@
+{
+  "lesson": "dsa-15-3",
+  "finished": true,
+  "intro": {
+    "picture": {
+      "caption": "Five houses with 2, 7, 9, 3 and 1 rupees. Under them, boxes 2, 7, 11, 11, 12: the most money from the houses so far.",
+      "views": [
+        {
+          "kind": "dp",
+          "name": "best",
+          "cells": [
+            [
+              2,
+              7,
+              11,
+              11,
+              12
+            ]
+          ],
+          "colLabels": [
+            "2",
+            "7",
+            "9",
+            "3",
+            "1"
+          ]
+        }
+      ]
+    },
+    "example": "Priya can take tuition shifts on a row of days, but never two days in a row. Each day pays a different amount. Which days give the most money?",
+    "name": "House robber (skip or take DP)",
+    "definition": "For each item choose: skip it and keep the best so far, or take it and add the best from two items back. Keep the larger.",
+    "usedIn": "Choosing shows, ads, shifts or machine jobs that need a gap between them, for the most value."
+  },
+  "questions": [
+    {
+      "id": "dsa-15-3-q1",
+      "display": "18.3.1",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "change",
+      "title": "Take it with the best from two back",
+      "prompt": "rob(a) gives back the most money from houses in a row when two houses side by side cannot both be picked. Box i holds the best from the first i houses. The line that fills a box forgets the money from two houses back. Change that one line.",
+      "type": "function",
+      "fn": "rob",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              2,
+              1,
+              1,
+              2
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              10,
+              1,
+              1,
+              10,
+              1,
+              1,
+              10
+            ]
+          ],
+          30
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Houses 0, 2 and 4: 2 + 9 + 1 = 12."
+        },
+        {
+          "test": 1,
+          "why": "One house: take it."
+        },
+        {
+          "test": 2,
+          "why": "Houses 0 and 2: 1 + 3 = 4."
+        }
+      ],
+      "hints": {
+        "idea": "Taking a house means you also keep the best you had two houses back.",
+        "approach": "Find the line with the choice between skip and take.",
+        "outline": "The take part should be a[i - 1] + two_back, not a[i - 1] alone."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 (no houses) is 0.",
+          "For each house, skip it (the box before) or take it (its money + the box two back).",
+          "Keep the larger and give back the last box."
+        ],
+        "why": "Taking a house only stops you from using its neighbour; everything two back is still yours."
+      },
+      "solution": {
+        "python": "def rob(a):\n    best = [0] * (len(a) + 1)\n    for i in range(1, len(a) + 1):\n        two_back = best[i - 2] if i >= 2 else 0\n        best[i] = max(best[i - 1], a[i - 1] + two_back)\n    return best[len(a)]\n",
+        "javascript": "function rob(a) {\n  const best = new Array(a.length + 1).fill(0);\n  for (let i = 1; i <= a.length; i++) {\n    const twoBack = i >= 2 ? best[i - 2] : 0;\n    best[i] = Math.max(best[i - 1], a[i - 1] + twoBack);\n  }\n  return best[a.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long rob(long[] a) {\n        long[] best = new long[a.length + 1];\n        for (int i = 1; i <= a.length; i++) {\n            long twoBack = i >= 2 ? best[i - 2] : 0;\n            best[i] = Math.max(best[i - 1], a[i - 1] + twoBack);\n        }\n        return best[a.length];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long rob(vector<long long> a) {\n        int n = a.size();\n        vector<long long> best(n + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            long long twoBack = i >= 2 ? best[i - 2] : 0;\n            best[i] = max(best[i - 1], a[i - 1] + twoBack);\n        }\n        return best[n];\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def rob(a):\n    best = [0] * (len(a) + 1)\n    for i in range(1, len(a) + 1):\n        two_back = best[i - 2] if i >= 2 else 0\n        best[i] = max(best[i - 1], a[i - 1])\n    return best[len(a)]\n",
+        "javascript": "function rob(a) {\n  const best = new Array(a.length + 1).fill(0);\n  for (let i = 1; i <= a.length; i++) {\n    const twoBack = i >= 2 ? best[i - 2] : 0;\n    best[i] = Math.max(best[i - 1], a[i - 1]);\n  }\n  return best[a.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long rob(long[] a) {\n        long[] best = new long[a.length + 1];\n        for (int i = 1; i <= a.length; i++) {\n            long twoBack = i >= 2 ? best[i - 2] : 0;\n            best[i] = Math.max(best[i - 1], a[i - 1]);\n        }\n        return best[a.length];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long rob(vector<long long> a) {\n        int n = a.size();\n        vector<long long> best(n + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            long long twoBack = i >= 2 ? best[i - 2] : 0;\n            best[i] = max(best[i - 1], a[i - 1]);\n        }\n        return best[n];\n    }\n};\n"
+      },
+      "mistake": {
+        "text": "Taking a house for its own money only.",
+        "why": "Then the earlier money is lost: 2, 7, 9, 3, 1 gives 9 instead of 12."
+      }
+    },
+    {
+      "id": "dsa-15-3-q2",
+      "display": "18.3.2",
+      "kind": "practice",
+      "level": "Easy",
+      "warmup": "blank",
+      "title": "Every box of the street",
+      "prompt": "Give back the whole table: box i is the most money from houses 0 to i. The list has at least one house. Fill the blank (___) with the take choice.",
+      "type": "function",
+      "fn": "rob_table",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ]
+          ],
+          [
+            2,
+            7,
+            11,
+            11,
+            12
+          ]
+        ],
+        [
+          [
+            [
+              4
+            ]
+          ],
+          [
+            4
+          ]
+        ],
+        [
+          [
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              5,
+              1,
+              5
+            ]
+          ],
+          [
+            1,
+            5,
+            5,
+            10
+          ]
+        ],
+        [
+          [
+            [
+              6,
+              2,
+              8
+            ]
+          ],
+          [
+            6,
+            6,
+            14
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "The boxes from the lesson."
+        },
+        {
+          "test": 1,
+          "why": "One house, one box."
+        },
+        {
+          "test": 2,
+          "why": "House 1 holds less than house 0, so skipping keeps 3."
+        }
+      ],
+      "hints": {
+        "idea": "Box i is the larger of skip and take.",
+        "approach": "Take means this house + the box two back (0 if there is none).",
+        "outline": "The blank is a[i] + two."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 is the first house.",
+          "For each next house, work out two (the box two back, or 0).",
+          "Append the larger of the box before and a[i] + two."
+        ],
+        "why": "Printing the table shows how every choice was made, which helps when a problem asks for the houses too."
+      },
+      "solution": {
+        "python": "def rob_table(a):\n    best = [a[0]]\n    for i in range(1, len(a)):\n        two = best[i - 2] if i >= 2 else 0\n        best.append(max(best[i - 1], a[i] + two))\n    return best\n",
+        "javascript": "function robTable(a) {\n  const best = [a[0]];\n  for (let i = 1; i < a.length; i++) {\n    const two = i >= 2 ? best[i - 2] : 0;\n    best.push(Math.max(best[i - 1], a[i] + two));\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] robTable(long[] a) {\n        long[] best = new long[a.length];\n        best[0] = a[0];\n        for (int i = 1; i < a.length; i++) {\n            long two = i >= 2 ? best[i - 2] : 0;\n            best[i] = Math.max(best[i - 1], a[i] + two);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> robTable(vector<long long> a) {\n        vector<long long> best(a.size());\n        best[0] = a[0];\n        for (size_t i = 1; i < a.size(); i++) {\n            long long two = i >= 2 ? best[i - 2] : 0;\n            best[i] = max(best[i - 1], a[i] + two);\n        }\n        return best;\n    }\n};\n"
+      },
+      "starter": {
+        "python": "def rob_table(a):\n    best = [a[0]]\n    for i in range(1, len(a)):\n        two = best[i - 2] if i >= 2 else 0\n        best.append(max(best[i - 1], ___))\n    return best\n",
+        "javascript": "function robTable(a) {\n  const best = [a[0]];\n  for (let i = 1; i < a.length; i++) {\n    const two = i >= 2 ? best[i - 2] : 0;\n    best.push(Math.max(best[i - 1], ___));\n  }\n  return best;\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] robTable(long[] a) {\n        long[] best = new long[a.length];\n        best[0] = a[0];\n        for (int i = 1; i < a.length; i++) {\n            long two = i >= 2 ? best[i - 2] : 0;\n            best[i] = Math.max(best[i - 1], ___);\n        }\n        return best;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> robTable(vector<long long> a) {\n        vector<long long> best(a.size());\n        best[0] = a[0];\n        for (size_t i = 1; i < a.size(); i++) {\n            long long two = i >= 2 ? best[i - 2] : 0;\n            best[i] = max(best[i - 1], ___);\n        }\n        return best;\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q3",
+      "display": "18.3.3",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "A wider gap",
+      "prompt": "Now the alarm is stronger: two picked houses must have at least 2 houses between them (picking houses 0 and 3 is fine, 0 and 2 is not). Give back the most money.",
+      "type": "function",
+      "fn": "rob_wide",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              1,
+              5
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              3
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          ],
+          9
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Picking 9 blocks its two neighbours on each side; 2 + 3 = 5 or 7 + 1 = 8 are smaller."
+        },
+        {
+          "test": 1,
+          "why": "Houses 0 and 3: 5 + 5."
+        },
+        {
+          "test": 2,
+          "why": "Houses 0, 3 and 6: 12."
+        }
+      ],
+      "hints": {
+        "idea": "Only the take choice changes.",
+        "approach": "Taking house i now adds the best from three houses back.",
+        "outline": "Box i = the larger of box i - 1 and a[i - 1] + box i - 3 (0 when there is no such box)."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 is 0 (no houses).",
+          "For each house, skip: the box before; take: its money + the box three back.",
+          "Give back the last box."
+        ],
+        "why": "The gap rule only decides how far back the take choice looks."
+      },
+      "solution": {
+        "python": "def rob_wide(a):\n    best = [0] * (len(a) + 1)\n    for i in range(1, len(a) + 1):\n        back = best[i - 3] if i >= 3 else 0\n        best[i] = max(best[i - 1], a[i - 1] + back)\n    return best[len(a)]\n",
+        "javascript": "function robWide(a) {\n  const best = new Array(a.length + 1).fill(0);\n  for (let i = 1; i <= a.length; i++) {\n    const back = i >= 3 ? best[i - 3] : 0;\n    best[i] = Math.max(best[i - 1], a[i - 1] + back);\n  }\n  return best[a.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long robWide(long[] a) {\n        long[] best = new long[a.length + 1];\n        for (int i = 1; i <= a.length; i++) {\n            long back = i >= 3 ? best[i - 3] : 0;\n            best[i] = Math.max(best[i - 1], a[i - 1] + back);\n        }\n        return best[a.length];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long robWide(vector<long long> a) {\n        int n = a.size();\n        vector<long long> best(n + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            long long back = i >= 3 ? best[i - 3] : 0;\n            best[i] = max(best[i - 1], a[i - 1] + back);\n        }\n        return best[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q4",
+      "display": "18.3.4",
+      "kind": "practice",
+      "level": "Easy",
+      "title": "How many safe picks?",
+      "prompt": "A street has n houses. Count the ways to choose a group of houses with no two side by side. Choosing no house at all also counts.",
+      "type": "function",
+      "fn": "safe_picks",
+      "params": [
+        {
+          "name": "n",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            3
+          ],
+          5
+        ],
+        [
+          [
+            0
+          ],
+          1
+        ],
+        [
+          [
+            1
+          ],
+          2
+        ],
+        [
+          [
+            2
+          ],
+          3
+        ],
+        [
+          [
+            5
+          ],
+          13
+        ],
+        [
+          [
+            30
+          ],
+          2178309
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "None, {0}, {1}, {2}, {0, 2}: five ways."
+        },
+        {
+          "test": 1,
+          "why": "Only the empty choice."
+        },
+        {
+          "test": 2,
+          "why": "Pick the house or not: two ways."
+        }
+      ],
+      "hints": {
+        "idea": "The same skip-or-take idea, but count instead of choosing the best.",
+        "approach": "If house n is skipped, any good choice of the first n - 1 houses works. If it is taken, house n - 1 is skipped and any good choice of the first n - 2 works.",
+        "outline": "count[n] = count[n - 1] + count[n - 2], with count[0] = 1 and count[1] = 2."
+      },
+      "tutorial": {
+        "steps": [
+          "count[0] = 1, count[1] = 2.",
+          "Each next box adds the two boxes before it.",
+          "Give back box n."
+        ],
+        "why": "Skip and take are two separate cases, so for counting we add them instead of keeping the larger."
+      },
+      "solution": {
+        "python": "def safe_picks(n):\n    count = [1, 2]\n    for i in range(2, n + 1):\n        count.append(count[i - 1] + count[i - 2])\n    return count[n]\n",
+        "javascript": "function safePicks(n) {\n  const count = [1, 2];\n  for (let i = 2; i <= n; i++) count.push(count[i - 1] + count[i - 2]);\n  return count[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long safePicks(long n) {\n        long[] count = new long[(int) Math.max(2, n + 1)];\n        count[0] = 1; count[1] = 2;\n        for (int i = 2; i <= n; i++) count[i] = count[i - 1] + count[i - 2];\n        return count[(int) n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long safePicks(long long n) {\n        vector<long long> count(max(2LL, n + 1));\n        count[0] = 1; count[1] = 2;\n        for (int i = 2; i <= n; i++) count[i] = count[i - 1] + count[i - 2];\n        return count[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q5",
+      "display": "18.3.5",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Houses in a circle",
+      "prompt": "The houses stand in a circle, so the first and the last house are neighbours too. No two neighbours can both be picked. Give back the most money.",
+      "type": "function",
+      "fn": "rob_circle",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              3,
+              2
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          4
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ]
+          ],
+          11
+        ],
+        [
+          [
+            [
+              4,
+              1,
+              2,
+              7,
+              5,
+              3,
+              1
+            ]
+          ],
+          14
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Houses 0 and 2 are neighbours now, so take only the 3."
+        },
+        {
+          "test": 1,
+          "why": "Houses 0 and 2: 1 + 3."
+        },
+        {
+          "test": 2,
+          "why": "One house: take it."
+        }
+      ],
+      "hints": {
+        "idea": "The first and the last house can never both be picked.",
+        "approach": "So either the first house is out, or the last house is out.",
+        "outline": "Run the street rob twice: once without the last house, once without the first. Give back the larger. One house alone: take it."
+      },
+      "tutorial": {
+        "steps": [
+          "With one house, give back its money.",
+          "Rob the street from house 0 to n - 2.",
+          "Rob the street from house 1 to n - 1.",
+          "Give back the larger of the two."
+        ],
+        "why": "Breaking the circle into two straight streets turns a new problem into one we already solved."
+      },
+      "solution": {
+        "python": "def rob(a):\n    best = [0] * (len(a) + 1)\n    for i in range(1, len(a) + 1):\n        two_back = best[i - 2] if i >= 2 else 0\n        best[i] = max(best[i - 1], a[i - 1] + two_back)\n    return best[len(a)]\n\n\ndef rob_circle(a):\n    if len(a) == 1:\n        return a[0]\n    return max(rob(a[:-1]), rob(a[1:]))\n",
+        "javascript": "function robLine(a) {\n  const best = new Array(a.length + 1).fill(0);\n  for (let i = 1; i <= a.length; i++) {\n    const twoBack = i >= 2 ? best[i - 2] : 0;\n    best[i] = Math.max(best[i - 1], a[i - 1] + twoBack);\n  }\n  return best[a.length];\n}\n\nfunction robCircle(a) {\n  if (a.length === 1) return a[0];\n  return Math.max(robLine(a.slice(0, -1)), robLine(a.slice(1)));\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    private long robLine(long[] a, int from, int to) {\n        long prev2 = 0, prev1 = 0;\n        for (int i = from; i < to; i++) {\n            long now = Math.max(prev1, a[i] + prev2);\n            prev2 = prev1;\n            prev1 = now;\n        }\n        return prev1;\n    }\n\n    public long robCircle(long[] a) {\n        if (a.length == 1) return a[0];\n        return Math.max(robLine(a, 0, a.length - 1), robLine(a, 1, a.length));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long robLine(const vector<long long>& a, int from, int to) {\n        long long prev2 = 0, prev1 = 0;\n        for (int i = from; i < to; i++) {\n            long long now = max(prev1, a[i] + prev2);\n            prev2 = prev1;\n            prev1 = now;\n        }\n        return prev1;\n    }\n\n    long long robCircle(vector<long long> a) {\n        int n = a.size();\n        if (n == 1) return a[0];\n        return max(robLine(a, 0, n - 1), robLine(a, 1, n));\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q6",
+      "display": "18.3.6",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Delete and earn",
+      "prompt": "You have a list of numbers. Taking a number x earns x points, but then every x - 1 and x + 1 in the list is thrown away. You may take every copy of x. Give back the most points. Numbers are from 1 to 10000.",
+      "type": "function",
+      "fn": "delete_and_earn",
+      "params": [
+        {
+          "name": "nums",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              4,
+              2
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              2,
+              2,
+              3,
+              3,
+              3,
+              4
+            ]
+          ],
+          9
+        ],
+        [
+          [
+            [
+              1
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              1,
+              1,
+              1,
+              2,
+              4,
+              5,
+              5,
+              5,
+              6
+            ]
+          ],
+          18
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              8,
+              10,
+              4,
+              9,
+              1,
+              3,
+              5,
+              9,
+              4,
+              10
+            ]
+          ],
+          37
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Take 4 (throws away 3) and 2: 6."
+        },
+        {
+          "test": 1,
+          "why": "Take all three 3s: 9."
+        },
+        {
+          "test": 2,
+          "why": "Take the 1."
+        }
+      ],
+      "hints": {
+        "idea": "Put the numbers in a street: house v holds v times the count of v.",
+        "approach": "Taking value v stops you from taking v - 1 and v + 1: those are its neighbours.",
+        "outline": "Make total[v] for v up to the largest number, then rob that street."
+      },
+      "tutorial": {
+        "steps": [
+          "Find the largest number.",
+          "Add each number into total[number].",
+          "Rob the street of totals: skip or take, with neighbours v - 1 and v + 1.",
+          "Give back the last box."
+        ],
+        "why": "A new-looking problem became house robber once the values were laid out in a row."
+      },
+      "solution": {
+        "python": "def delete_and_earn(nums):\n    if not nums:\n        return 0\n    top = max(nums)\n    total = [0] * (top + 1)\n    for x in nums:\n        total[x] += x\n    best = [0] * (top + 1)\n    for v in range(1, top + 1):\n        two_back = best[v - 2] if v >= 2 else 0\n        best[v] = max(best[v - 1], total[v] + two_back)\n    return best[top]\n",
+        "javascript": "function deleteAndEarn(nums) {\n  if (nums.length === 0) return 0;\n  const top = Math.max(...nums);\n  const total = new Array(top + 1).fill(0);\n  for (const x of nums) total[x] += x;\n  const best = new Array(top + 1).fill(0);\n  for (let v = 1; v <= top; v++) {\n    const twoBack = v >= 2 ? best[v - 2] : 0;\n    best[v] = Math.max(best[v - 1], total[v] + twoBack);\n  }\n  return best[top];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long deleteAndEarn(long[] nums) {\n        if (nums.length == 0) return 0;\n        int top = 0;\n        for (long x : nums) top = Math.max(top, (int) x);\n        long[] total = new long[top + 1];\n        for (long x : nums) total[(int) x] += x;\n        long[] best = new long[top + 1];\n        for (int v = 1; v <= top; v++) {\n            long twoBack = v >= 2 ? best[v - 2] : 0;\n            best[v] = Math.max(best[v - 1], total[v] + twoBack);\n        }\n        return best[top];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long deleteAndEarn(vector<long long> nums) {\n        if (nums.empty()) return 0;\n        long long top = *max_element(nums.begin(), nums.end());\n        vector<long long> total(top + 1, 0), best(top + 1, 0);\n        for (long long x : nums) total[x] += x;\n        for (int v = 1; v <= top; v++) {\n            long long twoBack = v >= 2 ? best[v - 2] : 0;\n            best[v] = max(best[v - 1], total[v] + twoBack);\n        }\n        return best[top];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q7",
+      "display": "18.3.7",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Guards on the wall",
+      "prompt": "Posts stand in a row along a college wall. Guarding post i costs cost[i]. For every two posts side by side, at least one of them must be guarded. Give back the smallest total cost.",
+      "type": "function",
+      "fn": "guard_cost",
+      "params": [
+        {
+          "name": "cost",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              1,
+              10,
+              1
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              10,
+              1,
+              10
+            ]
+          ],
+          1
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            [
+              7
+            ]
+          ],
+          0
+        ],
+        [
+          [
+            [
+              3,
+              2,
+              4,
+              1,
+              5
+            ]
+          ],
+          3
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Guard posts 0 and 2: every pair has a guard."
+        },
+        {
+          "test": 1,
+          "why": "Guard the middle post: both pairs are covered."
+        },
+        {
+          "test": 2,
+          "why": "Guard posts 1 and 3 (or 0 and 2)."
+        }
+      ],
+      "hints": {
+        "idea": "Keep two boxes per post: the cheapest if this post is guarded, and if it is not.",
+        "approach": "An unguarded post needs the post before it guarded.",
+        "outline": "yes[i] = cost[i] + the smaller of yes[i - 1] and no[i - 1]. no[i] = yes[i - 1]."
+      },
+      "tutorial": {
+        "steps": [
+          "Start: yes = cost[0], no = 0.",
+          "For each next post, work out the new yes and no from the old ones.",
+          "Give back the smaller of yes and no at the end (0 for no posts)."
+        ],
+        "why": "Two boxes per item remember the choice we just made, which the next choice depends on."
+      },
+      "solution": {
+        "python": "def guard_cost(cost):\n    if not cost:\n        return 0\n    yes, no = cost[0], 0\n    for i in range(1, len(cost)):\n        yes, no = cost[i] + min(yes, no), yes\n    return min(yes, no)\n",
+        "javascript": "function guardCost(cost) {\n  if (cost.length === 0) return 0;\n  let yes = cost[0];\n  let no = 0;\n  for (let i = 1; i < cost.length; i++) {\n    const newYes = cost[i] + Math.min(yes, no);\n    no = yes;\n    yes = newYes;\n  }\n  return Math.min(yes, no);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long guardCost(long[] cost) {\n        if (cost.length == 0) return 0;\n        long yes = cost[0], no = 0;\n        for (int i = 1; i < cost.length; i++) {\n            long newYes = cost[i] + Math.min(yes, no);\n            no = yes;\n            yes = newYes;\n        }\n        return Math.min(yes, no);\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long guardCost(vector<long long> cost) {\n        if (cost.empty()) return 0;\n        long long yes = cost[0], no = 0;\n        for (size_t i = 1; i < cost.size(); i++) {\n            long long newYes = cost[i] + min(yes, no);\n            no = yes;\n            yes = newYes;\n        }\n        return min(yes, no);\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q8",
+      "display": "18.3.8",
+      "kind": "practice",
+      "level": "Medium",
+      "title": "Rest k days",
+      "prompt": "Ravi can do a paid job on day i for pay[i] rupees. After a job day he must rest at least k days before the next job. Give back the most he can earn.",
+      "type": "function",
+      "fn": "rest_days",
+      "params": [
+        {
+          "name": "pay",
+          "type": "long[]"
+        },
+        {
+          "name": "k",
+          "type": "long"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ],
+            1
+          ],
+          12
+        ],
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ],
+            2
+          ],
+          9
+        ],
+        [
+          [
+            [
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            0
+          ],
+          25
+        ],
+        [
+          [
+            [
+              4,
+              1,
+              1,
+              4,
+              1,
+              1,
+              4
+            ],
+            2
+          ],
+          12
+        ],
+        [
+          [
+            [],
+            3
+          ],
+          0
+        ],
+        [
+          [
+            [
+              1,
+              9,
+              1,
+              1,
+              9
+            ],
+            3
+          ],
+          10
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "k = 1 is the house robber: 12."
+        },
+        {
+          "test": 1,
+          "why": "With two rest days, the best is the 9 alone."
+        },
+        {
+          "test": 2,
+          "why": "No rest needed: work every day."
+        }
+      ],
+      "hints": {
+        "idea": "Box i = the most from the first i days.",
+        "approach": "Taking day i means the last job before it was at least k + 1 days back.",
+        "outline": "best[i] = the larger of best[i - 1] and pay[i - 1] + best[i - 1 - k] (0 when that is below 0)."
+      },
+      "tutorial": {
+        "steps": [
+          "Box 0 is 0.",
+          "For each day, skip: box before; take: pay + the box k + 1 back.",
+          "Give back the last box."
+        ],
+        "why": "k is just how far back the take choice looks; k = 1 is the house robber."
+      },
+      "solution": {
+        "python": "def rest_days(pay, k):\n    best = [0] * (len(pay) + 1)\n    for i in range(1, len(pay) + 1):\n        back = best[i - 1 - k] if i - 1 - k >= 0 else 0\n        best[i] = max(best[i - 1], pay[i - 1] + back)\n    return best[len(pay)]\n",
+        "javascript": "function restDays(pay, k) {\n  const best = new Array(pay.length + 1).fill(0);\n  for (let i = 1; i <= pay.length; i++) {\n    const back = i - 1 - k >= 0 ? best[i - 1 - k] : 0;\n    best[i] = Math.max(best[i - 1], pay[i - 1] + back);\n  }\n  return best[pay.length];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long restDays(long[] pay, long k) {\n        long[] best = new long[pay.length + 1];\n        for (int i = 1; i <= pay.length; i++) {\n            long back = i - 1 - k >= 0 ? best[(int) (i - 1 - k)] : 0;\n            best[i] = Math.max(best[i - 1], pay[i - 1] + back);\n        }\n        return best[pay.length];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long restDays(vector<long long> pay, long long k) {\n        int n = pay.size();\n        vector<long long> best(n + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            long long back = i - 1 - k >= 0 ? best[i - 1 - k] : 0;\n            best[i] = max(best[i - 1], pay[i - 1] + back);\n        }\n        return best[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q9",
+      "display": "18.3.9",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Never three days in a row",
+      "prompt": "Asha earns pay[i] if she works on day i. She may work two days in a row, but never three. Give back the most she can earn.",
+      "type": "function",
+      "fn": "no_three_days",
+      "params": [
+        {
+          "name": "pay",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              3,
+              3,
+              3
+            ]
+          ],
+          6
+        ],
+        [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          12
+        ],
+        [
+          [
+            [
+              10
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            [
+              100,
+              1,
+              1,
+              100
+            ]
+          ],
+          201
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              5,
+              1,
+              5,
+              1,
+              5,
+              1
+            ]
+          ],
+          16
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Any two of the three days: 6."
+        },
+        {
+          "test": 1,
+          "why": "Rest on day 2 only: 1 + 2 + 4 + 5 = 12."
+        },
+        {
+          "test": 2,
+          "why": "One day: work it."
+        }
+      ],
+      "hints": {
+        "idea": "The last day is rested, worked alone, or worked as the second of two days.",
+        "approach": "Rested: best[i - 1]. Worked alone: pay[i] + best[i - 2]. Worked with the day before: pay[i] + pay[i - 1] + best[i - 3].",
+        "outline": "Take the largest of the three, with boxes below 0 counted as 0."
+      },
+      "tutorial": {
+        "steps": [
+          "best[0] = 0 for no days.",
+          "For each day, work out the three choices.",
+          "Keep the largest and give back the last box."
+        ],
+        "why": "Listing every way the last day can end, each with an earlier box, gives a correct rule."
+      },
+      "solution": {
+        "python": "def no_three_days(pay):\n    n = len(pay)\n    best = [0] * (n + 1)\n    for i in range(1, n + 1):\n        rest = best[i - 1]\n        alone = pay[i - 1] + (best[i - 2] if i >= 2 else 0)\n        pair = pay[i - 1] + pay[i - 2] + (best[i - 3] if i >= 3 else 0) if i >= 2 else 0\n        best[i] = max(rest, alone, pair)\n    return best[n]\n",
+        "javascript": "function noThreeDays(pay) {\n  const n = pay.length;\n  const best = new Array(n + 1).fill(0);\n  for (let i = 1; i <= n; i++) {\n    const rest = best[i - 1];\n    const alone = pay[i - 1] + (i >= 2 ? best[i - 2] : 0);\n    const pair = i >= 2 ? pay[i - 1] + pay[i - 2] + (i >= 3 ? best[i - 3] : 0) : 0;\n    best[i] = Math.max(rest, alone, pair);\n  }\n  return best[n];\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long noThreeDays(long[] pay) {\n        int n = pay.length;\n        long[] best = new long[n + 1];\n        for (int i = 1; i <= n; i++) {\n            long rest = best[i - 1];\n            long alone = pay[i - 1] + (i >= 2 ? best[i - 2] : 0);\n            long pair = i >= 2 ? pay[i - 1] + pay[i - 2] + (i >= 3 ? best[i - 3] : 0) : 0;\n            best[i] = Math.max(rest, Math.max(alone, pair));\n        }\n        return best[n];\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long noThreeDays(vector<long long> pay) {\n        int n = pay.size();\n        vector<long long> best(n + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            long long rest = best[i - 1];\n            long long alone = pay[i - 1] + (i >= 2 ? best[i - 2] : 0);\n            long long pair = i >= 2 ? pay[i - 1] + pay[i - 2] + (i >= 3 ? best[i - 3] : 0) : 0;\n            best[i] = max({rest, alone, pair});\n        }\n        return best[n];\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q10",
+      "display": "18.3.10",
+      "kind": "practice",
+      "level": "Hard",
+      "title": "Paint the houses",
+      "prompt": "Each house must be painted red, green or blue. cost[i] is a list of 3 prices for house i (red, green, blue). Two houses side by side may not have the same colour. Give back the smallest total cost.",
+      "type": "function",
+      "fn": "paint_houses",
+      "params": [
+        {
+          "name": "cost",
+          "type": "long[][]"
+        }
+      ],
+      "returns": "long",
+      "tests": [
+        [
+          [
+            [
+              [
+                17,
+                2,
+                17
+              ],
+              [
+                16,
+                16,
+                5
+              ],
+              [
+                14,
+                3,
+                19
+              ]
+            ]
+          ],
+          10
+        ],
+        [
+          [
+            [
+              [
+                7,
+                6,
+                2
+              ]
+            ]
+          ],
+          2
+        ],
+        [
+          [
+            [
+              [
+                1,
+                5,
+                3
+              ],
+              [
+                2,
+                9,
+                4
+              ]
+            ]
+          ],
+          5
+        ],
+        [
+          [
+            []
+          ],
+          0
+        ],
+        [
+          [
+            [
+              [
+                3,
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ]
+          ],
+          12
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Green (2), blue (5), green (3): 10."
+        },
+        {
+          "test": 1,
+          "why": "One house: the cheapest colour, 2."
+        },
+        {
+          "test": 2,
+          "why": "Red then blue (1 + 4) or blue then red (3 + 2): 5."
+        }
+      ],
+      "hints": {
+        "idea": "Keep three boxes per house: the cheapest total if this house is red, green or blue.",
+        "approach": "If house i is red, house i - 1 was green or blue.",
+        "outline": "cur[c] = cost[i][c] + the smaller of the previous boxes for the two other colours."
+      },
+      "tutorial": {
+        "steps": [
+          "For house 0, the three boxes are its three prices.",
+          "For each next house and each colour, add its price to the cheaper of the other two colours before.",
+          "Give back the smallest of the last three boxes (0 for no houses)."
+        ],
+        "why": "Three boxes per item remember the last colour, so the rule for the next house is easy to check."
+      },
+      "solution": {
+        "python": "def paint_houses(cost):\n    if not cost:\n        return 0\n    prev = list(cost[0])\n    for i in range(1, len(cost)):\n        cur = [0, 0, 0]\n        for c in range(3):\n            cur[c] = cost[i][c] + min(prev[(c + 1) % 3], prev[(c + 2) % 3])\n        prev = cur\n    return min(prev)\n",
+        "javascript": "function paintHouses(cost) {\n  if (cost.length === 0) return 0;\n  let prev = [...cost[0]];\n  for (let i = 1; i < cost.length; i++) {\n    const cur = [0, 0, 0];\n    for (let c = 0; c < 3; c++) {\n      cur[c] = cost[i][c] + Math.min(prev[(c + 1) % 3], prev[(c + 2) % 3]);\n    }\n    prev = cur;\n  }\n  return Math.min(...prev);\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long paintHouses(long[][] cost) {\n        if (cost.length == 0) return 0;\n        long[] prev = cost[0].clone();\n        for (int i = 1; i < cost.length; i++) {\n            long[] cur = new long[3];\n            for (int c = 0; c < 3; c++) {\n                cur[c] = cost[i][c] + Math.min(prev[(c + 1) % 3], prev[(c + 2) % 3]);\n            }\n            prev = cur;\n        }\n        return Math.min(prev[0], Math.min(prev[1], prev[2]));\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    long long paintHouses(vector<vector<long long>> cost) {\n        if (cost.empty()) return 0;\n        vector<long long> prev = cost[0];\n        for (size_t i = 1; i < cost.size(); i++) {\n            vector<long long> cur(3);\n            for (int c = 0; c < 3; c++) {\n                cur[c] = cost[i][c] + min(prev[(c + 1) % 3], prev[(c + 2) % 3]);\n            }\n            prev = cur;\n        }\n        return min({prev[0], prev[1], prev[2]});\n    }\n};\n"
+      }
+    },
+    {
+      "id": "dsa-15-3-q11",
+      "display": "Assignment 18.3",
+      "kind": "assignment",
+      "level": "Hard",
+      "title": "Which houses?",
+      "prompt": "Houses in a row hold money (0 or more). No two houses side by side can both be picked. Give back the money of the picked houses, in street order, for a plan with the most money. When skipping and taking a house give the same total, skip it.",
+      "type": "function",
+      "fn": "rob_which",
+      "params": [
+        {
+          "name": "a",
+          "type": "long[]"
+        }
+      ],
+      "returns": "long[]",
+      "tests": [
+        [
+          [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ]
+          ],
+          [
+            2,
+            9,
+            1
+          ]
+        ],
+        [
+          [
+            [
+              5
+            ]
+          ],
+          [
+            5
+          ]
+        ],
+        [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            2
+          ]
+        ],
+        [
+          [
+            []
+          ],
+          []
+        ],
+        [
+          [
+            [
+              6,
+              1,
+              1,
+              6,
+              1
+            ]
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              0,
+              3
+            ]
+          ],
+          [
+            3
+          ]
+        ]
+      ],
+      "examples": [
+        {
+          "test": 0,
+          "why": "Houses 0, 2 and 4: 12 in all."
+        },
+        {
+          "test": 1,
+          "why": "One house: take it."
+        },
+        {
+          "test": 2,
+          "why": "House 1 has more."
+        }
+      ],
+      "hints": {
+        "idea": "First fill the table of best totals, then walk back through it.",
+        "approach": "At house i, if the box equals the box before, house i was skipped. Otherwise it was taken, so jump two houses back.",
+        "outline": "Walk from the last house down, collect the taken ones, then reverse the list."
+      },
+      "tutorial": {
+        "steps": [
+          "Fill best[i] = the larger of best[i - 1] and a[i] + best[i - 2] (missing boxes are 0).",
+          "Start at the last house.",
+          "If best[i] equals the box before it, move one house back; else take house i and move two back.",
+          "Reverse the taken list so it is in street order."
+        ],
+        "why": "The table remembers every choice, so walking back through it rebuilds one best plan."
+      },
+      "solution": {
+        "python": "def rob_which(a):\n    n = len(a)\n    best = [0] * n\n    for i in range(n):\n        before = best[i - 1] if i >= 1 else 0\n        two = best[i - 2] if i >= 2 else 0\n        best[i] = max(before, a[i] + two)\n    taken = []\n    i = n - 1\n    while i >= 0:\n        before = best[i - 1] if i >= 1 else 0\n        if best[i] == before:\n            i -= 1\n        else:\n            taken.append(a[i])\n            i -= 2\n    taken.reverse()\n    return taken\n",
+        "javascript": "function robWhich(a) {\n  const n = a.length;\n  const best = new Array(n).fill(0);\n  for (let i = 0; i < n; i++) {\n    const before = i >= 1 ? best[i - 1] : 0;\n    const two = i >= 2 ? best[i - 2] : 0;\n    best[i] = Math.max(before, a[i] + two);\n  }\n  const taken = [];\n  let i = n - 1;\n  while (i >= 0) {\n    const before = i >= 1 ? best[i - 1] : 0;\n    if (best[i] === before) {\n      i -= 1;\n    } else {\n      taken.push(a[i]);\n      i -= 2;\n    }\n  }\n  return taken.reverse();\n}\n",
+        "java": "import java.util.*;\n\nclass Solution {\n    public long[] robWhich(long[] a) {\n        int n = a.length;\n        long[] best = new long[n];\n        for (int i = 0; i < n; i++) {\n            long before = i >= 1 ? best[i - 1] : 0;\n            long two = i >= 2 ? best[i - 2] : 0;\n            best[i] = Math.max(before, a[i] + two);\n        }\n        List<Long> taken = new ArrayList<>();\n        int i = n - 1;\n        while (i >= 0) {\n            long before = i >= 1 ? best[i - 1] : 0;\n            if (best[i] == before) {\n                i -= 1;\n            } else {\n                taken.add(a[i]);\n                i -= 2;\n            }\n        }\n        long[] out = new long[taken.size()];\n        for (int k = 0; k < out.length; k++) out[k] = taken.get(out.length - 1 - k);\n        return out;\n    }\n}\n",
+        "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<long long> robWhich(vector<long long> a) {\n        int n = a.size();\n        vector<long long> best(n, 0), taken;\n        for (int i = 0; i < n; i++) {\n            long long before = i >= 1 ? best[i - 1] : 0;\n            long long two = i >= 2 ? best[i - 2] : 0;\n            best[i] = max(before, a[i] + two);\n        }\n        int i = n - 1;\n        while (i >= 0) {\n            long long before = i >= 1 ? best[i - 1] : 0;\n            if (best[i] == before) {\n                i -= 1;\n            } else {\n                taken.push_back(a[i]);\n                i -= 2;\n            }\n        }\n        reverse(taken.begin(), taken.end());\n        return taken;\n    }\n};\n"
+      }
+    }
+  ]
+}
