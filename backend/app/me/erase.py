@@ -106,6 +106,7 @@ from app.core.db import (
     SHARES,
     SITE_SECRETS,
     SKILL_ATTEMPTS,
+    SQLCOURSE_CODE,
     STORIES,
     TALENT_POOL,
     TICKETS,
@@ -186,6 +187,7 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
         LESSON_STEPS, mine
     )  # nm7 Courses: lesson steps done (quiz scores, assignment checks)
     out["course_notes"] = await gone(LESSON_NOTES, mine)  # nm7 Courses: My notes on each lesson
+    out["course_code"] = await gone(SQLCOURSE_CODE, mine)  # SQL course: the SQL I am writing (questions, playground)
     out["course_exams"] = await gone(COURSE_EXAM_ATTEMPTS, mine)  # nm7 Courses: course exam tries (paper, answers)
     out["course_grand"] = await gone(GRAND_ASSIGNMENTS, mine)  # nm7 Courses: grand assignments
     out["course_certificates"] = await gone(COURSE_CERTIFICATES, mine)  # nm7 Courses: certificates (verify stops)

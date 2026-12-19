@@ -129,8 +129,32 @@ for (const key of LESSON_FILES) {
   if (Object.keys(m).length) LESSON_META[key] = m;
 }
 
+// Plan SQL-COURSE-FIX (E16): on the live site (a build with VITE_API_BASE) the SQL course's lesson MCQ right options
+// and explanations are left out of its lesson extras files: the server marks the answers and sends the key and the
+// explanations only after a pass or after 3 attempts (backend app/lessons/steps.py reveal). The preview build (no
+// API) and the tests keep the files whole, and are marked in the browser.
+export const SERVER_KEYED_EXTRAS = /\/content\/courses\/sql\/extras\/[^/]+\.json$/;
+export function withoutQuizKey(code) {
+  const x = JSON.parse(code);
+  if (!Array.isArray(x?.quiz)) return code;
+  return JSON.stringify({ ...x, quiz: x.quiz.map(({ answer: _a, explain: _e, ...q }) => q) });
+}
+export const quizKeyPlugin = () => {
+  let live = false;
+  return {
+    name: 'nm7-sql-quiz-key',
+    apply: 'build',
+    enforce: 'pre',
+    configResolved(c) { live = !!c.env?.VITE_API_BASE; },
+    transform(code, id) {
+      if (!live || !SERVER_KEYED_EXTRAS.test(id.split('?')[0])) return null;
+      return { code: withoutQuizKey(code), map: null };
+    },
+  };
+};
+
 export default defineConfig({
-  plugins: [enStrings(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
+  plugins: [enStrings(), quizKeyPlugin(), react(), siteJsonLdPlugin(), robotsPlugin(), siteFonts(), ...(single ? [viteSingleFile()] : [afterBuild()])],
   base: single ? './' : '/',
   define: { __NM7_LESSON_FILES__: JSON.stringify(LESSON_FILES), __NM7_LESSON_META__: JSON.stringify(LESSON_META) },
   build: { outDir: single ? 'dist-preview' : 'dist' },

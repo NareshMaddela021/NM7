@@ -91,6 +91,15 @@ class Coll:
     def find(self, q: dict | None = None, projection: dict | None = None) -> Cursor:
         return Cursor([deepcopy(d) for d in self.docs.values() if _match(d, q or {})])
 
+    async def aggregate(self, pipeline: list[dict]) -> Cursor:
+        """$match only; the other stages are not applied (like find's projection)."""
+        await asyncio.sleep(0)
+        docs = list(self.docs.values())
+        for st in pipeline:
+            if "$match" in st:
+                docs = [d for d in docs if _match(d, st["$match"])]
+        return Cursor(docs)
+
     async def count_documents(self, q: dict, limit: int = 0) -> int:
         n = sum(1 for d in self.docs.values() if _match(d, q))
         return min(n, limit) if limit else n
@@ -121,6 +130,11 @@ class Coll:
             upserted = doc["_id"]
         for k, v in (upd.get("$set") or {}).items():
             _set(doc, k, v)
+        for k in upd.get("$unset") or {}:
+            *head, last = k.split(".")
+            parent = _get(doc, ".".join(head)) if head else doc
+            if isinstance(parent, dict):
+                parent.pop(last, None)
         for k, v in (upd.get("$inc") or {}).items():
             _set(doc, k, (_get(doc, k) or 0) + v)
         for k, v in (upd.get("$max") or {}).items():

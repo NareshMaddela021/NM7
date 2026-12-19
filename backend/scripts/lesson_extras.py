@@ -24,11 +24,15 @@ TESTS_NOTE = (
     "nm7 Courses (L3): written by backend/scripts/lesson_extras.py from the frontend exam banks and grand assignments "
     "(do not edit by hand). The server alone reads it: questions go to the browser without their answers."
 )
+# Plan SQL-COURSE-FIX (E16): the courses whose lesson MCQ answers and explanations reach the browser only from the
+# server (app/lessons/steps.py reveal; the build leaves them out of the extras files, frontend vite.config.js)
+REVEALED_BY_SERVER = ("sql",)
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
     "(do not edit by hand). Per lesson: video, cheatSheet, quiz (the right option per question), checks (the "
-    "Assignment's number of checks, browser-checked), courseAssignment (Plan SQLP: the lesson's one assignment is a "
+    "Assignment's number of checks, browser-checked), quizWhy (the SQL course: each question's explanation, sent only "
+    "once it may be shown), courseAssignment (Plan SQLP: the lesson's one assignment is a "
     "SQL course question marked on the server), intro (PR L6-SQL: the lesson has an intro card), topic (the chapter "
     "whose topic intro is read as a step of this lesson, its first)."
 )
@@ -47,6 +51,8 @@ def build() -> dict:
             out["cheatSheet"] = True
         if x.get("quiz"):
             out["quiz"] = [q["answer"] for q in x["quiz"]]
+            if f.parents[1].name in REVEALED_BY_SERVER:
+                out["quizWhy"] = [q.get("explain") or "" for q in x["quiz"]]
         a = x.get("assignment")
         if a and (COURSE_QUESTIONS / f"{f.stem}.json").is_file():
             raise SystemExit(f"{f.relative_to(ROOT)}: this lesson's one assignment is in its course questions file; "

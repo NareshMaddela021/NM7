@@ -10,10 +10,18 @@
 //   Course exam          passed; locked until every chapter is complete (GET /api/me/course-exams, PR #593). Without
 //                        the server (the preview build) the lock is worked out here from the chapters' items.
 //   Start here           read or passed here (localStore.js)
+// Plan SQL-COURSE-FIX (A1): a lesson part is Done only from its own real completion, never from the lesson being
+// complete (a lesson finished on an older rule keeps its points, exam lock and certificate, but its parts show what was
+// really done). The server works the steps out from the real records (backend steps.py real_steps): MCQ practice at
+// full marks, Coding practice with every course practice question solved, the Assignment with its course question
+// passed, the Video of an uploaded video completed with 90% really watched (POST .../steps/watch {watchedS, durationS,
+// complete}; the state's watch {pct, done}). A lesson with no uploaded video yet:
+// its Video item is the lesson's points and playground, done once marked read (understand). The course coding
+// questions kept in this browser count only in the preview build (no server).
 // useLessonRecord records a lesson's steps (saveStep) and completes the lesson once all of them are done.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLessons, finishLesson } from '../../../../lib/lessons/store';
-import { loadVideoMap, withVideo } from '../../../../lib/lessons/videos';
+import { loadVideoMap, videoOf, withVideo } from '../../../../lib/lessons/videos';
 import { loadLessonState, saveStep } from '../../../../lib/lessons/stepStore';
 import { applicableSteps, lessonComplete } from '../../../../lib/lessons/steps';
 import { loadLesson } from '../../../../lib/lessons/load';
@@ -23,6 +31,7 @@ import { withOverrides } from '../../../../lib/lessons';
 import { localCourse, useLocalCourse } from './localStore';
 import { questionState } from './questionStore';
 import { COURSE_ID } from './sources';
+import { LIVE } from '../../../../services/http';
 
 const grandCache = { p: null };
 const examCache = { p: null };
@@ -54,8 +63,10 @@ export function useCourseProgress(items) {
   const [exam, setExam] = useState(null);
   const [extra, setExtra] = useState({}); // steps recorded on this visit: { lessonId: [steps] }, { grand: { n: true } }
   const [tick, setTick] = useState(0);
+  const [videos, setVideos] = useState({}); // { lessonId: url } of the lessons with an uploaded video
   useEffect(() => {
     let on = true;
+    loadVideoMap(COURSE_ID).then((v) => on && setVideos(v || {}));
     loadGrands().then((g) => on && setGrands(g));
     loadExamSummary().then((x) => on && setExam(x));
     return () => { on = false; };
@@ -71,15 +82,13 @@ export function useCourseProgress(items) {
   const markGrand = useCallback((n) => setExtra((e) => ({ ...e, grand: { ...(e.grand || {}), [n]: true } })), []);
   const isDone = useCallback((item) => {
     const steps = (id) => [...(lessons.steps?.[id] || []), ...(extra[id] || [])];
-    const lessonDone = (id) => !!lessons.done?.[id];
     switch (item.kind) {
       case 'start': return !!local.start[item.startId];
-      case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && (lessonDone(item.firstLesson) || steps(item.firstLesson).includes('topic')));
+      case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && steps(item.firstLesson).includes('topic'));
       case 'lesson': {
-        if (lessonDone(item.lessonId)) return true;
         const s = steps(item.lessonId);
-        if (item.part === 'watch') return s.includes('understand') || s.includes('watch');
-        const kinds = questionKinds.get(item.lessonId);
+        if (item.part === 'watch') return s.includes(videoOf(videos, item.lessonId) ? 'watch' : 'understand');
+        const kinds = !LIVE && questionKinds.get(item.lessonId); // the preview build: no server marks them
         if (item.part === 'practise') return s.includes('practise') || (!!kinds && allSolved(kinds.practice, local));
         if (item.part === 'assignment') return s.includes('assignment') || (!!kinds && allSolved(kinds.assignment, local));
         return s.includes(item.part);
@@ -89,7 +98,7 @@ export function useCourseProgress(items) {
       case 'exam': return !!exam?.passed;
       default: return false;
     }
-  }, [lessons.steps, lessons.done, lessons.quizzes, local, extra, grands, exam, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lessons.steps, lessons.quizzes, local, extra, grands, exam, videos, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // the exam row: the server's lock (PR #593), or worked out from the chapters' items without one
   const chapters = useMemo(() => [...new Set(items.filter((i) => i.chapter).map((i) => i.chapter))], [items]);
   const examView = useMemo(() => {
@@ -122,21 +131,25 @@ export function loadLessonData(lessonId) {
 }
 export const _resetLessonData = () => lessonCache.clear();
 
-/** One lesson on screen: { data: { lesson, extras } | undefined, state: { steps, quiz, assignment, note }, record(step,
- *  body, mark), markRead(steps), setNote }. Recording a step saves it for the account (lib/lessons/stepStore); once every
+/** One lesson on screen: { data: { lesson, extras } | undefined, state: { steps, quiz, assignment, note, watch },
+ *  record(step, body, mark), markRead(steps), setNote, watchLive, setWatchLive }. Recording a step saves it for the
+ *  account (lib/lessons/stepStore); once every
  *  step the lesson has is done, the lesson completes (POST /done, 5 points once), as on the lesson page. */
 export function useLessonRecord(lessonId, progress) {
   const [data, setData] = useState(undefined);
-  const [state, setState] = useState({ loading: true, steps: [], quiz: null, assignment: null, note: null });
+  const [state, setState] = useState({ loading: true, steps: [], quiz: null, assignment: null, note: null, watch: null });
   const finishing = useRef(false);
+  // the Video on screen: how much of it was really watched (VideoScreen's tracker; Mark as complete waits for 90 per
+  // cent): { key, has, watchedS, durationS, pct, complete() } | null
+  const [watchLive, setWatchLive] = useState(null);
   useEffect(() => {
     let on = true;
     setData(undefined);
-    setState({ loading: true, steps: [], quiz: null, assignment: null, note: null });
+    setState({ loading: true, steps: [], quiz: null, assignment: null, note: null, watch: null });
     finishing.current = false;
     if (!lessonId) return undefined;
     loadLessonData(lessonId).then((d) => on && setData(d));
-    loadLessonState(lessonId).then((r) => on && setState({ loading: false, steps: r?.steps || [], quiz: r?.quiz || null, assignment: r?.assignment || null, note: r?.note || null }), () => on && setState((s) => ({ ...s, loading: false })));
+    loadLessonState(lessonId).then((r) => on && setState({ loading: false, steps: r?.steps || [], quiz: r?.quiz || null, assignment: r?.assignment || null, note: r?.note || null, watch: r?.watch || null }), () => on && setState((s) => ({ ...s, loading: false })));
     return () => { on = false; };
   }, [lessonId]);
   const maybeFinish = useCallback(async (steps) => {
@@ -152,7 +165,7 @@ export function useLessonRecord(lessonId, progress) {
     try {
       const r = await saveStep(lessonId, step, body, mark);
       if (r?.steps) {
-        setState((s) => ({ ...s, steps: r.steps, quiz: r.quiz ?? s.quiz, assignment: r.assignment ?? s.assignment }));
+        setState((s) => ({ ...s, steps: r.steps, quiz: r.quiz ?? s.quiz, assignment: r.assignment ?? s.assignment, watch: r.watch ?? s.watch }));
         if (r.steps.includes(step)) progress?.markLocal?.(lessonId, step);
         maybeFinish(r.steps);
       }
@@ -169,7 +182,7 @@ export function useLessonRecord(lessonId, progress) {
     for (const k of steps.filter((s) => applicable.includes(s) && !state.steps.includes(s))) await record(k);
   }, [data, state.steps, record]);
   const setNote = (note) => setState((s) => ({ ...s, note }));
-  return { data, state, record, markRead, setNote };
+  return { data, state, record, markRead, setNote, watchLive, setWatchLive };
 }
 
 /** Is the lesson's course coding set known here (for the tests and the coding screen). */

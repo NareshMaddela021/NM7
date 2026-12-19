@@ -15,6 +15,14 @@ The browser uploads the file straight to R2 with a short-lived signed PUT addres
   DELETE /api/admin/course-videos/{course}/{lesson}              deletes the object in R2, then the record
   GET    /api/public/course-videos/{course}                      {lesson: url} for course mode (cached 60 s; {} when
                                                                  storage is not set up)
+  GET    /api/public/course-videos/{course}?detail=1             {lesson: {url, durationS}}: the same map with each
+                                                                 video's length in seconds (null when the browser
+                                                                 could not read it at upload), for the real lengths
+                                                                 in course mode; without ?detail the old shape stays
+
+Besides the course's lessons, a course can have Start here videos (START): the SQL course's "What is SQL, where it is
+used and why" (start-video, the id in frontend content/sqlcourse/order.json). They upload, save, remove and appear in
+the map exactly like a lesson's video.
 
 Admin endpoints need an admin with two-step login and the "jobs" permission (like Admin -> Practice -> Courses); every
 change is audit logged. Without all five R2_* settings the write endpoints answer 503 video_storage_not_configured,
@@ -56,7 +64,14 @@ EXPIRES = 15 * 60  # the signed upload address works for 15 minutes
 MAX_DURATION = 4 * 3600.0
 UPLOAD_RULES = [(60, timedelta(hours=1))]  # signed upload addresses per admin per hour
 NOT_CONFIGURED = "Video storage not set up. Add the five R2 settings (account id, key id, secret, bucket, public URL)."
-MAP = ShortCache(ttl=60, max_entries=32)  # course -> {lesson: url}; cleared on every save and remove
+MAP = ShortCache(ttl=60, max_entries=32)  # course -> {lesson: {url, durationS}}; cleared on every save and remove
+# Start here videos a course has besides its lessons (the ids of frontend content/sqlcourse/order.json startHere)
+START: dict[str, tuple[str, ...]] = {"sql": ("start-video",)}
+
+
+def targets(course: str) -> set[str]:
+    """Every id of a course that can have a video: its live lessons and its Start here videos."""
+    return set(C.LESSONS.get(course, ())) | set(START.get(course, ()))
 
 
 # ---------- settings and the R2 client ----------
@@ -120,7 +135,7 @@ async def delete_object(key: str) -> bool:
 def check_lesson(course: str, lesson: str) -> None:
     if course not in C.LESSONS:
         raise ApiError(404, "not_found", "There is no such course.")
-    if lesson not in C.LESSONS[course]:
+    if lesson not in targets(course):
         raise ApiError(404, "not_found", "There is no such lesson in this course.")
 
 
@@ -145,15 +160,20 @@ def shown(doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-async def course_map(db, course: str) -> dict[str, str]:
-    """{lesson: url} for a course's live lessons with a video."""
-    live = set(C.LESSONS.get(course, ()))
-    out: dict[str, str] = {}
-    async for d in db[COURSE_VIDEOS].find({"course": course}, {"lesson_id": 1, "url": 1}):
+async def course_map(db, course: str) -> dict[str, dict[str, Any]]:
+    """{lesson: {url, durationS}} for a course's live lessons (and Start here videos) with a video."""
+    live = targets(course)
+    out: dict[str, dict[str, Any]] = {}
+    async for d in db[COURSE_VIDEOS].find({"course": course}, {"lesson_id": 1, "url": 1, "duration_s": 1}):
         lesson = C.public_id(d["lesson_id"])
         if lesson in live:
-            out[lesson] = d["url"]
+            out[lesson] = {"url": d["url"], "durationS": d.get("duration_s")}
     return out
+
+
+async def video_of(db, course: str, lesson: str) -> dict[str, Any] | None:
+    """A lesson's current video record, or None (app/lessons/steps.py: the Watch step of an uploaded video)."""
+    return await db[COURSE_VIDEOS].find_one({"_id": doc_id(course, lesson)}, {"url": 1, "duration_s": 1})
 
 
 # ---------- admin ----------
@@ -282,7 +302,10 @@ async def remove(course: str, lesson: str, request: Request, db: DB, auth: Admin
 
 
 @public.get("/{course}")
-async def videos(course: str, db: DB) -> dict[str, str]:
+async def videos(course: str, db: DB, detail: bool = False) -> dict[str, Any]:
     if course not in C.LESSONS or not configured():
         return {}
-    return dict(await MAP.get(course, lambda: course_map(db, course)))
+    full = await MAP.get(course, lambda: course_map(db, course))
+    if detail:
+        return {k: dict(v) for k, v in full.items()}
+    return {k: v["url"] for k, v in full.items()}  # the first shape, for any reader of {lesson: url}

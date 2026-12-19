@@ -272,6 +272,7 @@ COURSE_VIDEOS = "course_videos"  # nm7 Courses, _id = course:lesson: a lesson vi
 COURSE_QUIZZES = "course_quizzes"  # nm7 Courses, _id = user:quiz: a chapter quiz (best score, tries, when passed)
 LESSON_STEPS = "lesson_steps"  # nm7 Courses, _id = user:lesson: the 6 lesson steps done (quiz score, assignment checks)
 LESSON_NOTES = "lesson_notes"  # nm7 Courses, _id = user:lesson: My notes on a lesson (owner only)
+SQLCOURSE_CODE = "sqlcourse_code"  # SQL course, _id = user:lesson: the SQL I am writing (questions, playground)
 COURSE_EXAM_ATTEMPTS = "course_exam_attempts"  # Courses L3, _id = user:course:try: a course exam try (paper, answers)
 COURSE_CERTIFICATES = "course_certificates"  # Courses L3, _id = verify code: an exam passed (the certificate)
 GRAND_ASSIGNMENTS = "grand_assignments"  # Courses L3, _id = user:chapter: a grand assignment (checks)
@@ -570,6 +571,7 @@ COLLECTIONS = (
     COURSE_QUIZZES,
     LESSON_STEPS,
     LESSON_NOTES,
+    SQLCOURSE_CODE,
     COURSE_EXAM_ATTEMPTS,
     COURSE_CERTIFICATES,
     GRAND_ASSIGNMENTS,
@@ -851,6 +853,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     LESSON_STEPS: [IndexModel("user_id"), IndexModel("updated_at")],
     COURSE_VIDEOS: [IndexModel("course")],
     LESSON_NOTES: [IndexModel("user_id"), IndexModel("updated_at")],
+    SQLCOURSE_CODE: [IndexModel("user_id"), IndexModel("updated_at")],
     COURSE_EXAM_ATTEMPTS: [IndexModel([("user_id", ASCENDING), ("course", ASCENDING)]), IndexModel("updated_at")],
     COURSE_CERTIFICATES: [
         IndexModel([("user_id", ASCENDING), ("course", ASCENDING)], unique=True),

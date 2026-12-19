@@ -59,6 +59,7 @@ from app.core.db import (
     RESUMES,
     SAVED_JOBS,
     SKILL_ATTEMPTS,
+    SQLCOURSE_CODE,
     TRUST_CONSENTS,
     USERS,
     VETTING_INTERVIEWS,
@@ -612,6 +613,9 @@ async def data_export(auth: CustomerAuth, db: DB) -> dict[str, Any]:
         "courseNotes": [
             _lesson_ids(_clean(x, ("_id", "user_id"))) async for x in db[LESSON_NOTES].find({"user_id": uid})
         ],  # nm7 Courses: My notes on each lesson
+        "courseCode": [
+            _lesson_ids(_clean(x, ("_id", "user_id"))) async for x in db[SQLCOURSE_CODE].find({"user_id": uid})
+        ],  # SQL course: the SQL I am writing in each coding question and the playground beside each video
         "courseExamAttempts": [
             _clean(x, ("_id", "user_id", "seed")) async for x in db[COURSE_EXAM_ATTEMPTS].find({"user_id": uid})
         ],  # nm7 Courses: course exam tries (the questions I got, my answers, score, time)

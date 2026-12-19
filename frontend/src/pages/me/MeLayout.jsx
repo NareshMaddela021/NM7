@@ -210,7 +210,8 @@ export default function MeLayout() {
   const phoneMenu = useMedia('(max-width: 899px)'); // the side menu is hidden there (bottom tabs and More instead)
   const { pathname, search, hash } = useLocation();
   // PR CM1: the SQL course mode has a minimal top bar (the logo, Home, Code playground, the account) and no phone tabs:
-  // the course brings its own sidebar and bottom bar; the side menu stays (it folds to icons, hidden on phones)
+  // the course brings its own sidebar and bottom bar; the side menu stays (it folds to icons, hidden on phones). On a
+  // phone the top bar keeps the menu button, which opens the whole dashboard menu (every section: there are no tabs)
   const courseMode = isCourseMode(pathname);
   // a practice problem page (the editor gets the width) and the resume builder (/me/builder, PR G) fold the menu to icons
   // by themselves; the menu button there opens it again for this visit only, and the person's saved "Collapse menu"
@@ -376,7 +377,7 @@ export default function MeLayout() {
   return (
     <>
       {courseMode
-        ? <Header variant="me" minimal right={<CourseTopLinks />} />
+        ? <Header variant="me" minimal left={phoneMenu && <MenuButton phone more={more} onMore={() => setMore(true)} />} right={<CourseTopLinks />} />
         : <Header variant="me" left={<MenuButton phone={phoneMenu} folded={folded} onFold={fold} more={more} onMore={() => setMore(true)} />} right={<span className="row g8">{simple?.on && <button type="button" className="btn btn-outline" style={{ minHeight: 40 }} onClick={toSimple} data-testid="to-simple">{t('simple.switch.toSimple')}</button>}<Link to={ME_BUILDER} state={{ open: 'build' }} className="btn btn-outline hide-sm" style={{ minHeight: 40 }} data-testid="open-builder">Open builder</Link></span>} />}
       <AppShell
         label="My dashboard" phone="none" storageKey={SIDE_KEY} folded={folded} onFold={fold} routeKey={pathname} className={courseMode ? 'me-shell me-shell-course' : 'me-shell has-tabs'} sideClassName="me-side" mainClassName="stack g20"
@@ -406,7 +407,7 @@ export default function MeLayout() {
       {more && (
         <MoreSheet id={MORE_ID} onClose={() => setMore(false)} overlayStyle={{ alignItems: 'flex-end', padding: 0 }} panelStyle={{ borderRadius: '20px 20px 0 0', maxWidth: '100%', margin: 0, paddingBottom: 88, gap: 4 }}>
           <button type="button" className="admin-link me-edit-menu" onClick={() => openEdit(true)} data-testid="edit-menu-phone"><IcEdit style={{ flex: 'none' }} /><span>Edit menu</span></button>
-          {groups.map(([g, keys]) => [g, keys.filter((k) => !TABS.includes(k))]).filter(([, keys]) => keys.length > 0).map(([g, keys]) => section(g, keys, 'phone', ''))}
+          {groups.map(([g, keys]) => [g, keys.filter((k) => courseMode || !TABS.includes(k))]).filter(([, keys]) => keys.length > 0).map(([g, keys]) => section(g, keys, 'phone', ''))}
         </MoreSheet>
       )}
       {edit && (

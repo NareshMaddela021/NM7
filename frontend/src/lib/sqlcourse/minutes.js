@@ -2,7 +2,8 @@
 // sidebar adds these up for the course, each chapter and each item (pages/me/courses/mode/items.js), so all three
 // always agree. The figures, in minutes:
 //   Video            the uploaded video's own length (Admin > Lesson videos, course_videos.duration_s), rounded to
-//                    the minute; until a lesson has one, a plan figure of VIDEO_PLAN (6)
+//                    the minute; until a lesson has one, 0 (nothing to watch: the course mode shows no time for
+//                    it); VIDEO_PLAN (6) only for an uploaded video whose length could not be read
 //   Cheat sheet      its words (key points, syntax lines and notes, mistakes and fixes, and each cell of the results
 //                    under the queries, read like a word) at READ_WPM (200) words a minute, at least READ_MIN (2)
 //   MCQ practice     MCQ_EACH (0.8) a question: 5 questions about 4
@@ -52,10 +53,11 @@ export const chapterMinutes = (grand, quiz) => ({
   chquiz: Math.ceil((quiz?.questions?.length || 0) * CHQUIZ_EACH),
 });
 
-/** A video's minutes: its uploaded length (seconds) rounded to the minute, at least 1; VIDEO_PLAN without one. */
+/** An uploaded video's minutes: its length (seconds) rounded to the minute, at least 1; VIDEO_PLAN when its length is
+ *  not known (a lesson with no uploaded video counts 0: pages/me/courses/mode/items.js). */
 export const videoMinutes = (seconds) => (Number.isFinite(seconds) && seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : VIDEO_PLAN);
 
-export const MINUTES_NOTE = 'SQL course: minutes per lesson part and per chapter, written by frontend/scripts/sqlcourse-minutes.mjs from the content (lib/sqlcourse/minutes.js says how; do not edit by hand). Videos are not here: their length comes from the upload, else a plan figure.';
+export const MINUTES_NOTE = 'SQL course: minutes per lesson part and per chapter, written by frontend/scripts/sqlcourse-minutes.mjs from the content (lib/sqlcourse/minutes.js says how; do not edit by hand). Videos are not here: their length comes from the upload (0 until one is uploaded).';
 
 /** The whole minutes.json. order: content/sqlcourse/order.json; course: content/courses/sql/course.json (each chapter's
  *  id and quiz id); files: (kind, id) => that file's JSON or null, kind 'extras' | 'questions' | 'grand' | 'quiz'. */

@@ -90,12 +90,17 @@ describe('Admin lesson videos', () => {
     expect($('ad-ls-videos').getAttribute('href')).toBe('/admin/practice-courses/sql/videos');
   });
 
-  it('lists all 64 SQL lessons in course order with their status', async () => {
+  it('lists the Start here video first, then all 64 SQL lessons in course order with their status', async () => {
     await show();
     const ids = [...$('av-list').querySelectorAll('[data-testid^="av-row-"]')].map((r) => r.dataset.testid.slice(7));
     const course = courseById('sql').lessons;
-    expect(ids).toEqual(course.map((l) => l.id));
-    expect(ids.length).toBe(64);
+    expect(ids).toEqual(['start-video', ...course.map((l) => l.id)]);
+    expect(ids.length).toBe(65);
+    // Plan SQL-COURSE-FIX B7: the Start here video has its own upload slot
+    expect($('av-row-start-video').textContent).toContain('Start here');
+    expect($('av-row-start-video').textContent).toContain('What is SQL, where it is used and why');
+    expect($('av-status-start-video').textContent).toBe('No video');
+    expect($('av-upload-start-video').textContent).toBe('Upload');
     expect($('av-row-sql-1-1').textContent).toContain('1.1');
     const l32 = course.find((l) => l.id === 'sql-3-2');
     expect($('av-row-sql-3-2').textContent).toContain(`${l32.chapter}.${l32.n}${l32.title}`);
@@ -105,7 +110,7 @@ describe('Admin lesson videos', () => {
     expect($('av-preview-sql-1-1')).toBeNull();
     expect($('av-upload-sql-3-2').textContent).toBe('Replace');
     expect($('av-upload-sql-1-1').textContent).toBe('Upload');
-    expect($('av-count').textContent).toBe('1 of 64 lessons have a video.');
+    expect($('av-count').textContent).toBe('1 of 65 videos uploaded (the Start here video and 64 lessons).');
     expect($('av-not-configured')).toBeNull();
   });
 
@@ -135,6 +140,12 @@ describe('Admin lesson videos', () => {
     await drop('av-row-sql-2-1', fakeFile('video/webm', 3 * MB, 'clip.webm'));
     expect(calls.at(-1).url).toBe('/api/admin/course-videos/sql/sql-2-1/upload-url');
     expect(calls.at(-1).body).toEqual({ contentType: 'video/webm', sizeBytes: 3 * MB });
+  });
+
+  it('B7: the Start here row uploads to start-video', async () => {
+    await show();
+    await pick('start-video', fakeFile());
+    expect(calls.at(-1)).toEqual({ url: '/api/admin/course-videos/sql/start-video/upload-url', method: 'POST', body: { contentType: 'video/mp4', sizeBytes: 12 * MB } });
   });
 
   it('clear errors: wrong type, too big, CORS or network', async () => {
