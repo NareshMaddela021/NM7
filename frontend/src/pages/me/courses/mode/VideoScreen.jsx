@@ -19,7 +19,11 @@
 //   B5  the real length (the uploaded file's, else the file's own once read), never a guessed one.
 //   B6  a title card (the lesson number and title) until the video first plays.
 //   B7  Start here without an uploaded video shows no player; a lesson without one keeps "Video coming soon".
-import { useCallback, useEffect, useRef, useState } from 'react';
+// PR SCF-2:
+//   the title card's title is sized to its player (fit by width and height, at most 3 lines, never cut), measured
+//   again whenever the player changes size; Video + playground puts the playground under the video when this screen
+//   is narrower than STACK_BELOW px (lib/courseFit.js), so the video is never squeezed beside it.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IcMaximize, IcMinimize, IcPause, IcPlay } from '../../../../components/icons';
 import { hasVideo } from '../../../../lib/lessons/player';
 import { setupSql } from '../../../../lib/lessons/engine';
@@ -31,6 +35,7 @@ import { startSql } from '../pg/SqlPlayground';
 import ModePlayground from './ModePlayground';
 import { loadDatabase } from './sources';
 import { clockText } from './items';
+import { fitFont, isVideoStacked, titleFits } from '../../../../lib/courseFit';
 
 export const VIDEO_SPLIT = { min: 35, max: 80, def: 60, step: 2 };
 const fitSplit = clampTo(VIDEO_SPLIT.min, VIDEO_SPLIT.max, VIDEO_SPLIT.def);
@@ -156,7 +161,7 @@ function useFullScreen(boxRef, videoRef, phone) {
 }
 
 /** B4: the widest the player may be so all of it (its controls too) fits in the height there is, at 16:9. */
-function useFit(leftRef, boxRef, phone, deps) {
+function useFit(leftRef, boxRef, phone, stacked, deps) {
   const [maxW, setMaxW] = useState(null);
   useEffect(() => {
     const fit = () => {
@@ -164,7 +169,11 @@ function useFit(leftRef, boxRef, phone, deps) {
       const box = boxRef.current;
       if (!left || !box) return;
       let h;
-      if (phone) { // the page scrolls: the window less the bars that stay on screen
+      const screen = stacked ? left.closest('.cm-screen') : null;
+      if (screen) { // SCF-2, stacked on a computer: the screen scrolls; the height it shows under what sits above the player
+        const above = box.getBoundingClientRect().top - screen.getBoundingClientRect().top + screen.scrollTop;
+        h = screen.clientHeight - above - 8;
+      } else if (phone) { // the page scrolls: the window less the bars that stay on screen
         const bar = (sel) => document.querySelector(sel)?.getBoundingClientRect().height || 0;
         const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-top')) || 60;
         h = window.innerHeight - top - bar('.cm-crumb') - bar('.cm-bottom') - 24;
@@ -179,19 +188,68 @@ function useFit(leftRef, boxRef, phone, deps) {
     fit();
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
     if (ro && leftRef.current) ro.observe(leftRef.current);
+    const screen = leftRef.current?.closest?.('.cm-screen');
+    if (ro && screen) ro.observe(screen);
     window.addEventListener('resize', fit);
     return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
-  }, [phone, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phone, stacked, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
   return maxW;
+}
+
+/** SCF-2: the width of `ref`'s element (0 until measured), followed as it changes. */
+function useWidth(ref, on) {
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const read = () => setW(Math.round(el.getBoundingClientRect().width));
+    read();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(read) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', read);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', read); };
+  }, [ref, on]);
+  return w;
+}
+
+/** SCF-2: the poster title's font size fitted to the poster (the largest that fits by width and height on at most
+ *  3 lines, everything on the poster inside it); a very small player also gets the tight poster (data-tight: smaller
+ *  play button and padding, no brand line). Measured again when the poster changes size. */
+export function fitPoster(box, el) {
+  if (!box || !el || !box.clientWidth || !box.clientHeight) return null;
+  const fits = (px) => {
+    el.style.fontSize = `${px}px`;
+    const lineH = parseFloat(getComputedStyle(el).lineHeight) || px * 1.25;
+    return titleFits({ titleW: el.clientWidth, titleScrollW: el.scrollWidth, titleH: el.getBoundingClientRect().height, lineH, boxH: box.clientHeight, boxScrollH: box.scrollHeight });
+  };
+  const max = Math.max(14, Math.min(40, Math.round(box.clientWidth / 12))); // in proportion to the player
+  delete box.dataset.tight;
+  let size = fitFont(fits, { min: 13, max });
+  if (!fits(size)) { box.dataset.tight = 'true'; size = fitFont(fits, { min: 9, max }); }
+  el.style.fontSize = `${size}px`;
+  return size;
+}
+function usePosterFit(boxRef, titleRef, text) {
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const run = () => fitPoster(box, titleRef.current);
+    run();
+    const ro = typeof ResizeObserver === 'function' && box ? new ResizeObserver(run) : null;
+    ro?.observe(box);
+    return () => ro?.disconnect();
+  }, [boxRef, titleRef, text]);
 }
 
 /** B6: the title card over the player until the video first plays (and the card of a lesson with no video yet). */
 function TitleCard({ kicker, title, onPlay, soon }) {
+  const box = useRef(null);
+  const head = useRef(null);
+  usePosterFit(box, head, `${kicker}|${title}|${soon}`);
   return (
-    <div className="cm-poster" data-testid={soon ? 'cm-video-soon' : 'cm-poster'} onClick={onPlay} role={onPlay ? 'presentation' : undefined}>
+    <div className="cm-poster" ref={box} data-testid={soon ? 'cm-video-soon' : 'cm-poster'} onClick={onPlay} role={onPlay ? 'presentation' : undefined}>
       <span className="cm-poster-brand" aria-hidden="true">nm7 · SQL, step by step</span>
       <span className="cm-poster-kicker">{kicker}</span>
-      <strong className="cm-poster-title">{title}</strong>
+      <strong className="cm-poster-title" ref={head} data-testid="cm-poster-title">{title}</strong>
       {soon
         ? <span className="cm-poster-soon">Video coming soon. Read the points below and try the query in the playground.</span>
         : (
@@ -248,6 +306,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
   const set = (p) => setPref((x) => { const n = { ...x, ...p }; savePref(n); return n; });
   const [college, setCollege] = useState(null); // the College database (CM2) for the Start here playground
   const row = useRef(null);
+  const screenRef = useRef(null);
   const left = useRef(null);
   const box = useRef(null);
   const video = useRef(null);
@@ -274,7 +333,11 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
   const w = useWatch({ videoRef: video, active: ready && has, len, start: Number(lr?.state?.watch?.watchedS) || 0, save, onEnded });
   const [full, toggleFull, fallback] = useFullScreen(box, video, phone);
   const layout = pref.layout === 'video' ? 'video' : 'split';
-  const maxW = useFit(left, box, phone, [layout, !!src, lr?.data]);
+  // SCF-2: Video + playground on a screen narrower than STACK_BELOW px: the playground under the video, as on a phone
+  const screenW = useWidth(screenRef, ready);
+  const stacked = layout === 'split' && !phone && isVideoStacked(screenW);
+  const under = phone || stacked;
+  const maxW = useFit(left, box, phone, stacked, [layout, !!src, lr?.data]);
   // A2: tell the bottom bar how much was watched (Mark as complete waits for 90 per cent) and how to complete it
   const setWatchLive = lr?.setWatchLive;
   const { flush } = w;
@@ -307,7 +370,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
   const showPlayer = has || !isStart; // B7: Start here shows no player until its video is uploaded
   const kicker = isStart ? 'Start here' : `Lesson ${item.display || ''}`.trim();
   const title = isStart ? item.title : item.lessonTitle || lesson.title || item.title;
-  // on a phone the playground comes straight under the video card and In this video follows it
+  // on a phone (and stacked, SCF-2) the playground comes straight under the video card and In this video follows it
   const inThis = (
     <section className="cm-inthis" aria-labelledby="cm-inthis-h" data-testid="cm-inthis">
       <h3 id="cm-inthis-h">In this video</h3>
@@ -315,8 +378,8 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
     </section>
   );
   return (
-    <div className="cm-vscreen" data-layout={layout} data-full={full || undefined} data-testid="cm-video-screen">
-      <div className="cm-vrow" ref={row} style={layout === 'split' && !phone ? { '--cm-vsplit': `${split}%` } : undefined}>
+    <div className="cm-vscreen" ref={screenRef} data-layout={layout} data-full={full || undefined} data-stack={stacked || undefined} data-testid="cm-video-screen">
+      <div className="cm-vrow" ref={row} style={layout === 'split' && !under ? { '--cm-vsplit': `${split}%` } : undefined}>
         <div className="cm-panel cm-vleft" ref={left}>
           <div className="cm-layouts" role="group" aria-label="Layout">
             <span className="cm-mut cm-lay-label">Layout</span>
@@ -337,15 +400,15 @@ export default function VideoScreen({ item, lr, phone, vids, onMark }) {
               <button type="button" className="cm-textbtn" onClick={sheet} title="Download the cheat sheet as a PDF" data-testid="cm-sheet-pdf">Download cheat sheet</button>
             </div>
           )}
-          {!phone && inThis}
+          {!under && inThis}
         </div>
-        {layout === 'split' && !phone && (
+        {layout === 'split' && !under && (
           <Divider value={split} min={VIDEO_SPLIT.min} max={VIDEO_SPLIT.max} def={VIDEO_SPLIT.def} step={VIDEO_SPLIT.step} set={(n) => set({ split: n })} boxRef={row} label="Resize the video" testid="cm-vdivider" />
         )}
         {layout === 'split' && (
           <ModePlayground setup={setup} starter={starter} docKey={item.key} lessonId={lessonId} t={t} tables={tables} empty={isStart ? 'Press Run to see your first result.' : ''} />
         )}
-        {phone && <div className="cm-panel cm-vafter">{inThis}</div>}
+        {under && <div className="cm-panel cm-vafter">{inThis}</div>}
       </div>
     </div>
   );

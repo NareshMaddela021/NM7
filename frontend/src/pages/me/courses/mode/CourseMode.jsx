@@ -17,6 +17,7 @@ import { IcArrowLeft, IcArrowRight, IcPanelLeft } from '../../../../components/i
 import { courseById } from '../../../../lib/lessons';
 import { lazyRetry } from '../../../../lib/chunks';
 import { useMedia } from '../../../../lib/useMedia';
+import { NARROW_QUERY, menuOpen, readSessionChoice, saveSessionChoice } from '../../../../lib/courseFit';
 import { BASE, MARKABLE, buildItems, buildRows, firstOpen, itemOfLocation, nextItem, prevItem } from './items';
 import { COURSE_ID, loadOrder } from './sources';
 import { loadVideoMap } from '../../../../lib/lessons/videos';
@@ -41,22 +42,28 @@ const WAIT_TEXT = 'Read to the end to mark it complete';
 const SIDE_KEY = 'nm7-sqlcourse-side'; // the sidebar hidden (1) or shown, remembered in this browser
 const readSide = () => { try { return localStorage.getItem(SIDE_KEY) !== '1'; } catch { return true; } };
 const saveSide = (open) => { try { localStorage.setItem(SIDE_KEY, open ? '0' : '1'); } catch { /* not remembered */ } };
+const NARROW_KEY = 'nm7-sqlcourse-side-narrow'; // SCF-2: shown (1) or hidden (0) in a narrow window, this session
 
 /** The sidebar shown or not: the saved choice on a computer (a Video keeps it too: picking a lesson never hides the
  *  menu and Next unit never brings it back), hidden by itself in the workspace (until the button shows it for that
- *  question), closed at first on a phone. */
+ *  question), closed at first on a phone. SCF-2: on a narrow computer window (lib/courseFit.js) it is hidden by
+ *  itself so the item gets the width; the button there shows it again for this browser session, and the saved choice
+ *  is kept for wider windows. */
 function useSidebar(itemKey, autoHide) {
   const phone = useMedia(PHONE);
+  const narrow = useMedia(NARROW_QUERY) && !phone;
   const [saved, setSaved] = useState(readSide);
+  const [narrowOpen, setNarrowOpen] = useState(() => readSessionChoice(NARROW_KEY));
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [shownOn, setShownOn] = useState(null); // the Video item where the button showed it again
   useEffect(() => { setPhoneOpen(false); }, [itemKey]);
-  const open = phone ? phoneOpen : autoHide ? shownOn === itemKey : saved;
+  const open = phone ? phoneOpen : autoHide ? shownOn === itemKey : menuOpen(saved, narrow, narrowOpen);
   const set = useCallback((v) => {
     if (phone) { setPhoneOpen(v); return; }
     if (autoHide) { setShownOn(v ? itemKey : null); return; }
+    if (narrow) { setNarrowOpen(v); saveSessionChoice(NARROW_KEY, v); return; }
     setSaved(v); saveSide(v);
-  }, [phone, autoHide, itemKey]);
+  }, [phone, narrow, autoHide, itemKey]);
   return [open, set, phone];
 }
 

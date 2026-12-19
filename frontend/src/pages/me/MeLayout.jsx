@@ -216,7 +216,10 @@ export default function MeLayout() {
   // a practice problem page (the editor gets the width) and the resume builder (/me/builder, PR G) fold the menu to icons
   // by themselves; the menu button there opens it again for this visit only, and the person's saved "Collapse menu"
   // choice for other pages is never changed
-  const foldKind = isProblemPage(pathname) ? 'problem' : pathname === ME_BUILDER ? 'builder' : '';
+  // SCF-2: so does the SQL course mode on a narrow computer window (lib/courseFit.js NARROW_QUERY: both menus open would
+  // leave the course under 900 px), so the video is not squeezed; opened there, it stays open while in the course
+  const courseNarrow = useMedia('(min-width: 900px) and (max-width: 1447px)') && courseMode;
+  const foldKind = isProblemPage(pathname) ? 'problem' : pathname === ME_BUILDER ? 'builder' : courseNarrow ? 'course' : '';
   const autoFold = foldKind !== '';
   const [pageFold, setPageFold] = useState(null);
   const [wasFoldKind, setWasFoldKind] = useState(foldKind);

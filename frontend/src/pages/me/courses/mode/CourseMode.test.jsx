@@ -245,6 +245,31 @@ describe('the course sidebar', () => {
     await ready('cm-cheat');
     expect(q('course-mode').getAttribute('data-side')).toBe('closed');
   });
+  it('SCF-2: a narrow computer window hides it by itself; shown again there it stays for the session; the saved choice is kept', async () => {
+    const { NARROW_QUERY } = await import('../../../../lib/courseFit');
+    try { sessionStorage.clear(); } catch { /* none */ }
+    window.matchMedia = (m) => ({ matches: m === NARROW_QUERY || m.includes('reduce'), media: m, addEventListener() {}, removeEventListener() {} });
+    await show('/me/courses/sql/sql-3-2?part=watch', 'cm-video-screen');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed'); // saved: open (nothing saved yet)
+    expect(q('course-mode').hasAttribute('data-phone')).toBe(false);
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    expect(localStorage.getItem('nm7-sqlcourse-side')).toBe(null); // the saved choice is not touched
+    expect(sessionStorage.getItem('nm7-sqlcourse-side-narrow')).toBe('1');
+    await click('cm-next');
+    await ready('cm-cheat');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    await show('/me/courses/sql/sql-3-3?part=watch', 'cm-video-screen'); // a reload in the same session
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    await click('cm-side-toggle');
+    expect(q('course-mode').getAttribute('data-side')).toBe('closed');
+    expect(sessionStorage.getItem('nm7-sqlcourse-side-narrow')).toBe('0');
+    // a wide window: the saved choice again
+    window.matchMedia = media(false);
+    await show('/me/courses/sql/sql-3-3?part=watch', 'cm-video-screen');
+    expect(q('course-mode').getAttribute('data-side')).toBe('open');
+    sessionStorage.clear();
+  });
   it('chapter rows keep the student\'s choice while moving through items, remembered per course (D11)', async () => {
     await show('/me/courses/sql/sql-3-2?part=watch', 'cm-sidebar');
     // the chapter of the item on screen is open; Start here (not on screen) is not
