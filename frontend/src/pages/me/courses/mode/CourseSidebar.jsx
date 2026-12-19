@@ -6,11 +6,12 @@
 // so), remembered for this course in this browser (ROWS_KEY), so a pick or Next unit never flips a row by itself. The menu opens scrolled to the
 // item on screen (only when it is out of sight, so a pick never makes the list jump). Inside, the items
 // sit on a vertical timeline: a dot (a green tick when done), the type icon (video, read, pen, code, lock), the name,
-// a New or Moved badge on a lesson's Video, and the time. On a phone it slides in over the page (Esc or a pick closes).
+// a New or Moved badge on a lesson's Video, and the time (a video's real length, or none until it is known: B5). On a
+// phone it slides in over the page (Esc or a pick closes).
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcBookOpen, IcChevronRight, IcClock, IcCode, IcLock, IcPen, IcVideo, IcX } from '../../../../components/icons';
-import { countOf, timeText } from './items';
+import { countOf, itemTime, timeText } from './items';
 
 const ICONS = { video: IcVideo, read: IcBookOpen, pen: IcPen, code: IcCode, lock: IcLock };
 const BADGE = { new: 'New', moved: 'Moved' };
@@ -36,7 +37,7 @@ function ItemRow({ item, done, now, locked, onPick }) {
         <span>{item.title}{item.badge && <span className={`cm-badge cm-badge-${item.badge}`} data-testid={`cm-badge-${item.key}`}>{BADGE[item.badge]}</span>}</span>
         <Icon size={15} className="cm-type" />
       </span>
-      <span className="cm-item-time"><IcClock size={11} />{timeText(item.minutes)}</span>
+      {itemTime(item) ? <span className="cm-item-time" data-testid={`cm-time-${item.key}`}><IcClock size={11} />{itemTime(item)}</span> : null}
       {done && <span className="sr-only">Done</span>}
     </>
   );

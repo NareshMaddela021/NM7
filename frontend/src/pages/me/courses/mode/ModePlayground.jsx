@@ -1,8 +1,8 @@
-// SQL course mode (PR CM1): the SQL playground beside a Video, with Notes and Discuss tabs. Playground: the SQL
-// practice editor (PracticeEditor, as everywhere SQL is written on nm7) on the lesson's tables or a sample database,
-// run in SQLite in this browser (lib/sql/run.js, a fresh database each run). The SQL typed there follows the student
-// to other devices (codeStore.js, per lesson; the Start here video's in this browser only). Notes: My notes on the
-// lesson (LessonNotes.jsx, saved to the account as on the lesson page). Discuss: coming soon.
+// SQL course mode (PR CM1): the SQL playground beside a Video: the SQL practice editor (PracticeEditor, as everywhere
+// SQL is written on nm7) on the lesson's tables or a sample database, run in SQLite in this browser (lib/sql/run.js, a
+// fresh database each run). The SQL typed there follows the student to other devices (codeStore.js, per lesson; the
+// Start here video's in this browser only). Plan SQL-COURSE-FIX C9: the Notes and Discuss tabs are gone until they
+// work (Notes had no box to write in, Discuss only a placeholder).
 import { useEffect, useRef, useState } from 'react';
 import { PLAYGROUND, flushCode, keepCode, loadCode, localCode } from './codeStore';
 import { IcPlay, IcStop } from '../../../../components/icons';
@@ -10,10 +10,8 @@ import { runSql } from '../../../../lib/sql/run';
 import PracticeEditor from '../../practice/problem/PracticeEditor';
 import CodeEditor from '../../../playground/CodeEditor';
 import { ResultTable } from '../ResultTable';
-import LessonNotes from '../LessonNotes';
 
 const STATUS = { timeout: 'Your query took longer than 10 seconds and was stopped.', loadfail: 'SQLite did not load. Check your connection and try again.', stopped: 'Stopped.' };
-const TABS = [['play', 'SQL playground'], ['notes', 'Notes'], ['discuss', 'Discuss']];
 
 export function SqlRunner({ setup, starter, docKey, t, tables = '', empty = 'Press Run to see your first result.', Editor = CodeEditor, run = runSql, keep = false, lessonId = null }) {
   const [code, setCode] = useState(() => (keep && localCode(lessonId, PLAYGROUND)?.sql) || starter);
@@ -60,28 +58,17 @@ export function SqlRunner({ setup, starter, docKey, t, tables = '', empty = 'Pre
       </div>
       <div className="cm-res" aria-live="polite">
         {res?.error && <pre className="cx-error" data-testid="cm-pg-error">{res.error}</pre>}
-        {res?.got ? <ResultTable r={res.got} label="Result" testid="cm-pg-result" t={t} /> : !res && <span className="cm-mut">{empty}</span>}
+        {res?.got ? <ResultTable r={res.got} label="Result" testid="cm-pg-result" t={t} /> : !res && empty && <span className="cm-mut">{empty}</span>}
       </div>
     </div>
   );
 }
 
-export default function ModePlayground({ setup, starter, docKey, lessonId, note, onNote, t, Editor, tables, empty }) {
-  const [tab, setTab] = useState('play');
+export default function ModePlayground({ setup, starter, docKey, lessonId, t, Editor, tables, empty }) {
   return (
-    <section className="cm-panel cm-pg" aria-label="SQL playground" data-testid="cm-pg">
-      <div className="cm-tabs" role="tablist" aria-label="Playground">
-        {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="cm-tab" onClick={() => setTab(k)} data-testid={`cm-pg-tab-${k}`}>{l}</button>)}
-      </div>
-      {tab === 'play' && <SqlRunner setup={setup} starter={starter} docKey={docKey} t={t} Editor={Editor} tables={tables} empty={empty} keep lessonId={lessonId} />}
-      {tab !== 'play' && (
-        <div className="cm-pg-body">
-          {tab === 'notes' && (lessonId
-            ? <LessonNotes lessonId={lessonId} note={note} t={t} onSaved={onNote} />
-            : <p className="small cm-mut" data-testid="cm-notes-none">Notes are kept on each lesson. Open a lesson's Video to write your notes there.</p>)}
-          {tab === 'discuss' && <p className="small cm-mut" data-testid="cm-discuss">Questions and answers from other students appear here.</p>}
-        </div>
-      )}
+    <section className="cm-panel cm-pg" aria-labelledby="cm-pg-h" data-testid="cm-pg">
+      <div className="cm-tabs"><h3 className="cm-tab cm-pg-h" id="cm-pg-h" aria-current="true">SQL playground</h3></div>
+      <SqlRunner setup={setup} starter={starter} docKey={docKey} t={t} Editor={Editor} tables={tables} empty={empty} keep lessonId={lessonId} />
     </section>
   );
 }

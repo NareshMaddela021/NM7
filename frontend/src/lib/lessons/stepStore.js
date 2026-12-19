@@ -15,29 +15,18 @@ const stepsLocal = {
 export async function loadLessonState(id) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/state`);
   const l = stepsLocal.get()[storedId(id)] || {};
-  return { steps: Array.isArray(l.steps) ? l.steps : [], quiz: l.quiz || null, assignment: null, note: l.note || null };
+  return { steps: Array.isArray(l.steps) ? l.steps : [], quiz: l.quiz || null, assignment: null, note: l.note || null, watch: l.watch || null };
 }
 
-/** Record a step done (quiz: { answers }, assignment: { results }). -> the lesson's state ({ steps, ... }). On the
+/** Record a step done (quiz: { answers }, assignment: { results }, watch of an uploaded video: { watchedS, durationS,
+ *  complete }: done only when complete with 90 per cent really watched, Plan SQL-COURSE-FIX A2). -> the lesson's state ({ steps, ... }). On the
  *  server the quiz is marked against its key (done only at full marks, every attempt kept, PR L7) and Practise needs a
  *  solved problem; the preview keeps it here. `mark`: the preview build only (no server to mark the quiz): the quiz
- *  attempt's { right, total, results } as the page marked it. */
+ *  attempt's { right, total, results } as the page marked it. The preview's own rules are in stepLocal.js, loaded only
+ *  there (the lesson page's size budget). */
 export async function saveStep(id, step, body = {}, mark = null) {
   if (LIVE) return http(`/api/me/lessons/${encodeURIComponent(id)}/steps/${encodeURIComponent(step)}`, { method: 'POST', body });
-  const all = stepsLocal.get();
-  const key = storedId(id);
-  const l = all[key] || {};
-  const passed = step === 'quiz' ? !!mark && mark.total > 0 && mark.right === mark.total
-    : step !== 'assignment' || (Array.isArray(body.results) && body.results.length > 0 && body.results.every(Boolean));
-  const steps = Array.isArray(l.steps) ? l.steps : [];
-  const next = passed && !steps.includes(step) ? [...steps, step] : steps;
-  let quiz = l.quiz || null;
-  if (step === 'quiz' && mark) {
-    const was = quiz || { best: 0, tries: 0, attempts: [] };
-    quiz = { best: Math.max(was.best || 0, mark.right), tries: (was.tries || 0) + 1, last: mark.results, attempts: [...(was.attempts || []), { at: Date.now(), ...mark }].slice(-20) };
-  }
-  stepsLocal.set({ ...all, [key]: { ...l, steps: next, ...(quiz ? { quiz } : {}) } });
-  return { steps: next, quiz, assignment: null };
+  return (await import('./stepLocal')).saveLocal(stepsLocal, storedId(id), step, body, mark); // the preview build only
 }
 
 /** Save My notes on a lesson (empty deletes them). -> { note: { text, updatedAt } | null }. */

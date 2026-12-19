@@ -3,6 +3,7 @@
 
 from app.core.db import LESSON_STEPS
 from app.lessons import catalog as C
+from app.lessons import sqlcourse as Q
 from app.lessons import steps as S
 
 
@@ -21,7 +22,10 @@ async def do_checked_steps(db, auth, lesson: str) -> None:
             await db[LESSON_STEPS].update_one(
                 {"_id": f"{auth.user.id}:{C.stored_id(lesson)}"},
                 {
-                    "$set": {"steps.assignment": 1},
+                    "$set": {
+                        "steps.assignment": 1,
+                        f"course_questions.{Q.lesson_keys(lesson)['assignment']}.solved": True,
+                    },
                     "$setOnInsert": {"user_id": auth.user.id, "course": "sql", "lesson": C.stored_id(lesson)},
                 },
                 upsert=True,

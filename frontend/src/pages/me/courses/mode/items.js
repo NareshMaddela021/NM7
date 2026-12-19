@@ -14,6 +14,8 @@
 //   /me/courses/sql/grand/<chapter id>         a chapter's Grand assignment
 //   /me/courses/sql/quiz/<chapter id>          a chapter's Chapter quiz
 //   /me/courses/sql/exam                       the Course exam
+import { videoOf } from '../../../../lib/lessons/videos';
+
 export const BASE = '/me/courses/sql';
 export const LESSON_PARTS = ['watch', 'cheatsheet', 'quiz', 'practise', 'assignment'];
 /** About how long each item takes, in minutes (the approved course mode mock's numbers). */
@@ -40,13 +42,22 @@ export const MARKABLE = ['video', 'reading', 'syllabus', 'intro'];
 /** Parts a link may still name from the old lesson page: they open the lesson's Video. */
 const PART_ALIAS = { intro: 'watch', understand: 'watch', topic: 'watch', try: 'practise', practice: 'practise' };
 
-/** The course's items, flat and in order, from the order (sources.js loadOrder) and the catalog (chapter ids and
- *  quizzes by chapter number). */
-export function buildItems(order, course) {
+/** A video item's real length (Plan SQL-COURSE-FIX B5), from the uploaded videos map (lib/lessons/videos.js): { video:
+ *  true when one is uploaded, durationS: the file's length or null, minutes: that length for the totals (a guess only
+ *  for an uploaded video whose length is not known; 0 without a video: nothing to watch) }. */
+function videoTime(vids, id, guess) {
+  const v = videoOf(vids, id);
+  return { video: !!v, durationS: v?.durationS ?? null, minutes: v ? (v.durationS ? v.durationS / 60 : guess) : 0 };
+}
+
+/** The course's items, flat and in order, from the order (sources.js loadOrder), the catalog (chapter ids and
+ *  quizzes by chapter number) and the uploaded videos (`vids`, { id: { url, durationS } }: each video item's length). */
+export function buildItems(order, course, vids = {}) {
   const items = [];
   for (const s of order?.startHere || []) {
     const screen = START_SCREEN[s.kind] || 'reading';
-    items.push({ key: `start:${s.id}`, group: 'start', kind: 'start', part: s.kind, screen, startId: s.id, title: s.title, minutes: s.minutes || 3, icon: START_ICON[s.kind] || 'read', path: `${BASE}/start/${s.id}` });
+    const time = s.kind === 'video' ? videoTime(vids, s.id, s.minutes || 3) : { minutes: s.minutes || 3 };
+    items.push({ key: `start:${s.id}`, group: 'start', kind: 'start', part: s.kind, screen, startId: s.id, title: s.title, ...time, icon: START_ICON[s.kind] || 'read', path: `${BASE}/start/${s.id}` });
   }
   for (const ch of order?.chapters || []) {
     const cat = course?.chapters.find((c) => c.n === ch.n) || null;
@@ -59,7 +70,7 @@ export function buildItems(order, course) {
         items.push({
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
           title: lessonItemTitle(part, l), badge: part === 'watch' ? l.badge : null,
-          minutes: ITEM_MINUTES[part], icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
+          minutes: ITEM_MINUTES[part], ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : {}), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
         });
       }
     }
@@ -130,6 +141,12 @@ export function timeText(minutes) {
   const ms = r || !h ? `${r} min${r === 1 ? '' : 's'}` : '';
   return [hs, ms].filter(Boolean).join(' ');
 }
+
+/** "5:12": a video's length (B5: the real one, never a guess). */
+export const clockText = (s) => { const n = Math.max(0, Math.round(s || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+/** The time shown on an item's row and title: a video's real length ("5:12"), nothing for a video whose length is not
+ *  known (or that is not uploaded), else the item's minutes ("10 mins"). */
+export const itemTime = (item) => (item.icon === 'video' ? (item.durationS ? clockText(item.durationS) : '') : timeText(item.minutes));
 
 /** A coding question's number in its address: the number the student sees ("1.5.1"; the lesson's assignment,
  *  shown as "Assignment 1.5", is "1.5.a"). The stable internal id (sql-1-4-q5, which saved progress uses) stays out of
