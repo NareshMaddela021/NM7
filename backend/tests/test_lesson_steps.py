@@ -26,6 +26,14 @@ UID = "u-fake-steps"
 AUTH = SimpleNamespace(user=SimpleNamespace(id=UID))
 OTHER = SimpleNamespace(user=SimpleNamespace(id="u-fake-other"))
 ROOT = Path(__file__).resolve().parents[2]
+# PLAN DSA-BEGINNER: a DSA lesson kept from before that has no course questions or extras yet (they arrive by chapter)
+OLD = next(
+    x
+    for x in C.LESSONS["dsa"]
+    if C.PRACTICE.get(x)
+    and not S._course_questions(x)
+    and not (ROOT / "frontend" / "src" / "content" / "courses" / "dsa" / "extras" / f"{x}.json").exists()
+)
 T1 = datetime(2027, 3, 1, 5, 0, tzinfo=UTC)
 
 
@@ -53,14 +61,14 @@ def test_which_steps_a_lesson_has():
     # PR L6-SQL: Topic (on a chapter's first lesson) and Intro come first where the lesson has them
     assert S.applicable("sql-1-1") == ["topic", "intro", "understand", "cheatsheet", "quiz", "practise", "assignment"]
     assert S.applicable("sql-2-2") == ["intro", "understand", "cheatsheet", "quiz", "practise", "assignment"]
-    assert S.applicable("dsa-2-2") == ["understand", "practise"]  # no extras or intros yet: Coming soon, skipped
+    assert S.applicable(OLD) == ["understand", "practise"]  # no extras or intros yet: Coming soon, skipped
     assert "watch" not in S.applicable("sql-1-1")  # no video
     assert len(S.extras_of("sql-1-1")["quiz"]) == 5
 
 
 async def test_a_step_the_lesson_does_not_have_is_refused():
     db = FakeDB()
-    for lesson, step in (("dsa-2-2", "quiz"), ("sql-1-1", "watch"), ("sql-1-1", "nope")):
+    for lesson, step in ((OLD, "quiz"), ("sql-1-1", "watch"), ("sql-1-1", "nope")):
         with pytest.raises(ApiError) as e:
             await S.save_step(lesson, step, S.StepIn(), AUTH, db)
         assert e.value.status == 409 and e.value.code == "no_step"
@@ -140,10 +148,10 @@ async def record_course_assignment(db, lesson: str) -> None:
 async def test_practise_needs_a_solved_problem():
     db = FakeDB()
     with pytest.raises(ApiError) as e:
-        await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db)
+        await S.save_step(OLD, "practise", S.StepIn(), AUTH, db)
     assert e.value.code == "practice_first"
-    solve(db, C.PRACTICE["dsa-2-2"][1])
-    assert (await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db))["steps"] == ["practise"]
+    solve(db, C.PRACTICE[OLD][1])
+    assert (await S.save_step(OLD, "practise", S.StepIn(), AUTH, db))["steps"] == ["practise"]
 
 
 async def record_course_practice(db, lesson: str) -> None:
@@ -189,13 +197,13 @@ async def test_a_lesson_with_extras_completes_only_when_its_steps_are_done():
 async def test_a_dsa_lesson_without_extras_needs_its_read_and_a_practice_solve():
     """PLAN DSA-BEGINNER: the DSA course is strict like SQL; a lesson kept from before has Understand and Practise."""
     db = FakeDB()
-    solve(db, C.PRACTICE["dsa-2-2"][0])
+    solve(db, C.PRACTICE[OLD][0])
     with pytest.raises(ApiError) as e:
-        await L.finish("dsa-2-2", L.DoneIn(), AUTH, db)
+        await L.finish(OLD, L.DoneIn(), AUTH, db)
     assert e.value.code == "steps_first" and e.value.extra["missing"] == ["understand", "practise"]
-    await S.save_step("dsa-2-2", "understand", S.StepIn(), AUTH, db)
-    await S.save_step("dsa-2-2", "practise", S.StepIn(), AUTH, db)
-    assert (await L.finish("dsa-2-2", L.DoneIn(), AUTH, db))["points"] == 5
+    await S.save_step(OLD, "understand", S.StepIn(), AUTH, db)
+    await S.save_step(OLD, "practise", S.StepIn(), AUTH, db)
+    assert (await L.finish(OLD, L.DoneIn(), AUTH, db))["points"] == 5
 
 
 async def test_existing_progress_is_kept_and_never_paid_twice():
