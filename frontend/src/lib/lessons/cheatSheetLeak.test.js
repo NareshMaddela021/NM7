@@ -1,0 +1,88 @@
+// nm7 Courses: no cheat sheet gives away the answer to a coding question (practice or assignment) of its own lesson.
+// The rule is in cheatSheetLeak.js. A failure names the course, the lesson and question students see, and the line.
+// To fix one, rewrite the cheat sheet example (other names, another list or task that teaches the same idea); never
+// change the question.
+import { describe, expect, it } from 'vitest';
+import { codeKey, codeLeaks, isHeader, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
+import DSA_ORDER from '../../content/dsacourse/order.json';
+import SQL_ORDER from '../../content/sqlcourse/order.json';
+
+const DSA_EXTRAS = import.meta.glob('../../content/courses/dsa/extras/*.json', { eager: true, import: 'default' });
+const SQL_EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
+const DSA_LESSONS = import.meta.glob('../../content/dsacourse/lessons/*.json', { eager: true, import: 'default' });
+const SQL_LESSONS = import.meta.glob('../../content/sqlcourse/questions/*.json', { eager: true, import: 'default' });
+
+const idOf = (path) => path.match(/([^/]+)\.json$/)[1];
+const byId = (files) => Object.fromEntries(Object.entries(files).map(([p, x]) => [idOf(p), x]));
+const displayOf = (order) => Object.fromEntries(order.chapters.flatMap((c) => c.lessons.map((l) => [l.id, l.display])));
+
+const COURSES = [
+  { course: 'dsa', extras: byId(DSA_EXTRAS), lessons: byId(DSA_LESSONS), display: displayOf(DSA_ORDER), engine: 'code' },
+  { course: 'sql', extras: byId(SQL_EXTRAS), lessons: byId(SQL_LESSONS), display: displayOf(SQL_ORDER), engine: 'sql' },
+];
+
+const report = ({ course, display }, id, leaks) => leaks.map((x) => `${course} lesson ${display[id] || id} (${id}): `
+  + `the cheat sheet gives away ${x.question} "${x.title}" (${x.kind}): ${x.where ? `${x.where}: ` : ''}${x.line.replace(/\n/g, ' ')}`
+  + `${x.why ? ` (${x.why})` : ''}`);
+
+describe('cheat sheet leak rule', () => {
+  it('cleans code lines lightly', () => {
+    expect(codeKey('    return a[len(a) - 1]')).toBe(codeKey('return a[len(a)-1];'));
+    expect(codeKey('lastItem(a)')).toBe(codeKey('last_item(a)'));
+    expect(codeKey('x = 1  # one')).toBe('x=1');
+    expect(codeKey('# just a comment')).toBe('');
+  });
+  it('knows headers and braces', () => {
+    for (const h of ['def last_item(a):', 'function lastItem(a) {', 'public long lastItem(long[] a) {', 'long long f(vector<long long> a) {', '};', '}'])
+      expect(isHeader(h), h).toBe(true);
+    for (const l of ['return a[len(a) - 1]', 'if (a[i] > best) {', 'for (int i = 0; i < n; i++) {'])
+      expect(isHeader(l), l).toBe(false);
+  });
+  it('flags the DSA 2.3 example: the cheat sheet shows the fix of the warm-up "The last mark"', () => {
+    const q = { display: '2.3.1', title: 'The last mark', kind: 'practice',
+      starter: { python: 'def last_item(a):\n    return a[0]\n', javascript: 'function lastItem(a) {\n  return a[0];\n}\n' },
+      solution: { python: 'def last_item(a):\n    return a[len(a) - 1]\n', javascript: 'function lastItem(a) {\n  return a[a.length - 1];\n}\n' } };
+    const leak = { syntax: [{ code: 'def last_item(a):\n    return a[len(a) - 1]', langs: { javascript: 'function lastItem(a) {\n  return a[a.length - 1];\n}' } }] };
+    expect(codeLeaks(leak, [q])).toEqual([expect.objectContaining({ question: '2.3.1', where: 'syntax 1 (python)', line: 'return a[len(a) - 1]' })]);
+    // The same in JavaScript only, or spelled out in a key point, still leaks.
+    expect(codeLeaks({ syntax: [{ code: 'def f(b):\n    return b[1]', langs: { javascript: 'function lastItem(a) {\n  return a[a.length - 1];\n}' } }] }, [q])).toHaveLength(1);
+    expect(codeLeaks({ keyPoints: ['Write return a[len(a) - 1] for the last one.'], syntax: [] }, [q])).toHaveLength(1);
+    // Teaching O(1) reads with another example is fine.
+    expect(codeLeaks({ syntax: [{ code: 'def item_at(a, k):\n    return a[k]', langs: { javascript: 'function itemAt(a, k) {\n  return a[k];\n}' } }] }, [q])).toEqual([]);
+  });
+  it('flags a cheat sheet that holds most of a solution, not one that shares a pattern line', () => {
+    const q = { display: '9.9.2', title: 'Total', kind: 'practice',
+      solution: { python: 'def total(a):\n    s = 0\n    for x in a:\n        s = s + x\n    return s\n' } };
+    // Renaming only the list still shows 3 of the 4 body lines word for word: a leak.
+    expect(codeLeaks({ syntax: [{ code: 'def add_all(nums):\n    s = 0\n    for x in nums:\n        s = s + x\n    return s' }] }, [q])).toHaveLength(1);
+    expect(codeLeaks({ syntax: [{ code: 'def total(a):\n    s = 0\n    for x in a:\n        s = s + x\n    return s' }] }, [q])).toHaveLength(1);
+    expect(codeLeaks({ syntax: [{ code: 's = 0\nfor x in a:\n    s = s + x\nprint(s)' }] }, [q])).toHaveLength(1);
+    expect(codeLeaks({ syntax: [{ code: 'best = a[0]\nfor x in a:\n    if x > best:\n        best = x' }] }, [q])).toEqual([]);
+  });
+  it('splits SQL into statements and clauses', () => {
+    expect(sqlStatements("SELECT 'a;b' FROM t; -- x\nSELECT 1;")).toEqual(["select 'a;b' from t", 'select 1']);
+    expect(sqlClauses('select name,cgpa from students where cgpa>8 order by cgpa desc')).toEqual(['select name,cgpa', 'from students', 'where cgpa>8', 'order by cgpa desc']);
+  });
+  it('flags a SQL solution or its fix, not a shared FROM', () => {
+    const q = { display: '9.9.1', title: 'T', kind: 'practice', starter: 'SELECT *\nFROM students;', solution: 'SELECT name, cgpa\nFROM students\nWHERE cgpa > 8;' };
+    expect(sqlLeaks({ syntax: [{ code: 'select name,cgpa from students where cgpa>8' }] }, [q])).toHaveLength(1);
+    expect(sqlLeaks({ syntax: [{ code: 'SELECT name, cgpa FROM students WHERE cgpa > 8 ORDER BY name;' }] }, [q])).toHaveLength(1);
+    expect(sqlLeaks({ syntax: [{ code: 'SELECT name FROM students WHERE cgpa > 8;' }] }, [q])).toEqual([]);
+    expect(sqlLeaks({ syntax: [{ code: 'SELECT * FROM students;' }] }, [q])).toEqual([]);
+  });
+});
+
+describe('no cheat sheet gives away a coding question of its lesson', () => {
+  for (const c of COURSES) {
+    it(`${c.course}: every lesson`, () => {
+      const lessonIds = Object.keys(c.extras).filter((id) => c.extras[id]?.cheatSheet && c.lessons[id]?.questions?.length);
+      expect(lessonIds.length).toBeGreaterThan(10);
+      const problems = lessonIds.flatMap((id) => {
+        const sheet = c.extras[id].cheatSheet;
+        const qs = c.lessons[id].questions;
+        return report(c, id, c.engine === 'code' ? codeLeaks(sheet, qs) : sqlLeaks(sheet, qs));
+      });
+      expect(problems, problems.join('\n')).toEqual([]);
+    });
+  }
+});

@@ -1,35 +1,33 @@
 // One coding problem (/me/practice/coding/:id) or Programming basics problem (/me/practice/basics/:id: a whole
-// program checked by its output, lib/basics.js), Practice problem page 2.0. Two panels with a draggable divider (arrow keys too;
-// double-click resets it):
-// LEFT the question (Description / Hints / Solution / My submissions), RIGHT the code: language picker (Python,
-// JavaScript, Java, C++; remembered), Format, Reset, Full screen, Layouts, the playground's editor (autosaved per
-// problem and language), and the tests panel (Testcase / Test result) with Debug, Run and Submit.
-// Layouts (remembered): Default, Side by side, Note-taking, Debug, and Focus mode (hides the question).
-// On a computer the page fits the window (lib/practiceFit, .pp-fit): no page scroll, the toolbar is one row (the
-// language and a More menu with Format, Reset, Dark, font size, Full screen, Layouts and Focus mode), the editor
-// takes most of the height with a drag handle to the Testcase panel (remembered), and Debug / Run / Submit stay at
-// the bottom with the save status. The dashboard's side menu folds to icons on this page (MeLayout).
-// Python and JavaScript run in this browser; Java and C++ on Nm7's code runner when it is set up (else "coming soon").
-// Programming basics also offers C (on the runner too); its problems show the picked language's text and notes.
-// On a phone: Question / Code / Result / Debug tabs at the top, no layouts.
+// program checked by its output, lib/basics.js). The page is the one coding layout every coding question uses
+// (problem/CodingLayout.jsx, the same as the course coding questions and assignments):
+// LEFT Description / Tutorial (the idea step by step, then the full solution with time and memory) / Hints (one at a
+// time) / Discuss / My submissions; RIGHT the language picker (Python, JavaScript; Java and C++ shown as coming soon
+// until the code runner is set up) and More (editor settings, Format, Copy, Reset, Full screen, Keyboard shortcuts),
+// the editor (autosaved per problem and language), Testcase / Test result, and the footer with Debug, Run and Submit.
+// On a computer the page fits the window (.pp-fit); the dashboard's side menu folds to icons on this page (MeLayout).
+// On a phone the problem is on top and the code below it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MeHead } from '../MeLayout';
-import { IcArrowLeft, IcArrowRight, IcBug, IcPlay, IcStop, IcUpload } from '../../../components/icons';
-import { neighbours, nextTopicStart, problemById, topicOf } from '../../../lib/coding';
-import { BASICS_BASE, basicsFor, isBasics, useBasicsLangs } from '../../../lib/basics';
+import { IcArrowLeft, IcArrowRight } from '../../../components/icons';
+import { hintsOf, neighbours, nextTopicStart, problemById, solutionNotes, topicOf } from '../../../lib/coding';
+import { BASICS_BASE, TRIES_FOR_SOLUTION, basicsFor, isBasics, useBasicsLangs, wrongTries } from '../../../lib/basics';
 import { allCases, startCases, withAnswers } from '../../../lib/coding/cases';
-import { BASICS_FILES, langById, langsOf, looksLike, starterFor } from '../../../lib/coding/langs';
+import { BASICS_FILES, langById, langsOf, looksLike, pickerOptions, runnableLang, runsNow, starterFor } from '../../../lib/coding/langs';
 import { formatCode } from '../../../lib/coding/formatCode';
 import { allPassed, runCases, warmUp } from '../../../lib/coding/run';
 import { useProblem } from '../../../lib/codingStore';
-import { DEFAULTS, clampSplit, usePracticePrefs } from '../../../lib/practicePrefs';
-import Question from './problem/Question';
-import TestPanel, { DebugPanel, NotesPanel } from './problem/TestPanel';
-import { useFullscreen, usePhone } from './problem/EditorTools';
-import PracticeEditor from './problem/PracticeEditor';
-import Divider from './problem/Divider';
-import { CODE_SPLIT, clampCodeSplit, codeRows, percentY } from '../../../lib/practiceFit';
+import { usePracticePrefs } from '../../../lib/practicePrefs';
+import { codingReviewLesson } from '../../../lib/lessons/links';
+import { threadId } from '../../../lib/discuss';
+import { Description, SolutionCode, stepsOf } from './problem/Question';
+import { BasicsDescription, BasicsSolution } from './problem/BasicsParts';
+import { DebugBody, Result, Testcase } from './problem/TestPanel';
+import CodingLayout from './problem/CodingLayout';
+import { HintSteps, SubmissionList, Tutorial } from './problem/CodingParts';
+import Discuss from './problem/Discuss';
+import { ReviewLesson } from '../courses/LessonLinks';
 import DailyBack from './DailyBack';
 import SharePrompt from '../../../components/SharePrompt';
 import PracticeShare from '../../../components/PracticeShare';
@@ -60,36 +58,27 @@ export function onCodeKey(e, setValue) {
   requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = a + 4; });
 }
 
-const PHONE_TABS = [['question', 'Question'], ['code', 'Code'], ['result', 'Result'], ['debug', 'Debug']];
-
-/** The coding workspace. inCourse (nm7 Courses, PR L7: Coding practice inside a lesson): no links out to Practice,
- *  and onPassed(id) after an accepted Submit (the same submission as here, so it counts in Practice once). */
-export function Workspace({ p: problem, inCourse = false, onPassed }) {
+/** The coding workspace (the one coding layout, problem/CodingLayout). inCourse (nm7 Courses, PR L7: Coding practice
+ *  inside a lesson): no links out to Practice, and onPassed(id) after an accepted Submit (the same submission as here,
+ *  so it counts in Practice once). top: the Previous / Next bar above the layout. */
+export function Workspace({ p: problem, inCourse = false, onPassed, top = null }) {
   const [prefs, setPrefs] = usePracticePrefs();
-  const { layout, split, dark, fontSize } = prefs;
   useBasicsLangs(isBasics(problem) ? problem.topic : null); // Programming basics: C, C++, Java and JavaScript load now
   const LANGS = langsOf(problem); // a Programming basics problem: only the languages it has a starter and a solution in
-  const lang = LANGS.some((l) => l.id === prefs.lang) ? prefs.lang : LANGS[0].id;
+  const lang = runnableLang(prefs.lang, LANGS.map((l) => l.id)); // Java, C++ and C do not run yet (no code runner)
   const p = basicsFor(problem, lang); // a basics problem's text, hints and expected output in that language
+  const basics = isBasics(problem);
   const store = useProblem(p.id);
   const { saved } = store;
-  const phone = usePhone();
   const [leftTab, setLeftTab] = useState('desc');
   const [bottomTab, setBottomTab] = useState('cases');
-  const [phoneTab, setPhoneTab] = useState('question');
-  const [focus, setFocus] = useState(false);
-  const [prevLayout, setPrevLayout] = useState('default');
   const [cases, setCases] = useState(() => startCases(p).map((c) => ({ args: c.args })));
   const [res, setRes] = useState(null);
-  const [cursor, setCursor] = useState({ ln: 1, col: 1 });
   const [resetAsk, setResetAsk] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [note, setNote] = useState('');
   const job = useRef(null);
-  const root = useRef(null);
   const editor = useRef(null);
-  const grid = useRef(null);
-  const stack = useRef(null);
   useEffect(() => () => job.current?.stop(), []);
 
   const L0 = langById(lang);
@@ -122,22 +111,6 @@ export function Workspace({ p: problem, inCourse = false, onPassed }) {
     return result;
   }, [saved, p, cases, lang, code, store, onPassed, problem.id]);
 
-  const run = async (kind) => {
-    setBottomTab('result');
-    if (phone) setPhoneTab('result');
-    await go(kind);
-  };
-  const debugOpen = layout === 'debug';
-  const debug = () => {
-    if (phone) { setPhoneTab('debug'); if (!res) go('run'); return; }
-    if (debugOpen) { setPrefs({ layout: prevLayout === 'debug' ? 'default' : prevLayout }); return; }
-    setPrevLayout(layout);
-    setPrefs({ layout: 'debug' });
-    setFocus(false);
-    if (!res) go('run');
-  };
-  const setLayout = (id) => { if (id !== 'debug') setPrevLayout(id); setPrefs({ layout: id }); };
-  const [full, fullscreen] = useFullscreen(root, () => say('Full screen is not available in this browser.'));
   const format = () => {
     const tidy = formatCode(lang, code);
     if (tidy === code || tidy.trim() === code.trim()) { say('Your code is already tidy.'); return; }
@@ -147,111 +120,72 @@ export function Workspace({ p: problem, inCourse = false, onPassed }) {
   const reset = () => { setCode(starterFor(p, lang)); setResetKey((k) => k + 1); setResetAsk(false); };
 
   const other0 = saved ? looksLike(lang, code) : null;
-  const other = other0 && LANGS.some((l) => l.id === other0) ? other0 : null;
+  const other = other0 && LANGS.some((l) => l.id === other0) && runsNow(other0) ? other0 : null;
   /** Keeps the code and moves it to the other language (the person typed Python with JavaScript picked, or back). */
   const switchTo = (to) => { store.setCode(to, code); setPrefs({ lang: to }); setRes(null); };
   const loadingPython = running && lang === 'python' && !pythonReady && !res?.ready;
-  // the save status and the cursor: under the editor on a phone, beside Debug / Run / Submit on a computer
-  const status = (
-    <div className="pp-status small muted" data-testid="pp-status">
-      <span>{store.error ? <span className="error">{store.error}</span> : store.saving ? 'Saving...' : 'Saved'}</span>
-      <span>{L.label} · Ln {cursor.ln}, Col {cursor.col}</span>
-    </div>
-  );
-  const editorBox = (
-    <section className="pp-pane pp-code" aria-label="Your code">
-      <PracticeEditor picker={{ label: 'Language', value: lang, options: LANGS, onChange: (to) => { setPrefs({ lang: to }); setRes(null); }, testid: 'pp-lang' }}
-        onFormat={format} onReset={() => setResetAsk(true)} resetDisabled={!saved} more
-        view={{ dark, fontSize, setPrefs, phone, full, onFullscreen: fullscreen, layout, setLayout, focus, setFocus }}
-        ready={!!saved} waiting="Loading your code..." editorRef={editor} file={L.file} text={code} docKey={`${p.id}:${lang}:${resetKey}`} onChange={setCode}
-        tabSize={lang === 'javascript' ? 2 : 4} label={`${L.label} code for ${p.title}`} onCursor={(ln, col) => setCursor({ ln, col })}
-        plain={{ testid: 'px-code', onKeyDown: onCodeKey, onFocus: (e) => { delete e.currentTarget.dataset.escaped; } }}>
-      {resetAsk && (
-        <div className="pp-confirm" role="group" aria-label="Reset your code?">
-          <p>Replace your {L.label} code for this problem with the empty starter?</p>
-          <div className="row g8 wrap">
-            <button type="button" className="btn btn-ink" onClick={reset} data-testid="pp-reset-yes">Reset</button>
-            <button type="button" className="btn btn-outline" onClick={() => setResetAsk(false)}>Cancel</button>
-          </div>
-        </div>
-      )}
-      {note && <p className="px-note pp-flash" role="status">{note}</p>}
-      {other && (
-        <div className="pp-confirm" role="group" aria-label="Wrong language?" data-testid="pp-other-lang">
-          <p>This looks like {langById(other).label}. Switch the language to {langById(other).label}?</p>
-          <div className="row g8 wrap">
-            <button type="button" className="btn btn-ink" onClick={() => switchTo(other)} data-testid="pp-other-lang-yes">Switch to {langById(other).label}</button>
-          </div>
-        </div>
-      )}
-      </PracticeEditor>
-      {phone && status}
-    </section>
-  );
-
-  const actions = (
-    <div className="pp-actions" data-testid="pp-actions">
-      {!phone && status}
-      <button type="button" className="btn btn-outline" onClick={debug} disabled={!saved} data-testid="pp-debug-btn"><IcBug size={16} />{debugOpen && !phone ? 'Close debug' : 'Debug'}</button>
-      {running
-        ? <button type="button" className="btn btn-ink" onClick={() => { job.current?.stop(); }}><IcStop size={16} />Stop</button>
-        : <button type="button" className="btn btn-outline" onClick={() => run('run')} disabled={!saved} data-testid="px-run"><IcPlay size={16} />Run</button>}
-      <button type="button" className="btn btn-signal" onClick={() => run('submit')} disabled={!saved || running} data-testid="pp-submit"><IcUpload size={16} />Submit</button>
-    </div>
-  );
 
   // after an accepted submit: share a card (never the code) or challenge a friend to the same problem; the server's
   // share block may add the once-a-day "Today's set done" panel or the first-practice note
   const solvedNow = res?.kind === 'submit' && res.status === 'ok' && allPassed(res);
   const share = inCourse ? null : (
-    <>
+    <div className="pp-share">
       <PracticeShare share={store.share} />
       {solvedNow && <SharePrompt what={{ kind: 'solve', item: p.id, title: p.title }} label="Share this solve" text="Solved. Nice work!" challenge={p.id} title={p.title} testid="pp-share" />}
+    </div>
+  );
+  const solved = !!saved?.solved;
+  // nm7 Courses D3: Review: <lesson> (a live DSA, visually lesson), suggested in a note after 2 wrong Submits like SQL
+  const review = basics ? null : codingReviewLesson(p);
+  const nudge = !!review && !solved && wrongTries(saved?.submissions) >= TRIES_FOR_SOLUTION;
+  const notes = solutionNotes(p, basics ? lang : undefined);
+  const solutionNode = basics
+    ? <BasicsSolution key={p.id} saved={saved} onSaw={store.sawSolution}><SolutionCode p={p} lang={lang} /></BasicsSolution>
+    : <SolutionCode p={p} lang={lang} />;
+  const tabs = {
+    desc: (
+      <>
+        {review && !inCourse && <ReviewLesson lesson={review} nudge={nudge} />}
+        {basics ? <BasicsDescription p={p} solved={solved} lang={lang} /> : <Description p={p} solved={solved} inCourse={inCourse} hints={false} />}
+      </>
+    ),
+    tutorial: <Tutorial key={p.id} steps={stepsOf(notes.how)} solution={solutionNode} time={notes.time} memory={notes.space} mistake={notes.commonMistake} locked={!basics && !solved} />,
+    hints: <HintSteps key={p.id} hints={hintsOf(p)} />,
+    discuss: <Discuss qid={threadId(basics ? 'basics' : 'practice', problem.id)} />,
+    subs: <SubmissionList rows={(saved?.submissions || []).map((s) => ({ verdict: s.verdict, lang: langById(s.lang).label, detail: `${s.passed} / ${s.total} tests`, at: s.at }))} />,
+  };
+  const notice = (
+    <>
+      {note && <p className="px-note" role="status">{note}</p>}
+      {resetAsk && (
+        <div className="pp-confirm" role="group" aria-label="Reset your code?">
+          <p>Replace your {L.label} code for this problem with the starter code?</p>
+          <div className="row g8 wrap">
+            <button type="button" className="btn btn-ink btn-sm" onClick={reset} data-testid="pp-reset-yes">Reset</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setResetAsk(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {other && (
+        <div className="pp-confirm" role="group" aria-label="Wrong language?" data-testid="pp-other-lang">
+          <p>This looks like {langById(other).label}. Switch the language to {langById(other).label}?</p>
+          <div className="row g8 wrap">
+            <button type="button" className="btn btn-ink btn-sm" onClick={() => switchTo(other)} data-testid="pp-other-lang-yes">Switch to {langById(other).label}</button>
+          </div>
+        </div>
+      )}
     </>
   );
-  const tests = <TestPanel p={p} tab={bottomTab} setTab={setBottomTab} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} />;
-  const question = <Question p={p} tab={leftTab} setTab={setLeftTab} lang={lang} saved={saved} onSawSolution={store.sawSolution} inCourse={inCourse} />;
-
-  if (phone) {
-    return (
-      <div className="pp-phone" ref={root} data-testid="pp-workspace" data-phone>
-        <div className="pp-ptabs" role="tablist" aria-label="Problem">
-          {PHONE_TABS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={phoneTab === k} className="pp-tab" onClick={() => setPhoneTab(k)} data-testid={`pp-ptab-${k}`}>{label}</button>)}
-        </div>
-        {phoneTab === 'question' && question}
-        {phoneTab === 'code' && <>{editorBox}<TestPanel p={p} tab="cases" setTab={() => setPhoneTab('result')} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} /></>}
-        {phoneTab === 'result' && <TestPanel p={p} tab="result" setTab={(t) => { if (t === 'cases') setPhoneTab('code'); }} cases={cases} setCases={setCases} res={res} loadingPython={loadingPython} lang={lang} />}
-        {phoneTab === 'debug' && <DebugPanel res={res} loadingPython={loadingPython} />}
-        {actions}
-        {share}
-      </div>
-    );
-  }
-
-  const third = layout === 'notes' ? <NotesPanel notes={saved?.notes || ''} setNotes={store.setNotes} saving={store.saving} />
-    : layout === 'debug' ? <DebugPanel res={res} loadingPython={loadingPython} /> : null;
-  const three = layout !== 'default';
-  const codeSplit = clampCodeSplit(prefs.codeSplit);
   return (
-    <div className={`pp-ws ${full ? 'pp-full' : ''}`} ref={root} data-testid="pp-workspace" data-layout={layout} data-focus={focus ? '1' : undefined}>
-      <div className="pp-grid" ref={grid} style={focus ? undefined : { gridTemplateColumns: `${split}% 10px minmax(0, 1fr)` }}>
-        {!focus && question}
-        {!focus && <Divider value={split} min={25} max={70} def={DEFAULTS.split} clamp={clampSplit} set={(n) => setPrefs({ split: n })} boxRef={grid} label="Resize the question panel" testid="pp-divider" />}
-        <div className={`pp-right ${three ? 'pp-three' : ''}`}>
-          {three
-            ? <>{editorBox}<div className="pp-side">{third}{tests}</div></>
-            : (
-              <div className="pp-stack" ref={stack} style={{ gridTemplateRows: codeRows(codeSplit) }}>
-                {editorBox}
-                <Divider axis="y" value={codeSplit} min={CODE_SPLIT.min} max={CODE_SPLIT.max} def={CODE_SPLIT.def} step={CODE_SPLIT.step} clamp={clampCodeSplit} measure={percentY} set={(n) => setPrefs({ codeSplit: n })} boxRef={stack} label="Resize the code and Testcase panels" testid="pp-divider-y" />
-                {tests}
-              </div>
-            )}
-          {actions}
-          <div className="pp-share">{share}</div>
-        </div>
-      </div>
-    </div>
+    <CodingLayout testid="pp-workspace" top={top} tabs={tabs} tab={leftTab} setTab={setLeftTab} bottomTab={bottomTab} setBottomTab={setBottomTab}
+      picker={{ value: lang, options: pickerOptions(LANGS), onChange: (to) => { setPrefs({ lang: to }); setRes(null); } }}
+      ed={{ file: L.file, text: code, docKey: `${p.id}:${lang}:${resetKey}:${saved ? 1 : 0}`, onChange: setCode, label: `${L.label} code for ${p.title}`, editorRef: editor, plainTestid: 'px-code' }}
+      onFormat={format} onReset={() => setResetAsk(true)} notice={notice}
+      testcase={<Testcase p={p} cases={cases} setCases={setCases} lang={lang} />}
+      result={res?.kind === 'debug' ? <DebugBody res={res} loadingPython={loadingPython} /> : <Result key={res?.at || 0} res={res} loadingPython={loadingPython} mistake={p.kind === 'stdio' ? p.mistake : ''} />}
+      saved={store.error ? store.error : store.saving ? 'Saving...' : saved ? 'Saved' : 'Loading your code...'} langLabel={L.label}
+      running={running} disabled={!saved} onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop(); }}
+      after={share} />
   );
 }
 

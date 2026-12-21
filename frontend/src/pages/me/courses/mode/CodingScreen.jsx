@@ -123,7 +123,7 @@ function QuestionsSoon({ kind, dbs }) {
   );
 }
 
-export default function CodingScreen({ item, items, order, progress, lr, q, phone }) {
+export default function CodingScreen({ item, items, order, progress, lr, q }) {
   const local = useLocalCourse();
   const [set, setSet] = useState(undefined); // CM4's questions for this lesson, or null
   useEffect(() => {
@@ -160,11 +160,11 @@ export default function CodingScreen({ item, items, order, progress, lr, q, phon
     if (!assignment) return <QuestionsSoon kind="assignment" dbs={dbs} />;
     if (!questionOf([assignment], q)) return <AssignmentCard item={item} question={assignment} />;
     if (byNumber(assignment)) return byNumber(assignment);
-    return <Suspense fallback={<WsLoading db={dbName(assignment)} />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} phone={phone} assignment /></Suspense>;
+    return <Suspense fallback={<WsLoading db={dbName(assignment)} />}><Workspace key={assignment.id} question={assignment} list={[assignment]} item={item} listItem={listItem} items={items} assignment /></Suspense>;
   }
   if (!set || !practice.length) return <QuestionsSoon kind="practise" dbs={dbs} />;
   const open = questionOf(practice, q);
   if (open && byNumber(open)) return byNumber(open);
-  if (open) return <Suspense fallback={<WsLoading db={dbName(open)} />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} phone={phone} /></Suspense>;
+  if (open) return <Suspense fallback={<WsLoading db={dbName(open)} />}><Workspace key={open.id} question={open} list={practice} item={item} listItem={listItem} items={items} /></Suspense>;
   return <CodingList item={item} list={practice} local={local} dbs={dbs} />;
 }

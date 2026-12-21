@@ -61,7 +61,7 @@ function CaseTabs({ count, active, setActive, label = 'Case', results, onAdd, on
   );
 }
 
-function Testcase({ p, cases, setCases, lang = 'python' }) {
+export function Testcase({ p, cases, setCases, lang = 'python' }) {
   const [active, setActive] = useState(0);
   const { params } = signature(p);
   const k = Math.min(active, cases.length - 1);
@@ -162,6 +162,16 @@ export default function TestPanel({ p, tab, setTab, cases, setCases, res, loadin
 
 /** Debug: per case passed / failed, everything printed, and the error with its line number. */
 export function DebugPanel({ res, loadingPython }) {
+  return (
+    <section className="pp-pane pp-debug" aria-label="Debug" data-testid="pp-debug">
+      <div className="pp-tabs"><span className="pp-tab" aria-selected="true">Debug</span></div>
+      <div className="pp-body"><DebugBody res={res} loadingPython={loadingPython} /></div>
+    </section>
+  );
+}
+
+/** The Debug output on its own (the coding layout shows it in Test result after Debug). */
+export function DebugBody({ res, loadingPython }) {
   let body;
   if (!res) body = <p className="muted">Press Debug or Run to see what your code prints for each case.</p>;
   else if (res.status === 'running') body = <p className="px-note" role="status">{loadingPython ? 'Loading Python (first time only)...' : 'Running...'}</p>;
@@ -187,12 +197,7 @@ export function DebugPanel({ res, loadingPython }) {
       </div>
     );
   }
-  return (
-    <section className="pp-pane pp-debug" aria-label="Debug" data-testid="pp-debug">
-      <div className="pp-tabs"><span className="pp-tab" aria-selected="true">Debug</span></div>
-      <div className="pp-body">{body}</div>
-    </section>
-  );
+  return <div data-testid="pp-debug-body">{body}</div>;
 }
 
 export function NotesPanel({ notes, setNotes, saving }) {

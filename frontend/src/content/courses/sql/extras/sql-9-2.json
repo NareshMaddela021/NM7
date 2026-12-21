@@ -10,12 +10,12 @@
     ],
     "syntax": [
       {
-        "code": "CREATE INDEX idx_orders_cust_date ON orders (customer_id, ordered_on);",
-        "note": "Sorted by customer, then date."
+        "code": "CREATE INDEX idx_orders_status_date ON orders (status, ordered_on);",
+        "note": "Sorted by status, then date."
       },
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE customer_id = 9 AND ordered_on >= '2025-01-01';",
-        "note": "SEARCH ... (customer_id=? AND ordered_on>?).",
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders\nWHERE status = 'Delivered' AND ordered_on >= '2025-01-01';",
+        "note": "SEARCH ... (status=? AND ordered_on>?).",
         "result": {
           "columns": [
             "id",
@@ -28,7 +28,7 @@
               3,
               0,
               51,
-              "SEARCH orders USING INDEX idx_orders_cust_date (customer_id=? AND ordered_on>?)"
+              "SEARCH orders USING INDEX idx_orders_status_date (status=? AND ordered_on>?)"
             ]
           ],
           "total": 1
@@ -56,7 +56,7 @@
         }
       },
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT ordered_on FROM orders\nWHERE customer_id = 9\nORDER BY ordered_on;",
+        "code": "EXPLAIN QUERY PLAN\nSELECT ordered_on FROM orders\nWHERE status = 'Shipped'\nORDER BY ordered_on;",
         "note": "COVERING INDEX, and no extra sort.",
         "result": {
           "columns": [
@@ -69,8 +69,8 @@
             [
               3,
               0,
-              54,
-              "SEARCH orders USING COVERING INDEX idx_orders_cust_date (customer_id=?)"
+              55,
+              "SEARCH orders USING COVERING INDEX idx_orders_status_date (status=?)"
             ]
           ],
           "total": 1

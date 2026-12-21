@@ -10,12 +10,12 @@
     ],
     "syntax": [
       {
-        "code": "out = []\nfor iv in sorted(intervals):\n    start = iv[0]\n    end = iv[1]\n    if len(out) > 0 and start <= out[-1][1]:\n        out[-1][1] = max(out[-1][1], end)\n    else:\n        out.append([start, end])",
-        "note": "Merge all overlapping ranges.",
+        "code": "clashes = 0\nlast_end = -1\nfor iv in sorted(intervals):\n    if iv[0] <= last_end:\n        clashes = clashes + 1\n    last_end = max(last_end, iv[1])",
+        "note": "Sort by start, then remember the furthest end so far: a booking that starts on or before it clashes with an earlier one.",
         "langs": {
-          "javascript": "const out = [];\nconst sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\nfor (const [start, end] of sorted) {\n  if (out.length > 0 && start <= out[out.length - 1][1]) {\n    out[out.length - 1][1] = Math.max(out[out.length - 1][1], end);\n  } else {\n    out.push([start, end]);\n  }\n}",
-          "java": "Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\nfor (long[] iv : s) {\n    if (!out.isEmpty() && iv[0] <= last(out)[1])\n        last(out)[1] = Math.max(last(out)[1], iv[1]);\n    else\n        out.add(iv);\n}",
-          "cpp": "sort(intervals.begin(), intervals.end());\nfor (auto& iv : intervals) {\n    if (!out.empty() && iv[0] <= out.back()[1])\n        out.back()[1] = max(out.back()[1], iv[1]);\n    else\n        out.push_back(iv);\n}"
+          "javascript": "let clashes = 0, lastEnd = -1;\nconst sorted = intervals.slice().sort((a, b) => a[0] - b[0]);\nfor (const [start, end] of sorted) {\n  if (start <= lastEnd) clashes++;\n  lastEnd = Math.max(lastEnd, end);\n}",
+          "java": "Arrays.sort(s, (a, b) -> Long.compare(a[0], b[0]));\nlong clashes = 0, lastEnd = -1;\nfor (long[] iv : s) {\n    if (iv[0] <= lastEnd) clashes++;\n    lastEnd = Math.max(lastEnd, iv[1]);\n}",
+          "cpp": "sort(intervals.begin(), intervals.end());\nlong long clashes = 0, lastEnd = -1;\nfor (auto& iv : intervals) {\n    if (iv[0] <= lastEnd) clashes++;\n    lastEnd = max(lastEnd, iv[1]);\n}"
         }
       },
       {

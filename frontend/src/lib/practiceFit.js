@@ -6,6 +6,12 @@
 /** The problem pages: /me/practice/coding/<id>, /me/practice/basics/<id> (not a checkpoint) and /me/practice/sql/<id>. */
 const PROBLEM = /^\/me\/practice\/(coding|sql|basics)\/(?!checkpoint(\/|$))[^/]+\/?$/;
 export const isProblemPage = (pathname) => PROBLEM.test(String(pathname || ''));
+/** A course coding question or assignment open in the coding layout: /me/courses/<course>/<lesson>?part=practise|assignment&q=... */
+export function isCourseQuestion(pathname, search) {
+  if (!/^\/me\/courses\/[^/]+\/[^/]+\/?$/.test(String(pathname || ''))) return false;
+  const q = new URLSearchParams(search || '');
+  return !!q.get('q') && ['practise', 'assignment'].includes(q.get('part'));
+}
 
 /**
  * Whether the side menu shows folded. On a problem page it folds by itself unless the person used the menu button

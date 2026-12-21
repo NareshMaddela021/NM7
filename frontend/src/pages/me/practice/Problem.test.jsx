@@ -1,4 +1,4 @@
-// Practice problem page 2.0: two panels, the left tabs, the language picker, layouts, Run / Submit / Debug.
+// Practice problem page: the one coding layout (problem/CodingLayout), the left tabs, the language picker, Run / Submit / Debug.
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -19,13 +19,19 @@ const draw = (id) => renderToStaticMarkup(
 describe('practice problem page 2.0', () => {
   it('shows the question tabs, the language picker and the buttons', () => {
     const out = draw('basics-e1');
-    for (const t of ['Description', 'Hints', 'Solution', 'My submissions', 'Testcase', 'Test result']) expect(out).toContain(`>${t}<`);
+    const tabs = [...out.matchAll(/data-testid="cl-tab-[a-z]+">([^<]+)</g)].map((m) => m[1]);
+    expect(tabs).toEqual(['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions']);
+    expect(out).not.toContain('>Solution<'); // the solution is at the end of Tutorial
+    for (const t of ['Testcase', 'Test result']) expect(out).toContain(`>${t}<`);
     expect(out).toContain('Even or odd');
-    for (const l of ['Python', 'JavaScript', 'Java', 'C++']) expect(out).toContain(`>${l}<`);
-    expect(out).toContain('data-testid="px-run"');
-    expect(out).toContain('data-testid="pp-submit"');
-    expect(out).toContain('data-testid="pp-debug-btn"');
-    expect(out).toContain('Example 1');
+    for (const l of ['Python', 'JavaScript', 'Java (coming soon)', 'C++ (coming soon)']) expect(out).toContain(`>${l}<`);
+    expect(out).toMatch(/<option value="java" disabled="">Java \(coming soon\)</);
+    expect(out).toMatch(/<option value="cpp" disabled="">C\+\+ \(coming soon\)</);
+    expect(out).toContain('data-testid="cl-run"');
+    expect(out).toContain('data-testid="cl-submit"');
+    expect(out).toContain('data-testid="cl-debug"');
+    for (const k of [1, 2, 3]) expect(out).toContain(`Example ${k}`);
+    expect(out).toContain('Constraints');
   });
   it('shows the follow-up under the constraints for a Medium problem', () => {
     const out = draw('basics-m1');
@@ -49,20 +55,20 @@ describe('practice problem page 2.0', () => {
   it('has the shared drag divider between the question and the code', () => {
     const out = draw('basics-e1');
     expect(out).toMatch(/class="pp-divider "[^>]*role="separator"[^>]*aria-orientation="vertical"[^>]*aria-label="Resize the question panel"[^>]*aria-valuenow="42"/);
-    expect(out).toContain('data-testid="pp-divider"');
+    expect(out).toContain('data-testid="cl-divider"');
     expect(out).toContain('title="Drag to resize. Double-click to reset."');
   });
   it('fits the window: one-row toolbar (language and More), code over Testcase with a drag handle, status beside Run', () => {
     const out = draw('arrays-m1');
     expect(out).toContain('class="stack g12 pp-page pp-fit"');
-    const bar = out.slice(out.indexOf('class="pp-bar"'), out.indexOf('</div>', out.indexOf('data-testid="pp-more"')));
-    expect(bar).toContain('data-testid="pp-lang"');
-    expect(bar).toContain('data-testid="pp-more"');
-    for (const t of ['pp-format', 'pp-reset', 'pp-dark', 'pp-font', 'pp-layouts', 'pp-focus', 'pp-full']) expect(out).not.toContain(`data-testid="${t}"`); // in the More menu
-    expect(out).toMatch(/class="pp-stack" style="grid-template-rows:minmax\(0, 66fr\) 10px minmax\(0, 34fr\)"/);
-    expect(out).toMatch(/role="separator"[^>]*aria-orientation="horizontal"[^>]*aria-label="Resize the code and Testcase panels"[^>]*aria-valuenow="66"[^>]*data-testid="pp-divider-y"/);
-    const actions = out.slice(out.indexOf('data-testid="pp-actions"'));
-    expect(actions.indexOf('data-testid="pp-status"')).toBeLessThan(actions.indexOf('data-testid="pp-submit"'));
+    const bar = out.slice(out.indexOf('class="cl-bar"'), out.indexOf('</span>', out.indexOf('data-testid="cl-more"')));
+    expect(bar).toContain('data-testid="cl-lang"');
+    expect(bar).toContain('data-testid="cl-more"');
+    for (const t of ['cl-format', 'cl-reset', 'cl-theme', 'cl-font', 'cl-full']) expect(out).not.toContain(`data-testid="${t}"`); // in the More menu
+    expect(out).toMatch(/class="cl-stack" style="grid-template-rows:minmax\(60px, 64fr\) 10px minmax\(60px, 36fr\)"/);
+    expect(out).toMatch(/role="separator"[^>]*aria-orientation="horizontal"[^>]*aria-label="Resize the code and Testcase panels"[^>]*aria-valuenow="64"[^>]*data-testid="cl-divider-y"/);
+    const foot = out.slice(out.indexOf('data-testid="cl-foot"'));
+    expect(foot.indexOf('data-testid="cl-status"')).toBeLessThan(foot.indexOf('data-testid="cl-submit"'));
   });
   it('hints start closed', () => {
     const out = renderToStaticMarkup(<Hints hints={['a', 'b']} />);

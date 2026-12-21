@@ -568,50 +568,60 @@ describe('the screens', () => {
       expect(readFileSync(join(import.meta.dirname, f), 'utf8'), f).not.toMatch(/import\([^)]*(TryIt|InCoursePractise|\/Assignment)['"]/);
     }
   });
-  it('e) the workspace: tabs, 3 examples, the Database box, Show tables, Run, a wrong Submit opens Compare, a right one solves', async () => {
+  it('e) the workspace: the one coding layout: tabs, 3 examples, constraints, the Database box, the tables, Run, a wrong Submit opens Compare, a right one solves', async () => {
     await show('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q1', 'cm-workspace');
-    expect(all('[role="tablist"][aria-label="Question"] .cm-tab').map((b) => b.textContent)).toEqual(['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions']);
+    expect(all('.cl-left [role="tab"]').map((b) => b.textContent)).toEqual(['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions']);
     expect(q('cm-q-title').textContent).toBe('3.2.1. Join question 1');
     expect(q('cm-q-level').textContent).toBe('Easy');
-    expect(all('[data-testid^="cm-example-"]')).toHaveLength(3);
-    expect(q('cm-example-1').textContent).toContain('Input');
-    expect(q('cm-example-1').textContent).toContain('Output');
-    expect(q('cm-example-1').textContent).toContain('Why:');
+    expect(all('[data-testid^="cl-example-"]')).toHaveLength(3);
+    expect(q('cl-example-1').textContent).toContain('Input');
+    expect(q('cl-example-1').textContent).toContain('Output');
+    expect(q('cl-example-1').textContent).toContain('Explanation');
+    expect(q('cm-constraints').textContent).toContain('SQLite');
     // Input and Output are small tables (a header row and the rows), each scrolling sideways in its own box
-    expect(q('cm-example-1').querySelectorAll('.cm-ex-scroll > table.cm-ex-tbl').length).toBeGreaterThanOrEqual(2);
-    expect(q('cm-example-1').querySelector('.cm-ex-tbl thead th').textContent).toBe('student_id');
-    expect(q('cm-example-2').querySelector('pre.cm-pre').textContent).toBe('students row 2'); // text that is not a table shows as it is
+    expect(q('cl-example-1').querySelectorAll('.cm-ex-scroll > table.cm-ex-tbl').length).toBeGreaterThanOrEqual(2);
+    expect(q('cl-example-1').querySelector('.cm-ex-tbl thead th').textContent).toBe('student_id');
+    expect(q('cl-example-2').querySelector('pre.cl-pre').textContent).toBe('students row 2'); // text that is not a table shows as it is
     await ready('cm-dbbox');
     await wait(() => q('cm-dbbox-uses'), 'the tables it uses');
     expect(q('cm-dbbox').textContent).toContain('A department has many students');
-    expect(q('cm-ws-divider')).toBeTruthy();
+    expect(q('cl-divider')).toBeTruthy();
+    expect(q('cl-divider-y')).toBeTruthy();
     expect(q('cm-ws-back').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise');
     expect(q('cm-ws-next').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise&q=3.2.2');
-    expect(q('cm-dialect').textContent).toBe('SQLite'); // the one database the course runs on; no disabled coming soon ones (SCF-2)
+    expect(q('cm-ws-prev').textContent).toBe('Previous'); // the first question: Previous goes to the course unit before
+    expect(q('cl-lang-fixed').textContent).toBe('SQLite'); // the one database the course runs on; no disabled coming soon ones (SCF-2)
     expect(q('cm-workspace').textContent).not.toMatch(/MySQL|Pandas \(coming soon\)/);
-    for (const id of ['cm-showtables', 'cm-format', 'cm-reset', 'cm-focus', 'cm-full', 'cm-resetdb', 'cm-saved', 'cm-debug', 'cm-run', 'cm-submit', 'cm-rtab-result', 'cm-rtab-compare']) expect(q(id), id).toBeTruthy();
-    expect(q('cm-submit').className).toContain('cm-btn-sig');
+    for (const id of ['cl-more', 'cm-resetdb', 'cl-saved', 'cl-debug', 'cl-run', 'cl-submit']) expect(q(id), id).toBeTruthy();
+    await click('cl-more');
+    for (const id of ['cl-format', 'cl-copy', 'cl-reset', 'cl-full', 'cl-shortcuts', 'cl-font', 'cl-tabsize', 'cl-theme', 'cl-autocomplete', 'cl-wrap']) expect(q(id), id).toBeTruthy();
+    await click('cl-more');
     expect(q('cm-bottom')).toBe(null); // the open question: no crumb, no bottom bar
     expect(q('cm-title').closest('header').hidden).toBe(true);
-    // C10: no 'Steps Coming soon' result tab
-    expect(q('cm-rtab-steps')).toBe(null);
-    expect(all('[role="tablist"][aria-label="Result"] .cm-tab').map((b) => b.textContent)).toEqual(['Result', 'Compare']);
-    // Show tables: a tab per table, View schema, Back to rows
-    await click('cm-showtables');
+    // Testcase: the sample tables the query runs on (a tab per table, View schema, Back to rows)
+    expect(q('cl-btab-cases').getAttribute('aria-selected')).toBe('true');
     await ready('cm-tables');
     await click('cm-schema-open');
     expect(q('cm-schema').textContent).toContain('Primary key');
     await click('cm-schema-back');
     expect(q('cm-schema')).toBe(null);
-    // Tutorial and Hints
-    await click('cm-tab-tutorial');
-    expect(q('cm-tutorial').textContent).toContain('Pick the columns');
-    await click('cm-show-answer');
+    // Tutorial (the full answer waits until solved) and Hints (one at a time)
+    await click('cl-tab-tutorial');
+    expect(q('cl-tutorial').textContent).toContain('Pick the columns');
+    await click('cl-solution-show');
+    await click('cl-solution-yes');
     expect(q('cm-answer').textContent).toContain('SELECT name, dept FROM students;');
-    await click('cm-tab-desc');
-    // a wrong Submit: Compare opens
+    await click('cl-tab-hints');
+    await click('cl-hint-next');
+    expect(q('cl-hint-1')).toBeTruthy();
+    await click('cl-tab-desc');
+    // Run: Test result opens
     await type('SELECT name, dept FROM students WHERE WRONG;');
-    await click('cm-submit');
+    await click('cl-run');
+    expect(q('cl-btab-result').getAttribute('aria-selected')).toBe('true');
+    expect(all('[role="tablist"][aria-label="Result"] .pp-case').map((b) => b.textContent)).toEqual(['Result', 'Compare']);
+    // a wrong Submit: Compare opens
+    await click('cl-submit');
     await wait(() => q('sq-compare'), 'Compare');
     expect(q('cm-wrong')).toBeTruthy();
     expect(q('cm-rtab-compare').getAttribute('aria-selected')).toBe('true');
@@ -620,24 +630,19 @@ describe('the screens', () => {
     expect(q('cm-check-2').getAttribute('data-ok')).toBe(null);
     // a right one: Accepted, solved, the list shows it
     await type('SELECT name, dept FROM students;');
-    await click('cm-submit');
+    await click('cl-submit');
     await wait(() => q('cm-verdict')?.textContent === 'Accepted', 'Accepted');
     expect(q('cm-accepted').textContent).toContain('All 3 checks passed');
     expect(q('cm-q-solved')).toBeTruthy();
-    await click('cm-tab-subs');
-    expect(q('cm-subs').querySelectorAll('.pp-sub')).toHaveLength(2);
+    await click('cl-tab-subs');
+    expect(q('cl-subs').querySelectorAll('.cl-sub')).toHaveLength(2);
+    expect(q('cl-sub-1').textContent).toContain('Accepted'); // newest first
     await click('cm-ws-back');
     await ready('cm-coding-list');
     expect(q('cm-qrow-sql-3-2-q1-status').textContent).toBe('Solved');
     expect(q('cm-qrow-sql-3-2-q1-score').textContent).toBe('10/10');
   });
-  it('e) Focus hides the question; the Assignment opens in the same workspace', async () => {
-    await show('/me/courses/sql/sql-3-2?part=practise&q=sql-3-2-q2', 'cm-workspace');
-    await click('cm-focus');
-    expect(q('cm-q-title')).toBe(null);
-    await click('cm-focus');
-    expect(q('cm-q-title')).toBeTruthy();
-    // the Assignment: its card first (in the bottom bar's screen), then the same workspace
+  it('e) the Assignment opens in the same workspace, with Previous / Next on top (never Back)', async () => {
     await show('/me/courses/sql/sql-3-2?part=assignment', 'cm-asg-card');
     expect(q('cm-bottom')).toBeTruthy();
     expect(q('cm-asg-open').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=assignment&q=3.2.a');
@@ -646,6 +651,11 @@ describe('the screens', () => {
     await ready('cm-workspace');
     expect(q('cm-q-title').textContent).toContain('3.2.A');
     expect(q('cm-ws-back').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=assignment');
+    expect(q('cm-ws-prev').textContent).toBe('Previous');
+    expect(q('cm-ws-next').textContent).toBe('Next');
+    expect(q('cm-ws-prev').getAttribute('href')).toBe('/me/courses/sql/sql-3-2?part=practise');
+    expect(q('cm-workspace').textContent).not.toMatch(/>Back</);
+    expect(q('cm-ws-list')).toBe(null);
   });
   it('the Grand assignment, the Chapter quiz and f) the Course exam (locked)', async () => {
     await show('/me/courses/sql/grand/sql-ch3', 'cm-grand');
@@ -720,8 +730,9 @@ describe('phones and links', () => {
     for (const f of ['end', 'start', 'start end']) expect(css).toContain(`.cm-tabs[data-fade="${f}"] { -webkit-mask-image`);
     window.matchMedia = media(true);
     await show('/me/courses/sql/sql-3-2?part=practise&q=3.2.1', 'cm-workspace');
-    expect(q('cm-qtabs')).toBeTruthy();
-    expect(all('[data-testid="cm-qtabs"] .cm-tab').map((b) => b.textContent).pop()).toBe('My submissions');
+    expect(all('.cl-left .cl-tab').map((b) => b.textContent).pop()).toBe('My submissions');
+    const lcss = readFileSync(join(import.meta.dirname, '../../../../styles/codingLayout.css'), 'utf8');
+    expect(lcss).toMatch(/\.cl-tabs \{[^}]*overflow-x: auto/);
   });
   it('the coding list has one scroll area: its table never scrolls up and down by itself (D12)', () => {
     const css = readFileSync(join(import.meta.dirname, 'mode.css'), 'utf8');

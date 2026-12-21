@@ -133,20 +133,32 @@ describe('the DSA course in the course mode', () => {
     await show('/me/courses/dsa/dsa-b1-1?part=practise&q=1.1.1', 'cm-workspace');
     expect(q('dx-langs')).toBeNull(); // chapter 1
     await type('print("Namaste")\nprint("Welcome to class")\n');
-    await click('cm-submit');
+    // the one coding layout: the five tabs, the examples (a chapter 1 print program has one test, so one example) and
+    // the constraints
+    expect(all('.cl-left [role="tab"]').map((b) => b.textContent)).toEqual(['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions']);
+    expect(all('[data-testid^="cl-example-"]').length).toBe(1);
+    expect(q('cm-constraints')).toBeTruthy();
+    await click('cl-submit');
     await ready('cm-accepted');
+    expect(q('cl-btab-result').getAttribute('aria-selected')).toBe('true');
     expect(runs).toEqual(['python']);
     expect(sent[0][0]).toBe('dsa-b1-1-q1');
     expect(sent[0][1]).toMatchObject({ lang: 'python', passed: true });
-    // the hints: 3 steps, then the full answer
-    await click('cm-tab-hints');
-    await click('cm-hint-more'); await click('cm-hint-more'); await click('cm-hint-more');
-    expect(q('cm-hint-outline')).toBeTruthy();
-    await click('cm-hint-answer');
+    // the hints: idea, approach, outline, one at a time
+    await click('cl-tab-hints');
+    await click('cl-hint-next'); await click('cl-hint-next');
+    expect(q('cl-hint-3')).toBeNull();
+    await click('cl-hint-next');
+    expect(q('cl-hint-3').textContent).toContain('the outline');
+    expect(q('cl-hint-next')).toBeNull();
+    // the Tutorial ends with the full answer (open once solved)
+    await click('cl-tab-tutorial');
     expect(q('cm-answer-code').textContent).toContain('print(');
+    await click('cl-tab-subs');
+    expect(q('cl-sub-1').textContent).toContain('Accepted');
   });
 
-  it('Java and C++ are shown but say they run later: nothing runs and nothing is sent', async () => {
+  it('Java and C++ show as coming soon and cannot be picked: a saved Java choice opens in Python', async () => {
     await show('/me/courses/dsa/dsa-3-1?part=watch', 'dx-through');
     const { setCourseLang } = await import('../../../../../lib/dsacourse/lang');
     setCourseLang('java');
@@ -159,13 +171,14 @@ describe('the DSA course in the course mode', () => {
       root.render(<MemoryRouter><Ws q={fnQ} langs={['python', 'javascript', 'java', 'cpp']} lang="java" setLang={() => {}} back={null} onResult={async (b) => { sent.push(['x', b]); }} /></MemoryRouter>);
     });
     await ready('cm-workspace');
-    expect(q('cm-later-note').textContent).toMatch(/Java and C\+\+ will run on the code runner later/);
-    expect(q('editor-stub').value).toMatch(/class Solution/);
-    await click('cm-run');
-    await click('cm-submit');
-    expect(q('cm-res-later')).toBeTruthy();
-    expect(runs).toEqual([]);
-    expect(sent).toEqual([]);
+    expect(all('[data-testid^="cl-example-"]').length).toBe(3);
+    expect(q('cm-constraints').textContent).toContain('a is a whole number. Values from 0 to 5.');
+    const pick = q('cl-lang');
+    expect(pick.value).toBe('python');
+    expect([...pick.options].map((o) => [o.textContent, o.disabled])).toEqual([['Python', false], ['JavaScript', false], ['Java (coming soon)', true], ['C++ (coming soon)', true]]);
+    expect(q('editor-stub').value).toMatch(/def add_two/);
+    await click('cl-run');
+    expect(runs).toEqual(['python']);
   });
 
   it('the quick check: a pass makes chapter 1 count as done; chapter 1 can still be opened', async () => {

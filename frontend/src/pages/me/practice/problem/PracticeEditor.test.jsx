@@ -51,8 +51,13 @@ describe('PracticeEditor', () => {
     expect(onState).toHaveBeenCalledWith('failed');
   });
 
-  it('Coding practice, SQL practice and both Try its use it', () => {
-    for (const f of ['../Problem.jsx', '../SqlProblem.jsx', '../../courses/TryIt.jsx', '../../courses/CodeTryIt.jsx']) {
+  it('SQL practice and both Try its use it; every coding question uses the one coding layout', () => {
+    for (const f of ['../Problem.jsx', '../../courses/mode/Workspace.jsx', '../../courses/mode/dsa/DsaWorkspace.jsx']) {
+      const src = readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
+      expect(src, f).toMatch(/import CodingLayout from '[./]+(problem|practice\/problem)\/CodingLayout'/);
+      expect(src, f).toContain('<CodingLayout');
+    }
+    for (const f of ['../SqlProblem.jsx', '../../courses/TryIt.jsx', '../../courses/CodeTryIt.jsx']) {
       const src = readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
       expect(src, f).toMatch(/import PracticeEditor from '[./]+(problem|practice\/problem)\/PracticeEditor'/);
       expect(src, f).toContain('<PracticeEditor');

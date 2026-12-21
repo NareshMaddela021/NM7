@@ -13,7 +13,7 @@ import { loadSimple, savePrefs } from '../../lib/simple';
 import { Still } from '../newhome/ParticleStage';
 import AppShell, { readFolded, saveFolded } from '../../components/AppShell';
 import { useMedia } from '../../lib/useMedia';
-import { isProblemPage, shownFolded } from '../../lib/practiceFit';
+import { isCourseQuestion, isProblemPage, shownFolded } from '../../lib/practiceFit';
 import MenuEditor from './MenuEditor';
 import MoreSheet from './MoreSheet';
 import { IcArrowUp, IcBell, IcChevronDown, IcBolt, IcBook, IcBriefcase, IcBuilding, IcCap, IcChart, IcCheckCircle, IcEdit, IcExternal, IcFile, IcFlag, IcGrid, IcHelp, IcHome, IcInfo, IcMenu, IcLink, IcMail, IcMonitor, IcMessage, IcPanelLeft, IcPlay, IcRefresh, IcRobot, IcScale, IcSearch, IcSettings, IcSpark, IcStar, IcSwap, IcTarget, IcThumb, IcTrophy, IcTrend, IcUser, IcUsers, IcWallet } from '../../components/icons';
@@ -219,7 +219,7 @@ export default function MeLayout() {
   // SCF-2: so does the SQL course mode on a narrow computer window (lib/courseFit.js NARROW_QUERY: both menus open would
   // leave the course under 900 px), so the video is not squeezed; opened there, it stays open while in the course
   const courseNarrow = useMedia('(min-width: 900px) and (max-width: 1447px)') && courseMode;
-  const foldKind = isProblemPage(pathname) ? 'problem' : pathname === ME_BUILDER ? 'builder' : courseNarrow ? 'course' : '';
+  const foldKind = isProblemPage(pathname) || isCourseQuestion(pathname, search) ? 'problem' : pathname === ME_BUILDER ? 'builder' : courseNarrow ? 'course' : '';
   const autoFold = foldKind !== '';
   const [pageFold, setPageFold] = useState(null);
   const [wasFoldKind, setWasFoldKind] = useState(foldKind);

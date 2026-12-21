@@ -1,4 +1,4 @@
-// PR F item 12 and 10 in a real browser on a short laptop window (1366 x 650): a practice problem page fits the window
+// The one coding layout and PR F item 12 and 10 in a real browser on a short laptop window (1366 x 650): a practice problem page fits the window
 // (no page scroll, Run and Submit in view, a one-row toolbar, the editor taking most of the height with a remembered
 // drag handle to Testcase, the side menu folded), the SQL problem page fits too, and "See how it works" on a topic
 // page is a card in the page flow. `npm run test:e2e` (preview build data; signed in as the preview's sample student).
@@ -29,39 +29,51 @@ test('coding problem: fits the window, Run and Submit in view, one-row toolbar, 
   await expect(page.getByTestId('pp-workspace')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.app-shell')).toHaveAttribute('data-collapsed', 'true');
   await noPageScroll(page);
-  for (const t of ['pp-debug-btn', 'px-run', 'pp-submit', 'pp-lang', 'pp-more']) await inView(page, t);
-  const bar = await page.locator('.pp-bar').boundingBox();
+  for (const t of ['cl-debug', 'cl-run', 'cl-submit', 'cl-lang', 'cl-more']) await inView(page, t);
+  const bar = await page.locator('.cl-bar').boundingBox();
   expect(bar.height).toBeLessThanOrEqual(60); // one row (two would be over 100)
-  const editor = await page.locator('.pp-editor').boundingBox();
-  expect(editor.height).toBeGreaterThanOrEqual(220);
+  const editor = await page.getByTestId('cl-editor').boundingBox();
+  expect(editor.height).toBeGreaterThanOrEqual(200);
 
   // More holds the tools; the panel stays inside the window
-  await page.getByTestId('pp-more').click();
-  const panel = page.getByTestId('pp-more-panel');
+  await page.getByTestId('cl-more').click();
+  const panel = page.getByTestId('cl-more-panel');
   await expect(panel).toBeVisible();
   const pb = await panel.boundingBox();
   expect(pb.y + pb.height).toBeLessThanOrEqual(650);
-  for (const t of ['pp-format', 'pp-dark', 'pp-font', 'pp-layout-side', 'pp-focus']) await expect(page.getByTestId(t)).toBeVisible();
+  for (const t of ['cl-format', 'cl-copy', 'cl-reset', 'cl-theme', 'cl-font', 'cl-tabsize', 'cl-full', 'cl-shortcuts']) await expect(page.getByTestId(t)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
 
   // the code / Testcase handle: keys move it, it is remembered after a reload, the page still fits
-  const handle = page.getByTestId('pp-divider-y');
+  const handle = page.getByTestId('cl-divider-y');
   const before = Number(await handle.getAttribute('aria-valuenow'));
   await handle.focus();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(handle).toHaveAttribute('aria-valuenow', String(before + 4));
   await page.reload();
-  await expect(page.getByTestId('pp-divider-y')).toHaveAttribute('aria-valuenow', String(before + 4));
+  await expect(page.getByTestId('cl-divider-y')).toHaveAttribute('aria-valuenow', String(before + 4));
   await noPageScroll(page);
-  await inView(page, 'pp-submit');
+  await inView(page, 'cl-submit');
 
   // the top bar's menu button opens the menu again on this page
   await page.getByTestId('me-menu-btn').click();
   await expect(page.locator('.app-shell')).not.toHaveAttribute('data-collapsed', 'true');
   await noPageScroll(page);
-  await inView(page, 'pp-submit');
+  await inView(page, 'cl-submit');
+});
+
+test('course coding question and assignment: the same layout, Run and Submit in view, Previous / Next on top', async ({ page }) => {
+  for (const url of ['/me/courses/dsa/dsa-1-3?part=practise&q=2.3.1', '/me/courses/dsa/dsa-1-3?part=assignment&q=2.3.a', '/me/courses/sql/sql-1-1?part=practise&q=1.1.1']) {
+    await page.goto(url);
+    await expect(page.getByTestId('cm-workspace')).toBeVisible({ timeout: 30_000 });
+    await noPageScroll(page);
+    for (const t of ['cl-debug', 'cl-run', 'cl-submit', 'cl-more']) await inView(page, t);
+    await expect(page.locator('.cl-left [role="tab"]')).toHaveText(['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions']);
+    await expect(page.getByTestId('cm-ws-prev')).toHaveText(/Previous/);
+    await expect(page.getByTestId('cm-ws-next')).toHaveText(/Next/);
+  }
 });
 
 test('SQL problem: fits the window with Run and Submit in view and a one-row toolbar', async ({ page }) => {
