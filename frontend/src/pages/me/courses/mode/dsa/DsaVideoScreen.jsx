@@ -1,7 +1,8 @@
 // DSA course mode (PLAN DSA-BEGINNER), screen a) Video. The videos are language-neutral: they show the idea only, in
 // plain steps and pictures, never real code. The code is in its own panel, in the language the student picked.
 //   Start here     the uploaded video (Admin -> Courses -> DSA -> Lesson videos) with its points; until then the points
-//                  in full ("In this video")
+//                  in full ("In this video"). How to learn (a file with sections): its video at the top and its text
+//                  under it; until a video is uploaded, the text alone.
 //   a lesson       its uploaded video with the code panel beside it (the shared player, VideoScreen.jsx: 90 per cent
 //                  watched before Mark as complete); until a video is uploaded, the lesson's step-through in its
 //                  place: each step's picture or animation (the old DSA lessons' scenes), its plain words, and the code
@@ -15,6 +16,7 @@ import { loadStartItem } from '../../../../../lib/dsacourse/load';
 import { CodePanel, Stage, Tracker } from '../../DsaScene';
 import VideoScreen from '../VideoScreen';
 import { Soon, chapterLangs, useItemLang } from './shared';
+import { StartText } from './DsaReadingScreen';
 import '../../../../../styles/courses.css';
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -120,6 +122,10 @@ export default function DsaVideoScreen(props) {
   const langs = chapterLangs(order, item.chapter);
   if (isStart) {
     if (!file) return <Soon>This part is coming soon.</Soon>;
+    if (file.sections?.length) {
+      if (!uploaded) return <StartText file={file} />;
+      return <VideoScreen {...props} brand="DSA, visually" points={file.sections.map((s) => s.heading)} videoOnly below={<StartText file={file} testid="cm-start-below" />} />;
+    }
     if (!uploaded) return <StartPoints file={file} />;
     return <VideoScreen {...props} brand="DSA, visually" points={(file.inThisVideo || []).map((p) => p.title)} side={<div className="cm-panel"><StartPoints file={file} /></div>} sideLabel="notes" />;
   }

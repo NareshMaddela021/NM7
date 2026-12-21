@@ -45,7 +45,7 @@ describe('Start here', () => {
     }
   });
 
-  it('the reading page: sections with a heading and paragraphs or bullets', () => {
+  it('How to learn: a video with its text under it (sections with a heading and paragraphs or bullets)', () => {
     const x = START['dsa-start-how'];
     expect(x.sections.length).toBeGreaterThanOrEqual(3);
     for (const s of x.sections) {

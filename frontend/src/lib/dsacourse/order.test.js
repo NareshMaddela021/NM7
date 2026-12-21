@@ -14,7 +14,7 @@ const START = import.meta.glob('../../content/dsacourse/start/*.json', { eager: 
 describe('the DSA course order', () => {
   it('starts with the 3 Start here items, each with its file', () => {
     expect(START_HERE.map((x) => x.id)).toEqual(['dsa-start-what', 'dsa-start-how', 'dsa-start-check']);
-    expect(START_HERE.map((x) => x.kind)).toEqual(['video', 'reading', 'quiz']);
+    expect(START_HERE.map((x) => x.kind)).toEqual(['video', 'video', 'quiz']);
     for (const x of START_HERE) {
       const f = START[`../../content/dsacourse/start/${x.id}.json`];
       expect(f, x.id).toBeTruthy();
