@@ -5,6 +5,8 @@
 //           Code: Format, Copy, Reset to starter code; View: Full screen of the code pane, Keyboard shortcuts),
 //           the code editor, the Testcase / Test result tabs, and the footer (Saved, language, Ln / Col, Debug, Run,
 //           Submit), which is always in view at any window height
+// Above it, beside Previous / Next: Layouts (Default, Side by side, Note-taking, Debug; remembered) and Focus mode
+// (hides the question), as on the Practice page before; not on a phone.
 // A drag handle between left and right, and one between the editor and the testcase panel (lib/editorPrefs keeps both,
 // and the editor settings, per person in this browser). Run, Debug and Submit switch to Test result.
 // On a computer the layout fills the window from where it starts (no page scroll); on a phone the problem is on top and
@@ -12,11 +14,12 @@
 // The page gives the content (each tab's body, the testcase and result panels, the editor's text) and the actions; this
 // file only lays them out, so every coding page looks and works the same.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { IcBug, IcCopy, IcEdit, IcMaximize, IcMinimize, IcMore, IcPlay, IcRefresh, IcStop, IcUpload } from '../../../../components/icons';
+import { IcBug, IcCopy, IcEdit, IcFocus, IcMaximize, IcMinimize, IcMore, IcPlay, IcRefresh, IcStop, IcUpload } from '../../../../components/icons';
 import CodeEditor from '../../../playground/CodeEditor';
 import Divider from './Divider';
 export { ExampleBlock, HintSteps, SubmissionList, Tutorial } from './CodingParts';
-import { placeMenu, useFullscreen, usePhone } from './EditorTools';
+import { LayoutMenu, placeMenu, useFullscreen, usePhone } from './EditorTools';
+import { NotesPanel } from './TestPanel';
 import { CODE_SPLIT, FONT_SIZES, SPLIT, TAB_SIZES, useEditorPrefs } from '../../../../lib/editorPrefs';
 import '../../../../styles/practice.css';
 import '../../../../styles/codingLayout.css';
@@ -188,9 +191,11 @@ function CodeBox({ ed, prefs }) {
  * testcase, result: the two bottom panels; notice: a line over the editor (a flash, a question to the student)
  * saved: 'Saved' | 'Saving...' | an error; langLabel; running; onRun, onSubmit, onDebug, onStop; disabled
  * top: the bar above the layout (Previous / Next); after: anything under it on a phone (a share card)
+ * notes: { value, onChange, saving, where } (the Note-taking layout); debugPanel: the Debug layout's panel
  */
 export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, tab: tabIn, setTab: setTabIn, picker, ed, onFormat, onReset, onCopy, testcase, result,
-  bottomTab: bottomIn, setBottomTab: setBottomIn, notice = null, saved = 'Saved', langLabel = '', running = false, onRun, onSubmit, onDebug, onStop, disabled = false, after = null }) {
+  bottomTab: bottomIn, setBottomTab: setBottomIn, notice = null, saved = 'Saved', langLabel = '', running = false, onRun, onSubmit, onDebug, onStop, disabled = false, after = null,
+  notes = null, debugPanel = null }) {
   const phone = usePhone();
   const [prefs, setPrefs] = useEditorPrefs();
   const [tabOwn, setTabOwn] = useState('desc');
@@ -202,6 +207,9 @@ export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, t
   const [cursor, setCursor] = useState({ ln: 1, col: 1 });
   const [shortcuts, setShortcuts] = useState(false);
   const [flash, setFlash] = useState('');
+  const [focus, setFocus] = useState(false);
+  const layout = phone ? 'default' : prefs.layout;
+  const focusOn = focus && !phone;
   const root = useRef(null);
   const grid = useRef(null);
   const right = useRef(null);
@@ -283,6 +291,18 @@ export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, t
       </span>
     </div>
   );
+  const viewTools = !phone && (
+    <span className="cl-view" role="group" aria-label="Layout">
+      <LayoutMenu layout={layout} setLayout={(id) => setPrefs({ layout: id })} focus={focusOn} setFocus={setFocus} />
+      <button type="button" className="pp-tool" aria-pressed={focusOn} onClick={() => setFocus(!focusOn)} data-testid="pp-focus"><IcFocus size={16} />{focusOn ? 'Exit focus' : 'Focus mode'}</button>
+    </span>
+  );
+  const notesPanel = notes
+    ? <NotesPanel notes={notes.value || ''} setNotes={notes.onChange} saving={notes.saving} where={notes.where} />
+    : <section className="pp-pane pp-notes" aria-label="Notes" data-testid="pp-notes"><div className="pp-body muted small">Notes are not available here.</div></section>;
+  const debugBox = debugPanel || <section className="pp-pane pp-debug" aria-label="Debug" data-testid="pp-debug"><div className="pp-body muted small">Press Debug to see your code run step by step.</div></section>;
+  const third = layout === 'notes' ? notesPanel : layout === 'debug' ? debugBox : null;
+  const three = layout !== 'default';
   const dialog = shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />;
   if (phone) {
     return (
@@ -296,18 +316,22 @@ export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, t
     );
   }
   return (
-    <div className="cl" ref={root} data-testid={testid} style={height ? { height } : undefined}>
-      {top}
-      <div className="cl-grid" ref={grid} style={{ gridTemplateColumns: `${prefs.split}% 10px minmax(0, 1fr)` }}>
-        {left}
-        <Divider value={prefs.split} min={SPLIT.min} max={SPLIT.max} def={SPLIT.def} step={SPLIT.step} measure={percentX} set={(n) => setPrefs({ split: n })} boxRef={grid} label="Resize the question panel" testid="cl-divider" />
+    <div className="cl" ref={root} data-testid={testid} data-layout={layout} data-focus={focusOn ? '1' : undefined} style={height ? { height } : undefined}>
+      <div className="cl-topbar">{top}{viewTools}</div>
+      <div className="cl-grid" ref={grid} style={{ gridTemplateColumns: focusOn ? 'minmax(0, 1fr)' : `${prefs.split}% 10px minmax(0, 1fr)` }}>
+        {!focusOn && left}
+        {!focusOn && <Divider value={prefs.split} min={SPLIT.min} max={SPLIT.max} def={SPLIT.def} step={SPLIT.step} measure={percentX} set={(n) => setPrefs({ split: n })} boxRef={grid} label="Resize the question panel" testid="cl-divider" />}
         <section className={`cl-right ${full ? 'cl-full' : ''}`} ref={right} aria-label="Your code">
           {bar}
-          <div className="cl-stack" ref={stack} style={{ gridTemplateRows: `minmax(60px, ${prefs.codeSplit}fr) 10px minmax(60px, ${100 - prefs.codeSplit}fr)` }}>
-            {code}
-            <Divider axis="y" value={prefs.codeSplit} min={CODE_SPLIT.min} max={CODE_SPLIT.max} def={CODE_SPLIT.def} step={CODE_SPLIT.step} measure={percentY} set={(n) => setPrefs({ codeSplit: n })} boxRef={stack} label="Resize the code and Testcase panels" testid="cl-divider-y" />
-            {tests}
-          </div>
+          {three
+            ? <div className="cl-three" data-testid="cl-three">{code}<div className="cl-side">{third}{tests}</div></div>
+            : (
+              <div className="cl-stack" ref={stack} style={{ gridTemplateRows: `minmax(60px, ${prefs.codeSplit}fr) 10px minmax(60px, ${100 - prefs.codeSplit}fr)` }}>
+                {code}
+                <Divider axis="y" value={prefs.codeSplit} min={CODE_SPLIT.min} max={CODE_SPLIT.max} def={CODE_SPLIT.def} step={CODE_SPLIT.step} measure={percentY} set={(n) => setPrefs({ codeSplit: n })} boxRef={stack} label="Resize the code and Testcase panels" testid="cl-divider-y" />
+                {tests}
+              </div>
+            )}
           {foot}
         </section>
       </div>

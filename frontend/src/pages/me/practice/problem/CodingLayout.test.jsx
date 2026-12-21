@@ -143,4 +143,60 @@ describe('CodingLayout', () => {
     expect(fitHeight(120, 674)).toBe(542);
     expect(fitHeight(120, 300)).toBe(420);
   });
+
+  it('has Layouts and Focus mode beside Previous / Next, and remembers the layout', () => {
+    mount({ top: <nav data-testid="t-top">Previous Next</nav>, notes: { value: 'my idea', onChange: vi.fn(), where: 'Saved in this browser' }, debugPanel: <section data-testid="t-debug">Steps</section> });
+    const bar = document.querySelector('.cl-topbar');
+    expect(bar.contains($('t-top'))).toBe(true);
+    expect(bar.contains($('pp-layouts'))).toBe(true);
+    expect(bar.contains($('pp-focus'))).toBe(true);
+    expect($('pp-workspace') || $('cl-layout')).not.toBeNull();
+    expect($('cl-layout').dataset.layout).toBe('default');
+    act(() => $('pp-layouts').click());
+    expect([...document.querySelectorAll('[data-testid^="pp-layout-"]')].map((b) => b.dataset.testid))
+      .toEqual(['pp-layout-menu', 'pp-layout-default', 'pp-layout-side', 'pp-layout-notes', 'pp-layout-debug', 'pp-layout-focus']);
+    act(() => $('pp-layout-notes').click());
+    expect($('cl-layout').dataset.layout).toBe('notes');
+    expect($('pp-notes').textContent).toContain('Saved in this browser');
+    expect($('pp-notes').querySelector('textarea').value).toBe('my idea');
+    expect($('cl-divider-y')).toBeNull();
+    expect(JSON.parse(localStorage.getItem(prefsKey())).layout).toBe('notes');
+    act(() => $('pp-layouts').click());
+    act(() => $('pp-layout-debug').click());
+    expect($('t-debug')).not.toBeNull();
+    expect($('cl-run')).not.toBeNull();
+    act(() => $('pp-layouts').click());
+    act(() => $('pp-layout-side').click());
+    expect($('cl-three')).not.toBeNull();
+    expect($('pp-notes')).toBeNull();
+    expect($('t-cases')).not.toBeNull();
+    act(() => $('pp-layouts').click());
+    act(() => $('pp-layout-default').click());
+    expect($('cl-divider-y')).not.toBeNull();
+  });
+
+  it('Focus mode hides the question and the divider; pressing it again brings them back', () => {
+    mount();
+    expect($('cl-tab-desc')).not.toBeNull();
+    act(() => $('pp-focus').click());
+    expect($('cl-layout').dataset.focus).toBe('1');
+    expect($('cl-tab-desc')).toBeNull();
+    expect($('cl-divider')).toBeNull();
+    expect($('pp-focus').textContent).toBe('Exit focus');
+    expect($('cl-submit')).not.toBeNull();
+    act(() => $('pp-focus').click());
+    expect($('cl-tab-desc')).not.toBeNull();
+    act(() => $('pp-layouts').click());
+    act(() => $('pp-layout-focus').click());
+    expect($('cl-tab-desc')).toBeNull();
+  });
+
+  it('has no Layouts or Focus mode on a phone', () => {
+    phone = true;
+    localStorage.setItem(prefsKey(), JSON.stringify({ layout: 'notes' }));
+    mount();
+    expect($('pp-layouts')).toBeNull();
+    expect($('pp-focus')).toBeNull();
+    expect($('pp-notes')).toBeNull();
+  });
 });

@@ -28,6 +28,7 @@ import { questionNav } from './items';
 import { questionState, recordSubmit, saveCode, useQuestionStore as useLocalCourse } from './questionStore';
 import { DbBox, TablesPanel } from './DbFallback';
 import { flushCode, keepCode, loadCode, localCode } from './codeStore';
+import { useQuestionNotes } from '../../../../lib/questionNotes';
 
 const RESULT_TABS = [['result', 'Result'], ['compare', 'Compare']];
 const STATUS = { timeout: 'Your query took longer than 10 seconds and was stopped.', loadfail: 'SQLite did not load. Check your connection and try again.', stopped: 'Stopped.' };
@@ -122,6 +123,7 @@ export default function Workspace({ question: q, list, item, listItem, items = [
   const [db, setDb] = useState(undefined); // the question's database SQL, or null
   const [resTab, setResTab] = useState('result');
   const [res, setRes] = useState(null);
+  const notes = useQuestionNotes(`sql:${q.id}`);
   const [note, setNote] = useState('');
   const job = useRef(null);
   const editor = useRef(null);
@@ -248,6 +250,12 @@ export default function Workspace({ question: q, list, item, listItem, items = [
       onFormat={format} onReset={() => { edit(starterOf(q)); setDocV((v) => v + 1); say('Back to the starter code.'); }}
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
       testcase={testcase} result={result} saved="Saved" langLabel="SQLite" running={running} disabled={db === undefined}
-      onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={debug} onStop={() => { job.current?.stop(); job.current = null; setRes(null); }} />
+      onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={debug} onStop={() => { job.current?.stop(); job.current = null; setRes(null); }}
+      notes={notes} debugPanel={(
+        <section className="pp-pane pp-debug" aria-label="Debug" data-testid="pp-debug">
+          <div className="pp-tabs"><span className="pp-tab" aria-selected="true">Compare</span></div>
+          <div className="pp-body"><CompareView res={res} dialect="sqlite" /></div>
+        </section>
+      )} />
   );
 }

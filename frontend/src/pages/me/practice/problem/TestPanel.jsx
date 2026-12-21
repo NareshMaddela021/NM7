@@ -200,10 +200,10 @@ export function DebugBody({ res, loadingPython }) {
   return <div data-testid="pp-debug-body">{body}</div>;
 }
 
-export function NotesPanel({ notes, setNotes, saving }) {
+export function NotesPanel({ notes, setNotes, saving, where = 'Saved to your account' }) {
   return (
     <section className="pp-pane pp-notes" aria-label="Notes" data-testid="pp-notes">
-      <div className="pp-tabs"><span className="pp-tab" aria-selected="true">Notes</span><span className="muted small pp-right-note">{saving ? 'Saving...' : 'Saved to your account'}</span></div>
+      <div className="pp-tabs"><span className="pp-tab" aria-selected="true">Notes</span><span className="muted small pp-right-note">{saving ? 'Saving...' : where}</span></div>
       <div className="pp-body">
         <textarea className="input pp-notes-box" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={5000} placeholder="Your notes for this problem: the idea, edge cases, what to remember." aria-label="Your notes for this problem" />
       </div>

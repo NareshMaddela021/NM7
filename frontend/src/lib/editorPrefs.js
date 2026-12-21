@@ -1,15 +1,17 @@
 // The code editor's settings on every coding question (Practice, the course coding questions and assignments), kept per
 // person in this browser (localStorage, keyed by the signed-in user): font size, tab size, theme, auto-complete and word
-// wrap, plus the two drag handles of the coding layout (the problem | code split and the editor | testcase split).
+// wrap, the Layouts choice (Default, Side by side, Note-taking, Debug), plus the two drag handles of the coding layout (the problem | code split and the editor | testcase split).
 // One store for all coding pages, so a setting made on one question is the same on the next.
 import { useCallback, useEffect, useState } from 'react';
 import { currentUser } from './auth';
+import { LAYOUTS, readPrefs } from './practicePrefs';
 
 export const FONT_SIZES = [12, 13, 14, 15, 16, 17, 18];
 export const TAB_SIZES = [2, 4];
 export const THEMES = ['dark', 'light'];
 /** split: the problem pane's width (% of the layout); codeSplit: the editor's share (%) of the editor + testcase height. */
-export const EDITOR_DEFAULTS = { fontSize: 14, tabSize: 4, theme: 'light', autocomplete: true, wordWrap: true, split: 42, codeSplit: 64 };
+export const EDITOR_DEFAULTS = { fontSize: 14, tabSize: 4, theme: 'light', autocomplete: true, wordWrap: true, split: 42, codeSplit: 64, layout: 'default' };
+export const LAYOUT_IDS = LAYOUTS.map((l) => l.id);
 export const SPLIT = { min: 25, max: 70, def: EDITOR_DEFAULTS.split, step: 2 };
 export const CODE_SPLIT = { min: 25, max: 85, def: EDITOR_DEFAULTS.codeSplit, step: 2 };
 
@@ -33,11 +35,17 @@ export function cleanPrefs(v) {
     wordWrap: typeof o.wordWrap === 'boolean' ? o.wordWrap : EDITOR_DEFAULTS.wordWrap,
     split: range(o.split, SPLIT),
     codeSplit: range(o.codeSplit, CODE_SPLIT),
+    layout: LAYOUT_IDS.includes(o.layout) ? o.layout : EDITOR_DEFAULTS.layout,
   };
 }
 
 export function readEditorPrefs() {
-  try { return cleanPrefs(JSON.parse(localStorage.getItem(prefsKey()) || '{}')); } catch { return { ...EDITOR_DEFAULTS }; }
+  try {
+    const v = JSON.parse(localStorage.getItem(prefsKey()) || '{}');
+    // the layout picked on the Practice page before this store had one is kept
+    const old = v && typeof v === 'object' && !('layout' in v) ? { layout: readPrefs().layout } : {};
+    return cleanPrefs({ ...old, ...v });
+  } catch { return { ...EDITOR_DEFAULTS }; }
 }
 
 export function writeEditorPrefs(v) {

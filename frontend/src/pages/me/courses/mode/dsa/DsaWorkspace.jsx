@@ -23,7 +23,8 @@ import { formatCode } from '../../../../../lib/coding/formatCode';
 import { threadId } from '../../../../../lib/discuss';
 import CodingLayout from '../../../practice/problem/CodingLayout';
 import { ExampleBlock, HintSteps, SubmissionList, Tutorial } from '../../../practice/problem/CodingParts';
-import { DebugBody, Result, Testcase } from '../../../practice/problem/TestPanel';
+import { DebugBody, DebugPanel, Result, Testcase } from '../../../practice/problem/TestPanel';
+import { useQuestionNotes } from '../../../../../lib/questionNotes';
 import Discuss from '../../../practice/problem/Discuss';
 import { storeOf } from '../localStore';
 
@@ -77,6 +78,7 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
   const saved = st.code && typeof st.code === 'object' ? st.code[lang] : null;
   const [code, setCode] = useState(() => saved ?? starterCode(q, lang));
   const [res, setRes] = useState(null);
+  const notes = useQuestionNotes(`dsa:${q.id}`);
   const [solvedNow, setSolvedNow] = useState(null);
   const [cases, setCases] = useState(() => startCasesOf(q));
   const [note, setNote] = useState('');
@@ -174,6 +176,7 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
       testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio' } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
       result={result} saved="Saved" langLabel={langLabel(lang)} running={running}
-      onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop?.(); job.current = null; setRes(null); }} />
+      onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop?.(); job.current = null; setRes(null); }}
+      notes={notes} debugPanel={<DebugPanel res={res} />} />
   );
 }

@@ -23,7 +23,7 @@ import { codingReviewLesson } from '../../../lib/lessons/links';
 import { threadId } from '../../../lib/discuss';
 import { Description, SolutionCode, stepsOf } from './problem/Question';
 import { BasicsDescription, BasicsSolution } from './problem/BasicsParts';
-import { DebugBody, Result, Testcase } from './problem/TestPanel';
+import { DebugBody, DebugPanel, Result, Testcase } from './problem/TestPanel';
 import CodingLayout from './problem/CodingLayout';
 import { HintSteps, SubmissionList, Tutorial } from './problem/CodingParts';
 import Discuss from './problem/Discuss';
@@ -185,6 +185,7 @@ export function Workspace({ p: problem, inCourse = false, onPassed, top = null }
       result={res?.kind === 'debug' ? <DebugBody res={res} loadingPython={loadingPython} /> : <Result key={res?.at || 0} res={res} loadingPython={loadingPython} mistake={p.kind === 'stdio' ? p.mistake : ''} />}
       saved={store.error ? store.error : store.saving ? 'Saving...' : saved ? 'Saved' : 'Loading your code...'} langLabel={L.label}
       running={running} disabled={!saved} onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop(); }}
+      notes={{ value: saved?.notes || '', onChange: store.setNotes, saving: store.saving }} debugPanel={<DebugPanel res={res} loadingPython={loadingPython} />}
       after={share} />
   );
 }
@@ -204,20 +205,22 @@ export default function Problem() {
   const t = topicOf(p);
   const { prev, next } = neighbours(p.id);
   const nextStart = next ? null : nextTopicStart(p.id);
+  const top = (
+    <nav className="pp-top" aria-label="Problems">
+      <Link className="px-back" to={`${base}?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
+      <span className="row g8">
+        {prev ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${prev.id}`} data-testid="px-prev" aria-label="Previous problem"><IcArrowLeft size={16} />Previous</Link> : null}
+        {next ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${next.id}`} data-testid="px-next" aria-label="Next problem">Next<IcArrowRight size={16} /></Link> : null}
+        {!next && p.group === 'basics' ? <Link className="btn btn-outline pp-navbtn" to={`${BASICS_BASE}/checkpoint/${t.id}`} data-testid="pb-to-checkpoint">Checkpoint</Link> : null}
+        {!next && nextStart ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${nextStart.id}`} data-testid="px-next-topic" aria-label={`Next topic: ${topicOf(nextStart).name}`}>Next topic<IcArrowRight size={16} /></Link> : null}
+        {!next && !nextStart ? <Link className="btn btn-outline pp-navbtn" to={base} data-testid="px-all-topics">Back to all topics</Link> : null}
+      </span>
+    </nav>
+  );
   return (
     <div className="stack g12 pp-page pp-fit">
       <DailyBack />
-      <nav className="pp-top" aria-label="Problems">
-        <Link className="px-back" to={`${base}?topic=${t.id}`}><IcArrowLeft size={16} />{t.name}</Link>
-        <span className="row g8">
-          {prev ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${prev.id}`} data-testid="px-prev" aria-label="Previous problem"><IcArrowLeft size={16} />Previous</Link> : null}
-          {next ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${next.id}`} data-testid="px-next" aria-label="Next problem">Next<IcArrowRight size={16} /></Link> : null}
-          {!next && p.group === 'basics' ? <Link className="btn btn-outline pp-navbtn" to={`${BASICS_BASE}/checkpoint/${t.id}`} data-testid="pb-to-checkpoint">Checkpoint</Link> : null}
-          {!next && nextStart ? <Link className="btn btn-outline pp-navbtn" to={`${base}/${nextStart.id}`} data-testid="px-next-topic" aria-label={`Next topic: ${topicOf(nextStart).name}`}>Next topic<IcArrowRight size={16} /></Link> : null}
-          {!next && !nextStart ? <Link className="btn btn-outline pp-navbtn" to={base} data-testid="px-all-topics">Back to all topics</Link> : null}
-        </span>
-      </nav>
-      <Workspace key={p.id} p={p} />
+      <Workspace key={p.id} p={p} top={top} />
     </div>
   );
 }

@@ -76,6 +76,32 @@ test('course coding question and assignment: the same layout, Run and Submit in 
   }
 });
 
+test('Layouts and Focus mode beside Previous / Next on every coding page, Run and Submit still in view', async ({ page }) => {
+  for (const [url, ws, next] of [['/me/practice/coding/arrays-m1', 'pp-workspace', 'px-next'], ['/me/courses/dsa/dsa-1-3?part=practise&q=2.3.1', 'cm-workspace', 'cm-ws-next'], ['/me/courses/dsa/dsa-1-3?part=assignment&q=2.3.a', 'cm-workspace', 'cm-ws-next'], ['/me/courses/sql/sql-1-1?part=practise&q=1.1.1', 'cm-workspace', 'cm-ws-next']]) {
+    await page.goto(url);
+    await expect(page.getByTestId(ws)).toBeVisible({ timeout: 30_000 });
+    const top = await page.getByTestId(next).boundingBox();
+    for (const t of ['pp-layouts', 'pp-focus']) {
+      const b = await page.getByTestId(t).boundingBox();
+      expect(Math.abs(b.y + b.height / 2 - (top.y + top.height / 2))).toBeLessThan(12); // the same row as Next
+    }
+    for (const l of ['side', 'notes', 'debug', 'default']) {
+      await page.getByTestId('pp-layouts').click();
+      await page.getByTestId(`pp-layout-${l}`).click();
+      await expect(page.getByTestId(ws)).toHaveAttribute('data-layout', l);
+      if (l === 'notes') await expect(page.getByTestId('pp-notes')).toBeVisible();
+      if (l === 'debug') await expect(page.getByTestId('pp-debug')).toBeVisible();
+      await noPageScroll(page);
+      for (const t of ['cl-run', 'cl-submit']) await inView(page, t);
+    }
+    await page.getByTestId('pp-focus').click();
+    await expect(page.getByTestId('cl-tab-desc')).toHaveCount(0);
+    await inView(page, 'cl-submit');
+    await page.getByTestId('pp-focus').click();
+    await expect(page.getByTestId('cl-tab-desc')).toBeVisible();
+  }
+});
+
 test('SQL problem: fits the window with Run and Submit in view and a one-row toolbar', async ({ page }) => {
   await page.goto('/me/practice/sql/sql-select-e1');
   await expect(page.getByTestId('sq-workspace')).toBeVisible({ timeout: 30_000 });
