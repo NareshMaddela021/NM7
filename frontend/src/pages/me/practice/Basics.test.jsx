@@ -25,8 +25,8 @@ const problem = (id) => at(`/me/practice/basics/${id}`, '/me/practice/basics/:id
 describe('a basics problem on the coding problem page', () => {
   it('uses the same page: tabs, Run, Submit, Debug, the editor; Python only', () => {
     const out = problem('pb-hello-output-1');
-    for (const t of ['Description', 'Hints', 'Solution', 'My submissions', 'Testcase', 'Test result']) expect(out).toContain(`>${t}<`);
-    for (const id of ['px-run', 'pp-submit', 'pp-debug-btn', 'pp-lang', 'pp-divider']) expect(out).toContain(`data-testid="${id}"`);
+    for (const t of ['Description', 'Tutorial', 'Hints', 'Discuss', 'My submissions', 'Testcase', 'Test result']) expect(out).toContain(`>${t}<`);
+    for (const id of ['cl-run', 'cl-submit', 'cl-debug', 'cl-lang', 'cl-divider']) expect(out).toContain(`data-testid="${id}"`);
     expect(out).toContain('>Python<');
     expect(out).not.toContain('>Java<');
   });
@@ -165,21 +165,28 @@ describe('Daily practice and points', () => {
 });
 
 describe('C, C++, Java and JavaScript on the problem page', () => {
-  it('the picker offers the five languages once the topic\'s other languages load, and the page follows the pick', async () => {
+  it('the picker shows the five languages once the topic\'s other languages load; C, C++ and Java say coming soon and cannot be picked', async () => {
     const { loadBasicsLangs } = await import('../../../lib/basics');
     const { writePrefs, DEFAULTS } = await import('../../../lib/practicePrefs');
     await loadBasicsLangs('input');
     const out = problem('pb-input-2');
-    for (const l of ['Python', 'C', 'C++', 'Java', 'JavaScript']) expect(out).toContain(`>${l}</option>`);
+    for (const l of ['Python', 'C (coming soon)', 'C++ (coming soon)', 'Java (coming soon)', 'JavaScript']) expect(out).toContain(`>${l}</option>`);
+    for (const id of ['c', 'cpp', 'java']) expect(out).toMatch(new RegExp(`<option value="${id}" disabled="">`));
     const store = new Map();
     vi.stubGlobal('localStorage', { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) });
     try {
+      // a saved Java choice (from before) opens in Python, which runs now
       writePrefs({ ...DEFAULTS, lang: 'java' });
       const java = problem('pb-input-2');
-      expect(java).toMatch(/<option value="java" selected="">Java<\/option>/);
-      expect(java).toContain('Run feeds it to your Scanner for you.');
-      expect(java).toContain('Input (what your program reads, one line each)');
-      expect(java).toContain('Java · Ln 1');
+      expect(java).toMatch(/<option value="python" selected="">Python<\/option>/);
+      expect(java).toContain('Run feeds it to input() for you.');
+      // JavaScript (it runs in this browser) is followed: its own way of reading input
+      writePrefs({ ...DEFAULTS, lang: 'javascript' });
+      const js = problem('pb-input-2');
+      expect(js).toMatch(/<option value="javascript" selected="">JavaScript<\/option>/);
+      expect(js).toContain('Run feeds it to readFileSync(0) for you.');
+      expect(js).toContain('Input (what your program reads, one line each)');
+      expect(js).toMatch(/>JavaScript<\/span><span>Ln 1/);
       expect(out).toContain('Input (what input() reads, one line each)');
     } finally { vi.unstubAllGlobals(); }
   });

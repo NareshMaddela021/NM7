@@ -10,8 +10,8 @@
     ],
     "syntax": [
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE order_id = 7;",
-        "note": "SEARCH orders USING INTEGER PRIMARY KEY (rowid=?).",
+        "code": "EXPLAIN QUERY PLAN\nSELECT * FROM products WHERE product_id = 3;",
+        "note": "SEARCH products USING INTEGER PRIMARY KEY (rowid=?).",
         "result": {
           "columns": [
             "id",
@@ -24,14 +24,14 @@
               2,
               0,
               33,
-              "SEARCH orders USING INTEGER PRIMARY KEY (rowid=?)"
+              "SEARCH products USING INTEGER PRIMARY KEY (rowid=?)"
             ]
           ],
           "total": 1
         }
       },
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT name, price FROM products ORDER BY price;",
+        "code": "EXPLAIN QUERY PLAN\nSELECT name, stock FROM products ORDER BY stock;",
         "note": "SCAN products, then USE TEMP B-TREE FOR ORDER BY.",
         "result": {
           "columns": [
@@ -58,11 +58,11 @@
         }
       },
       {
-        "code": "CREATE INDEX idx_products_price ON products (price);",
-        "note": "Now the index gives the rows in price order: no extra sort."
+        "code": "CREATE INDEX idx_products_stock ON products (stock);",
+        "note": "Now the index gives the rows in stock order: no extra sort."
       },
       {
-        "code": "EXPLAIN QUERY PLAN\nSELECT c.name, o.order_id\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id;",
+        "code": "EXPLAIN QUERY PLAN\nSELECT o.order_id, i.quantity\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id;",
         "note": "One line per table of the join.",
         "result": {
           "columns": [
@@ -76,13 +76,13 @@
               3,
               0,
               216,
-              "SCAN o"
+              "SCAN i"
             ],
             [
               5,
               0,
               45,
-              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)"
             ]
           ],
           "total": 2

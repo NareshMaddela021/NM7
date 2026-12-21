@@ -10,19 +10,19 @@
     ],
     "syntax": [
       {
-        "code": "length = [1] * len(a)\nfor i in range(len(a)):\n    for j in range(i):\n        if a[j] < a[i]:\n            length[i] = max(length[i], length[j] + 1)\nprint(max(length))",
-        "note": "The LIS table.",
+        "code": "best = a[:]\nfor i in range(len(a)):\n    for j in range(i):\n        if a[j] < a[i]:\n            best[i] = max(best[i], best[j] + a[i])\nprint(max(best))",
+        "note": "The same table for the biggest sum of a rising run: best[i] is the best sum of a run that ends at box i.",
         "langs": {
-          "javascript": "const len = new Array(a.length).fill(1);\nfor (let i = 0; i < a.length; i++)\n  for (let j = 0; j < i; j++) if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);\nconsole.log(Math.max(...len));",
-          "java": "long[] len = new long[n];\nArrays.fill(len, 1);\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++) if (a[j] < a[i]) len[i] = Math.max(len[i], len[j] + 1);",
-          "cpp": "vector<long long> len(n, 1);\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++) if (a[j] < a[i]) len[i] = max(len[i], len[j] + 1);"
+          "javascript": "const best = a.slice();\nfor (let i = 0; i < a.length; i++)\n  for (let j = 0; j < i; j++) if (a[j] < a[i]) best[i] = Math.max(best[i], best[j] + a[i]);\nconsole.log(Math.max(...best));",
+          "java": "long[] best = a.clone();\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++) if (a[j] < a[i]) best[i] = Math.max(best[i], best[j] + a[i]);",
+          "cpp": "vector<long long> best = a;\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++) if (a[j] < a[i]) best[i] = max(best[i], best[j] + a[i]);"
         }
       },
       {
-        "code": "from bisect import bisect_left\ntails = []\nfor x in a:\n    k = bisect_left(tails, x)\n    if k == len(tails):\n        tails.append(x)\n    else:\n        tails[k] = x\nprint(len(tails))",
-        "note": "The fast way: O(n log n).",
+        "code": "k = bisect_left(tails, x)\nif k == len(tails):\n    tails.append(x)\nelse:\n    tails[k] = x",
+        "note": "The fast way, one step for each x: tails[k] is the smallest last number of a rising run of length k + 1. O(n log n).",
         "langs": {
-          "cpp": "vector<long long> tails;\nfor (long long x : a) {\n    auto it = lower_bound(tails.begin(), tails.end(), x);\n    if (it == tails.end()) tails.push_back(x); else *it = x;\n}\ncout << tails.size();"
+          "cpp": "auto it = lower_bound(tails.begin(), tails.end(), x);\nif (it == tails.end()) tails.push_back(x); else *it = x;"
         }
       }
     ],

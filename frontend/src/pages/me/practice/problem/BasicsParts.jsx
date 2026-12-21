@@ -6,6 +6,7 @@ import { IcBook, IcCheck, IcLock, IcPlay } from '../../../../components/icons';
 import { CHECKPOINT_POINTS, POINTS, TRIES_FOR_SOLUTION, TYPE_NAME, basicsTopicById, learnOf, solutionOpen, textParts, wrongTries } from '../../../../lib/basics';
 import { runStdio } from '../../../../lib/coding/run';
 import { Level } from '../PracticeHome';
+import { ExampleBlock } from './CodingParts';
 
 /** A problem's text: paragraphs with `inline code`, and ```code blocks```. */
 export function RichText({ text }) {
@@ -96,13 +97,12 @@ export function BasicsDescription({ p, solved, lang }) {
       {p.files && Object.entries(p.files).map(([name, text]) => (
         <div key={name} className="stack g4"><strong className="small">File {name}</strong><pre className="px-pre">{text}</pre></div>
       ))}
-      {first && (
-        <div className="stack g8">
-          {first.in !== '' && <div className="stack g4"><strong className="small">Sample input</strong><pre className="px-pre" data-testid="pb-sample-in">{first.in}</pre></div>}
-          <div className="stack g4"><strong className="small">Expected output</strong><pre className="px-pre" data-testid="pb-sample-out">{first.out}</pre></div>
-          {first.in !== '' && <span className="xs muted" data-testid="pb-reads">The sample input is already in the Testcase panel: Run feeds it to {READS_WITH[lang] || 'your program'} for you.</span>}
-        </div>
-      )}
+      {(p.tests || []).slice(0, 3).map((t, k) => (
+        <ExampleBlock key={k} n={k + 1}
+          inputNode={<pre className="cl-pre" data-testid={k === 0 && t.in !== '' ? 'pb-sample-in' : undefined}>{t.in === '' ? '(no input)' : t.in}</pre>}
+          outputNode={<pre className="cl-pre" data-testid={k === 0 ? 'pb-sample-out' : undefined}>{t.out}</pre>} />
+      ))}
+      {first && first.in !== '' && <span className="xs muted" data-testid="pb-reads">The sample input is already in the Testcase panel: Run feeds it to {READS_WITH[lang] || 'your program'} for you.</span>}
       <p className="xs muted">The output must match exactly, capital letters too. Spaces at the end of a line and one last empty line do not matter. {POINTS} points for your first solve.</p>
     </div>
   );
