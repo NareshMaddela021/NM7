@@ -20,7 +20,7 @@ vi.mock('../../../services/http', async (real) => {
     ...mod,
     http: vi.fn(async (url, opts = {}) => {
       calls.push({ url, method: opts.method || 'GET', body: opts.body });
-      if (url === '/api/admin/course-videos/sql') return { configured: api.configured, maxBytes: 500 * 1024 * 1024, types: ['video/mp4', 'video/webm'], videos: api.videos };
+      if (url === '/api/admin/course-videos/sql' || url === '/api/admin/course-videos/dsa') return { configured: api.configured, maxBytes: 500 * 1024 * 1024, types: ['video/mp4', 'video/webm'], videos: api.videos };
       if (url.endsWith('/upload-url')) return { uploadUrl: 'https://fakeaccount.r2.cloudflarestorage.com/nm7-course-videos/x?X-Amz-Signature=abc', key: KEY, headers: { 'Content-Type': opts.body.contentType }, expiresIn: 900 };
       if (url === '/api/admin/lessons') return { courses: [{ id: 'sql', planned: 64, students: 0, lessons: [] }], overrides: {} };
       return {};
@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -201,5 +201,168 @@ describe('Admin lesson videos', () => {
     expect(fileProblem(fakeFile('video/mp4', 0))).toBe('This file is empty.');
     expect(fileProblem(null)).toBe('Choose a video file.');
     expect(sizeText(1536 * MB)).toBe('1.50 GB');
+  });
+});
+
+// Upload many: the file name -> lesson matching, the plan shown before uploading, the queue (one after another, one
+// retry, carry on), folder drops with sub-folders, and the whole flow on the DSA page.
+describe('Upload many', () => {
+  const dsa = () => dsaRows();
+  const idOf = (display) => dsa().find((l) => l.display === display).id;
+
+  it('reads the lesson number at the start of a file name', () => {
+    expect(lessonNumber('1.1 print.mp4')).toBe('1.1');
+    expect(lessonNumber('12.5 Middle node and cycle detection.mp4')).toBe('12.5');
+    expect(lessonNumber('1.10 loops.mp4')).toBe('1.10');
+    expect(lessonNumber('01.02 x.webm')).toBe('1.2');
+    expect(lessonNumber('  0.1 What is DSA.mp4')).toBe('0.1');
+    expect(lessonNumber('1.1.mp4')).toBe('1.1');
+    expect(lessonNumber('intro 1.1.mp4')).toBe('');
+    expect(lessonNumber('print.mp4')).toBe('');
+    expect(lessonNumber('12 x.mp4')).toBe('');
+  });
+
+  it('numbers the rows: Start here 0.1, 0.2, then each lesson as shown (1.1 and 1.10 apart)', () => {
+    const m = rowNumbers(dsa());
+    expect(m.get('0.1').id).toBe('dsa-start-what');
+    expect(m.get('0.2').id).toBe('dsa-start-how');
+    expect(m.has('0.3')).toBe(false); // the quick check has no video
+    expect(m.get('1.1').display).toBe('1.1');
+    expect(m.get('1.10').display).toBe('1.10');
+    expect(m.get('12.5').display).toBe('12.5');
+    // SQL: one Start here video, lessons as chapter.n
+    const sql = rowNumbers([START_ROW, ...courseById('sql').lessons]);
+    expect(sql.get('0.1').id).toBe('start-video');
+    expect(sql.get('1.1').id).toBe('sql-1-1');
+  });
+
+  it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {
+    const files = [
+      fakeFile('video/mp4', 90 * MB, '12.5 Middle node and cycle detection.mp4'),
+      fakeFile('video/mp4', 80 * MB, '1.1 print.mp4'),
+      fakeFile('video/mp4', 100 * MB, '0.2 How to learn.mp4'),
+      fakeFile('video/mp4', 110 * MB, '0.1 What is DSA.mp4'),
+      fakeFile('', 120 * MB, '1.10 loops.mp4'), // no type from the browser: read from the name
+      fakeFile('video/mp4', 70 * MB, '1.2 same size.mp4'),
+      fakeFile('video/mp4', 60 * MB, '1.3 replaced.mp4'),
+      fakeFile('video/mp4', 50 * MB, 'bonus clip.mp4'),
+      fakeFile('video/mp4', 50 * MB, '99.9 nothing here.mp4'),
+      fakeFile('text/plain', 1000, '1.4 notes.txt'),
+      fakeFile('', 2000, '.DS_Store'),
+      fakeFile('video/quicktime', 50 * MB, '1.5 camera.mov'),
+      fakeFile('video/mp4', 501 * MB, '1.6 huge.mp4'),
+      fakeFile('video/mp4', 40 * MB, '1.1 print (copy).mp4'),
+    ];
+    const videos = { [idOf('1.2')]: { sizeBytes: 70 * MB }, [idOf('1.3')]: { sizeBytes: 61 * MB } };
+    const p = planBulk(files, dsa(), videos);
+    expect(p.uploads.map((u) => [u.file.name, u.lesson.id, u.replaces])).toEqual([
+      ['0.1 What is DSA.mp4', 'dsa-start-what', false],
+      ['0.2 How to learn.mp4', 'dsa-start-how', false],
+      ['1.3 replaced.mp4', idOf('1.3'), true],
+      ['1.10 loops.mp4', idOf('1.10'), false],
+      ['12.5 Middle node and cycle detection.mp4', idOf('12.5'), false],
+    ]);
+    expect(p.uploads.find((u) => u.key === '1.10').type).toBe('video/mp4');
+    expect(p.same.map((x) => x.lesson.id)).toEqual([idOf('1.2')]);
+    expect(p.unmatched.map((f) => f.name)).toEqual(['99.9 nothing here.mp4', 'bonus clip.mp4']);
+    expect(p.ignored).toBe(2);
+    expect(p.problems.map((x) => [x.file.name, x.reason])).toEqual([
+      ['1.1 print (copy).mp4', '2 files are numbered 1.1: keep only one of them and add it again.'],
+      ['1.1 print.mp4', '2 files are numbered 1.1: keep only one of them and add it again.'],
+      ['1.5 camera.mov', 'Only MP4 or WebM videos can be uploaded.'],
+      ['1.6 huge.mp4', 'This video is 501.0 MB. The limit is 500 MB.'],
+    ]);
+  });
+
+  it('the queue goes one after another, retries a failure once, then marks it failed and carries on', async () => {
+    const tries = {};
+    let active = 0;
+    const log = [];
+    const work = async (x) => {
+      active += 1; expect(active).toBe(1); // never two at once
+      tries[x] = (tries[x] || 0) + 1;
+      await new Promise((r) => setTimeout(r, 0));
+      active -= 1;
+      if (x === 'b' && tries.b === 1) throw new Error('blip'); // ok on the retry
+      if (x === 'c') throw new Error(`down ${tries.c}`);
+    };
+    const failed = await runQueue(['a', 'b', 'c', 'd'], work, {
+      onStart: (x, i) => log.push(`start ${x} ${i}`),
+      onDone: (x, i, e) => log.push(`done ${x} ${e ? e.message : 'ok'}`),
+    });
+    expect(tries).toEqual({ a: 1, b: 2, c: 2, d: 1 });
+    expect(failed).toEqual([{ item: 'c', error: new Error('down 2') }]);
+    expect(log).toEqual(['start a 0', 'done a ok', 'start b 1', 'done b ok', 'start c 2', 'done c down 2', 'start d 3', 'done d ok']);
+  });
+
+  it('walks a dropped folder and its sub-folders (entries come in batches)', async () => {
+    const file = (name) => ({ isFile: true, file: (ok) => ok(fakeFile('video/mp4', MB, name)) });
+    const dir = (children, batch = 2) => ({
+      isDirectory: true,
+      createReader: () => { let at = 0; return { readEntries: (ok) => { const b = children.slice(at, at + batch); at += batch; setTimeout(() => ok(b), 0); } }; },
+    });
+    const root = dir([file('1.1 a.mp4'), dir([file('2.1 b.mp4'), dir([file('3.1 c.mp4')])]), file('1.2 d.mp4')]);
+    const dt = { items: [{ kind: 'file', webkitGetAsEntry: () => root }, { kind: 'file', webkitGetAsEntry: () => file('0.1 e.mp4') }], files: [] };
+    expect((await filesFromDrop(dt)).map((f) => f.name).sort()).toEqual(['0.1 e.mp4', '1.1 a.mp4', '1.2 d.mp4', '2.1 b.mp4', '3.1 c.mp4']);
+    // no entries API: the plain file list
+    expect(await filesFromDrop({ files: [fakeFile('video/mp4', MB, '1.1 x.mp4')] })).toHaveLength(1);
+  });
+
+  const pickMany = async (files) => {
+    const input = $('av-bulk-file');
+    Object.defineProperty(input, 'files', { value: files, configurable: true });
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    await flush();
+  };
+  const finishPut = async (status = 200) => {
+    const x = FakeXHR.last;
+    await act(async () => { x.upload.onprogress({ lengthComputable: true, loaded: 1, total: 4 }); });
+    x.status = status;
+    await act(async () => { if (status) x.onload(); else x.onerror(); });
+    await flush();
+  };
+
+  it('on the DSA page: plan, upload one after another with progress, retry once, then Retry failed', async () => {
+    api.videos = { [idOf('1.2')]: { lessonId: idOf('1.2'), url: 'https://pub-fake.r2.dev/a.mp4', sizeBytes: 9 * MB, durationS: 60, uploadedAt: '2026-12-15T10:00:00Z' } };
+    await show(<LiveLessonVideos course="dsa" />);
+    await pickMany([fakeFile('video/mp4', 8 * MB, '1.1 print.mp4'), fakeFile('video/mp4', 9 * MB, '1.2 same.mp4'), fakeFile('video/mp4', 7 * MB, '0.1 What is DSA.mp4'), fakeFile('video/mp4', 6 * MB, 'outro.mp4')]);
+    expect($('av-bulk-summary').textContent).toBe('2 to upload, 1 already uploaded with the same size (skipped), 1 match no lesson.');
+    expect($('av-bulk-match-dsa-start-what').textContent).toBe('0.1 What is DSA.mp4 -> Start here What is DSA, where it is used and why');
+    expect($('av-bulk-unmatched').textContent).toContain('outro.mp4');
+    expect($('av-bulk-start').textContent).toBe('Upload 2 videos');
+    const add = vi.spyOn(window, 'addEventListener');
+    await act(async () => { $('av-bulk-start').click(); });
+    await flush();
+    expect(add.mock.calls.some(([t]) => t === 'beforeunload')).toBe(true);
+    expect($('av-bulk-overall').textContent).toContain('Uploading 1 of 2');
+    expect(calls.at(-1).url).toBe('/api/admin/course-videos/dsa/dsa-start-what/upload-url');
+    expect($(`av-upload-${idOf('1.1')}`).disabled).toBe(true); // the single buttons wait
+    await act(async () => { FakeXHR.last.upload.onprogress({ lengthComputable: true, loaded: 3, total: 4 }); });
+    expect($('av-bulk-pct').textContent).toBe('75%');
+    await finishPut(200);
+    expect(calls.some((c) => c.method === 'PUT' && c.url === '/api/admin/course-videos/dsa/dsa-start-what')).toBe(true);
+    expect($('av-bulk-overall').textContent).toContain('Uploading 2 of 2');
+    // 1.1 fails twice (network), then counts as failed
+    await finishPut(0);
+    expect(calls.filter((c) => c.url.endsWith(`${idOf('1.1')}/upload-url`))).toHaveLength(2); // the retry asks for a new address
+    await finishPut(0);
+    expect($('av-bulk-running')).toBeNull();
+    expect($('av-bulk-result').textContent).toContain('1 of 2 uploaded. 1 failed');
+    expect($('av-bulk-failed').textContent).toContain('1.1 print.mp4');
+    expect(calls.at(-1)).toEqual({ url: '/api/admin/course-videos/dsa', method: 'GET', body: undefined }); // reloaded
+    // Retry failed: only 1.1 again
+    await act(async () => { $('av-bulk-retry').click(); });
+    await flush();
+    expect(calls.at(-1).url).toBe(`/api/admin/course-videos/dsa/${idOf('1.1')}/upload-url`);
+    expect($('av-bulk-overall').textContent).toContain('Uploading 1 of 1');
+    await finishPut(200);
+    expect($('av-bulk-result').textContent).toContain('1 of 1 uploaded.');
+    expect($('av-bulk-retry')).toBeNull();
+  });
+
+  it('no Upload many without video storage', async () => {
+    api.configured = false;
+    await show();
+    expect($('av-bulk')).toBeNull();
   });
 });
