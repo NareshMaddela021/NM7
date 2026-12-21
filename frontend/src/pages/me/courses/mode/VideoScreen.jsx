@@ -301,8 +301,10 @@ function Player({ src, title, kicker, len, setLen, videoRef, boxRef, full, onFul
 }
 
 /** PLAN DSA-BEGINNER: another course (DSA) passes its own right panel (`side`, in place of the SQL playground, with its
- *  label for the layout button), its points ("In this video") and its name (`brand`); left out, the SQL course's. */
-export default function VideoScreen({ item, lr, phone, vids, onMark, side = null, sideLabel = 'playground', points: givenPoints = null, brand = 'SQL, step by step' }) {
+ *  label for the layout button), its points ("In this video") and its name (`brand`); left out, the SQL course's.
+ *  videoOnly: no right panel and no layout choice (the video alone); below: shown under the video (a Start here
+ *  unit's text, as DSA How to learn). */
+export default function VideoScreen({ item, lr, phone, vids, onMark, side = null, sideLabel = 'playground', points: givenPoints = null, brand = 'SQL, step by step', videoOnly = false, below = null }) {
   const t = useStepT();
   const [pref, setPref] = useState(readPref);
   const set = (p) => setPref((x) => { const n = { ...x, ...p }; savePref(n); return n; });
@@ -334,7 +336,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark, side = null
   const ready = isStart || lr?.data !== undefined;
   const w = useWatch({ videoRef: video, active: ready && has, len, start: Number(lr?.state?.watch?.watchedS) || 0, save, onEnded });
   const [full, toggleFull, fallback] = useFullScreen(box, video, phone);
-  const layout = pref.layout === 'video' ? 'video' : 'split';
+  const layout = videoOnly || pref.layout === 'video' ? 'video' : 'split';
   // SCF-2: Video + playground on a screen narrower than STACK_BELOW px: the playground under the video, as on a phone
   const screenW = useWidth(screenRef, ready);
   const stacked = layout === 'split' && !phone && isVideoStacked(screenW);
@@ -352,7 +354,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark, side = null
   const live = lr?.watchLive?.key === item.key ? lr.watchLive : null;
   const livePct = live ? live.pct : 0;
   useEffect(() => { if (ended && onMark && livePct >= WATCH_DONE) { setEnded(false); onMark(); } }, [ended, onMark, livePct]);
-  useEffect(() => { let on = true; if (isStart && !side) loadDatabase('college').then((d) => on && setCollege(d?.sql || null)); return () => { on = false; }; }, [isStart, side]);
+  useEffect(() => { let on = true; if (isStart && !side && !videoOnly) loadDatabase('college').then((d) => on && setCollege(d?.sql || null)); return () => { on = false; }; }, [isStart, side, videoOnly]);
   if (!ready) return <div className="cm-wait" aria-busy="true" />;
   if (!isStart && !lesson) return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">This lesson is coming soon.</div>;
   const split = fitSplit(pref.split);
@@ -383,12 +385,12 @@ export default function VideoScreen({ item, lr, phone, vids, onMark, side = null
     <div className="cm-vscreen" ref={screenRef} data-layout={layout} data-full={full || undefined} data-stack={stacked || undefined} data-testid="cm-video-screen">
       <div className="cm-vrow" ref={row} style={layout === 'split' && !under ? { '--cm-vsplit': `${split}%` } : undefined}>
         <div className="cm-panel cm-vleft" ref={left}>
-          <div className="cm-layouts" role="group" aria-label="Layout">
+          {!videoOnly && <div className="cm-layouts" role="group" aria-label="Layout">
             <span className="cm-mut cm-lay-label">Layout</span>
             <button type="button" className="cm-ibtn" aria-pressed={layout === 'split' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'split' }); }} data-testid="cm-lay-split">Video + {sideLabel}</button>
             <button type="button" className="cm-ibtn" aria-pressed={layout === 'video' && !full} onClick={() => { if (full) toggleFull(); set({ layout: 'video' }); }} data-testid="cm-lay-video">Video only</button>
             {has && <button type="button" className="cm-ibtn" aria-pressed={full} onClick={toggleFull} data-testid="cm-lay-full">{full ? 'Exit full screen' : 'Full screen'}</button>}
-          </div>
+          </div>}
           <div className="cm-vhead">
             <h2 className="cm-h2">{item.title}</h2>
             {has && len ? <span className="cm-mut" data-testid="cm-vlen">{clockText(len)}{onMark && w.pct < WATCH_DONE ? ` · ${w.pct}% watched` : ''}</span> : null}
@@ -403,6 +405,7 @@ export default function VideoScreen({ item, lr, phone, vids, onMark, side = null
             </div>
           )}
           {!under && inThis}
+          {below && <div className="cm-vbelow" data-testid="cm-vbelow">{below}</div>}
         </div>
         {layout === 'split' && !under && (
           <Divider value={split} min={VIDEO_SPLIT.min} max={VIDEO_SPLIT.max} def={VIDEO_SPLIT.def} step={VIDEO_SPLIT.step} set={(n) => set({ split: n })} boxRef={row} label="Resize the video" testid="cm-vdivider" />

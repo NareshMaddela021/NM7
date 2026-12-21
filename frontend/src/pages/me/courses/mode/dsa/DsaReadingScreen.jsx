@@ -2,8 +2,8 @@
 //   Cheat sheet         the lesson's key points, each line of code with what it does and what it shows, the common
 //                       mistakes with what to do instead, and Download PDF (lib/lessons/extras/cheatPdf.js, loaded
 //                       only when pressed)
-//   How to learn        the Start here reading (content/dsacourse/start/dsa-start-how.json: headings with paragraphs,
-//                       bullets or a table)
+// (How to learn, content/dsacourse/start/dsa-start-how.json, is a Start here video with this text under it:
+//  StartText, shown by DsaVideoScreen.)
 // Mark as complete waits until the reading is scrolled to its end (EndMark), as on SQL.
 import { useEffect, useState } from 'react';
 import { useStepT } from '../../../../../lib/lessons/stepStrings';
@@ -29,17 +29,24 @@ function Section({ s }) {
   );
 }
 
+/** A Start here text page: headings with paragraphs, bullets or a table (How to learn, under its video). */
+export function StartText({ file, children = null, testid = 'cm-start-reading' }) {
+  return (
+    <article className="cm-card cm-read" data-testid={testid}>
+      <h1>{file.title}</h1>
+      {(file.sections || []).map((s) => <Section key={s.heading} s={s} />)}
+      {children}
+    </article>
+  );
+}
+
 function StartReading({ item, markGate }) {
   const [file, setFile] = useState(undefined);
   useEffect(() => { let on = true; loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [item.startId]);
   if (file === undefined) return <div className="cm-wait" aria-busy="true" />;
   if (!file) return <Soon>This part is coming soon.</Soon>;
   return (
-    <article className="cm-card cm-read" data-testid="cm-start-reading">
-      <h1>{file.title}</h1>
-      {(file.sections || []).map((s) => <Section key={s.heading} s={s} />)}
-      <EndMark markGate={markGate} />
-    </article>
+    <StartText file={file}><EndMark markGate={markGate} /></StartText>
   );
 }
 

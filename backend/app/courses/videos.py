@@ -66,7 +66,7 @@ UPLOAD_RULES = [(60, timedelta(hours=1))]  # signed upload addresses per admin p
 NOT_CONFIGURED = "Video storage not set up. Add the five R2 settings (account id, key id, secret, bucket, public URL)."
 MAP = ShortCache(ttl=60, max_entries=32)  # course -> {lesson: {url, durationS}}; cleared on every save and remove
 # Start here videos a course has besides its lessons (the ids of frontend content/sqlcourse/order.json startHere)
-# PLAN DSA-BEGINNER: the DSA course's Start here video and reading (content/dsacourse/order.json startHere)
+# PLAN DSA-BEGINNER: the DSA course's two Start here videos (content/dsacourse/order.json startHere, kind video)
 START: dict[str, tuple[str, ...]] = {"sql": ("start-video",), "dsa": ("dsa-start-what", "dsa-start-how")}
 
 
