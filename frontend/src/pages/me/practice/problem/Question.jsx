@@ -45,7 +45,7 @@ export function SimilarList({ items, base = '/me/practice/coding', testid }) {
 }
 
 /** The problem's statement. exam: a timed test (mock company tests) shows no hints and no links to other problems. */
-export function Description({ p, solved, exam = false, inCourse = false }) {
+export function Description({ p, solved, exam = false, inCourse = false, hints = true }) {
   const t = topicById(p.topic);
   const examples = examplesOf(p);
   const similar = similarOf(p);
@@ -75,7 +75,7 @@ export function Description({ p, solved, exam = false, inCourse = false }) {
       ))}
       {p.constraints && <div className="stack g4"><strong className="small">Constraints</strong><pre className="px-pre">{p.constraints}</pre></div>}
       {p.followUp && <div className="stack g4"><strong className="small">Follow-up</strong><p className="px-text">{p.followUp}</p></div>}
-      {!exam && hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
+      {!exam && hints && hintsOf(p).length > 0 && <div className="stack g8"><strong className="small">Hints</strong><Hints hints={hintsOf(p)} idPrefix="pp-dhint" /></div>}
       {!exam && !inCourse && <SimilarList items={similar} />}
     </div>
   );
@@ -103,6 +103,25 @@ function Solution({ p, lang, solved }) {
   }
   return <SolutionBody p={p} lang={lang} />;
 }
+
+/** The written solution's code only: a tab per language that has one (the coding layout's Tutorial ends with it). */
+export function SolutionCode({ p, lang }) {
+  const have = (p.kind === 'stdio' ? BASICS_LANGS : LANGS).filter((l) => solutionOf(p, l.id));
+  const [pick, setPick] = useState(have.some((l) => l.id === lang) ? lang : have[0]?.id);
+  if (!have.length) return <p className="muted" data-testid="pp-solution">No written solution for this problem yet. The hints point the way.</p>;
+  const shown = have.some((l) => l.id === pick) ? pick : have[0].id;
+  return (
+    <div className="stack g4" data-testid="pp-solution">
+      <div className="pp-cases" role="tablist" aria-label="Solution language">
+        {have.map((l) => <button key={l.id} type="button" role="tab" aria-selected={shown === l.id} className="pp-case" onClick={() => setPick(l.id)} data-testid={`pp-sol-${l.id}`}>{l.label}</button>)}
+      </div>
+      <pre className="px-pre px-code" data-testid="pp-sol-code">{solutionOf(p, shown)}</pre>
+    </div>
+  );
+}
+
+/** "First do this. Then that." -> ["First do this.", "Then that."]: the Tutorial's steps from a written explanation. */
+export const stepsOf = (text) => String(text || '').split(/(?<=[.!?])\s+(?=[A-Z0-9(`'"])/).map((x) => x.trim()).filter(Boolean);
 
 /** The written solution: a tab per language that has one, then How it works, Time / Space and a Common mistake. */
 export function SolutionBody({ p, lang }) {

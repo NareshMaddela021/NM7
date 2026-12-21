@@ -9,7 +9,13 @@ const loadMonaco = () => (loading ||= import('./monaco').then((m) => m.default, 
 
 // blockPaste (contests only): paste, drop and the context menu are turned off in this editor, and onPasteBlocked is
 // told each time someone tries (the page shows a short message). Practice and the playground keep paste.
-const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState, onCursor, onSelection, tabSize = 2, blockPaste = false, onPasteBlocked }, ref) {
+/** Monaco's suggestion options for auto-complete on or off. */
+export const suggestOptions = (on) => ({
+  quickSuggestions: on ? { other: true, comments: false, strings: false } : false,
+  suggestOnTriggerCharacters: on, wordBasedSuggestions: on ? 'currentDocument' : 'off', parameterHints: { enabled: on },
+});
+
+const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dark, fontSize, readOnly, docKey, label, loadingText, failedText, onState, onCursor, onSelection, tabSize = 2, blockPaste = false, onPasteBlocked, wordWrap = true, autocomplete = true }, ref) {
   const box = useRef(null);
   const ed = useRef(null);
   const models = useRef({});
@@ -64,7 +70,8 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
       monacoRef.current = monaco;
       ed.current = monaco.editor.create(box.current, {
         automaticLayout: true, minimap: { enabled: false }, fontSize, theme: dark ? 'vs-dark' : 'vs', readOnly,
-        scrollBeyondLastLine: false, tabSize: 2, wordWrap: 'on', ariaLabel: label, fixedOverflowWidgets: true,
+        scrollBeyondLastLine: false, tabSize: 2, wordWrap: wordWrap ? 'on' : 'off', ariaLabel: label, fixedOverflowWidgets: true,
+        ...suggestOptions(autocomplete),
         ...(blockPaste ? { contextmenu: false, dragAndDrop: false, dropIntoEditor: { enabled: false }, pasteAs: { enabled: false } } : {}),
       });
       if (blockPaste) {
@@ -126,6 +133,9 @@ const CodeEditor = forwardRef(function CodeEditor({ files, active, onChange, dar
   useEffect(() => { if (state === 'ready') monacoRef.current.editor.setTheme(dark ? 'vs-dark' : 'vs'); }, [state, dark]);
   useEffect(() => { if (state === 'ready') ed.current.updateOptions({ fontSize, readOnly }); }, [state, fontSize, readOnly]);
   useEffect(() => { if (state === 'ready') ed.current.updateOptions({ ariaLabel: label }); }, [state, label]);
+  // the coding layout's editor settings (More > Editor), changed while the editor is open
+  useEffect(() => { if (state === 'ready') ed.current.updateOptions({ wordWrap: wordWrap ? 'on' : 'off', ...suggestOptions(autocomplete) }); }, [state, wordWrap, autocomplete]);
+  useEffect(() => { if (state === 'ready') Object.values(models.current).forEach((m) => m.updateOptions({ tabSize })); }, [state, tabSize]);
 
   return (
     <div className="pg-editor" data-testid="pg-editor" data-state={state}>

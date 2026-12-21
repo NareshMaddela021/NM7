@@ -23,6 +23,15 @@ const ALL = [...LANGS, C_LANG];
 export const BASICS_FILES = { python: 'main.py', c: 'main.c', cpp: 'main.cpp', java: 'Main.java', javascript: 'main.js' };
 export const langById = (id) => ALL.find((l) => l.id === id) || LANGS[0];
 
+/** The languages that run today (in this browser). Java, C++ and C need the code runner, which is not set up yet, so
+ *  every coding picker shows them as "Java (coming soon)" and cannot pick them. */
+export const RUNS_NOW = ['python', 'javascript'];
+export const runsNow = (id) => RUNS_NOW.includes(id);
+/** A picker's options from a language list: [{ id, label, disabled }] with the ones that do not run yet disabled. */
+export const pickerOptions = (list) => list.map((l) => (runsNow(l.id) ? { id: l.id, label: l.label } : { id: l.id, label: `${l.label} (coming soon)`, disabled: true }));
+/** The language to use from a wanted one: itself when it runs and is offered, else the first offered one that runs. */
+export const runnableLang = (want, ids) => (runsNow(want) && ids.includes(want) ? want : ids.find(runsNow) || ids[0]);
+
 /** even_or_odd -> evenOrOdd, div_3_and_7 -> div3And7 (the JavaScript, Java and C++ name). */
 export const camel = (fn) => String(fn).replace(/_+([a-z0-9])/gi, (_, c) => c.toUpperCase());
 

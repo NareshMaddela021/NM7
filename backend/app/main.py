@@ -105,6 +105,7 @@ from app.core.readonly import ReadOnlyGuard
 from app.coupons import router as coupons
 from app.courses import router as courses
 from app.courses import videos as course_videos
+from app.discuss import router as discuss
 from app.downloads.router import router as downloads_router
 from app.experts.router import router as expert_router
 from app.health import service as resume_health
@@ -556,6 +557,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_router.me)  # /api/me/lessons (nm7 Courses: lessons done, 5 points once per lesson)
     app.include_router(lessons_steps.me)  # /api/me/lessons/{lesson}/steps, notes (nm7 Courses: the 6-step lesson)
     app.include_router(lessons_sqlcourse.me)  # /api/me/sqlcourse (SQL course mode: course coding questions)
+    app.include_router(discuss.me)  # /api/me/discuss/{qid}: the Discuss tab on coding questions
     app.include_router(lessons_dsacourse.me)  # /api/me/dsacourse (DSA course mode: problems, grand, quick check)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)

@@ -45,6 +45,7 @@ from app.core.db import (
     COURSE_QUIZZES,
     COVER_LETTERS,
     DAILY_PROGRESS,
+    DISCUSS_POSTS,
     DRIVE_CHECKINS,
     DRIVES,
     EMAIL_CODES,
@@ -187,6 +188,10 @@ async def erase_user_data(db: AsyncDatabase, user_id: str) -> dict[str, int]:
         LESSON_STEPS, mine
     )  # nm7 Courses: lesson steps done (quiz scores, assignment checks)
     out["course_notes"] = await gone(LESSON_NOTES, mine)  # nm7 Courses: My notes on each lesson
+    out["discuss_posts"] = await gone(DISCUSS_POSTS, mine)  # Discuss tab on coding questions: my posts and replies
+    await db[DISCUSS_POSTS].update_many(  # and my reports on other people's posts
+        {"reports": user_id}, {"$pull": {"reports": user_id, "report_reasons": {"user_id": user_id}}}
+    )
     out["course_code"] = await gone(SQLCOURSE_CODE, mine)  # SQL course: the SQL I am writing (questions, playground)
     out["course_exams"] = await gone(COURSE_EXAM_ATTEMPTS, mine)  # nm7 Courses: course exam tries (paper, answers)
     out["course_grand"] = await gone(GRAND_ASSIGNMENTS, mine)  # nm7 Courses: grand assignments

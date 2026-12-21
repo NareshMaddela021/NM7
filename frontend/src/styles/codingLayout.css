@@ -1,0 +1,137 @@
+/* The one coding layout (pages/me/practice/problem/CodingLayout.jsx): Practice problems, course coding questions and
+   course assignments. On a computer it fills the window from its top (the height is set from the window by the
+   component); the footer with Debug / Run / Submit is never pushed out: the editor and testcase panels shrink first. */
+.cl { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.cl > * { flex: none; }
+.cl-grid { flex: 1 1 auto; display: grid; min-height: 0; min-width: 0; }
+.cl-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--line, #e5e5e5); border-radius: 14px; background: var(--card, #fff); overflow: hidden; }
+.cl-left { min-height: 0; }
+.cl-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.cl-right.cl-full { background: var(--bg, #fff); padding: 12px; }
+.cl-tabs { display: flex; gap: 2px; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--line, #eee); overflow-x: auto; scrollbar-width: none; flex: none; }
+.cl-tabs::-webkit-scrollbar { display: none; }
+.cl-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted, #555); white-space: nowrap; cursor: pointer; }
+.cl-tab[aria-selected="true"] { color: var(--ink, #111); background: var(--soft, #f2f2f2); }
+.cl-tab:focus-visible { outline: 2px solid var(--accent, #6D28D9); outline-offset: -2px; }
+.cl-body { padding: 14px 16px; overflow: auto; flex: 1 1 auto; min-height: 0; }
+
+/* the top bar of the code pane: the language picker and More */
+.cl-bar { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: nowrap; }
+.cl-lang select { min-height: 40px; padding: 4px 10px; font-weight: 600; max-width: 220px; }
+.cl-fixed { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--line, #e5e5e5); border-radius: 10px; font-weight: 600; background: var(--card, #fff); }
+.cl-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line, #e5e5e5); border-radius: 10px; background: var(--card, #fff); font: inherit; font-size: 14px; font-weight: 600; color: inherit; cursor: pointer; }
+.cl-tool[aria-expanded="true"] { background: var(--soft, #f2f2f2); }
+.cl-menu { position: fixed; z-index: 60; width: 280px; max-height: calc(100vh - 24px); overflow: auto; padding: 10px; border: 1px solid var(--line, #e5e5e5); border-radius: 14px; background: var(--card, #fff); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; gap: 10px; }
+.cl-mgroup { display: flex; flex-direction: column; gap: 2px; }
+.cl-mgroup + .cl-mgroup { border-top: 1px solid var(--line, #eee); padding-top: 8px; }
+.cl-mh { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted, #666); padding: 2px 6px; }
+.cl-mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 6px; font-size: 14px; }
+.cl-mrow select { min-height: 34px; padding: 2px 8px; width: 120px; }
+.cl-mitem { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; color: inherit; text-align: left; cursor: pointer; }
+.cl-mitem:hover, .cl-mitem:focus-visible { background: var(--soft, #f2f2f2); }
+.cl-switch { position: relative; width: 40px; height: 24px; border-radius: 999px; border: 0; background: #cbd5e1; cursor: pointer; flex: none; }
+.cl-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.cl-switch.on { background: var(--accent, #6D28D9); }
+.cl-switch.on::after { transform: translateX(16px); }
+
+/* the editor and the testcase panel, with the drag handle between them */
+.cl-stack { flex: 1 1 auto; display: grid; min-height: 0; }
+.cl-code { position: relative; }
+.cl-notice { flex: none; padding: 6px 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.cl-notice .px-note { margin: 0; }
+.cl-notice:empty { display: none; }
+.cl-editor { position: relative; flex: 1 1 auto; min-height: 0; }
+.cl-editor .pg-editor { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
+.cl-editor .pg-editor-box { position: absolute; inset: 0; }
+.cl-editor .pg-editor-note { position: absolute; top: 8px; left: 12px; margin: 0; z-index: 1; }
+.cl-editor.dark { background: #1e1e1e; }
+.cl-plain { flex: 1 1 auto; min-height: 120px; width: 100%; border: 0; padding: 10px; resize: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* the footer: Saved, language, Ln / Col, Debug, Run, Submit; always in view */
+.cl-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 4px 4px 4px 8px; background: var(--bg, #fff); }
+.cl-status { display: flex; gap: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cl-acts { display: flex; gap: 8px; flex: none; }
+.cl-acts .btn { min-height: 40px; white-space: nowrap; }
+
+/* left tab content */
+.cl-example { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--soft, #f6f6f8); margin-bottom: 10px; }
+.cl-io { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cl-io-h { font-size: 12px; font-weight: 700; color: var(--muted, #555); }
+.cl-io p { margin: 0; }
+.cl-pre { margin: 0; padding: 6px 8px; border-radius: 6px; background: var(--card, #fff); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl-hint { padding: 10px 12px; border-radius: 10px; background: var(--soft, #f6f6f8); }
+.cl-hint p { margin: 4px 0 0; }
+.cl-self { align-self: flex-start; }
+.cl-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.cl-cost { display: flex; gap: 24px; margin: 0; }
+.cl-cost dd { margin: 0; }
+.cl-mistake { padding: 10px 12px; border-left: 3px solid #f59e0b; background: #fffbeb; border-radius: 6px; }
+.cl-mistake p { margin: 4px 0 0; }
+.cl-confirm { padding: 10px 12px; border-radius: 10px; background: var(--soft, #f6f6f8); }
+.cl-confirm p { margin: 0 0 8px; }
+.cl-subs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cl-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--line, #eee); border-radius: 10px; font-size: 14px; }
+.cl-verdict { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.cl-verdict.ok { color: #15803D; }
+.cl-verdict.bad { color: #B91C1C; }
+
+/* Discuss */
+.cl-link { border: 0; background: none; padding: 0; color: var(--accent, #6D28D9); font: inherit; cursor: pointer; text-decoration: underline; min-height: 32px; }
+.cl-dbox { display: flex; flex-direction: column; gap: 6px; }
+.cl-dbox textarea { width: 100%; resize: vertical; }
+.cl-dlist, .cl-dreplies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cl-dreplies { margin: 8px 0 4px 16px; padding-left: 12px; border-left: 2px solid var(--line, #eee); }
+.cl-dthread { padding: 10px 12px; border: 1px solid var(--line, #eee); border-radius: 10px; display: flex; flex-direction: column; gap: 4px; }
+.cl-dmeta { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.cl-dtext { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Keyboard shortcuts */
+.cl-modal { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.4); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cl-dialog { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--card, #fff); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.cl-dialog h2 { margin: 0; font-size: 20px; }
+.cl-dialog:focus { outline: none; }
+.cl-sc { border-collapse: collapse; width: 100%; font-size: 14px; }
+.cl-sc th, .cl-sc td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line, #eee); font-weight: 400; }
+.cl-sc kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; padding: 2px 6px; border: 1px solid var(--line, #ddd); border-radius: 6px; background: var(--soft, #f6f6f8); white-space: nowrap; }
+
+/* a top bar above the layout (Previous / Next) */
+.cl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cl-nav { display: flex; gap: 8px; }
+
+/* Phones: the problem on top, the code below; the footer stays at the bottom of the screen */
+.cl-phone { gap: 10px; }
+.cl-phone .cl-left { max-height: none; }
+.cl-phone .cl-left .cl-body { overflow: visible; }
+.cl-phone .cl-code { height: 50vh; min-height: 260px; }
+.cl-phone .cl-tests { max-height: none; }
+.cl-phone .cl-tests .cl-body { overflow: visible; }
+.cl-phone { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+.cl-phone .cl-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-top: 1px solid var(--line, #eee); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--card, #fff); }
+/* the dashboard's phone tabs sit at the very bottom: the footer goes just above them */
+body:has(.me-tabs) .cl-phone { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
+body:has(.me-tabs) .cl-phone .cl-foot { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom: 8px; }
+.cl-phone .cl-status { display: none; }
+.cl-phone .cl-acts { flex: 1; justify-content: stretch; }
+.cl-phone .cl-acts .btn { flex: 1; justify-content: center; min-height: 44px; }
+@media (max-width: 380px) { .cl-phone .cl-acts .btn { padding-left: 10px; padding-right: 10px; } }
+/* on a computer with a short window the footer still sticks to the window's bottom */
+.cl:not(.cl-phone) .cl-foot { position: sticky; bottom: 0; }
+
+/* the Practice problem page fits the window itself (.pp-fit in practice.css): the layout takes the rest of it */
+@media (min-width: 901px) {
+  .stack.pp-fit > .cl.cl { flex: 1 1 auto; min-height: 0; height: auto !important; }
+}
+
+/* Previous / Next with Layouts and Focus mode beside them */
+.cl-topbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 0 0 auto; }
+.cl-topbar:empty { display: none; }
+.cl-topbar > nav { flex: 1 1 auto; min-width: 0; }
+.cl-view { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+/* Side by side, Note-taking, Debug: code | (notes or debug over) tests */
+.cl-three { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
+.cl-three > .cl-code { min-height: 0; }
+.cl-side { display: grid; gap: 10px; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.cl-side:has(> :nth-child(2)) { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.cl-side > .pp-pane { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.cl-side .pp-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.cl-side > .cl-tests { min-height: 0; }

@@ -10,17 +10,17 @@
     ],
     "syntax": [
       {
-        "code": "def shortest_window(a, target):\n    left = 0\n    s = 0\n    best = 0\n    for right in range(len(a)):\n        s = s + a[right]\n        while s >= target:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            s = s - a[left]\n            left = left + 1\n    return best",
-        "note": "Shortest run with sum at least target.",
+        "code": "def shortest_with_odds(a, k):\n    left = 0\n    odds = 0\n    best = 0\n    for right in range(len(a)):\n        if a[right] % 2 == 1:\n            odds = odds + 1\n        while odds >= k:\n            if best == 0 or right - left + 1 < best:\n                best = right - left + 1\n            if a[left] % 2 == 1:\n                odds = odds - 1\n            left = left + 1\n    return best",
+        "note": "Shortest run holding at least k odd numbers: while there are enough, record the length and shrink.",
         "langs": {
-          "javascript": "function shortestWindow(a, target) {\n  let left = 0, s = 0, best = 0;\n  for (let right = 0; right < a.length; right++) {\n    s = s + a[right];\n    while (s >= target) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      s = s - a[left];\n      left++;\n    }\n  }\n  return best;\n}"
+          "javascript": "function shortestWithOdds(a, k) {\n  let left = 0, odds = 0, best = 0;\n  for (let right = 0; right < a.length; right++) {\n    if (a[right] % 2 === 1) odds++;\n    while (odds >= k) {\n      if (best === 0 || right - left + 1 < best) best = right - left + 1;\n      if (a[left] % 2 === 1) odds--;\n      left++;\n    }\n  }\n  return best;\n}"
         }
       },
       {
-        "code": "left = 0\ns = 0\nbest = 0\nfor right in range(len(a)):\n    s = s + a[right]\n    while s > budget:\n        s = s - a[left]\n        left = left + 1\n    best = max(best, right - left + 1)",
-        "note": "Longest run with sum at most budget.",
+        "code": "left = 0\nodds = 0\nbest = 0\nfor right in range(len(a)):\n    if a[right] % 2 == 1:\n        odds = odds + 1\n    while odds > k:\n        if a[left] % 2 == 1:\n            odds = odds - 1\n        left = left + 1\n    best = max(best, right - left + 1)",
+        "note": "Longest run with at most k odd numbers: while there are too many, shrink; then record the length.",
         "langs": {
-          "javascript": "let left = 0, s = 0, best = 0;\nfor (let right = 0; right < a.length; right++) {\n  s = s + a[right];\n  while (s > budget) {\n    s = s - a[left];\n    left++;\n  }\n  best = Math.max(best, right - left + 1);\n}"
+          "javascript": "let left = 0, odds = 0, best = 0;\nfor (let right = 0; right < a.length; right++) {\n  if (a[right] % 2 === 1) odds++;\n  while (odds > k) {\n    if (a[left] % 2 === 1) odds--;\n    left++;\n  }\n  best = Math.max(best, right - left + 1);\n}"
         }
       },
       {

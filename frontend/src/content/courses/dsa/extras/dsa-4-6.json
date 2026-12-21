@@ -10,12 +10,12 @@
     ],
     "syntax": [
       {
-        "code": "def longest_unique(s):\n    last = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        if c in last:\n            left = max(left, last[c] + 1)\n        last[c] = right\n        best = max(best, right - left + 1)\n    return best",
-        "note": "Longest substring with no repeated character.",
+        "code": "def longest_at_most_twice(s):\n    count = {}\n    left = 0\n    best = 0\n    for right in range(len(s)):\n        c = s[right]\n        count[c] = count.get(c, 0) + 1\n        while count[c] > 2:\n            count[s[left]] = count[s[left]] - 1\n            left = left + 1\n        best = max(best, right - left + 1)\n    return best",
+        "note": "Longest part where no letter comes more than twice: shrink from the left until the new letter is allowed again.",
         "langs": {
-          "javascript": "function longestUnique(s) {\n  const last = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c)) left = Math.max(left, last.get(c) + 1);\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
-          "java": "int longestUnique(String s) {\n    Map<Character, Integer> last = new HashMap<>();\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        if (last.containsKey(c)) left = Math.max(left, last.get(c) + 1);\n        last.put(c, right);\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
-          "cpp": "int longestUnique(string s) {\n    unordered_map<char, int> last;\n    int left = 0, best = 0;\n    for (int right = 0; right < (int) s.size(); right++) {\n        char c = s[right];\n        if (last.count(c)) left = max(left, last[c] + 1);\n        last[c] = right;\n        best = max(best, right - left + 1);\n    }\n    return best;\n}"
+          "javascript": "function longestAtMostTwice(s) {\n  const count = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    count.set(c, (count.get(c) || 0) + 1);\n    while (count.get(c) > 2) {\n      count.set(s[left], count.get(s[left]) - 1);\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+          "java": "int longestAtMostTwice(String s) {\n    Map<Character, Integer> count = new HashMap<>();\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        count.put(c, count.getOrDefault(c, 0) + 1);\n        while (count.get(c) > 2) {\n            char out = s.charAt(left);\n            count.put(out, count.get(out) - 1);\n            left++;\n        }\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+          "cpp": "int longestAtMostTwice(string s) {\n    unordered_map<char, int> count;\n    int left = 0, best = 0;\n    for (int right = 0; right < (int) s.size(); right++) {\n        char c = s[right];\n        count[c]++;\n        while (count[c] > 2) {\n            count[s[left]]--;\n            left++;\n        }\n        best = max(best, right - left + 1);\n    }\n    return best;\n}"
         }
       },
       {

@@ -345,6 +345,9 @@ ADMIN_USER_VIEWS = "admin_user_views"
 # Team and access (PR U2): one per "Make team member" invite. Only a keyed hash of the link's token is stored; single
 # use, 48 hours. Kept 30 days after it ends (the audit log keeps the history for good).
 ADMIN_INVITES = "admin_invites"
+# Discuss tab on coding questions (Practice problems, course coding questions): one row per post or reply (qid,
+# parent, user_id, text, at, reports = the user ids that reported it). Erased with the account.
+DISCUSS_POSTS = "discuss_posts"
 COLLECTIONS = (
     USERS,
     EMAIL_CODES,
@@ -616,6 +619,7 @@ COLLECTIONS = (
     ADMIN_USER_NOTES,
     ADMIN_USER_VIEWS,
     ADMIN_INVITES,
+    DISCUSS_POSTS,
 )
 
 DAY = 86_400
@@ -1170,6 +1174,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel("token_hash", unique=True),
         IndexModel("admin_id"),
         IndexModel("expires_at", expireAfterSeconds=30 * DAY),
+    ],
+    DISCUSS_POSTS: [
+        IndexModel([("qid", ASCENDING), ("parent", ASCENDING), ("at", DESCENDING)]),
+        IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]),
     ],
     ADMIN_USER_VIEWS: [
         IndexModel([("user_id", ASCENDING), ("at", DESCENDING)]),

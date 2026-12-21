@@ -10,18 +10,18 @@
   ],
   "syntax": [
    {
-    "code": "def days_needed(w, cap):\n    days = 1\n    load = 0\n    for x in w:\n        if load + x > cap:\n            days += 1\n            load = 0\n        load += x\n    return days\n\ndef smallest_capacity(w, days):\n    low = max(w)\n    high = sum(w)\n    while low < high:\n        mid = (low + high) // 2\n        if days_needed(w, mid) <= days:\n            high = mid\n        else:\n            low = mid + 1\n    return low",
-    "note": "Smallest capacity that fits in the days.",
+    "code": "def made_by(times, t):\n    total = 0\n    for x in times:\n        total += t // x\n    return total\n\ndef shortest_time(times, n):\n    low = 1\n    high = min(times) * n\n    while low < high:\n        mid = (low + high) // 2\n        if made_by(times, mid) >= n:\n            high = mid\n        else:\n            low = mid + 1\n    return low",
+    "note": "Fewest minutes for machines (minutes per item in times) to make n items: check a guess, keep it if it is enough, then search lower.",
     "langs": {
-     "javascript": "function daysNeeded(w, cap) {\n  let days = 1;\n  let load = 0;\n  for (const x of w) {\n    if (load + x > cap) {\n      days += 1;\n      load = 0;\n    }\n    load += x;\n  }\n  return days;\n}\n\nfunction smallestCapacity(w, days) {\n  let low = Math.max(...w);\n  let high = w.reduce((s, x) => s + x, 0);\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (daysNeeded(w, mid) <= days) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}"
+     "javascript": "function madeBy(times, t) {\n  let total = 0;\n  for (const x of times) total += Math.floor(t / x);\n  return total;\n}\n\nfunction shortestTime(times, n) {\n  let low = 1;\n  let high = Math.min(...times) * n;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (madeBy(times, mid) >= n) high = mid;\n    else low = mid + 1;\n  }\n  return low;\n}"
     }
    },
    {
-    "code": "print(smallest_capacity([4, 2, 6, 3, 5], 2))",
-    "note": "Capacity 12 fits in 2 days.",
-    "output": "12",
+    "code": "print(shortest_time([2, 3], 5))",
+    "note": "In 6 minutes the machines make 3 + 2 = 5 items; in 5 minutes only 2 + 1.",
+    "output": "6",
     "langs": {
-     "javascript": "console.log(smallestCapacity([4, 2, 6, 3, 5], 2));"
+     "javascript": "console.log(shortestTime([2, 3], 5));"
     }
    }
   ],

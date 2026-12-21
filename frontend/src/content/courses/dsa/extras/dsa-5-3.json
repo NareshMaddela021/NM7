@@ -10,20 +10,20 @@
     ],
     "syntax": [
       {
-        "code": "def count_k(a, k):\n    seen = {0: 1}\n    total = 0\n    count = 0\n    for x in a:\n        total = total + x\n        count = count + seen.get(total - k, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count",
-        "note": "Count the runs that add to k.",
+        "code": "def runs_ending_at(a, k):\n    seen = {0: 1}\n    total = 0\n    out = []\n    for x in a:\n        total = total + x\n        out.append(seen.get(total - k, 0))\n        seen[total] = seen.get(total, 0) + 1\n    return out",
+        "note": "For each box, how many runs that add to k end there: one earlier total of total - k for each.",
         "langs": {
-          "javascript": "function countK(a, k) {\n  const seen = new Map([[0, 1]]);\n  let total = 0, count = 0;\n  for (const x of a) {\n    total = total + x;\n    count = count + (seen.get(total - k) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return count;\n}",
-          "java": "int countK(int[] a, int k) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    seen.put(0, 1);\n    int total = 0, count = 0;\n    for (int x : a) {\n        total = total + x;\n        count = count + seen.getOrDefault(total - k, 0);\n        seen.put(total, seen.getOrDefault(total, 0) + 1);\n    }\n    return count;\n}",
-          "cpp": "int countK(vector<int> a, int k) {\n    unordered_map<int, int> seen;\n    seen[0] = 1;\n    int total = 0, count = 0;\n    for (int x : a) {\n        total = total + x;\n        if (seen.count(total - k)) count = count + seen[total - k];\n        seen[total] = seen[total] + 1;\n    }\n    return count;\n}"
+          "javascript": "function runsEndingAt(a, k) {\n  const seen = new Map([[0, 1]]);\n  let total = 0;\n  const out = [];\n  for (const x of a) {\n    total = total + x;\n    out.push(seen.get(total - k) || 0);\n    seen.set(total, (seen.get(total) || 0) + 1);\n  }\n  return out;\n}",
+          "java": "int[] runsEndingAt(int[] a, int k) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    seen.put(0, 1);\n    int total = 0;\n    int[] out = new int[a.length];\n    for (int i = 0; i < a.length; i++) {\n        total = total + a[i];\n        out[i] = seen.getOrDefault(total - k, 0);\n        seen.put(total, seen.getOrDefault(total, 0) + 1);\n    }\n    return out;\n}",
+          "cpp": "vector<int> runsEndingAt(vector<int> a, int k) {\n    unordered_map<int, int> seen;\n    seen[0] = 1;\n    int total = 0;\n    vector<int> out;\n    for (int x : a) {\n        total = total + x;\n        out.push_back(seen.count(total - k) ? seen[total - k] : 0);\n        seen[total] = seen[total] + 1;\n    }\n    return out;\n}"
         }
       },
       {
-        "code": "print(count_k([3, 4, 7, 2, -3, 1], 7))",
-        "note": "3, 4 and 7 and 7, 2, -3, 1.",
-        "output": "3",
+        "code": "print(runs_ending_at([3, 4, 7, 2, -3, 1], 7))",
+        "note": "Runs 3, 4 and 7 and 7, 2, -3, 1 end at boxes 1, 2 and 5.",
+        "output": "[0, 1, 1, 0, 0, 1]",
         "langs": {
-          "javascript": "console.log(countK([3, 4, 7, 2, -3, 1], 7));"
+          "javascript": "console.log(runsEndingAt([3, 4, 7, 2, -3, 1], 7));"
         }
       },
       {

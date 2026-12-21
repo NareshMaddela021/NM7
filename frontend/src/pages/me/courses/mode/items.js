@@ -148,6 +148,17 @@ export function prevItem(items, key) {
   return i <= 0 ? null : items[i - 1];
 }
 
+/** The workspace's Previous / Next ({ path, title } or null) on a coding question or the assignment: the question
+ *  before / after in the list, else the course unit before / after (so the top always reads Previous / Next). */
+export function questionNav(items, item, list, at) {
+  const unit = (x) => (x ? { path: x.path, title: x.title } : null);
+  const q = (x) => ({ path: questionPath(item, x), title: `${x.display} ${x.title}` });
+  return {
+    prev: at > 0 ? q(list[at - 1]) : unit(prevItem(items, item.key)),
+    next: at >= 0 && at < list.length - 1 ? q(list[at + 1]) : unit(nextItem(items, item.key)),
+  };
+}
+
 /** The first item not done (the course's own address opens it), or the first item. */
 export const firstOpen = (items, isDone) => items.find((i) => i.kind !== 'exam' && !isDone(i)) || items[0] || null;
 
