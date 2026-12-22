@@ -42,7 +42,7 @@ const DsaMcq = lazy(lazyRetry(() => import('./dsa/DsaMcqScreen')));
 const DsaCoding = lazy(lazyRetry(() => import('./dsa/DsaCodingScreen')));
 const DsaChapter = lazy(lazyRetry(() => import('./dsa/DsaChapterScreen')));
 const DSA_SCREENS = { video: DsaVideo, reading: DsaReading, syllabus: DsaReading, intro: DsaReading, mcq: DsaMcq, coding: DsaCoding, assignment: DsaCoding, grand: DsaChapter, chquiz: DsaChapter, exam: ExamScreen };
-const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS };
+const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS }; // PLAN PY: the Python course uses the DSA screens
 
 export const PHONE = '(max-width: 899px)';
 /** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */
@@ -159,7 +159,7 @@ export default function CourseMode({ courseId = 'sql' }) {
     if (item.part === 'cheatsheet') { await lr.record('cheatsheet'); progress.markLocal(item.lessonId, 'cheatsheet'); }
   };
   const Screen = item ? (SCREENS_OF[COURSE_ID] || SCREENS)[item.screen] : null;
-  const ch = item?.chapter ? order.chapters.find((c) => c.n === item.chapter) : null;
+  const ch = Number.isInteger(item?.chapter) ? order.chapters.find((c) => c.n === item.chapter) : null; // (chapter 0 too: PLAN PY)
   const exam = item?.kind === 'exam';
   const kicker = item ? (item.kind === 'start' ? 'Start here' : `Chapter ${ch?.n} · ${ch?.title || ''}`) : cfg.brand;
   // one coding question (or the assignment) open in the workspace: the workspace's own top bar replaces the title line
@@ -167,7 +167,7 @@ export default function CourseMode({ courseId = 'sql' }) {
   const workspace = !!item && !!loc?.q && (item.screen === 'coding' || item.screen === 'assignment');
   return (
     <div className="cm" data-side={sideOpen ? 'open' : 'closed'} data-phone={phone || undefined} data-screen={workspace ? 'workspace' : item?.screen || 'none'} data-testid="course-mode">
-      <CourseSidebar title={course?.title || cfg.brand} rowsKey={cfg.rowsKey} startLabel={cfg.startLabel} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
+      <CourseSidebar title={course?.title || cfg.brand} start={cfg.start || null} rowsKey={cfg.rowsKey} startLabel={cfg.startLabel} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
         open={sideOpen} phone={phone} onClose={() => setSide(false)} />
       <section className="cm-main" aria-labelledby="cm-h">
         <header className="cm-crumb" hidden={workspace || undefined}>

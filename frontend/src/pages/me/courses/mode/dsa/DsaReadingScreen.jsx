@@ -7,7 +7,7 @@
 // Mark as complete waits until the reading is scrolled to its end (EndMark), as on SQL.
 import { useEffect, useState } from 'react';
 import { useStepT } from '../../../../../lib/lessons/stepStrings';
-import { loadStartItem } from '../../../../../lib/dsacourse/load';
+import { kitOf } from '../../../../../lib/dsacourse/kits';
 import { EndMark } from '../EndMark';
 import { Soon } from './shared';
 
@@ -40,9 +40,10 @@ export function StartText({ file, children = null, testid = 'cm-start-reading' }
   );
 }
 
-function StartReading({ item, markGate }) {
+function StartReading({ item, markGate, course }) {
+  const kit = kitOf(course?.id);
   const [file, setFile] = useState(undefined);
-  useEffect(() => { let on = true; loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [item.startId]);
+  useEffect(() => { let on = true; kit.load.loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [item.startId, kit]);
   if (file === undefined) return <div className="cm-wait" aria-busy="true" />;
   if (!file) return <Soon>This part is coming soon.</Soon>;
   return (
@@ -50,14 +51,32 @@ function StartReading({ item, markGate }) {
   );
 }
 
-function Cheat({ lesson, sheet, markGate }) {
+/** PLAN PY: the lesson's new words, each explained in Telugu first, then its English name and what it means. */
+export function NewWords({ words, testid = 'cm-words' }) {
+  if (!words?.length) return null;
+  return (
+    <div className="cm-callout cm-words" data-testid={testid}>
+      <b>New words</b>
+      <dl className="cm-words-list">
+        {words.map((w) => (
+          <div key={w.en} className="cm-word">
+            <dt><span lang="te">{w.te}</span> <span className="cm-word-en">({w.en})</span></dt>
+            <dd>{w.meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function Cheat({ lesson, sheet, markGate, brand }) {
   const t = useStepT();
   const [pdf, setPdf] = useState(''); // '' | 'making' | 'failed'
   const download = async () => {
     setPdf('making');
     try {
       const { downloadCheatSheet } = await import('../../../../../lib/lessons/extras/cheatPdf');
-      await downloadCheatSheet({ title: lesson.title, course: 'DSA, visually', sheet,
+      await downloadCheatSheet({ title: lesson.title, course: brand, sheet,
         words: { cheat: t('ls.cheatH'), key: t('ls.cheatKey'), syntax: t('ls.cheatSyntax'), mistakes: t('ls.cheatMistakes'), fix: t('ls.cheatFix') } }, lesson.id);
       setPdf('');
     } catch { setPdf('failed'); }
@@ -67,6 +86,7 @@ function Cheat({ lesson, sheet, markGate }) {
       <h1>{lesson.title}</h1>
       <div className="cm-vbar"><button type="button" className="cm-textbtn" onClick={download} disabled={pdf === 'making'} data-testid="cm-sheet-pdf">{pdf === 'making' ? 'Making the PDF...' : 'Download cheat sheet (PDF)'}</button></div>
       {pdf === 'failed' && <p className="cm-no" role="alert">The PDF could not be made. Please try again.</p>}
+      <NewWords words={lesson.words} />
       {(sheet.keyPoints || []).length > 0 && <ul className="cm-read-list">{sheet.keyPoints.map((x) => <li key={x}>{x}</li>)}</ul>}
       {(sheet.syntax || []).map((x) => (
         <div key={x.code} data-testid="cm-cheat-line">
@@ -86,10 +106,10 @@ function Cheat({ lesson, sheet, markGate }) {
   );
 }
 
-export default function DsaReadingScreen({ item, lr, markGate }) {
-  if (item.kind === 'start') return <StartReading item={item} markGate={markGate} />;
+export default function DsaReadingScreen({ item, lr, markGate, course }) {
+  if (item.kind === 'start') return <StartReading item={item} markGate={markGate} course={course} />;
   if (lr?.data === undefined) return <div className="cm-wait" aria-busy="true" />;
   const sheet = lr.data?.extras?.cheatSheet;
   if (!lr.data?.lesson || !sheet) return <Soon>The cheat sheet for this lesson is coming soon.</Soon>;
-  return <Cheat lesson={lr.data.lesson} sheet={sheet} markGate={markGate} />;
+  return <Cheat lesson={lr.data.lesson} sheet={sheet} markGate={markGate} brand={kitOf(course?.id).brand} />;
 }

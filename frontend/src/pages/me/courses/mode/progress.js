@@ -48,12 +48,16 @@ function loadExamSummary(courseId = COURSE_ID) {
   return examCache.get(courseId);
 }
 function loadSkip(courseId) {
-  if (courseId !== 'dsa') return Promise.resolve(false);
-  if (!startCache.has(courseId)) startCache.set(courseId, import('../../../../lib/dsacourse/api').then((m) => m.loadStart()).then((r) => !!r?.check?.passed, () => { startCache.delete(courseId); return false; }));
+  if (!CODE.includes(courseId)) return Promise.resolve(false);
+  if (!startCache.has(courseId)) startCache.set(courseId, import('../../../../lib/dsacourse/kits').then((m) => m.kitOf(courseId).api.loadStart()).then((r) => !!r?.check?.passed, () => { startCache.delete(courseId); return false; }));
   return startCache.get(courseId);
 }
 /** DSA: the chapter the quick check skips. */
 export const SKIPPED_CHAPTER = 1;
+/** PLAN PY: the code courses (a Start here quick check, a course file per lesson): the chapter each check skips and
+ *  the check's id (lib/dsacourse/kits.js says the same; this file stays free of the course files). */
+const CODE = ['dsa', 'py'];
+const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' } };
 /** For tests: forget what was loaded. */
 export const _resetProgress = () => { grandCache.clear(); examCache.clear(); startCache.clear(); questionKinds.clear(); };
 
@@ -93,12 +97,13 @@ export function useCourseProgress(items, courseId = COURSE_ID) {
     loadSkip(courseId).then((x) => setSkip(!!x));
   }, [reload, courseId]);
   // DSA: the quick check passed (on the account, or here in the preview build) skips chapter 1
-  const skip = courseId === 'dsa' && (skipServer || (!LIVE && (local.quiz['dsa-start-check'] || []).some((a) => a.passed === true)));
+  const skips = SKIPS[courseId];
+  const skip = !!skips && (skipServer || (!LIVE && (local.quiz[skips.check] || []).some((a) => a.passed === true)));
   const markLocal = useCallback((lessonId, step) => setExtra((e) => (e[lessonId]?.includes(step) ? e : { ...e, [lessonId]: [...(e[lessonId] || []), step] })), []);
   const markGrand = useCallback((n) => setExtra((e) => ({ ...e, grand: { ...(e.grand || {}), [n]: true } })), []);
   const isDone = useCallback((item) => {
     const steps = (id) => [...(lessons.steps?.[id] || []), ...(extra[id] || [])];
-    if (skip && item.chapter === SKIPPED_CHAPTER && item.kind !== 'start') return true;
+    if (skip && item.chapter === skips.chapter && item.kind !== 'start') return true;
     switch (item.kind) {
       case 'start': return !!local.start[item.startId] || (skip && item.part === 'quiz');
       case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && steps(item.firstLesson).includes('topic'));
@@ -117,7 +122,7 @@ export function useCourseProgress(items, courseId = COURSE_ID) {
     }
   }, [lessons.steps, lessons.quizzes, local, extra, grands, exam, videos, skip, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // the exam row: the server's lock (PR #593), or worked out from the chapters' items without one
-  const chapters = useMemo(() => [...new Set(items.filter((i) => i.chapter).map((i) => i.chapter))], [items]);
+  const chapters = useMemo(() => [...new Set(items.filter((i) => Number.isInteger(i.chapter)).map((i) => i.chapter))], [items]); // (PLAN PY: chapter 0 too)
   const examView = useMemo(() => {
     const complete = chapters.filter((n) => items.filter((i) => i.chapter === n).every(isDone)).length;
     if (exam && typeof exam === 'object') {
@@ -136,7 +141,7 @@ export function useCourseProgress(items, courseId = COURSE_ID) {
 const lessonCache = new Map();
 /** A lesson's file (with Admin's uploaded video) and extras (with its intros), cached for the visit: { lesson, extras } (lesson null: not there). */
 /** DSA (PLAN DSA-BEGINNER): a lesson's course file (intro card and problems, lib/dsacourse/load.js) is its intro. */
-const courseFile = (courseId, lessonId) => (courseId === 'dsa' ? import('../../../../lib/dsacourse/load').then((m) => m.loadCourseFile(lessonId)).catch(() => null) : Promise.resolve(null));
+const courseFile = (courseId, lessonId) => (CODE.includes(courseId) ? import('../../../../lib/dsacourse/kits').then((m) => m.kitOf(courseId).load.loadCourseFile(lessonId)).catch(() => null) : Promise.resolve(null));
 export function loadLessonData(lessonId, courseId = COURSE_ID) {
   const k = `${courseId}:${lessonId}`;
   if (!lessonCache.has(k)) {

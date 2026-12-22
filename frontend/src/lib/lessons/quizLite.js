@@ -5,9 +5,11 @@
 // written chapter by chapter, so its quizzes are the ones its course.json names (a chapter names its quiz, dsa-q<20+n>,
 // when the file arrives; quiz.test.js checks both match).
 import DSA from '../../content/courses/dsa/course.json';
+import PY from '../../content/courses/py/course.json';
 
 const QUIZ_RANGES = { ai: [1, 8], aptitude: [0, 10], excel: [1, 11], git: [1, 10], sql: [1, 10], web: [0, 9] };
-const QUIZ_SETS = { dsa: new Set(DSA.chapters.map((c) => c.quiz).filter(Boolean)) };
+// PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives)
+const QUIZ_SETS = { dsa: new Set(DSA.chapters.map((c) => c.quiz).filter(Boolean)), py: new Set(PY.chapters.map((c) => c.quiz).filter(Boolean)) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 

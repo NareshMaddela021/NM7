@@ -15,15 +15,25 @@ function load(files, path) {
   return cache.get(path);
 }
 
-/** A lesson's course file, only once it is finished (a draft is not shown to students). */
-export const loadCourseFile = (lessonId) => load(LESSONS, `../../content/dsacourse/lessons/${lessonId}.json`).then((x) => (x?.finished === true ? x : null));
-/** A chapter's grand assignment ({ chapter, finished, problem }), only once finished. */
-export const loadGrand = (chapterId) => load(GRAND, `../../content/dsacourse/grand/${chapterId}.json`).then((x) => (x?.finished === true ? x : null));
-/** A Start here item's file. */
-export const loadStartItem = (id) => load(START, `../../content/dsacourse/start/${id}.json`);
-/** The course order (order.json). */
-export const loadDsaOrder = () => load(ORDER, '../../content/dsacourse/order.json');
-/** Is there a finished course file for this lesson? (No loading: the file list only.) */
-export const hasCourseFile = (lessonId) => !!LESSONS[`../../content/dsacourse/lessons/${lessonId}.json`];
+/** PLAN PY: the same loaders for any code course's files ({ LESSONS, GRAND, START, ORDER } globs under `dir`, the
+ *  folder as the globs name it: '../../content/dsacourse'). lib/pycourse/load.js makes the Python course's. */
+export function makeLoad({ LESSONS: lessons, GRAND: grand, START: start, ORDER: order }, dir) {
+  return {
+    /** A lesson's course file, only once it is finished (a draft is not shown to students). */
+    loadCourseFile: (lessonId) => load(lessons, `${dir}/lessons/${lessonId}.json`).then((x) => (x?.finished === true ? x : null)),
+    /** A chapter's grand assignment ({ chapter, finished, problem }), only once finished. */
+    loadGrand: (chapterId) => load(grand, `${dir}/grand/${chapterId}.json`).then((x) => (x?.finished === true ? x : null)),
+    /** A Start here item's file. */
+    loadStartItem: (id) => load(start, `${dir}/start/${id}.json`),
+    /** The course order (order.json). */
+    loadOrder: () => load(order, `${dir}/order.json`),
+    /** Is there a course file for this lesson? (No loading: the file list only.) */
+    hasCourseFile: (lessonId) => !!lessons[`${dir}/lessons/${lessonId}.json`],
+  };
+}
+
+const DSA = makeLoad({ LESSONS, GRAND, START, ORDER }, '../../content/dsacourse');
+export const { loadCourseFile, loadGrand, loadStartItem, hasCourseFile } = DSA;
+export const loadDsaOrder = DSA.loadOrder;
 /** For tests. */
 export const _resetDsaLoad = () => cache.clear();

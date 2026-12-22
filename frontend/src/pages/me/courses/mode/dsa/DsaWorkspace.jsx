@@ -27,8 +27,15 @@ import { DebugBody, DebugPanel, Result, Testcase } from '../../../practice/probl
 import { useQuestionNotes } from '../../../../../lib/questionNotes';
 import Discuss from '../../../practice/problem/Discuss';
 import { storeOf } from '../localStore';
+import { isGiven, oneRun } from '../../../../../lib/pycourse/given';
 
-const STORE = storeOf('dsa');
+/** PLAN PY: run a given-values problem: every case in one Python, its values read in front of line 1 (given.js). */
+function runGiven({ lang, code, p, cases }) {
+  const one = oneRun(code, cases);
+  const job = runCases({ lang, code: one.code, p, cases: one.cases });
+  return { stop: job.stop, done: job.done.then((out) => (out.status === 'ok' ? { ...out, cases: out.cases.map((x, k) => ({ ...x, input: cases[k].args[0] })) } : out)) };
+}
+
 const HINT_NAMES = [['idea', 'Hint 1: the idea'], ['approach', 'Hint 2: the approach'], ['outline', 'Hint 3: the outline']];
 const FILE = { python: 'main.py', javascript: 'main.js', java: 'Main.java', cpp: 'main.cpp' };
 export const LATER = 'Java and C++ will run on the code runner later. To run your code now, use Python or JavaScript.';
@@ -70,7 +77,9 @@ const startCasesOf = (q) => examplesFor(q).map((e) => ({ args: engineCases(q, [e
  * unit before / after); onResult({ lang, passed, passedTests, totalTests }) -> Promise (the server's answer, or null);
  * solved: already solved on the account.
  */
-export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, prev, next, onResult, solved = false }) {
+export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLang, back, prev, next, onResult, solved = false }) {
+  const kind = kit?.kind || 'dsa'; // PLAN PY: the Python course keeps its own code, notes and threads
+  const STORE = storeOf(kit?.id || 'dsa');
   const local = STORE.useLocalCourse();
   const st = local.q[q.id] || {};
   const lang = runnableLang(wanted, langs);
@@ -78,7 +87,7 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
   const saved = st.code && typeof st.code === 'object' ? st.code[lang] : null;
   const [code, setCode] = useState(() => saved ?? starterCode(q, lang));
   const [res, setRes] = useState(null);
-  const notes = useQuestionNotes(`dsa:${q.id}`);
+  const notes = useQuestionNotes(`${kind}:${q.id}`);
   const [solvedNow, setSolvedNow] = useState(null);
   const [cases, setCases] = useState(() => startCasesOf(q));
   const [note, setNote] = useState('');
@@ -89,7 +98,7 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
     const s = STORE.localCourse().q[q.id]?.code;
     setCode((s && typeof s === 'object' ? s[lang] : null) ?? starterCode(q, lang));
     setDocV((v) => v + 1); setRes(null); setSolvedNow(null);
-  }, [q, lang]);
+  }, [q, lang, STORE]); // STORE: one store per course, the same object every render
   useEffect(() => { setCases(startCasesOf(q)); }, [q]);
   useEffect(() => () => job.current?.stop?.(), []);
   const say = (text) => { setNote(text); setTimeout(() => setNote((n) => (n === text ? '' : n)), 4000); };
@@ -108,7 +117,8 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
     const list = mode === 'submit' ? engineCases(q) : cases.map((c) => ({ args: c.args, expected: known.get(argsKey(c.args)) ?? null }));
     const at = Date.now();
     setRes({ status: 'running', kind: mode, at }); setSolvedNow(null);
-    const r = runCases({ lang, code, p, cases: list });
+    // PLAN PY: a given-values problem runs each case on its own, its values in front of the first line (given.js)
+    const r = isGiven(q) ? runGiven({ lang, code, p, cases: list }) : runCases({ lang, code, p, cases: list });
     job.current = r;
     const out = await r.done;
     if (job.current !== r) return;
@@ -149,7 +159,7 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
     tutorial: <Tutorial key={q.id} steps={q.tutorial?.steps || []} why={q.tutorial?.why || ''} solution={<AnswerCode q={q} lang={lang} />} time={cost.time} memory={cost.memory}
       mistake={q.mistake ? `${q.mistake.text} ${q.mistake.why || ''}`.trim() : ''} locked={!isSolved} />,
     hints: <HintSteps key={q.id} hints={HINT_NAMES.map(([k]) => q.hints?.[k]).filter(Boolean)} names={HINT_NAMES.filter(([k]) => q.hints?.[k]).map(([, n]) => n)} />,
-    discuss: <Discuss qid={threadId('dsa', q.id)} />,
+    discuss: <Discuss qid={threadId(kind, q.id)} />,
     subs: <SubmissionList rows={(st.subs || []).slice().reverse().map((s) => ({ verdict: s.verdict, lang: langLabel(s.lang || 'python'), detail: `${s.passedTests ?? 0} / ${s.totalTests ?? 0} tests`, at: s.at }))} />,
   };
   const top = back && (
@@ -174,7 +184,7 @@ export default function DsaWorkspace({ q, langs, lang: wanted, setLang, back, pr
       ed={{ file: FILE[lang], text: code, docKey: `${q.id}:${lang}:${docV}`, onChange: edit, label: `${langLabel(lang)} for ${q.title}`, editorRef: editor, plainTestid: 'cm-code' }}
       onFormat={format} onReset={() => { edit(starterCode(q, lang)); setDocV((v) => v + 1); say('Back to the starter code.'); }}
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
-      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio' } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
+      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', inputLabel: isGiven(q) ? 'The given values (one name = value line each; change them to try another case)' : undefined } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
       result={result} saved="Saved" langLabel={langLabel(lang)} running={running}
       onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop?.(); job.current = null; setRes(null); }}
       notes={notes} debugPanel={<DebugPanel res={res} />} />

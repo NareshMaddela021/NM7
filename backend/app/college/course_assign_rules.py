@@ -43,6 +43,7 @@ COURSE_NAMES = {
     "sql": "SQL",
     "dsa": "DSA",
     "python": "Python basics",
+    "py": "Python",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",

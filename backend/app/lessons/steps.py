@@ -94,7 +94,7 @@ WATCH_RATE = 2.1  # watched seconds may grow at most this much per second of clo
 WATCH_GRACE = 30.0  # plus this many seconds (the first save, timers that fire late)
 ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
 REVEAL_AFTER = 3  # SQL course MCQ: the right options and explanations after a pass or this many attempts (E16)
-STRICT = ("sql", "dsa")  # the course-mode courses whose parts count only from their own real completion (A1)
+STRICT = ("sql", "dsa", "py")  # the course-mode courses whose parts count only from their own real completion (A1)
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
                       "SQL course coding question submissions, how much of each SQL course video you watched)",
@@ -182,10 +182,11 @@ def real_steps(doc: dict[str, Any] | None, lesson: str | None = None) -> dict[st
     course = C.course_of(lesson)
     if course not in STRICT:
         return steps
-    if course == "dsa":  # PLAN DSA-BEGINNER: the same rules, with the DSA course problems (app/lessons/dsacourse.py)
-        from app.lessons import dsacourse as Q
-    else:
-        from app.lessons import sqlcourse as Q  # it imports this module
+    from app.lessons import sqlcourse  # it imports this module
+    from app.lessons.codecourse import course_module
+
+    # PLAN DSA-BEGINNER, PLAN PY: the same rules, with the code course problems (dsacourse.py, pycourse.py)
+    Q = course_module(course) or sqlcourse
 
     if "quiz" in steps and not quiz_full(d.get("quiz"), len(extras_of(lesson).get("quiz") or [])):
         del steps["quiz"]
@@ -378,9 +379,10 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
 
 
 def _course_questions(lesson: str) -> bool:
-    if C.course_of(lesson) == "dsa":
-        from app.lessons import dsacourse as D
+    from app.lessons.codecourse import course_module
 
+    D = course_module(C.course_of(lesson) or "")
+    if D:
         return bool(D.lesson_keys(lesson))
     from app.lessons import sqlcourse as Q
 

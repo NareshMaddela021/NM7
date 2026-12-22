@@ -1,5 +1,5 @@
-// PLAN DSA-BEGINNER: the course mode serves two courses with the same layout, rules and progress: SQL
-// (/me/courses/sql, PR CM1) and DSA (/me/courses/dsa). What differs is here, never copied into the screens:
+// PLAN DSA-BEGINNER: the course mode serves the courses with the same layout, rules and progress: SQL
+// (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -28,6 +28,12 @@ const loadDsa = () => {
   if (!dsaOrder) dsaOrder = import('../../../../lib/dsacourse/load').then((m) => m.loadDsaOrder()).then(dsaOrderOf, () => { dsaOrder = null; return null; });
   return dsaOrder;
 };
+// PLAN PY: the Python course's order, the same shape as DSA's (content/pycourse/order.json)
+let pyOrder = null;
+const loadPy = () => {
+  if (!pyOrder) pyOrder = import('../../../../lib/pycourse/load').then((m) => m.PY_LOAD.loadOrder()).then(dsaOrderOf, () => { pyOrder = null; return null; });
+  return pyOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -38,7 +44,14 @@ export const COURSE_MODES = {
     id: 'dsa', base: '/me/courses/dsa', brand: 'DSA, visually', topics: false, startLabel: 'Start here · What is DSA?',
     sideKey: 'nm7-dsacourse-side', narrowKey: 'nm7-dsacourse-side-narrow', rowsKey: 'nm7-dsacourse-rows', loadOrder: loadDsa,
   },
+  // PLAN PY: Chapter 0 (Before you code) has no code: no Assignment, Exercises for Practise, no Grand Assignment
+  py: {
+    id: 'py', base: '/me/courses/py', brand: 'Python, step by step', topics: false, startLabel: 'Start here · What is Python?',
+    sideKey: 'nm7-pycourse-side', narrowKey: 'nm7-pycourse-side-narrow', rowsKey: 'nm7-pycourse-rows', loadOrder: loadPy, noCode: [0],
+    // the two ways in (PLAN PY), under the course's name in the menu
+    start: { note: 'No coding before? Start with Chapter 0.', first: '/me/courses/py/py-0-3', check: '/me/courses/py/start/py-start-check' },
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

@@ -39,11 +39,11 @@ export function itemMinutes(part, id, vids = {}) {
 export const PART_NAME = { topic: 'Introduction', watch: 'Video', cheatsheet: 'Cheat Sheet', quiz: 'MCQ Practice', practise: 'Coding Practice', assignment: 'Assignment', grand: 'Grand Assignment', chquiz: 'Chapter Quiz', exam: 'Course Exam' };
 /** Each item's name in the sidebar, as the mock words it: "3.2 INNER JOIN", "INNER JOIN | Cheat Sheet", "MCQ Practice",
  *  "Coding Practice · 3.2", "Assignment · 3.2". */
-const lessonItemTitle = (part, l) => ({
+const lessonItemTitle = (part, l, practise = 'Coding Practice') => ({
   watch: `${l.display} ${l.title}`.trim(),
   cheatsheet: `${l.title} | Cheat Sheet`,
   quiz: 'MCQ Practice',
-  practise: `Coding Practice · ${l.display}`,
+  practise: `${practise} · ${l.display}`,
   assignment: `Assignment · ${l.display}`,
 }[part]);
 /** The screen that draws each item (a to f of the plan). */
@@ -69,7 +69,10 @@ function videoTime(vids, id, guess) {
 /** The course's items, flat and in order, from the order (sources.js loadOrder), the catalog (chapter ids and
  *  quizzes by chapter number) and the uploaded videos (`vids`, { id: { url, durationS } }: each video item's length). */
 /** cfg (PLAN DSA-BEGINNER, courseConfig.js): the course's address (base), whether its chapters open with an
- *  Introduction (topics; SQL yes, DSA no) and its chapter id prefix. Left out: the SQL course. */
+ *  Introduction (topics; SQL yes, DSA no) and its chapter id prefix. Left out: the SQL course.
+ *  PLAN PY: cfg.noCode lists the chapters with no code (the Python course's Chapter 0, Before you code): their lessons
+ *  have no Assignment, their Practise is named Exercises (picture exercises, or typing tasks in the editor) and the
+ *  chapter has no Grand Assignment. */
 export function buildItems(order, course, vids = {}, cfg = {}) {
   const BASE = cfg.base || SQL_BASE;
   const topics = cfg.topics !== false;
@@ -86,16 +89,18 @@ export function buildItems(order, course, vids = {}, cfg = {}) {
     const group = `ch:${ch.n}`;
     const base = { group, chapter: ch.n, chapterId: chId };
     if (topics) items.push({ ...base, key: `topic:${ch.n}`, kind: 'topic', part: 'topic', screen: SCREEN.topic, title: `Introduction: ${ch.title}`, minutes: ITEM_MINUTES.topic, icon: ICON.topic, path: `${BASE}/topic/${chId}`, firstLesson: ch.lessons[0]?.id || null });
+    const noCode = (cfg.noCode || []).includes(ch.n);
+    const parts = noCode ? LESSON_PARTS.filter((x) => x !== 'assignment') : LESSON_PARTS;
     for (const l of ch.lessons) {
-      for (const part of LESSON_PARTS) {
+      for (const part of parts) {
         items.push({
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
-          title: lessonItemTitle(part, l),
+          title: lessonItemTitle(part, l, noCode ? 'Exercises' : undefined),
           ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : { minutes: itemMinutes(part, l.id) }), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
         });
       }
     }
-    items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: itemMinutes('grand', ch.n), icon: ICON.grand, path: `${BASE}/grand/${chId}` });
+    if (!noCode) items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: itemMinutes('grand', ch.n), icon: ICON.grand, path: `${BASE}/grand/${chId}` });
     items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: itemMinutes('chquiz', ch.n), icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
   }
   items.push({ key: 'exam', group: 'exam', kind: 'exam', part: 'exam', screen: SCREEN.exam, title: PART_NAME.exam, minutes: ITEM_MINUTES.exam, icon: ICON.exam, path: `${BASE}/exam` });

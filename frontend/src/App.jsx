@@ -621,6 +621,7 @@ export default function App() {
           <Route path="practice-courses" element={<ADMIN.Lessons />} />
           <Route path="practice-courses/sql/videos" element={<AdminLessonVideos />} />
           <Route path="practice-courses/dsa/videos" element={<AdminLessonVideos course="dsa" />} />
+          <Route path="practice-courses/py/videos" element={<AdminLessonVideos course="py" />} />
           <Route path="prep-packs" element={<ADMIN.PrepPacks />} />
           <Route path="demo-college" element={<AdminDemoCollege />} />
           <Route path="demo-college/script" element={<AdminDemoScript />} />
@@ -671,6 +672,7 @@ export default function App() {
           {['courses/sql', 'courses/sql/exam', 'courses/sql/start/:item', 'courses/sql/topic/:chapter', 'courses/sql/grand/:chapter', 'courses/sql/quiz/:chapter', 'courses/sql/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse />} />)}
           {/* PLAN DSA-BEGINNER: the DSA course in the same course mode */}
           {['courses/dsa', 'courses/dsa/exam', 'courses/dsa/start/:item', 'courses/dsa/grand/:chapter', 'courses/dsa/quiz/:chapter', 'courses/dsa/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="dsa" />} />)}
+          {['courses/py', 'courses/py/exam', 'courses/py/start/:item', 'courses/py/grand/:chapter', 'courses/py/quiz/:chapter', 'courses/py/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="py" />} />)}
           <Route path="courses/:course" element={<MeCourse />} />
           <Route path="courses/:course/exam" element={<MeCourseExam />} />
           <Route path="courses/:course/grand/:chapter" element={<MeGrand />} />

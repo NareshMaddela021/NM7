@@ -162,8 +162,10 @@ describe('the answers never reach the browser', () => {
     const files = readdirSync(src, { recursive: true }).filter((f) => /\.(js|jsx)$/.test(f) && !/\.test\.(js|jsx)$/.test(f));
     const loads = /(?:import\s*\(|glob\(|from\s+)\s*['"`[][^'"`\n]*(?:\/grand\/|exam\.json|sample-bank)/;
     // PLAN DSA-BEGINNER: the one exception, the DSA grand assignments, which run in the browser: only their loader reads
-    // them, and every build takes the answer out of them (vite.config.js dsaGrandPlugin, checked below)
-    expect(files.filter((f) => loads.test(readFileSync(join(src, f), 'utf8')))).toEqual([join('lib', 'dsacourse', 'load.js')]);
+    // them, and every build takes the answer out of them (vite.config.js dsaGrandPlugin, checked below); PLAN PY: the
+    // Python course's the same way
+    expect(files.filter((f) => loads.test(readFileSync(join(src, f), 'utf8'))).sort()).toEqual([join('lib', 'dsacourse', 'load.js'), join('lib', 'pycourse', 'load.js')]);
+    expect(readFileSync(join(src, 'lib/pycourse/load.js'), 'utf8').match(/glob\([^)]*\/grand\//g)).toEqual(["glob('../../content/pycourse/grand/"]);
     expect(readFileSync(join(src, 'lib/dsacourse/load.js'), 'utf8').match(/glob\([^)]*\/grand\//g)).toEqual(["glob('../../content/dsacourse/grand/"]);
   });
 

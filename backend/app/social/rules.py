@@ -349,6 +349,7 @@ PROOF_TEXT = "Finished a hands-on learning path task with proof"
 COURSE_TITLES = {
     "sql": "SQL, step by step",
     "dsa": "DSA, visually",
+    "py": "Python, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",

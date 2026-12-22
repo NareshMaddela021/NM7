@@ -12,11 +12,11 @@ import { hasVideo } from '../../../../../lib/lessons/player';
 import { videoOf } from '../../../../../lib/lessons/videos';
 import { useStepT } from '../../../../../lib/lessons/stepStrings';
 import { dsaStates, FAST_MS, FRAME_MS } from '../../../../../lib/lessons/dsa/play';
-import { loadStartItem } from '../../../../../lib/dsacourse/load';
+import { kitOf } from '../../../../../lib/dsacourse/kits';
 import { CodePanel, Stage, Tracker } from '../../DsaScene';
 import VideoScreen from '../VideoScreen';
 import { Soon, chapterLangs, useItemLang } from './shared';
-import { StartText } from './DsaReadingScreen';
+import { NewWords, StartText } from './DsaReadingScreen';
 import '../../../../../styles/courses.css';
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -68,8 +68,8 @@ export function StepThrough({ lesson, langs }) {
       <div className="cx-scene dx-scene dx-scene-mode" data-scene="dsa" data-testid="cx-scene">
         <Stage frame={frame} />
         <div className="dx-side">
-          <CodePanel lesson={lesson} frame={frame} step={step} lang={shown} onLang={setLang} t={t} only={langs} />
-          <Tracker frame={frame} t={t} />
+          {lesson.code && <CodePanel lesson={lesson} frame={frame} step={step} lang={shown} onLang={setLang} t={t} only={langs} />}
+          {lesson.code && <Tracker frame={frame} t={t} />}
         </div>
       </div>
       {g && (
@@ -90,6 +90,7 @@ export function StepThrough({ lesson, langs }) {
         <button type="button" className="cm-btn" onClick={() => setRun((r) => r + 1)} data-testid="dx-replay">Replay</button>
         <button type="button" className="cm-btn cm-btn-p" onClick={() => go(k + 1)} disabled={k >= lesson.steps.length - 1} data-testid="dx-next">Next step</button>
       </div>
+      {(step.stage === 'name' || k === lesson.steps.length - 1) && <NewWords words={lesson.words} testid="dx-words" />}
     </div>
   );
 }
@@ -106,10 +107,11 @@ function StartPoints({ file }) {
 }
 
 export default function DsaVideoScreen(props) {
-  const { item, lr, vids, order } = props;
+  const { item, lr, vids, order, course } = props;
+  const kit = kitOf(course?.id);
   const isStart = item.kind === 'start';
   const [file, setFile] = useState(undefined);
-  useEffect(() => { let on = true; if (isStart) loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [isStart, item.startId]);
+  useEffect(() => { let on = true; if (isStart) kit.load.loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [isStart, item.startId, kit]);
   const lesson = isStart ? null : lr?.data?.lesson;
   const uploaded = isStart ? !!videoOf(vids, item.startId) : hasVideo(lesson);
   // without a video, Mark as complete needs no watching (the bottom bar waits for this)
@@ -124,13 +126,13 @@ export default function DsaVideoScreen(props) {
     if (!file) return <Soon>This part is coming soon.</Soon>;
     if (file.sections?.length) {
       if (!uploaded) return <StartText file={file} />;
-      return <VideoScreen {...props} brand="DSA, visually" points={file.sections.map((s) => s.heading)} videoOnly below={<StartText file={file} testid="cm-start-below" />} />;
+      return <VideoScreen {...props} brand={kit.brand} points={file.sections.map((s) => s.heading)} videoOnly below={<StartText file={file} testid="cm-start-below" />} />;
     }
     if (!uploaded) return <StartPoints file={file} />;
-    return <VideoScreen {...props} brand="DSA, visually" points={(file.inThisVideo || []).map((p) => p.title)} side={<div className="cm-panel"><StartPoints file={file} /></div>} sideLabel="notes" />;
+    return <VideoScreen {...props} brand={kit.brand} points={(file.inThisVideo || []).map((p) => p.title)} side={<div className="cm-panel"><StartPoints file={file} /></div>} sideLabel="notes" />;
   }
   if (!lesson) return <Soon>This lesson is coming soon.</Soon>;
   if (!uploaded) return <div className="cm-card cm-read-wide" data-testid="cm-video-screen"><StepThrough lesson={lesson} langs={langs} /></div>;
   const points = (lesson.steps || []).filter((s) => s.stage === 'name' || s.stage === 'picture').map((s) => s.title);
-  return <VideoScreen {...props} brand="DSA, visually" points={points.length ? points : [lesson.goal].filter(Boolean)} sideLabel="code" side={<div className="cm-panel dx-vcode"><StepThrough lesson={lesson} langs={langs} /></div>} />;
+  return <VideoScreen {...props} brand={kit.brand} points={points.length ? points : [lesson.goal].filter(Boolean)} sideLabel="code" side={<div className="cm-panel dx-vcode"><StepThrough lesson={lesson} langs={langs} /></div>} />;
 }
