@@ -1,0 +1,758 @@
+{
+ "lesson": "py-8-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A notice board in a college corridor showing the visitor count, and inside the office a rough sheet going into the bin after each visitor."
+  },
+  "example": "Everyone in the corridor can read the college notice board, but the notes a clerk scribbles inside the office are thrown away when the work is done.",
+  "name": "Scope: local and global",
+  "definition": "Names made inside a function are local and vanish after the call; names made outside are global and can be read anywhere.",
+  "usedIn": "Counters that many functions share, settings like a tax rate, and keeping a function's own work from clashing with the rest of a program."
+ },
+ "questions": [
+  {
+   "id": "py-8-4-q1",
+   "display": "8.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Welcome to the shop",
+   "prompt": "The shop name is kept outside any function: shop = \"Ravi Stores\". Write a function welcome(name) that returns Welcome to Ravi Stores, then a comma, a space and the name. Read a name and print what welcome returns.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n",
+     "out": "Welcome to Ravi Stores, Asha"
+    },
+    {
+     "in": "Ravi\n",
+     "out": "Welcome to Ravi Stores, Ravi"
+    },
+    {
+     "in": "Priya Kumar\n",
+     "out": "Welcome to Ravi Stores, Priya Kumar"
+    },
+    {
+     "in": "K\n",
+     "out": "Welcome to Ravi Stores, K"
+    },
+    {
+     "in": "\n",
+     "out": "Welcome to Ravi Stores,"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "welcome reads the outside name shop and joins it with Asha."
+    },
+    {
+     "test": 1,
+     "why": "The same shop name, a different customer."
+    },
+    {
+     "test": 2,
+     "why": "The whole line is the name, space included."
+    }
+   ],
+   "hints": {
+    "idea": "The function needs a value it was not given as a parameter. Where can it find it?",
+    "approach": "A global name: shop is made outside, and the function simply reads it.",
+    "outline": "Make shop at the top. In welcome, join Welcome to, shop, a comma and space, and name, and return it. Read the name and print welcome(name)."
+   },
+   "tutorial": {
+    "steps": [
+     "shop is made outside every function, so it is global.",
+     "Inside welcome, Python looks for shop, does not find a local one, and uses the global one.",
+     "Reading a global needs no special line.",
+     "The function returns the text; the main program prints it."
+    ],
+    "why": "Joining a few texts takes the same time for any name. O(1) time and O(1) memory (beyond the text itself)."
+   },
+   "solution": {
+    "python": "shop = \"Ravi Stores\"\n\ndef welcome(name):\n    return \"Welcome to \" + shop + \", \" + name\n\nname = input()\nprint(welcome(name))\n"
+   },
+   "starter": {
+    "python": "shop = \"Ravi Stores\"\n# Write welcome(name) and use it\n"
+   }
+  },
+  {
+   "id": "py-8-4-q2",
+   "display": "8.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Price with GST",
+   "prompt": "The GST rate is kept outside any function: rate = 18. Write a function with_gst(price) that returns price plus rate percent of it, using whole rupees (price * rate // 100). Read a price and print Total: and the result.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "100\n",
+     "out": "Total: 118"
+    },
+    {
+     "in": "250\n",
+     "out": "Total: 295"
+    },
+    {
+     "in": "1000\n",
+     "out": "Total: 1180"
+    },
+    {
+     "in": "0\n",
+     "out": "Total: 0"
+    },
+    {
+     "in": "1\n",
+     "out": "Total: 1"
+    },
+    {
+     "in": "99999\n",
+     "out": "Total: 117998"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "18 percent of 100 is 18, so 100 + 18 = 118."
+    },
+    {
+     "test": 1,
+     "why": "250 * 18 // 100 is 45, so 295."
+    },
+    {
+     "test": 2,
+     "why": "18 percent of 1000 is 180: 1180."
+    }
+   ],
+   "hints": {
+    "idea": "The rate is the same for every price, so it can live outside the function.",
+    "approach": "Read the global rate inside with_gst; take the price as a parameter.",
+    "outline": "Make rate = 18 at the top. with_gst returns price + price * rate // 100. Read the price with int and print Total: and the result."
+   },
+   "tutorial": {
+    "steps": [
+     "rate is global: every call of with_gst reads the same 18.",
+     "price is a parameter, so it is local to the function.",
+     "// 100 keeps the tax in whole rupees.",
+     "Print the label and the returned value."
+    ],
+    "why": "One multiplication and one division. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing price * rate / 100.",
+    "why": "That makes a decimal like 118.0. Use // for whole rupees."
+   },
+   "solution": {
+    "python": "rate = 18\n\ndef with_gst(price):\n    return price + price * rate // 100\n\nprice = int(input())\nprint(\"Total:\", with_gst(price))\n"
+   },
+   "starter": {
+    "python": "rate = 18\n# Write with_gst(price) and use it\n"
+   }
+  },
+  {
+   "id": "py-8-4-q3",
+   "display": "8.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "The outside value stays",
+   "prompt": "Write a function double(n) that changes its parameter with n = n * 2 and returns it. Read a whole number n, print double(n), then print n again on the next line, to see that the outside n did not change.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n",
+     "out": "10\n5"
+    },
+    {
+     "in": "21\n",
+     "out": "42\n21"
+    },
+    {
+     "in": "-3\n",
+     "out": "-6\n-3"
+    },
+    {
+     "in": "0\n",
+     "out": "0\n0"
+    },
+    {
+     "in": "1000000\n",
+     "out": "2000000\n1000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Inside, the local n becomes 10 and is returned. The outside n is still 5."
+    },
+    {
+     "test": 1,
+     "why": "42 from the function, then the unchanged 21."
+    },
+    {
+     "test": 2,
+     "why": "A negative number doubles to -6; the outside n stays -3."
+    }
+   ],
+   "hints": {
+    "idea": "The parameter n and the outside n have the same name. Are they the same box?",
+    "approach": "A parameter is a local name: a fresh box made for each call.",
+    "outline": "Write double so it changes its own n and returns it. Read n, print double(n), then print n."
+   },
+   "tutorial": {
+    "steps": [
+     "The call copies the outside value into a new local n.",
+     "n = n * 2 changes only that local n.",
+     "The function returns the local value, and the local n is thrown away.",
+     "The outside n was never touched, so it prints as it was."
+    ],
+    "why": "One multiplication. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def double(n):\n    n = n * 2\n    return n\n\nn = int(input())\nprint(double(n))\nprint(n)\n"
+   },
+   "starter": {
+    "python": "# Write double(n)\n# Read n, print double(n), then print n\n"
+   }
+  },
+  {
+   "id": "py-8-4-q4",
+   "display": "8.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the greetings",
+   "prompt": "Read a line of names separated by spaces. Keep a global counter count = 0. Write greet(name) that prints Hello and the name and adds 1 to the global count. Call greet for each name, then print Greeted: and the count.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Ravi\n",
+     "out": "Hello Asha\nHello Ravi\nGreeted: 2"
+    },
+    {
+     "in": "Priya\n",
+     "out": "Hello Priya\nGreeted: 1"
+    },
+    {
+     "in": "Kiran Asha Ravi Meena\n",
+     "out": "Hello Kiran\nHello Asha\nHello Ravi\nHello Meena\nGreeted: 4"
+    },
+    {
+     "in": "\n",
+     "out": "Greeted: 0"
+    },
+    {
+     "in": "A B C D E F G H\n",
+     "out": "Hello A\nHello B\nHello C\nHello D\nHello E\nHello F\nHello G\nHello H\nGreeted: 8"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two calls of greet: two Hello lines and count goes to 2."
+    },
+    {
+     "test": 1,
+     "why": "One name, one greeting."
+    },
+    {
+     "test": 2,
+     "why": "Four names, so greet runs four times and count ends at 4."
+    }
+   ],
+   "hints": {
+    "idea": "greet must change a value that lives outside it.",
+    "approach": "A global counter and the global keyword inside greet.",
+    "outline": "Make count = 0 at the top. In greet: global count, add 1, print the greeting. Split the input line, call greet for each name, then print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "count is made outside, so it is global.",
+     "global count lets greet give it a new value.",
+     "Each call adds exactly 1, so count equals the number of names.",
+     "An empty line gives no names, so Greeted: 0."
+    ],
+    "why": "One call per name. O(n) time and O(n) memory for the list of n names."
+   },
+   "mistake": {
+    "text": "Leaving out global count.",
+    "why": "Then count = count + 1 makes a local count with no value, and Python stops with UnboundLocalError."
+   },
+   "solution": {
+    "python": "count = 0\n\ndef greet(name):\n    global count\n    count = count + 1\n    print(\"Hello\", name)\n\nnames = input().split()\nfor name in names:\n    greet(name)\nprint(\"Greeted:\", count)\n"
+   },
+   "starter": {
+    "python": "count = 0\n# Write greet(name), call it for each name, then print the count\n"
+   }
+  },
+  {
+   "id": "py-8-4-q5",
+   "display": "8.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Best score so far",
+   "prompt": "Read a line of scores (whole numbers, 0 or more, at least one). Keep a global best = -1. Write check(score): if score is bigger than best, it sets best to score and prints New best: and the score. Call check for each score, then print Best: and best.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "40 75 60 90 85\n",
+     "out": "New best: 40\nNew best: 75\nNew best: 90\nBest: 90"
+    },
+    {
+     "in": "50 50 50\n",
+     "out": "New best: 50\nBest: 50"
+    },
+    {
+     "in": "10 20 30\n",
+     "out": "New best: 10\nNew best: 20\nNew best: 30\nBest: 30"
+    },
+    {
+     "in": "0\n",
+     "out": "New best: 0\nBest: 0"
+    },
+    {
+     "in": "100 1 2\n",
+     "out": "New best: 100\nBest: 100"
+    },
+    {
+     "in": "7\n",
+     "out": "New best: 7\nBest: 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "40 beats -1, 75 beats 40, 60 does not, 90 beats 75, 85 does not. Best is 90."
+    },
+    {
+     "test": 1,
+     "why": "The first 50 is new; the next two are equal, not bigger, so nothing is printed."
+    },
+    {
+     "test": 2,
+     "why": "Every score beats the one before: three New best lines."
+    }
+   ],
+   "hints": {
+    "idea": "The best score must survive from one call of check to the next.",
+    "approach": "A local name would be thrown away after each call. Use a global best and the global keyword.",
+    "outline": "best = -1 at the top. In check: global best; if score > best, set best and print. Loop over the scores with int, then print Best:."
+   },
+   "tutorial": {
+    "steps": [
+     "best starts at -1, below any real score, so the first score is always a new best.",
+     "check compares with the global best and updates it with global best.",
+     "Equal scores are not bigger, so they print nothing.",
+     "After the loop, best holds the highest score."
+    ],
+    "why": "One check per score. O(n) time and O(n) memory for the n words read."
+   },
+   "mistake": {
+    "text": "Starting best at 0.",
+    "why": "Then a score of 0 is never bigger than best and New best: 0 is never printed."
+   },
+   "solution": {
+    "python": "best = -1\n\ndef check(score):\n    global best\n    if score > best:\n        best = score\n        print(\"New best:\", score)\n\nfor word in input().split():\n    check(int(word))\nprint(\"Best:\", best)\n"
+   },
+   "starter": {
+    "python": "best = -1\n# Write check(score), call it for each score, then print Best:\n"
+   }
+  },
+  {
+   "id": "py-8-4-q6",
+   "display": "8.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Wallet with withdrawals",
+   "prompt": "Read a starting balance on the first line and a line of amounts on the second (a positive amount is money added, a negative one is money taken out). Keep balance global. Write apply(amount): if balance + amount would go below 0, print Refused and the amount and change nothing; else update balance. Call apply for each amount, then print Balance: and the balance.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "500\n200 -300 -600 100\n",
+     "out": "Refused -600\nBalance: 500"
+    },
+    {
+     "in": "0\n-10 10 -10\n",
+     "out": "Refused -10\nBalance: 0"
+    },
+    {
+     "in": "1000\n-1000\n",
+     "out": "Balance: 0"
+    },
+    {
+     "in": "50\n\n",
+     "out": "Balance: 50"
+    },
+    {
+     "in": "100\n-101 -100 -1\n",
+     "out": "Refused -101\nRefused -1\nBalance: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "500 + 200 = 700, minus 300 is 400. Taking 600 would go below 0, so it is refused. Then 400 + 100 = 500."
+    },
+    {
+     "test": 1,
+     "why": "-10 from 0 is refused; +10 makes 10; -10 makes 0."
+    },
+    {
+     "test": 2,
+     "why": "Taking out exactly all of it leaves 0, which is allowed."
+    }
+   ],
+   "hints": {
+    "idea": "Each amount changes the same balance, one after another.",
+    "approach": "A global balance changed inside apply with the global keyword.",
+    "outline": "Read balance. In apply: global balance; if balance + amount < 0 print Refused and the amount, else add amount. Loop over the second line, then print the balance."
+   },
+   "tutorial": {
+    "steps": [
+     "balance is made by the main program, so it is global.",
+     "apply checks first and only then changes balance.",
+     "A refused amount leaves balance as it was.",
+     "Exactly 0 is fine; only below 0 is refused."
+    ],
+    "why": "One check per amount. O(n) time and O(n) memory for the n amounts read."
+   },
+   "solution": {
+    "python": "balance = int(input())\n\ndef apply(amount):\n    global balance\n    if balance + amount < 0:\n        print(\"Refused\", amount)\n    else:\n        balance = balance + amount\n\nfor word in input().split():\n    apply(int(word))\nprint(\"Balance:\", balance)\n"
+   },
+   "starter": {
+    "python": "# Read the balance\n# Write apply(amount) and call it for each amount\n"
+   }
+  },
+  {
+   "id": "py-8-4-q7",
+   "display": "8.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Token numbers",
+   "prompt": "A clinic gives tokens. Read the first token number on line one and a line of patient names on line two. Keep next_no global. Write give_token(name) that returns the name, a colon, a space and T with the current number (like Asha: T101), then adds 1 to next_no. Print one line per patient, then Next token: T and the next number.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "101\nAsha Ravi Priya\n",
+     "out": "Asha: T101\nRavi: T102\nPriya: T103\nNext token: T104"
+    },
+    {
+     "in": "1\nKiran\n",
+     "out": "Kiran: T1\nNext token: T2"
+    },
+    {
+     "in": "500\n\n",
+     "out": "Next token: T500"
+    },
+    {
+     "in": "9\nA B\n",
+     "out": "A: T9\nB: T10\nNext token: T11"
+    },
+    {
+     "in": "99999\nX Y Z\n",
+     "out": "X: T99999\nY: T100000\nZ: T100001\nNext token: T100002"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha gets 101, Ravi 102, Priya 103, and the next one waiting is 104."
+    },
+    {
+     "test": 1,
+     "why": "One patient takes T1, so the next is T2."
+    },
+    {
+     "test": 2,
+     "why": "No patients: no tokens, and the next is still T500."
+    }
+   ],
+   "hints": {
+    "idea": "The function must return a text and also move the counter on for the next call.",
+    "approach": "A global next_no changed with the global keyword; an f-string for the token.",
+    "outline": "Read next_no. In give_token: global next_no, make the token text, add 1, return the token. Print give_token for each name, then the next token."
+   },
+   "tutorial": {
+    "steps": [
+     "next_no is global, so it remembers the count between calls.",
+     "The token is built before next_no goes up, so it uses the current number.",
+     "token is local: it is returned, then thrown away.",
+     "After the loop, next_no is the number the next patient would get."
+    ],
+    "why": "One call per name. O(n) time and O(n) memory for the n names read."
+   },
+   "solution": {
+    "python": "next_no = int(input())\n\ndef give_token(name):\n    global next_no\n    token = f\"{name}: T{next_no}\"\n    next_no = next_no + 1\n    return token\n\nfor name in input().split():\n    print(give_token(name))\nprint(f\"Next token: T{next_no}\")\n"
+   },
+   "starter": {
+    "python": "# Read the first token number\n# Write give_token(name) and use it for each name\n"
+   }
+  },
+  {
+   "id": "py-8-4-q8",
+   "display": "8.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pass mark from outside",
+   "prompt": "Read the pass mark on line one and a line of marks on line two. Write result(m) that returns Pass if m is at least the pass mark (read from the global pass_mark) and Fail otherwise. Print each mark with its result, then Passed: and how many passed, of and how many marks there were.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "35\n40 20 35 90\n",
+     "out": "40 Pass\n20 Fail\n35 Pass\n90 Pass\nPassed: 3 of 4"
+    },
+    {
+     "in": "50\n49 50\n",
+     "out": "49 Fail\n50 Pass\nPassed: 1 of 2"
+    },
+    {
+     "in": "0\n0 5\n",
+     "out": "0 Pass\n5 Pass\nPassed: 2 of 2"
+    },
+    {
+     "in": "100\n99\n",
+     "out": "99 Fail\nPassed: 0 of 1"
+    },
+    {
+     "in": "40\n\n",
+     "out": "Passed: 0 of 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "40, 35 and 90 are at least 35; 20 is not. 3 of 4 passed."
+    },
+    {
+     "test": 1,
+     "why": "49 is below 50, 50 is exactly the pass mark: 1 of 2."
+    },
+    {
+     "test": 2,
+     "why": "With a pass mark of 0, every mark passes."
+    }
+   ],
+   "hints": {
+    "idea": "result only reads the pass mark; it never changes it.",
+    "approach": "A global name read inside the function, with no global line needed.",
+    "outline": "Read pass_mark. result returns Pass when m >= pass_mark, else Fail. Loop over the marks, print each with its result, count the passes, then print the summary."
+   },
+   "tutorial": {
+    "steps": [
+     "pass_mark is made outside, so result can read it.",
+     "Reading a global needs no global line; only changing one does.",
+     "The counter passed lives in the main program, not in the function.",
+     "len(marks) gives how many marks there were."
+    ],
+    "why": "One check per mark. O(n) time and O(n) memory for the n marks read."
+   },
+   "solution": {
+    "python": "pass_mark = int(input())\n\ndef result(m):\n    if m >= pass_mark:\n        return \"Pass\"\n    return \"Fail\"\n\nmarks = input().split()\npassed = 0\nfor word in marks:\n    m = int(word)\n    r = result(m)\n    print(m, r)\n    if r == \"Pass\":\n        passed = passed + 1\nprint(\"Passed:\", passed, \"of\", len(marks))\n"
+   },
+   "starter": {
+    "python": "# Read the pass mark\n# Write result(m), then go through the marks\n"
+   }
+  },
+  {
+   "id": "py-8-4-q9",
+   "display": "8.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Stock keeper",
+   "prompt": "Read n, then n lines like add rice 5 or sell rice 2. Keep a global dictionary stock = {}. Write add(item, qty) and sell(item, qty). sell prints Not enough and the item when there is less than qty in stock (an item never added has 0), and then changes nothing. At the end print each item and its quantity in A to Z order, or Empty if nothing was ever added.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nadd rice 10\nadd dal 5\nsell rice 3\nsell dal 6\n",
+     "out": "Not enough dal\ndal 5\nrice 7"
+    },
+    {
+     "in": "3\nadd sugar 2\nsell sugar 2\nadd oil 1\n",
+     "out": "oil 1\nsugar 0"
+    },
+    {
+     "in": "1\nsell salt 1\n",
+     "out": "Not enough salt\nEmpty"
+    },
+    {
+     "in": "0\n",
+     "out": "Empty"
+    },
+    {
+     "in": "5\nadd tea 1\nadd tea 1\nadd tea 1\nsell tea 2\nsell tea 2\n",
+     "out": "Not enough tea\ntea 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "rice 10 minus 3 is 7. dal has only 5, so selling 6 is refused. dal comes before rice in A to Z order."
+    },
+    {
+     "test": 1,
+     "why": "sugar goes down to 0 but stays in the list; oil is added after it."
+    },
+    {
+     "test": 2,
+     "why": "salt was never added, so it has 0: not enough. Nothing was added, so Empty."
+    }
+   ],
+   "hints": {
+    "idea": "Two functions share one dictionary. Do they need global?",
+    "approach": "global is only for giving a name a new value. stock[item] = ... changes what is inside the dictionary, not the name stock, so no global line is needed.",
+    "outline": "Make stock = {} at the top. add uses get with 0 and adds qty. sell checks get first, then subtracts. Read the n commands and call the right function. Print Empty or the sorted items."
+   },
+   "tutorial": {
+    "steps": [
+     "stock is global, and both functions reach the same dictionary.",
+     "stock[item] = value changes the dictionary's contents; the name stock still points to the same dictionary.",
+     "stock.get(item, 0) gives 0 for an item never added.",
+     "sorted(stock) gives the item names in A to Z order."
+    ],
+    "why": "Each command is one dictionary step, and the end sorts the k items. O(n + k log k) time and O(k) memory."
+   },
+   "mistake": {
+    "text": "Writing stock = stock + something, or making stock = {} inside a function.",
+    "why": "That gives the name a new value and makes a local stock, so the global dictionary is not changed. Change items inside it instead."
+   },
+   "solution": {
+    "python": "stock = {}\n\ndef add(item, qty):\n    stock[item] = stock.get(item, 0) + qty\n\ndef sell(item, qty):\n    if stock.get(item, 0) < qty:\n        print(\"Not enough\", item)\n    else:\n        stock[item] = stock[item] - qty\n\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"add\":\n        add(parts[1], int(parts[2]))\n    else:\n        sell(parts[1], int(parts[2]))\nif len(stock) == 0:\n    print(\"Empty\")\nfor item in sorted(stock):\n    print(item, stock[item])\n"
+   },
+   "starter": {
+    "python": "stock = {}\n# Write add(item, qty) and sell(item, qty)\n# Read the commands, then print the stock\n"
+   }
+  },
+  {
+   "id": "py-8-4-q10",
+   "display": "8.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Three tries for the PIN",
+   "prompt": "Read the right PIN on line one and a line of tries on line two. Keep wrong = 0 and locked = False global. Write attempt(pin): if the card is locked, print Locked. Else if pin is right, print Welcome and set wrong back to 0. Else add 1 to wrong and print Wrong and the count; when wrong reaches 3, also print Card locked and lock the card. Call attempt for each try.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1234\n1111 1234 0000 1111 2222 1234\n",
+     "out": "Wrong 1\nWelcome\nWrong 1\nWrong 2\nWrong 3\nCard locked\nLocked"
+    },
+    {
+     "in": "4321\n4321\n",
+     "out": "Welcome"
+    },
+    {
+     "in": "0007\n1 2 3 0007\n",
+     "out": "Wrong 1\nWrong 2\nWrong 3\nCard locked\nLocked"
+    },
+    {
+     "in": "9999\n1 9999 1 1 9999\n",
+     "out": "Wrong 1\nWelcome\nWrong 1\nWrong 2\nWelcome"
+    },
+    {
+     "in": "5555\n5 5 5 5 5\n",
+     "out": "Wrong 1\nWrong 2\nWrong 3\nCard locked\nLocked\nLocked"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One wrong, then Welcome sets wrong back to 0. Three wrong in a row lock the card, so the last right PIN only gets Locked."
+    },
+    {
+     "test": 1,
+     "why": "Right on the first try."
+    },
+    {
+     "test": 2,
+     "why": "Three wrong tries lock the card before the right PIN arrives."
+    }
+   ],
+   "hints": {
+    "idea": "Two facts must survive between calls: how many wrong tries in a row, and whether the card is locked.",
+    "approach": "Two globals changed with one line, global wrong, locked, and if, elif and else inside the function.",
+    "outline": "Read right. Set wrong and locked. In attempt: global wrong, locked; check locked first, then the right PIN, else count the wrong try and lock at 3. Call attempt for each try."
+   },
+   "tutorial": {
+    "steps": [
+     "global wrong, locked lets attempt change both outside names.",
+     "Locked is checked first, so once locked, even the right PIN is refused.",
+     "A right PIN sets wrong back to 0, so only wrong tries in a row count.",
+     "right is only read inside the function, so it needs no global."
+    ],
+    "why": "One call per try. O(n) time and O(n) memory for the n tries read."
+   },
+   "mistake": {
+    "text": "Checking the right PIN before checking locked.",
+    "why": "Then a locked card would still let the right PIN in."
+   },
+   "solution": {
+    "python": "right = input()\nwrong = 0\nlocked = False\n\ndef attempt(pin):\n    global wrong, locked\n    if locked:\n        print(\"Locked\")\n    elif pin == right:\n        print(\"Welcome\")\n        wrong = 0\n    else:\n        wrong = wrong + 1\n        print(\"Wrong\", wrong)\n        if wrong == 3:\n            print(\"Card locked\")\n            locked = True\n\nfor pin in input().split():\n    attempt(pin)\n"
+   },
+   "starter": {
+    "python": "# Read the right PIN\n# Keep wrong and locked outside, write attempt(pin), call it for each try\n"
+   }
+  },
+  {
+   "id": "py-8-4-q11",
+   "display": "Assignment 8.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Canteen counter",
+   "prompt": "The canteen menu is kept outside any function: menu = {\"idli\": 30, \"dosa\": 50, \"tea\": 15, \"vada\": 20} (prices in rupees). Keep orders = 0 and total = 0 global. Read n, then n lines like idli 2. Write order(item, qty): if item is not on the menu, print No and the item; else print item x qty = Rs. cost (like idli x2 = Rs. 60), add 1 to orders and the cost to total. At the end print Orders: and the count, then Total: Rs. and the total.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nidli 2\ndosa 1\ncoffee 1\n",
+     "out": "idli x2 = Rs. 60\ndosa x1 = Rs. 50\nNo coffee\nOrders: 2\nTotal: Rs. 110"
+    },
+    {
+     "in": "1\ntea 4\n",
+     "out": "tea x4 = Rs. 60\nOrders: 1\nTotal: Rs. 60"
+    },
+    {
+     "in": "0\n",
+     "out": "Orders: 0\nTotal: Rs. 0"
+    },
+    {
+     "in": "2\nvada 0\nTea 1\n",
+     "out": "vada x0 = Rs. 0\nNo Tea\nOrders: 1\nTotal: Rs. 0"
+    },
+    {
+     "in": "4\ntea 1\ntea 1\ndosa 3\nidli 10\n",
+     "out": "tea x1 = Rs. 15\ntea x1 = Rs. 15\ndosa x3 = Rs. 150\nidli x10 = Rs. 300\nOrders: 4\nTotal: Rs. 480"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "idli 2 x 30 = 60, dosa 50; coffee is not on the menu. 2 orders, 60 + 50 = 110."
+    },
+    {
+     "test": 1,
+     "why": "4 teas at 15 rupees: 60."
+    },
+    {
+     "test": 2,
+     "why": "No lines at all: 0 orders and Rs. 0."
+    }
+   ],
+   "hints": {
+    "idea": "The menu is only read; orders and total are changed by every order.",
+    "approach": "A global dictionary for the menu, two globals changed with global orders, total, in, and an f-string.",
+    "outline": "Make menu, orders and total at the top. In order: global orders, total; if the item is not in menu print No; else work out the cost, print the line, add to orders and total. Read n lines and call order, then print the two summary lines."
+   },
+   "tutorial": {
+    "steps": [
+     "menu is global and only read, so order needs no global line for it.",
+     "orders and total are given new values, so they need global orders, total.",
+     "item not in menu catches anything that is not sold, like coffee or Tea with a capital T.",
+     "cost is local: it is used for one order and thrown away."
+    ],
+    "why": "One dictionary look-up per order. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "menu = {\"idli\": 30, \"dosa\": 50, \"tea\": 15, \"vada\": 20}\norders = 0\ntotal = 0\n\ndef order(item, qty):\n    global orders, total\n    if item not in menu:\n        print(\"No\", item)\n    else:\n        cost = menu[item] * qty\n        print(f\"{item} x{qty} = Rs. {cost}\")\n        orders = orders + 1\n        total = total + cost\n\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    order(parts[0], int(parts[1]))\nprint(\"Orders:\", orders)\nprint(f\"Total: Rs. {total}\")\n"
+   },
+   "starter": {
+    "python": "menu = {\"idli\": 30, \"dosa\": 50, \"tea\": 15, \"vada\": 20}\n# Keep orders and total, write order(item, qty), read the orders and print the summary\n"
+   }
+  }
+ ]
+}

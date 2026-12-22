@@ -1,0 +1,770 @@
+{
+ "lesson": "py-8-6",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A ticket queue where each person asks the one in front for their place, until the first person says 1 and the answers come back down the line."
+  },
+  "example": "Nested boxes: to reach the gift, you open a box and find a smaller box inside, and you open that the same way, until the smallest box holds the gift.",
+  "name": "Recursion",
+  "definition": "A function that solves a problem by calling itself on a smaller version of it, and stops at a base case.",
+  "usedIn": "Folders inside folders on a computer, family trees, and many searching and sorting methods you will meet later."
+ },
+ "questions": [
+  {
+   "id": "py-8-6-q1",
+   "display": "8.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Countdown with recursion",
+   "prompt": "Write a recursive function countdown(n) that prints n, n - 1, down to 1, each on its own line, and then Go. When n is 0 it prints only Go. Read n (0 to 500) and call countdown(n). Use recursion, not a loop.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "3\n2\n1\nGo"
+    },
+    {
+     "in": "5\n",
+     "out": "5\n4\n3\n2\n1\nGo"
+    },
+    {
+     "in": "1\n",
+     "out": "1\nGo"
+    },
+    {
+     "in": "0\n",
+     "out": "Go"
+    },
+    {
+     "in": "100\n",
+     "out": "100\n99\n98\n97\n96\n95\n94\n93\n92\n91\n90\n89\n88\n87\n86\n85\n84\n83\n82\n81\n80\n79\n78\n77\n76\n75\n74\n73\n72\n71\n70\n69\n68\n67\n66\n65\n64\n63\n62\n61\n60\n59\n58\n57\n56\n55\n54\n53\n52\n51\n50\n49\n48\n47\n46\n45\n44\n43\n42\n41\n40\n39\n38\n37\n36\n35\n34\n33\n32\n31\n30\n29\n28\n27\n26\n25\n24\n23\n22\n21\n20\n19\n18\n17\n16\n15\n14\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nGo"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "countdown(3) prints 3 and calls countdown(2), which prints 2, and so on until countdown(0) prints Go."
+    },
+    {
+     "test": 1,
+     "why": "Five numbers, then Go."
+    },
+    {
+     "test": 2,
+     "why": "1, then countdown(0) prints Go."
+    }
+   ],
+   "hints": {
+    "idea": "Printing n and then counting down from n - 1 is the same job on a smaller number.",
+    "approach": "A base case n == 0 that prints Go, and a recursive case that prints n and calls countdown(n - 1).",
+    "outline": "If n is 0, print Go. Else print n and call countdown(n - 1). Read n and call countdown."
+   },
+   "tutorial": {
+    "steps": [
+     "countdown(0) is the base case: it prints Go and calls nothing.",
+     "Every other call prints its own n first.",
+     "Then it hands the rest of the job to countdown(n - 1).",
+     "n gets 1 smaller each call, so it always reaches 0."
+    ],
+    "why": "One call per number, and n calls wait on the call stack. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "python": "def countdown(n):\n    if n == 0:\n        print(\"Go\")\n    else:\n        print(n)\n        countdown(n - 1)\n\ncountdown(int(input()))\n"
+   },
+   "starter": {
+    "python": "# Write countdown(n) with recursion\n# Read n and call it\n"
+   }
+  },
+  {
+   "id": "py-8-6-q2",
+   "display": "8.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Sum from 1 to n",
+   "prompt": "Write a recursive function total(n) that returns 1 + 2 + ... + n, with total(0) = 0. Read n (0 to 800) and print total(n). Use recursion, not a loop or a formula.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n",
+     "out": "15"
+    },
+    {
+     "in": "10\n",
+     "out": "55"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "800\n",
+     "out": "320400"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "total(5) is 5 + total(4), and so on down to total(0) = 0: 5 + 4 + 3 + 2 + 1 = 15."
+    },
+    {
+     "test": 1,
+     "why": "The numbers 1 to 10 add up to 55."
+    },
+    {
+     "test": 2,
+     "why": "total(1) is 1 + total(0) = 1."
+    }
+   ],
+   "hints": {
+    "idea": "The sum up to n is n plus the sum up to n - 1.",
+    "approach": "Base case total(0) returns 0; recursive case returns n + total(n - 1).",
+    "outline": "If n is 0, return 0. Else return n + total(n - 1). Read n and print total(n)."
+   },
+   "tutorial": {
+    "steps": [
+     "total(0) = 0 needs no more calls.",
+     "total(n) trusts total(n - 1) to give the sum of the smaller numbers.",
+     "It adds n to that answer and returns it.",
+     "800 waiting calls is still under Python's limit of about 1000."
+    ],
+    "why": "One call per number. O(n) time and O(n) memory for the waiting calls."
+   },
+   "mistake": {
+    "text": "Forgetting return before n + total(n - 1).",
+    "why": "The sum is worked out and then thrown away, and the function gives back None."
+   },
+   "solution": {
+    "python": "def total(n):\n    if n == 0:\n        return 0\n    return n + total(n - 1)\n\nprint(total(int(input())))\n"
+   },
+   "starter": {
+    "python": "# Write total(n) with recursion\n# Read n and print total(n)\n"
+   }
+  },
+  {
+   "id": "py-8-6-q3",
+   "display": "8.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Power by recursion",
+   "prompt": "Write a recursive function power(b, e) that returns b multiplied by itself e times, with power(b, 0) = 1. Read b and e (e from 0 to 100) on one line and print power(b, e). Do not use **.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2 10\n",
+     "out": "1024"
+    },
+    {
+     "in": "3 4\n",
+     "out": "81"
+    },
+    {
+     "in": "5 0\n",
+     "out": "1"
+    },
+    {
+     "in": "0 5\n",
+     "out": "0"
+    },
+    {
+     "in": "-2 3\n",
+     "out": "-8"
+    },
+    {
+     "in": "10 50\n",
+     "out": "100000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 multiplied 10 times is 1024."
+    },
+    {
+     "test": 1,
+     "why": "3 * 3 * 3 * 3 = 81."
+    },
+    {
+     "test": 2,
+     "why": "Anything to the power 0 is 1: the base case."
+    }
+   ],
+   "hints": {
+    "idea": "b to the power e is b times (b to the power e - 1).",
+    "approach": "Base case e == 0 returns 1; the recursive case makes e one smaller.",
+    "outline": "If e is 0, return 1. Else return b * power(b, e - 1). Read b and e and print."
+   },
+   "tutorial": {
+    "steps": [
+     "power(b, 0) = 1 is the base case.",
+     "Only e gets smaller; b stays the same in every call.",
+     "Each call multiplies one more b onto the answer that comes back.",
+     "A negative b is fine: -2 * -2 * -2 = -8."
+    ],
+    "why": "One call per step of e. O(e) time and O(e) memory for the waiting calls."
+   },
+   "solution": {
+    "python": "def power(b, e):\n    if e == 0:\n        return 1\n    return b * power(b, e - 1)\n\nparts = input().split()\nprint(power(int(parts[0]), int(parts[1])))\n"
+   },
+   "starter": {
+    "python": "# Write power(b, e) with recursion\n# Read b and e and print the power\n"
+   }
+  },
+  {
+   "id": "py-8-6-q4",
+   "display": "8.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count up with recursion",
+   "prompt": "Write a recursive function count_up(n) that prints 1, 2, up to n, each on its own line. Hint: let the smaller call print first. Read n (1 to 500) and call count_up(n). Use recursion, not a loop.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "1\n2\n3"
+    },
+    {
+     "in": "5\n",
+     "out": "1\n2\n3\n4\n5"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "2\n",
+     "out": "1\n2"
+    },
+    {
+     "in": "50\n",
+     "out": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "count_up(3) first lets count_up(2) print 1 and 2, then prints 3."
+    },
+    {
+     "test": 1,
+     "why": "1 to 5, smallest first."
+    },
+    {
+     "test": 2,
+     "why": "count_up(1) calls count_up(0), which does nothing, then prints 1."
+    }
+   ],
+   "hints": {
+    "idea": "To print 1 to n, first print 1 to n - 1, then print n.",
+    "approach": "Call first, print after: the print runs as the answers come back up.",
+    "outline": "If n is 0, return without printing. Else call count_up(n - 1), then print n. Read n and call it."
+   },
+   "tutorial": {
+    "steps": [
+     "count_up(0) is the base case: it simply returns.",
+     "Each call waits for the smaller call to finish its printing.",
+     "Only then does it print its own n.",
+     "So the deepest call prints first, and the numbers come out in order."
+    ],
+    "why": "One call per number. O(n) time and O(n) memory for the waiting calls."
+   },
+   "mistake": {
+    "text": "Printing n before the call.",
+    "why": "Then the numbers come out from n down to 1, the wrong way round."
+   },
+   "solution": {
+    "python": "def count_up(n):\n    if n == 0:\n        return\n    count_up(n - 1)\n    print(n)\n\ncount_up(int(input()))\n"
+   },
+   "starter": {
+    "python": "# Write count_up(n) with recursion\n# Read n and call it\n"
+   }
+  },
+  {
+   "id": "py-8-6-q5",
+   "display": "8.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Digit sum by recursion",
+   "prompt": "Write a recursive function digit_sum(n) that returns the sum of the digits of a whole number n (0 or more). A number below 10 is its own digit sum. Read n and print digit_sum(n). Use recursion, not a loop.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1234\n",
+     "out": "10"
+    },
+    {
+     "in": "9\n",
+     "out": "9"
+    },
+    {
+     "in": "505\n",
+     "out": "10"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "99999999999999999999\n",
+     "out": "180"
+    },
+    {
+     "in": "1000000\n",
+     "out": "1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 + digit_sum(123), then 3 + digit_sum(12), then 2 + digit_sum(1) = 2 + 1: 10."
+    },
+    {
+     "test": 1,
+     "why": "One digit: the base case gives 9."
+    },
+    {
+     "test": 2,
+     "why": "5 + 0 + 5 = 10."
+    }
+   ],
+   "hints": {
+    "idea": "The digit sum is the last digit plus the digit sum of the rest.",
+    "approach": "n % 10 is the last digit and n // 10 is the rest; base case n < 10.",
+    "outline": "If n < 10, return n. Else return n % 10 + digit_sum(n // 10). Read n and print."
+   },
+   "tutorial": {
+    "steps": [
+     "A one-digit number is its own answer.",
+     "n // 10 has one digit fewer, so every call is smaller.",
+     "Each call adds its last digit to the answer from the rest.",
+     "20 nines give 20 * 9 = 180."
+    ],
+    "why": "One call per digit. O(d) time and O(d) memory, where d is the number of digits."
+   },
+   "solution": {
+    "python": "def digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 10)\n\nprint(digit_sum(int(input())))\n"
+   },
+   "starter": {
+    "python": "# Write digit_sum(n) with recursion\n# Read n and print the digit sum\n"
+   }
+  },
+  {
+   "id": "py-8-6-q6",
+   "display": "8.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Reverse a word by recursion",
+   "prompt": "Write a recursive function reverse(s) that returns the text s backwards. A text of 0 or 1 characters is its own reverse. Read a word (up to 500 characters) and print reverse(word). Use recursion, not [::-1] or a loop.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n",
+     "out": "ahsA"
+    },
+    {
+     "in": "racecar\n",
+     "out": "racecar"
+    },
+    {
+     "in": "Hi\n",
+     "out": "iH"
+    },
+    {
+     "in": "x\n",
+     "out": "x"
+    },
+    {
+     "in": "Hyderabad\n",
+     "out": "dabaredyH"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "reverse(\"sha\") is ahs, then the first letter A goes at the end: ahsA."
+    },
+    {
+     "test": 1,
+     "why": "racecar reads the same both ways."
+    },
+    {
+     "test": 2,
+     "why": "reverse(\"i\") is i, then H goes at the end: iH."
+    }
+   ],
+   "hints": {
+    "idea": "The reverse of a word is the reverse of the rest, then the first letter.",
+    "approach": "Slicing s[1:] makes the text one character shorter each call.",
+    "outline": "If len(s) <= 1, return s. Else return reverse(s[1:]) + s[0]. Read the word and print."
+   },
+   "tutorial": {
+    "steps": [
+     "A text of 0 or 1 characters is the base case.",
+     "s[1:] is everything after the first character, so it is shorter.",
+     "The first character s[0] is added after the reversed rest.",
+     "The answers build up as the calls return."
+    ],
+    "why": "Each call makes a new shorter text. O(n * n) time and O(n * n) memory in total for the n slices."
+   },
+   "solution": {
+    "python": "def reverse(s):\n    if len(s) <= 1:\n        return s\n    return reverse(s[1:]) + s[0]\n\nprint(reverse(input()))\n"
+   },
+   "starter": {
+    "python": "# Write reverse(s) with recursion\n# Read a word and print it backwards\n"
+   }
+  },
+  {
+   "id": "py-8-6-q7",
+   "display": "8.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Fibonacci number",
+   "prompt": "The Fibonacci numbers start 0, 1, and each next one is the sum of the two before: 0, 1, 1, 2, 3, 5, 8, ... Write a recursive function fib(n) with fib(0) = 0 and fib(1) = 1. Read n (0 to 20) and print fib(n).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\n",
+     "out": "8"
+    },
+    {
+     "in": "10\n",
+     "out": "55"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "2\n",
+     "out": "1"
+    },
+    {
+     "in": "20\n",
+     "out": "6765"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0, 1, 1, 2, 3, 5, 8: place 6 holds 8."
+    },
+    {
+     "test": 1,
+     "why": "Place 10 holds 55."
+    },
+    {
+     "test": 2,
+     "why": "fib(1) is a base case: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Each Fibonacci number is built from the two before it.",
+    "approach": "Two base cases, fib(0) and fib(1), and a recursive case with two calls.",
+    "outline": "If n < 2, return n. Else return fib(n - 1) + fib(n - 2). Read n and print."
+   },
+   "tutorial": {
+    "steps": [
+     "n < 2 covers both base cases: fib(0) = 0 and fib(1) = 1.",
+     "Every other call makes two smaller calls.",
+     "Both inputs are smaller, so the calls always reach a base case.",
+     "The same small values are worked out many times, which is why n stays small here."
+    ],
+    "why": "The number of calls roughly doubles with each step of n. O(2 to the power n) time and O(n) memory for the waiting calls."
+   },
+   "mistake": {
+    "text": "Writing only one base case, if n == 0.",
+    "why": "Then fib(1) calls fib(0) and fib(-1), and the negative numbers never stop."
+   },
+   "solution": {
+    "python": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(int(input())))\n"
+   },
+   "starter": {
+    "python": "# Write fib(n) with recursion\n# Read n and print fib(n)\n"
+   }
+  },
+  {
+   "id": "py-8-6-q8",
+   "display": "8.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Palindrome by recursion",
+   "prompt": "Write a recursive function is_pal(s) that returns True when s reads the same backwards: a text of 0 or 1 characters is a palindrome; otherwise the first and last characters must match and the middle must be a palindrome. Read a word, make it small letters, and print Yes or No. Use recursion, not [::-1].",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Madam\n",
+     "out": "Yes"
+    },
+    {
+     "in": "Kiran\n",
+     "out": "No"
+    },
+    {
+     "in": "abba\n",
+     "out": "Yes"
+    },
+    {
+     "in": "a\n",
+     "out": "Yes"
+    },
+    {
+     "in": "ab\n",
+     "out": "No"
+    },
+    {
+     "in": "Malayalam\n",
+     "out": "Yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "madam: m and m match, then ada: a and a match, then d is one character: Yes."
+    },
+    {
+     "test": 1,
+     "why": "k and n differ at once: No."
+    },
+    {
+     "test": 2,
+     "why": "a and a match, then bb, then the empty middle: Yes."
+    }
+   ],
+   "hints": {
+    "idea": "Look at the two ends, then the same question on the middle.",
+    "approach": "Base case: length 0 or 1. Check s[0] against s[-1], then call on s[1:-1].",
+    "outline": "If len(s) <= 1 return True. If the ends differ return False. Else return is_pal of the middle. Read, lower and print Yes or No."
+   },
+   "tutorial": {
+    "steps": [
+     "Short texts are palindromes: the base case.",
+     "Different ends mean No straight away, with no more calls.",
+     "s[1:-1] drops both ends, so the text gets 2 shorter each call.",
+     "lower() first, so Madam counts."
+    ],
+    "why": "About n / 2 calls, each making a shorter slice. O(n * n) time and O(n * n) memory in total for the slices."
+   },
+   "solution": {
+    "python": "def is_pal(s):\n    if len(s) <= 1:\n        return True\n    if s[0] != s[-1]:\n        return False\n    return is_pal(s[1:-1])\n\nif is_pal(input().lower()):\n    print(\"Yes\")\nelse:\n    print(\"No\")\n"
+   },
+   "starter": {
+    "python": "# Write is_pal(s) with recursion\n# Read the word and print Yes or No\n"
+   }
+  },
+  {
+   "id": "py-8-6-q9",
+   "display": "8.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "GCD and LCM",
+   "prompt": "The greatest common divisor (GCD) of two numbers is the biggest number that divides both. Euclid's rule: gcd(a, 0) = a, and otherwise gcd(a, b) = gcd(b, a % b). Write gcd recursively. Read two positive whole numbers and print GCD: and the gcd, then LCM: and the least common multiple, a * b // gcd.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "12 18\n",
+     "out": "GCD: 6\nLCM: 36"
+    },
+    {
+     "in": "7 5\n",
+     "out": "GCD: 1\nLCM: 35"
+    },
+    {
+     "in": "100 25\n",
+     "out": "GCD: 25\nLCM: 100"
+    },
+    {
+     "in": "1 1\n",
+     "out": "GCD: 1\nLCM: 1"
+    },
+    {
+     "in": "1071 462\n",
+     "out": "GCD: 21\nLCM: 23562"
+    },
+    {
+     "in": "13 13\n",
+     "out": "GCD: 13\nLCM: 13"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "gcd(12, 18) becomes gcd(18, 12), gcd(12, 6), gcd(6, 0) = 6. LCM is 12 * 18 // 6 = 36."
+    },
+    {
+     "test": 1,
+     "why": "7 and 5 share only 1, so the LCM is 35."
+    },
+    {
+     "test": 2,
+     "why": "25 divides 100, so the GCD is 25 and the LCM is 100."
+    }
+   ],
+   "hints": {
+    "idea": "Euclid's rule turns a big question into the same question on smaller numbers.",
+    "approach": "Base case b == 0 returns a; recursive case calls gcd(b, a % b).",
+    "outline": "Write gcd from the rule. Read a and b, keep g = gcd(a, b), and print the GCD and a * b // g."
+   },
+   "tutorial": {
+    "steps": [
+     "a % b is always smaller than b, so the second number shrinks every call.",
+     "When it reaches 0, the first number is the answer.",
+     "If a is smaller than b, the first call simply swaps them.",
+     "The LCM uses the GCD, so gcd is worked out once and kept in g."
+    ],
+    "why": "The numbers shrink fast. O(log m) time and O(log m) memory for the waiting calls, where m is the smaller number."
+   },
+   "solution": {
+    "python": "def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\nparts = input().split()\na = int(parts[0])\nb = int(parts[1])\ng = gcd(a, b)\nprint(\"GCD:\", g)\nprint(\"LCM:\", a * b // g)\n"
+   },
+   "starter": {
+    "python": "# Write gcd(a, b) with recursion\n# Read a and b, print the GCD and the LCM\n"
+   }
+  },
+  {
+   "id": "py-8-6-q10",
+   "display": "8.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Binary of a number",
+   "prompt": "Write a recursive function to_binary(n) that returns the binary form of a whole number n (0 or more) as text: 0 and 1 are their own binary form; otherwise it is the binary form of n // 2 followed by the last bit n % 2. Read n and print to_binary(n).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "10\n",
+     "out": "1010"
+    },
+    {
+     "in": "5\n",
+     "out": "101"
+    },
+    {
+     "in": "255\n",
+     "out": "11111111"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "1024\n",
+     "out": "10000000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 // 2 = 5 gives 101, and 10 % 2 = 0 is added: 1010."
+    },
+    {
+     "test": 1,
+     "why": "5 // 2 = 2 gives 10, and 5 % 2 = 1 is added: 101."
+    },
+    {
+     "test": 2,
+     "why": "255 is eight 1s in binary."
+    }
+   ],
+   "hints": {
+    "idea": "The last binary digit of n is n % 2, and the digits before it are the binary form of n // 2.",
+    "approach": "Base case n < 2 returns str(n); the recursive case joins texts with +.",
+    "outline": "If n < 2, return str(n). Else return to_binary(n // 2) + str(n % 2). Read n and print."
+   },
+   "tutorial": {
+    "steps": [
+     "n // 2 is about half of n, so the calls get small quickly.",
+     "The base case gives the first digit, always 1 for n of 1 or more.",
+     "Each returning call adds one more digit at the end.",
+     "str turns each digit into text so + joins them."
+    ],
+    "why": "One call per binary digit. O(log n) time and O(log n) memory."
+   },
+   "mistake": {
+    "text": "Writing str(n % 2) + to_binary(n // 2).",
+    "why": "That puts the last digit first, so 10 would show 0101 instead of 1010."
+   },
+   "solution": {
+    "python": "def to_binary(n):\n    if n < 2:\n        return str(n)\n    return to_binary(n // 2) + str(n % 2)\n\nprint(to_binary(int(input())))\n"
+   },
+   "starter": {
+    "python": "# Write to_binary(n) with recursion\n# Read n and print its binary form\n"
+   }
+  },
+  {
+   "id": "py-8-6-q11",
+   "display": "Assignment 8.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Tower of Hanoi",
+   "prompt": "There are three rods A, B and C, and n discs of different sizes on rod A, biggest at the bottom. Move them all to rod C, one disc at a time, never putting a bigger disc on a smaller one. Write a recursive function hanoi(n, start, end, spare) that prints each move as Move disc k from X to Y and returns the number of moves. Read n (1 to 6), call hanoi(n, \"A\", \"C\", \"B\") and then print Moves: and the count.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "Move disc 1 from A to C\nMoves: 1"
+    },
+    {
+     "in": "2\n",
+     "out": "Move disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMoves: 3"
+    },
+    {
+     "in": "3\n",
+     "out": "Move disc 1 from A to C\nMove disc 2 from A to B\nMove disc 1 from C to B\nMove disc 3 from A to C\nMove disc 1 from B to A\nMove disc 2 from B to C\nMove disc 1 from A to C\nMoves: 7"
+    },
+    {
+     "in": "4\n",
+     "out": "Move disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMove disc 3 from A to B\nMove disc 1 from C to A\nMove disc 2 from C to B\nMove disc 1 from A to B\nMove disc 4 from A to C\nMove disc 1 from B to C\nMove disc 2 from B to A\nMove disc 1 from C to A\nMove disc 3 from B to C\nMove disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMoves: 15"
+    },
+    {
+     "in": "6\n",
+     "out": "Move disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMove disc 3 from A to B\nMove disc 1 from C to A\nMove disc 2 from C to B\nMove disc 1 from A to B\nMove disc 4 from A to C\nMove disc 1 from B to C\nMove disc 2 from B to A\nMove disc 1 from C to A\nMove disc 3 from B to C\nMove disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMove disc 5 from A to B\nMove disc 1 from C to A\nMove disc 2 from C to B\nMove disc 1 from A to B\nMove disc 3 from C to A\nMove disc 1 from B to C\nMove disc 2 from B to A\nMove disc 1 from C to A\nMove disc 4 from C to B\nMove disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMove disc 3 from A to B\nMove disc 1 from C to A\nMove disc 2 from C to B\nMove disc 1 from A to B\nMove disc 6 from A to C\nMove disc 1 from B to C\nMove disc 2 from B to A\nMove disc 1 from C to A\nMove disc 3 from B to C\nMove disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMove disc 4 from B to A\nMove disc 1 from C to A\nMove disc 2 from C to B\nMove disc 1 from A to B\nMove disc 3 from C to A\nMove disc 1 from B to C\nMove disc 2 from B to A\nMove disc 1 from C to A\nMove disc 5 from B to C\nMove disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMove disc 3 from A to B\nMove disc 1 from C to A\nMove disc 2 from C to B\nMove disc 1 from A to B\nMove disc 4 from A to C\nMove disc 1 from B to C\nMove disc 2 from B to A\nMove disc 1 from C to A\nMove disc 3 from B to C\nMove disc 1 from A to B\nMove disc 2 from A to C\nMove disc 1 from B to C\nMoves: 63"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One disc goes straight from A to C: 1 move."
+    },
+    {
+     "test": 1,
+     "why": "Disc 1 goes out of the way to B, disc 2 goes to C, disc 1 goes on top of it: 3 moves."
+    },
+    {
+     "test": 2,
+     "why": "Two discs to B (3 moves), disc 3 to C, two discs onto C (3 moves): 7 moves."
+    }
+   ],
+   "hints": {
+    "idea": "To move n discs, first move the n - 1 smaller ones out of the way, then the biggest, then the n - 1 back on top.",
+    "approach": "Two recursive calls with the rods swapped, a print between them, and a base case n == 0 that does nothing and returns 0.",
+    "outline": "If n is 0 return 0. Else move n - 1 discs from start to spare (using end), print the move of disc n from start to end, move n - 1 discs from spare to end (using start), and return the two counts plus 1."
+   },
+   "tutorial": {
+    "steps": [
+     "hanoi(0, ...) is the base case: no discs, no moves.",
+     "The first call clears the n - 1 smaller discs onto the spare rod.",
+     "Then disc n, the biggest, moves straight to the end rod.",
+     "The second call puts the n - 1 discs on top of it. Moves for n discs are 2 times the moves for n - 1, plus 1."
+    ],
+    "why": "Each disc count doubles the moves: 2 to the power n minus 1 moves. O(2 to the power n) time and O(n) memory for the waiting calls."
+   },
+   "solution": {
+    "python": "def hanoi(n, start, end, spare):\n    if n == 0:\n        return 0\n    before = hanoi(n - 1, start, spare, end)\n    print(f\"Move disc {n} from {start} to {end}\")\n    after = hanoi(n - 1, spare, end, start)\n    return before + 1 + after\n\nmoves = hanoi(int(input()), \"A\", \"C\", \"B\")\nprint(\"Moves:\", moves)\n"
+   },
+   "starter": {
+    "python": "# Write hanoi(n, start, end, spare) with recursion\n# Read n, solve it from A to C, then print the number of moves\n"
+   }
+  }
+ ]
+}

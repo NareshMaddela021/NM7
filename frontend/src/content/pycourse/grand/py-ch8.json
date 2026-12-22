@@ -1,0 +1,78 @@
+{
+ "chapter": "py-ch8",
+ "finished": true,
+ "problem": {
+  "id": "py-ch8-grand",
+  "display": "Grand assignment 8",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Class report",
+  "prompt": "A teacher wants a class report. Read n, then n lines, each a student's name followed by one or more marks. Write small functions: total(marks), average(marks) that uses total, grade(avg, pass_mark=35) that returns A for 75 or more, B for 50 or more, C for pass_mark or more, else F, and report(name, marks) that returns a line like Asha: total 240, average 80.00, grade A. Keep a global count of students who did not get F. Print one report line per student, then Passed: k of n, then Topper: and the name with the highest average and that average with 2 decimals in brackets (the first one if there is a tie), or Topper: none when n is 0.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "3\nAsha 80 90 70\nRavi 45 55\nKiran 20 30 40 10\n",
+    "out": "Asha: total 240, average 80.00, grade A\nRavi: total 100, average 50.00, grade B\nKiran: total 100, average 25.00, grade F\nPassed: 2 of 3\nTopper: Asha (80.00)"
+   },
+   {
+    "in": "1\nPriya 35\n",
+    "out": "Priya: total 35, average 35.00, grade C\nPassed: 1 of 1\nTopper: Priya (35.00)"
+   },
+   {
+    "in": "2\nArun 60 61\nBala 61 60\n",
+    "out": "Arun: total 121, average 60.50, grade B\nBala: total 121, average 60.50, grade B\nPassed: 2 of 2\nTopper: Arun (60.50)"
+   },
+   {
+    "in": "0\n",
+    "out": "Passed: 0 of 0\nTopper: none"
+   },
+   {
+    "in": "2\nMeena 34 35\nArjun 100 100 100\n",
+    "out": "Meena: total 69, average 34.50, grade F\nArjun: total 300, average 100.00, grade A\nPassed: 1 of 2\nTopper: Arjun (100.00)"
+   },
+   {
+    "in": "4\nS1 74 76\nS2 49 50 51\nS3 99\nS4 0 0 0 0\n",
+    "out": "S1: total 150, average 75.00, grade A\nS2: total 150, average 50.00, grade B\nS3: total 99, average 99.00, grade A\nS4: total 0, average 0.00, grade F\nPassed: 3 of 4\nTopper: S3 (99.00)"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Asha averages 80.00 (A), Ravi 50.00 (B), Kiran 25.00 (F). Two did not get F, and Asha has the highest average."
+   },
+   {
+    "test": 1,
+    "why": "One mark of 35 is exactly the pass mark: C, and Priya is the topper."
+   },
+   {
+    "test": 2,
+    "why": "Both average 60.50; Arun comes first, so Arun is the topper."
+   }
+  ],
+  "hints": {
+   "idea": "Each part of a line is its own small job; build the report out of them.",
+   "approach": "Functions that call functions, a default argument pass_mark=35, a global counter changed with global, a list of marks from split, and f-strings with .2f.",
+   "outline": "Write total, average on top of it, grade with the default pass mark, and report that uses average and grade and counts the passes with global passed. Read n. For each line, make the list of marks from parts[1:], print report, and keep the best average and its name. Print the passed line and the topper."
+  },
+  "tutorial": {
+   "steps": [
+    "total adds; average divides total by how many marks there are, so a student can have any number of marks.",
+    "grade(avg) uses the default pass_mark of 35 because the call does not give one.",
+    "report needs global passed because it gives the outside counter a new value.",
+    "Using > for the topper keeps the first student when averages tie.",
+    "When n is 0 there is no topper, so print Topper: none."
+   ],
+   "why": "Every mark is added a few times, a fixed number per mark. O(m) time and O(k) memory, where m is the number of marks in all and k the most marks on one line."
+  },
+  "mistake": {
+   "text": "Writing grade(avg, pass_mark) with no default and calling grade(avg).",
+   "why": "Python stops with TypeError because pass_mark has no value. Give it a default: pass_mark=35."
+  },
+  "solution": {
+   "python": "passed = 0\n\ndef total(marks):\n    s = 0\n    for m in marks:\n        s = s + m\n    return s\n\ndef average(marks):\n    return total(marks) / len(marks)\n\ndef grade(avg, pass_mark=35):\n    if avg >= 75:\n        return \"A\"\n    elif avg >= 50:\n        return \"B\"\n    elif avg >= pass_mark:\n        return \"C\"\n    return \"F\"\n\ndef report(name, marks):\n    global passed\n    avg = average(marks)\n    g = grade(avg)\n    if g != \"F\":\n        passed = passed + 1\n    return f\"{name}: total {total(marks)}, average {avg:.2f}, grade {g}\"\n\nn = int(input())\ntop = \"none\"\nbest = -1\nfor i in range(n):\n    parts = input().split()\n    marks = []\n    for word in parts[1:]:\n        marks.append(int(word))\n    print(report(parts[0], marks))\n    if average(marks) > best:\n        best = average(marks)\n        top = parts[0]\nprint(\"Passed:\", passed, \"of\", n)\nif n == 0:\n    print(\"Topper: none\")\nelse:\n    print(f\"Topper: {top} ({best:.2f})\")\n"
+  },
+  "starter": {
+   "python": "# Write total, average, grade (pass_mark=35 by default) and report\n# Count the passes in a global, read the class, print the reports, the passed line and the topper\n"
+  }
+ }
+}

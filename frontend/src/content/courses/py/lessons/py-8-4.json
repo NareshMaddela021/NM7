@@ -1,0 +1,350 @@
+{
+ "id": "py-8-4",
+ "course": "py",
+ "chapter": 8,
+ "n": 4,
+ "title": "Scope: local and global",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student tells where a name can be used: names made inside a function are local and vanish after the call, names made outside are global and can be read anywhere, and global lets a function change one.",
+ "words": [
+  {
+   "te": "స్థానిక పేరు",
+   "en": "local variable",
+   "meaning": "A name made inside a function. It exists only while that call runs."
+  },
+  {
+   "te": "అందరికీ కనిపించే పేరు",
+   "en": "global variable",
+   "meaning": "A name made outside every function. Any part of the program can read it."
+  },
+  {
+   "te": "పేరు కనిపించే పరిధి",
+   "en": "scope",
+   "meaning": "The part of a program where a name can be seen and used."
+  },
+  {
+   "te": "బయటి పేరును మార్చే మాట",
+   "en": "global keyword",
+   "meaning": "Writing global and a name inside a function lets that function give the outside name a new value."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "visits = 0\ndef visit(name):\n    global visits\n    visits = visits + 1\n    msg = \"Welcome \" + name\n    print(msg)\nvisit(\"Asha\")\nvisit(\"Ravi\")\nprint(\"Visits:\", visits)\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "visits = 0\ndef visit(name):\n    # the global line is missing here\n    visits = visits + 1\n    msg = \"Welcome \" + name\n    print(msg)\nvisit(\"Asha\")\nvisit(\"Ravi\")\nprint(\"Visits:\", visits)\n"
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A notice board and a rough sheet",
+   "trace": [
+    0,
+    1
+   ],
+   "text": "Picture a college office. A notice board in the corridor shows the number of visitors, and everyone who walks by can read it. Inside the office, the clerk scribbles on a rough sheet and throws it in the bin when the work is done. In our program the box visits, made outside the function, is the notice board. The function visit is the office room.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "visits",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "visits",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "The first visit",
+   "trace": [
+    2,
+    2
+   ],
+   "text": "visit(\"Asha\") runs the function. The line global visits tells Python: when I say visits here, I mean the board outside. So visits goes from 0 to 1. The function also makes msg, its rough sheet, and prints Welcome Asha. Now look at the tracker after the call: visits is there, msg is not. msg was made inside the function, so it was thrown away when the call ended.",
+   "frames": [
+    {
+     "line": "L7",
+     "vars": [
+      [
+       "visits",
+       1
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Welcome Asha"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "The second visit",
+   "trace": [
+    3,
+    3
+   ],
+   "reveal": [
+    4,
+    4
+   ],
+   "text": "visit(\"Ravi\") runs the same steps again. A fresh msg is made, used and thrown away, and the same visits outside goes up once more. The last line prints the count.",
+   "guess": {
+    "question": "What does the last line show?",
+    "options": [
+     "Visits: 1",
+     "Visits: 2",
+     "Visits: 0"
+    ],
+    "answer": 1,
+    "right": "Yes. Both calls changed the same visits outside the function, so it went 0, 1, 2.",
+    "wrong": "Each call adds 1 to the one visits outside the function, because of global visits. Two calls make it 2."
+   },
+   "frames": [
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "visits",
+       2
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Welcome Asha",
+        "Welcome Ravi"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L9",
+     "vars": [
+      [
+       "visits",
+       2
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Welcome Asha",
+        "Welcome Ravi",
+        "Visits: 2"
+       ],
+       "cur": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: forgetting global",
+   "trace": [
+    0,
+    2
+   ],
+   "text": "Here line 3 no longer says global visits. Now the line visits = visits + 1 makes Python treat visits as the function's own inside name. To work out the right side it must read that inside visits first, but it has no value yet. So the program stops on line 4 with UnboundLocalError. Reading an outside name needs nothing special; giving it a new value inside a function needs global.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "visits",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "visits",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "visits",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [],
+       "error": "Line 4: UnboundLocalError: cannot access local variable 'visits' where it is not associated with a value"
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L3",
+    "text": {
+     "python": "    # the global line is missing here"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Local, global and scope",
+   "trace": [
+    4,
+    4
+   ],
+   "text": "Now the names. A name made inside a function, like msg, is a local variable: it lives only during the call. A name made outside every function, like visits, is a global variable: any function can read it. The part of the program where a name can be seen is its scope. The word global inside a function is the global keyword: it lets the function give an outside name a new value. Use it rarely; returning a value is usually clearer.",
+   "frames": [
+    {
+     "line": "L9",
+     "vars": [
+      [
+       "visits",
+       2
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Welcome Asha",
+        "Welcome Ravi",
+        "Visits: 2"
+       ],
+       "cur": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A name made inside a function is local: it disappears when the call ends.",
+  "A name made outside every function is global: a function can read it without anything special.",
+  "To give a global name a new value inside a function, write global and the name first.",
+  "Parameters are local too: changing one inside does not change the value outside.",
+  "Prefer return over global when you can: the program is easier to follow."
+ ],
+ "recap": [
+  "Inside names stay inside; outside names can be read everywhere.",
+  "Giving a name a value inside a function makes it local, unless you write global.",
+  "Returning a value is usually better than changing a global."
+ ],
+ "code": {
+  "python": [
+   [
+    "L1",
+    "visits = 0"
+   ],
+   [
+    "L2",
+    "def visit(name):"
+   ],
+   [
+    "L3",
+    "    global visits"
+   ],
+   [
+    "L4",
+    "    visits = visits + 1"
+   ],
+   [
+    "L5",
+    "    msg = \"Welcome \" + name"
+   ],
+   [
+    "L6",
+    "    print(msg)"
+   ],
+   [
+    "L7",
+    "visit(\"Asha\")"
+   ],
+   [
+    "L8",
+    "visit(\"Ravi\")"
+   ],
+   [
+    "L9",
+    "print(\"Visits:\", visits)"
+   ]
+  ]
+ }
+}

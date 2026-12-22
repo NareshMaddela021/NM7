@@ -1,0 +1,284 @@
+{
+ "id": "py-8-5",
+ "course": "py",
+ "chapter": 8,
+ "n": 5,
+ "title": "Functions calling functions",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student splits a task into small functions, lets one function call another, and follows how each call waits for the one it called to return.",
+ "words": [
+  {
+   "te": "సహాయ ఫంక్షన్",
+   "en": "helper function",
+   "meaning": "A small function that does one job for another function."
+  },
+  {
+   "te": "లోపలి పిలుపు",
+   "en": "nested call",
+   "meaning": "A call made inside another function; the outer one waits until the inner one returns."
+  },
+  {
+   "te": "చిన్న ముక్కలుగా విభజించడం",
+   "en": "decomposition",
+   "meaning": "Breaking one big task into small functions, each with one job."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "def square(x):\n    return x * x\ndef sum_squares(a, b):\n    first = square(a)\n    second = square(b)\n    return first + second\ntotal = sum_squares(3, 4)\nprint(\"Total:\", total)\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "def square(x):\n    return x * x\ndef sum_squares(a, b):\n    first = square(a)\n    second = square(b)\n    print(first + second)\ntotal = sum_squares(3, 4)\nprint(\"Total:\", total)\n"
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Asking a friend for help",
+   "trace": [
+    0,
+    0
+   ],
+   "text": "Asha runs a juice stall. For every glass she needs crushed ice, so she asks Ravi to crush it. She waits, takes the ice from Ravi, and then finishes the juice. Ravi does one small job; Asha does the bigger job and uses Ravi's help. Our program works the same way with two functions.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "Two definitions, nothing runs yet",
+   "trace": [
+    1,
+    1
+   ],
+   "text": "Line 1 makes the function square: give it a number and it returns that number times itself. Line 3 makes sum_squares, which uses square inside it. Defining them runs nothing. It is fine that sum_squares mentions square, because square already exists by the time sum_squares is called.",
+   "frames": [
+    {
+     "line": "L3",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "One call starts two more",
+   "trace": [
+    1,
+    1
+   ],
+   "reveal": [
+    2,
+    2
+   ],
+   "text": "Line 7 calls sum_squares(3, 4), so a is 3 and b is 4. Its first line calls square(3): sum_squares pauses right there, square works, and its answer comes back into first. Then square(4) runs the same way and its answer goes into second. Only then does sum_squares add them and return.",
+   "guess": {
+    "question": "What will total be?",
+    "options": [
+     "7",
+     "25",
+     "49"
+    ],
+    "answer": 1,
+    "right": "Yes. square(3) returns 9 and square(4) returns 16, and 9 + 16 is 25.",
+    "wrong": "sum_squares does not add 3 and 4 directly. It squares each first: 9 + 16 is 25."
+   },
+   "frames": [
+    {
+     "line": "L3",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L7",
+     "vars": [
+      [
+       "total",
+       25
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: print instead of return",
+   "trace": [
+    2,
+    3
+   ],
+   "text": "Here line 6 says print(first + second) instead of return. The function shows 25 on the screen, but hands nothing back to the line that called it. A function with no return gives back None, so total is None and the last line shows Total: None. A function whose answer is used somewhere else must return it, not print it.",
+   "frames": [
+    {
+     "line": "L7",
+     "vars": [
+      [
+       "total",
+       null
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "25"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "total",
+       null
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "25",
+        "Total: None"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L6",
+    "text": {
+     "python": "    print(first + second)"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Helpers and nested calls",
+   "trace": [
+    3,
+    3
+   ],
+   "text": "Now the names. square is a helper function: a small function that does one job for another function. A call made inside another function is a nested call; the outer function waits until the inner one returns, then carries on from the same spot. Breaking a big task into small functions like this is called decomposition. Each small piece can be checked on its own.",
+   "frames": [
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "total",
+       25
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Total: 25"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A function can call another function, just as the main program can.",
+  "The caller waits; the inner call's answer comes back to the exact spot where it was called.",
+  "Give each function one small job and a clear name.",
+  "Helpers return their answer; print once, in the main program.",
+  "Every def must have run before the line that calls the function runs."
+ ],
+ "recap": [
+  "Big task, small functions: each does one job.",
+  "An outer function pauses while the function it called runs.",
+  "Use return in helpers, or the caller gets None."
+ ],
+ "code": {
+  "python": [
+   [
+    "L1",
+    "def square(x):"
+   ],
+   [
+    "L2",
+    "    return x * x"
+   ],
+   [
+    "L3",
+    "def sum_squares(a, b):"
+   ],
+   [
+    "L4",
+    "    first = square(a)"
+   ],
+   [
+    "L5",
+    "    second = square(b)"
+   ],
+   [
+    "L6",
+    "    return first + second"
+   ],
+   [
+    "L7",
+    "total = sum_squares(3, 4)"
+   ],
+   [
+    "L8",
+    "print(\"Total:\", total)"
+   ]
+  ]
+ }
+}

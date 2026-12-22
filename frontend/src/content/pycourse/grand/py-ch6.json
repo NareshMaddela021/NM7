@@ -1,0 +1,78 @@
+{
+ "chapter": "py-ch6",
+ "finished": true,
+ "problem": {
+  "id": "py-ch6-grand",
+  "display": "Grand assignment 6",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Marks register",
+  "prompt": "A class teacher keeps a marks register. The first line has the number of students. Each next line has a student name and then their marks in the subjects, separated by spaces; every student has the same number of subjects. Print:\nfor each student, in the order given: the name, a colon, total and the total, a comma, average and the average with 2 decimal places (like Asha: total 240, average 80.00)\nfor each subject: Subject, its number (from 1), top:, then the first student with the highest mark in it and that mark\nMerit: and the names from the highest total to the lowest, separated by spaces; students with the same total keep the order given\nClass average: and the average of every mark in the register, with 2 decimal places",
+  "type": "program",
+  "tests": [
+   {
+    "in": "3\nAsha 80 70 90\nRavi 60 95 75\nPriya 90 85 60\n",
+    "out": "Asha: total 240, average 80.00\nRavi: total 230, average 76.67\nPriya: total 235, average 78.33\nSubject 1 top: Priya 90\nSubject 2 top: Ravi 95\nSubject 3 top: Asha 90\nMerit: Asha Priya Ravi\nClass average: 78.33"
+   },
+   {
+    "in": "2\nKiran 50 50\nMeena 40 60\n",
+    "out": "Kiran: total 100, average 50.00\nMeena: total 100, average 50.00\nSubject 1 top: Kiran 50\nSubject 2 top: Meena 60\nMerit: Kiran Meena\nClass average: 50.00"
+   },
+   {
+    "in": "1\nArjun 77\n",
+    "out": "Arjun: total 77, average 77.00\nSubject 1 top: Arjun 77\nMerit: Arjun\nClass average: 77.00"
+   },
+   {
+    "in": "2\nSita 0 0 0\nGopi 100 100 100\n",
+    "out": "Sita: total 0, average 0.00\nGopi: total 300, average 100.00\nSubject 1 top: Gopi 100\nSubject 2 top: Gopi 100\nSubject 3 top: Gopi 100\nMerit: Gopi Sita\nClass average: 50.00"
+   },
+   {
+    "in": "4\nAnu 30 40\nRam 90 10\nOm 50 50\nLata 90 20\n",
+    "out": "Anu: total 70, average 35.00\nRam: total 100, average 50.00\nOm: total 100, average 50.00\nLata: total 110, average 55.00\nSubject 1 top: Ram 90\nSubject 2 top: Om 50\nMerit: Lata Ram Om Anu\nClass average: 47.50"
+   },
+   {
+    "in": "3\nA 5\nB 9\nC 9\n",
+    "out": "A: total 5, average 5.00\nB: total 9, average 9.00\nC: total 9, average 9.00\nSubject 1 top: B 9\nMerit: B C A\nClass average: 7.67"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Asha has 80 + 70 + 90 = 240, Ravi 230 and Priya 235. Priya tops subject 1 with 90, Ravi subject 2 with 95, Asha subject 3 with 90. By total: Asha, Priya, Ravi. All 9 marks add to 705, and 705 / 9 is 78.33."
+   },
+   {
+    "test": 1,
+    "why": "Both have a total of 100, so the merit list keeps Kiran first. Kiran tops subject 1; in subject 2 Meena has 60."
+   },
+   {
+    "test": 2,
+    "why": "One student and one subject: Arjun tops it, and the class average is his mark."
+   }
+  ],
+  "hints": {
+   "idea": "Keep the names in one list and the marks in a table (a list of rows), so position i means the same student in both.",
+   "approach": "split() and a slice to read each line, sum() and max() on rows and columns, index() to find who, sorted() with reverse=True for the merit list, and f-strings.",
+   "outline": "Read every line: the first piece into names, the rest as numbers into a row of the table. Print each student line from sum of their row. For each subject, collect that column, take its max and the name at the first position of the max. Sort the totals biggest first and, for each different total, add the names with that total. Print the merit list and the class average."
+  },
+  "tutorial": {
+   "steps": [
+    "parts = input().split(); parts[0] is the name and parts[1:] are the marks as texts.",
+    "totals[i] = sum(table[i]) is kept in a list, because the merit list needs it later.",
+    "A column c is row[c] from every row; col.index(max(col)) is the first student with the top mark.",
+    "For the merit list, go through the totals from biggest down; the done list handles a shared total only once, and the inner loop keeps the given order.",
+    "The class average is the sum of all totals divided by students times subjects."
+   ],
+   "why": "With n students and s subjects, reading and adding take n * s steps and the merit list can check every student for each total. O(n * s + n * n) time and O(n * s) memory for the table."
+  },
+  "mistake": {
+   "text": "Taking the first mark from parts[0].",
+   "why": "parts[0] is the name; the marks start at parts[1], so use parts[1:]."
+  },
+  "solution": {
+   "python": "n = int(input())\nnames = []\ntable = []\nfor i in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    row = []\n    for w in parts[1:]:\n        row.append(int(w))\n    table.append(row)\ntotals = []\nfor i in range(n):\n    t = sum(table[i])\n    totals.append(t)\n    avg = t / len(table[i])\n    print(f\"{names[i]}: total {t}, average {avg:.2f}\")\nfor c in range(len(table[0])):\n    col = []\n    for row in table:\n        col.append(row[c])\n    best = max(col)\n    who = names[col.index(best)]\n    print(f\"Subject {c + 1} top: {who} {best}\")\norder = sorted(totals, reverse=True)\ndone = []\nmerit = []\nfor t in order:\n    if t not in done:\n        done.append(t)\n        for i in range(n):\n            if totals[i] == t:\n                merit.append(names[i])\nprint(\"Merit:\", \" \".join(merit))\ncount = n * len(table[0])\nprint(f\"Class average: {sum(totals) / count:.2f}\")\n"
+  },
+  "starter": {
+   "python": "# Read the number of students, then each line: a name and marks\n# Print each student, the subject toppers, the merit list and the class average\n"
+  }
+ }
+}
