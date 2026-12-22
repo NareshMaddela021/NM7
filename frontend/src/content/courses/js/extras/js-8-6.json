@@ -1,0 +1,92 @@
+{
+ "lesson": "js-8-6",
+ "cheatSheet": {
+  "keyPoints": [
+   "Write the base case first: the input small enough to answer at once.",
+   "Then the recursive case: call the function on a smaller input and use its answer.",
+   "Smaller means closer to the base case: n - 1, Math.floor(n / 10), or a text without its first character.",
+   "Waiting calls pile up on the call stack; the newest answers first.",
+   "No base case, or one never reached, stops the program with RangeError: Maximum call stack size exceeded."
+  ],
+  "syntax": [
+   {
+    "code": "function letters(s) {\n  if (s === \"\") {\n    return 0;\n  }\n  return 1 + letters(s.slice(1));\n}\nconsole.log(letters(\"Pune\"));",
+    "note": "Shows 4. Each call drops the first letter, until the empty text answers 0."
+   },
+   {
+    "code": "function stars(k) {\n  if (k === 0) {\n    return \"\";\n  }\n  return \"*\" + stars(k - 1);\n}\nconsole.log(stars(4));",
+    "note": "Shows ****. stars(0) is the base case; each call adds one star in front."
+   },
+   {
+    "code": "function show(k) {\n  if (k === 0) {\n    return;\n  }\n  console.log(\"down \" + k);\n  show(k - 1);\n  console.log(\"up \" + k);\n}\nshow(2);",
+    "note": "Shows down 2, down 1, up 1, up 2. Lines after the call run as the answers come back."
+   },
+   {
+    "code": "function forever(k) {\n  return forever(k + 1);\n}\nforever(1);",
+    "note": "Never stops: there is no base case. The program ends with RangeError: Maximum call stack size exceeded."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "No base case, or a base case the input never reaches.",
+    "fix": "The calls never stop and JavaScript shows RangeError. Check that every call gets closer to the base case."
+   },
+   {
+    "mistake": "Calling the function without return: fact(n - 1); on its own line.",
+    "fix": "The answer is thrown away and the function gives back undefined. Write return n * fact(n - 1);"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "function f(n) gives 0 when n is 0, and otherwise n + f(n - 1). What is f(3)?",
+   "options": [
+    "3",
+    "6",
+    "0"
+   ],
+   "answer": 1,
+   "explain": "f(0) is 0, f(1) is 1 + 0, f(2) is 2 + 1, and f(3) is 3 + 3 = 6."
+  },
+  {
+   "q": "What is the base case of a recursive function?",
+   "options": [
+    "The case answered at once, without calling itself",
+    "The line that calls the function again",
+    "The first line of the program"
+   ],
+   "answer": 0,
+   "explain": "The base case stops the calls: it returns an answer directly."
+  },
+  {
+   "q": "function f(n) { return n * f(n - 1); } has no if at all. What happens on f(3)?",
+   "options": [
+    "It returns 6",
+    "It returns 0",
+    "It stops with RangeError: Maximum call stack size exceeded"
+   ],
+   "answer": 2,
+   "explain": "With no base case the calls never stop: f(2), f(1), f(0), f(-1) and on, until JavaScript gives up."
+  },
+  {
+   "q": "show(n) does nothing when n is 0; otherwise it calls show(n - 1) and then prints n. What does show(3) print?",
+   "options": [
+    "3, 2, 1 on three lines",
+    "1, 2, 3 on three lines",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "Each call prints after its inner call returns, so show(1) prints first, then show(2), then show(3)."
+  },
+  {
+   "q": "fact(3) calls fact(2), which calls fact(1). Which call finishes first?",
+   "options": [
+    "fact(3)",
+    "fact(2)",
+    "fact(1)"
+   ],
+   "answer": 2,
+   "explain": "fact(1) is the base case and answers at once; then fact(2) can finish, and fact(3) last."
+  }
+ ]
+}

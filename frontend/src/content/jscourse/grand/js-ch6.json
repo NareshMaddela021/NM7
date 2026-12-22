@@ -1,0 +1,78 @@
+{
+ "chapter": "js-ch6",
+ "finished": true,
+ "problem": {
+  "id": "js-ch6-grand",
+  "display": "Grand assignment 6",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Marks register",
+  "prompt": "A class teacher keeps a marks register. The first line has the number of students (at least 1). Each next line has a student name and then their marks in the subjects, separated by spaces; every student has the same number of subjects. Print:\nfor each student, in the order given: the name, a colon, total and the total, a comma, average and the average with 2 decimal places (like Asha: total 240, average 80.00)\nfor each subject: Subject, its number from 1, top:, then the first student with the highest mark in it and that mark\nMerit: and the names from the highest total to the lowest, separated by spaces; students with the same total keep the order given\nNeeds help: and the names of the students with any mark below 35, in the order given, or None",
+  "type": "program",
+  "tests": [
+   {
+    "in": "3\nAsha 80 70 90\nRavi 60 95 75\nPriya 90 85 60\n",
+    "out": "Asha: total 240, average 80.00\nRavi: total 230, average 76.67\nPriya: total 235, average 78.33\nSubject 1 top: Priya 90\nSubject 2 top: Ravi 95\nSubject 3 top: Asha 90\nMerit: Asha Priya Ravi\nNeeds help: None"
+   },
+   {
+    "in": "2\nKiran 50 50\nMeena 40 60\n",
+    "out": "Kiran: total 100, average 50.00\nMeena: total 100, average 50.00\nSubject 1 top: Kiran 50\nSubject 2 top: Meena 60\nMerit: Kiran Meena\nNeeds help: None"
+   },
+   {
+    "in": "1\nArjun 77\n",
+    "out": "Arjun: total 77, average 77.00\nSubject 1 top: Arjun 77\nMerit: Arjun\nNeeds help: None"
+   },
+   {
+    "in": "2\nSita 0 0 0\nGopi 100 100 100\n",
+    "out": "Sita: total 0, average 0.00\nGopi: total 300, average 100.00\nSubject 1 top: Gopi 100\nSubject 2 top: Gopi 100\nSubject 3 top: Gopi 100\nMerit: Gopi Sita\nNeeds help: Sita"
+   },
+   {
+    "in": "4\nAnu 30 40\nRam 90 10\nOm 50 50\nLata 90 20\n",
+    "out": "Anu: total 70, average 35.00\nRam: total 100, average 50.00\nOm: total 100, average 50.00\nLata: total 110, average 55.00\nSubject 1 top: Ram 90\nSubject 2 top: Om 50\nMerit: Lata Ram Om Anu\nNeeds help: Anu Ram Lata"
+   },
+   {
+    "in": "3\nUma 35 35\nTeja 34 100\nVani 100 34\n",
+    "out": "Uma: total 70, average 35.00\nTeja: total 134, average 67.00\nVani: total 134, average 67.00\nSubject 1 top: Vani 100\nSubject 2 top: Teja 100\nMerit: Teja Vani Uma\nNeeds help: Teja Vani"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Asha 240, Ravi 230, Priya 235. Priya tops subject 1, Ravi subject 2, Asha subject 3. By total: Asha, Priya, Ravi. Nobody has a mark below 35."
+   },
+   {
+    "test": 1,
+    "why": "Both totals are 100, so Kiran stays before Meena in the merit list. Kiran is first with 50 in subject 1. No mark is below 35."
+   },
+   {
+    "test": 2,
+    "why": "One student and one subject: Arjun is top of everything and 77 is not below 35."
+   }
+  ],
+  "hints": {
+   "idea": "Keep the names in one array and the marks in a nested array: marks[i] is the row of student i, and marks[i][s] is their mark in subject s.",
+   "approach": "Row loops for the totals, column loops for the subject tops, the swap sort of 6.5 (biggest first, moving names with totals) for the merit list, and a search in each row for a mark below 35.",
+   "outline": "Read each line: the first piece is the name, the rest are marks. Make totals with a loop per row and print each student line. For each subject s, find the first row with the biggest marks[r][s]. Copy names and totals, sort the copies by total, biggest first, and print Merit. Then collect the names with any mark below 35."
+  },
+  "tutorial": {
+   "steps": [
+    "For each line: const parts = prompt().split(\" \"); names.push(parts[0]); push the numbers of parts[1] onward into a row; push the row into marks.",
+    "Totals: for each row, add its marks; push the total and print the student line with (total / row.length).toFixed(2).",
+    "For each subject s from 0 to marks[0].length - 1: start best at row 0 and change it only when marks[r][s] is bigger; print the Subject line.",
+    "Copy names and totals into new arrays with push, swap sort them by total (swap only when the next total is bigger) and print Merit.",
+    "For each student, look along the row for a mark below 35; push the name if one is found. Print the names or None."
+   ],
+   "why": "Reading and the totals touch every mark once: O(n * s) for n students and s subjects. The swap sort of the totals is O(n * n). O(n * n + n * s) time and O(n * s) memory."
+  },
+  "mistake": {
+   "text": "Sorting the names array itself for the merit list, and then using it for the other lines.",
+   "why": "The names would no longer match the rows of marks. Sort copies, or print the merit list last."
+  },
+  "solution": {
+   "javascript": "const n = Number(prompt());\nconst names = [];\nconst marks = [];\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  names.push(parts[0]);\n  const row = [];\n  for (let k = 1; k < parts.length; k++) {\n    row.push(Number(parts[k]));\n  }\n  marks.push(row);\n}\nconst totals = [];\nfor (let i = 0; i < n; i++) {\n  let total = 0;\n  for (const m of marks[i]) {\n    total = total + m;\n  }\n  totals.push(total);\n  const average = (total / marks[i].length).toFixed(2);\n  console.log(names[i] + \": total \" + total + \", average \" + average);\n}\nfor (let s = 0; s < marks[0].length; s++) {\n  let best = 0;\n  for (let r = 1; r < n; r++) {\n    if (marks[r][s] > marks[best][s]) {\n      best = r;\n    }\n  }\n  console.log(\"Subject \" + (s + 1) + \" top: \" + names[best] + \" \" + marks[best][s]);\n}\nconst order = [];\nconst sums = [];\nfor (let i = 0; i < n; i++) {\n  order.push(names[i]);\n  sums.push(totals[i]);\n}\nfor (let i = 0; i < n; i++) {\n  for (let j = 0; j < n - 1 - i; j++) {\n    if (sums[j] < sums[j + 1]) {\n      const t = sums[j];\n      sums[j] = sums[j + 1];\n      sums[j + 1] = t;\n      const who = order[j];\n      order[j] = order[j + 1];\n      order[j + 1] = who;\n    }\n  }\n}\nconsole.log(\"Merit: \" + order.join(\" \"));\nconst help = [];\nfor (let i = 0; i < n; i++) {\n  let low = false;\n  for (const m of marks[i]) {\n    if (m < 35) {\n      low = true;\n    }\n  }\n  if (low) {\n    help.push(names[i]);\n  }\n}\nif (help.length === 0) {\n  console.log(\"Needs help: None\");\n} else {\n  console.log(\"Needs help: \" + help.join(\" \"));\n}\n"
+  },
+  "starter": {
+   "javascript": "// Read the names and the marks register (one row of marks per student)\n// Print each student's total and average, the top of each subject,\n// the merit list and who needs help\n"
+  }
+ }
+}

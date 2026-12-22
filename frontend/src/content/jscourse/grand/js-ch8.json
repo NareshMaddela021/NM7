@@ -1,0 +1,74 @@
+{
+ "chapter": "js-ch8",
+ "finished": true,
+ "problem": {
+  "id": "js-ch8-grand",
+  "display": "Grand assignment 8",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Class result board",
+  "prompt": "Read n (1 or more), then n lines, each a student's name and three marks separated by spaces, like Asha 80 75 90. Write these functions and use them:\ntotal(a, b, c) as an arrow function: the sum of the three marks.\ngrade(avg, pass = 35): A for an average of 75 or more, B for 60 or more, C for pass or more, else F.\nbar(k) with recursion (no loop, no repeat): a text of k # signs, and the empty text when k is 0.\nFor each student print one line: the name, a colon, total and the total, average and the average (the total divided by 3, rounded down), grade and the grade, then the bar of Math.floor(average / 10) signs in square brackets, like Asha: total 245, average 81, grade A [########]. Keep the number of students who did not get F in a global let. At the end print Passed: and that number, of and n, then Topper: with the name and total in brackets of the first student with the highest total.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "3\nAsha 80 75 90\nRavi 40 30 35\nPriya 60 65 55\n",
+    "out": "Asha: total 245, average 81, grade A [########]\nRavi: total 105, average 35, grade C [###]\nPriya: total 180, average 60, grade B [######]\nPassed: 3 of 3\nTopper: Asha (245)"
+   },
+   {
+    "in": "1\nKiran 100 100 100\n",
+    "out": "Kiran: total 300, average 100, grade A [##########]\nPassed: 1 of 1\nTopper: Kiran (300)"
+   },
+   {
+    "in": "2\nSai 10 20 0\nMeena 34 35 36\n",
+    "out": "Sai: total 30, average 10, grade F [#]\nMeena: total 105, average 35, grade C [###]\nPassed: 1 of 2\nTopper: Meena (105)"
+   },
+   {
+    "in": "4\nArun 70 70 70\nLata 90 50 70\nGopi 20 30 40\nNeha 75 75 76\n",
+    "out": "Arun: total 210, average 70, grade B [#######]\nLata: total 210, average 70, grade B [#######]\nGopi: total 90, average 30, grade F [###]\nNeha: total 226, average 75, grade A [#######]\nPassed: 3 of 4\nTopper: Neha (226)"
+   },
+   {
+    "in": "2\nAnil 0 0 0\nBala 5 5 5\n",
+    "out": "Anil: total 0, average 0, grade F []\nBala: total 15, average 5, grade F []\nPassed: 0 of 2\nTopper: Bala (15)"
+   },
+   {
+    "in": "2\nRavi 50 50 50\nAsha 60 40 50\n",
+    "out": "Ravi: total 150, average 50, grade C [#####]\nAsha: total 150, average 50, grade C [#####]\nPassed: 2 of 2\nTopper: Ravi (150)"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Asha: 245 / 3 is 81 rounded down, grade A, 8 signs. Ravi: 105 / 3 = 35, exactly the pass mark: C. Priya: 180 / 3 = 60: B. Asha has the highest total."
+   },
+   {
+    "test": 1,
+    "why": "300 / 3 = 100: grade A and 10 signs. One student, one pass."
+   },
+   {
+    "test": 2,
+    "why": "Sai: 30 / 3 = 10, below 35: F, with 1 sign. Meena: 105 / 3 = 35: C. Only Meena passed, and her 105 is the top total."
+   }
+  ],
+  "hints": {
+   "idea": "Split the work: one small function per rule, a loop over the students, and globals for what is counted across students.",
+   "approach": "An arrow function for total, a default parameter in grade, a recursive bar, and global lets for the pass count and the topper.",
+   "outline": "Write the three functions. Make passed, topName and topTotal outside the loop. For each line: split it, work out the total, the average and the grade, update passed and the topper, and print the line with the bar. Then print the two last lines."
+  },
+  "tutorial": {
+   "steps": [
+    "const total = (a, b, c) => a + b + c; needs no braces.",
+    "grade(avg, pass = 35) is called as grade(avg); the default gives 35.",
+    "bar(0) is the empty text; bar(k) is # joined to bar(k - 1).",
+    "Update the topper only when a total is bigger than the best so far, so the first one wins a tie.",
+    "The names made inside the loop are block names: each round has its own."
+   ],
+   "why": "One pass over the students, with up to 10 calls for each bar. O(n) time and O(1) memory."
+  },
+  "solution": {
+   "javascript": "let passed = 0;\nlet topName = \"\";\nlet topTotal = -1;\nconst total = (a, b, c) => a + b + c;\nfunction grade(avg, pass = 35) {\n  if (avg >= 75) {\n    return \"A\";\n  } else if (avg >= 60) {\n    return \"B\";\n  } else if (avg >= pass) {\n    return \"C\";\n  }\n  return \"F\";\n}\nfunction bar(k) {\n  if (k === 0) {\n    return \"\";\n  }\n  return \"#\" + bar(k - 1);\n}\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const t = total(Number(parts[1]), Number(parts[2]), Number(parts[3]));\n  const avg = Math.floor(t / 3);\n  const g = grade(avg);\n  if (g !== \"F\") {\n    passed++;\n  }\n  if (t > topTotal) {\n    topTotal = t;\n    topName = parts[0];\n  }\n  console.log(parts[0] + \": total \" + t + \", average \" + avg + \", grade \" + g + \" [\" + bar(Math.floor(avg / 10)) + \"]\");\n}\nconsole.log(\"Passed: \" + passed + \" of \" + n);\nconsole.log(\"Topper: \" + topName + \" (\" + topTotal + \")\");\n"
+  },
+  "starter": {
+   "javascript": "// Write total (arrow), grade with a default pass mark, and bar with recursion\n// Read the students, print one line each, then Passed: and Topper:\n"
+  }
+ }
+}
