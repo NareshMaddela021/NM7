@@ -95,7 +95,7 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
       return (
         <div className="cm-card cm-read" data-testid="cm-asg-card">
           <h1>{item.title}</h1>
-          <p>{assignment.prompt}</p>
+          <p className="cm-task">{assignment.prompt}</p>
           <Link className="cm-btn cm-btn-p" to={questionPath(item, assignment)} data-testid="cm-asg-open">Open the assignment<IcArrowRight size={15} /></Link>
         </div>
       );

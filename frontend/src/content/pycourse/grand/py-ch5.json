@@ -1,0 +1,90 @@
+{
+ "chapter": "py-ch5",
+ "finished": true,
+ "problem": {
+  "id": "py-ch5-grand",
+  "display": "Grand assignment 5",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Password checker",
+  "prompt": "A college portal checks new passwords. Read one password (at least 2 characters). Print:\nHidden: the first character, then one * for each character in between, then the last character\nLength: and the number of characters\nCapitals:, Small letters:, Digits: and Symbols: on four lines, each with its count (a symbol is any character that is not a letter or a digit)\nLetters: the share of letters in percent, with 2 decimal places, then %\nWarning: it reads the same backwards, only if the password is the same reversed when capitals are ignored\nStrength: Strong if it is not the same reversed, has 8 or more characters and at least one capital, small letter, digit and symbol; else Medium if it is not the same reversed, has 6 or more characters and at least one digit or symbol; else Weak",
+  "type": "program",
+  "tests": [
+   {
+    "in": "Asha@2024\n",
+    "out": "Hidden: A*******4\nLength: 9\nCapitals: 1\nSmall letters: 3\nDigits: 4\nSymbols: 1\nLetters: 44.44%\nStrength: Strong"
+   },
+   {
+    "in": "ravi123\n",
+    "out": "Hidden: r*****3\nLength: 7\nCapitals: 0\nSmall letters: 4\nDigits: 3\nSymbols: 0\nLetters: 57.14%\nStrength: Medium"
+   },
+   {
+    "in": "password\n",
+    "out": "Hidden: p******d\nLength: 8\nCapitals: 0\nSmall letters: 8\nDigits: 0\nSymbols: 0\nLetters: 100.00%\nStrength: Weak"
+   },
+   {
+    "in": "abba\n",
+    "out": "Hidden: a**a\nLength: 4\nCapitals: 0\nSmall letters: 4\nDigits: 0\nSymbols: 0\nLetters: 100.00%\nWarning: it reads the same backwards\nStrength: Weak"
+   },
+   {
+    "in": "Ab\n",
+    "out": "Hidden: Ab\nLength: 2\nCapitals: 1\nSmall letters: 1\nDigits: 0\nSymbols: 0\nLetters: 100.00%\nStrength: Weak"
+   },
+   {
+    "in": "12321\n",
+    "out": "Hidden: 1***1\nLength: 5\nCapitals: 0\nSmall letters: 0\nDigits: 5\nSymbols: 0\nLetters: 0.00%\nWarning: it reads the same backwards\nStrength: Weak"
+   },
+   {
+    "in": "Noon#2#nooN\n",
+    "out": "Hidden: N*********N\nLength: 11\nCapitals: 2\nSmall letters: 6\nDigits: 1\nSymbols: 2\nLetters: 72.73%\nWarning: it reads the same backwards\nStrength: Weak"
+   },
+   {
+    "in": "Xy#9Xy#9Qq\n",
+    "out": "Hidden: X********q\nLength: 10\nCapitals: 3\nSmall letters: 3\nDigits: 2\nSymbols: 2\nLetters: 60.00%\nStrength: Strong"
+   },
+   {
+    "in": "kiran 99\n",
+    "out": "Hidden: k******9\nLength: 8\nCapitals: 0\nSmall letters: 5\nDigits: 2\nSymbols: 1\nLetters: 62.50%\nStrength: Medium"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "9 characters: A is a capital, s, h, a are small, @ is a symbol and 2024 are 4 digits. 4 of 9 are letters: 44.44%. It has every kind and 8 or more characters: Strong."
+   },
+   {
+    "test": 1,
+    "why": "7 characters: 4 small letters and 3 digits. 4 of 7 is 57.14%. Not 8 characters, but 6 or more with a digit: Medium."
+   },
+   {
+    "test": 2,
+    "why": "8 small letters and nothing else: 100.00% letters, no digit or symbol, so Weak."
+   }
+  ],
+  "hints": {
+   "idea": "Work through the password once to count, then decide. Keep every count in its own box, because the strength rule uses them all.",
+   "approach": "Indexing and * for the hidden form, a loop with isupper(), islower() and isdigit(), lower() and [::-1] for the backwards check, f-strings with .2f, and and, or, not for the strength.",
+   "outline": "Read the password. Make the hidden form from the first character, n - 2 stars and the last character. Count capitals, small letters, digits and the rest in one loop. Print the six count lines and the percent. Check whether the small-letter password equals its reverse; if so print the warning. Then choose Strong, Medium or Weak in that order."
+  },
+  "tutorial": {
+   "steps": [
+    "pw[0] is the first character and pw[-1] the last; \"*\" * (n - 2) gives the stars between.",
+    "In the loop, if, elif, elif and else put each character in exactly one count.",
+    "share = (upper + lower) / n * 100, shown with {share:.2f} and a % after it.",
+    "same = pw.lower() == pw.lower()[::-1] is True for a password that reads the same backwards.",
+    "Check Strong first, then Medium, else Weak; a password that reads the same backwards can never be Strong or Medium."
+   ],
+   "why": "One loop over the password and one reverse. O(n) time and O(n) memory for the reversed copy, where n is the length."
+  },
+  "mistake": {
+   "text": "Writing pw[1] for the first character.",
+   "why": "Counting starts at 0: pw[0] is the first character, and pw[-1] is the last."
+  },
+  "solution": {
+   "python": "pw = input()\nn = len(pw)\nhidden = pw[0] + \"*\" * (n - 2) + pw[-1]\nupper = 0\nlower = 0\ndigits = 0\nsymbols = 0\nfor ch in pw:\n    if ch.isupper():\n        upper = upper + 1\n    elif ch.islower():\n        lower = lower + 1\n    elif ch.isdigit():\n        digits = digits + 1\n    else:\n        symbols = symbols + 1\nshare = (upper + lower) / n * 100\nprint(f\"Hidden: {hidden}\")\nprint(f\"Length: {n}\")\nprint(f\"Capitals: {upper}\")\nprint(f\"Small letters: {lower}\")\nprint(f\"Digits: {digits}\")\nprint(f\"Symbols: {symbols}\")\nprint(f\"Letters: {share:.2f}%\")\nsame = pw.lower() == pw.lower()[::-1]\nif same:\n    print(\"Warning: it reads the same backwards\")\nif not same and n >= 8 and upper > 0 and lower > 0 and digits > 0 and symbols > 0:\n    print(\"Strength: Strong\")\nelif not same and n >= 6 and (digits > 0 or symbols > 0):\n    print(\"Strength: Medium\")\nelse:\n    print(\"Strength: Weak\")\n"
+  },
+  "starter": {
+   "python": "# Read the password\n# Make the hidden form and count the four kinds of characters\n# Print the report, the warning if needed, and the strength\n"
+  }
+ }
+}
