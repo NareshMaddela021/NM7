@@ -63,11 +63,12 @@ export function measure() {
 export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of the main bundle, before the 3D
 
 // Courses (measured 9 Dec 2026: lesson page 71.3 KB, Excel files 18.8 KB; budgets about 15% above)
-export const LESSON_BUDGET = 82 * 1024;
+// 22 Dec 2026: +3 KB each for the Python course (its chapter and lesson titles, about 2 KB, which the course menu needs)
+export const LESSON_BUDGET = 85 * 1024;
 export const EXCEL_BUDGET = 22 * 1024;
 // the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
 // /me layout and the course words that every /me page and lesson share)
-export const COURSE_PAGE_BUDGET = 98 * 1024;
+export const COURSE_PAGE_BUDGET = 101 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {
