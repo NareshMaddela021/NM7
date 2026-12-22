@@ -34,6 +34,13 @@ def value(v):
         mode = str(getattr(v, "mode", "r"))
         how = "adding to" if "a" in mode else "writing" if "w" in mode else "reading"
         return "file " + str(getattr(v, "name", "")) + " (open for " + how + ")"
+    if hasattr(v, "__dict__") and not isinstance(v, (types.ModuleType, types.FunctionType, type, BaseException)):
+        # an object of the student's own class (Chapter 12): its class and fields, never <... object at 0x7f...>
+        cls = type(v)
+        if cls.__str__ is not object.__str__:
+            return str(v)
+        fields = ", ".join(k + "=" + repr(x) for k, x in vars(v).items() if not k.startswith("_"))
+        return cls.__name__ + "(" + fields + ")"
     return repr(v)
 
 def names(f):
