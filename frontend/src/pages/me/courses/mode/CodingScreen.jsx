@@ -103,7 +103,7 @@ function AssignmentCard({ item, question }) {
   return (
     <div className="cm-card cm-read" data-testid="cm-asg-card">
       <h1>{item.title}</h1>
-      <p>{question.prompt}</p>
+      <p className="cm-task">{question.prompt}</p>
       <Link className="cm-btn cm-btn-p" to={questionPath(item, question)} data-testid="cm-asg-open">Open the assignment<IcArrowRight size={15} /></Link>
     </div>
   );

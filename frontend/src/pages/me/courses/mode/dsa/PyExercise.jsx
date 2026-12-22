@@ -80,7 +80,7 @@ export default function PyExercise({ q, back, prev, next, solved = false, onResu
       </nav>
       <p className="cm-mut cm-small">{q.display} · {q.level}{solved || res === 'right' ? ' · Solved' : ''}</p>
       <h1>{q.title}</h1>
-      <p>{q.prompt}</p>
+      <p className="cm-task">{q.prompt}</p>
       {q.type === 'order' && <Order q={q} pick={pick} setPick={setPick} locked={res === 'right'} />}
       {q.type === 'missing' && (
         <>
