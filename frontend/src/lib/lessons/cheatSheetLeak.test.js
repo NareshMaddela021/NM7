@@ -6,10 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { codeKey, codeLeaks, isHeader, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
 import DSA_ORDER from '../../content/dsacourse/order.json';
 import SQL_ORDER from '../../content/sqlcourse/order.json';
+import PY_ORDER from '../../content/pycourse/order.json';
 
 const DSA_EXTRAS = import.meta.glob('../../content/courses/dsa/extras/*.json', { eager: true, import: 'default' });
 const SQL_EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
 const DSA_LESSONS = import.meta.glob('../../content/dsacourse/lessons/*.json', { eager: true, import: 'default' });
+const PY_EXTRAS = import.meta.glob('../../content/courses/py/extras/*.json', { eager: true, import: 'default' });
+const PY_LESSONS = import.meta.glob('../../content/pycourse/lessons/*.json', { eager: true, import: 'default' });
 const SQL_LESSONS = import.meta.glob('../../content/sqlcourse/questions/*.json', { eager: true, import: 'default' });
 
 const idOf = (path) => path.match(/([^/]+)\.json$/)[1];
@@ -18,6 +21,7 @@ const displayOf = (order) => Object.fromEntries(order.chapters.flatMap((c) => c.
 
 const COURSES = [
   { course: 'dsa', extras: byId(DSA_EXTRAS), lessons: byId(DSA_LESSONS), display: displayOf(DSA_ORDER), engine: 'code' },
+  { course: 'py', extras: byId(PY_EXTRAS), lessons: byId(PY_LESSONS), display: displayOf(PY_ORDER), engine: 'code' },
   { course: 'sql', extras: byId(SQL_EXTRAS), lessons: byId(SQL_LESSONS), display: displayOf(SQL_ORDER), engine: 'sql' },
 ];
 
@@ -76,7 +80,7 @@ describe('no cheat sheet gives away a coding question of its lesson', () => {
   for (const c of COURSES) {
     it(`${c.course}: every lesson`, () => {
       const lessonIds = Object.keys(c.extras).filter((id) => c.extras[id]?.cheatSheet && c.lessons[id]?.questions?.length);
-      expect(lessonIds.length).toBeGreaterThan(10);
+      expect(lessonIds.length).toBeGreaterThan(c.course === 'py' ? 5 : 10); // py: grows by PR (Chapters 1-2 first)
       const problems = lessonIds.flatMap((id) => {
         const sheet = c.extras[id].cheatSheet;
         const qs = c.lessons[id].questions;

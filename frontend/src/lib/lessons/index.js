@@ -9,6 +9,7 @@ import WEB_COURSE from '../../content/courses/web/course.json';
 import APTITUDE_COURSE from '../../content/courses/aptitude/course.json';
 import AI_COURSE from '../../content/courses/ai/course.json';
 import GIT_COURSE from '../../content/courses/git/course.json';
+import PY_COURSE from '../../content/courses/py/course.json';
 import { sameResult } from '../sql/sqlcore';
 
 /* global __NM7_LESSON_FILES__ */
@@ -17,7 +18,7 @@ import { sameResult } from '../sql/sqlcore';
 // page uses, so the course pages don't carry a loader per lesson. Asked only about a lesson the course plans.
 const LESSON_FILES = new Set(__NM7_LESSON_FILES__);
 export const hasLessonFile = (course, id) => LESSON_FILES.has(`${course}/*`) || LESSON_FILES.has(`${course}/${id}`);
-const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE, ai: AI_COURSE, git: GIT_COURSE };
+const COURSE_FILES = { sql: SQL_COURSE, dsa: DSA_COURSE, excel: EXCEL_COURSE, web: WEB_COURSE, aptitude: APTITUDE_COURSE, ai: AI_COURSE, git: GIT_COURSE, py: PY_COURSE };
 
 export const POINTS_PER_LESSON = 5; // backend app/seek/points_rules.py LESSON
 export const BASE = '/me/courses';

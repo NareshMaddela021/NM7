@@ -37,10 +37,12 @@ from app.lessons import steps as S
 
 SQL = "sql"
 DSA = "dsa"
-STRICT = S.STRICT  # the course-mode courses: SQL and DSA
+STRICT = S.STRICT  # the course-mode courses: SQL, DSA and Python
 PARTS = ("cheatsheet", "quiz", "practise", "assignment")  # besides the Video (watch or understand)
 CHUNK = 500
 QUICK_CHECK = "dsa-start-check"  # its record: lesson_steps "<uid>:dsa-start-check" (app/lessons/dsacourse.py)
+# PLAN PY: every code course's Start here quick check and the chapter a pass finishes (the record "<uid>:<check id>")
+CHECKS = {"dsa": ("dsa-start-check", "dsa-ch1"), "py": ("py-start-check", "py-ch0")}
 
 
 def stored_ids(course: str) -> list[str]:
@@ -64,9 +66,9 @@ def strict(course: str | None) -> bool:
     return course in STRICT
 
 
-def check_lessons() -> tuple[str, ...]:
-    """The DSA lessons a passed quick check finishes (chapter 1)."""
-    return C.DSA_CHAPTERS.get("dsa-ch1", ())
+def check_lessons(course: str = DSA) -> tuple[str, ...]:
+    """The lessons a passed quick check of this code course finishes (DSA chapter 1, Python chapter 0)."""
+    return C.CODE_CHAPTERS[course].get(CHECKS[course][1], ())
 
 
 def needed(lesson: str, has_video: bool) -> list[str]:
@@ -93,11 +95,12 @@ def missing(doc: dict[str, Any] | None, lesson: str, has_video: bool) -> list[st
 def all_parts_record(uid: str, lesson: str, at: datetime) -> dict[str, Any]:
     """A lesson_steps record with every part of a SQL lesson really done (the demo college's students, and tests): the
     Video watched, the Cheat sheet and step-through read, the MCQ at full marks, every coding question solved."""
-    from app.lessons import dsacourse, sqlcourse  # they import steps
+    from app.lessons import sqlcourse  # it imports steps
+    from app.lessons.codecourse import course_module
 
     course = C.course_of(lesson) or SQL
     n = len(S.extras_of(lesson).get("quiz") or [])
-    k = (dsacourse if course == DSA else sqlcourse).lesson_keys(lesson) or {"practice": [], "assignment": None}
+    k = (course_module(course) or sqlcourse).lesson_keys(lesson) or {"practice": [], "assignment": None}
     qs = [*k["practice"], *([k["assignment"]] if k["assignment"] else [])]
     return {"_id": f"{uid}:{C.stored_id(lesson)}", "user_id": uid, "course": course, "lesson": C.stored_id(lesson),
             "steps": {x: at for x in ("watch", "understand", *PARTS)},
@@ -142,9 +145,9 @@ async def _scan_sql(db, match: dict[str, Any], vids: set[str]):
         yield row
 
 
-async def _checks(db, uids: list[str]):
-    """(uid, passed at) of every student among these who passed the DSA quick check."""
-    ids = [f"{u}:{QUICK_CHECK}" for u in uids]
+async def _checks(db, uids: list[str], course: str = DSA):
+    """(uid, passed at) of every student among these who passed this code course's quick check."""
+    ids = [f"{u}:{CHECKS[course][0]}" for u in uids]
     async for d in db[LESSON_STEPS].find(
         {"_id": {"$in": ids}}, {"user_id": 1, "check.passed": 1, "check.passed_at": 1}
     ):
@@ -181,9 +184,10 @@ async def finished_maps(db, uids: Iterable[str], *, tries: bool = False) -> dict
             async for uid, lesson, at in _scan(db, {"user_id": {"$in": part}}, vids, course):
                 out[uid][lesson] = {"at": at, "tries": runs.get((uid, lesson), 0)}
         # PLAN DSA-BEGINNER: a passed quick check finishes chapter 1 (a lesson finished before keeps its own time)
-        async for uid, at in _checks(db, part):
-            for lesson in check_lessons():
-                out[uid].setdefault(lesson, {"at": at, "tries": runs.get((uid, lesson), 0)})
+        for course in CHECKS:  # PLAN PY: and the Python course's check finishes chapter 0
+            async for uid, at in _checks(db, part, course):
+                for lesson in check_lessons(course):
+                    out[uid].setdefault(lesson, {"at": at, "tries": runs.get((uid, lesson), 0)})
     if tries:
         return out
     return {u: {k: v["at"] for k, v in m.items()} for u, m in out.items()}
@@ -199,10 +203,11 @@ async def finished_sets(db, uids: Iterable[str]) -> dict[str, set[str]]:
 
 
 async def _checked(db, uid: str, lesson: str) -> bool:
-    """A DSA chapter 1 lesson finished by a passed quick check."""
-    if lesson not in check_lessons():
+    """A DSA chapter 1 (or Python chapter 0) lesson finished by a passed quick check."""
+    course = next((c for c in CHECKS if lesson in check_lessons(c)), None)
+    if not course:
         return False
-    d = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{QUICK_CHECK}"}, {"check.passed": 1})
+    d = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{CHECKS[course][0]}"}, {"check.passed": 1})
     return bool(((d or {}).get("check") or {}).get("passed"))
 
 

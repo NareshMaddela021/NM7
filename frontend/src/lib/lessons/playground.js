@@ -4,7 +4,7 @@
 // SQL: the SQL practice editor on the lesson's tables; DSA (and Programming basics): the coding editor running Python
 // or JavaScript; Excel: the lesson's sheet; How the web works and APIs: the request tester; Git: the practice terminal.
 // Aptitude and AI basics have no playground, so none is offered.
-export const PG_KIND = { sql: 'sql', dsa: 'code', basics: 'code', python: 'code', excel: 'excel', web: 'web', git: 'git' };
+export const PG_KIND = { sql: 'sql', dsa: 'code', basics: 'code', python: 'code', py: 'code', excel: 'excel', web: 'web', git: 'git' };
 
 /** The lesson's playground: 'sql' | 'code' | 'excel' | 'web' | 'git', or null (none offered). */
 export const playgroundKind = (lesson) => PG_KIND[lesson?.course] || null;

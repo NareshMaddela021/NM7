@@ -17,7 +17,12 @@ The server records course question passes against these ids (app/lessons/dsacour
 strict completion and the exam lock from them (catalog.py, finished.py, exams.py). tests/test_dsacourse.py fails when
 the file is out of date.
 
-    cd backend && uv run python scripts/dsacourse_keys.py
+    cd backend && uv run python scripts/dsacourse_keys.py              (DSA)
+    cd backend && uv run python scripts/dsacourse_keys.py --course py  (PLAN PY: the Python course, content/pycourse/
+                                                                        into pycourse_keys.json)
+
+The Python course's Chapter 0 (no Python yet) has no assignment: its lessons list their picture exercises or typing
+tasks as practice items (any number), and "assignment" is null.
 """
 
 import json
@@ -26,32 +31,44 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
-ORDER = CONTENT / "dsacourse" / "order.json"
-COURSE = CONTENT / "courses" / "dsa" / "course.json"
-STEPS = CONTENT / "courses" / "dsa" / "lessons"
-LESSONS = CONTENT / "dsacourse" / "lessons"
-GRAND = CONTENT / "dsacourse" / "grand"
-CHECK = CONTENT / "dsacourse" / "start" / "dsa-start-check.json"
-OUT = ROOT / "backend" / "app" / "lessons" / "dsacourse_keys.json"
-NOTE = (
-    "DSA course mode (PLAN DSA-BEGINNER): written by backend/scripts/dsacourse_keys.py from the frontend course "
-    "content (do not edit by hand)."
-)
+
+
+class Paths:
+    def __init__(self, course: str = "dsa") -> None:
+        mode = "dsacourse" if course == "dsa" else f"{course}course"
+        self.course = course
+        self.order = CONTENT / mode / "order.json"
+        self.catalog = CONTENT / "courses" / course / "course.json"
+        self.steps = CONTENT / "courses" / course / "lessons"
+        self.lessons = CONTENT / mode / "lessons"
+        self.grand = CONTENT / mode / "grand"
+        self.check = CONTENT / mode / "start" / f"{course}-start-check.json"
+        self.out = ROOT / "backend" / "app" / "lessons" / f"{mode}_keys.json"
+        self.note = (
+            f"{'DSA' if course == 'dsa' else 'Python'} course mode: written by backend/scripts/dsacourse_keys.py from "
+            "the frontend course content (do not edit by hand)."
+        )
+        # PLAN PY: the chapter with no assignment (Chapter 0, no Python yet)
+        self.no_assignment = {f"{course}-ch0"} if course == "py" else set()
+
+
+P = Paths()
 
 
 def read(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def build() -> dict:
-    order = read(ORDER)
-    course = read(COURSE)
+def build(p: Paths = P) -> dict:
+    order = read(p.order)
+    course = read(p.catalog)
     chapters = {c["id"]: [x["id"] for x in c["lessons"]] for c in order["chapters"]}
     ids = [x for ls in chapters.values() for x in ls]
-    have = {f.stem for f in STEPS.glob("*.json")}
+    no_asg = {x for ch in p.no_assignment for x in chapters.get(ch, [])}
+    have = {f.stem for f in p.steps.glob("*.json")}
     lessons: dict[str, dict] = {}
     questions: dict[str, dict] = {}
-    for f in sorted(LESSONS.glob("*.json")):
+    for f in sorted(p.lessons.glob("*.json")):
         x = read(f)
         if x["lesson"] not in ids:
             raise SystemExit(f"{f.relative_to(ROOT)}: {x['lesson']} is not in order.json")
@@ -60,19 +77,22 @@ def build() -> dict:
         qs = x["questions"]
         practice = [q["id"] for q in qs if q["kind"] == "practice"]
         assignment = [q["id"] for q in qs if q["kind"] == "assignment"]
-        if len(practice) != 10 or len(assignment) != 1 or qs[-1]["kind"] != "assignment":
+        if x["lesson"] in no_asg:
+            if not practice or assignment:
+                raise SystemExit(f"{f.relative_to(ROOT)}: a Chapter 0 lesson has exercises and no assignment")
+        elif len(practice) != 10 or len(assignment) != 1 or qs[-1]["kind"] != "assignment":
             raise SystemExit(f"{f.relative_to(ROOT)}: needs 10 practice problems, then exactly one assignment")
-        lessons[x["lesson"]] = {"practice": practice, "assignment": assignment[0]}
+        lessons[x["lesson"]] = {"practice": practice, "assignment": assignment[0] if assignment else None}
         for q in qs:
             questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"]}
     grand: dict[str, str] = {}
-    for f in sorted(GRAND.glob("*.json"), key=lambda p: int(p.stem.rsplit("ch", 1)[-1])):
+    for f in sorted(p.grand.glob("*.json"), key=lambda p: int(p.stem.rsplit("ch", 1)[-1])):
         x = read(f)
         if x.get("finished"):
             grand[x["chapter"]] = x["problem"]["id"]
-    check = read(CHECK)
+    check = read(p.check)
     return {
-        "_note": NOTE,
+        "_note": p.note,
         "start": [x["id"] for x in order["startHere"]],
         "chapters": chapters,
         "titles": {c["id"]: c["title"] for c in order["chapters"]},
@@ -90,13 +110,15 @@ def build() -> dict:
     }
 
 
-def text() -> str:
-    return json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
+def text(p: Paths = P) -> str:
+    return json.dumps(build(p), indent=1, ensure_ascii=False) + "\n"
 
 
 def main() -> int:
-    OUT.write_text(text(), encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    args = sys.argv[1:]
+    p = Paths(args[args.index("--course") + 1]) if "--course" in args else P
+    p.out.write_text(text(p), encoding="utf-8")
+    print(f"wrote {p.out.relative_to(ROOT)}")
     return 0
 
 

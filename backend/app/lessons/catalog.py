@@ -839,15 +839,30 @@ PRACTICE.update(
 # the old lesson page's Practise of the 82 kept lessons.
 
 
-@lru_cache(maxsize=1)
+# PLAN PY: the Python course is the second code course built the same way (pycourse_keys.json, written by
+# scripts/dsacourse_keys.py --course py from content/pycourse/). CODE_CHAPTERS[course] lists every planned lesson of a
+# code course by chapter, live or not (videos can be uploaded before a lesson's content exists).
+CODE_KEYS = {"dsa": "dsacourse_keys.json", "py": "pycourse_keys.json"}
+
+
+@lru_cache(maxsize=4)
+def code_keys(course: str) -> dict[str, Any]:
+    return json.loads(Path(__file__).with_name(CODE_KEYS[course]).read_text(encoding="utf-8"))
+
+
 def dsa_keys() -> dict[str, Any]:
-    return json.loads(Path(__file__).with_name("dsacourse_keys.json").read_text(encoding="utf-8"))
+    return code_keys("dsa")
 
 
-DSA_CHAPTERS: dict[str, tuple[str, ...]] = {ch: tuple(ids) for ch, ids in dsa_keys()["chapters"].items()}
-DSA_START: tuple[str, ...] = tuple(dsa_keys()["start"])
-PLANNED["dsa"] = sum(len(ids) for ids in DSA_CHAPTERS.values())
-LESSONS["dsa"] = tuple(dsa_keys()["live"])
-CHAPTER_OF["dsa"] = {x: ch for ch, ids in DSA_CHAPTERS.items() for x in ids}
-QUIZZES["dsa"] = dict(dsa_keys()["quizzes"])
+CODE_CHAPTERS: dict[str, dict[str, tuple[str, ...]]] = {}
+CODE_START: dict[str, tuple[str, ...]] = {}
+for _c in CODE_KEYS:
+    CODE_CHAPTERS[_c] = {ch: tuple(ids) for ch, ids in code_keys(_c)["chapters"].items()}
+    CODE_START[_c] = tuple(code_keys(_c)["start"])
+    PLANNED[_c] = sum(len(ids) for ids in CODE_CHAPTERS[_c].values())
+    LESSONS[_c] = tuple(code_keys(_c)["live"])
+    CHAPTER_OF[_c] = {x: ch for ch, ids in CODE_CHAPTERS[_c].items() for x in ids}
+    QUIZZES[_c] = dict(code_keys(_c)["quizzes"])
+DSA_CHAPTERS = CODE_CHAPTERS["dsa"]
+DSA_START = CODE_START["dsa"]
 # ---- end DSA-BEGINNER ----

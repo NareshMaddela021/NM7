@@ -1,0 +1,248 @@
+"""Code courses in course mode (PLAN DSA-BEGINNER, PLAN PY): the shared server side of the DSA course
+(app/lessons/dsacourse.py, /api/me/dsacourse) and the Python course (app/lessons/pycourse.py, /api/me/pycourse):
+coding problems, grand assignments and the Start here quick check. See dsacourse.py for the API and the records.
+
+One CodeCourse per course holds its settings (the course id, the languages that run in the browser, the quick check
+record and the chapter a passed check skips) and makes the course's router.
+"""
+
+from datetime import timedelta
+from typing import Any
+
+from fastapi import APIRouter
+from pydantic import Field
+
+from app.auth.deps import CustomerAuth
+from app.core import rate_limit
+from app.core.db import DB, GRAND_ASSIGNMENTS, LESSON_STEPS
+from app.core.errors import ApiError
+from app.core.schemas import CamelModel
+from app.core.time import now
+from app.lessons import catalog as C
+from app.lessons import steps as S
+from app.me.service import ms
+from app.seek import points
+
+RESULT_RULES = [(40, timedelta(minutes=1)), (1000, timedelta(days=1))]
+CHECK_RULES = [(10, timedelta(minutes=10)), (40, timedelta(days=1))]
+ATTEMPTS_KEPT = 20
+
+
+def check_passed(doc: dict[str, Any] | None) -> bool:
+    return bool(((doc or {}).get("check") or {}).get("passed"))
+
+
+def _solved(doc: dict[str, Any] | None, ids: list[str]) -> bool:
+    qs = (doc or {}).get("course_questions") or {}
+    return bool(ids) and all((qs.get(i) or {}).get("solved") for i in ids)
+
+
+def _question_view(d: dict[str, Any] | None) -> dict[str, Any]:
+    x = d or {}
+    return {"solved": bool(x.get("solved")), "tries": int(x.get("tries") or 0), "solvedAt": ms(x.get("solved_at")),
+            "lang": x.get("lang")}  # fmt: skip
+
+
+class ResultIn(CamelModel):
+    lang: str = Field(min_length=1, max_length=20)
+    passed: bool
+    passed_tests: int = Field(0, ge=0, le=500)
+    total_tests: int = Field(0, ge=0, le=500)
+
+
+class CheckIn(CamelModel):
+    answers: list[int] = Field(max_length=20)
+
+
+class CodeCourse:
+    def __init__(self, course: str, run_langs: tuple[str, ...], skip_chapter: str, runs_later: str) -> None:
+        self.course = course
+        self.run_langs = run_langs
+        self.quick_check = f"{course}-start-check"
+        self.skip_chapter = skip_chapter  # the chapter a passed quick check counts as done
+        self.runs_later = runs_later  # the message for a language that does not run yet
+        self.rate = "dsacourse" if course == "dsa" else f"{course}course"
+        self.me = APIRouter(prefix=f"/api/me/{self.rate}", tags=["job seekers"])
+        self._routes()
+
+    def keys(self) -> dict[str, Any]:
+        return C.code_keys(self.course)
+
+    def question(self, qid: str) -> dict[str, Any] | None:
+        return self.keys()["questions"].get(qid)
+
+    def lesson_keys(self, lesson: str) -> dict[str, Any] | None:
+        """{practice: [ids], assignment: id | None} for a finished lesson, else None."""
+        return self.keys()["lessons"].get(lesson)
+
+    def grand_of(self, chapter: str) -> str | None:
+        return self.keys()["grand"].get(chapter)
+
+    def skipped_lessons(self) -> tuple[str, ...]:
+        """The lessons a passed quick check counts as finished."""
+        return C.CODE_CHAPTERS[self.course].get(self.skip_chapter, ())
+
+    def lesson_view(self, doc: dict[str, Any] | None, lesson: str) -> dict[str, Any]:
+        k = self.lesson_keys(lesson) or {"practice": [], "assignment": None}
+        ids = [*k["practice"], *([k["assignment"]] if k["assignment"] else [])]
+        qs = (doc or {}).get("course_questions") or {}
+        return {"lesson": lesson, "questions": {i: _question_view(qs.get(i)) for i in ids},
+                "practiceDone": _solved(doc, k["practice"]),
+                "assignmentDone": _solved(doc, [k["assignment"]] if k["assignment"] else []),
+                "steps": S.view(doc)["steps"]}  # fmt: skip
+
+    async def practice_done(self, db, uid: str, lesson: str) -> bool:
+        k = self.lesson_keys(lesson)
+        if not k:
+            return False
+        doc = await db[LESSON_STEPS].find_one({"_id": f"{uid}:{lesson}"})
+        return _solved(doc, k["practice"])
+
+    async def _live_lesson(self, db, lesson: str) -> None:
+        await S._live(db, lesson)
+        if C.course_of(lesson) != self.course or not self.lesson_keys(lesson):
+            raise ApiError(404, "not_found", "This lesson has no course problems yet.")
+
+    def _runs_here(self, lang: str) -> None:
+        if lang not in self.run_langs:
+            raise ApiError(409, "runs_later", self.runs_later)
+
+    async def _limit(self, db, uid: str) -> None:
+        key = f"{self.rate}-result:{uid}"
+        await rate_limit.check(db, key, RESULT_RULES, "Too many submissions. Please wait a minute.")
+        await rate_limit.record(db, key)
+
+    def check_view(self, doc: dict[str, Any] | None) -> dict[str, Any] | None:
+        c = (doc or {}).get("check")
+        if not c:
+            return None
+        k = self.keys()["quickCheck"]
+        return {"passed": bool(c.get("passed")), "best": int(c.get("best") or 0), "tries": int(c.get("tries") or 0),
+                "total": len(k["key"]), "pass": int(k["pass"]), "passedAt": ms(c.get("passed_at"))}  # fmt: skip
+
+    def mark_check(self, answers: list[int]) -> dict[str, Any]:
+        k = self.keys()["quickCheck"]
+        key = list(k["key"])
+        if len(answers) != len(key):
+            raise ApiError(422, "bad_answers", f"Send an answer for each of the {len(key)} questions.")
+        results = [a == b for a, b in zip(answers, key, strict=True)]
+        right = sum(results)
+        return {"right": right, "total": len(key), "passed": right >= int(k["pass"]), "results": results, "key": key,
+                "why": list(k.get("why") or [])}  # fmt: skip
+
+    def _routes(self) -> None:  # noqa: C901 - the course's endpoints, one closure each
+        me, cc = self.me, self
+
+        @me.get("/lessons/{lesson}")
+        async def my_lesson(lesson: str, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            await cc._live_lesson(db, lesson)
+            doc = await db[LESSON_STEPS].find_one({"_id": f"{auth.user.id}:{lesson}"})
+            return cc.lesson_view(doc, lesson)
+
+        @me.post("/questions/{qid}/result")
+        async def result(qid: str, body: ResultIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            q = cc.question(qid)
+            if not q:
+                raise ApiError(404, "not_found", "This problem isn't here.")
+            lesson = q["lesson"]
+            await cc._live_lesson(db, lesson)
+            cc._runs_here(body.lang)
+            uid, t = auth.user.id, now()
+            await cc._limit(db, uid)
+            _id = f"{uid}:{lesson}"
+            p = f"course_questions.{qid}"
+            upd: dict[str, Any] = {
+                "$set": {"updated_at": t, f"{p}.last_at": t, f"{p}.lang": body.lang},
+                "$setOnInsert": {"user_id": uid, "course": cc.course, "lesson": lesson, "created_at": t},
+                "$inc": {f"{p}.tries": 1},
+            }
+            before = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
+            first = body.passed and not ((before.get("course_questions") or {}).get(qid) or {}).get("solved")
+            if first:
+                upd["$set"].update({f"{p}.solved": True, f"{p}.solved_at": t})
+            await db[LESSON_STEPS].update_one({"_id": _id}, upd, upsert=True)
+            doc = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
+            k = cc.lesson_keys(lesson) or {"practice": [], "assignment": None}
+            done = doc.get("steps") or {}
+            newly = {}
+            if "practise" not in done and _solved(doc, k["practice"]):
+                newly["steps.practise"] = t
+            if "assignment" not in done and k["assignment"] and _solved(doc, [k["assignment"]]):
+                newly["steps.assignment"] = t
+            newly = {f: v for f, v in newly.items() if f.split(".")[1] in S.applicable(lesson)}
+            if newly:
+                await db[LESSON_STEPS].update_one({"_id": _id}, {"$set": newly})
+                doc = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
+            solved = bool(((doc.get("course_questions") or {}).get(qid) or {}).get("solved"))
+            return {"questionId": qid, "solved": solved, "first": bool(first), "progress": cc.lesson_view(doc, lesson)}
+
+        @me.post("/grand/{chapter}/result")
+        async def grand_result(chapter: str, body: ResultIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            if not cc.grand_of(chapter):
+                raise ApiError(404, "not_found", "This chapter has no grand assignment yet.")
+            cc._runs_here(body.lang)
+            uid, t = auth.user.id, now()
+            await cc._limit(db, uid)
+            _id = f"{uid}:{chapter}"
+            before = await db[GRAND_ASSIGNMENTS].find_one({"_id": _id}) or {}
+            upd: dict[str, Any] = {
+                "$set": {"updated_at": t, "lang": body.lang},
+                "$inc": {"tries": 1},
+                "$setOnInsert": {"user_id": uid, "course": cc.course, "chapter": chapter, "created_at": t},
+            }
+            first = body.passed and not before.get("passed")
+            if first:
+                upd["$set"].update({"passed": True, "passed_at": t})
+            await db[GRAND_ASSIGNMENTS].update_one({"_id": _id}, upd, upsert=True)
+            got = await points.on_grand(db, uid, chapter, t) if body.passed else 0  # once per chapter ever
+            after = await db[GRAND_ASSIGNMENTS].find_one({"_id": _id}) or {}
+            return {"chapter": chapter, "passed": bool(after.get("passed")), "first": bool(first), "points": got,
+                    "tries": int(after.get("tries") or 0)}  # fmt: skip
+
+        @me.get("/start")
+        async def my_start(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            doc = await db[LESSON_STEPS].find_one({"_id": f"{auth.user.id}:{cc.quick_check}"})
+            return {"check": cc.check_view(doc), "skips": list(cc.skipped_lessons())}
+
+        @me.post("/start/check")
+        async def take_check(body: CheckIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            uid, t = auth.user.id, now()
+            key = f"{cc.rate}-check:{uid}"
+            await rate_limit.check(db, key, CHECK_RULES, "Too many tries. Please wait a few minutes.")
+            await rate_limit.record(db, key)
+            m = cc.mark_check(body.answers)
+            _id = f"{uid}:{cc.quick_check}"
+            before = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
+            attempt = {"at": t, "right": m["right"], "total": m["total"]}
+            upd: dict[str, Any] = {
+                "$set": {"updated_at": t},
+                "$setOnInsert": {"user_id": uid, "course": cc.course, "lesson": cc.quick_check, "created_at": t},
+                "$max": {"check.best": m["right"]},
+                "$inc": {"check.tries": 1},
+                "$push": {"check.attempts": {"$each": [attempt], "$slice": -ATTEMPTS_KEPT}},
+            }
+            if m["passed"] and not check_passed(before):
+                upd["$set"].update({"check.passed": True, "check.passed_at": t})
+            await db[LESSON_STEPS].update_one({"_id": _id}, upd, upsert=True)
+            after = await db[LESSON_STEPS].find_one({"_id": _id})
+            # the right answers and why, only once passed: a student cannot read the key off a failed try and skip
+            # the chapter with it (each question still shows right or wrong)
+            if not check_passed(after):
+                m = {**m, "key": None, "why": None}
+            return {**m, "check": cc.check_view(after)}
+
+        self.my_lesson, self.result, self.grand_result = my_lesson, result, grand_result
+        self.my_start, self.take_check = my_start, take_check
+
+
+def course_module(course: str):
+    """The module of a code course (dsacourse or pycourse), or None for another course."""
+    if course == "dsa":
+        from app.lessons import dsacourse
+
+        return dsacourse
+    if course == "py":
+        from app.lessons import pycourse
+
+        return pycourse
+    return None

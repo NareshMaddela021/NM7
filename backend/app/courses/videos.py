@@ -67,13 +67,19 @@ NOT_CONFIGURED = "Video storage not set up. Add the five R2 settings (account id
 MAP = ShortCache(ttl=60, max_entries=32)  # course -> {lesson: {url, durationS}}; cleared on every save and remove
 # Start here videos a course has besides its lessons (the ids of frontend content/sqlcourse/order.json startHere)
 # PLAN DSA-BEGINNER: the DSA course's two Start here videos (content/dsacourse/order.json startHere, kind video)
-START: dict[str, tuple[str, ...]] = {"sql": ("start-video",), "dsa": ("dsa-start-what", "dsa-start-how")}
+# PLAN PY: the Python course's two (content/pycourse/order.json startHere: 0.1 and 0.2)
+START: dict[str, tuple[str, ...]] = {
+    "sql": ("start-video",),
+    "dsa": ("dsa-start-what", "dsa-start-how"),
+    "py": ("py-start-what", "py-start-how"),
+}
 
 
 def targets(course: str) -> set[str]:
     """Every id of a course that can have a video: its live lessons and its Start here videos. The DSA course: every
-    planned lesson, so a video can be uploaded before the lesson's content is in (PLAN DSA-BEGINNER)."""
-    planned = {x for ids in C.DSA_CHAPTERS.values() for x in ids} if course == "dsa" else set()
+    planned lesson, so a video can be uploaded before the lesson's content is in (PLAN DSA-BEGINNER); the Python course
+    the same way (PLAN PY)."""
+    planned = {x for ids in C.CODE_CHAPTERS.get(course, {}).values() for x in ids}
     return set(C.LESSONS.get(course, ())) | planned | set(START.get(course, ()))
 
 

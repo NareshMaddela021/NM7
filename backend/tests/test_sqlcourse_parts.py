@@ -141,12 +141,12 @@ async def test_mcq_answers_and_explanations_only_after_a_pass_or_3_attempts():
     other = FakeDB()
     r = await S.save_step(LESSON, "quiz", S.StepIn(answers=key), AUTH, other)
     assert "quiz" in r["steps"] and r["quiz"]["reveal"]["why"] == why
-    # the explanations are on the server for the SQL course only, one per question
+    # the explanations are on the server for the course-mode courses, one per question
     x = json.loads((ROOT / "backend/app/lessons/lesson_extras.json").read_text(encoding="utf-8"))["lessons"]
     for lesson, v in x.items():
         if v.get("quiz"):
-            # the course-mode courses (SQL, and DSA since PLAN DSA-BEGINNER) reveal them from the server
-            assert ("quizWhy" in v) == lesson.startswith(("sql-", "dsa-")), lesson
+            # the course-mode courses (SQL, DSA since PLAN DSA-BEGINNER, and Python) reveal them from the server
+            assert ("quizWhy" in v) == lesson.startswith(("sql-", "dsa-", "py-")), lesson
             assert "quizWhy" not in v or (len(v["quizWhy"]) == len(v["quiz"]) and all(v["quizWhy"])), lesson
 
 

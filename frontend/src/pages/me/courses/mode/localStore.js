@@ -64,7 +64,8 @@ export function createLocalStore(KEY) {
 const SQL = createLocalStore('nm7-sqlcourse-v1');
 export const DSA_STORE = createLocalStore('nm7-dsacourse-v1');
 /** The store of a course (SQL's for any other id). */
-export const storeOf = (courseId) => (courseId === 'dsa' ? DSA_STORE : SQL);
+export const PY_STORE = createLocalStore('nm7-pycourse-v1'); // PLAN PY: the Python course
+export const storeOf = (courseId) => (courseId === 'dsa' ? DSA_STORE : courseId === 'py' ? PY_STORE : SQL);
 
 /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */
 export const useLocalCourse = SQL.useLocalCourse;

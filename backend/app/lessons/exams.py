@@ -205,6 +205,10 @@ def _chapter_of(course: str, lesson: str) -> str:
     return C.chapter_id(lesson)
 
 
+# PLAN PY: chapters with no grand assignment (Python chapter 0, Before you code, has no Python)
+NO_GRAND = frozenset({"py-ch0"})
+
+
 def chapter_items(
     course: str, hidden: set[str] | frozenset[str] = frozenset()
 ) -> list[tuple[str, list[dict[str, Any]]]]:
@@ -215,7 +219,9 @@ def chapter_items(
     chapters: dict[str, list[dict[str, Any]]] = {}
     # PLAN DSA-BEGINNER: the DSA course asks every planned lesson (one not written yet keeps its chapter open), so the
     # exam opens only once the whole course is in and done; the other courses ask their live lessons
-    lessons = [x for ids in C.DSA_CHAPTERS.values() for x in ids] if course == "dsa" else C.LESSONS.get(course, ())
+    # (PLAN PY: the Python course the same way)
+    code = C.CODE_CHAPTERS.get(course)
+    lessons = [x for ids in code.values() for x in ids] if code else C.LESSONS.get(course, ())
     for lesson in lessons:
         ch = _chapter_of(course, lesson)
         items = chapters.setdefault(ch, [])
@@ -226,9 +232,8 @@ def chapter_items(
         g = grand_task(ch)
         if g and g.get("course") == course:
             items.append({"kind": "grand", "id": ch, "chapter": ch, "path": f"{base}/grand/{ch}", "title": g["title"]})
-        elif (
-            course == "dsa"
-        ):  # a DSA chapter's grand assignment (app/lessons/dsacourse.py), asked even before it is written
+        elif code and ch not in NO_GRAND:
+            # a code course chapter's grand assignment (codecourse.py), asked even before it is written
             items.append({"kind": "grand", "id": ch, "chapter": ch, "path": f"{base}/grand/{ch}", "title": None})
         q = quizzes.get(ch)
         if q and C.quiz_key(q):
@@ -247,12 +252,14 @@ async def chapter_progress(db, uid: str, course: str) -> dict[str, Any]:
     lessons = set(await F.finished_map(db, uid))
     quizzes = {d["quiz"] async for d in db[COURSE_QUIZZES].find({"user_id": uid}) if d.get("passed")}
     grands = {d["chapter"] async for d in db[GRAND_ASSIGNMENTS].find({"user_id": uid}) if d.get("passed")}
-    if course == "dsa":  # PLAN DSA-BEGINNER: a passed quick check skips chapter 1, its grand assignment and quiz too
-        from app.lessons import dsacourse as D
+    if course in C.CODE_CHAPTERS:
+        # PLAN DSA-BEGINNER, PLAN PY: a passed quick check skips its chapter (DSA 1, Python 0), its grand and quiz too
+        from app.lessons.codecourse import check_passed, course_module
 
-        if D.check_passed(await db[LESSON_STEPS].find_one({"_id": f"{uid}:{D.QUICK_CHECK}"})):
-            grands.add(D.PYTHON_CHAPTER)
-            if q := C.QUIZZES.get(course, {}).get(D.PYTHON_CHAPTER):
+        D = course_module(course).COURSE_MODE
+        if check_passed(await db[LESSON_STEPS].find_one({"_id": f"{uid}:{D.quick_check}"})):
+            grands.add(D.skip_chapter)
+            if q := C.QUIZZES.get(course, {}).get(D.skip_chapter):
                 quizzes.add(q)
     have = {"lesson": lessons, "quiz": quizzes, "grand": grands}
     done, nxt = 0, None
@@ -491,10 +498,12 @@ async def my_grand(auth: CustomerAuth, db: DB, course: str = "") -> dict[str, An
             continue
         m = _mine(mine.get(ch))
         out[ch] = {"title": g["title"], "course": g["course"], "passed": m["passed"], "tries": m["tries"]}
-    if course in ("", "dsa"):  # PLAN DSA-BEGINNER: the DSA chapters' grand assignments (app/lessons/dsacourse.py)
-        for ch in C.dsa_keys().get("grand") or {}:
+    for cc in C.CODE_CHAPTERS:  # PLAN DSA-BEGINNER, PLAN PY: the code courses' grand assignments (codecourse.py)
+        if course not in ("", cc):
+            continue
+        for ch in C.code_keys(cc).get("grand") or {}:
             m = _mine(mine.get(ch))
-            out[ch] = {"title": None, "course": "dsa", "passed": m["passed"], "tries": m["tries"]}
+            out[ch] = {"title": None, "course": cc, "passed": m["passed"], "tries": m["tries"]}
     return {"chapters": out, "pointsPerTask": P.GRAND}
 
 

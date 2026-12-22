@@ -6,19 +6,18 @@
 // marked and kept in this browser.
 import { useEffect, useState } from 'react';
 import { LIVE } from '../../../../../services/http';
-import { loadStartItem } from '../../../../../lib/dsacourse/load';
-import { sendCheck } from '../../../../../lib/dsacourse/api';
+import { kitOf, skipName } from '../../../../../lib/dsacourse/kits';
 import McqScreen, { McqPractice, markAnswers } from '../McqScreen';
 import { storeOf } from '../localStore';
 import { Soon } from './shared';
 
-const STORE = storeOf('dsa');
-
-function QuickCheck({ item, done, progress }) {
+function QuickCheck({ item, done, progress, course }) {
+  const kit = kitOf(course?.id);
+  const STORE = storeOf(kit.id);
   const local = STORE.useLocalCourse();
   const [file, setFile] = useState(undefined);
   const [reveal, setReveal] = useState(null);
-  useEffect(() => { let on = true; loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [item.startId]);
+  useEffect(() => { let on = true; kit.load.loadStartItem(item.startId).then((x) => on && setFile(x || null)); return () => { on = false; }; }, [item.startId, kit]);
   if (file === undefined) return <div className="cm-wait" aria-busy="true" />;
   if (!file?.quiz?.length) return <Soon>The quick check is coming soon.</Soon>;
   // the questions without their answers on the live site (the server marks them)
@@ -31,13 +30,13 @@ function QuickCheck({ item, done, progress }) {
     <div data-testid="cm-quick-check">
       <section className="cm-card cm-read">
         <p data-testid="cm-check-intro">{file.intro}</p>
-        {passedHere && <p className="cm-ok" data-testid="cm-check-passed">You passed. Chapter 1 counts as done for you. You can still open it any time.</p>}
+        {passedHere && <p className="cm-ok" data-testid="cm-check-passed">You passed. {skipName(kit)} counts as done for you. You can still open it any time.</p>}
       </section>
       <McqPractice questions={questions} attempts={list} done={done} reveal={shownKey} need={passMark}
         onSubmit={async (answers) => {
           let m;
           if (LIVE) {
-            const r = await sendCheck(answers).catch(() => null);
+            const r = await kit.api.sendCheck(answers).catch(() => null);
             if (!r) return null;
             m = { right: r.right, total: r.total, results: r.results, passed: !!r.passed };
             if (r.key) setReveal({ key: r.key, why: r.why || [] });
@@ -46,7 +45,7 @@ function QuickCheck({ item, done, progress }) {
             m = { ...x, passed: x.right >= passMark };
           }
           STORE.addQuizAttempt(item.startId, { ...m, answers });
-          STORE.markStart(item.startId); // taken: the Start here item is done; only a pass skips chapter 1
+          STORE.markStart(item.startId); // taken: the Start here item is done; only a pass skips the chapter
           if (m.passed) { progress?.setSkip?.(true); progress?.reload?.(); }
           return m;
         }} />

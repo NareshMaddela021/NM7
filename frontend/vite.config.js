@@ -144,7 +144,8 @@ for (const key of LESSON_FILES) {
 // API) and the tests keep the files whole, and are marked in the browser.
 // PLAN DSA-BEGINNER: the DSA course too (its lessons' MCQ, and the Start here quick check, whose answers the server
 // sends only after a pass: app/lessons/dsacourse.py).
-export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa)\/extras|dsacourse\/start)\/[^/]+\.json$/;
+// PLAN PY: and the Python course (its lessons' MCQ and its quick check, app/lessons/pycourse.py).
+export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa|py)\/extras|(dsa|py)course\/start)\/[^/]+\.json$/;
 export function withoutQuizKey(code) {
   const x = JSON.parse(code);
   if (!Array.isArray(x?.quiz)) return code;
@@ -168,7 +169,8 @@ export const quizKeyPlugin = () => {
 // its file is loaded there (lib/dsacourse/load.js); every build takes its answer out first (the reference solutions
 // and the tutorial that walks to them), as the SQL grand assignments never reach the browser at all. The tests and the
 // preview keep the whole file (lib/dsacourse/solutions.test.js runs the solutions).
-export const DSA_GRAND = /\/content\/dsacourse\/grand\/[^/]+\.json$/;
+// (PLAN PY: the Python course's grand assignments too)
+export const DSA_GRAND = /\/content\/(dsa|py)course\/grand\/[^/]+\.json$/;
 export function withoutGrandAnswer(code) {
   const x = JSON.parse(code);
   if (!x?.problem) return code;

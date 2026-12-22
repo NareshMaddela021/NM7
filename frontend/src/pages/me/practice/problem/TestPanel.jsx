@@ -74,7 +74,7 @@ export function Testcase({ p, cases, setCases, lang = 'python' }) {
         onRemove={(i) => { setCases(cases.filter((_, n) => n !== i)); setActive(Math.max(0, i - 1)); }} />
       {c && p.kind === 'stdio' && (
         <label key={`${k}-in`} className="stack g4">
-          <span className="small muted">{lang === 'python' ? 'Input (what input() reads, one line each)' : 'Input (what your program reads, one line each)'}</span>
+          <span className="small muted">{p.inputLabel || (lang === 'python' ? 'Input (what input() reads, one line each)' : 'Input (what your program reads, one line each)')}</span>
           <textarea className="input pp-arg pb-stdin" rows={Math.min(8, Math.max(2, String(c.args[0] ?? '').split('\n').length))} value={c.args[0] ?? ''} onChange={(e) => edit(0, e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" placeholder="(no input)" data-testid="pp-stdin" />
         </label>
       )}

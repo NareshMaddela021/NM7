@@ -4,7 +4,7 @@
   POST /api/me/discuss/{qid} {text, parent?}      {post}: a new question or a reply (replies are one level deep)
   POST /api/me/discuss/posts/{post_id}/report {reason?}   {ok}: one report per person per post
 
-Signed-in customers only. qid is "<kind>:<id>", kind one of practice, dsa, sql, basics. A post shows the author's
+Signed-in customers only. qid is "<kind>:<id>", kind one of practice, dsa, py, sql, basics. A post shows the author's
 first name, never their email. A post reported by REPORTS_TO_HIDE different people is hidden from everyone but its
 author (and its replies go with it). At most RATE_RULES posts per person. Posts are erased with the account
 (app/me/erase.py).
@@ -28,7 +28,7 @@ from app.core.time import now
 
 me = APIRouter(prefix="/api/me/discuss", tags=["practice"])
 
-QID = re.compile(r"^(practice|dsa|sql|basics):[A-Za-z0-9_.-]{1,80}$")
+QID = re.compile(r"^(practice|dsa|py|sql|basics):[A-Za-z0-9_.-]{1,80}$")
 TEXT_MAX = 2000
 REASON_MAX = 300
 MAX_POSTS = 100

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content" / "courses"
 COURSE_QUESTIONS = ROOT / "frontend" / "src" / "content" / "sqlcourse" / "questions"
 DSA_COURSE = ROOT / "frontend" / "src" / "content" / "dsacourse" / "lessons"  # PLAN DSA-BEGINNER course files
+PY_COURSE = ROOT / "frontend" / "src" / "content" / "pycourse" / "lessons"  # PLAN PY: the Python course's files
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
 TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
 TESTS_NOTE = (
@@ -27,7 +28,7 @@ TESTS_NOTE = (
 )
 # Plan SQL-COURSE-FIX (E16): the courses whose lesson MCQ answers and explanations reach the browser only from the
 # server (app/lessons/steps.py reveal; the build leaves them out of the extras files, frontend vite.config.js)
-REVEALED_BY_SERVER = ("sql", "dsa")
+REVEALED_BY_SERVER = ("sql", "dsa", "py")
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
@@ -68,11 +69,13 @@ def build() -> dict:
             lessons.setdefault(x["lesson"], {})["courseAssignment"] = True
     # PLAN DSA-BEGINNER: a finished DSA course lesson's assignment is its last course question (marked by
     # app/lessons/dsacourse.py), and its intro card is a reading step like SQL's
-    for f in sorted(DSA_COURSE.glob("*.json")):
+    # (PLAN PY: the Python course's files the same way; a Chapter 0 lesson has exercises and no assignment)
+    for f in [*sorted(DSA_COURSE.glob("*.json")), *sorted(PY_COURSE.glob("*.json"))]:
         x = json.loads(f.read_text(encoding="utf-8"))
         if x.get("finished"):
             out = lessons.setdefault(x["lesson"], {})
-            out["courseAssignment"] = True
+            if any(q.get("kind") == "assignment" for q in x.get("questions") or []):
+                out["courseAssignment"] = True
             out["intro"] = True
     # PR L6-SQL: the reading steps, from content/courses/<course>/intros/ (a lesson's card, a chapter's topic intro)
     for f in sorted(CONTENT.glob("*/intros/*.json")):

@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { IcMaximize, IcMenu, IcX } from '../../../components/icons';
 import { CODE_LANGS, codeLines, raceOf, showValue } from '../../../lib/lessons/dsa/play';
 import Divider, { clampTo } from '../practice/problem/Divider';
+import { CardsView, FlowView } from './PyViews';
 import { scaleOf } from './sceneScale';
 
 export const LANG_LABEL = { plain: 'Plain steps', python: 'Python', java: 'Java', cpp: 'C++', javascript: 'JavaScript' };
@@ -275,7 +276,8 @@ function ConsoleView({ v }) {
 }
 
 const VIEWS = { array: ArrayView, buckets: BucketsView, stack: StackView, queue: QueueView, list: ListView, tree: TreeView, graph: GraphView, calls: CallsView,
-  grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" />, console: ConsoleView };
+  grid: (p) => <TableView {...p} kind="grid" />, dp: (p) => <TableView {...p} kind="dp" />, console: ConsoleView,
+  cards: CardsView, flow: FlowView }; // PLAN PY: Chapter 0's pictures (PyViews.jsx)
 export const VIEW_KINDS = Object.keys(VIEWS);
 
 /** The stage: every view of the snapshot. */

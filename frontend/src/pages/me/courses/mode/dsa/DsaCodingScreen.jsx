@@ -8,14 +8,14 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import { Link, Navigate } from 'react-router-dom';
 import { IcArrowRight } from '../../../../../components/icons';
 import { lazyRetry } from '../../../../../lib/chunks';
-import { loadMine, sendResult } from '../../../../../lib/dsacourse/api';
+import { kitOf } from '../../../../../lib/dsacourse/kits';
 import { questionNav, questionOf, questionPath, questionSlug } from '../items';
 import { rememberQuestions } from '../progress';
 import { storeOf } from '../localStore';
 import { Soon, chapterLangs, useItemLang } from './shared';
 
 const DsaWorkspace = lazy(lazyRetry(() => import('./DsaWorkspace')));
-const STORE = storeOf('dsa');
+const PyExercise = lazy(lazyRetry(() => import('./PyExercise'))); // PLAN PY: Chapter 0's picture exercises
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
 function List({ item, list, solved }) {
@@ -43,8 +43,9 @@ function List({ item, list, solved }) {
   );
 }
 
-export default function DsaCodingScreen({ item, items, order, progress, lr, q }) {
-  const local = STORE.useLocalCourse();
+export default function DsaCodingScreen({ item, items, order, progress, lr, q, course }) {
+  const kit = kitOf(course?.id);
+  const local = storeOf(kit.id).useLocalCourse();
   const [mine, setMine] = useState(null); // the account's solves: { questions: { id: { solved, tries } } }
   const [lang, setLang] = useItemLang(order, item);
   const langs = chapterLangs(order, item.chapter);
@@ -55,7 +56,7 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q })
     rememberQuestions(item.lessonId, questions);
     progress?.refresh?.();
     let on = true;
-    loadMine(item.lessonId).then((x) => on && setMine(x));
+    kit.api.loadMine(item.lessonId).then((x) => on && setMine(x));
     return () => { on = false; };
   }, [file]); // eslint-disable-line react-hooks/exhaustive-deps
   const solved = useCallback((id) => {
@@ -63,11 +64,11 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q })
     return mine?.questions?.[id]?.tries || local.q[id]?.subs?.length ? 'tried' : 'todo';
   }, [mine, local]);
   const report = useCallback(async (qid, body) => {
-    const r = await sendResult(qid, body).catch(() => null);
+    const r = await kit.api.sendResult(qid, body).catch(() => null);
     if (r?.progress) setMine(r.progress);
     if (body.passed) { progress?.markLocal?.(item.lessonId, item.part); progress?.reload?.(); }
     return r;
-  }, [item.lessonId, item.part, progress]);
+  }, [item.lessonId, item.part, progress, kit]);
   if (lr?.data === undefined) return <Wait />;
   if (!lr.data?.lesson && !file) return <Soon>This lesson is coming soon.</Soon>;
   const practice = questions.filter((x) => x.kind === 'practice');
@@ -76,13 +77,15 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q })
   const byNumber = (x) => (q && x && q !== questionSlug(x) ? <Navigate to={questionPath(item, x)} replace /> : null);
   const open = (x, list) => {
     const k = list.findIndex((y) => y.id === x.id);
-    const back = item.part === 'assignment' ? { path: item.path, title: item.title } : { path: listItem.path, title: `Coding Practice ${item.display}` };
+    const back = item.part === 'assignment' ? { path: item.path, title: item.title } : { path: listItem.path, title: `${kit.noCode?.includes(item.chapter) ? 'Exercises' : 'Coding Practice'} ${item.display}` };
     const nav = questionNav(items, item, list, k);
     return (
       <Suspense fallback={<Wait />}>
-        <DsaWorkspace key={x.id} q={x} langs={langs} lang={lang} setLang={setLang} back={back}
+        {['order', 'missing', 'flow'].includes(x.type) ? (
+          <PyExercise key={x.id} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+        ) : <DsaWorkspace key={x.id} kit={kit} q={x} langs={langs} lang={lang} setLang={setLang} back={back}
           prev={nav.prev} next={nav.next}
-          solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+          solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />}
       </Suspense>
     );
   };

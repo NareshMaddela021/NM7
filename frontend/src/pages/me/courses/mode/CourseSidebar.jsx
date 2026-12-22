@@ -49,7 +49,7 @@ function ItemRow({ item, done, now, locked, onPick }) {
 }
 
 /** rowsKey and startLabel: the course's own (PLAN DSA-BEGINNER: courseConfig.js), SQL's when left out. */
-export default function CourseSidebar({ title, rows, items, isDone, exam, current, open, phone, onClose, rowsKey = ROWS_KEY, startLabel = 'Start here · What is SQL?' }) {
+export default function CourseSidebar({ title, start = null, rows, items, isDone, exam, current, open, phone, onClose, rowsKey = ROWS_KEY, startLabel = 'Start here · What is SQL?' }) {
   const here = items.find((i) => i.key === current)?.group || null;
   // the student's choices per row; a row never chosen is open when it holds the item on screen
   const arrive = (c, id) => { if (!id || c[id] !== false) return c; const { [id]: _closed, ...rest } = c; return rest; };
@@ -73,7 +73,7 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
   }, [phone, open, onClose]);
   const toggle = (id) => setChosen((c) => ({ ...c, [id]: !isOpenRow(id) }));
   const all = countOf(items, isDone);
-  const chapters = rows.filter((r) => r.n).length;
+  const chapters = rows.filter((r) => Number.isInteger(r.n)).length; // (chapter 0 too: PLAN PY)
   const pct = all.total ? Math.round((all.done / all.total) * 100) : 0;
   const pick = phone ? onClose : undefined;
   const examLocked = !!exam?.locked && !exam?.passed;
@@ -89,6 +89,12 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
           <strong className="cm-side-title">{title}</strong>
           <span className="cm-side-sum" data-testid="cm-summary">{all.done} of {all.total} done · {chapters} chapters · {timeText(all.minutes)}</span>
           <span className="cm-bar" role="progressbar" aria-valuemin={0} aria-valuemax={all.total} aria-valuenow={all.done} aria-label="Course progress" data-testid="cm-bar"><span style={{ width: `${pct}%` }} /></span>
+          {start && (
+            <p className="cm-side-start" data-testid="cm-side-start">
+              <Link to={start.first} onClick={pick} data-testid="cm-start-ch0">{start.note}</Link>{' '}
+              <span>Already code? <Link to={start.check} onClick={pick} data-testid="cm-start-check">Take the quick check</Link> to skip it.</span>
+            </p>
+          )}
         </div>
         <ol className="cm-rows">
           {rows.map((r) => {
@@ -101,7 +107,7 @@ export default function CourseSidebar({ title, rows, items, isDone, exam, curren
               ? (exam?.passed ? <span className="cm-row-ok">Completed</span> : examLocked ? <span className="cm-row-lock" data-testid="cm-exam-locked">Locked</span> : <span>Open</span>)
               : isStart ? <span data-testid="cm-row-status-start">{complete ? <span className="cm-row-ok">Completed</span> : 'Begin with this'}</span>
                 : complete ? <span className="cm-row-ok" data-testid={`cm-row-status-${r.id}`}>Completed</span> : <span data-testid={`cm-row-status-${r.id}`}>{c.done}/{c.total} done</span>;
-            const label = isStart ? startLabel : r.n ? `Chapter ${r.n} · ${r.title}` : r.title;
+            const label = isStart ? startLabel : Number.isInteger(r.n) ? `Chapter ${r.n} · ${r.title}` : r.title;
             return (
               <li key={r.id} className="cm-row" data-open={isOpen || undefined} data-complete={complete || undefined} data-current={here === r.id || undefined}>
                 <button type="button" className="cm-topic" aria-expanded={isOpen} onClick={() => toggle(r.id)} data-testid={`cm-row-${r.id}`}>

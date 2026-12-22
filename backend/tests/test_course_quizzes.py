@@ -45,10 +45,9 @@ def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
         # A course still being built (Git: G2 and G3 add chapters 5 to 10) lists "quiz": null for the chapters
         # whose lessons are not live yet; every course that is complete has a quiz in every chapter.
         complete = len(C.LESSONS[course]) == C.PLANNED[course]
-        # PLAN DSA-BEGINNER: a DSA chapter names its quiz only once the quiz file is written
-        listed = {
-            ch["id"]: ch.get("quiz") for ch in plan["chapters"] if ch.get("quiz") or (complete and course != "dsa")
-        }
+        # PLAN DSA-BEGINNER and PLAN PY: a chapter names its quiz only once the quiz file is written
+        building = course in ("dsa", "py")
+        listed = {ch["id"]: ch.get("quiz") for ch in plan["chapters"] if ch.get("quiz") or (complete and not building)}
         assert listed == quizzes
         assert plan["certificate"]
         files = {p.stem for p in (CONTENT / course / "quizzes").glob("*.json")}

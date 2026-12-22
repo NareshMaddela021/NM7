@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -234,6 +234,21 @@ describe('Upload many', () => {
     const sql = rowNumbers([START_ROW, ...courseById('sql').lessons]);
     expect(sql.get('0.1').id).toBe('start-video');
     expect(sql.get('1.1').id).toBe('sql-1-1');
+  });
+
+  it('Python: 78 video slots, Start here 0.1 and 0.2, Chapter 0 lessons 0.3 to 0.7 (PLAN PY)', () => {
+    const rows = pyRows();
+    expect(rows).toHaveLength(78);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(78);
+    expect(m.get('0.1').id).toBe('py-start-what');
+    expect(m.get('0.2').id).toBe('py-start-how');
+    expect(m.get('0.3').id).toBe('py-0-3');
+    expect(m.get('0.7').id).toBe('py-0-7');
+    expect(m.get('4.2').id).toBe('py-4-2');
+    expect(m.get('14.6').id).toBe('py-14-6');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 How to learn.mp4'), fakeFile('video/mp4', 50 * MB, '0.5 Flowcharts.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['py-start-how', 'py-0-5']);
   });
 
   it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {
