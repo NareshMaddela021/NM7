@@ -61,3 +61,10 @@ describe('the ternary operator (3.6)', () => {
     for (const s of ['What does this program show?', 'x ?? 0', 'user?.name', 'Which line is wrong?\nA: line 2']) expect(ideasIn(s)).not.toContain('ternary');
   });
 });
+
+describe('spread and destructuring (10.5)', () => {
+  it('is found in code, but three dots that stand for "some code" are not it', () => {
+    for (const s of ['Math.max(...marks)', 'const all = [...a, ...b];', 'const copy = { ...p };', 'const [a, b] = pair;']) expect(ideasIn(s)).toContain('spread');
+    for (const s of ['(item, i) => ...', '.filter(...).map(...)', 'and so on...']) expect(ideasIn(s)).not.toContain('spread');
+  });
+});

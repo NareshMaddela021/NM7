@@ -1,0 +1,93 @@
+{
+ "lesson": "js-9-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "throw new Error(\"text\") stops the function at once and sends the error to the caller.",
+   "Check first, throw early, then do the real work: the lines after throw never run.",
+   "Wrap the call in try; in catch, err.message is the text you gave.",
+   "throw new RangeError(\"...\") sets err.name to RangeError, so a catch can tell kinds apart.",
+   "An error thrown and never caught stops the program, like any other error."
+  ],
+  "syntax": [
+   {
+    "code": "function speed(km, hours) {\n  if (hours <= 0) {\n    throw new Error(\"Hours must be more than 0\");\n  }\n  return km / hours;\n}\ntry {\n  console.log(speed(120, 0));\n} catch (e) {\n  console.log(e.message);\n}",
+    "note": "Shows Hours must be more than 0. return never runs for 0 hours."
+   },
+   {
+    "code": "function setVolume(v) {\n  if (v > 10) {\n    throw new RangeError(\"Volume is 0 to 10\");\n  }\n  return v;\n}\ntry {\n  setVolume(15);\n} catch (e) {\n  console.log(e.name + \": \" + e.message);\n}",
+    "note": "Shows RangeError: Volume is 0 to 10. The kind you throw becomes err.name."
+   },
+   {
+    "code": "function rent(days) {\n  if (days < 1) {\n    throw new Error(\"At least 1 day\");\n  }\n  return days * 500;\n}\nconsole.log(rent(0));",
+    "note": "No try, so nothing catches it: the program stops with Error: At least 1 day."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Printing a warning with console.log instead of throwing.",
+    "fix": "The function carries on and returns the bad value. throw stops it and tells the caller."
+   },
+   {
+    "mistake": "Writing throw Error with the message but forgetting new and the brackets, or throwing plain text.",
+    "fix": "Write throw new Error(\"message\") so the catch gets err.message and err.name."
+   },
+   {
+    "mistake": "Calling the function outside the try block.",
+    "fix": "Only calls inside try are caught. Put the call, and the lines that use its answer, inside try."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A function runs throw new Error(\"Too big\"). What happens to the lines after it in the function?",
+   "options": [
+    "They run, then the error is shown",
+    "They do not run; the function stops at once",
+    "Only the return line runs"
+   ],
+   "answer": 1,
+   "explain": "throw ends the function at once, like return, but sends an error instead of a value."
+  },
+  {
+   "q": "In catch (err), what is err.message for throw new Error(\"PIN must be 4 digits\")?",
+   "options": [
+    "Error",
+    "PIN must be 4 digits",
+    "Error: PIN must be 4 digits"
+   ],
+   "answer": 1,
+   "explain": "err.message is exactly the text given to new Error. err.name is Error."
+  },
+  {
+   "q": "A function throws, and the call is not inside any try. What happens?",
+   "options": [
+    "The error is ignored",
+    "The function returns undefined",
+    "The program stops with the error"
+   ],
+   "answer": 2,
+   "explain": "An error that nobody catches stops the program, like any other error."
+  },
+  {
+   "q": "Why throw an error instead of printing a warning with console.log?",
+   "options": [
+    "Throwing stops the function so the bad value is not used",
+    "Printing is not allowed in functions",
+    "Throwing is faster"
+   ],
+   "answer": 0,
+   "explain": "A printed warning lets the function carry on with the bad value; throw stops it and lets the caller decide."
+  },
+  {
+   "q": "throw new RangeError(\"Too many seats\") is caught. What is err.name?",
+   "options": [
+    "Error",
+    "Too many seats",
+    "TypeError",
+    "RangeError"
+   ],
+   "answer": 3,
+   "explain": "The kind of error you throw becomes err.name: RangeError."
+  }
+ ]
+}

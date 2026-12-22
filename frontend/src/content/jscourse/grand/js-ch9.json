@@ -1,0 +1,73 @@
+{
+ "chapter": "js-ch9",
+ "finished": true,
+ "problem": {
+  "id": "js-ch9-grand",
+  "display": "Grand assignment 9",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Exam results checker",
+  "prompt": "Read n, then n lines, each meant to be a name and three marks separated by spaces, like Asha 80 75 90. Write checkLine(line) that splits the line and throws new Error(\"Need a name and 3 marks\") if it does not have exactly 4 parts, new Error(\"Marks must be numbers\") if a mark is not a number, and new Error(\"Marks must be 0 to 100\") if a mark is below 0 or above 100. Otherwise it returns an object with the name and the total. For each line print the name, a colon and total and the total, like Asha: total 245, or Line k: and the message (k counts from 1). At the end print Valid: and the number of good lines, of and n, then Topper: with the name and total in brackets of the first student with the highest total, or Topper: none if no line was good.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "3\nAsha 80 75 90\nRavi 40 abc 35\nPriya 60 65 55\n",
+    "out": "Asha: total 245\nLine 2: Marks must be numbers\nPriya: total 180\nValid: 2 of 3\nTopper: Asha (245)"
+   },
+   {
+    "in": "2\nKiran 100 100\nSai 101 20 30\n",
+    "out": "Line 1: Need a name and 3 marks\nLine 2: Marks must be 0 to 100\nValid: 0 of 2\nTopper: none"
+   },
+   {
+    "in": "1\nMeena 0 0 0\n",
+    "out": "Meena: total 0\nValid: 1 of 1\nTopper: Meena (0)"
+   },
+   {
+    "in": "0\n",
+    "out": "Valid: 0 of 0\nTopper: none"
+   },
+   {
+    "in": "4\nArun 70 70 70\nLata 90 50 70\nGopi -1 30 40\nNeha 75 75 76\n",
+    "out": "Arun: total 210\nLata: total 210\nLine 3: Marks must be 0 to 100\nNeha: total 226\nValid: 3 of 4\nTopper: Neha (226)"
+   },
+   {
+    "in": "2\nRavi 50 50 50\nAsha 60 40 50\n",
+    "out": "Ravi: total 150\nAsha: total 150\nValid: 2 of 2\nTopper: Ravi (150)"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Asha: 245. Ravi has abc, which is not a number. Priya: 180. Asha has the top total."
+   },
+   {
+    "test": 1,
+    "why": "Kiran has only 2 marks; Sai has 101. No good lines: Topper: none."
+   },
+   {
+    "test": 2,
+    "why": "Marks of 0 are allowed: total 0, and Meena is the topper with 0."
+   }
+  ],
+  "hints": {
+   "idea": "Split the work: checkLine only checks and builds the object; the loop catches its errors and keeps the counts and the topper.",
+   "approach": "split(\" \") for the parts, Number() and isNaN() for each mark, throw new Error for each rule, try and catch inside the loop.",
+   "outline": "checkLine: split; throw if not 4 parts; for parts 1 to 3: Number(), throw if isNaN, throw if out of range, add to total; return { name: parts[0], total }. Loop k from 1 to n: in try call it, print, count it and update the topper if total > best; in catch print Line k: and err.message. Then print Valid: and Topper:."
+  },
+  "tutorial": {
+   "steps": [
+    "Check every rule in order: the number of parts, then each mark.",
+    "Number(\"abc\") is NaN and gives no error by itself, so checkLine throws on isNaN.",
+    "The topper changes only when a total is bigger, so the first of equal totals stays.",
+    "Keep the best total as -1 at the start, so even a total of 0 can be the topper."
+   ],
+   "why": "Each line is checked once. O(n) time and O(1) memory beyond one line."
+  },
+  "solution": {
+   "javascript": "function checkLine(line) {\n  const parts = line.split(\" \");\n  if (parts.length !== 4) {\n    throw new Error(\"Need a name and 3 marks\");\n  }\n  let total = 0;\n  for (let i = 1; i <= 3; i++) {\n    const mark = Number(parts[i]);\n    if (isNaN(mark)) {\n      throw new Error(\"Marks must be numbers\");\n    }\n    if (mark < 0 || mark > 100) {\n      throw new Error(\"Marks must be 0 to 100\");\n    }\n    total += mark;\n  }\n  return { name: parts[0], total: total };\n}\n\nconst n = Number(prompt());\nlet valid = 0;\nlet topName = \"\";\nlet topTotal = -1;\nfor (let k = 1; k <= n; k++) {\n  try {\n    const student = checkLine(prompt());\n    console.log(student.name + \": total \" + student.total);\n    valid++;\n    if (student.total > topTotal) {\n      topName = student.name;\n      topTotal = student.total;\n    }\n  } catch (err) {\n    console.log(\"Line \" + k + \": \" + err.message);\n  }\n}\nconsole.log(\"Valid: \" + valid + \" of \" + n);\nif (valid === 0) {\n  console.log(\"Topper: none\");\n} else {\n  console.log(\"Topper: \" + topName + \" (\" + topTotal + \")\");\n}\n"
+  },
+  "starter": {
+   "javascript": "// Write checkLine(line): split it, throw new Error for each broken rule, return { name, total }\n// Read n; for each line try checkLine, print Name: total X or Line k: and the message\n// At the end print Valid: good of n and Topper:\n"
+  }
+ }
+}

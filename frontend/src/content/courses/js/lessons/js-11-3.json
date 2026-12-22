@@ -1,0 +1,431 @@
+{
+ "id": "js-11-3",
+ "course": "js",
+ "chapter": 11,
+ "n": 3,
+ "title": "Inheritance (extends, super)",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student makes a child class with extends, fills the parent's fields with super(...) in the constructor, overrides a method, and calls the parent's version with super.method().",
+ "words": [
+  {
+   "te": "వారసత్వం",
+   "en": "inheritance",
+   "meaning": "One class getting all the fields and methods of another class, then adding its own."
+  },
+  {
+   "te": "తల్లి నమూనా",
+   "en": "parent class",
+   "meaning": "The class that is built on, like Employee. Also called the base class."
+  },
+  {
+   "te": "పిల్ల నమూనా",
+   "en": "child class",
+   "meaning": "The class that builds on another with extends, like Manager."
+  },
+  {
+   "te": "పై నమూనాను పిలవడం",
+   "en": "super",
+   "meaning": "super(...) runs the parent's constructor; super.describe() runs the parent's method."
+  },
+  {
+   "te": "మార్చి రాయడం",
+   "en": "override",
+   "meaning": "Writing a method in the child with the same name as in the parent, so the child's one is used."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "class Employee {\n  constructor(name, pay) {\n    this.name = name;\n    this.pay = pay;\n  }\n  describe() {\n    return `${this.name} earns ${this.pay}`;\n  }\n}\nclass Manager extends Employee {\n  constructor(name, pay, team) {\n    super(name, pay);\n    this.team = team;\n  }\n  describe() {\n    return `${super.describe()} and leads ${this.team}`;\n  }\n}\nconst e = new Employee(\"Ravi\", 30000);\nconst m = new Manager(\"Asha\", 50000, 6);\nconsole.log(e.describe());\nconsole.log(m.describe());\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "class Employee {\n  constructor(name, pay) {\n    this.name = name;\n    this.pay = pay;\n  }\n  describe() {\n    return `${this.name} earns ${this.pay}`;\n  }\n}\nclass Manager extends Employee {\n  constructor(name, pay, team) {\n    this.name = name;\n    this.team = team;\n  }\n  describe() {\n    return `${super.describe()} and leads ${this.team}`;\n  }\n}\nconst e = new Employee(\"Ravi\", 30000);\nconst m = new Manager(\"Asha\", 50000, 6);\nconsole.log(e.describe());\nconsole.log(m.describe());\n"
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Everything an employee has, and a bit more",
+   "trace": [
+    0,
+    1
+   ],
+   "text": "In an office, a manager is an employee too: a name, a pay, and a line that describes them. A manager also leads a team. We should not write the employee part twice. Lines 1 to 9 are the plan for an employee. Line 10 starts a plan Manager that builds on Employee: it gets everything Employee has, and lines 11 to 17 add only what is new.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L10",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "Making the manager",
+   "trace": [
+    2,
+    3
+   ],
+   "text": "Line 19 makes an ordinary employee, Ravi. Line 20 makes a manager. Its own constructor runs, and its first line, line 12, hands name and pay up to the Employee constructor, which fills this.name and this.pay. Then line 13 adds the new field, team. m ends up with all three: Manager { name: 'Asha', pay: 50000, team: 6 }.",
+   "frames": [
+    {
+     "line": "L19",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L20",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ],
+      [
+       "m",
+       "Manager { name: 'Asha', pay: 50000, team: 6 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "Two describe methods",
+   "trace": [
+    4,
+    4
+   ],
+   "reveal": [
+    5,
+    5
+   ],
+   "text": "Line 21 calls describe on Ravi, an Employee, so lines 6 to 8 run: Ravi earns 30000. Manager has its own describe, lines 15 to 17, so for m that one is used. Its line 16 first asks the Employee describe for its text, then adds and leads and the team.",
+   "guess": {
+    "question": "What does line 22 show?",
+    "options": [
+     "Asha earns 50000",
+     "Asha earns 50000 and leads 6",
+     "Asha leads 6"
+    ],
+    "answer": 1,
+    "right": "Yes. The Manager describe is used; it takes the Employee text, Asha earns 50000, and adds and leads 6.",
+    "wrong": "m is a Manager, so the Manager describe runs. It reuses the Employee text, Asha earns 50000, and adds and leads 6."
+   },
+   "frames": [
+    {
+     "line": "L21",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ],
+      [
+       "m",
+       "Manager { name: 'Asha', pay: 50000, team: 6 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Ravi earns 30000"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L22",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ],
+      [
+       "m",
+       "Manager { name: 'Asha', pay: 50000, team: 6 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Ravi earns 30000",
+        "Asha earns 50000 and leads 6"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: no super in the constructor",
+   "trace": [
+    0,
+    3
+   ],
+   "text": "Here line 12 tries to fill the name itself with this.name = name; and never hands the values to the Employee constructor. A child class must run its parent's constructor before it touches this. JavaScript stops at line 12 with ReferenceError: Must call super constructor in derived class before accessing 'this'. Ravi, an ordinary employee, was made fine on line 19.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L10",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L19",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L12",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [],
+       "error": "Line 12: ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor"
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L12",
+    "text": {
+     "javascript": "    this.name = name;"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "extends, super and overriding",
+   "trace": [
+    5,
+    5
+   ],
+   "text": "Now the names. class Manager extends Employee makes Manager a child class of the parent class Employee: this is inheritance. In the child's constructor, super(name, pay) runs the parent's constructor, and it must come before any use of this. Writing a method with the same name as the parent's, like describe, is overriding: the child's one is used for child objects. Inside it, super.describe() still runs the parent's version, so you add to it instead of copying it.",
+   "frames": [
+    {
+     "line": "L22",
+     "vars": [
+      [
+       "e",
+       "Employee { name: 'Ravi', pay: 30000 }"
+      ],
+      [
+       "m",
+       "Manager { name: 'Asha', pay: 50000, team: 6 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Ravi earns 30000",
+        "Asha earns 50000 and leads 6"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "class Manager extends Employee: Manager gets every field and method of Employee.",
+  "In the child constructor, call super(...) first; it runs the parent constructor.",
+  "Using this before super(...) is a ReferenceError.",
+  "A method with the same name in the child overrides the parent's one.",
+  "super.describe() runs the parent's method from inside the child's."
+ ],
+ "recap": [
+  "extends: build a new class on an old one.",
+  "super(...) fills the parent's part; then add the child's fields.",
+  "Override to change a method; super.method() to reuse the old one."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "class Employee {"
+   ],
+   [
+    "L2",
+    "  constructor(name, pay) {"
+   ],
+   [
+    "L3",
+    "    this.name = name;"
+   ],
+   [
+    "L4",
+    "    this.pay = pay;"
+   ],
+   [
+    "L5",
+    "  }"
+   ],
+   [
+    "L6",
+    "  describe() {"
+   ],
+   [
+    "L7",
+    "    return `${this.name} earns ${this.pay}`;"
+   ],
+   [
+    "L8",
+    "  }"
+   ],
+   [
+    "L9",
+    "}"
+   ],
+   [
+    "L10",
+    "class Manager extends Employee {"
+   ],
+   [
+    "L11",
+    "  constructor(name, pay, team) {"
+   ],
+   [
+    "L12",
+    "    super(name, pay);"
+   ],
+   [
+    "L13",
+    "    this.team = team;"
+   ],
+   [
+    "L14",
+    "  }"
+   ],
+   [
+    "L15",
+    "  describe() {"
+   ],
+   [
+    "L16",
+    "    return `${super.describe()} and leads ${this.team}`;"
+   ],
+   [
+    "L17",
+    "  }"
+   ],
+   [
+    "L18",
+    "}"
+   ],
+   [
+    "L19",
+    "const e = new Employee(\"Ravi\", 30000);"
+   ],
+   [
+    "L20",
+    "const m = new Manager(\"Asha\", 50000, 6);"
+   ],
+   [
+    "L21",
+    "console.log(e.describe());"
+   ],
+   [
+    "L22",
+    "console.log(m.describe());"
+   ]
+  ]
+ }
+}

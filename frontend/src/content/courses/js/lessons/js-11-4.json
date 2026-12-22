@@ -1,0 +1,494 @@
+{
+ "id": "js-11-4",
+ "course": "js",
+ "chapter": 11,
+ "n": 4,
+ "title": "A small project with classes",
+ "minutes": 8,
+ "video": null,
+ "goal": "The student plans a small program as a few classes that work together, one object holding an array of other objects, and finds and changes the right object through a method.",
+ "words": [
+  {
+   "te": "వస్తువులో వస్తువులు",
+   "en": "composition",
+   "meaning": "Building an object out of other objects: a library object holds book objects."
+  },
+  {
+   "te": "వస్తువుల వరుస",
+   "en": "array of objects",
+   "meaning": "An array whose items are objects, like this.books holding one Book object per book."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "class Book {\n  constructor(title) {\n    this.title = title;\n    this.out = false;\n  }\n}\nclass Library {\n  constructor() {\n    this.books = [];\n  }\n  add(title) {\n    this.books.push(new Book(title));\n  }\n  lend(title) {\n    const book = this.books.find((b) => b.title === title);\n    if (book === undefined || book.out) {\n      return `${title}: not available`;\n    }\n    book.out = true;\n    return `${title}: lent`;\n  }\n}\nconst lib = new Library();\nlib.add(\"Gitanjali\");\nlib.add(\"Godaan\");\nconsole.log(lib.lend(\"Godaan\"));\nconsole.log(lib.lend(\"Godaan\"));\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "class Book {\n  constructor(title) {\n    this.title = title;\n    this.out = false;\n  }\n}\nclass Library {\n  constructor() {\n    this.books = [];\n  }\n  add(title) {\n    this.books.push(title);\n  }\n  lend(title) {\n    const book = this.books.find((b) => b.title === title);\n    if (book === undefined || book.out) {\n      return `${title}: not available`;\n    }\n    book.out = true;\n    return `${title}: lent`;\n  }\n}\nconst lib = new Library();\nlib.add(\"Gitanjali\");\nlib.add(\"Godaan\");\nconsole.log(lib.lend(\"Godaan\"));\nconsole.log(lib.lend(\"Godaan\"));\n"
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Who knows what",
+   "trace": [
+    0,
+    1
+   ],
+   "text": "Before writing a project, ask: what things are there, and what does each one know? In a college library there are books, and there is the library itself. A book knows its title and whether it is out. The library knows all its books and lends them. So we write two plans. Lines 1 to 6: a Book with title and out. Lines 7 to 22: a Library that keeps an array of books and has the actions add and lend.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L7",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "Filling the shelf",
+   "trace": [
+    2,
+    4
+   ],
+   "text": "Line 23 makes one library with an empty array. Lines 24 and 25 call add. Inside add, line 12 makes a new Book object and pushes it into this.books. Now the library object holds two book objects, each with its own title and out set to false.",
+   "frames": [
+    {
+     "line": "L23",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L24",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ Book { title: 'Gitanjali', out: false } ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L25",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ Book { title: 'Gitanjali', out: false }, Book { title: 'Godaan', out: false } ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "Asking twice for one book",
+   "trace": [
+    5,
+    5
+   ],
+   "reveal": [
+    6,
+    6
+   ],
+   "text": "Line 26 asks for Godaan. lend looks through this.books with find and gets back the Godaan object itself. It is not out, so line 19 sets its out field to true, and the answer is Godaan: lent. Line 27 asks for the same book again.",
+   "guess": {
+    "question": "What does line 27 show?",
+    "options": [
+     "Godaan: lent",
+     "Godaan: not available",
+     "An error"
+    ],
+    "answer": 1,
+    "right": "Yes. find gives back the same Book object, and line 19 changed it, so book.out is now true.",
+    "wrong": "find gives back the very object inside the array. Line 19 set its out to true on the first call, so the second call sees it is out: Godaan: not available."
+   },
+   "frames": [
+    {
+     "line": "L26",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ Book { title: 'Gitanjali', out: false }, Book { title: 'Godaan', out: true } ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Godaan: lent"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L27",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ Book { title: 'Gitanjali', out: false }, Book { title: 'Godaan', out: true } ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Godaan: lent",
+        "Godaan: not available"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: pushing text, not an object",
+   "trace": [
+    0,
+    6
+   ],
+   "text": "Here line 12 pushes the plain title text instead of new Book(title). The array holds two texts, not two books. In lend, b.title of a text is undefined, so find never matches, and both calls say Godaan: not available, though the library has it. There is no error to warn you. When a class holds other objects, make each one with new before you store it.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L7",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L23",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L24",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ 'Gitanjali' ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L25",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ 'Gitanjali', 'Godaan' ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L26",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ 'Gitanjali', 'Godaan' ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Godaan: not available"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L27",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ 'Gitanjali', 'Godaan' ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Godaan: not available",
+        "Godaan: not available"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L12",
+    "text": {
+     "javascript": "    this.books.push(title);"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Objects that hold objects",
+   "trace": [
+    6,
+    6
+   ],
+   "text": "Now the names. Building one object out of others, a library that holds books, is called composition. this.books is an array of objects: each item is a Book with its own fields. To plan a project, list the things (nouns) as classes and their actions (verbs) as methods; let each class look after its own fields. The main program at the bottom then only makes the objects and calls their methods.",
+   "frames": [
+    {
+     "line": "L27",
+     "vars": [
+      [
+       "lib",
+       "Library { books: [ Book { title: 'Gitanjali', out: false }, Book { title: 'Godaan', out: true } ] }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Godaan: lent",
+        "Godaan: not available"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Plan first: the things become classes, their actions become methods.",
+  "An object can hold an array of other objects: this.books = [];",
+  "Make each item with new before you push it.",
+  "find gives back the object itself, so changing it changes the one in the array.",
+  "The main program only makes objects and calls methods."
+ ],
+ "recap": [
+  "Several small classes work together in one program.",
+  "A container class keeps an array of objects and looks after them.",
+  "Store objects, not plain texts, when you need their fields later."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "class Book {"
+   ],
+   [
+    "L2",
+    "  constructor(title) {"
+   ],
+   [
+    "L3",
+    "    this.title = title;"
+   ],
+   [
+    "L4",
+    "    this.out = false;"
+   ],
+   [
+    "L5",
+    "  }"
+   ],
+   [
+    "L6",
+    "}"
+   ],
+   [
+    "L7",
+    "class Library {"
+   ],
+   [
+    "L8",
+    "  constructor() {"
+   ],
+   [
+    "L9",
+    "    this.books = [];"
+   ],
+   [
+    "L10",
+    "  }"
+   ],
+   [
+    "L11",
+    "  add(title) {"
+   ],
+   [
+    "L12",
+    "    this.books.push(new Book(title));"
+   ],
+   [
+    "L13",
+    "  }"
+   ],
+   [
+    "L14",
+    "  lend(title) {"
+   ],
+   [
+    "L15",
+    "    const book = this.books.find((b) => b.title === title);"
+   ],
+   [
+    "L16",
+    "    if (book === undefined || book.out) {"
+   ],
+   [
+    "L17",
+    "      return `${title}: not available`;"
+   ],
+   [
+    "L18",
+    "    }"
+   ],
+   [
+    "L19",
+    "    book.out = true;"
+   ],
+   [
+    "L20",
+    "    return `${title}: lent`;"
+   ],
+   [
+    "L21",
+    "  }"
+   ],
+   [
+    "L22",
+    "}"
+   ],
+   [
+    "L23",
+    "const lib = new Library();"
+   ],
+   [
+    "L24",
+    "lib.add(\"Gitanjali\");"
+   ],
+   [
+    "L25",
+    "lib.add(\"Godaan\");"
+   ],
+   [
+    "L26",
+    "console.log(lib.lend(\"Godaan\"));"
+   ],
+   [
+    "L27",
+    "console.log(lib.lend(\"Godaan\"));"
+   ]
+  ]
+ }
+}

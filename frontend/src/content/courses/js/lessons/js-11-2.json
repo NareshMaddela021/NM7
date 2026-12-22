@@ -1,0 +1,423 @@
+{
+ "id": "js-11-2",
+ "course": "js",
+ "chapter": 11,
+ "n": 2,
+ "title": "Methods and this",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student adds methods to a class that read and change the object's own fields through this, and writes a toString method that template literals use.",
+ "words": [
+  {
+   "te": "పద్ధతి",
+   "en": "method",
+   "meaning": "A function written inside a class. Every object of the class can use it: a.deposit(300)."
+  },
+  {
+   "te": "ఈ వస్తువు",
+   "en": "this (in a method)",
+   "meaning": "Inside a method, the object the method was called on: in a.deposit(300), this is a."
+  },
+  {
+   "te": "పాఠ్య రూపం",
+   "en": "toString",
+   "meaning": "A method that gives an object as text. A template literal like `${a}` uses it."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "class Account {\n  constructor(owner, balance) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(amount) {\n    this.balance += amount;\n  }\n  toString() {\n    return `${this.owner}: ${this.balance} rupees`;\n  }\n}\nconst a = new Account(\"Asha\", 500);\nconst b = new Account(\"Ravi\", 200);\na.deposit(300);\nconsole.log(`${a}`);\nconsole.log(`${b}`);\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "class Account {\n  constructor(owner, balance) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(amount) {\n    balance += amount;\n  }\n  toString() {\n    return `${this.owner}: ${this.balance} rupees`;\n  }\n}\nconst a = new Account(\"Asha\", 500);\nconst b = new Account(\"Ravi\", 200);\na.deposit(300);\nconsole.log(`${a}`);\nconsole.log(`${b}`);\n"
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A passbook that can do things",
+   "trace": [
+    0,
+    0
+   ],
+   "text": "A bank passbook does not only hold a name and a balance. At the counter you can also put money into it, and print its page. A class can carry such actions too. Lines 6 to 8 are an action named deposit, and lines 9 to 11 an action that gives the account as one line of text. Like the constructor, they are only the plan: nothing runs until line 13.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "Two accounts",
+   "trace": [
+    1,
+    2
+   ],
+   "text": "Lines 13 and 14 make two objects from the plan, as in 11.1: a holds Asha with 500 rupees, b holds Ravi with 200 rupees. Each has its own owner and balance.",
+   "frames": [
+    {
+     "line": "L13",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 500 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L14",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 500 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "Whose balance changes?",
+   "trace": [
+    3,
+    4
+   ],
+   "reveal": [
+    5,
+    5
+   ],
+   "text": "Line 15 calls the action on a: a.deposit(300). Inside it, this means the object before the dot, so line 7 adds 300 to a's balance: 500 becomes 800. Line 16 puts a inside a template literal, which asks a for its text: lines 9 to 11 build Asha: 800 rupees.",
+   "guess": {
+    "question": "What does line 17 show?",
+    "options": [
+     "Ravi: 500 rupees",
+     "Ravi: 200 rupees",
+     "Asha: 800 rupees"
+    ],
+    "answer": 1,
+    "right": "Yes. deposit was called on a, so this was a. b was never touched: Ravi still has 200.",
+    "wrong": "In a.deposit(300), this is a, the object before the dot. Only Asha's balance changed; b still holds Ravi with 200."
+   },
+   "frames": [
+    {
+     "line": "L15",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 800 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L16",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 800 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Asha: 800 rupees"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L17",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 800 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Asha: 800 rupees",
+        "Ravi: 200 rupees"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: forgetting this",
+   "trace": [
+    0,
+    3
+   ],
+   "text": "Here line 7 says balance += amount; without this. Inside the action there is no variable named balance: the balance is a field of the object, and the only way to reach it is through this. JavaScript stops with ReferenceError: balance is not defined. Inside the class, always write this.balance.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L13",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 500 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L14",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 500 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L7",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 500 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [],
+       "error": "Line 7: ReferenceError: balance is not defined"
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L7",
+    "text": {
+     "javascript": "    balance += amount;"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Methods, this and toString",
+   "trace": [
+    5,
+    5
+   ],
+   "text": "Now the names. A function written inside a class, like deposit, is a method. You call it on one object with a dot: a.deposit(300). Inside a method, this is the object before the dot, so the same method changes a or b, whichever you call it on. toString is a method with a special job: when an object is put in a template literal, `${a}`, JavaScript calls a.toString() and uses the text it returns.",
+   "frames": [
+    {
+     "line": "L17",
+     "vars": [
+      [
+       "a",
+       "Account { owner: 'Asha', balance: 800 }"
+      ],
+      [
+       "b",
+       "Account { owner: 'Ravi', balance: 200 }"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Asha: 800 rupees",
+        "Ravi: 200 rupees"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A method is a function inside a class: deposit(amount) { ... } without the word function.",
+  "Call it on one object with a dot: a.deposit(300).",
+  "Inside a method, this is the object before the dot.",
+  "A method can read fields (this.owner) and change them (this.balance += amount).",
+  "toString() returns the object as text; `${a}` uses it."
+ ],
+ "recap": [
+  "Methods are the actions of a class.",
+  "this.field reaches the object's own fields; a bare name does not.",
+  "Write toString so an object prints as a short line of your choice."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "class Account {"
+   ],
+   [
+    "L2",
+    "  constructor(owner, balance) {"
+   ],
+   [
+    "L3",
+    "    this.owner = owner;"
+   ],
+   [
+    "L4",
+    "    this.balance = balance;"
+   ],
+   [
+    "L5",
+    "  }"
+   ],
+   [
+    "L6",
+    "  deposit(amount) {"
+   ],
+   [
+    "L7",
+    "    this.balance += amount;"
+   ],
+   [
+    "L8",
+    "  }"
+   ],
+   [
+    "L9",
+    "  toString() {"
+   ],
+   [
+    "L10",
+    "    return `${this.owner}: ${this.balance} rupees`;"
+   ],
+   [
+    "L11",
+    "  }"
+   ],
+   [
+    "L12",
+    "}"
+   ],
+   [
+    "L13",
+    "const a = new Account(\"Asha\", 500);"
+   ],
+   [
+    "L14",
+    "const b = new Account(\"Ravi\", 200);"
+   ],
+   [
+    "L15",
+    "a.deposit(300);"
+   ],
+   [
+    "L16",
+    "console.log(`${a}`);"
+   ],
+   [
+    "L17",
+    "console.log(`${b}`);"
+   ]
+  ]
+ }
+}

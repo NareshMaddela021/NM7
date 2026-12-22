@@ -83,7 +83,7 @@ describe('the JavaScript course in the course mode', () => {
   });
 
   it('a lesson not written yet shows coming soon', async () => {
-    await show('/me/courses/js/js-9-2', 'course-mode');
+    await show('/me/courses/js/js-12-2', 'course-mode');
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
   });
 

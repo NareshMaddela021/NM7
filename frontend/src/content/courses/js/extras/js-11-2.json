@@ -1,0 +1,94 @@
+{
+ "lesson": "js-11-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Write a method inside the class with no word function: name(params) { ... }.",
+   "Call it on an object: obj.name(args). Inside it, this is obj.",
+   "A method can change fields (this.level += 1) or return a value (return this.level * 10).",
+   "toString() { return ...; } decides how `${obj}` and \"text \" + obj look.",
+   "Inside a method, a field without this. is a ReferenceError."
+  ],
+  "syntax": [
+   {
+    "code": "class Lamp {\n  constructor(room) {\n    this.room = room;\n    this.on = false;\n  }\n  flip() {\n    this.on = !this.on;\n  }\n}\nconst k = new Lamp(\"Kitchen\");\nk.flip();\nconsole.log(k.on);",
+    "note": "Shows true. flip changes the field of the lamp it is called on."
+   },
+   {
+    "code": "class Tank {\n  constructor(litres) {\n    this.litres = litres;\n  }\n  isLow() {\n    return this.litres < 100;\n  }\n}\nconsole.log(new Tank(40).isLow());",
+    "note": "Shows true. A method can return an answer worked out from the fields."
+   },
+   {
+    "code": "class Bus {\n  constructor(route, stops) {\n    this.route = route;\n    this.stops = stops;\n  }\n  toString() {\n    return `Bus ${this.route} (${this.stops} stops)`;\n  }\n}\nconst bus = new Bus(\"10K\", 14);\nconsole.log(`Next: ${bus}`);",
+    "note": "Shows Next: Bus 10K (14 stops). The template literal calls toString."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "litres < 100 inside a method, without this.",
+    "fix": "ReferenceError: litres is not defined. Fields are reached only as this.litres."
+   },
+   {
+    "mistake": "Forgetting the brackets: console.log(k.flip).",
+    "fix": "That prints the method itself, not its answer. Call it: k.flip()."
+   },
+   {
+    "mistake": "console.log(bus) and expecting the toString text.",
+    "fix": "console.log(bus) prints the fields. Use `${bus}` or bus.toString() for your own text."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the call b.deposit(50), what is this inside deposit?",
+   "options": [
+    "The class",
+    "b",
+    "The number 50",
+    "The first object ever made"
+   ],
+   "answer": 1,
+   "explain": "this is the object before the dot in the call."
+  },
+  {
+   "q": "class Box { constructor(n) { this.n = n; } grow() { this.n += 1; } } const x = new Box(5); x.grow(); x.grow(); What is x.n?",
+   "options": [
+    "5",
+    "6",
+    "7"
+   ],
+   "answer": 2,
+   "explain": "Each call adds 1 to the field of x: 5, then 6, then 7."
+  },
+  {
+   "q": "A method has the line count += 1; but the field was made as this.count. What happens when the method runs?",
+   "options": [
+    "ReferenceError: count is not defined",
+    "count goes up by 1",
+    "Nothing changes and no error"
+   ],
+   "answer": 0,
+   "explain": "A field is not a variable. Without this. JavaScript looks for a variable named count and finds none."
+  },
+  {
+   "q": "A class Fan has toString() { return `Fan ${this.speed}`; } and f.speed is 3. What does console.log(`Now: ${f}`) show?",
+   "options": [
+    "Now: [object Object]",
+    "Now: f",
+    "Now: Fan { speed: 3 }",
+    "Now: Fan 3"
+   ],
+   "answer": 3,
+   "explain": "Inside a template literal, JavaScript uses the object's toString, which returns Fan 3."
+  },
+  {
+   "q": "How is a method written inside a class?",
+   "options": [
+    "function grow() { ... }",
+    "grow() { ... }",
+    "const grow = { ... }"
+   ],
+   "answer": 1,
+   "explain": "Inside a class, a method is just its name, round brackets and a body: no word function."
+  }
+ ]
+}

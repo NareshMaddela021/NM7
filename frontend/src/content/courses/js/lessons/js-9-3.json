@@ -1,0 +1,374 @@
+{
+ "id": "js-9-3",
+ "course": "js",
+ "chapter": 9,
+ "n": 3,
+ "title": "throw",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student makes a function refuse a bad value with throw new Error(\"...\") and a clear message, and catches it where the function is called with try and catch, printing err.message.",
+ "words": [
+  {
+   "te": "తప్పును విసరడం",
+   "en": "throw",
+   "meaning": "Making an error on purpose: the function stops and the error goes back to the line that called it."
+  },
+  {
+   "te": "సరిచూడటం",
+   "en": "validation",
+   "meaning": "Checking that a value makes sense before using it."
+  },
+  {
+   "te": "పిలిచిన చోటు",
+   "en": "caller",
+   "meaning": "The line that called a function; a thrown error goes back there."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "function checkMarks(m) {\n  if (m < 0 || m > 100) {\n    throw new Error(\"Marks must be 0 to 100\");\n  }\n  return m;\n}\ntry {\n  const mark = checkMarks(Number(prompt()));\n  console.log(\"Saved \" + mark);\n} catch (err) {\n  console.log(\"Error: \" + err.message);\n}\nconsole.log(\"Next student\");\n",
+   "input": "120\n"
+  },
+  "trap": {
+   "code": "function checkMarks(m) {\n  if (m < 0 || m > 100) {\n    console.log(\"Marks must be 0 to 100\");\n  }\n  return m;\n}\ntry {\n  const mark = checkMarks(Number(prompt()));\n  console.log(\"Saved \" + mark);\n} catch (err) {\n  console.log(\"Error: \" + err.message);\n}\nconsole.log(\"Next student\");\n",
+   "input": "120\n"
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Refusing a bad value",
+   "trace": [
+    0,
+    0
+   ],
+   "text": "A bank clerk who sees that your balance is too low does not hand out money. She stops and tells you why. A function can do the same with a value that makes no sense. Marks must be between 0 and 100. Line 1 makes the function checkMarks; lines 2 to 5 are its body. Nothing runs yet.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "The function sees 120",
+   "trace": [
+    1,
+    2
+   ],
+   "text": "Line 7 opens a try block. Line 8 reads 120 and calls checkMarks(120). Inside, line 2 checks: 120 is more than 100, so line 3 runs. Line 3 makes an error on purpose, with the message Marks must be 0 to 100. The function stops at that line: line 5 never runs, and nothing comes back. The error travels back to line 8, the line that called it, so mark is never made and line 9 is skipped.",
+   "frames": [
+    {
+     "line": "L7",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L8",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "Who catches it?",
+   "trace": [
+    2,
+    2
+   ],
+   "reveal": [
+    3,
+    4
+   ],
+   "text": "Line 8 is inside try, and line 10 catches the error in err. err.message holds the text given on line 3.",
+   "guess": {
+    "question": "What is printed first?",
+    "options": [
+     "Saved 120",
+     "Error: Marks must be 0 to 100",
+     "Nothing: the program stops at line 3"
+    ],
+    "answer": 1,
+    "right": "Yes. The error from inside the function is caught at line 10, and line 11 prints its message.",
+    "wrong": "The error made on line 3 goes back to line 8, which is inside try, so line 10 catches it and line 11 prints Error: Marks must be 0 to 100."
+   },
+   "frames": [
+    {
+     "line": "L8",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L10",
+     "vars": [
+      [
+       "err",
+       "Error: Marks must be 0 to 100"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L11",
+     "vars": [
+      [
+       "err",
+       "Error: Marks must be 0 to 100"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Error: Marks must be 0 to 100"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: console.log instead of throw",
+   "trace": [
+    0,
+    4
+   ],
+   "text": "Here line 3 prints the message instead of throwing an error. The message appears, but the function does not stop: line 5 returns 120, and line 9 prints Saved 120. A bad mark is saved. Printing only tells the person; throwing stops the function and tells the program, so the caller can refuse the value.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L7",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "mark",
+       120
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Marks must be 0 to 100"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L9",
+     "vars": [
+      [
+       "mark",
+       120
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Marks must be 0 to 100",
+        "Saved 120"
+       ],
+       "cur": 1
+      }
+     ]
+    },
+    {
+     "line": "L13",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Marks must be 0 to 100",
+        "Saved 120",
+        "Next student"
+       ],
+       "cur": 2
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L3",
+    "text": {
+     "javascript": "    console.log(\"Marks must be 0 to 100\");"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "throw, validation, caller",
+   "trace": [
+    5,
+    5
+   ],
+   "text": "Now the names. throw new Error(\"Marks must be 0 to 100\") makes an error on purpose; throw ends the function at once, like return, but sends an error instead of a value. Checking a value before using it is validation. The line that called the function is the caller; the error goes back to it, and a try and catch there decides what to do. err.message is the text you gave, and err.name is Error. You can throw new RangeError(\"...\") or new TypeError(\"...\") too; then err.name is that name.",
+   "frames": [
+    {
+     "line": "L13",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Error: Marks must be 0 to 100",
+        "Next student"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "throw new Error(\"message\") stops the function and sends an error back.",
+  "The lines after throw in the function do not run, and nothing is returned.",
+  "Catch it where the function is called: try { ... } catch (err) { ... }.",
+  "err.message is your text; err.name is Error, or RangeError if you throw new RangeError.",
+  "Throw for a value that makes no sense; do not just print a warning."
+ ],
+ "recap": [
+  "Function: check the value and throw if it is bad.",
+  "Caller: try the call, catch the error.",
+  "err.message tells the user what went wrong."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "function checkMarks(m) {"
+   ],
+   [
+    "L2",
+    "  if (m < 0 || m > 100) {"
+   ],
+   [
+    "L3",
+    "    throw new Error(\"Marks must be 0 to 100\");"
+   ],
+   [
+    "L4",
+    "  }"
+   ],
+   [
+    "L5",
+    "  return m;"
+   ],
+   [
+    "L6",
+    "}"
+   ],
+   [
+    "L7",
+    "try {"
+   ],
+   [
+    "L8",
+    "  const mark = checkMarks(Number(prompt()));"
+   ],
+   [
+    "L9",
+    "  console.log(\"Saved \" + mark);"
+   ],
+   [
+    "L10",
+    "} catch (err) {"
+   ],
+   [
+    "L11",
+    "  console.log(\"Error: \" + err.message);"
+   ],
+   [
+    "L12",
+    "}"
+   ],
+   [
+    "L13",
+    "console.log(\"Next student\");"
+   ]
+  ]
+ }
+}

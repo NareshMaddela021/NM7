@@ -1,0 +1,726 @@
+{
+ "lesson": "js-11-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A college library drawn as boxes: a Library box holding many Book boxes, and Member boxes each holding the titles they took."
+  },
+  "example": "A railway counter clerk does not keep everything in one notebook: there is a chart per train, a ticket per passenger, and a waiting list. Each piece looks after its own details.",
+  "name": "a project with classes",
+  "definition": "A program built from a few small classes that work together: one object holds others and calls their methods.",
+  "usedIn": "Every real app: a bank app has accounts and customers, a shop has products and carts, a game has players and a board."
+ },
+ "questions": [
+  {
+   "id": "js-11-4-q1",
+   "display": "11.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "To-do list",
+   "prompt": "Write a class Task (text; done starts false; finish() sets done to true; toString() returns [x] and the text when done, else [ ] and the text) and a class TodoList that keeps an array of Task objects, with add(text), finish(k) for task number k counting from 1, and doneCount(). Read n, then n tasks, then m, then m task numbers to finish. Print every task with `${t}`, then Done:, the done count, of and n.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nBuy milk\nPay fees\nCall Ravi\n1\n2\n",
+     "out": "[ ] Buy milk\n[x] Pay fees\n[ ] Call Ravi\nDone: 1 of 3"
+    },
+    {
+     "in": "1\nRead 11.4\n1\n1\n",
+     "out": "[x] Read 11.4\nDone: 1 of 1"
+    },
+    {
+     "in": "2\nA\nB\n0\n",
+     "out": "[ ] A\n[ ] B\nDone: 0 of 2"
+    },
+    {
+     "in": "2\nWash clothes\nCook rice\n3\n1\n1\n2\n",
+     "out": "[x] Wash clothes\n[x] Cook rice\nDone: 2 of 2"
+    },
+    {
+     "in": "4\nW\nX\nY\nZ\n2\n4\n1\n",
+     "out": "[x] W\n[ ] X\n[ ] Y\n[x] Z\nDone: 2 of 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only task 2 is finished, so it shows [x]; 1 of 3 is done."
+    },
+    {
+     "test": 1,
+     "why": "One task, finished: 1 of 1."
+    },
+    {
+     "test": 2,
+     "why": "Nothing finished: both show [ ] and 0 of 2."
+    }
+   ],
+   "hints": {
+    "idea": "Two classes: a task knows its own text and state; the list knows all the tasks.",
+    "approach": "TodoList keeps this.tasks = [] and pushes new Task(text); finish(k) uses this.tasks[k - 1].finish().",
+    "outline": "Write Task and TodoList. Read the tasks and add them. Read the numbers and call finish. Print each task with `${t}`, then the Done line."
+   },
+   "tutorial": {
+    "steps": [
+     "Task numbers start at 1 but array places start at 0: use k - 1.",
+     "Finishing a task twice changes nothing: done is already true.",
+     "doneCount() can be this.tasks.filter((t) => t.done).length."
+    ],
+    "why": "One pass over the tasks. O(n + m) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "class Task {\n  constructor(text) {\n    this.text = text;\n    this.done = false;\n  }\n  finish() {\n    this.done = true;\n  }\n  toString() {\n    return `${this.done ? \"[x]\" : \"[ ]\"} ${this.text}`;\n  }\n}\n\nclass TodoList {\n  constructor() {\n    this.tasks = [];\n  }\n  add(text) {\n    this.tasks.push(new Task(text));\n  }\n  finish(k) {\n    this.tasks[k - 1].finish();\n  }\n  doneCount() {\n    return this.tasks.filter((t) => t.done).length;\n  }\n}\n\nconst list = new TodoList();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  list.add(prompt());\n}\nconst m = Number(prompt());\nfor (let i = 0; i < m; i++) {\n  list.finish(Number(prompt()));\n}\nfor (const t of list.tasks) {\n  console.log(`${t}`);\n}\nconsole.log(`Done: ${list.doneCount()} of ${n}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Task and TodoList\n// Read the tasks and the numbers to finish, then print the list\n"
+   }
+  },
+  {
+   "id": "js-11-4-q2",
+   "display": "11.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Transfer between accounts",
+   "prompt": "Write a class Account (owner and balance; withdraw(x) takes x and returns true when the balance is enough, else returns false; deposit(x); transferTo(other, x), which withdraws from this account and, only if that worked, deposits into other, and returns whether it worked; toString() returns the owner, a colon, the balance and rupees). Read two lines, each an owner and a balance, then an amount. Transfer the amount from the first account to the second. Print Transfer done or Transfer failed, then both accounts.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha 500\nRavi 200\n300\n",
+     "out": "Transfer done\nAsha: 200 rupees\nRavi: 500 rupees"
+    },
+    {
+     "in": "Priya 100\nKiran 0\n150\n",
+     "out": "Transfer failed\nPriya: 100 rupees\nKiran: 0 rupees"
+    },
+    {
+     "in": "Meena 0\nAnil 50\n0\n",
+     "out": "Transfer done\nMeena: 0 rupees\nAnil: 50 rupees"
+    },
+    {
+     "in": "Bala 1000\nGopi 1000\n1000\n",
+     "out": "Transfer done\nBala: 0 rupees\nGopi: 2000 rupees"
+    },
+    {
+     "in": "Sita 1\nLata 1\n2\n",
+     "out": "Transfer failed\nSita: 1 rupees\nLata: 1 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha has enough: 500 - 300 = 200 and Ravi gets 200 + 300 = 500."
+    },
+    {
+     "test": 1,
+     "why": "Priya has only 100, so nothing moves."
+    },
+    {
+     "test": 2,
+     "why": "Moving 0 always works and changes nothing."
+    }
+   ],
+   "hints": {
+    "idea": "One object's method can call methods on another object it is given.",
+    "approach": "transferTo(other, x) { if (!this.withdraw(x)) { return false; } other.deposit(x); return true; }",
+    "outline": "Write the class with its four methods. Read the two accounts and the amount. Call a.transferTo(b, x) and print the message from its answer. Print `${a}` and `${b}`."
+   },
+   "tutorial": {
+    "steps": [
+     "this is the account that sends; other is the one that receives.",
+     "Deposit only after the withdraw worked, so money is never made from nothing.",
+     "The same class is used for both objects."
+    ],
+    "why": "A few steps. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Depositing into other before checking the withdraw.",
+    "why": "Then a failed transfer still adds money to the second account."
+   },
+   "solution": {
+    "javascript": "class Account {\n  constructor(owner, balance) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  withdraw(x) {\n    if (x > this.balance) {\n      return false;\n    }\n    this.balance -= x;\n    return true;\n  }\n  deposit(x) {\n    this.balance += x;\n  }\n  transferTo(other, x) {\n    if (!this.withdraw(x)) {\n      return false;\n    }\n    other.deposit(x);\n    return true;\n  }\n  toString() {\n    return `${this.owner}: ${this.balance} rupees`;\n  }\n}\n\nconst p = prompt().split(\" \");\nconst q = prompt().split(\" \");\nconst a = new Account(p[0], Number(p[1]));\nconst b = new Account(q[0], Number(q[1]));\nconst x = Number(prompt());\nconsole.log(a.transferTo(b, x) ? \"Transfer done\" : \"Transfer failed\");\nconsole.log(`${a}`);\nconsole.log(`${b}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Account with withdraw, deposit, transferTo and toString\n// Read two accounts and an amount, transfer, print the result and both accounts\n"
+   }
+  },
+  {
+   "id": "js-11-4-q3",
+   "display": "11.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Classroom topper",
+   "prompt": "Write a class Student (name and marks) and a class Classroom (name; keeps an array of Student objects; add(name, marks); topper() returns the first student with the highest marks; toString() returns the class name, a colon, the number of students and students). Read the class name, then n (1 or more), then n lines, each a name and marks. Print `${room}`, then Topper:, the topper's name and their marks in round brackets.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "CSE A\n3\nAsha 82\nRavi 91\nPriya 77\n",
+     "out": "CSE A: 3 students\nTopper: Ravi (91)"
+    },
+    {
+     "in": "ECE B\n1\nKiran 40\n",
+     "out": "ECE B: 1 students\nTopper: Kiran (40)"
+    },
+    {
+     "in": "MECH\n2\nAnil 70\nBala 70\n",
+     "out": "MECH: 2 students\nTopper: Anil (70)"
+    },
+    {
+     "in": "CIVIL C\n3\nX 0\nY 0\nZ 1\n",
+     "out": "CIVIL C: 3 students\nTopper: Z (1)"
+    },
+    {
+     "in": "EEE\n4\nA 100\nB 99\nC 100\nD 0\n",
+     "out": "EEE: 4 students\nTopper: A (100)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three students; Ravi has the highest, 91."
+    },
+    {
+     "test": 1,
+     "why": "One student is the topper."
+    },
+    {
+     "test": 2,
+     "why": "Anil and Bala tie on 70; the first one, Anil, is the topper."
+    }
+   ],
+   "hints": {
+    "idea": "The classroom object is in charge of its students: adding them and finding the best.",
+    "approach": "this.students = []; add pushes new Student; topper() loops and keeps the best object.",
+    "outline": "Write both classes. Read the class name and make the room. Read n lines and call add. Print `${room}` and the topper line."
+   },
+   "tutorial": {
+    "steps": [
+     "topper() starts with best = this.students[0] and changes it only when marks are bigger.",
+     "topper() returns the Student object, so you can read .name and .marks from it.",
+     "A class name with a space is one line."
+    ],
+    "why": "One pass over the students. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "class Student {\n  constructor(name, marks) {\n    this.name = name;\n    this.marks = marks;\n  }\n}\n\nclass Classroom {\n  constructor(name) {\n    this.name = name;\n    this.students = [];\n  }\n  add(name, marks) {\n    this.students.push(new Student(name, marks));\n  }\n  topper() {\n    let best = this.students[0];\n    for (const s of this.students) {\n      if (s.marks > best.marks) {\n        best = s;\n      }\n    }\n    return best;\n  }\n  toString() {\n    return `${this.name}: ${this.students.length} students`;\n  }\n}\n\nconst room = new Classroom(prompt());\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const p = prompt().split(\" \");\n  room.add(p[0], Number(p[1]));\n}\nconst top = room.topper();\nconsole.log(`${room}`);\nconsole.log(`Topper: ${top.name} (${top.marks})`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Student and Classroom\n// Read the class, add the students, print the room and the topper\n"
+   }
+  },
+  {
+   "id": "js-11-4-q4",
+   "display": "11.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Canteen order",
+   "prompt": "Write a class MenuItem (name and price) and a class Order that keeps an array of lines, with add(item, qty) and total(). Read m, then m menu lines, each a name and a price. Then read k, then k order lines, each a name and a quantity. For a name on the menu, add it to the order and print the name, x, the quantity, = and the cost, like Dosa x 2 = 80; for a name not on the menu print No, the name, on the menu. At the end print Total: and the total with rupees.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nIdli 30\nDosa 40\nTea 10\n3\nDosa 2\nTea 3\nPuri 1\n",
+     "out": "Dosa x 2 = 80\nTea x 3 = 30\nNo Puri on the menu\nTotal: 110 rupees"
+    },
+    {
+     "in": "1\nVada 25\n1\nVada 4\n",
+     "out": "Vada x 4 = 100\nTotal: 100 rupees"
+    },
+    {
+     "in": "2\nTea 10\nCoffee 15\n0\n",
+     "out": "Total: 0 rupees"
+    },
+    {
+     "in": "1\nSamosa 15\n2\nSamosa 0\nTea 1\n",
+     "out": "Samosa x 0 = 0\nNo Tea on the menu\nTotal: 0 rupees"
+    },
+    {
+     "in": "2\nMeals 120\nCurd 20\n3\nMeals 10\nCurd 10\nMeals 1\n",
+     "out": "Meals x 10 = 1200\nCurd x 10 = 200\nMeals x 1 = 120\nTotal: 1520 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dosa 2 * 40 = 80, Tea 3 * 10 = 30, Puri is not on the menu: total 110."
+    },
+    {
+     "test": 1,
+     "why": "4 vadas at 25: 100."
+    },
+    {
+     "test": 2,
+     "why": "An empty order: Total: 0 rupees."
+    }
+   ],
+   "hints": {
+    "idea": "The menu is an array of MenuItem objects; the order holds the chosen items with their quantities.",
+    "approach": "find on the menu array; the order keeps { item, qty } lines and adds item.price * qty in total().",
+    "outline": "Read the menu into an array of MenuItem. Make one Order. For each order line, find the item by name; if found, add it and print the line, else print the No line. Print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "menu.find((it) => it.name === name) gives the MenuItem or undefined.",
+     "add(item, qty) pushes { item: item, qty: qty }.",
+     "total() is this.lines.reduce((s, l) => s + l.item.price * l.qty, 0)."
+    ],
+    "why": "Each order line looks through the menu. O(k * m) time and O(m + k) memory."
+   },
+   "solution": {
+    "javascript": "class MenuItem {\n  constructor(name, price) {\n    this.name = name;\n    this.price = price;\n  }\n}\n\nclass Order {\n  constructor() {\n    this.lines = [];\n  }\n  add(item, qty) {\n    this.lines.push({ item: item, qty: qty });\n  }\n  total() {\n    return this.lines.reduce((s, l) => s + l.item.price * l.qty, 0);\n  }\n}\n\nconst menu = [];\nconst m = Number(prompt());\nfor (let i = 0; i < m; i++) {\n  const p = prompt().split(\" \");\n  menu.push(new MenuItem(p[0], Number(p[1])));\n}\nconst order = new Order();\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const p = prompt().split(\" \");\n  const item = menu.find((it) => it.name === p[0]);\n  if (item === undefined) {\n    console.log(`No ${p[0]} on the menu`);\n  } else {\n    const qty = Number(p[1]);\n    order.add(item, qty);\n    console.log(`${item.name} x ${qty} = ${item.price * qty}`);\n  }\n}\nconsole.log(`Total: ${order.total()} rupees`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes MenuItem and Order\n// Read the menu and the order, print each line and the total\n"
+   }
+  },
+  {
+   "id": "js-11-4-q5",
+   "display": "11.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Library desk",
+   "prompt": "Write a class Book (title; out starts false), a class Member (name; keeps an array of titles; toString() returns the name, a colon and the titles joined by a comma and a space, or no books) and a class Library that keeps arrays of books and members, with lend(name, title) and giveBack(name, title) that return a message. Read n commands: book TITLE, join NAME, lend NAME TITLE or return NAME TITLE (one-word names and titles). lend answers NAME took TITLE, or TITLE is not available when there is no such book or it is out. return answers NAME returned TITLE, or NAME does not have TITLE. book and join print nothing. At the end print every member with `${m}` in the order they joined.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\nbook Gitanjali\nbook Godaan\njoin Asha\nlend Asha Godaan\nlend Asha Godaan\nreturn Asha Gitanjali\n",
+     "out": "Asha took Godaan\nGodaan is not available\nAsha does not have Gitanjali\nAsha: Godaan"
+    },
+    {
+     "in": "4\njoin Ravi\nlend Ravi Kabir\nbook Kabir\nlend Ravi Kabir\n",
+     "out": "Kabir is not available\nRavi took Kabir\nRavi: Kabir"
+    },
+    {
+     "in": "1\njoin Priya\n",
+     "out": "Priya: no books"
+    },
+    {
+     "in": "7\nbook Train\njoin Kiran\njoin Meena\nlend Kiran Train\nlend Meena Train\nreturn Kiran Train\nlend Meena Train\n",
+     "out": "Kiran took Train\nTrain is not available\nKiran returned Train\nMeena took Train\nKiran: no books\nMeena: Train"
+    },
+    {
+     "in": "5\njoin Sai\nbook Vedas\nlend Sai Vedas\nreturn Sai Vedas\nreturn Sai Vedas\n",
+     "out": "Sai took Vedas\nSai returned Vedas\nSai does not have Vedas\nSai: no books"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha takes Godaan; asking again finds it out. She never had Gitanjali."
+    },
+    {
+     "test": 1,
+     "why": "Kabir is not in the library at first, so the first lend fails; after it is added, Ravi takes it."
+    },
+    {
+     "test": 2,
+     "why": "A member with no books."
+    }
+   ],
+   "hints": {
+    "idea": "Three classes: a book knows if it is out, a member knows what they hold, the library connects them.",
+    "approach": "find on the library's books and members; change book.out and the member's titles array together.",
+    "outline": "Write the three classes. lend: find the member and the book; if the book is missing or out, return not available; else set out, push the title and return took. giveBack: if the member does not hold the title, say so; else remove it (indexOf and splice) and set out to false. Read the commands and print the answers."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the two changes together: book.out = true and member.titles.push(title).",
+     "giveBack undoes both: splice the title and set book.out = false.",
+     "join pushes new Member(name); book pushes new Book(title)."
+    ],
+    "why": "Each command looks through the books and members. O(n * n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "class Book {\n  constructor(title) {\n    this.title = title;\n    this.out = false;\n  }\n}\n\nclass Member {\n  constructor(name) {\n    this.name = name;\n    this.titles = [];\n  }\n  toString() {\n    return `${this.name}: ${this.titles.length === 0 ? \"no books\" : this.titles.join(\", \")}`;\n  }\n}\n\nclass Library {\n  constructor() {\n    this.books = [];\n    this.members = [];\n  }\n  lend(name, title) {\n    const m = this.members.find((x) => x.name === name);\n    const b = this.books.find((x) => x.title === title);\n    if (b === undefined || b.out) {\n      return `${title} is not available`;\n    }\n    b.out = true;\n    m.titles.push(title);\n    return `${name} took ${title}`;\n  }\n  giveBack(name, title) {\n    const m = this.members.find((x) => x.name === name);\n    const k = m.titles.indexOf(title);\n    if (k === -1) {\n      return `${name} does not have ${title}`;\n    }\n    m.titles.splice(k, 1);\n    this.books.find((x) => x.title === title).out = false;\n    return `${name} returned ${title}`;\n  }\n}\n\nconst lib = new Library();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const p = prompt().split(\" \");\n  if (p[0] === \"book\") {\n    lib.books.push(new Book(p[1]));\n  } else if (p[0] === \"join\") {\n    lib.members.push(new Member(p[1]));\n  } else if (p[0] === \"lend\") {\n    console.log(lib.lend(p[1], p[2]));\n  } else {\n    console.log(lib.giveBack(p[1], p[2]));\n  }\n}\nfor (const m of lib.members) {\n  console.log(`${m}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Book, Member and Library\n// Run the commands, print each answer, then every member\n"
+   }
+  },
+  {
+   "id": "js-11-4-q6",
+   "display": "11.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Shop stock",
+   "prompt": "Write a class Product (name, price and stock; toString() returns the name, a colon, the stock and left) and a class Shop that keeps an array of products, with sell(name, qty) and restock(name, qty), each returning a message. sell answers Sold, qty, name, for and the cost with rupees, or Only, the stock, name, left when there is not enough, or No name when the product is not in the shop. restock answers name, now and the new stock, or No name. Read m product lines (name price stock), then k commands (sell NAME QTY or restock NAME QTY). Print each answer, then every product with `${p}`, then Takings: and the money from all sales with rupees.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\nPen 10 5\nBook 60 2\n3\nsell Pen 3\nsell Book 3\nrestock Book 4\n",
+     "out": "Sold 3 Pen for 30 rupees\nOnly 2 Book left\nBook now 6\nPen: 2 left\nBook: 6 left\nTakings: 30 rupees"
+    },
+    {
+     "in": "1\nSoap 40 0\n1\nsell Soap 1\n",
+     "out": "Only 0 Soap left\nSoap: 0 left\nTakings: 0 rupees"
+    },
+    {
+     "in": "1\nTea 5 10\n0\n",
+     "out": "Tea: 10 left\nTakings: 0 rupees"
+    },
+    {
+     "in": "2\nRice 50 100\nDal 120 10\n4\nsell Dal 10\nsell Dal 1\nsell Oil 1\nrestock Oil 5\n",
+     "out": "Sold 10 Dal for 1200 rupees\nOnly 0 Dal left\nNo Oil\nNo Oil\nRice: 100 left\nDal: 0 left\nTakings: 1200 rupees"
+    },
+    {
+     "in": "1\nA 1 1\n3\nsell A 1\nrestock A 1\nsell A 1\n",
+     "out": "Sold 1 A for 1 rupees\nA now 1\nSold 1 A for 1 rupees\nA: 0 left\nTakings: 2 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 pens cost 30. Only 2 books are left, so 3 cannot be sold. Restocking 4 makes 6. Takings: 30."
+    },
+    {
+     "test": 1,
+     "why": "The soap is out of stock: Only 0 Soap left."
+    },
+    {
+     "test": 2,
+     "why": "No commands: the stock as it was and Takings: 0 rupees."
+    }
+   ],
+   "hints": {
+    "idea": "The shop finds the product object and changes its stock; it also keeps the takings in a field of its own.",
+    "approach": "find on this.products; this.takings in the Shop constructor; messages built with template literals.",
+    "outline": "Write Product and Shop. sell: find; if undefined say No; if the stock is less than qty say Only; else take it from the stock, add the cost to this.takings and say Sold. restock: find, add, say now. Read and run, then print the products and the takings."
+   },
+   "tutorial": {
+    "steps": [
+     "A shop field this.takings = 0 adds up the money from every sale.",
+     "Check the missing product first, then the stock.",
+     "Each product prints with its own toString."
+    ],
+    "why": "Each command looks through m products. O(k * m) time and O(m) memory."
+   },
+   "solution": {
+    "javascript": "class Product {\n  constructor(name, price, stock) {\n    this.name = name;\n    this.price = price;\n    this.stock = stock;\n  }\n  toString() {\n    return `${this.name}: ${this.stock} left`;\n  }\n}\n\nclass Shop {\n  constructor() {\n    this.products = [];\n    this.takings = 0;\n  }\n  sell(name, qty) {\n    const p = this.products.find((x) => x.name === name);\n    if (p === undefined) {\n      return `No ${name}`;\n    }\n    if (p.stock < qty) {\n      return `Only ${p.stock} ${name} left`;\n    }\n    p.stock -= qty;\n    this.takings += p.price * qty;\n    return `Sold ${qty} ${name} for ${p.price * qty} rupees`;\n  }\n  restock(name, qty) {\n    const p = this.products.find((x) => x.name === name);\n    if (p === undefined) {\n      return `No ${name}`;\n    }\n    p.stock += qty;\n    return `${name} now ${p.stock}`;\n  }\n}\n\nconst shop = new Shop();\nconst m = Number(prompt());\nfor (let i = 0; i < m; i++) {\n  const p = prompt().split(\" \");\n  shop.products.push(new Product(p[0], Number(p[1]), Number(p[2])));\n}\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const c = prompt().split(\" \");\n  const qty = Number(c[2]);\n  console.log(c[0] === \"sell\" ? shop.sell(c[1], qty) : shop.restock(c[1], qty));\n}\nfor (const p of shop.products) {\n  console.log(`${p}`);\n}\nconsole.log(`Takings: ${shop.takings} rupees`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Product and Shop\n// Read the products and commands, print each answer, the stock and the takings\n"
+   }
+  },
+  {
+   "id": "js-11-4-q7",
+   "display": "11.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Cricket scoreboard",
+   "prompt": "Write a class Player (name; runs and balls start at 0; addBall(r) adds one ball and r runs; toString() returns the name, the runs and the balls in round brackets, like Rohit 24 (15)) and a class Team that keeps an array of players, with total() and topScorer() (the first player with the most runs). Read the player names on one line, separated by spaces, then k, then k balls, each a name and the runs off that ball. Print every player with `${p}`, then Total: and the team total, then Top scorer: and a name.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Rohit Virat Gill\n5\nRohit 4\nRohit 6\nVirat 1\nGill 0\nVirat 4\n",
+     "out": "Rohit 10 (2)\nVirat 5 (2)\nGill 0 (1)\nTotal: 15\nTop scorer: Rohit"
+    },
+    {
+     "in": "Mithali\n1\nMithali 0\n",
+     "out": "Mithali 0 (1)\nTotal: 0\nTop scorer: Mithali"
+    },
+    {
+     "in": "Smriti Harman\n0\n",
+     "out": "Smriti 0 (0)\nHarman 0 (0)\nTotal: 0\nTop scorer: Smriti"
+    },
+    {
+     "in": "A B\n4\nB 6\nA 6\nA 0\nB 0\n",
+     "out": "A 6 (2)\nB 6 (2)\nTotal: 12\nTop scorer: A"
+    },
+    {
+     "in": "Dhoni Jadeja Pant\n3\nPant 6\nPant 6\nJadeja 1\n",
+     "out": "Dhoni 0 (0)\nJadeja 1 (1)\nPant 12 (2)\nTotal: 13\nTop scorer: Pant"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rohit made 10 off 2 balls, Virat 5 off 2, Gill 0 off 1: total 15, Rohit on top."
+    },
+    {
+     "test": 1,
+     "why": "One ball, no run."
+    },
+    {
+     "test": 2,
+     "why": "No balls bowled: everyone 0 (0), and the first player is the top scorer."
+    }
+   ],
+   "hints": {
+    "idea": "The team finds the player object for each ball and lets the player update itself.",
+    "approach": "Team keeps this.players; find by name, then player.addBall(r); reduce for the total.",
+    "outline": "Write Player and Team. Split the names and push a new Player for each. For each ball, find the player and call addBall. Print each player, the total and the top scorer."
+   },
+   "tutorial": {
+    "steps": [
+     "addBall(r) { this.balls += 1; this.runs += r; }",
+     "A dot ball (0 runs) still adds a ball.",
+     "topScorer keeps the first player when runs are equal."
+    ],
+    "why": "Each ball looks through the players. O(k * p) time and O(p) memory."
+   },
+   "solution": {
+    "javascript": "class Player {\n  constructor(name) {\n    this.name = name;\n    this.runs = 0;\n    this.balls = 0;\n  }\n  addBall(r) {\n    this.balls += 1;\n    this.runs += r;\n  }\n  toString() {\n    return `${this.name} ${this.runs} (${this.balls})`;\n  }\n}\n\nclass Team {\n  constructor(names) {\n    this.players = names.map((n) => new Player(n));\n  }\n  total() {\n    return this.players.reduce((s, p) => s + p.runs, 0);\n  }\n  topScorer() {\n    let best = this.players[0];\n    for (const p of this.players) {\n      if (p.runs > best.runs) {\n        best = p;\n      }\n    }\n    return best;\n  }\n}\n\nconst team = new Team(prompt().split(\" \"));\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const b = prompt().split(\" \");\n  team.players.find((p) => p.name === b[0]).addBall(Number(b[1]));\n}\nfor (const p of team.players) {\n  console.log(`${p}`);\n}\nconsole.log(`Total: ${team.total()}`);\nconsole.log(`Top scorer: ${team.topScorer().name}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Player and Team\n// Read the players and the balls, print each player, the total and the top scorer\n"
+   }
+  },
+  {
+   "id": "js-11-4-q8",
+   "display": "11.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Hostel rooms",
+   "prompt": "Write a class Room (number and beds; keeps an array of names; hasSpace(); toString() returns Room, the number, a colon and the names joined by a comma and a space, or empty) and a class Hostel that keeps the rooms in order, with join(name), which puts the name in the first room with a free bed and answers NAME: room NUMBER, or NAME: no room, and leave(name), which answers NAME left room NUMBER, or NAME is not here. Read r room lines (number and beds), then k commands: join NAME or leave NAME. Print each answer, then every room.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n101 2\n102 1\n4\njoin Asha\njoin Ravi\njoin Priya\njoin Kiran\n",
+     "out": "Asha: room 101\nRavi: room 101\nPriya: room 102\nKiran: no room\nRoom 101: Asha, Ravi\nRoom 102: Priya"
+    },
+    {
+     "in": "1\n201 1\n3\njoin Meena\nleave Meena\njoin Anil\n",
+     "out": "Meena: room 201\nMeena left room 201\nAnil: room 201\nRoom 201: Anil"
+    },
+    {
+     "in": "1\n301 3\n0\n",
+     "out": "Room 301: empty"
+    },
+    {
+     "in": "2\n1 1\n2 1\n4\nleave Bala\njoin Bala\njoin Gopi\nleave Bala\n",
+     "out": "Bala is not here\nBala: room 1\nGopi: room 2\nBala left room 1\nRoom 1: empty\nRoom 2: Gopi"
+    },
+    {
+     "in": "3\n11 0\n12 1\n13 1\n3\njoin X\njoin Y\njoin Z\n",
+     "out": "X: room 12\nY: room 13\nZ: no room\nRoom 11: empty\nRoom 12: X\nRoom 13: Y"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Room 101 takes Asha and Ravi; Priya goes to 102; Kiran finds no free bed."
+    },
+    {
+     "test": 1,
+     "why": "When Meena leaves, her bed is free again, so Anil gets room 201."
+    },
+    {
+     "test": 2,
+     "why": "No commands: the room is empty."
+    }
+   ],
+   "hints": {
+    "idea": "The hostel asks each room in turn; each room knows its own beds and names.",
+    "approach": "find with hasSpace() for join; find with includes for leave; indexOf and splice to remove a name.",
+    "outline": "Write Room and Hostel. join: room = this.rooms.find((r) => r.hasSpace()). leave: room = this.rooms.find((r) => r.names.includes(name)); remove the name. Read the rooms and the commands, print the answers, then every room."
+   },
+   "tutorial": {
+    "steps": [
+     "hasSpace() { return this.names.length < this.beds; }",
+     "A room with 0 beds never has space.",
+     "leave frees a bed, so a later join can use it."
+    ],
+    "why": "Each command looks through the rooms. O(k * r * b) time and O(r * b) memory, where b is beds per room."
+   },
+   "solution": {
+    "javascript": "class Room {\n  constructor(number, beds) {\n    this.number = number;\n    this.beds = beds;\n    this.names = [];\n  }\n  hasSpace() {\n    return this.names.length < this.beds;\n  }\n  toString() {\n    return `Room ${this.number}: ${this.names.length === 0 ? \"empty\" : this.names.join(\", \")}`;\n  }\n}\n\nclass Hostel {\n  constructor() {\n    this.rooms = [];\n  }\n  join(name) {\n    const room = this.rooms.find((r) => r.hasSpace());\n    if (room === undefined) {\n      return `${name}: no room`;\n    }\n    room.names.push(name);\n    return `${name}: room ${room.number}`;\n  }\n  leave(name) {\n    const room = this.rooms.find((r) => r.names.includes(name));\n    if (room === undefined) {\n      return `${name} is not here`;\n    }\n    room.names.splice(room.names.indexOf(name), 1);\n    return `${name} left room ${room.number}`;\n  }\n}\n\nconst hostel = new Hostel();\nconst r = Number(prompt());\nfor (let i = 0; i < r; i++) {\n  const p = prompt().split(\" \");\n  hostel.rooms.push(new Room(p[0], Number(p[1])));\n}\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const c = prompt().split(\" \");\n  console.log(c[0] === \"join\" ? hostel.join(c[1]) : hostel.leave(c[1]));\n}\nfor (const room of hostel.rooms) {\n  console.log(`${room}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Room and Hostel\n// Read the rooms and commands, print each answer and every room\n"
+   }
+  },
+  {
+   "id": "js-11-4-q9",
+   "display": "11.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Bank with errors",
+   "prompt": "Write a class Account (owner and balance; deposit; withdraw throws an Error Not enough money when the balance is too small; toString() returns the owner, a colon, the balance and rupees) and a class Bank that keeps an array of accounts, with open(owner, amount), get(owner) and transfer(from, to, x). open throws OWNER already has an account; get throws No account for OWNER. Read n commands: open NAME AMOUNT, deposit NAME AMOUNT, withdraw NAME AMOUNT or transfer FROM TO AMOUNT. On success print OK; when a method throws, print Error: and the message. At the end print every account with `${a}`, sorted by owner from A to Z.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\nopen Ravi 500\nopen Asha 100\ntransfer Ravi Asha 200\nwithdraw Asha 400\ndeposit Kiran 50\n",
+     "out": "OK\nOK\nOK\nError: Not enough money\nError: No account for Kiran\nAsha: 300 rupees\nRavi: 300 rupees"
+    },
+    {
+     "in": "2\nopen Priya 0\nopen Priya 10\n",
+     "out": "OK\nError: Priya already has an account\nPriya: 0 rupees"
+    },
+    {
+     "in": "1\nwithdraw Meena 10\n",
+     "out": "Error: No account for Meena"
+    },
+    {
+     "in": "4\nopen B 10\nopen A 10\ntransfer A B 11\ntransfer A C 5\n",
+     "out": "OK\nOK\nError: Not enough money\nError: No account for C\nA: 10 rupees\nB: 10 rupees"
+    },
+    {
+     "in": "3\nopen Z 5\ndeposit Z 5\nwithdraw Z 10\n",
+     "out": "OK\nOK\nOK\nZ: 0 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi sends 200 to Asha (300 each). Asha cannot take 400. Kiran has no account. The report is sorted: Asha before Ravi."
+    },
+    {
+     "test": 1,
+     "why": "Priya cannot open a second account."
+    },
+    {
+     "test": 2,
+     "why": "No accounts: the only line is the error, and the report is empty."
+    }
+   ],
+   "hints": {
+    "idea": "Methods throw when something is wrong; the main loop catches every error in one place and prints it.",
+    "approach": "throw new Error(...) in the methods (9.3), one try / catch around each command (9.2), find and sort.",
+    "outline": "Write Account and Bank. get(owner) throws when find gives undefined. transfer: get both accounts first, then withdraw from one and deposit into the other. For each command, in a try run the right method and print OK; in the catch print Error: and err.message. Sort the accounts by owner and print them."
+   },
+   "tutorial": {
+    "steps": [
+     "In transfer, get the receiver before you withdraw, so a missing receiver does not lose money.",
+     "withdraw throws before changing the balance.",
+     "sort((a, b) => (a.owner < b.owner ? -1 : 1)) sorts by name.",
+     "One catch handles errors from every method."
+    ],
+    "why": "Each command looks through the accounts, then one sort. O(n * n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "class Account {\n  constructor(owner, balance) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(x) {\n    this.balance += x;\n  }\n  withdraw(x) {\n    if (x > this.balance) {\n      throw new Error(\"Not enough money\");\n    }\n    this.balance -= x;\n  }\n  toString() {\n    return `${this.owner}: ${this.balance} rupees`;\n  }\n}\n\nclass Bank {\n  constructor() {\n    this.accounts = [];\n  }\n  get(owner) {\n    const a = this.accounts.find((x) => x.owner === owner);\n    if (a === undefined) {\n      throw new Error(`No account for ${owner}`);\n    }\n    return a;\n  }\n  open(owner, amount) {\n    if (this.accounts.some((x) => x.owner === owner)) {\n      throw new Error(`${owner} already has an account`);\n    }\n    this.accounts.push(new Account(owner, amount));\n  }\n  transfer(from, to, x) {\n    const a = this.get(from);\n    const b = this.get(to);\n    a.withdraw(x);\n    b.deposit(x);\n  }\n}\n\nconst bank = new Bank();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const c = prompt().split(\" \");\n  try {\n    if (c[0] === \"open\") {\n      bank.open(c[1], Number(c[2]));\n    } else if (c[0] === \"deposit\") {\n      bank.get(c[1]).deposit(Number(c[2]));\n    } else if (c[0] === \"withdraw\") {\n      bank.get(c[1]).withdraw(Number(c[2]));\n    } else {\n      bank.transfer(c[1], c[2], Number(c[3]));\n    }\n    console.log(\"OK\");\n  } catch (err) {\n    console.log(`Error: ${err.message}`);\n  }\n}\nbank.accounts.sort((a, b) => (a.owner < b.owner ? -1 : 1));\nfor (const a of bank.accounts) {\n  console.log(`${a}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write the classes Account and Bank (methods throw on errors)\n// Run each command in a try; print OK or the error; then the sorted accounts\n"
+   }
+  },
+  {
+   "id": "js-11-4-q10",
+   "display": "11.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Train with a waiting list",
+   "prompt": "Write a class Train (seats; keeps two arrays, confirmed and waiting) with book(name) and cancel(name), each returning a message. book answers NAME: confirmed when a seat is free, else adds the name to the waiting list and answers NAME: waiting and their place in it. cancel: for a confirmed name, remove it, move the first waiting name (if any) to confirmed and answer NAME cancelled, or NAME cancelled, OTHER confirmed; for a waiting name, remove it and answer NAME left the waiting list; else answer NAME has no ticket. Read the seats, then k commands: book NAME or cancel NAME. Print each answer, then Confirmed: and the names, then Waiting: and the names (joined by a space, or none).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n6\nbook Asha\nbook Ravi\nbook Priya\nbook Kiran\ncancel Ravi\ncancel Kiran\n",
+     "out": "Asha: confirmed\nRavi: confirmed\nPriya: waiting 1\nKiran: waiting 2\nRavi cancelled, Priya confirmed\nKiran left the waiting list\nConfirmed: Asha Priya\nWaiting: none"
+    },
+    {
+     "in": "1\n2\ncancel Meena\nbook Meena\n",
+     "out": "Meena has no ticket\nMeena: confirmed\nConfirmed: Meena\nWaiting: none"
+    },
+    {
+     "in": "0\n2\nbook Anil\nbook Bala\n",
+     "out": "Anil: waiting 1\nBala: waiting 2\nConfirmed: none\nWaiting: Anil Bala"
+    },
+    {
+     "in": "3\n0\n",
+     "out": "Confirmed: none\nWaiting: none"
+    },
+    {
+     "in": "1\n5\nbook A\nbook B\nbook C\ncancel A\ncancel B\n",
+     "out": "A: confirmed\nB: waiting 1\nC: waiting 2\nA cancelled, B confirmed\nB cancelled, C confirmed\nConfirmed: C\nWaiting: none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Priya and Kiran wait. Ravi cancels, so Priya, first in line, is confirmed. Kiran then leaves the waiting list."
+    },
+    {
+     "test": 1,
+     "why": "Meena had no ticket to cancel; then she gets the one seat."
+    },
+    {
+     "test": 2,
+     "why": "With 0 seats everyone waits: Anil first, Bala second."
+    }
+   ],
+   "hints": {
+    "idea": "The train keeps both lists; a cancel can change both at once.",
+    "approach": "push, indexOf, splice and shift on this.confirmed and this.waiting.",
+    "outline": "Write the class. book: if confirmed.length < seats, push to confirmed; else push to waiting and answer with waiting.length. cancel: look in confirmed (indexOf); if there, splice it and, when waiting is not empty, shift the first waiting name into confirmed. Else look in waiting. Else no ticket. Print the answers and the two lists."
+   },
+   "tutorial": {
+    "steps": [
+     "this.waiting.shift() takes the first name in line.",
+     "The waiting place is this.waiting.length right after the push.",
+     "Check confirmed first, then waiting, then say no ticket.",
+     "An empty list prints none."
+    ],
+    "why": "Each command looks through the two lists. O(k * k) time and O(k) memory."
+   },
+   "solution": {
+    "javascript": "class Train {\n  constructor(seats) {\n    this.seats = seats;\n    this.confirmed = [];\n    this.waiting = [];\n  }\n  book(name) {\n    if (this.confirmed.length < this.seats) {\n      this.confirmed.push(name);\n      return `${name}: confirmed`;\n    }\n    this.waiting.push(name);\n    return `${name}: waiting ${this.waiting.length}`;\n  }\n  cancel(name) {\n    const c = this.confirmed.indexOf(name);\n    if (c !== -1) {\n      this.confirmed.splice(c, 1);\n      if (this.waiting.length === 0) {\n        return `${name} cancelled`;\n      }\n      const next = this.waiting.shift();\n      this.confirmed.push(next);\n      return `${name} cancelled, ${next} confirmed`;\n    }\n    const w = this.waiting.indexOf(name);\n    if (w !== -1) {\n      this.waiting.splice(w, 1);\n      return `${name} left the waiting list`;\n    }\n    return `${name} has no ticket`;\n  }\n}\n\nconst list = (a) => (a.length === 0 ? \"none\" : a.join(\" \"));\nconst train = new Train(Number(prompt()));\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const c = prompt().split(\" \");\n  console.log(c[0] === \"book\" ? train.book(c[1]) : train.cancel(c[1]));\n}\nconsole.log(`Confirmed: ${list(train.confirmed)}`);\nconsole.log(`Waiting: ${list(train.waiting)}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Train with book(name) and cancel(name)\n// Run the commands, print each answer and the two lists\n"
+   }
+  },
+  {
+   "id": "js-11-4-q11",
+   "display": "Assignment 11.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Shop bill with offers",
+   "prompt": "Write a class Product (name and price; unitPrice() returns price) and a class Offer that extends Product with a third field off (a percent), whose unitPrice() is Math.floor(super.unitPrice() * (100 - off) / 100). Write a class Cart that keeps lines of product and quantity, with add(product, qty), total() and toString() (the number of lines, lines, the total and rupees). Read m catalogue lines: a name and a price, or a name, a price and a percent for an offer. Then read k order lines, a name and a quantity. For a known name print the name, x, the quantity, at, the unit price and = the cost, like Bag x 2 at 400 = 800; else print No and the name in the shop. Then print `${cart}`.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nPen 10\nBag 500 20\nBook 60\n3\nBag 2\nPen 5\nKite 1\n",
+     "out": "Bag x 2 at 400 = 800\nPen x 5 at 10 = 50\nNo Kite in the shop\n2 lines, 850 rupees"
+    },
+    {
+     "in": "1\nShirt 999 10\n1\nShirt 1\n",
+     "out": "Shirt x 1 at 899 = 899\n1 lines, 899 rupees"
+    },
+    {
+     "in": "2\nA 100\nB 100 100\n0\n",
+     "out": "0 lines, 0 rupees"
+    },
+    {
+     "in": "1\nTea 15 0\n2\nTea 3\nTea 2\n",
+     "out": "Tea x 3 at 15 = 45\nTea x 2 at 15 = 30\n2 lines, 75 rupees"
+    },
+    {
+     "in": "2\nWatch 1500 33\nBelt 250\n2\nWatch 1\nBelt 4\n",
+     "out": "Watch x 1 at 1005 = 1005\nBelt x 4 at 250 = 1000\n2 lines, 2005 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The bag is 20% off: 500 * 80 / 100 = 400, so 2 cost 800. Pens 5 * 10 = 50. Kite is not sold. 2 lines, 850 rupees."
+    },
+    {
+     "test": 1,
+     "why": "10% off 999 is 899.1, rounded down 899."
+    },
+    {
+     "test": 2,
+     "why": "Nothing ordered: 0 lines, 0 rupees."
+    }
+   ],
+   "hints": {
+    "idea": "An Offer is a Product with one rule changed; the cart does not need to know which kind it holds.",
+    "approach": "Offer extends Product and overrides unitPrice with super.unitPrice(); the cart adds unitPrice() * qty.",
+    "outline": "Write Product, Offer and Cart. Read the catalogue: 3 parts make an Offer, 2 make a Product. For each order line, find the product; if found, add it to the cart and print the line, else print No. Print `${cart}`."
+   },
+   "tutorial": {
+    "steps": [
+     "Offer constructor: super(name, price); this.off = off;",
+     "The cart calls line.product.unitPrice(), which is the Offer one for offers.",
+     "Ordering the same product twice makes two lines.",
+     "An offer of 0% costs the full price."
+    ],
+    "why": "Each order line looks through the catalogue. O(k * m) time and O(m + k) memory."
+   },
+   "solution": {
+    "javascript": "class Product {\n  constructor(name, price) {\n    this.name = name;\n    this.price = price;\n  }\n  unitPrice() {\n    return this.price;\n  }\n}\n\nclass Offer extends Product {\n  constructor(name, price, off) {\n    super(name, price);\n    this.off = off;\n  }\n  unitPrice() {\n    return Math.floor(super.unitPrice() * (100 - this.off) / 100);\n  }\n}\n\nclass Cart {\n  constructor() {\n    this.lines = [];\n  }\n  add(product, qty) {\n    this.lines.push({ product: product, qty: qty });\n  }\n  total() {\n    return this.lines.reduce((s, l) => s + l.product.unitPrice() * l.qty, 0);\n  }\n  toString() {\n    return `${this.lines.length} lines, ${this.total()} rupees`;\n  }\n}\n\nconst catalogue = [];\nconst m = Number(prompt());\nfor (let i = 0; i < m; i++) {\n  const p = prompt().split(\" \");\n  if (p.length === 3) {\n    catalogue.push(new Offer(p[0], Number(p[1]), Number(p[2])));\n  } else {\n    catalogue.push(new Product(p[0], Number(p[1])));\n  }\n}\nconst cart = new Cart();\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const o = prompt().split(\" \");\n  const product = catalogue.find((x) => x.name === o[0]);\n  if (product === undefined) {\n    console.log(`No ${o[0]} in the shop`);\n  } else {\n    const qty = Number(o[1]);\n    cart.add(product, qty);\n    console.log(`${product.name} x ${qty} at ${product.unitPrice()} = ${product.unitPrice() * qty}`);\n  }\n}\nconsole.log(`${cart}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write Product, Offer (extends Product) and Cart\n// Read the catalogue and the order, print each line and the cart\n"
+   }
+  }
+ ]
+}
