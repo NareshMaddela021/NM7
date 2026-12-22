@@ -20,9 +20,11 @@ the file is out of date.
     cd backend && uv run python scripts/dsacourse_keys.py              (DSA)
     cd backend && uv run python scripts/dsacourse_keys.py --course py  (PLAN PY: the Python course, content/pycourse/
                                                                         into pycourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course js  (the JavaScript course, content/jscourse/
+                                                                        into jscourse_keys.json)
 
-The Python course's Chapter 0 (no Python yet) has no assignment: its lessons list their picture exercises or typing
-tasks as practice items (any number), and "assignment" is null.
+The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
+or typing tasks as practice items (any number), and "assignment" is null.
 """
 
 import json
@@ -31,6 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
+NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript"}  # the course's name in the file's note
+NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 
 class Paths:
@@ -45,11 +49,11 @@ class Paths:
         self.check = CONTENT / mode / "start" / f"{course}-start-check.json"
         self.out = ROOT / "backend" / "app" / "lessons" / f"{mode}_keys.json"
         self.note = (
-            f"{'DSA' if course == 'dsa' else 'Python'} course mode: written by backend/scripts/dsacourse_keys.py from "
+            f"{NAMES.get(course, course)} course mode: written by backend/scripts/dsacourse_keys.py from "
             "the frontend course content (do not edit by hand)."
         )
-        # PLAN PY: the chapter with no assignment (Chapter 0, no Python yet)
-        self.no_assignment = {f"{course}-ch0"} if course == "py" else set()
+        # PLAN PY: the chapter with no assignment (Chapter 0, no code yet; the JavaScript course the same)
+        self.no_assignment = {f"{course}-ch0"} if course in NO_CODE_CH0 else set()
 
 
 P = Paths()

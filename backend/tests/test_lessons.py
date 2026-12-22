@@ -68,8 +68,8 @@ def test_the_practice_problems_are_the_lesson_files():
         for lid in ids:
             lesson = json.loads((CONTENT / course / "lessons" / f"{lid}.json").read_text(encoding="utf-8"))
             if "practice" not in lesson:
-                # PLAN DSA-BEGINNER and PLAN PY: a code course lesson's problems are its course questions
-                assert course in ("dsa", "py") and lid not in C.PRACTICE, lid
+                # PLAN DSA-BEGINNER, PLAN PY and JavaScript: a code course lesson's problems are its course questions
+                assert course in ("dsa", "py", "js") and lid not in C.PRACTICE, lid
                 continue
             old_way.add(lid)
             assert C.PRACTICE[lid] == tuple(lesson["practice"]), lid

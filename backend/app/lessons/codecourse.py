@@ -1,5 +1,6 @@
 """Code courses in course mode (PLAN DSA-BEGINNER, PLAN PY): the shared server side of the DSA course
-(app/lessons/dsacourse.py, /api/me/dsacourse) and the Python course (app/lessons/pycourse.py, /api/me/pycourse):
+(app/lessons/dsacourse.py, /api/me/dsacourse), the Python course (app/lessons/pycourse.py, /api/me/pycourse) and the
+JavaScript course (app/lessons/jscourse.py, /api/me/jscourse):
 coding problems, grand assignments and the Start here quick check. See dsacourse.py for the API and the records.
 
 One CodeCourse per course holds its settings (the course id, the languages that run in the browser, the quick check
@@ -236,7 +237,7 @@ class CodeCourse:
 
 
 def course_module(course: str):
-    """The module of a code course (dsacourse or pycourse), or None for another course."""
+    """The module of a code course (dsacourse, pycourse or jscourse), or None for another course."""
     if course == "dsa":
         from app.lessons import dsacourse
 
@@ -245,4 +246,8 @@ def course_module(course: str):
         from app.lessons import pycourse
 
         return pycourse
+    if course == "js":
+        from app.lessons import jscourse
+
+        return jscourse
     return None

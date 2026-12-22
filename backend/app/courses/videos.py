@@ -72,6 +72,7 @@ START: dict[str, tuple[str, ...]] = {
     "sql": ("start-video",),
     "dsa": ("dsa-start-what", "dsa-start-how"),
     "py": ("py-start-what", "py-start-how"),
+    "js": ("js-start-what", "js-start-how"),  # the JavaScript course's 0.1 and 0.2
 }
 
 

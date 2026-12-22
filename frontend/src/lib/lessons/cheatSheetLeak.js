@@ -67,8 +67,9 @@ export function answerBody(q, lang) {
 /** The lines of some code whose cleaned form is one of keys, as written, joined with / (for failure messages). */
 const linesWith = (code, keys) => linesOf(code).filter((l) => keys.includes(codeKey(l))).map((l) => l.trim()).join(' / ');
 
-/** The code of each cheat sheet entry in one language (Python is code, the others are langs). */
-const entriesIn = (sheet, lang) => (sheet?.syntax || []).map((x, k) => ({ k, code: lang === 'python' ? x.code : x.langs?.[lang] }))
+/** The code of each cheat sheet entry in one language (codeLang, Python but JavaScript in the JavaScript course, is
+ *  code, the others are langs). */
+const entriesIn = (sheet, lang, codeLang) => (sheet?.syntax || []).map((x, k) => ({ k, code: lang === codeLang ? x.code : x.langs?.[lang] }))
   .filter((x) => x.code);
 
 /** Code leaks of one lesson: [{ question, title, kind, line, where }]. A question leaks when, in some language, one
@@ -77,7 +78,7 @@ const entriesIn = (sheet, lang) => (sheet?.syntax || []).map((x, k) => ({ k, cod
  *  fix by setting the starter next to the cheat sheet. The cheat sheet's text must not spell out a warm-up's fix
  *  either. Sharing a line or two of a well-known pattern (`while low <= high:`) inside other code is fine: that is
  *  what a cheat sheet is for. */
-export function codeLeaks(sheet, questions) {
+export function codeLeaks(sheet, questions, codeLang = 'python') {
   const prose = cheatProse(sheet);
   const out = [];
   for (const q of questions || []) {
@@ -85,7 +86,7 @@ export function codeLeaks(sheet, questions) {
     for (const lang of LANGS) {
       const { full, fix, warm } = answerBody(q, lang);
       if (!fix.length || sigOf(full) < MIN_CODE) continue;
-      for (const e of entriesIn(sheet, lang)) {
+      for (const e of entriesIn(sheet, lang, codeLang)) {
         const have = new Set(bodyKeys(e.code));
         const shared = full.filter((k) => have.has(k));
         if (shared.length / full.length >= WHOLE && (!warm || fix.every((k) => have.has(k)))) {
@@ -94,9 +95,9 @@ export function codeLeaks(sheet, questions) {
         }
       }
       if (hit) break;
-      if (warm && lang === 'python' && sigOf(fix) >= MIN_CODE) {
+      if (warm && lang === codeLang && sigOf(fix) >= MIN_CODE) {
         const p = prose.find((t) => fix.every((k) => t.key.includes(k)));
-        if (p) { hit = { where: `text: ${p.text}`, line: linesWith(q.solution.python, fix) }; break; }
+        if (p) { hit = { where: `text: ${p.text}`, line: linesWith(q.solution[codeLang], fix) }; break; }
       }
     }
     if (hit) out.push({ question: q.display, title: q.title, kind: q.kind, ...hit });

@@ -32,6 +32,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RUN_JS = HERE / "run_js.mjs"
+PROMPT_SHIM = HERE / "prompt_shim.cjs"  # prompt() for real Node, the same as the page's harness
 LANGS = ("c", "cpp", "java", "javascript")
 NAMES = {"python": "Python", "c": "C", "cpp": "C++", "java": "Java", "javascript": "JavaScript"}
 TIMEOUT = 10  # seconds per test, like the runner
@@ -204,7 +205,7 @@ def _javascript(code, inputs, files):
     work = tempfile.mkdtemp(prefix="nm7b-")
     try:
         (Path(work) / "main.js").write_text(code, encoding="utf-8")
-        real = _per_test(work, files, ["node", str(Path(work) / "main.js")], inputs)
+        real = _per_test(work, files, ["node", "--require", str(PROMPT_SHIM), str(Path(work) / "main.js")], inputs)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     rows = []

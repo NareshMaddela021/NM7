@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { IcCap, IcCopy, IcExternal } from '../../components/icons';
 
-export const TITLES = { sql: 'SQL, step by step', dsa: 'DSA, visually', excel: 'Excel for data analysts', web: 'How the web works and APIs', aptitude: 'Aptitude, visually', ai: 'AI basics for everyone', git: 'Git and GitHub basics', py: 'Python, step by step' }; // content/courses/<id>/course.json title
+export const TITLES = { sql: 'SQL, step by step', dsa: 'DSA, visually', excel: 'Excel for data analysts', web: 'How the web works and APIs', aptitude: 'Aptitude, visually', ai: 'AI basics for everyone', git: 'Git and GitHub basics', py: 'Python, step by step', js: 'JavaScript, step by step' }; // content/courses/<id>/course.json title
 export const when = (ms) => { try { return ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch { return ''; } };
 
 const EN = { 'ex.verifyCode': 'Verify code {c}', 'ex.copyLink': 'Copy the verify link', 'ex.copied': 'Link copied', 'ex.openVerify': 'Open the verify page' };

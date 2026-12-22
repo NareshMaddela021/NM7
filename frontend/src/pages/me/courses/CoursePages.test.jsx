@@ -82,7 +82,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('Courses page', () => {
-  it('shows SQL, DSA and Python with Start on lesson 1', async () => {
+  it('shows SQL, DSA, Python and JavaScript with Start on lesson 1', async () => {
     await show('/me/courses');
     expect(q('cx-card-sql').textContent).toContain('SQL');
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-1');
@@ -92,6 +92,7 @@ describe('Courses page', () => {
     expect(dsa.querySelector('[data-testid="cx-continue"]').getAttribute('href')).toBe('/me/courses/dsa/dsa-b1-1');
     expect(dsa.querySelector('[data-testid="cx-continue"]').textContent).toContain('Start');
     expect(q('cx-card-py').textContent).toContain('Python, step by step'); // PLAN PY: live, in the course mode
+    expect(q('cx-card-js').textContent).toContain('JavaScript, step by step'); // live, in the course mode like Python
   });
   it('Continue points at the first lesson not done', async () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };

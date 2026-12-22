@@ -134,14 +134,15 @@ describe('This course includes and total hours', () => {
 
 describe('every course has its overview words', () => {
   it('an intro and 5 or 6 different What you\'ll learn points', async () => {
-    expect(LIVE.map((c) => c.id).sort()).toEqual(['ai', 'aptitude', 'dsa', 'excel', 'git', 'py', 'sql', 'web']);
+    expect(LIVE.map((c) => c.id).sort()).toEqual(['ai', 'aptitude', 'dsa', 'excel', 'git', 'js', 'py', 'sql', 'web']);
     for (const c of LIVE) {
       const w = await loadCourseWords(c.id);
       expect(w.intro?.length, c.id).toBeGreaterThan(80);
       expect(w.learn.length, c.id).toBeGreaterThanOrEqual(5);
       expect(w.learn.length, c.id).toBeLessThanOrEqual(6);
       expect(new Set(w.learn).size, c.id).toBe(w.learn.length);
-      expect(courseHours(c).hours, c.id).toBeGreaterThan(0);
+      // a course whose lessons are still being written (js: the shell first, chapters by PR) has no hours yet
+      if (c.lessons.some((l) => l.live)) expect(courseHours(c).hours, c.id).toBeGreaterThan(0);
     }
     expect(await loadCourseWords('python')).toBeNull(); // a course not live yet has none
   });

@@ -23,6 +23,7 @@ import { Loading, day, http, useApi } from './common';
 import { courseById } from '../../../lib/lessons';
 import { START_HERE as DSA_START_HERE, lessonsInOrder as dsaLessons } from '../../../lib/dsacourse/order';
 import PY_ORDER from '../../../content/pycourse/order.json';
+import JS_ORDER from '../../../content/jscourse/order.json';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -38,16 +39,17 @@ export function dsaRows() {
     ...dsaLessons().map((l) => ({ id: l.id, title: l.title, display: l.display })),
   ];
 }
+const orderRows = (order) => [
+  ...order.startHere.filter((s) => s.kind !== 'quiz').map((s) => ({ id: s.id, title: s.title, start: true })),
+  ...order.chapters.flatMap((c) => c.lessons.map((l) => ({ id: l.id, title: l.title, display: l.display }))),
+];
 /** PLAN PY: the Python course's rows the same way: Start here 0.1 and 0.2, then all 76 lessons (Chapter 0 is 0.3 to
  *  0.7, so the numbers never clash): 78 video slots for Upload many. */
-export function pyRows() {
-  return [
-    ...PY_ORDER.startHere.filter((s) => s.kind !== 'quiz').map((s) => ({ id: s.id, title: s.title, start: true })),
-    ...PY_ORDER.chapters.flatMap((c) => c.lessons.map((l) => ({ id: l.id, title: l.title, display: l.display }))),
-  ];
-}
-const COURSE_ROWS = { dsa: dsaRows, py: pyRows };
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python' };
+export const pyRows = () => orderRows(PY_ORDER);
+/** The JavaScript course's rows, the same way: Start here 0.1 and 0.2, then all 75 lessons: 77 video slots. */
+export const jsRows = () => orderRows(JS_ORDER);
+const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows };
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript' };
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 
@@ -398,8 +400,8 @@ function BulkUpload({ course, rows, videos, busy, setBusy, onFinished }) {
   );
 }
 
-/** /admin/practice-courses/sql/videos, (PLAN DSA-BEGINNER) /admin/practice-courses/dsa/videos and (PLAN PY)
- *  /admin/practice-courses/py/videos */
+/** /admin/practice-courses/sql/videos, (PLAN DSA-BEGINNER) /admin/practice-courses/dsa/videos, (PLAN PY)
+ *  /admin/practice-courses/py/videos and /admin/practice-courses/js/videos */
 export function LiveLessonVideos({ course = 'sql' }) {
   const st = useApi(`/api/admin/course-videos/${course}`);
   const [busy, setBusy] = useState(null);

@@ -1,5 +1,6 @@
 // PLAN DSA-BEGINNER: the course mode serves the courses with the same layout, rules and progress: SQL
-// (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens). What differs is here, never copied into the screens:
+// (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens) and
+// JavaScript (/me/courses/js, the same). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -34,6 +35,12 @@ const loadPy = () => {
   if (!pyOrder) pyOrder = import('../../../../lib/pycourse/load').then((m) => m.PY_LOAD.loadOrder()).then(dsaOrderOf, () => { pyOrder = null; return null; });
   return pyOrder;
 };
+// the JavaScript course's order the same way (content/jscourse/order.json)
+let jsOrder = null;
+const loadJs = () => {
+  if (!jsOrder) jsOrder = import('../../../../lib/jscourse/load').then((m) => m.JS_LOAD.loadOrder()).then(dsaOrderOf, () => { jsOrder = null; return null; });
+  return jsOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -51,7 +58,13 @@ export const COURSE_MODES = {
     // the two ways in (PLAN PY), under the course's name in the menu
     start: { note: 'No coding before? Start with Chapter 0.', first: '/me/courses/py/py-0-3', check: '/me/courses/py/start/py-start-check' },
   },
+  // the JavaScript course: the same as Python's
+  js: {
+    id: 'js', base: '/me/courses/js', brand: 'JavaScript, step by step', topics: false, startLabel: 'Start here · What is JavaScript?',
+    sideKey: 'nm7-jscourse-side', narrowKey: 'nm7-jscourse-side-narrow', rowsKey: 'nm7-jscourse-rows', loadOrder: loadJs, noCode: [0],
+    start: { note: 'No coding before? Start with Chapter 0.', first: '/me/courses/js/js-0-3', check: '/me/courses/js/start/js-start-check' },
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;
