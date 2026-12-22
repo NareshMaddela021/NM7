@@ -44,8 +44,18 @@ def value(v):
     return repr(v)
 
 def names(f):
-    return [[k, value(v)] for k, v in f.f_locals.items()
-            if not k.startswith("__") and not isinstance(v, (types.ModuleType, types.FunctionType, type))]
+    seen = f.f_locals
+    top = getattr(getattr(f, "f_code", None), "co_name", "<module>") == "<module>" and hasattr(f, "f_globals")
+    if top:
+        # the program's own variables (f_globals, the same in every Python), then a list comprehension's loop name while
+        # it runs (Python 3.12 and 3.13 differ in what f_locals gives inside one, so it never decides alone)
+        seen = dict(f.f_globals)
+        for k, v in f.f_locals.items():
+            if k not in seen:
+                seen[k] = v
+    return [[k, value(v)] for k, v in seen.items()
+            if not k.startswith("__") and not isinstance(v, (types.ModuleType, types.FunctionType, type))
+            and not (top and k in ("input",))]
 
 def screen():
     text = out.getvalue()
