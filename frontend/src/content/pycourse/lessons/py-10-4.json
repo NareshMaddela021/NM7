@@ -1,0 +1,870 @@
+{
+ "lesson": "py-10-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A marks register in a college office: a top row of column names, then one row per student, with commas between the columns."
+  },
+  "example": "When you download attendance or a bank statement as a spreadsheet file, it often comes as plain text: one row per line and commas between the values.",
+  "name": "CSV files",
+  "definition": "A text file where each line is one row and commas separate the values; the first line usually names the columns.",
+  "usedIn": "Spreadsheets, bank statements, exam results, sales records, and moving data from one program to another."
+ },
+ "questions": [
+  {
+   "id": "py-10-4-q1",
+   "display": "10.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Rows and columns",
+   "prompt": "The file students.csv is ready. Its first line is the header row with the column names. Print Rows: and how many rows of data it has (not counting the header), then Columns: and how many columns.",
+   "type": "program",
+   "files": {
+    "students.csv": "name,branch\nAsha,ECE\nRavi,CSE\nKiran,Civil\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 3\nColumns: 2"
+    },
+    {
+     "in": "",
+     "out": "Rows: 1\nColumns: 4",
+     "files": {
+      "students.csv": "name,branch,cgpa,city\nPriya,EEE,8.1,Vizag\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 5\nColumns: 1",
+     "files": {
+      "students.csv": "id\n1\n2\n3\n4\n5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 0\nColumns: 2",
+     "files": {
+      "students.csv": "name,marks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 3\nColumns: 3",
+     "files": {
+      "students.csv": "a,b,c\n1,2,3\n4,5,6\n7,8,9"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The header name,branch is followed by 3 students: Rows: 3, Columns: 2."
+    },
+    {
+     "test": 1,
+     "why": "One student row, and the header has 4 names: Rows: 1, Columns: 4."
+    },
+    {
+     "test": 2,
+     "why": "A file with a single column, id, and 5 rows of data."
+    }
+   ],
+   "hints": {
+    "idea": "The header row is lines[0]; every other line is a row of data.",
+    "approach": "readlines(), len(), and strip().split(\",\") on the header.",
+    "outline": "Read the lines with with. Split the header row at commas. Print Rows: as the number of lines minus 1, and Columns: as the length of the split header."
+   },
+   "tutorial": {
+    "steps": [
+     "lines[0] is the header, like name,branch with a newline.",
+     "strip() takes off the newline and split(\",\") gives ['name', 'branch'], so its length is the number of columns.",
+     "len(lines) - 1 leaves out the header row.",
+     "A file with only the header has Rows: 0."
+    ],
+    "why": "Each line is read once. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "with open(\"students.csv\") as f:\n    lines = f.readlines()\nheader = lines[0].strip().split(\",\")\nprint(\"Rows:\", len(lines) - 1)\nprint(\"Columns:\", len(header))\n"
+   },
+   "starter": {
+    "python": "# Read students.csv with with\n# Count the rows after the header, and the columns in the header\n"
+   }
+  },
+  {
+   "id": "py-10-4-q2",
+   "display": "10.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "The first column",
+   "prompt": "The file students.csv has a header row, then one student per row with the name first. Print each name on its own line. If there are no rows after the header, print No rows.",
+   "type": "program",
+   "files": {
+    "students.csv": "name,branch\nAsha,ECE\nRavi,CSE\nKiran,Civil\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha\nRavi\nKiran"
+    },
+    {
+     "in": "",
+     "out": "Sita",
+     "files": {
+      "students.csv": "name,city\nSita,Guntur\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No rows",
+     "files": {
+      "students.csv": "name,branch,cgpa\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "21\n22",
+     "files": {
+      "students.csv": "roll,name\n21,Asha\n22,Ravi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A\nB\nC",
+     "files": {
+      "students.csv": "name\nA\nB\nC"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The header is skipped, then Asha, Ravi and Kiran come from the first column."
+    },
+    {
+     "test": 1,
+     "why": "Only one student row: Sita."
+    },
+    {
+     "test": 2,
+     "why": "The file has only the header, so there is nothing to print but No rows."
+    }
+   ],
+   "hints": {
+    "idea": "Skip the header with lines[1:], then take the first value of each row.",
+    "approach": "A for loop, strip().split(\",\") and index 0.",
+    "outline": "Read the lines with with. For each line after the first, split it at commas and print item 0. If the file had only the header line, print No rows."
+   },
+   "tutorial": {
+    "steps": [
+     "lines[1:] starts from the second line, so the header is never printed.",
+     "parts[0] is the value before the first comma.",
+     "If the first column is not the name, like roll,name, the program still prints the first column: 21 and 22.",
+     "len(lines) == 1 means only the header is there."
+    ],
+    "why": "Each row is split once. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "with open(\"students.csv\") as f:\n    lines = f.readlines()\nfor line in lines[1:]:\n    parts = line.strip().split(\",\")\n    print(parts[0])\nif len(lines) == 1:\n    print(\"No rows\")\n"
+   },
+   "starter": {
+    "python": "# Read students.csv with with\n# Print the first value of every row after the header\n"
+   }
+  },
+  {
+   "id": "py-10-4-q3",
+   "display": "10.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Total sales",
+   "prompt": "The file sales.csv has the header day,amount and then one row per day with the sales in rupees. Print Total: Rs and the total of the amount column.",
+   "type": "program",
+   "files": {
+    "sales.csv": "day,amount\nMon,1200\nTue,950\nWed,1500\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Total: Rs 3650"
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 0",
+     "files": {
+      "sales.csv": "day,amount\nSun,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 350000",
+     "files": {
+      "sales.csv": "day,amount\nMon,100000\nTue,250000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 0",
+     "files": {
+      "sales.csv": "day,amount\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 57",
+     "files": {
+      "sales.csv": "day,amount\nMon,7\nTue,8\nWed,9\nThu,10\nFri,11\nSat,12"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1200 + 950 + 1500 is 3650."
+    },
+    {
+     "test": 1,
+     "why": "A day with no sales adds 0: Total: Rs 0."
+    },
+    {
+     "test": 2,
+     "why": "Big numbers add the same way: 100000 + 250000 is 350000."
+    }
+   ],
+   "hints": {
+    "idea": "The amount is the second value of each row, and it is text until int() turns it into a number.",
+    "approach": "lines[1:], strip().split(\",\"), int() and a running total.",
+    "outline": "Read the lines with with. Set total to 0. For each row after the header, split it and add int of the second value. Print Total: Rs and the total."
+   },
+   "tutorial": {
+    "steps": [
+     "The header day,amount is skipped by lines[1:].",
+     "parts[1] is the amount as text, like '1200'.",
+     "int(parts[1]) turns it into a number before it is added.",
+     "With only the header, the loop never runs and the total stays 0."
+    ],
+    "why": "One look at each row. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "with open(\"sales.csv\") as f:\n    lines = f.readlines()\ntotal = 0\nfor line in lines[1:]:\n    parts = line.strip().split(\",\")\n    total = total + int(parts[1])\nprint(\"Total: Rs\", total)\n"
+   },
+   "starter": {
+    "python": "# Read sales.csv with with\n# Add up the amount column, skipping the header\n"
+   }
+  },
+  {
+   "id": "py-10-4-q4",
+   "display": "10.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Write one row",
+   "prompt": "Read a name, a branch and a CGPA, each on its own line. Use with to write student.csv: the header row name,branch,cgpa and then one row with the three values joined by commas. Then print Saved.",
+   "type": "program",
+   "outFile": "student.csv",
+   "tests": [
+    {
+     "in": "Asha\nECE\n8.5\n",
+     "out": "Saved\n--- student.csv ---\nname,branch,cgpa\nAsha,ECE,8.5"
+    },
+    {
+     "in": "Ravi\nCSE\n9\n",
+     "out": "Saved\n--- student.csv ---\nname,branch,cgpa\nRavi,CSE,9"
+    },
+    {
+     "in": "Sai Kiran\nMech\n7.25\n",
+     "out": "Saved\n--- student.csv ---\nname,branch,cgpa\nSai Kiran,Mech,7.25"
+    },
+    {
+     "in": "A\nB\n0\n",
+     "out": "Saved\n--- student.csv ---\nname,branch,cgpa\nA,B,0"
+    },
+    {
+     "in": "Priya\nEEE\n10.0\n",
+     "out": "Saved\n--- student.csv ---\nname,branch,cgpa\nPriya,EEE,10.0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The file gets the header, then Asha,ECE,8.5."
+    },
+    {
+     "test": 1,
+     "why": "The CGPA is written exactly as typed: Ravi,CSE,9."
+    },
+    {
+     "test": 2,
+     "why": "A name with a space stays one value, because only commas separate values: Sai Kiran,Mech,7.25."
+    }
+   ],
+   "hints": {
+    "idea": "A CSV row is the values with commas between them and a newline at the end.",
+    "approach": "Three input() lines, then with open(..., \"w\") and two f.write() lines.",
+    "outline": "Read the three values. Open student.csv in \"w\" mode with with. Write the header line, then the row: name, comma, branch, comma, cgpa, newline. Print Saved."
+   },
+   "tutorial": {
+    "steps": [
+     "The header line is written first, with its own \"\\n\".",
+     "The values are joined with \",\" between them; there is no comma after the last one.",
+     "The CGPA stays text: there is no need for float() just to write it.",
+     "print(\"Saved\") goes to the screen, not into the file."
+    ],
+    "why": "A few short lines are written. O(k) time and O(k) memory for k letters typed."
+   },
+   "mistake": {
+    "text": "Putting a space after each comma, like Asha, ECE, 8.5",
+    "why": "Then the values are ' ECE' and ' 8.5' with a space in front. In a CSV file, write the commas with no spaces."
+   },
+   "solution": {
+    "python": "name = input()\nbranch = input()\ncgpa = input()\nwith open(\"student.csv\", \"w\") as f:\n    f.write(\"name,branch,cgpa\\n\")\n    f.write(name + \",\" + branch + \",\" + cgpa + \"\\n\")\nprint(\"Saved\")\n"
+   },
+   "starter": {
+    "python": "# Read the name, branch and CGPA\n# Write the header and the row into student.csv, then print Saved\n"
+   }
+  },
+  {
+   "id": "py-10-4-q5",
+   "display": "10.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Class topper",
+   "prompt": "The file marks.csv has the header name,marks and one student per row. Print Topper: and the name and mark of the student with the highest mark, like Topper: Priya 91. If two have the same highest mark, use the first. If there are no students, print No students.",
+   "type": "program",
+   "files": {
+    "marks.csv": "name,marks\nAsha,82\nRavi,67\nPriya,91\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Topper: Priya 91"
+    },
+    {
+     "in": "",
+     "out": "Topper: Arun 75",
+     "files": {
+      "marks.csv": "name,marks\nArun,75\nBala,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No students",
+     "files": {
+      "marks.csv": "name,marks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Topper: Meena 0",
+     "files": {
+      "marks.csv": "name,marks\nMeena,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Topper: C 100",
+     "files": {
+      "marks.csv": "name,marks\nA,10\nB,20\nC,100\nD,99"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Priya's 91 is higher than 82 and 67: Topper: Priya 91."
+    },
+    {
+     "test": 1,
+     "why": "Arun and Bala both have 75; Arun comes first, so Arun is the topper."
+    },
+    {
+     "test": 2,
+     "why": "Only the header is there: No students."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the best mark so far and the name that goes with it.",
+    "approach": "lines[1:], split(\",\"), int(), and if mark > best.",
+    "outline": "Read the lines with with. Set best to -1 and best_name to empty text. For each row, split it; if its mark is more than best, keep the mark and the name. If best is still -1 print No students, else print Topper:, the name and the mark."
+   },
+   "tutorial": {
+    "steps": [
+     "best starts at -1, below any real mark, so the first student always becomes the best so far.",
+     "mark > best uses >, so a later student with the same mark does not replace the first.",
+     "The name and the mark are kept together, from the same row.",
+     "If best is still -1 after the loop, there were no rows."
+    ],
+    "why": "One look at each row. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "with open(\"marks.csv\") as f:\n    lines = f.readlines()\nbest_name = \"\"\nbest = -1\nfor line in lines[1:]:\n    parts = line.strip().split(\",\")\n    mark = int(parts[1])\n    if mark > best:\n        best = mark\n        best_name = parts[0]\nif best == -1:\n    print(\"No students\")\nelse:\n    print(\"Topper:\", best_name, best)\n"
+   },
+   "starter": {
+    "python": "# Read marks.csv with with\n# Find the student with the highest mark\n"
+   }
+  },
+  {
+   "id": "py-10-4-q6",
+   "display": "10.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pick a column",
+   "prompt": "Read a column name from input. The file items.csv is ready, with a header row. If the name is one of the columns, print that column's value from every row, one per line. If not, print No column named and the name.",
+   "type": "program",
+   "files": {
+    "items.csv": "item,price,qty\npen,10,5\nbook,40,2\nbag,120,1\n"
+   },
+   "tests": [
+    {
+     "in": "price\n",
+     "out": "10\n40\n120"
+    },
+    {
+     "in": "item\n",
+     "out": "pen\nbook\nbag"
+    },
+    {
+     "in": "cost\n",
+     "out": "No column named cost"
+    },
+    {
+     "in": "Price\n",
+     "out": "No column named Price"
+    },
+    {
+     "in": "city\n",
+     "out": "Vizag",
+     "files": {
+      "items.csv": "name,city\nAsha,Vizag\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "price is the second column, so 10, 40 and 120 are printed."
+    },
+    {
+     "test": 1,
+     "why": "item is the first column: pen, book, bag."
+    },
+    {
+     "test": 2,
+     "why": "There is no column called cost, so No column named cost."
+    }
+   ],
+   "hints": {
+    "idea": "The header tells you where the column is: its index in the split header.",
+    "approach": "in to check the header list, then index() to find its position.",
+    "outline": "Read the column name and the lines. Split the header. If the name is in it, find its index k and print parts[k] of every row. Else print No column named and the name."
+   },
+   "tutorial": {
+    "steps": [
+     "header is a list like ['item', 'price', 'qty'].",
+     "col in header is True only for an exact match, so Price is not price.",
+     "header.index(col) gives the position, and the same position holds that column in every row.",
+     "The same program works for any file, because it reads the column names from the header."
+    ],
+    "why": "Each row is split once. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "col = input()\nwith open(\"items.csv\") as f:\n    lines = f.readlines()\nheader = lines[0].strip().split(\",\")\nif col in header:\n    k = header.index(col)\n    for line in lines[1:]:\n        parts = line.strip().split(\",\")\n        print(parts[k])\nelse:\n    print(\"No column named\", col)\n"
+   },
+   "starter": {
+    "python": "# Read the column name\n# Read items.csv with with and find the column in the header\n# Print its values, or the message\n"
+   }
+  },
+  {
+   "id": "py-10-4-q7",
+   "display": "10.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Average of each student",
+   "prompt": "The file marks.csv has a header row: name and then one or more subject columns. Each row is a student's name and marks. Print each student as name: average with 2 decimals, like Asha: 80.00. If there are no students, print No students.",
+   "type": "program",
+   "files": {
+    "marks.csv": "name,maths,physics,chemistry\nAsha,80,90,70\nRavi,45,55,60\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha: 80.00\nRavi: 53.33"
+    },
+    {
+     "in": "",
+     "out": "Kiran: 77.00",
+     "files": {
+      "marks.csv": "name,maths\nKiran,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "X: 1.50\nY: 0.00",
+     "files": {
+      "marks.csv": "name,a,b\nX,1,2\nY,0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No students",
+     "files": {
+      "marks.csv": "name,maths,physics,chemistry,english\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Z: 99.67",
+     "files": {
+      "marks.csv": "name,a,b,c\nZ,100,100,99"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha: (80 + 90 + 70) / 3 is 80.00; Ravi: (45 + 55 + 60) / 3 is 53.33."
+    },
+    {
+     "test": 1,
+     "why": "One subject only, so the average is the mark itself: Kiran: 77.00."
+    },
+    {
+     "test": 2,
+     "why": "X: (1 + 2) / 2 is 1.50, and Y: 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "The marks are everything after the name: parts[1:].",
+    "approach": "A loop inside a loop: rows outside, marks inside; then an f-string with :.2f.",
+    "outline": "Read the lines with with. For each row after the header, split it, add up int of each value after the name, and divide by how many there are. Print name: average with 2 decimals. If there were no rows, print No students."
+   },
+   "tutorial": {
+    "steps": [
+     "parts[0] is the name and parts[1:] the marks, however many subjects there are.",
+     "len(parts) - 1 is the number of marks.",
+     ":.2f prints exactly 2 decimals, so 80 shows as 80.00.",
+     "total is set back to 0 for each new student."
+    ],
+    "why": "Each mark is added once. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "with open(\"marks.csv\") as f:\n    lines = f.readlines()\nfor line in lines[1:]:\n    parts = line.strip().split(\",\")\n    total = 0\n    for m in parts[1:]:\n        total = total + int(m)\n    print(f\"{parts[0]}: {total / (len(parts) - 1):.2f}\")\nif len(lines) == 1:\n    print(\"No students\")\n"
+   },
+   "starter": {
+    "python": "# Read marks.csv with with\n# For each student, average the marks after the name\n"
+   }
+  },
+  {
+   "id": "py-10-4-q8",
+   "display": "10.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Trains from a city",
+   "prompt": "Read a city name. The file trains.csv has the header train,from,to. Use with to write found.csv: the same header, then every row whose from value is that city, in order. Then print Found: and how many rows matched.",
+   "type": "program",
+   "files": {
+    "trains.csv": "train,from,to\n12711,Vijayawada,Chennai\n12655,Chennai,Vizag\n17405,Vijayawada,Tirupati\n"
+   },
+   "outFile": "found.csv",
+   "tests": [
+    {
+     "in": "Vijayawada\n",
+     "out": "Found: 2\n--- found.csv ---\ntrain,from,to\n12711,Vijayawada,Chennai\n17405,Vijayawada,Tirupati"
+    },
+    {
+     "in": "Chennai\n",
+     "out": "Found: 1\n--- found.csv ---\ntrain,from,to\n12655,Chennai,Vizag"
+    },
+    {
+     "in": "Delhi\n",
+     "out": "Found: 0\n--- found.csv ---\ntrain,from,to"
+    },
+    {
+     "in": "vijayawada\n",
+     "out": "Found: 0\n--- found.csv ---\ntrain,from,to"
+    },
+    {
+     "in": "Tirupati\n",
+     "out": "Found: 0\n--- found.csv ---\ntrain,from,to",
+     "files": {
+      "trains.csv": "train,from,to\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two trains leave from Vijayawada: 12711 and 17405. found.csv has the header and those 2 rows."
+    },
+    {
+     "test": 1,
+     "why": "Only 12655 leaves from Chennai; the Chennai in the to column of other rows does not count."
+    },
+    {
+     "test": 2,
+     "why": "No train leaves from Delhi, so found.csv holds only the header: Found: 0."
+    }
+   ],
+   "hints": {
+    "idea": "The from value is the second value of each row, parts[1].",
+    "approach": "Two with blocks: read the rows, then write the header and the matching rows.",
+    "outline": "Read the city and the lines. Open found.csv in \"w\" mode with with. Write the header. For each row, split it; if parts[1] is the city, write the row and count it. Print Found: and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "The header is copied first, so found.csv is a proper CSV file even with no matches.",
+     "parts[1] == city compares the from value only; a city in the to column does not match.",
+     "line.strip() + \"\\n\" writes the row exactly as it was, with one newline.",
+     "Text must match exactly: vijayawada is not Vijayawada."
+    ],
+    "why": "One look at each row. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "city = input()\nwith open(\"trains.csv\") as f:\n    lines = f.readlines()\ncount = 0\nwith open(\"found.csv\", \"w\") as out:\n    out.write(lines[0].strip() + \"\\n\")\n    for line in lines[1:]:\n        parts = line.strip().split(\",\")\n        if parts[1] == city:\n            out.write(line.strip() + \"\\n\")\n            count = count + 1\nprint(\"Found:\", count)\n"
+   },
+   "starter": {
+    "python": "# Read the city\n# Read trains.csv with with\n# Write the header and the matching rows into found.csv, then print the count\n"
+   }
+  },
+  {
+   "id": "py-10-4-q9",
+   "display": "10.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Spend by person",
+   "prompt": "The file expenses.csv has the header name,item,amount and one expense per row. Print the total amount for each person, as name: total, in the order each name first appears. If there are no expenses, print No expenses.",
+   "type": "program",
+   "files": {
+    "expenses.csv": "name,item,amount\nAsha,tea,20\nRavi,lunch,150\nAsha,book,300\nRavi,bus,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha: 320\nRavi: 190"
+    },
+    {
+     "in": "",
+     "out": "Kiran: 30",
+     "files": {
+      "expenses.csv": "name,item,amount\nKiran,bus,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No expenses",
+     "files": {
+      "expenses.csv": "name,item,amount\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "B: 4\nA: 6\nC: 0",
+     "files": {
+      "expenses.csv": "name,item,amount\nB,x,1\nA,y,2\nB,z,3\nC,w,0\nA,v,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "asha: 10\nAsha: 10",
+     "files": {
+      "expenses.csv": "name,item,amount\nasha,tea,10\nAsha,tea,10"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha spent 20 + 300 = 320 and Ravi 150 + 40 = 190. Asha appears first, so she is printed first."
+    },
+    {
+     "test": 1,
+     "why": "One expense: Kiran: 30."
+    },
+    {
+     "test": 2,
+     "why": "Only the header is there: No expenses."
+    }
+   ],
+   "hints": {
+    "idea": "A dictionary with the name as key and the running total as value.",
+    "approach": "in to check the dictionary, then items() to print in the order the names were added.",
+    "outline": "Read the lines with with. Start an empty dictionary. For each row, split it; add int of the amount to that name's total, or start it if the name is new. If the dictionary is empty print No expenses; else print each name: total."
+   },
+   "tutorial": {
+    "steps": [
+     "parts[0] is the name and parts[2] the amount; the item is not needed.",
+     "A name met for the first time starts with its first amount.",
+     "A dictionary keeps the order in which keys were added, so names come out in first-appearance order.",
+     "asha and Asha are different keys, because capitals matter."
+    ],
+    "why": "One dictionary step per row. O(n) time for n rows and O(p) memory for p people."
+   },
+   "solution": {
+    "python": "with open(\"expenses.csv\") as f:\n    lines = f.readlines()\ntotals = {}\nfor line in lines[1:]:\n    parts = line.strip().split(\",\")\n    name = parts[0]\n    if name in totals:\n        totals[name] = totals[name] + int(parts[2])\n    else:\n        totals[name] = int(parts[2])\nif len(totals) == 0:\n    print(\"No expenses\")\nfor name, total in totals.items():\n    print(f\"{name}: {total}\")\n"
+   },
+   "starter": {
+    "python": "# Read expenses.csv with with\n# Add up the amounts for each name in a dictionary\n"
+   }
+  },
+  {
+   "id": "py-10-4-q10",
+   "display": "10.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Clean the data",
+   "prompt": "The file data.csv has the header name,marks. Some rows are messy: spaces around values, or a mark that is blank or not a whole number, like absent. Use with to write clean.csv: the header name,marks, then only the rows whose mark is a whole number, with the spaces removed from the name and the mark. Then print Kept, how many rows were kept, a comma, skipped and how many were skipped, like Kept 2, skipped 1.",
+   "type": "program",
+   "files": {
+    "data.csv": "name,marks\nAsha,82\n Priya , 91 \nRavi,AB\n"
+   },
+   "outFile": "clean.csv",
+   "tests": [
+    {
+     "in": "",
+     "out": "Kept 2, skipped 1\n--- clean.csv ---\nname,marks\nAsha,82\nPriya,91"
+    },
+    {
+     "in": "",
+     "out": "Kept 0, skipped 2\n--- clean.csv ---\nname,marks",
+     "files": {
+      "data.csv": "name,marks\nRavi,absent\nSita,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept 1, skipped 0\n--- clean.csv ---\nname,marks\nKiran,77",
+     "files": {
+      "data.csv": "name,marks\n  Kiran  ,  77  \n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept 0, skipped 0\n--- clean.csv ---\nname,marks",
+     "files": {
+      "data.csv": "name,marks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept 1, skipped 2\n--- clean.csv ---\nname,marks\nC,0",
+     "files": {
+      "data.csv": "name,marks\nA,8.5\nB,-3\nC,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's 82 and Priya's 91 are kept (Priya's spaces removed); Ravi's AB is not a number, so it is skipped."
+    },
+    {
+     "test": 1,
+     "why": "absent and a blank mark are both skipped: clean.csv has only the header, Kept 0, skipped 2."
+    },
+    {
+     "test": 2,
+     "why": "The spaces around Kiran and 77 are removed, and the row is kept as Kiran,77."
+    }
+   ],
+   "hints": {
+    "idea": "Clean each value with strip(), then keep the row only if the mark is all digits.",
+    "approach": "Two with blocks, split(\",\"), strip() and isdigit().",
+    "outline": "Read the lines with with. Open clean.csv in \"w\" mode with with and write the header. For each row, split it and strip the name and the mark. If the mark is all digits, write name,mark and count it as kept; else count it as skipped. Print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "parts[0].strip() and parts[1].strip() remove spaces around each value.",
+     "isdigit() is True only for text made of digits, so AB, absent, blank text, 8.5 and -3 are skipped.",
+     "0 is all digits, so a mark of 0 is kept.",
+     "The header is written once, before the loop."
+    ],
+    "why": "One look at each row. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "with open(\"data.csv\") as f:\n    lines = f.readlines()\nkept = 0\nskipped = 0\nwith open(\"clean.csv\", \"w\") as out:\n    out.write(\"name,marks\\n\")\n    for line in lines[1:]:\n        parts = line.strip().split(\",\")\n        name = parts[0].strip()\n        mark = parts[1].strip()\n        if mark.isdigit():\n            out.write(name + \",\" + mark + \"\\n\")\n            kept = kept + 1\n        else:\n            skipped = skipped + 1\nprint(f\"Kept {kept}, skipped {skipped}\")\n"
+   },
+   "starter": {
+    "python": "# Read data.csv with with\n# Write the good rows, cleaned, into clean.csv\n# Count the kept and skipped rows\n"
+   }
+  },
+  {
+   "id": "py-10-4-q11",
+   "display": "Assignment 10.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Report card file",
+   "prompt": "The file marks.csv has a header row: name and then one or more subject columns. Each row is a student's marks. Use with to write report.csv with the header name,total,average,grade and one row per student: the total, the average with 2 decimals, and the grade (A for an average of 75 or more, B for 50 or more, C for 35 or more, else F). Then print Students: and how many, and Topper: and the name with the highest total (the first on a tie), or Topper: none if there are no students.",
+   "type": "program",
+   "files": {
+    "marks.csv": "name,maths,physics,chemistry\nAsha,80,90,70\nRavi,45,55,60\nPriya,20,30,40\n"
+   },
+   "outFile": "report.csv",
+   "tests": [
+    {
+     "in": "",
+     "out": "Students: 3\nTopper: Asha\n--- report.csv ---\nname,total,average,grade\nAsha,240,80.00,A\nRavi,160,53.33,B\nPriya,90,30.00,F"
+    },
+    {
+     "in": "",
+     "out": "Students: 2\nTopper: Kiran\n--- report.csv ---\nname,total,average,grade\nKiran,35,35.00,C\nSita,34,34.00,F",
+     "files": {
+      "marks.csv": "name,maths\nKiran,35\nSita,34\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 0\nTopper: none\n--- report.csv ---\nname,total,average,grade",
+     "files": {
+      "marks.csv": "name,maths,physics\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\nTopper: Arun\n--- report.csv ---\nname,total,average,grade\nArun,100,50.00,B\nBala,100,50.00,B",
+     "files": {
+      "marks.csv": "name,a,b\nArun,50,50\nBala,40,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 1\nTopper: Meena\n--- report.csv ---\nname,total,average,grade\nMeena,299,74.75,B",
+     "files": {
+      "marks.csv": "name,a,b,c,d\nMeena,75,75,75,74"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha: 240, 80.00, A. Ravi: 160, 53.33, B. Priya: 90, 30.00, F. Asha has the highest total."
+    },
+    {
+     "test": 1,
+     "why": "One subject: Kiran's 35 is exactly C, Sita's 34 is F. Kiran is the topper."
+    },
+    {
+     "test": 2,
+     "why": "Only the header: report.csv has just its header, Students: 0, Topper: none."
+    }
+   ],
+   "hints": {
+    "idea": "Each row is a total, an average and a grade; a small function can give the grade.",
+    "approach": "def grade(avg) with if and elif, nested loops over rows and marks, and an f-string with :.2f to write each row.",
+    "outline": "Write grade(avg). Read the lines with with. Open report.csv for writing with with and write the header. For each row: add up the marks, find the average, write name,total,average,grade, and keep the highest total and its name. Print Students: and Topper:."
+   },
+   "tutorial": {
+    "steps": [
+     "parts[1:] are the marks, however many subjects the header has.",
+     "f\"{avg:.2f}\" writes the average with exactly 2 decimals into the row.",
+     "grade(avg) checks from the top grade down, so the first true condition wins.",
+     "total > best keeps the first student when two have the same total; topper stays none if there are no rows."
+    ],
+    "why": "Each mark is added once. O(n) time and O(n) memory for n letters in the file."
+   },
+   "solution": {
+    "python": "def grade(avg):\n    if avg >= 75:\n        return \"A\"\n    elif avg >= 50:\n        return \"B\"\n    elif avg >= 35:\n        return \"C\"\n    return \"F\"\n\nwith open(\"marks.csv\") as f:\n    lines = f.readlines()\ntopper = \"none\"\nbest = -1\nwith open(\"report.csv\", \"w\") as out:\n    out.write(\"name,total,average,grade\\n\")\n    for line in lines[1:]:\n        parts = line.strip().split(\",\")\n        total = 0\n        for m in parts[1:]:\n            total = total + int(m)\n        avg = total / (len(parts) - 1)\n        out.write(f\"{parts[0]},{total},{avg:.2f},{grade(avg)}\\n\")\n        if total > best:\n            best = total\n            topper = parts[0]\nprint(\"Students:\", len(lines) - 1)\nprint(\"Topper:\", topper)\n"
+   },
+   "starter": {
+    "python": "# Read marks.csv with with\n# Write report.csv: header, then name,total,average,grade per student\n# Print the number of students and the topper\n"
+   }
+  }
+ ]
+}

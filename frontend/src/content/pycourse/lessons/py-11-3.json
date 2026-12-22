@@ -1,0 +1,798 @@
+{
+ "lesson": "py-11-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A wall calendar with 5 March and 20 March circled and the 15 days between them shaded; a note says 30 days later is 4 April."
+  },
+  "example": "A library lends a book for 14 days. The librarian looks at a calendar to write the return date, moving into the next month when needed.",
+  "name": "Dates with datetime",
+  "definition": "The datetime module makes dates from numbers, counts the days between them, adds days and shows them in any pattern.",
+  "usedIn": "Library due dates, train ticket booking, age from date of birth, bill due dates, attendance and exam timetables."
+ },
+ "questions": [
+  {
+   "id": "py-11-3-q1",
+   "display": "11.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Make a date",
+   "prompt": "Read a year, a month and a day on one line. Make the date with date(y, m, d) and print it.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3 5\n",
+     "out": "2024-03-05"
+    },
+    {
+     "in": "1947 8 15\n",
+     "out": "1947-08-15"
+    },
+    {
+     "in": "2000 1 1\n",
+     "out": "2000-01-01"
+    },
+    {
+     "in": "2024 2 29\n",
+     "out": "2024-02-29"
+    },
+    {
+     "in": "2025 12 31\n",
+     "out": "2025-12-31"
+    },
+    {
+     "in": "9999 12 31\n",
+     "out": "9999-12-31"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "print shows a date as year-month-day, with a 0 in front of one-digit months and days: 2024-03-05."
+    },
+    {
+     "test": 1,
+     "why": "15 August 1947 is shown as 1947-08-15."
+    },
+    {
+     "test": 2,
+     "why": "1 January 2000 is 2000-01-01."
+    }
+   ],
+   "hints": {
+    "idea": "Turn the three numbers into one date value.",
+    "approach": "from datetime import date, split, int and date(y, m, d).",
+    "outline": "Import date. Read the line and split it. Make the date from the three numbers. Print it."
+   },
+   "tutorial": {
+    "steps": [
+     "from datetime import date brings in the date tool.",
+     "date(y, m, d) takes the year, the month and the day, in that order.",
+     "print shows the date as YYYY-MM-DD."
+    ],
+    "why": "One date. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Giving the numbers as day, month, year.",
+    "why": "date always wants year first: date(5, 3, 2024) is an error, because 2024 is not a day."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nparts = input().split()\nd = date(int(parts[0]), int(parts[1]), int(parts[2]))\nprint(d)\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read y m d and print the date\n"
+   }
+  },
+  {
+   "id": "py-11-3-q2",
+   "display": "11.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Days between two dates",
+   "prompt": "Read two dates, one per line, each as year month day. Print how many days the second date is after the first (a negative number if it is before).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3 5\n2024 3 20\n",
+     "out": "15"
+    },
+    {
+     "in": "2024 1 1\n2025 1 1\n",
+     "out": "366"
+    },
+    {
+     "in": "2023 12 25\n2024 1 1\n",
+     "out": "7"
+    },
+    {
+     "in": "2024 3 5\n2024 3 5\n",
+     "out": "0"
+    },
+    {
+     "in": "2024 3 20\n2024 3 5\n",
+     "out": "-15"
+    },
+    {
+     "in": "2000 1 1\n2024 1 1\n",
+     "out": "8766"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "From 5 March to 20 March is 15 days."
+    },
+    {
+     "test": 1,
+     "why": "2024 is a leap year, so the whole year is 366 days."
+    },
+    {
+     "test": 2,
+     "why": "From 25 December to 1 January crosses a year: 7 days."
+    }
+   ],
+   "hints": {
+    "idea": "Make both dates and subtract them.",
+    "approach": "date(...) twice, then (second - first).days.",
+    "outline": "Import date. Read and make the first date, then the second. Print (second - first).days."
+   },
+   "tutorial": {
+    "steps": [
+     "Subtracting two dates gives a timedelta.",
+     ".days gives the number of days in it.",
+     "Python counts leap years and month lengths for you.",
+     "If the second date is earlier, the days are negative."
+    ],
+    "why": "One subtraction. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Printing second - first with no .days.",
+    "why": "That shows a timedelta like 15 days, 0:00:00, not the number 15."
+   },
+   "solution": {
+    "python": "from datetime import date\n\na = input().split()\nb = input().split()\nfirst = date(int(a[0]), int(a[1]), int(a[2]))\nsecond = date(int(b[0]), int(b[1]), int(b[2]))\nprint((second - first).days)\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read two dates and print the days between them\n"
+   }
+  },
+  {
+   "id": "py-11-3-q3",
+   "display": "11.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Return date",
+   "prompt": "Read a date as year month day on the first line and a number of days n (0 or more) on the second. Print the date n days later.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3 5\n14\n",
+     "out": "2024-03-19"
+    },
+    {
+     "in": "2024 1 25\n10\n",
+     "out": "2024-02-04"
+    },
+    {
+     "in": "2023 12 25\n10\n",
+     "out": "2024-01-04"
+    },
+    {
+     "in": "2024 3 5\n0\n",
+     "out": "2024-03-05"
+    },
+    {
+     "in": "2024 2 28\n1\n",
+     "out": "2024-02-29"
+    },
+    {
+     "in": "2024 1 1\n1000\n",
+     "out": "2026-09-27"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "14 days after 5 March is 19 March: 2024-03-19."
+    },
+    {
+     "test": 1,
+     "why": "January has 31 days, so 10 days after 25 January is 4 February."
+    },
+    {
+     "test": 2,
+     "why": "10 days after 25 December 2023 is in the next year: 2024-01-04."
+    }
+   ],
+   "hints": {
+    "idea": "Move forward from the date by n days.",
+    "approach": "timedelta(days=n) added to the date.",
+    "outline": "Import date and timedelta. Read the date and n. Print the date + timedelta(days=n)."
+   },
+   "tutorial": {
+    "steps": [
+     "timedelta(days=n) is a length of n days.",
+     "date + timedelta gives a new date.",
+     "Month ends, year ends and 29 February are handled for you."
+    ],
+    "why": "One addition. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "from datetime import date, timedelta\n\nparts = input().split()\nd = date(int(parts[0]), int(parts[1]), int(parts[2]))\nn = int(input())\nprint(d + timedelta(days=n))\n"
+   },
+   "starter": {
+    "python": "# Bring in date and timedelta from datetime\n# Read the date and n, then print the date n days later\n"
+   }
+  },
+  {
+   "id": "py-11-3-q4",
+   "display": "11.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Which day of the week",
+   "prompt": "Read a date as year month day. Print the name of its day of the week, like Monday, using strftime(\"%A\").",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3 5\n",
+     "out": "Tuesday"
+    },
+    {
+     "in": "1947 8 15\n",
+     "out": "Friday"
+    },
+    {
+     "in": "2000 1 1\n",
+     "out": "Saturday"
+    },
+    {
+     "in": "2024 12 25\n",
+     "out": "Wednesday"
+    },
+    {
+     "in": "2025 1 26\n",
+     "out": "Sunday"
+    },
+    {
+     "in": "2026 1 26\n",
+     "out": "Monday"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 March 2024 was a Tuesday."
+    },
+    {
+     "test": 1,
+     "why": "15 August 1947 was a Friday."
+    },
+    {
+     "test": 2,
+     "why": "1 January 2000 was a Saturday."
+    }
+   ],
+   "hints": {
+    "idea": "Python knows the calendar, so it knows the day of the week.",
+    "approach": "d.strftime(\"%A\") gives the day name.",
+    "outline": "Import date. Make the date. Print d.strftime(\"%A\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the date from the three numbers.",
+     "%A in strftime stands for the full day name.",
+     "strftime gives text, ready to print."
+    ],
+    "why": "One date. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nparts = input().split()\nd = date(int(parts[0]), int(parts[1]), int(parts[2]))\nprint(d.strftime(\"%A\"))\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read the date and print the name of its day\n"
+   }
+  },
+  {
+   "id": "py-11-3-q5",
+   "display": "11.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Indian date style",
+   "prompt": "Read a date written as YYYY-MM-DD, like 2024-03-05. Print it two ways: first as 05/03/2024, then as 5 March 2024 (the day with no 0 in front, then the full month name and the year).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024-03-05\n",
+     "out": "05/03/2024\n5 March 2024"
+    },
+    {
+     "in": "1947-08-15\n",
+     "out": "15/08/1947\n15 August 1947"
+    },
+    {
+     "in": "2000-01-01\n",
+     "out": "01/01/2000\n1 January 2000"
+    },
+    {
+     "in": "2024-12-31\n",
+     "out": "31/12/2024\n31 December 2024"
+    },
+    {
+     "in": "2025-02-09\n",
+     "out": "09/02/2025\n9 February 2025"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Day 05, month 03, year 2024; then the day as a number, 5, and March 2024."
+    },
+    {
+     "test": 1,
+     "why": "15/08/1947, and 15 August 1947."
+    },
+    {
+     "test": 2,
+     "why": "01/01/2000, and 1 January 2000."
+    }
+   ],
+   "hints": {
+    "idea": "Split the text at the - signs, make the date, then show it with two patterns.",
+    "approach": "split(\"-\"), date(...), strftime with %d/%m/%Y and %B %Y, and d.day.",
+    "outline": "Import date. Split the text at -. Make the date. Print strftime(\"%d/%m/%Y\"). Print d.day and strftime(\"%B %Y\")."
+   },
+   "tutorial": {
+    "steps": [
+     "split(\"-\") gives the three parts as text; int turns them into numbers.",
+     "%d/%m/%Y gives 05/03/2024.",
+     "%d always has 2 digits, so use d.day for the day with no 0.",
+     "%B is the full month name."
+    ],
+    "why": "One date. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Using %d for the second line.",
+    "why": "%d always gives two digits, so it would show 05 March 2024."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nparts = input().split(\"-\")\nd = date(int(parts[0]), int(parts[1]), int(parts[2]))\nprint(d.strftime(\"%d/%m/%Y\"))\nprint(d.day, d.strftime(\"%B %Y\"))\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read YYYY-MM-DD and print it as DD/MM/YYYY and as 5 March 2024\n"
+   }
+  },
+  {
+   "id": "py-11-3-q6",
+   "display": "11.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Age on a given day",
+   "prompt": "Read a date of birth on the first line and a day to check on the second line, each as year month day. Print the age in completed years on that day: a year counts only once the birthday has come.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2005 8 15\n2024 3 5\n",
+     "out": "18"
+    },
+    {
+     "in": "2000 1 1\n2024 1 1\n",
+     "out": "24"
+    },
+    {
+     "in": "2005 3 5\n2024 3 4\n",
+     "out": "18"
+    },
+    {
+     "in": "2024 3 5\n2024 3 5\n",
+     "out": "0"
+    },
+    {
+     "in": "2004 2 29\n2024 2 28\n",
+     "out": "19"
+    },
+    {
+     "in": "1950 12 31\n2024 12 31\n",
+     "out": "74"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2024 - 2005 is 19, but the birthday in August has not come by March: 18."
+    },
+    {
+     "test": 1,
+     "why": "The birthday is that very day, so all 24 years count."
+    },
+    {
+     "test": 2,
+     "why": "The day to check is one day before the birthday: 18, not 19."
+    }
+   ],
+   "hints": {
+    "idea": "Start from the gap in years, then take 1 off if this year's birthday is still ahead.",
+    "approach": "d.year, d.month, d.day, if, or and and.",
+    "outline": "Make both dates. age is the gap in years. If the month to check is before the birth month, or it is the same month and an earlier day, take 1 off. Print age."
+   },
+   "tutorial": {
+    "steps": [
+     "day.year - born.year is the age once the birthday has come.",
+     "The birthday is still ahead when the month is earlier, or the month is the same and the day is earlier.",
+     "Then take 1 off.",
+     "On the birthday itself the full gap counts."
+    ],
+    "why": "A few comparisons. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Dividing the days between the dates by 365.",
+    "why": "Leap years add a day every 4 years, so near a birthday the answer can be one off."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nb = input().split()\nt = input().split()\nborn = date(int(b[0]), int(b[1]), int(b[2]))\nday = date(int(t[0]), int(t[1]), int(t[2]))\nage = day.year - born.year\nif day.month < born.month or (day.month == born.month and day.day < born.day):\n    age = age - 1\nprint(age)\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read the date of birth and the day to check, then print the age in years\n"
+   }
+  },
+  {
+   "id": "py-11-3-q7",
+   "display": "11.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Weekend or working day",
+   "prompt": "Read a date as year month day. Print the name of its day on one line, then Weekend if it is a Saturday or a Sunday and Working day if not.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3 9\n",
+     "out": "Saturday\nWeekend"
+    },
+    {
+     "in": "2024 3 5\n",
+     "out": "Tuesday\nWorking day"
+    },
+    {
+     "in": "2024 3 10\n",
+     "out": "Sunday\nWeekend"
+    },
+    {
+     "in": "2024 3 11\n",
+     "out": "Monday\nWorking day"
+    },
+    {
+     "in": "2024 3 8\n",
+     "out": "Friday\nWorking day"
+    },
+    {
+     "in": "2000 1 1\n",
+     "out": "Saturday\nWeekend"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 March 2024 was a Saturday: Weekend."
+    },
+    {
+     "test": 1,
+     "why": "5 March 2024 was a Tuesday: Working day."
+    },
+    {
+     "test": 2,
+     "why": "10 March 2024 was a Sunday: Weekend."
+    }
+   ],
+   "hints": {
+    "idea": "weekday() gives a number; Saturday and Sunday are the last two.",
+    "approach": "d.strftime(\"%A\") for the name and d.weekday() >= 5 for the check.",
+    "outline": "Make the date. Print its day name. If d.weekday() is 5 or more print Weekend, else print Working day."
+   },
+   "tutorial": {
+    "steps": [
+     "weekday() is 0 for Monday up to 6 for Sunday.",
+     "So 5 and 6 are Saturday and Sunday.",
+     "One if and else picks the word."
+    ],
+    "why": "One date. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Thinking weekday() counts from Sunday as 0.",
+    "why": "Python counts from Monday as 0, so Sunday is 6."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nparts = input().split()\nd = date(int(parts[0]), int(parts[1]), int(parts[2]))\nprint(d.strftime(\"%A\"))\nif d.weekday() >= 5:\n    print(\"Weekend\")\nelse:\n    print(\"Working day\")\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read the date, print its day name, then Weekend or Working day\n"
+   }
+  },
+  {
+   "id": "py-11-3-q8",
+   "display": "11.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Days in a month",
+   "prompt": "Read a year and a month on one line. Print how many days that month has. Idea: the first day of the next month minus the first day of this month (after December comes January of the next year).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 2\n",
+     "out": "29"
+    },
+    {
+     "in": "2023 2\n",
+     "out": "28"
+    },
+    {
+     "in": "2024 4\n",
+     "out": "30"
+    },
+    {
+     "in": "2024 12\n",
+     "out": "31"
+    },
+    {
+     "in": "1900 2\n",
+     "out": "28"
+    },
+    {
+     "in": "2000 2\n",
+     "out": "29"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2024 is a leap year, so February has 29 days."
+    },
+    {
+     "test": 1,
+     "why": "2023 is not a leap year: 28 days."
+    },
+    {
+     "test": 2,
+     "why": "April has 30 days."
+    }
+   ],
+   "hints": {
+    "idea": "Let Python count the days from the 1st of this month to the 1st of the next.",
+    "approach": "date(y, m, 1), an if for December, and .days.",
+    "outline": "Make the 1st of this month. If the month is 12, the next 1st is 1 January of the next year; else it is the 1st of month m + 1. Print the days between them."
+   },
+   "tutorial": {
+    "steps": [
+     "The 1st of this month is date(y, m, 1).",
+     "Month 13 does not exist, so December needs its own case.",
+     "Subtracting gives exactly the days in the month.",
+     "Python knows 1900 was not a leap year and 2000 was."
+    ],
+    "why": "One subtraction. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing date(y, m + 1, 1) for every month.",
+    "why": "For December that is month 13, and Python stops with a ValueError."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nparts = input().split()\ny = int(parts[0])\nm = int(parts[1])\nfirst = date(y, m, 1)\nif m == 12:\n    nxt = date(y + 1, 1, 1)\nelse:\n    nxt = date(y, m + 1, 1)\nprint((nxt - first).days)\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read the year and the month, then print how many days the month has\n"
+   }
+  },
+  {
+   "id": "py-11-3-q9",
+   "display": "11.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Count the Sundays",
+   "prompt": "Read a year and a month on one line. Print how many Sundays that month has, then on the next line the day numbers of those Sundays, separated by spaces.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3\n",
+     "out": "5\n3 10 17 24 31"
+    },
+    {
+     "in": "2024 2\n",
+     "out": "4\n4 11 18 25"
+    },
+    {
+     "in": "2023 1\n",
+     "out": "5\n1 8 15 22 29"
+    },
+    {
+     "in": "2026 2\n",
+     "out": "4\n1 8 15 22"
+    },
+    {
+     "in": "2021 2\n",
+     "out": "4\n7 14 21 28"
+    },
+    {
+     "in": "2024 12\n",
+     "out": "5\n1 8 15 22 29"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "March 2024 starts on a Friday, so its Sundays are 3, 10, 17, 24 and 31: 5 of them."
+    },
+    {
+     "test": 1,
+     "why": "February 2024 has 4 Sundays: 4, 11, 18 and 25."
+    },
+    {
+     "test": 2,
+     "why": "January 2023 starts on a Sunday, so it has 5: 1, 8, 15, 22 and 29."
+    }
+   ],
+   "hints": {
+    "idea": "Walk through the month one day at a time and keep the Sundays.",
+    "approach": "while d.month == m, d.weekday() == 6, a list, and d + timedelta(days=1).",
+    "outline": "Make the 1st of the month. While the date is still in that month: if it is a Sunday, add its day to a list; move one day on. Print the length of the list, then the days joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Start at day 1 of the month.",
+     "weekday() == 6 means Sunday.",
+     "Adding timedelta(days=1) moves to the next day; when the month changes, the loop stops.",
+     "Keep the days as text so join can print them."
+    ],
+    "why": "At most 31 days. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Checking weekday() == 0 for Sunday.",
+    "why": "0 is Monday; Sunday is 6."
+   },
+   "solution": {
+    "python": "from datetime import date, timedelta\n\nparts = input().split()\ny = int(parts[0])\nm = int(parts[1])\nd = date(y, m, 1)\nsundays = []\nwhile d.month == m:\n    if d.weekday() == 6:\n        sundays.append(str(d.day))\n    d = d + timedelta(days=1)\nprint(len(sundays))\nprint(\" \".join(sundays))\n"
+   },
+   "starter": {
+    "python": "# Bring in date and timedelta from datetime\n# Read the year and the month, then print the number of Sundays and their days\n"
+   }
+  },
+  {
+   "id": "py-11-3-q10",
+   "display": "11.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Next birthday",
+   "prompt": "Read a day to check as year month day on the first line, and a birthday as month day on the second (never 29 February). Find the next birthday on or after that day. Print Days: and how many days are left (0 if it is that day), then Day: and the weekday name of that birthday.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024 3 5\n3 20\n",
+     "out": "Days: 15\nDay: Wednesday"
+    },
+    {
+     "in": "2024 3 5\n3 1\n",
+     "out": "Days: 361\nDay: Saturday"
+    },
+    {
+     "in": "2024 12 31\n1 1\n",
+     "out": "Days: 1\nDay: Wednesday"
+    },
+    {
+     "in": "2024 3 5\n3 5\n",
+     "out": "Days: 0\nDay: Tuesday"
+    },
+    {
+     "in": "2023 2 28\n3 1\n",
+     "out": "Days: 1\nDay: Wednesday"
+    },
+    {
+     "in": "2024 2 28\n3 1\n",
+     "out": "Days: 2\nDay: Friday"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The birthday 20 March is still ahead in 2024: 15 days, and it is a Wednesday."
+    },
+    {
+     "test": 1,
+     "why": "1 March has passed in 2024, so the next one is 1 March 2025: 361 days."
+    },
+    {
+     "test": 2,
+     "why": "1 January comes the very next day, in the next year."
+    }
+   ],
+   "hints": {
+    "idea": "Try the birthday in this year; if it has passed, use next year.",
+    "approach": "date(year, month, day), a comparison of two dates, .days and strftime(\"%A\").",
+    "outline": "Make the day to check. nxt is the birthday in its year. If nxt is before the day, make it in the next year. Print the days between, then nxt's day name."
+   },
+   "tutorial": {
+    "steps": [
+     "Dates can be compared with < like numbers: earlier is smaller.",
+     "If this year's birthday is earlier than the day, it has passed: use year + 1.",
+     "(nxt - day).days is the wait.",
+     "In 2024, February has 29 days, so from 28 February to 1 March is 2 days."
+    ],
+    "why": "One or two dates. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Using <= instead of <.",
+    "why": "Then a birthday on that very day moves to next year, and the answer is 365 instead of 0."
+   },
+   "solution": {
+    "python": "from datetime import date\n\nt = input().split()\nb = input().split()\nday = date(int(t[0]), int(t[1]), int(t[2]))\nnxt = date(day.year, int(b[0]), int(b[1]))\nif nxt < day:\n    nxt = date(day.year + 1, int(b[0]), int(b[1]))\nprint(\"Days:\", (nxt - day).days)\nprint(\"Day:\", nxt.strftime(\"%A\"))\n"
+   },
+   "starter": {
+    "python": "# Bring in date from datetime\n# Read the day and the birthday, then print the days left and the weekday of the birthday\n"
+   }
+  },
+  {
+   "id": "py-11-3-q11",
+   "display": "Assignment 11.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Library fine",
+   "prompt": "A library lends a book for 14 days. Read the borrow date and the return date, one per line, each as YYYY-MM-DD. Write a function to_date(text) that turns such a text into a date. Print four lines: Due: and the due date as DD-MM-YYYY, Returned on: and the return day's name, Days late: and how many days after the due date the book came back (0 if on time or early), and Fine: Rs and 2 rupees for each late day.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2024-03-05\n2024-03-19\n",
+     "out": "Due: 19-03-2024\nReturned on: Tuesday\nDays late: 0\nFine: Rs 0"
+    },
+    {
+     "in": "2024-03-05\n2024-03-24\n",
+     "out": "Due: 19-03-2024\nReturned on: Sunday\nDays late: 5\nFine: Rs 10"
+    },
+    {
+     "in": "2024-12-25\n2025-01-20\n",
+     "out": "Due: 08-01-2025\nReturned on: Monday\nDays late: 12\nFine: Rs 24"
+    },
+    {
+     "in": "2024-03-05\n2024-03-06\n",
+     "out": "Due: 19-03-2024\nReturned on: Wednesday\nDays late: 0\nFine: Rs 0"
+    },
+    {
+     "in": "2024-02-20\n2024-03-06\n",
+     "out": "Due: 05-03-2024\nReturned on: Wednesday\nDays late: 1\nFine: Rs 2"
+    },
+    {
+     "in": "2023-01-01\n2024-01-01\n",
+     "out": "Due: 15-01-2023\nReturned on: Monday\nDays late: 351\nFine: Rs 702"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Due 14 days after 5 March is 19 March; it came back that day, so 0 days late and no fine."
+    },
+    {
+     "test": 1,
+     "why": "Back on 24 March, 5 days after the due date: 5 times 2 is Rs 10."
+    },
+    {
+     "test": 2,
+     "why": "Due 8 January 2025; back on 20 January: 12 days late, Rs 24."
+    }
+   ],
+   "hints": {
+    "idea": "Turn the texts into dates once, with a function, then work only with dates.",
+    "approach": "def with return, split(\"-\"), timedelta(days=14), .days, strftime and an if.",
+    "outline": "Define to_date. Make the two dates. due is borrowed + 14 days. late is (returned - due).days, and 0 if it is negative. Print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "to_date splits the text at - and returns date(y, m, d).",
+     "The due date is the borrow date + timedelta(days=14).",
+     "A negative late count means early: set it to 0.",
+     "%d-%m-%Y shows the due date; %A shows the day name."
+    ],
+    "why": "A few dates. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "from datetime import date, timedelta\n\ndef to_date(text):\n    parts = text.split(\"-\")\n    return date(int(parts[0]), int(parts[1]), int(parts[2]))\n\nborrowed = to_date(input())\nreturned = to_date(input())\ndue = borrowed + timedelta(days=14)\nlate = (returned - due).days\nif late < 0:\n    late = 0\nprint(\"Due:\", due.strftime(\"%d-%m-%Y\"))\nprint(\"Returned on:\", returned.strftime(\"%A\"))\nprint(\"Days late:\", late)\nprint(\"Fine: Rs\", late * 2)\n"
+   },
+   "starter": {
+    "python": "# Bring in date and timedelta, and define to_date(text)\n# Read the two dates, then print Due, Returned on, Days late and Fine\n"
+   }
+  }
+ ]
+}

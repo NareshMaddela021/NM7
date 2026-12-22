@@ -23,3 +23,21 @@ describe('the DSA course problems in the engines shape', () => {
     expect(['python', 'javascript', 'java', 'cpp'].map(runsHere)).toEqual([true, true, false, false]);
   });
 });
+
+describe('files for a program (PLAN PY Chapter 10)', () => {
+  const q = { id: 'f1', type: 'program', files: { 'marks.txt': '1\n2\n' }, outFile: 'out.txt',
+    tests: [{ in: '', out: '3' }, { in: 'x', out: '1', files: { 'marks.txt': '1\n' } }] };
+  it('gives each case the problem files, or the test own files', () => {
+    const cases = engineCases(q);
+    expect(cases[0].files).toEqual({ 'marks.txt': '1\n2\n' });
+    expect(cases[1].files).toEqual({ 'marks.txt': '1\n' });
+  });
+  it('tells the runner which file the program writes', () => {
+    expect(engineProblem(q)).toMatchObject({ kind: 'stdio', files: q.files, outFile: 'out.txt' });
+  });
+  it('leaves a program with no files as it was', () => {
+    const plain = { id: 'p', type: 'program', tests: [{ in: '1', out: '1' }] };
+    expect(engineCases(plain)[0].files).toBeUndefined();
+    expect(engineProblem(plain).outFile).toBeUndefined();
+  });
+});

@@ -26,7 +26,10 @@ for job in _jobs:
     if job["kind"] == "program":
         outs = []
         for t in job["tests"]:
-            r = _j.loads(_nm7_stdio(t["code"], _j.dumps([{"in": t["in"]}])))
+            case = {"in": t["in"]}
+            if t.get("files"): case["files"] = t["files"]
+            if t.get("outFile"): case["outFile"] = t["outFile"]
+            r = _j.loads(_nm7_stdio(t["code"], _j.dumps([case])))
             x = (r.get("tests") or [{}])[0]
             outs.append(None if r.get("error") or x.get("error") else x.get("out"))
         _res.append({"out": outs})
@@ -39,7 +42,7 @@ print(_j.dumps(_res))
 /** A job: one piece of code against a problem's tests (a program's tests each carry the code to run). */
 function jobOf(q, code) {
   if (q.type !== 'program') return { kind: 'function', fn: q.fn, tests: q.tests, code };
-  return { kind: 'program', tests: q.tests.map((t) => (isGiven(q) ? { code: withGiven(code, t.in), in: '' } : { code, in: t.in })), want: q.tests.map((t) => t.out) };
+  return { kind: 'program', tests: q.tests.map((t) => ({ ...(isGiven(q) ? { code: withGiven(code, t.in), in: '' } : { code, in: t.in }), files: t.files || q.files || null, outFile: q.outFile || null })), want: q.tests.map((t) => t.out) };
 }
 
 export function runPython(jobs) {
@@ -89,5 +92,16 @@ describe.skipIf(!python)('the runner here', () => {
       jobOf(fn, 'def add_two(a, b):\n    return a + b\n'), jobOf(fn, 'def add_two(a, b):\n    return a\n'),
     ]);
     expect(out.map(all)).toEqual([true, false, true, false, true, false]);
+  });
+
+  it('gives a program its files (a test can give its own) and checks a file it writes', () => {
+    const read = { type: 'program', files: { 'marks.txt': '1\n2\n' }, tests: [{ in: '', out: '3' }, { in: '', out: '10', files: { 'marks.txt': '10\n' } }] };
+    const write = { type: 'program', outFile: 'out.txt', tests: [{ in: '4\n', out: '--- out.txt ---\n8' }] };
+    const sum = 't = 0\nfor line in open("marks.txt"):\n    t = t + int(line)\nprint(t)';
+    const out = runPython([
+      jobOf(read, sum), jobOf(read, 'print(3)'),
+      jobOf(write, 'n = int(input())\nf = open("out.txt", "w")\nf.write(str(n * 2))\nf.close()'), jobOf(write, 'print("--- out.txt ---")\nprint(8)'),
+    ]);
+    expect(out.map(all)).toEqual([true, false, true, false]);
   });
 });

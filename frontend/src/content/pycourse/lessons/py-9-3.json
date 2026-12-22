@@ -1,0 +1,749 @@
+{
+ "lesson": "py-9-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A guard at a college gate checks an ID card, holds up a red card that says ID expired, and the clerk at the desk reads the card and tells the student what to do."
+  },
+  "example": "A bank clerk does not hand out money when your balance is too low. She stops and says Not enough balance, and you decide what to do next.",
+  "name": "raise",
+  "definition": "raise ValueError(\"message\") makes an error on purpose, with your own message, so the line that called the function can catch it.",
+  "usedIn": "Checking form input, bank and booking rules, and any function that must refuse a bad value instead of giving a wrong answer."
+ },
+ "questions": [
+  {
+   "id": "py-9-3-q1",
+   "display": "9.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Check the age",
+   "prompt": "Write a function check_age(age) that raises ValueError(\"Age cannot be negative\") when age is below 0, and returns age otherwise. Read a whole number, and print Age saved: and the age, or the error message if check_age raised one.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "19\n",
+     "out": "Age saved: 19"
+    },
+    {
+     "in": "-2\n",
+     "out": "Age cannot be negative"
+    },
+    {
+     "in": "0\n",
+     "out": "Age saved: 0"
+    },
+    {
+     "in": "120\n",
+     "out": "Age saved: 120"
+    },
+    {
+     "in": "-100\n",
+     "out": "Age cannot be negative"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "19 is fine, so check_age returns it."
+    },
+    {
+     "test": 1,
+     "why": "-2 is below 0, so check_age raises the error and except prints its message."
+    },
+    {
+     "test": 2,
+     "why": "0 is not below 0, so it is saved."
+    }
+   ],
+   "hints": {
+    "idea": "The function finds the problem; the caller decides what to do about it.",
+    "approach": "raise ValueError(\"...\") inside the function; try and except ValueError as e outside.",
+    "outline": "In check_age, if age < 0 raise the error, else return age. Read the number, call check_age inside try, print the saved line. In except print e."
+   },
+   "tutorial": {
+    "steps": [
+     "raise stops the function at once and sends the error to the line that called it.",
+     "That call is inside try, so except ValueError catches it.",
+     "print(e) shows the message given to ValueError."
+    ],
+    "why": "One check. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing print(\"Age cannot be negative\") instead of raise.",
+    "why": "Then the function goes on, returns the bad age, and the caller saves it. raise stops it."
+   },
+   "solution": {
+    "python": "def check_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    return age\n\ntry:\n    age = check_age(int(input()))\n    print(\"Age saved:\", age)\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define check_age(age): raise ValueError for a negative age\n# Read the age, call check_age, and catch the error\n"
+   }
+  },
+  {
+   "id": "py-9-3-q2",
+   "display": "9.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Withdraw money",
+   "prompt": "Write withdraw(balance, amount) that raises ValueError(\"Not enough balance\") when amount is more than balance, and returns balance minus amount otherwise. Read the balance and the amount, one per line, and print New balance: and the result, or the error message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1000\n300\n",
+     "out": "New balance: 700"
+    },
+    {
+     "in": "500\n800\n",
+     "out": "Not enough balance"
+    },
+    {
+     "in": "200\n200\n",
+     "out": "New balance: 0"
+    },
+    {
+     "in": "0\n1\n",
+     "out": "Not enough balance"
+    },
+    {
+     "in": "5000\n0\n",
+     "out": "New balance: 5000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1000 - 300 is 700."
+    },
+    {
+     "test": 1,
+     "why": "800 is more than 500: the function raises, and except prints the message."
+    },
+    {
+     "test": 2,
+     "why": "Taking all 200 is allowed: 0 is left."
+    }
+   ],
+   "hints": {
+    "idea": "The function refuses a withdrawal that is too big by raising an error.",
+    "approach": "raise ValueError in the function; try and except in the main program.",
+    "outline": "In withdraw, if amount > balance raise, else return the difference. Read both. Call it inside try and print; in except print e."
+   },
+   "tutorial": {
+    "steps": [
+     "amount > balance is the one bad case.",
+     "raise sends ValueError back to the call inside try.",
+     "Taking exactly the whole balance is fine, so use > and not >=."
+    ],
+    "why": "One check. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"Not enough balance\")\n    return balance - amount\n\nbalance = int(input())\namount = int(input())\ntry:\n    print(\"New balance:\", withdraw(balance, amount))\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define withdraw(balance, amount)\n# Read both numbers and print the new balance or the message\n"
+   }
+  },
+  {
+   "id": "py-9-3-q3",
+   "display": "9.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Body temperature",
+   "prompt": "Write check_temp(t) that raises ValueError(\"Not a body temperature\") when t is below 30 or above 45, and returns t otherwise. Read a temperature in Celsius (it may have a decimal point). Print Fever if it is 37.5 or more, else Normal, or the error message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "36.6\n",
+     "out": "Normal"
+    },
+    {
+     "in": "38.2\n",
+     "out": "Fever"
+    },
+    {
+     "in": "60\n",
+     "out": "Not a body temperature"
+    },
+    {
+     "in": "30\n",
+     "out": "Normal"
+    },
+    {
+     "in": "45.1\n",
+     "out": "Not a body temperature"
+    },
+    {
+     "in": "37.5\n",
+     "out": "Fever"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "36.6 is a real temperature below 37.5: Normal."
+    },
+    {
+     "test": 1,
+     "why": "38.2 is 37.5 or more: Fever."
+    },
+    {
+     "test": 2,
+     "why": "60 is above 45, so check_temp raises the error."
+    }
+   ],
+   "hints": {
+    "idea": "Check that the value makes sense before using it.",
+    "approach": "raise ValueError with the message when t is outside 30 to 45.",
+    "outline": "In check_temp raise for t < 30 or t > 45, else return t. In try read float(input()), check it, then print Fever or Normal. In except print e."
+   },
+   "tutorial": {
+    "steps": [
+     "30 and 45 themselves are allowed.",
+     "When check_temp raises, the if after it does not run: Python jumps to except.",
+     "37.5 is the first temperature that counts as Fever."
+    ],
+    "why": "One check. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def check_temp(t):\n    if t < 30 or t > 45:\n        raise ValueError(\"Not a body temperature\")\n    return t\n\ntry:\n    t = check_temp(float(input()))\n    if t >= 37.5:\n        print(\"Fever\")\n    else:\n        print(\"Normal\")\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define check_temp(t)\n# Read the temperature and print Fever, Normal or the message\n"
+   }
+  },
+  {
+   "id": "py-9-3-q4",
+   "display": "9.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "PIN check",
+   "prompt": "Write check_pin(pin) that raises ValueError(\"PIN must be 4 digits\") unless pin has exactly 4 characters and all are digits. Read a PIN and print PIN saved, or the error message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1234\n",
+     "out": "PIN saved"
+    },
+    {
+     "in": "12a4\n",
+     "out": "PIN must be 4 digits"
+    },
+    {
+     "in": "123\n",
+     "out": "PIN must be 4 digits"
+    },
+    {
+     "in": "0000\n",
+     "out": "PIN saved"
+    },
+    {
+     "in": "12345\n",
+     "out": "PIN must be 4 digits"
+    },
+    {
+     "in": "\n",
+     "out": "PIN must be 4 digits"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four digits: saved."
+    },
+    {
+     "test": 1,
+     "why": "a is not a digit, so check_pin raises."
+    },
+    {
+     "test": 2,
+     "why": "Only 3 characters."
+    }
+   ],
+   "hints": {
+    "idea": "Two rules: the length and the kind of characters. Either broken means raise.",
+    "approach": "len() and isdigit() joined with or and not.",
+    "outline": "In check_pin raise if the length is not 4 or it is not all digits. Call it inside try, then print PIN saved; in except print e."
+   },
+   "tutorial": {
+    "steps": [
+     "len(pin) != 4 catches too short and too long.",
+     "not pin.isdigit() catches letters and other signs.",
+     "Either one is enough to raise, so join them with or."
+    ],
+    "why": "A look at 4 characters. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def check_pin(pin):\n    if len(pin) != 4 or not pin.isdigit():\n        raise ValueError(\"PIN must be 4 digits\")\n    return pin\n\ntry:\n    check_pin(input())\n    print(\"PIN saved\")\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define check_pin(pin)\n# Read the PIN and print PIN saved or the message\n"
+   }
+  },
+  {
+   "id": "py-9-3-q5",
+   "display": "9.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Percentage",
+   "prompt": "Write percent(got, total) that raises ValueError(\"Total cannot be zero\") when total is 0, raises ValueError(\"Marks cannot be more than the total\") when got is more than total, and otherwise returns got * 100 / total rounded to 1 decimal place. Read got and total, one per line, and print Percentage: and the result, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "45\n50\n",
+     "out": "Percentage: 90.0"
+    },
+    {
+     "in": "10\n0\n",
+     "out": "Total cannot be zero"
+    },
+    {
+     "in": "60\n50\n",
+     "out": "Marks cannot be more than the total"
+    },
+    {
+     "in": "0\n80\n",
+     "out": "Percentage: 0.0"
+    },
+    {
+     "in": "1\n3\n",
+     "out": "Percentage: 33.3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "45 out of 50 is 90.0 percent."
+    },
+    {
+     "test": 1,
+     "why": "A total of 0 is not allowed: the first raise."
+    },
+    {
+     "test": 2,
+     "why": "60 out of 50 is impossible: the second raise."
+    }
+   ],
+   "hints": {
+    "idea": "A function can have more than one raise, each with its own message.",
+    "approach": "Two if checks with raise, then return.",
+    "outline": "Check total == 0 first, then got > total, then return the rounded percentage. Call it inside try; print e in except."
+   },
+   "tutorial": {
+    "steps": [
+     "The first raise that runs ends the function; later lines do not run.",
+     "Check zero first, so the division never sees 0.",
+     "1 out of 3 is 33.333..., which rounds to 33.3."
+    ],
+    "why": "A few checks and one division. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def percent(got, total):\n    if total == 0:\n        raise ValueError(\"Total cannot be zero\")\n    if got > total:\n        raise ValueError(\"Marks cannot be more than the total\")\n    return round(got * 100 / total, 1)\n\ngot = int(input())\ntotal = int(input())\ntry:\n    print(\"Percentage:\", percent(got, total))\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define percent(got, total) with its two checks\n# Read both numbers and print the percentage or the message\n"
+   }
+  },
+  {
+   "id": "py-9-3-q6",
+   "display": "9.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Time to minutes",
+   "prompt": "A time is written like 09:30. Write to_minutes(text) that splits it at the colon, raises ValueError(\"Hour must be 0 to 23\") or ValueError(\"Minutes must be 0 to 59\") when a part is out of range, and returns the minutes since midnight. Read a time (always digits, a colon and digits) and print Minutes: and the answer, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "09:30\n",
+     "out": "Minutes: 570"
+    },
+    {
+     "in": "24:10\n",
+     "out": "Hour must be 0 to 23"
+    },
+    {
+     "in": "12:75\n",
+     "out": "Minutes must be 0 to 59"
+    },
+    {
+     "in": "00:00\n",
+     "out": "Minutes: 0"
+    },
+    {
+     "in": "23:59\n",
+     "out": "Minutes: 1439"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 hours and 30 minutes: 9 * 60 + 30 is 570."
+    },
+    {
+     "test": 1,
+     "why": "There is no hour 24: the first raise."
+    },
+    {
+     "test": 2,
+     "why": "75 minutes is too many: the second raise."
+    }
+   ],
+   "hints": {
+    "idea": "Split the text, turn both parts into numbers, check each, then compute.",
+    "approach": "split(\":\"), int(), two raise lines, return.",
+    "outline": "Split at the colon. Make hour and minute numbers. Raise if either is out of range. Return hour * 60 + minute. Call it inside try."
+   },
+   "tutorial": {
+    "steps": [
+     "split(\":\") gives two texts, like 09 and 30.",
+     "int(\"09\") is 9: a leading zero is fine.",
+     "Each range check raises its own message, so the user knows what to fix."
+    ],
+    "why": "A split and a few checks. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def to_minutes(text):\n    parts = text.split(\":\")\n    hour = int(parts[0])\n    minute = int(parts[1])\n    if hour < 0 or hour > 23:\n        raise ValueError(\"Hour must be 0 to 23\")\n    if minute < 0 or minute > 59:\n        raise ValueError(\"Minutes must be 0 to 59\")\n    return hour * 60 + minute\n\ntry:\n    print(\"Minutes:\", to_minutes(input()))\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define to_minutes(text) for a time like 09:30\n# Print the minutes or the message\n"
+   }
+  },
+  {
+   "id": "py-9-3-q7",
+   "display": "9.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Check every age",
+   "prompt": "Write check_age(age) that raises ValueError(\"Age cannot be negative\") below 0 and ValueError(\"Age too big\") above 120. Read n, then n ages. For each bad age print Line k: and the message (k counts from 1). At the end print Valid: and the number of good ages.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n20\n-1\n150\n",
+     "out": "Line 2: Age cannot be negative\nLine 3: Age too big\nValid: 1"
+    },
+    {
+     "in": "2\n0\n120\n",
+     "out": "Valid: 2"
+    },
+    {
+     "in": "1\n-5\n",
+     "out": "Line 1: Age cannot be negative\nValid: 0"
+    },
+    {
+     "in": "0\n",
+     "out": "Valid: 0"
+    },
+    {
+     "in": "4\n121\n30\n-30\n45\n",
+     "out": "Line 1: Age too big\nLine 3: Age cannot be negative\nValid: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "20 is fine; line 2 is negative and line 3 is too big. One valid."
+    },
+    {
+     "test": 1,
+     "why": "0 and 120 are both allowed."
+    },
+    {
+     "test": 2,
+     "why": "The only age is negative: 0 valid."
+    }
+   ],
+   "hints": {
+    "idea": "Each age is checked on its own; one bad age must not stop the loop.",
+    "approach": "try and except inside the for loop; e in an f-string.",
+    "outline": "Loop k from 1 to n. In try, check the age and add 1 to valid. In except, print the line number and e. Print valid at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "When check_age raises, valid = valid + 1 is skipped for that line.",
+     "f\"Line {k}: {e}\" puts the message of the error into the line.",
+     "The loop carries on with the next age."
+    ],
+    "why": "One check per age. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def check_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    if age > 120:\n        raise ValueError(\"Age too big\")\n    return age\n\nn = int(input())\nvalid = 0\nfor k in range(1, n + 1):\n    try:\n        check_age(int(input()))\n        valid = valid + 1\n    except ValueError as e:\n        print(f\"Line {k}: {e}\")\nprint(\"Valid:\", valid)\n"
+   },
+   "starter": {
+    "python": "# Define check_age(age) with two checks\n# Read n ages, report the bad ones, then print the count of good ones\n"
+   }
+  },
+  {
+   "id": "py-9-3-q8",
+   "display": "9.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Transfer money",
+   "prompt": "Accounts start as Asha 5000, Ravi 2000 and Priya 0 (a dictionary). Write transfer(src, dst, amount) that raises ValueError(\"No account named X\") for a name that is not in the dictionary (src first, then dst), ValueError(\"Amount must be more than 0\") for 0 or less, and ValueError(\"Not enough money in X\") when src has less than amount; otherwise it moves the money. Read one line like Asha Ravi 1000. Print the two accounts like Asha: 4000 and Ravi: 3000, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Ravi 1000\n",
+     "out": "Asha: 4000\nRavi: 3000"
+    },
+    {
+     "in": "Ravi Kiran 500\n",
+     "out": "No account named Kiran"
+    },
+    {
+     "in": "Priya Asha 1\n",
+     "out": "Not enough money in Priya"
+    },
+    {
+     "in": "Ravi Asha 0\n",
+     "out": "Amount must be more than 0"
+    },
+    {
+     "in": "Ravi Priya 2000\n",
+     "out": "Ravi: 0\nPriya: 2000"
+    },
+    {
+     "in": "Sai Asha 10\n",
+     "out": "No account named Sai"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha gives 1000 to Ravi: 4000 and 3000."
+    },
+    {
+     "test": 1,
+     "why": "Kiran has no account."
+    },
+    {
+     "test": 2,
+     "why": "Priya has 0, less than 1."
+    }
+   ],
+   "hints": {
+    "idea": "Check everything first; change the money only when every check passes.",
+    "approach": "raise for each rule, in the order given; in to check the names.",
+    "outline": "In transfer, check both names, then the amount, then the money in src. Only then take from src and add to dst. Call it inside try and print the two accounts."
+   },
+   "tutorial": {
+    "steps": [
+     "If a check raises, the lines that move money never run, so no money is lost.",
+     "Ravi giving all his 2000 is allowed.",
+     "The main program reads the line and turns the amount into a number."
+    ],
+    "why": "A few checks and two updates. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "accounts = {\"Asha\": 5000, \"Ravi\": 2000, \"Priya\": 0}\n\ndef transfer(src, dst, amount):\n    for name in [src, dst]:\n        if name not in accounts:\n            raise ValueError(\"No account named \" + name)\n    if amount <= 0:\n        raise ValueError(\"Amount must be more than 0\")\n    if accounts[src] < amount:\n        raise ValueError(\"Not enough money in \" + src)\n    accounts[src] = accounts[src] - amount\n    accounts[dst] = accounts[dst] + amount\n\nparts = input().split()\ntry:\n    transfer(parts[0], parts[1], int(parts[2]))\n    print(parts[0] + \":\", accounts[parts[0]])\n    print(parts[1] + \":\", accounts[parts[1]])\nexcept ValueError as e:\n    print(e)\n"
+   },
+   "starter": {
+    "python": "# Define transfer(src, dst, amount) with its checks\n# Read one line and print the two accounts or the message\n"
+   }
+  },
+  {
+   "id": "py-9-3-q9",
+   "display": "9.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Password rules",
+   "prompt": "Write check_password(p) that raises the first broken rule: ValueError(\"Too short\") if it has fewer than 8 characters, ValueError(\"Needs a digit\") if it has no digit, ValueError(\"Needs a capital letter\") if it has no capital letter. Read n, then n passwords. Print OK for a good password, else the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nHello123\nabc\nhelloworld9\nPassword\n",
+     "out": "OK\nToo short\nNeeds a capital letter\nNeeds a digit"
+    },
+    {
+     "in": "1\nNagpur2024\n",
+     "out": "OK"
+    },
+    {
+     "in": "2\nA1\nabcdefgh\n",
+     "out": "Too short\nNeeds a digit"
+    },
+    {
+     "in": "1\nabcdefG1\n",
+     "out": "OK"
+    },
+    {
+     "in": "3\nABCDEFG1\n12345678\nshort1A\n",
+     "out": "OK\nNeeds a capital letter\nToo short"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hello123 keeps every rule. abc is too short. helloworld9 has no capital. Password has no digit."
+    },
+    {
+     "test": 1,
+     "why": "Long enough, a digit and a capital N: OK."
+    },
+    {
+     "test": 2,
+     "why": "A1 is too short. abcdefgh is long enough but has no digit, the second rule."
+    }
+   ],
+   "hints": {
+    "idea": "Check the rules in order and raise at the first one broken.",
+    "approach": "A loop with isdigit() and isupper() and two flags; raise for each rule.",
+    "outline": "Raise Too short first. Loop over the letters to set has_digit and has_capital. Raise for a missing digit, then a missing capital. In the main loop call it inside try and print OK or e."
+   },
+   "tutorial": {
+    "steps": [
+     "The order of the checks decides which message comes first.",
+     "abcdefgh is missing both a digit and a capital, but the digit rule comes first.",
+     "The try is inside the loop, so every password is checked."
+    ],
+    "why": "One pass over each password. O(L) time per password of length L and O(1) memory."
+   },
+   "solution": {
+    "python": "def check_password(p):\n    if len(p) < 8:\n        raise ValueError(\"Too short\")\n    has_digit = False\n    has_capital = False\n    for ch in p:\n        if ch.isdigit():\n            has_digit = True\n        if ch.isupper():\n            has_capital = True\n    if not has_digit:\n        raise ValueError(\"Needs a digit\")\n    if not has_capital:\n        raise ValueError(\"Needs a capital letter\")\n\nn = int(input())\nfor i in range(n):\n    try:\n        check_password(input())\n        print(\"OK\")\n    except ValueError as e:\n        print(e)\n"
+   },
+   "starter": {
+    "python": "# Define check_password(p) with the three rules, in order\n# Read n passwords and print OK or the message for each\n"
+   }
+  },
+  {
+   "id": "py-9-3-q10",
+   "display": "9.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Train seats",
+   "prompt": "A coach has some seats, all free at the start. Write book(free, k) and cancel(free, total, k). Both raise ValueError(\"Count must be at least 1\") when k is below 1. book raises ValueError(\"Only X seats left\") when k is more than free, and returns free - k. cancel raises ValueError(\"Cannot cancel more than booked\") when free + k would be more than total, and returns free + k. Read total, n, then n commands like book 3 or cancel 2 (always a word and a whole number). Print Booked k, Cancelled k, the message, or Unknown command. At the end print Free seats: and the number.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "10\n3\nbook 4\nbook 7\ncancel 2\n",
+     "out": "Booked 4\nOnly 6 seats left\nCancelled 2\nFree seats: 8"
+    },
+    {
+     "in": "5\n2\ncancel 1\nbook 0\n",
+     "out": "Cannot cancel more than booked\nCount must be at least 1\nFree seats: 5"
+    },
+    {
+     "in": "3\n3\nbook 3\nbook 1\nwait 1\n",
+     "out": "Booked 3\nOnly 0 seats left\nUnknown command\nFree seats: 0"
+    },
+    {
+     "in": "8\n0\n",
+     "out": "Free seats: 8"
+    },
+    {
+     "in": "6\n4\nbook 6\ncancel 6\nbook 2\ncancel 3\n",
+     "out": "Booked 6\nCancelled 6\nBooked 2\nCannot cancel more than booked\nFree seats: 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 are booked, leaving 6. 7 is too many. Cancelling 2 gives 8 free."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is booked yet, so nothing can be cancelled. 0 seats is not a real booking."
+    },
+    {
+     "test": 2,
+     "why": "All 3 are booked; then 0 are left. wait is not a command."
+    }
+   ],
+   "hints": {
+    "idea": "Each function guards its own rules; the main loop catches whatever they raise.",
+    "approach": "raise in both functions, and raise ValueError(\"Unknown command\") yourself in the else.",
+    "outline": "Write book and cancel with their checks. Read total and n; free starts at total. For each line, in try call the right function and print; in else raise Unknown command. except prints e. Print the free seats."
+   },
+   "tutorial": {
+    "steps": [
+     "free changes only when the function returns; when it raises, free keeps its old value.",
+     "The message Only X seats left is built with str(free).",
+     "Raising in the else lets one except handle every message.",
+     "The booked seats are total - free, so cancel checks free + k against total."
+    ],
+    "why": "One step per command. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def book(free, k):\n    if k < 1:\n        raise ValueError(\"Count must be at least 1\")\n    if k > free:\n        raise ValueError(\"Only \" + str(free) + \" seats left\")\n    return free - k\n\ndef cancel(free, total, k):\n    if k < 1:\n        raise ValueError(\"Count must be at least 1\")\n    if free + k > total:\n        raise ValueError(\"Cannot cancel more than booked\")\n    return free + k\n\ntotal = int(input())\nfree = total\nn = int(input())\nfor i in range(n):\n    word, count = input().split()\n    k = int(count)\n    try:\n        if word == \"book\":\n            free = book(free, k)\n            print(\"Booked\", k)\n        elif word == \"cancel\":\n            free = cancel(free, total, k)\n            print(\"Cancelled\", k)\n        else:\n            raise ValueError(\"Unknown command\")\n    except ValueError as e:\n        print(e)\nprint(\"Free seats:\", free)\n"
+   },
+   "starter": {
+    "python": "# Define book(free, k) and cancel(free, total, k)\n# Read the commands, print each result or message, then the free seats\n"
+   }
+  },
+  {
+   "id": "py-9-3-q11",
+   "display": "Assignment 9.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Registration form",
+   "prompt": "Read a name, an age and a phone number, one per line. Write check_name, check_age and check_phone, each raising ValueError with a message: name: \"Name cannot be empty\" if it is only spaces or empty, \"Name must be letters\" if it has anything but letters and spaces. age: \"Age must be a number\" if it is not all digits, \"Age must be 17 to 60\" if out of that range. phone: \"Phone must be 10 digits\" if it is not 10 digits, \"Phone must start with 6, 7, 8 or 9\" otherwise when the first digit is wrong. Check name, then age, then phone. Print Registered: and the name (without spaces around it), or Error: and the first message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Rani\n19\n9848012345\n",
+     "out": "Registered: Asha Rani"
+    },
+    {
+     "in": "Ravi\nnineteen\n9000011111\n",
+     "out": "Error: Age must be a number"
+    },
+    {
+     "in": "Priya\n20\n12345\n",
+     "out": "Error: Phone must be 10 digits"
+    },
+    {
+     "in": "  \n20\n9876543210\n",
+     "out": "Error: Name cannot be empty"
+    },
+    {
+     "in": "Kiran2\n20\n9876543210\n",
+     "out": "Error: Name must be letters"
+    },
+    {
+     "in": "Sai\n16\n9876543210\n",
+     "out": "Error: Age must be 17 to 60"
+    },
+    {
+     "in": "Meena\n60\n5876543210\n",
+     "out": "Error: Phone must start with 6, 7, 8 or 9"
+    },
+    {
+     "in": " Arjun \n17\n6000000000\n",
+     "out": "Registered: Arjun"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every check passes, so Asha Rani is registered."
+    },
+    {
+     "test": 1,
+     "why": "nineteen is not all digits: the age message."
+    },
+    {
+     "test": 2,
+     "why": "12345 has only 5 digits."
+    }
+   ],
+   "hints": {
+    "idea": "Three small checkers, each raising its own message; one try catches the first one.",
+    "approach": "strip(), replace(), isalpha(), isdigit() and in; raise ValueError in each function.",
+    "outline": "Write the three functions with the rules in the given order. In one try, call them one after another, then print Registered. In except print Error: and e."
+   },
+   "tutorial": {
+    "steps": [
+     "check_name strips the spaces, then removes inner spaces to test that the rest is letters.",
+     "check_age looks at the text with isdigit() before int(), so int() never fails.",
+     "The first function that raises ends the try block, so only the first problem is shown.",
+     "phone[0] not in \"6789\" checks the first digit."
+    ],
+    "why": "Each check looks at one short line. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def check_name(name):\n    name = name.strip()\n    if name == \"\":\n        raise ValueError(\"Name cannot be empty\")\n    if not name.replace(\" \", \"\").isalpha():\n        raise ValueError(\"Name must be letters\")\n    return name\n\ndef check_age(text):\n    if not text.isdigit():\n        raise ValueError(\"Age must be a number\")\n    age = int(text)\n    if age < 17 or age > 60:\n        raise ValueError(\"Age must be 17 to 60\")\n    return age\n\ndef check_phone(phone):\n    if len(phone) != 10 or not phone.isdigit():\n        raise ValueError(\"Phone must be 10 digits\")\n    if phone[0] not in \"6789\":\n        raise ValueError(\"Phone must start with 6, 7, 8 or 9\")\n    return phone\n\ntry:\n    name = check_name(input())\n    check_age(input())\n    check_phone(input())\n    print(\"Registered:\", name)\nexcept ValueError as e:\n    print(\"Error:\", e)\n"
+   },
+   "starter": {
+    "python": "# Define check_name, check_age and check_phone, each raising ValueError\n# Read the three lines and print Registered or the first error\n"
+   }
+  }
+ ]
+}

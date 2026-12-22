@@ -8,8 +8,8 @@ import { TRACER, bugOf, fillPyLesson, pyLessonText } from './trace';
 const name = (p) => p.split('/').pop().replace(/\.json$/, '');
 const RAW = Object.entries(import.meta.glob('../../content/courses/py/lessons/*.json', { eager: true, query: '?raw', import: 'default' })).map(([p, x]) => [name(p), x]);
 const python = spawnSync('python3', ['--version']).status === 0;
-const run = (code, input = '') => {
-  const r = spawnSync('python3', ['-I', '-c', TRACER], { input: JSON.stringify({ code, input }), encoding: 'utf8', timeout: 60000 });
+const run = (code, input = '', files = null) => {
+  const r = spawnSync('python3', ['-I', '-c', TRACER], { input: JSON.stringify({ code, input, files }), encoding: 'utf8', timeout: 60000 });
   if (r.status !== 0) throw new Error(r.stderr);
   return JSON.parse(r.stdout);
 };

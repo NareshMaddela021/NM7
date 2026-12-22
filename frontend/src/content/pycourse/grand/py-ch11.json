@@ -1,0 +1,98 @@
+{
+ "chapter": "py-ch11",
+ "finished": true,
+ "problem": {
+  "id": "py-ch11-grand",
+  "display": "Grand assignment 11",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Sports day house points",
+  "prompt": "Two files are ready: houses.py, whose points(place) returns the points for a place (0 for a place with no points), and results.csv, with the header event,house,place and one result per line. Read the sports day date as three whole numbers on one line (year month day) and print Sports day: and the date made with date from the datetime module. Then read results.csv with the csv module, add up each house's points with houses.points, and count each house's first places with Counter. Print one line per house, like Green: 23 points, wins 2, from the most points to the fewest (equal points: house names A to Z). Then print Champion: and the first house, and Average: and the mean points per house with 2 decimal places (statistics.mean). If results.csv has no results, print No results after the date line. A hidden test changes the points in houses.py.",
+  "type": "program",
+  "files": {
+   "houses.py": "POINTS = {1: 10, 2: 6, 3: 3}\n\n\ndef points(place):\n    return POINTS.get(place, 0)\n",
+   "results.csv": "event,house,place\n100m,Red,1\n100m,Blue,2\n100m,Green,3\nLong jump,Green,1\nLong jump,Red,2\nRelay,Green,1\nRelay,Yellow,2\nRelay,Blue,3\n"
+  },
+  "tests": [
+   {
+    "in": "2026 1 26\n",
+    "out": "Sports day: 2026-01-26\nGreen: 23 points, wins 2\nRed: 16 points, wins 1\nBlue: 9 points, wins 0\nYellow: 6 points, wins 0\nChampion: Green\nAverage: 13.50"
+   },
+   {
+    "in": "2025 12 5\n",
+    "out": "Sports day: 2025-12-05\nBlue: 10 points, wins 1\nRed: 10 points, wins 1\nChampion: Blue\nAverage: 10.00",
+    "files": {
+     "houses.py": "POINTS = {1: 10, 2: 6, 3: 3}\n\n\ndef points(place):\n    return POINTS.get(place, 0)\n",
+     "results.csv": "event,house,place\nKho kho,Red,1\nKabaddi,Blue,1\n"
+    }
+   },
+   {
+    "in": "2026 2 14\n",
+    "out": "Sports day: 2026-02-14\nBlue: 3 points, wins 0\nRed: 0 points, wins 0\nChampion: Blue\nAverage: 1.50",
+    "files": {
+     "houses.py": "POINTS = {1: 10, 2: 6, 3: 3}\n\n\ndef points(place):\n    return POINTS.get(place, 0)\n",
+     "results.csv": "event,house,place\nChess,Red,4\nChess,Blue,3\n"
+    }
+   },
+   {
+    "in": "2026 3 1\n",
+    "out": "Sports day: 2026-03-01\nNo results",
+    "files": {
+     "houses.py": "POINTS = {1: 10, 2: 6, 3: 3}\n\n\ndef points(place):\n    return POINTS.get(place, 0)\n",
+     "results.csv": "event,house,place\n"
+    }
+   },
+   {
+    "in": "2026 1 26\n",
+    "out": "Sports day: 2026-01-26\nGreen: 11 points, wins 2\nRed: 8 points, wins 1\nBlue: 4 points, wins 0\nYellow: 3 points, wins 0\nChampion: Green\nAverage: 6.50",
+    "files": {
+     "houses.py": "POINTS = {1: 5, 2: 3, 3: 1}\n\n\ndef points(place):\n    return POINTS.get(place, 0)\n",
+     "results.csv": "event,house,place\n100m,Red,1\n100m,Blue,2\n100m,Green,3\nLong jump,Green,1\nLong jump,Red,2\nRelay,Green,1\nRelay,Yellow,2\nRelay,Blue,3\n"
+    }
+   },
+   {
+    "in": "2024 2 29\n",
+    "out": "Sports day: 2024-02-29\nGreen: 16 points, wins 1\nYellow: 16 points, wins 1\nRed: 10 points, wins 1\nChampion: Green\nAverage: 14.00",
+    "files": {
+     "houses.py": "POINTS = {1: 10, 2: 6, 3: 3}\n\n\ndef points(place):\n    return POINTS.get(place, 0)\n",
+     "results.csv": "event,house,place\nRelay,Yellow,1\nRelay,Green,2\nShot put,Green,1\nShot put,Yellow,2\nHigh jump,Red,1\n"
+    }
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Green has 3 + 10 + 10 = 23 points and 2 wins, Red 10 + 6 = 16, Blue 6 + 3 = 9, Yellow 6. The four totals add to 54, so the average is 13.50."
+   },
+   {
+    "test": 1,
+    "why": "Blue and Red both have 10 points, so they go in A to Z order and Blue is the champion."
+   },
+   {
+    "test": 2,
+    "why": "Fourth place gets 0 points, but Red still has a line: 0 points, wins 0. Blue gets 3 for third."
+   }
+  ],
+  "hints": {
+   "idea": "The module knows the points, csv reads the file, a dictionary adds up, Counter counts wins, statistics averages.",
+   "approach": "from datetime import date for the date line; list(csv.reader(f)) and rows[1:]; a dictionary with get; Counter; a list of (minus points, house) tuples that you sort; statistics.mean.",
+   "outline": "Print the date. Read the rows of results.csv into a list; for each row after the header, add houses.points(place) to the house's total, and add a win when the place is 1. If there are no totals print No results. Else make (-points, house) pairs, sort them, print each house line, the champion and the average."
+  },
+  "tutorial": {
+   "steps": [
+    "date(year, month, day) printed by itself shows the date like 2026-01-26.",
+    "totals.get(house, 0) + houses.points(place) adds each result to the right house.",
+    "Counter() gives 0 wins to a house that never came first.",
+    "Sorting (-points, house) pairs puts the most points first, and equal points in A to Z order.",
+    "statistics.mean(totals.values()) is the average of the house totals."
+   ],
+   "why": "One pass over the results, then the houses are sorted. O(n + h log h) time and O(h) memory for h houses."
+  },
+  "solution": {
+   "python": "import csv\nimport statistics\nfrom collections import Counter\nfrom datetime import date\nimport houses\n\nparts = input().split()\nday = date(int(parts[0]), int(parts[1]), int(parts[2]))\nprint(\"Sports day:\", day)\n\ntotals = {}\nwins = Counter()\nwith open(\"results.csv\") as f:\n    rows = list(csv.reader(f))\nfor row in rows[1:]:\n    house = row[1]\n    place = int(row[2])\n    totals[house] = totals.get(house, 0) + houses.points(place)\n    if place == 1:\n        wins[house] = wins[house] + 1\n\nif len(totals) == 0:\n    print(\"No results\")\nelse:\n    table = []\n    for house in totals:\n        table.append((-totals[house], house))\n    table.sort()\n    for pair in table:\n        house = pair[1]\n        print(f\"{house}: {totals[house]} points, wins {wins[house]}\")\n    print(\"Champion:\", table[0][1])\n    print(f\"Average: {statistics.mean(totals.values()):.2f}\")\n"
+  },
+  "starter": {
+   "python": "# houses.py and results.csv are ready in the folder\n# Print the date, the house table, the champion and the average\n"
+  }
+ }
+}

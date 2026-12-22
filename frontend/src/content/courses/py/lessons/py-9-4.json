@@ -1,0 +1,962 @@
+{
+ "id": "py-9-4",
+ "course": "py",
+ "chapter": 9,
+ "n": 4,
+ "title": "Dry run and print debugging",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student follows a program by hand in a table of values, adds a print inside a loop to watch the values change, and uses both to find the line of a logic error.",
+ "words": [
+  {
+   "te": "కాగితంపై నడిపించడం",
+   "en": "dry run",
+   "meaning": "Following a program by hand, line by line, without running it."
+  },
+  {
+   "te": "విలువల పట్టిక",
+   "en": "trace table",
+   "meaning": "A table with one column per name and one row per step, filled in during a dry run."
+  },
+  {
+   "te": "print తో వెతకడం",
+   "en": "print debugging",
+   "meaning": "Adding print lines to see the values while the program runs, then removing them."
+  },
+  {
+   "te": "లోపం",
+   "en": "bug",
+   "meaning": "A mistake in a program that makes it give a wrong answer or stop."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "marks = [40, 75, 90]\ntotal = 0\nfor m in marks:\n    total = total + m\n    print(\"check:\", m, total)\nprint(\"Total:\", total)\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "marks = [40, 75, 90]\ntotal = 0\nfor m in marks:\n    total = m\n    print(\"check:\", m, total)\nprint(\"Total:\", total)\n",
+   "input": ""
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Following the program by hand",
+   "trace": [
+    0,
+    1
+   ],
+   "text": "When a program gives a wrong answer with no message, you can follow it yourself, like checking a shop bill line by line. Take a page and draw a table: one column for each name, here m and total, and one row for each time a value changes. Line 1 makes the list of three marks. Line 2 sets total to 0: write 0 in the total column.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "One row per pass",
+   "trace": [
+    2,
+    4
+   ],
+   "text": "Line 3 takes the first mark: m is 40. Line 4 adds it: total is 0 + 40, so 40. Write a new row: m 40, total 40. Line 5 is a print we added only to check: it shows check: 40 40 on the screen, the same row as in your table.",
+   "frames": [
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       0
+      ],
+      [
+       "m",
+       40
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       40
+      ],
+      [
+       "m",
+       40
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       40
+      ],
+      [
+       "m",
+       40
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "The next row",
+   "trace": [
+    5,
+    6
+   ],
+   "reveal": [
+    7,
+    7
+   ],
+   "text": "The loop takes the next mark: m is 75, and line 4 adds it to total.",
+   "guess": {
+    "question": "What does the check line show now?",
+    "options": [
+     "check: 75 75",
+     "check: 75 115",
+     "check: 40 115"
+    ],
+    "answer": 1,
+    "right": "Yes. total was 40, and 40 + 75 is 115. Your table and the screen agree.",
+    "wrong": "total was 40 from the first pass, so line 4 makes it 40 + 75, which is 115. m is 75 now."
+   },
+   "frames": [
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       40
+      ],
+      [
+       "m",
+       75
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       115
+      ],
+      [
+       "m",
+       75
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40"
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       115
+      ],
+      [
+       "m",
+       75
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 115"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: total = m",
+   "trace": [
+    0,
+    12
+   ],
+   "text": "Here line 4 says total = m. There is no error message, and the last line shows Total: 90, which looks like a real total. But the check lines tell the story: check: 75 75 and check: 90 90. total never grows; it only copies m. Without the check print you would see only a wrong number. With it, you see the exact line where the values go wrong.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       0
+      ],
+      [
+       "m",
+       40
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       40
+      ],
+      [
+       "m",
+       40
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       40
+      ],
+      [
+       "m",
+       40
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       40
+      ],
+      [
+       "m",
+       75
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       75
+      ],
+      [
+       "m",
+       75
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       75
+      ],
+      [
+       "m",
+       75
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 75"
+       ],
+       "cur": 1
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       75
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 75"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       90
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 75"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       90
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 75",
+        "check: 90 90"
+       ],
+       "cur": 2
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       90
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 75",
+        "check: 90 90"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L6",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       90
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 75",
+        "check: 90 90",
+        "Total: 90"
+       ],
+       "cur": 3
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L4",
+    "text": {
+     "python": "    total = m"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Dry run, trace table, print debugging",
+   "trace": [
+    8,
+    12
+   ],
+   "text": "Now the names. Following a program by hand is a dry run, and the table you fill in is a trace table. Adding prints to watch the values while it runs is print debugging; label them, like check:, and remove them when the program is right. A mistake that gives a wrong answer is a bug. Find the first row where the table and the screen disagree with what you expect: the bug is in the line that made that row.",
+   "frames": [
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       115
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 115"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       205
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 115"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       205
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 115",
+        "check: 90 205"
+       ],
+       "cur": 2
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       205
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 115",
+        "check: 90 205"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L6",
+     "vars": [
+      [
+       "marks",
+       [
+        40,
+        75,
+        90
+       ]
+      ],
+      [
+       "total",
+       205
+      ],
+      [
+       "m",
+       90
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "check: 40 40",
+        "check: 75 115",
+        "check: 90 205",
+        "Total: 205"
+       ],
+       "cur": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A dry run follows the program by hand, one line at a time.",
+  "A trace table has a column for each name and a row each time a value changes.",
+  "A labelled print inside a loop shows the values on every pass.",
+  "Look for the first row where a value is not what you expect: the bug is in the line that made it.",
+  "Remove the check prints when the program is right."
+ ],
+ "recap": [
+  "Work one small example by hand first, so you know the right answer.",
+  "Dry run or add prints, then compare row by row.",
+  "Fix the line where the values first go wrong."
+ ],
+ "code": {
+  "python": [
+   [
+    "L1",
+    "marks = [40, 75, 90]"
+   ],
+   [
+    "L2",
+    "total = 0"
+   ],
+   [
+    "L3",
+    "for m in marks:"
+   ],
+   [
+    "L4",
+    "    total = total + m"
+   ],
+   [
+    "L5",
+    "    print(\"check:\", m, total)"
+   ],
+   [
+    "L6",
+    "print(\"Total:\", total)"
+   ]
+  ]
+ }
+}

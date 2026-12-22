@@ -1,0 +1,710 @@
+{
+ "id": "py-10-3",
+ "course": "py",
+ "chapter": 10,
+ "n": 3,
+ "title": "with open",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student opens a file with with open(name) as f:, reads or writes inside the indented block, and knows that Python closes the file by itself when the block ends.",
+ "words": [
+  {
+   "te": "తెరిచి, పని అయ్యాక మూసే బ్లాక్",
+   "en": "with block",
+   "meaning": "with open(name) as f: opens the file for the indented lines under it and closes it when they end."
+  },
+  {
+   "te": "పేరు పెట్టడం",
+   "en": "as",
+   "meaning": "Gives the open file a name, like f, to use inside the with block."
+  },
+  {
+   "te": "తానే మూసివేయడం",
+   "en": "automatic close",
+   "meaning": "Python closes the file itself when the with block ends, even if an error stops it."
+  },
+  {
+   "te": "మూసిన ఫైల్",
+   "en": "closed file",
+   "meaning": "A file that can no longer be read or written; using it gives ValueError."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "total = 0\nwith open(\"marks.txt\") as f:\n    lines = f.readlines()\nfor line in lines:\n    total = total + int(line)\nprint(len(lines), \"marks, total\", total)\n",
+   "input": "",
+   "files": {
+    "marks.txt": "82\n67\n91\n"
+   }
+  },
+  "trap": {
+   "code": "total = 0\nwith open(\"marks.txt\") as f:\n    lines = f.readlines()\nfor line in f:\n    total = total + int(line)\nprint(len(lines), \"marks, total\", total)\n",
+   "files": {
+    "marks.txt": "82\n67\n91\n"
+   }
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Borrow, read, give back",
+   "trace": [
+    0,
+    0
+   ],
+   "text": "In 10.1 and 10.2 you opened a file, used it, and had to remember close() at the end. Forget it, and the file stays open, and written text may not be saved. Think of a library reading room: you take a book in, read at the table, and the librarian takes it back the moment you walk out. You cannot forget to return it. Python has a room like that for files. Here marks.txt has 82, 67 and 91 on three lines.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "total",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "Open the file for a block",
+   "trace": [
+    1,
+    2
+   ],
+   "text": "Line 2 opens marks.txt and gives the open file the name f. The colon at the end starts a block, like the block of an if. Line 3 is indented, so it is inside the block: it reads all the lines into the list lines while the file is open.",
+   "frames": [
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (open for reading)"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (open for reading)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "The block ends, the file closes",
+   "trace": [
+    3,
+    3
+   ],
+   "text": "Line 4 is not indented, so the block is over. Python goes back to line 2 for a moment and closes the file by itself. No close() line is needed. The list lines stays, because it is an ordinary variable; only the file is closed.",
+   "frames": [
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "Add up the marks",
+   "trace": [
+    4,
+    7
+   ],
+   "reveal": [
+    8,
+    11
+   ],
+   "text": "The for loop goes through the list lines, not the file. int(line) turns a line like 82 with its newline into the number 82. So far 82 and 67 are added. One more mark is left, then line 6 prints.",
+   "guess": {
+    "question": "What does line 6 print?",
+    "options": [
+     "3 marks, total 240",
+     "2 marks, total 149",
+     "3 marks, total 82"
+    ],
+    "answer": 0,
+    "right": "Yes. lines holds 3 lines, and 82 + 67 + 91 is 240.",
+    "wrong": "The loop runs once for each of the 3 lines and adds each mark, so total is 82 + 67 + 91 = 240: 3 marks, total 240."
+   },
+   "frames": [
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "82\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "total",
+       82
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "82\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "total",
+       82
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "67\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "total",
+       149
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "67\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "total",
+       149
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "91\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "total",
+       240
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "91\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "total",
+       240
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "91\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L6",
+     "vars": [
+      [
+       "total",
+       240
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "91\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "3 marks, total 240"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: using f after the block",
+   "trace": [
+    0,
+    4
+   ],
+   "text": "Here line 4 says for line in f, after the block has ended. The file is already closed, so Python stops with ValueError: I/O operation on closed file. Do the reading inside the block, keep what you need in a variable like lines, and use that variable after the block.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "total",
+       0
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (open for reading)"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (open for reading)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "total",
+       0
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [],
+       "error": "Line 4: ValueError: I/O operation on closed file."
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L4",
+    "text": {
+     "python": "for line in f:"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The with statement",
+   "trace": [
+    11,
+    11
+   ],
+   "text": "Now the names. with open(name) as f: is the with statement. as f gives the open file a name for the block. The indented lines are the with block, and when it ends Python closes the file automatically, even if an error stops the block halfway. Writing works the same way: open with \"w\" or \"a\" and call f.write() inside the block. From now on, open files with with.",
+   "frames": [
+    {
+     "line": "L6",
+     "vars": [
+      [
+       "total",
+       240
+      ],
+      [
+       "f",
+       "file marks.txt (closed)"
+      ],
+      [
+       "lines",
+       [
+        "82\n",
+        "67\n",
+        "91\n"
+       ]
+      ],
+      [
+       "line",
+       "91\n"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "3 marks, total 240"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "with open(name) as f: opens the file for the indented lines under it.",
+  "When the block ends, Python closes the file by itself: no close() needed.",
+  "Read inside the block into a variable, like lines = f.readlines(), and use the variable after it.",
+  "Using f after the block gives ValueError: I/O operation on closed file.",
+  "It works for every mode: \"r\", \"w\" and \"a\"."
+ ],
+ "recap": [
+  "with open(...) as f: opens a file for one block.",
+  "The file closes by itself when the block ends.",
+  "Keep what you read in a variable; the variable lives on after the block."
+ ],
+ "code": {
+  "python": [
+   [
+    "L1",
+    "total = 0"
+   ],
+   [
+    "L2",
+    "with open(\"marks.txt\") as f:"
+   ],
+   [
+    "L3",
+    "    lines = f.readlines()"
+   ],
+   [
+    "L4",
+    "for line in lines:"
+   ],
+   [
+    "L5",
+    "    total = total + int(line)"
+   ],
+   [
+    "L6",
+    "print(len(lines), \"marks, total\", total)"
+   ]
+  ]
+ }
+}

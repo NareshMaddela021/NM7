@@ -1,0 +1,93 @@
+{
+ "chapter": "py-ch10",
+ "finished": true,
+ "problem": {
+  "id": "py-ch10-grand",
+  "display": "Grand assignment 10",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Shop sales report",
+  "prompt": "A college canteen keeps its sales in sales.csv, with the header date,item,qty,price and one sale per row. Some rows are bad: they do not have exactly 4 values, or their qty or price is not a whole number. Skip bad rows. Use with to write report.txt: the line Sales report, then one line per item in the order it first appears, like tea: 5 sold, Rs 50 (its total qty, and the total of qty times price), then Grand total: Rs and the total of all items, then Best item: and the item with the most money (the first on a tie), or Best item: none if there are no good rows. Then print Rows read: and the number of rows after the header, and Bad rows skipped: and how many were bad.",
+  "type": "program",
+  "files": {
+   "sales.csv": "date,item,qty,price\n01-12,tea,3,10\n01-12,samosa,4,15\n02-12,tea,2,10\n02-12,coffee,2,15\n"
+  },
+  "outFile": "report.txt",
+  "tests": [
+   {
+    "in": "",
+    "out": "Rows read: 4\nBad rows skipped: 0\n--- report.txt ---\nSales report\ntea: 5 sold, Rs 50\nsamosa: 4 sold, Rs 60\ncoffee: 2 sold, Rs 30\nGrand total: Rs 140\nBest item: samosa"
+   },
+   {
+    "in": "",
+    "out": "Rows read: 3\nBad rows skipped: 2\n--- report.txt ---\nSales report\ntea: 2 sold, Rs 20\nGrand total: Rs 20\nBest item: tea",
+    "files": {
+     "sales.csv": "date,item,qty,price\n01-12,tea,two,10\n01-12,samosa,3\n02-12,tea,2,10\n"
+    }
+   },
+   {
+    "in": "",
+    "out": "Rows read: 0\nBad rows skipped: 0\n--- report.txt ---\nSales report\nGrand total: Rs 0\nBest item: none",
+    "files": {
+     "sales.csv": "date,item,qty,price\n"
+    }
+   },
+   {
+    "in": "",
+    "out": "Rows read: 2\nBad rows skipped: 0\n--- report.txt ---\nSales report\ndosa: 1 sold, Rs 40\nidli: 2 sold, Rs 40\nGrand total: Rs 80\nBest item: dosa",
+    "files": {
+     "sales.csv": "date,item,qty,price\n01-12,dosa,1,40\n01-12,idli,2,20\n"
+    }
+   },
+   {
+    "in": "",
+    "out": "Rows read: 3\nBad rows skipped: 3\n--- report.txt ---\nSales report\nGrand total: Rs 0\nBest item: none",
+    "files": {
+     "sales.csv": "date,item,qty,price\n01-12,tea,1,10.5\n01-12,coffee,,15\n01-12,juice,1,30,extra\n"
+    }
+   },
+   {
+    "in": "",
+    "out": "Rows read: 4\nBad rows skipped: 0\n--- report.txt ---\nSales report\npuff: 4 sold, Rs 100\ncake: 1 sold, Rs 100\ntea: 10 sold, Rs 100\nGrand total: Rs 300\nBest item: puff",
+    "files": {
+     "sales.csv": "date,item,qty,price\n03-12,puff,0,25\n03-12,puff,4,25\n03-12,cake,1,100\n03-12,tea,10,10"
+    }
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "tea: 3 + 2 = 5 cups, Rs 50. samosa: 4 for Rs 60. coffee: 2 for Rs 30. Total Rs 140, and samosa made the most money. No bad rows."
+   },
+   {
+    "test": 1,
+    "why": "two is not a number and the samosa row has only 3 values, so 2 rows are skipped. Only tea, 2 sold, Rs 20, is left."
+   },
+   {
+    "test": 2,
+    "why": "Only the header: report.txt has Sales report, Grand total: Rs 0 and Best item: none."
+   }
+  ],
+  "hints": {
+   "idea": "Keep two dictionaries keyed by item: the qty sold and the money made. Bad rows never reach them.",
+   "approach": "with to read and write, strip().split(\",\"), len() to check the 4 values, try and except ValueError around int(), continue to skip, and f-strings to write the lines.",
+   "outline": "Read the lines with with. For each row after the header: split it; if it does not have 4 values, count it bad and go on; try int of qty and price, and on ValueError count it bad and go on; add qty and qty times price to the item. Then open report.txt with with and write the heading, each item's line, the grand total and the best item. Print the two counts."
+  },
+  "tutorial": {
+   "steps": [
+    "len(parts) != 4 catches rows with too few or too many values before any int() is tried.",
+    "int(\"two\"), int(\"\") and int(\"10.5\") raise ValueError; except catches it, and continue moves to the next row.",
+    "A dictionary keeps items in the order they were first added, so the report lists them in first-appearance order.",
+    "While writing each item, add its money to the grand total and keep the best so far with >, so the first item wins a tie.",
+    "Rows read counts every line after the header, good or bad."
+   ],
+   "why": "One pass over the rows and one over the items. O(n) time for n rows and O(k) memory for k different items, plus O(n) for the lines read."
+  },
+  "solution": {
+   "python": "with open(\"sales.csv\") as f:\n    lines = f.readlines()\nqty_of = {}\nmoney_of = {}\nbad = 0\nfor line in lines[1:]:\n    parts = line.strip().split(\",\")\n    if len(parts) != 4:\n        bad = bad + 1\n        continue\n    try:\n        qty = int(parts[2])\n        price = int(parts[3])\n    except ValueError:\n        bad = bad + 1\n        continue\n    item = parts[1].strip()\n    if item in qty_of:\n        qty_of[item] = qty_of[item] + qty\n        money_of[item] = money_of[item] + qty * price\n    else:\n        qty_of[item] = qty\n        money_of[item] = qty * price\ngrand = 0\nbest = \"none\"\nbest_money = -1\nwith open(\"report.txt\", \"w\") as out:\n    out.write(\"Sales report\\n\")\n    for item in qty_of:\n        out.write(f\"{item}: {qty_of[item]} sold, Rs {money_of[item]}\\n\")\n        grand = grand + money_of[item]\n        if money_of[item] > best_money:\n            best = item\n            best_money = money_of[item]\n    out.write(f\"Grand total: Rs {grand}\\n\")\n    out.write(f\"Best item: {best}\\n\")\nprint(\"Rows read:\", len(lines) - 1)\nprint(\"Bad rows skipped:\", bad)\n"
+  },
+  "starter": {
+   "python": "# Read sales.csv with with\n# Add up qty and money for each item, skipping bad rows\n# Write report.txt with with, then print the row counts\n"
+  }
+ }
+}
