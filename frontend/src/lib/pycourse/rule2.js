@@ -63,9 +63,21 @@ const hasComment = (code) => /#/.test(String(code || '').replace(/"""[\s\S]*?"""
 
 /** Does a function call itself (from inside its own body)? */
 function recursive(code) {
-  const c = codeOnly(code, 'python');
-  const names = [...c.matchAll(/\bdef\s+([A-Za-z_]\w*)/g)].map((m) => m[1]);
-  return names.some((n) => (c.match(new RegExp(`\\b${n}\\s*\\(`, 'g')) || []).length > 1);
+  // a function calls itself when its own name( appears in the indented lines of its body (not its def line, not a call
+  // from outside)
+  const lines = codeOnly(code, 'python').split('\n');
+  return lines.some((line, k) => {
+    const m = line.match(/^(\s*)def\s+([A-Za-z_]\w*)/);
+    if (!m) return false;
+    const call = new RegExp(`\\b${m[2]}\\s*\\(`);
+    for (let j = k + 1; j < lines.length; j += 1) {
+      const l = lines[j];
+      if (!l.trim()) continue;
+      if (l.match(/^\s*/)[0].length <= m[1].length) break;
+      if (call.test(l)) return true;
+    }
+    return false;
+  });
 }
 
 /** The ideas a piece of Python code uses: [teach ids]. */

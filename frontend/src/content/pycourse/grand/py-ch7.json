@@ -1,0 +1,78 @@
+{
+ "chapter": "py-ch7",
+ "finished": true,
+ "problem": {
+  "id": "py-ch7-grand",
+  "display": "Grand assignment 7",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Canteen day report",
+  "prompt": "A college canteen keeps a day's orders. The first line is the menu: pairs item:price separated by spaces, like idli:30 tea:10. The next line is n, then n lines each hold a student name and one item they ordered. An item that is not on the menu is not served and costs nothing. Print:\nitem: count for each menu item, in menu order, with how many times it was served (0 if never)\nMost ordered: the item served most times (on a tie, the first in menu order), or None if nothing was served\nStudents: the number of different students who ordered\nname pays amount for each student in A to Z order (capitals before small letters), even if they pay 0\nUnknown orders: how many orders were not on the menu",
+  "type": "program",
+  "tests": [
+   {
+    "in": "idli:30 dosa:50 tea:10\n5\nAsha idli\nRavi tea\nAsha tea\nPriya idli\nRavi idli\n",
+    "out": "idli: 3\ndosa: 0\ntea: 2\nMost ordered: idli\nStudents: 3\nAsha pays 40\nPriya pays 30\nRavi pays 40\nUnknown orders: 0"
+   },
+   {
+    "in": "samosa:15 chai:12\n4\nKiran chai\nKiran chai\nMeena samosa\nKiran pizza\n",
+    "out": "samosa: 1\nchai: 2\nMost ordered: chai\nStudents: 2\nKiran pays 24\nMeena pays 15\nUnknown orders: 1"
+   },
+   {
+    "in": "vada:20 poori:40 coffee:25\n3\nSai poori\nOm coffee\nSai vada\n",
+    "out": "vada: 1\npoori: 1\ncoffee: 1\nMost ordered: vada\nStudents: 2\nOm pays 25\nSai pays 60\nUnknown orders: 0"
+   },
+   {
+    "in": "tea:10\n1\nAsha tea\n",
+    "out": "tea: 1\nMost ordered: tea\nStudents: 1\nAsha pays 10\nUnknown orders: 0"
+   },
+   {
+    "in": "idli:30 dosa:50\n2\nRavi pizza\nAsha burger\n",
+    "out": "idli: 0\ndosa: 0\nMost ordered: None\nStudents: 2\nAsha pays 0\nRavi pays 0\nUnknown orders: 2"
+   },
+   {
+    "in": "a:1 b:2 c:3\n6\nzed b\nAmy c\nzed c\nBob b\nAmy a\nbob a\n",
+    "out": "a: 2\nb: 2\nc: 2\nMost ordered: a\nStudents: 4\nAmy pays 4\nBob pays 2\nbob pays 1\nzed pays 5\nUnknown orders: 0"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "idli is served 3 times, tea twice and dosa never. Asha pays 30 + 10 = 40."
+   },
+   {
+    "test": 1,
+    "why": "pizza is not on the menu: Kiran pays only for two chai, and there is 1 unknown order."
+   },
+   {
+    "test": 2,
+    "why": "All three items are served once, so the first on the menu, vada, is the most ordered."
+   }
+  ],
+  "hints": {
+   "idea": "Keep the menu in a dictionary, the orders as (name, item) pairs, the counts and the bills in two more dictionaries, and the students in a set.",
+   "approach": "split(\":\"), tuples in a list, a set for the names, frequency tables, and sorted() for the bills.",
+   "outline": "Read the menu into a dictionary. Read the n orders as tuples. Start every menu item at 0. Go through the orders: add the name to the set and make sure it has a bill; if the item is on the menu, count it and add its price to the bill, else count an unknown order. Print the counts, the most ordered item, the number of students, the bills in A to Z order and the unknown orders."
+  },
+  "tutorial": {
+   "steps": [
+    "pair.split(\":\") turns idli:30 into the item and the price.",
+    "counts starts every menu item at 0, so items never ordered still print 0, in menu order.",
+    "A set of names gives the number of different students with len.",
+    "bills[name] starts at 0 the first time a name is seen and grows by the price of each served item.",
+    "The most ordered item is found with a loop over counts.items() using >, so the first item wins a tie and 0 orders give None."
+   ],
+   "why": "Each order is handled once; sorting the s student names takes O(s log s). O(n + s log s) time and O(n) memory."
+  },
+  "mistake": {
+   "text": "Printing the bills in the order the students first ordered.",
+   "why": "The report wants them in A to Z order: loop over sorted(bills)."
+  },
+  "solution": {
+   "python": "menu = {}\nfor pair in input().split():\n    parts = pair.split(\":\")\n    menu[parts[0]] = int(parts[1])\nn = int(input())\norders = []\nfor i in range(n):\n    parts = input().split()\n    orders.append((parts[0], parts[1]))\ncounts = {}\nfor item in menu:\n    counts[item] = 0\nbills = {}\nstudents = set()\nunknown = 0\nfor name, item in orders:\n    students.add(name)\n    if name not in bills:\n        bills[name] = 0\n    if item in menu:\n        counts[item] = counts[item] + 1\n        bills[name] = bills[name] + menu[item]\n    else:\n        unknown = unknown + 1\nbest = \"None\"\ntop = 0\nfor item, c in counts.items():\n    print(f\"{item}: {c}\")\n    if c > top:\n        best = item\n        top = c\nprint(\"Most ordered:\", best)\nprint(\"Students:\", len(students))\nfor name in sorted(bills):\n    print(f\"{name} pays {bills[name]}\")\nprint(\"Unknown orders:\", unknown)\n"
+  },
+  "starter": {
+   "python": "# Read the menu, then n and the orders\n# Print the counts, Most ordered, Students, the bills and Unknown orders\n"
+  }
+ }
+}
