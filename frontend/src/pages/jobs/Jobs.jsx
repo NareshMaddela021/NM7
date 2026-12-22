@@ -412,7 +412,10 @@ export function JobPage() {
   const closed = job?.status !== 'active';
   const title = state === 'ok' ? `${closed ? `${t('jobs.closed')}: ` : ''}${jobTitle(job)} · ${job.company.name}` : state === 'gone' ? t('jobs.gone.title') : t('jobs.meta.title');
   const desc = state === 'ok' ? `${jobTitle(job)} at ${job.company.name}${job.locations.length ? `, ${job.locations.join(', ')}` : ''}. ${job.description.replace(/\s+/g, ' ').slice(0, 120)}` : t('jobs.meta.desc');
-  usePageMeta({ title, description: desc, noindex: state !== 'ok' || closed, path: `/jobs/${slug}` });
+  // noindex only when we KNOW the job is not for search (missing or closed). While the job is still loading, or the API
+  // is slow or down, the page keeps "index, follow": Googlebot renders this page, and a slow API (cold start) used to
+  // leave it reading "noindex" on open jobs (Search Console: thousands of jobs "Excluded by 'noindex' tag").
+  usePageMeta({ title, description: desc, noindex: state === 'gone' || (state === 'ok' && closed), path: `/jobs/${slug}` });
   useJsonLd(state === 'ok' ? jobPostingJsonLd(job) : null);
   useStructuredData('crumbs', state === 'ok' ? jobBreadcrumbJsonLd(job) : null); // P4 (AEO); the JobPosting stays above
   const dash = useInDash(); // /me/find-jobs/<slug>: inside the dashboard, MeLayout shows the top bar and the menu
