@@ -5,7 +5,9 @@
 // every reference solution with it, so the browser and CI can never disagree about what a program prints.
 //   _nm7_stdio(code, cases_json) -> JSON text of { error } (the code does not compile) or
 //                                   { tests: [{ out, error }] }
-// cases_json: [{"in": "the input text", "files": {"name.txt": "text"}}]. input() never prints its prompt here, so
+// cases_json: [{"in": "the input text", "files": {"name.txt": "text"}, "outFile": "name.txt"}]. With outFile (a program
+// that writes a file, PLAN PY 10.2), the file is read back after the run and added to the output under a line
+// "--- name.txt ---", so it is checked like printed text; a missing file is an error. input() never prints its prompt here, so
 // input("Enter a number: ") and input() read the same; asking for more input than the test gives is an EOFError.
 // A program that calls exit() or sys.exit() just ends. Output is capped (a loop that never ends fills it quickly).
 export const HARNESS_STDIO = String.raw`
@@ -45,16 +47,33 @@ def _nm7_stdio(code, cases_json):
             return line[:-1] if line.endswith("\n") else line
 
         row = {"out": "", "error": ""}
+        work = None
         try:
             work = _nm7_tmp.mkdtemp(prefix="nm7-")
             _nm7_os.chdir(work)
             for name, text in (case.get("files") or {}).items():
                 with open(name, "w", encoding="utf-8") as f:
                     f.write(text)
+            # a module file in the folder (helpers.py) imports fresh in each test, from this folder
+            _nm7_sys.path.insert(0, work)
+            for name in (case.get("files") or {}):
+                if name.endswith(".py"):
+                    _nm7_sys.modules.pop(name[:-3], None)
             _nm7_sys.stdout, _nm7_sys.stdin = buf, src
-            exec(compiled, {"__name__": "__main__", "input": _input})
-        except SystemExit:
-            pass
+            try:
+                exec(compiled, {"__name__": "__main__", "input": _input})
+            except SystemExit:
+                pass
+            want = case.get("outFile")
+            if want:
+                _nm7_sys.stdout = real_out
+                if not _nm7_os.path.isfile(want):
+                    raise FileNotFoundError("your program did not make the file " + str(want))
+                with open(want, encoding="utf-8") as f:
+                    made = f.read()
+                if buf.getvalue() and not buf.getvalue().endswith("\n"):
+                    buf.write("\n")
+                buf.write("--- " + str(want) + " ---\n" + made)
         except RecursionError:
             row["error"] = "RecursionError: too many calls inside calls (is there a base case?)"
         except BaseException as e:
@@ -62,6 +81,12 @@ def _nm7_stdio(code, cases_json):
         finally:
             _nm7_sys.stdout, _nm7_sys.stdin = real_out, real_in
             _nm7_os.chdir(home)
+            if work in _nm7_sys.path:
+                _nm7_sys.path.remove(work)
+            if work:
+                for mod_name, mod in list(_nm7_sys.modules.items()):
+                    if str(getattr(mod, "__file__", "") or "").startswith(work):
+                        _nm7_sys.modules.pop(mod_name, None)
         row["out"] = buf.getvalue()[:20000]
         results.append(row)
     return _nm7_json.dumps({"tests": results})

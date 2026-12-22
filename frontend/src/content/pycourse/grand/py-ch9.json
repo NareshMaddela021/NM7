@@ -1,0 +1,82 @@
+{
+ "chapter": "py-ch9",
+ "finished": true,
+ "problem": {
+  "id": "py-ch9-grand",
+  "display": "Grand assignment 9",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Canteen orders",
+  "prompt": "The canteen menu is idli 30, dosa 50, vada 25, tea 10 and coffee 15 rupees. Read n, then n order lines like Dosa 2. Write parse_order(line) that raises ValueError with the first broken rule: \"give an item and a quantity\" (not exactly 2 parts), \"no item named X\" (X in small letters; capitals are fine), \"quantity must be a whole number\" (not all digits), \"quantity must be 1 to 10\". Otherwise it returns the item in small letters and the quantity. Print a good line like dosa x 2 = 100, and a bad one as Line k: and the message (k from 1). Do not stop on a bad line. At the end print Orders: a accepted, r rejected, then Total: and the sum and rupees, then Biggest order: and the item with the highest cost and the cost in brackets (the first on a tie), or Biggest order: none.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "4\nDosa 2\npizza 1\ntea two\nidli 3\n",
+    "out": "dosa x 2 = 100\nLine 2: no item named pizza\nLine 3: quantity must be a whole number\nidli x 3 = 90\nOrders: 2 accepted, 2 rejected\nTotal: 190 rupees\nBiggest order: dosa (100)"
+   },
+   {
+    "in": "2\nvada 10\ncoffee 11\n",
+    "out": "vada x 10 = 250\nLine 2: quantity must be 1 to 10\nOrders: 1 accepted, 1 rejected\nTotal: 250 rupees\nBiggest order: vada (250)"
+   },
+   {
+    "in": "3\ntea\nIDLI 1\ncoffee 1 2\n",
+    "out": "Line 1: give an item and a quantity\nidli x 1 = 30\nLine 3: give an item and a quantity\nOrders: 1 accepted, 2 rejected\nTotal: 30 rupees\nBiggest order: idli (30)"
+   },
+   {
+    "in": "0\n",
+    "out": "Orders: 0 accepted, 0 rejected\nTotal: 0 rupees\nBiggest order: none"
+   },
+   {
+    "in": "2\nidli 5\ndosa 3\n",
+    "out": "idli x 5 = 150\ndosa x 3 = 150\nOrders: 2 accepted, 0 rejected\nTotal: 300 rupees\nBiggest order: idli (150)"
+   },
+   {
+    "in": "3\nvada 0\nchai 1\n\n",
+    "out": "Line 1: quantity must be 1 to 10\nLine 2: no item named chai\nLine 3: give an item and a quantity\nOrders: 0 accepted, 3 rejected\nTotal: 0 rupees\nBiggest order: none"
+   },
+   {
+    "in": "1\nTea 10\n",
+    "out": "tea x 10 = 100\nOrders: 1 accepted, 0 rejected\nTotal: 100 rupees\nBiggest order: tea (100)"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Dosa 2 costs 100 and idli 3 costs 90. pizza is not on the menu and two is not a whole number. The biggest order is dosa (100)."
+   },
+   {
+    "test": 1,
+    "why": "10 vadas cost 250. 11 coffees is more than 10, so line 2 is rejected."
+   },
+   {
+    "test": 2,
+    "why": "tea has no quantity and line 3 has three parts. Only IDLI 1 is accepted, as idli."
+   }
+  ],
+  "hints": {
+   "idea": "Keep checking separate from billing: parse_order only checks and raises, the main loop prints and adds.",
+   "approach": "A function that raises ValueError with a message for each rule; try and except ValueError as e inside the loop; a dictionary for the menu; f-strings for the lines.",
+   "outline": "Write parse_order with the four checks in order and return item, qty. Read n. For k from 1 to n, in try parse the line, work out the cost, print it, count it, add it, and keep the biggest. In except print Line k: and e. Print the three summary lines."
+  },
+  "tutorial": {
+   "steps": [
+    "Each rule is one if with raise, so the first broken rule gives the message.",
+    "isdigit() is checked before int(), so int() never fails and the message is your own.",
+    "The try is inside the loop, so one bad line does not stop the others.",
+    "Rejected is n minus accepted. The biggest order changes only with >, so the first one stays on a tie.",
+    "Before you submit, dry run the first example in a table of accepted, total and best_cost."
+   ],
+   "why": "One check and one update per line. O(n) time and O(1) memory."
+  },
+  "mistake": {
+   "text": "Catching the error outside the loop.",
+   "why": "Then the first bad line jumps out of the loop and the rest of the orders are never read."
+  },
+  "solution": {
+   "python": "menu = {\"idli\": 30, \"dosa\": 50, \"vada\": 25, \"tea\": 10, \"coffee\": 15}\n\ndef parse_order(line):\n    parts = line.split()\n    if len(parts) != 2:\n        raise ValueError(\"give an item and a quantity\")\n    item = parts[0].lower()\n    if item not in menu:\n        raise ValueError(\"no item named \" + item)\n    if not parts[1].isdigit():\n        raise ValueError(\"quantity must be a whole number\")\n    qty = int(parts[1])\n    if qty < 1 or qty > 10:\n        raise ValueError(\"quantity must be 1 to 10\")\n    return item, qty\n\nn = int(input())\naccepted = 0\ntotal = 0\nbest_item = \"\"\nbest_cost = 0\nfor k in range(1, n + 1):\n    try:\n        item, qty = parse_order(input())\n        cost = menu[item] * qty\n        print(item, \"x\", qty, \"=\", cost)\n        accepted = accepted + 1\n        total = total + cost\n        if cost > best_cost:\n            best_item = item\n            best_cost = cost\n    except ValueError as e:\n        print(f\"Line {k}: {e}\")\nprint(\"Orders:\", accepted, \"accepted,\", n - accepted, \"rejected\")\nprint(\"Total:\", total, \"rupees\")\nif best_cost > 0:\n    print(f\"Biggest order: {best_item} ({best_cost})\")\nelse:\n    print(\"Biggest order: none\")\n"
+  },
+  "starter": {
+   "python": "# menu = {\"idli\": 30, \"dosa\": 50, \"vada\": 25, \"tea\": 10, \"coffee\": 15}\n# Write parse_order(line): raise ValueError with the right message, or return the item and the quantity\n# Read n order lines, print each order or its error, then the three summary lines\n"
+  }
+ }
+}

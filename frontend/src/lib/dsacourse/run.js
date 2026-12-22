@@ -7,14 +7,14 @@ import { RUN_LANGS } from './check';
 
 /** The problem as the engines know it. */
 export const engineProblem = (q) => (q.type === 'program'
-  ? { id: q.id, kind: 'stdio' }
+  ? { id: q.id, kind: 'stdio', ...(q.files ? { files: q.files } : {}), ...(q.outFile ? { outFile: q.outFile } : {}) }
   : { id: q.id, fn: q.fn, params: q.params, returns: q.returns });
 
 /** The tests as engine cases: [{ args: [text...], expected: text }] (only: the test indexes to run, e.g. the examples). */
 export function engineCases(q, only = null) {
   const list = (q.tests || []).map((t, k) => [t, k]).filter(([, k]) => !only || only.includes(k));
   return list.map(([t]) => (q.type === 'program'
-    ? { args: [t.in], expected: t.out }
+    ? { args: [t.in], expected: t.out, ...(t.files || q.files ? { files: t.files || q.files } : {}) }
     : { args: t[0].map((a) => JSON.stringify(a)), expected: JSON.stringify(t[1]) }));
 }
 

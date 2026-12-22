@@ -42,7 +42,8 @@ export const LATER = 'Java and C++ will run on the code runner later. To run you
 
 const show = (q, v) => (q.type === 'program' ? String(v) : JSON.stringify(v));
 const inputOf = (q, t) => (q.type === 'program' ? t.in : q.params.map((p, j) => `${p.name} = ${JSON.stringify(t[0][j])}`).join('\n'));
-const argsKey = (args) => args.join('\u0000');
+// PLAN PY: a test's files are part of its key (two examples can read the same input with other files)
+const argsKey = (args, files) => args.join('\u0000') + (files ? `\u0000${JSON.stringify(files)}` : '');
 
 /** The full answer in a language: a tab per language that has one. */
 function AnswerCode({ q, lang }) {
@@ -69,7 +70,7 @@ export function costOf(text) {
 }
 
 /** The cases the Testcase panel starts with: the shown examples' inputs. */
-const startCasesOf = (q) => examplesFor(q).map((e) => ({ args: engineCases(q, [e.test])[0].args }));
+const startCasesOf = (q) => examplesFor(q).map((e) => { const { args, files } = engineCases(q, [e.test])[0]; return files ? { args, files } : { args }; });
 
 /**
  * q: the problem; langs: the languages offered; lang / setLang: the student's language; back: { path, title } (the
@@ -113,8 +114,8 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
   const go = async (mode) => {
     job.current?.stop?.();
     // Run and Debug: the cases in the Testcase panel (a case that is one of the tests has its answer); Submit: every test
-    const known = new Map(engineCases(q).map((c) => [argsKey(c.args), c.expected]));
-    const list = mode === 'submit' ? engineCases(q) : cases.map((c) => ({ args: c.args, expected: known.get(argsKey(c.args)) ?? null }));
+    const known = new Map(engineCases(q).map((c) => [argsKey(c.args, c.files), c.expected]));
+    const list = mode === 'submit' ? engineCases(q) : cases.map((c) => ({ ...c, expected: known.get(argsKey(c.args, c.files || q.files)) ?? null }));
     const at = Date.now();
     setRes({ status: 'running', kind: mode, at }); setSolvedNow(null);
     // PLAN PY: a given-values problem runs each case on its own, its values in front of the first line (given.js)
@@ -151,7 +152,15 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
         <p className="px-text" data-testid="cm-q-prompt">{q.prompt}</p>
         {examples.map((e, k) => {
           const t = q.tests[e.test];
-          return <ExampleBlock key={e.test} n={k + 1} input={inputOf(q, t)} output={show(q, q.type === 'program' ? t.out : t[1])} explanation={e.why} />;
+          const files = q.type === 'program' ? (t.files || q.files) : null;
+          // PLAN PY: a test that reads files shows them under its input (the file name, then what is in it)
+          const inputNode = files ? (
+            <div className="stack g4">
+              <pre className="cl-pre">{inputOf(q, t) || '(no input)'}</pre>
+              {Object.entries(files).map(([name, text]) => <div key={name} className="stack g4" data-testid="cm-q-file"><span className="cl-io-h">File {name}</span><pre className="cl-pre">{text || '(empty file)'}</pre></div>)}
+            </div>
+          ) : null;
+          return <ExampleBlock key={e.test} n={k + 1} input={inputOf(q, t)} inputNode={inputNode} output={show(q, q.type === 'program' ? t.out : t[1])} explanation={e.why} />;
         })}
         <div className="stack g4" data-testid="cm-constraints"><strong className="small">Constraints</strong><ul className="cl-steps">{constraintsOf(q).map((c) => <li key={c}>{c}</li>)}</ul></div>
       </div>
@@ -184,7 +193,7 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
       ed={{ file: FILE[lang], text: code, docKey: `${q.id}:${lang}:${docV}`, onChange: edit, label: `${langLabel(lang)} for ${q.title}`, editorRef: editor, plainTestid: 'cm-code' }}
       onFormat={format} onReset={() => { edit(starterCode(q, lang)); setDocV((v) => v + 1); say('Back to the starter code.'); }}
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
-      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', inputLabel: isGiven(q) ? 'The given values (one name = value line each; change them to try another case)' : undefined } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
+      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', files: q.files, inputLabel: isGiven(q) ? 'The given values (one name = value line each; change them to try another case)' : undefined } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
       result={result} saved="Saved" langLabel={langLabel(lang)} running={running}
       onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop?.(); job.current = null; setRes(null); }}
       notes={notes} debugPanel={<DebugPanel res={res} />} />

@@ -147,6 +147,20 @@ A problem:
 - Hints: idea (what to think about), approach (which tool), outline (the steps in words, not the code).
 - The assignment combines this lesson with earlier ones and uses only what was taught before. It is Medium or Hard.
 
+### Files (Chapters 10 and 11)
+
+A program can be given files that are ready before it runs, and can write a file that is then checked.
+- `"files": { "marks.txt": "82\n67\n" }` on the problem: written into a fresh empty folder before each test runs
+  (names end in .txt, .csv or .py; a .py file is a module the program can import, 11.4). A test can give its own
+  `"files"` instead (hidden tests use other contents: an empty file, one line, many lines).
+- `"outFile": "report.txt"`: the file the program writes (10.2 on). After the run it is read back and added to the
+  output under the line `--- report.txt ---`, so each test's `out` is what the program prints, then that line, then
+  the file's lines. A program that does not make the file fails with "your program did not make the file report.txt".
+- Each example shows its input and then each file (File marks.txt, then its text); the Testcase tab shows them too.
+- The step-through can use files the same way: `"programs": { "main": { "code": "...", "files": { ... } } }`.
+- Nothing random and nothing that depends on today's date in any test output (random: use random.seed(n) given in the
+  problem, or check only what does not change; datetime: build dates from numbers the test gives).
+
 ## 5. Chapter 0 exercises
 
 Lessons 0.3 to 0.6 have exactly 6 exercises (Easy or Medium) and no assignment, with at least one of each type. No

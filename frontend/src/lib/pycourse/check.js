@@ -53,7 +53,7 @@ export function problemProblems(q, ctx) {
   const bad = [];
   const at = (s) => bad.push(`${q?.id || '?'}: ${s}`);
   if (!q || typeof q !== 'object') return ['not an object'];
-  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'given', 'fn', 'params', 'returns', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
+  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'given', 'fn', 'params', 'returns', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake', 'files', 'outFile'];
   for (const k of Object.keys(q)) if (!known.includes(k)) at(`unknown key ${k}`);
   if (q.kind !== ctx.kind) at(`kind must be ${ctx.kind}`);
   const levels = levelsOf(ctx.chapter);
@@ -66,6 +66,12 @@ export function problemProblems(q, ctx) {
   if (q.type === 'program') {
     if (!Array.isArray(q.tests) || q.tests.length < 1 || !q.tests.every((t) => typeof t?.in === 'string' && typeof t?.out === 'string')) at('tests: [{ in, out }] for a program');
     for (const k of ['fn', 'params', 'returns']) if (q[k] !== undefined) at(`${k}: only for a function`);
+    // PLAN PY Chapter 10: files ready before the program runs (the problem's, or a test's own), and a file it writes
+    const okFiles = (f) => f && typeof f === 'object' && !Array.isArray(f) && Object.keys(f).length > 0 && Object.entries(f).every(([n, t]) => /^[\w-]+\.(txt|csv|py)$/.test(n) && typeof t === 'string');
+    if (q.files !== undefined && !okFiles(q.files)) at('files: { "name.txt": "text" } (.txt, .csv or .py names)');
+    if ((q.tests || []).some((t) => t?.files !== undefined && !okFiles(t.files))) at('tests: a test\'s files are { "name.txt": "text" }');
+    if (q.outFile !== undefined && !(typeof q.outFile === 'string' && /^[\w-]+\.(txt|csv)$/.test(q.outFile))) at('outFile: the name of the file the program writes');
+    if (q.outFile && !(q.tests || []).every((t) => String(t?.out).includes(`--- ${q.outFile} ---`))) at(`tests: each out ends with "--- ${q.outFile} ---" and the file's lines`);
     if (q.given !== undefined) {
       if (!Array.isArray(q.given) || !q.given.every((g) => FN.test(g))) at('given: the names the program is given');
       if (readsInput(q.solution?.python)) at('given: a given-values problem does not read input');
@@ -84,11 +90,12 @@ export function problemProblems(q, ctx) {
     if (q.solution?.python && !new RegExp(`\\bdef ${q.fn}\\s*\\(`).test(q.solution.python)) at(`solution.python: def ${q.fn}(...)`);
   } else at('type: "program" or "function"');
   // examples: 3 of the tests (1 for a program that is given nothing and reads nothing: it has one right output)
-  const fixed = q.type === 'program' && q.given === undefined && !readsInput(q.solution?.python);
+  const usesFiles = Boolean(q.files || (q.tests || []).some((t) => t?.files));
+  const fixed = q.type === 'program' && q.given === undefined && !usesFiles && !readsInput(q.solution?.python);
   const want = fixed ? 1 : 3;
   if (fixed && q.tests?.length !== 1) at('tests: a program that reads nothing and is given nothing has exactly 1 test');
   if (!fixed && (q.tests?.length || 0) < MIN_TESTS) at(`tests: at least ${MIN_TESTS} (the 3 examples and hidden edge cases)`);
-  if (Array.isArray(q.tests) && new Set(q.tests.map((t) => JSON.stringify(q.type === 'program' ? t.in : t[0]))).size !== q.tests.length) at('tests: no two with the same input');
+  if (Array.isArray(q.tests) && new Set(q.tests.map((t) => JSON.stringify(q.type === 'program' ? [t.in, t.files || null] : t[0]))).size !== q.tests.length) at('tests: no two with the same input');
   if (!Array.isArray(q.examples) || q.examples.length !== want) at(`examples: exactly ${want}`);
   else {
     const idx = q.examples.map((e) => e?.test);

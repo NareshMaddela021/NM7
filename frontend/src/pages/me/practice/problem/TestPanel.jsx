@@ -66,7 +66,7 @@ export function Testcase({ p, cases, setCases, lang = 'python' }) {
   const { params } = signature(p);
   const k = Math.min(active, cases.length - 1);
   const c = cases[k];
-  const edit = (j, v) => setCases(cases.map((x, i) => (i === k ? { args: x.args.map((a, n) => (n === j ? v : a)) } : x)));
+  const edit = (j, v) => setCases(cases.map((x, i) => (i === k ? { ...x, args: x.args.map((a, n) => (n === j ? v : a)) } : x)));
   return (
     <div className="stack g12" data-testid="pp-testcase">
       <CaseTabs count={cases.length} active={k} setActive={setActive}
@@ -77,6 +77,11 @@ export function Testcase({ p, cases, setCases, lang = 'python' }) {
           <span className="small muted">{p.inputLabel || (lang === 'python' ? 'Input (what input() reads, one line each)' : 'Input (what your program reads, one line each)')}</span>
           <textarea className="input pp-arg pb-stdin" rows={Math.min(8, Math.max(2, String(c.args[0] ?? '').split('\n').length))} value={c.args[0] ?? ''} onChange={(e) => edit(0, e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" placeholder="(no input)" data-testid="pp-stdin" />
         </label>
+      )}
+      {c && p.kind === 'stdio' && c.files && (
+        <div className="stack g4" data-testid="pp-files">
+          {Object.entries(c.files).map(([name, text]) => <div key={name} className="stack g4"><span className="small muted">File {name} (ready before your program runs)</span><pre className="px-pre">{text || '(empty file)'}</pre></div>)}
+        </div>
       )}
       {c && p.kind !== 'stdio' && params.map((x, j) => (
         <label key={`${k}-${j}`} className="stack g4">

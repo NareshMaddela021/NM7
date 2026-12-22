@@ -1,0 +1,96 @@
+{
+ "lesson": "py-10-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "A CSV file is text: each line is a row, and commas separate the columns.",
+   "The first line is the header row with the column names. Loop over lines[1:] to skip it.",
+   "row.strip().split(\",\") gives a list of texts, one per column.",
+   "Every value is text: int() or float() it before maths, strip() it if it may have spaces.",
+   "Write a row as the values joined by commas, plus \"\\n\": \",\".join(values) + \"\\n\"."
+  ],
+  "syntax": [
+   {
+    "code": "row = \"Kiran,ECE,8.4\\n\"\ncells = row.strip().split(\",\")\nprint(cells)\nprint(float(cells[2]) + 0.5)",
+    "note": "Shows ['Kiran', 'ECE', '8.4'] then 8.9: values are texts until float() or int() turns them into numbers."
+   },
+   {
+    "code": "with open(\"buses.csv\") as f:\n    rows = f.readlines()\ncolumns = rows[0].strip().split(\",\")\nprint(columns)",
+    "note": "Shows the column names from the header row, like ['bus', 'from', 'to', 'fare']."
+   },
+   {
+    "code": "with open(\"buses.csv\") as f:\n    rows = f.readlines()\nfor row in rows[1:]:\n    cells = row.strip().split(\",\")\n    if int(cells[3]) < 100:\n        print(cells[0], cells[2])",
+    "note": "Prints the bus number and where it goes for every bus with a fare under 100, skipping the header row."
+   },
+   {
+    "code": "bill = [\"Pen\", \"10\", \"3\"]\nwith open(\"bill.csv\", \"w\") as f:\n    f.write(\"item,price,qty\\n\")\n    f.write(\",\".join(bill) + \"\\n\")",
+    "note": "Writes a header row and one row, Pen,10,3. join puts a comma between the values, not after the last one."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "int(parts[1]) on every line, header included",
+    "fix": "The header gives int(\"marks\"), a ValueError. Loop over lines[1:]."
+   },
+   {
+    "mistake": "Comparing values without strip(): the last value keeps its newline, like '82\\n'",
+    "fix": "'82\\n' == '82' is False. Strip the line before splitting."
+   },
+   {
+    "mistake": "Spaces after the commas, like Asha, 82",
+    "fix": "The value is ' 82' with a space. strip() each value, and write rows with no spaces after commas."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does \"Asha,ECE,8.5\".split(\",\") give?",
+   "options": [
+    "['Asha', 'ECE', '8.5']",
+    "['Asha,ECE,8.5']",
+    "['Asha', 'ECE', 8.5]"
+   ],
+   "answer": 0,
+   "explain": "split(\",\") cuts at each comma, and every piece is text, 8.5 included."
+  },
+  {
+   "q": "A CSV file has a header row and student rows. len(lines) is 6. How many students are there?",
+   "options": [
+    "6",
+    "5",
+    "7"
+   ],
+   "answer": 1,
+   "explain": "One of the 6 lines is the header row, so 5 lines are students."
+  },
+  {
+   "q": "parts = [\"Ravi\", \"67\"]. Which gives 77?",
+   "options": [
+    "parts[1] + 10",
+    "int(parts[1]) + 10",
+    "parts[2] + 10"
+   ],
+   "answer": 1,
+   "explain": "parts[1] is the text '67'. int() makes it the number 67 before adding 10."
+  },
+  {
+   "q": "Which loop skips the header row of lines?",
+   "options": [
+    "for line in lines:",
+    "for line in lines[0]:",
+    "for line in lines[1:]:"
+   ],
+   "answer": 2,
+   "explain": "lines[1:] is every line from the second one on, so the header at index 0 is left out."
+  },
+  {
+   "q": "f is open for writing. Which line writes the row Asha,82 correctly?",
+   "options": [
+    "f.write(\"Asha, 82\")",
+    "f.write(\"Asha,82\\n\")",
+    "f.write(\"Asha\" + \"82\" + \"\\n\")"
+   ],
+   "answer": 1,
+   "explain": "A row is the values with a comma between them, no spaces, and a newline at the end."
+  }
+ ]
+}

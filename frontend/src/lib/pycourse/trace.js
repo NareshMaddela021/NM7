@@ -11,6 +11,13 @@ export const TRACER = String.raw`
 import sys, json, io, types
 src = json.loads(sys.stdin.read())
 code, given = src["code"], src.get("input", "")
+# PLAN PY Chapter 10: the program's files, written into a fresh empty folder before it runs (as the browser does)
+import os, tempfile
+os.chdir(tempfile.mkdtemp(prefix="nm7-steps-"))
+sys.path.insert(0, os.getcwd())  # a module file given with the program (11.4) imports from here
+for _name, _text in (src.get("files") or {}).items():
+    with open(_name, "w", encoding="utf-8") as _f:
+        _f.write(_text)
 LIMIT = 300
 frames, shown, out = [], [], io.StringIO()
 
@@ -21,6 +28,12 @@ def value(v):
         return repr(round(v, 6))  # as Python shows it: 75.0 stays 75.0 (a JSON number would lose the .0)
     if isinstance(v, (list, tuple)):
         return [value(x) for x in v]
+    if isinstance(v, io.IOBase):  # an open file: its name and what it is open for, not <_io.TextIOWrapper ...>
+        if v.closed:
+            return "file " + str(getattr(v, "name", "")) + " (closed)"
+        mode = str(getattr(v, "mode", "r"))
+        how = "adding to" if "a" in mode else "writing" if "w" in mode else "reading"
+        return "file " + str(getattr(v, "name", "")) + " (open for " + how + ")"
     return repr(v)
 
 def names(f):
@@ -54,6 +67,7 @@ def tracer(f, event, arg):
             snap(state["prev"], f)
         if f.f_code.co_name == "<module>":
             state["prev"] = f.f_lineno
+            state["exc"] = False  # a caught error (try/except, 9.2) is over once the program goes on to a line
     elif event == "exception" and f.f_code.co_name == "<module>":
         state["exc"] = True
     elif event == "return" and f.f_code.co_name == "<module>" and state["prev"] is not None and not state.get("exc"):
@@ -116,7 +130,7 @@ export function bugOf(main, trap) {
 }
 
 /** A lesson with its recorded steps: code.python from programs.main, each step's frames (and revealFrames) from its
- *  run's trace, the mistake step's wrong line (bug). run(code, input) -> { frames } (python3, TRACER). Chapter 0
+ *  run's trace, the mistake step's wrong line (bug). run(code, input, files) -> { frames } (python3, TRACER; files: { name: text } ready before it runs). Chapter 0
  *  lessons (no programs) are left as they are. */
 export function fillPyLesson(lesson, run) {
   if (!lesson.programs?.main) return lesson;
@@ -125,7 +139,7 @@ export function fillPyLesson(lesson, run) {
     if (!traces[name]) {
       const p = lesson.programs[name];
       if (!p) throw new Error(`${lesson.id}: no program "${name}"`);
-      traces[name] = run(p.code, p.input || '').frames;
+      traces[name] = run(p.code, p.input || '', p.files || null).frames;
     }
     return traces[name];
   };

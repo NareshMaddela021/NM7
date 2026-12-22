@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { TRACER, fillPyLesson, pyLessonText } from '../src/lib/pycourse/trace.js';
 
 const DIR = fileURLToPath(new URL('../src/content/courses/py/lessons/', import.meta.url));
-const run = (code, input = '') => {
-  const r = spawnSync('python3', ['-I', '-c', TRACER], { input: JSON.stringify({ code, input }), encoding: 'utf8', timeout: 60000 });
+const run = (code, input = '', files = null) => {
+  const r = spawnSync('python3', ['-I', '-c', TRACER], { input: JSON.stringify({ code, input, files }), encoding: 'utf8', timeout: 60000 });
   if (r.status !== 0) throw new Error(r.stderr || 'python3 failed');
   return JSON.parse(r.stdout);
 };
