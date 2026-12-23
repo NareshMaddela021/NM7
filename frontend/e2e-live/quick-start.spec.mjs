@@ -171,7 +171,8 @@ for (const [label, opts] of SIZES) {
       expect(s).toMatchObject({ done: true, answers: { college: 'Govt Junior College', course: 'Intermediate MPC', looking: ['internship', 'live_project'], age: 'parent_asked' } });
     });
 
-    test('expert: expertise, years, services -> Your expert application, pending approval', async ({ page }) => {
+    // skipped: the expert portal left on 23 Dec 2026
+    test.skip('expert: expertise, years, services -> Your expert application, pending approval', async ({ page }) => {
       await seeded(page, `qs-exp-${label}`, ['expert']);
       await page.goto('/start/expert');
       await atStep(page, 'expertise');

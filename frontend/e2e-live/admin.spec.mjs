@@ -89,17 +89,7 @@ test('admin console shows real data (no samples), and every action is saved and 
     await expect(page.getByRole('cell', { name: actionWords(action), exact: true })).toBeVisible(); // plain words (Batch E item 48)
   }
 
-  // the expert sees the offered order in their portal and accepts it
-  const e = await browser.newContext();
-  const ep = await e.newPage();
-  await login(ep, ex);
-  await ep.waitForURL('**/expert');
-  // items 36, 37: the home greets the expert by name and shows the Earnings page's real number (no sample amount)
-  await expect(ep.getByRole('heading', { level: 1 })).toContainText('Hi Ravi');
-  await expect(ep.getByTestId('ex-earned')).toHaveText('₹0');
-  await ep.goto('/expert/orders');
-  await expect(ep.getByText(order).first()).toBeVisible();
-  await e.close();
+  // (the expert portal left on 23 Dec 2026: no expert-side check any more)
 });
 
 test('roles only see their sections; the setup page is closed once an admin exists', async ({ page }) => {
