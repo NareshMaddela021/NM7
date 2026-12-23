@@ -37,7 +37,6 @@ const Fixes = lazy(() => more().then((m) => ({ default: m.Fixes })));
 const Hire = lazy(() => more().then((m) => ({ default: m.Hire })));
 const Ready = lazy(() => more().then((m) => ({ default: m.Ready }))); // the readiness ring and More: in that chunk too (Batch C: room in the first download)
 const MoreScreen = lazy(() => more().then((m) => ({ default: m.More })));
-const Roles = lazy(() => import('./SimpleRoles')); // Phase 6 S1: the role finder
 const Setup = lazy(() => import('./SimpleChecklist')); // profile setup P4: the setup card and steps, one lazy chunk
 import '../../styles/simple.css';
 
@@ -183,7 +182,7 @@ export default function SimpleApp() {
         <Route path="practice" element={wait(<Practice {...screen} />)} />
         <Route path="fixes" element={wait(<Fixes {...screen} />)} />
         <Route path="hire" element={wait(<Hire {...screen} />)} />
-        <Route path="roles" element={wait(<Roles {...screen} />)} />
+        <Route path="roles" element={<Navigate to="/me/simple" replace />} />
         <Route path="setup" element={wait(<Setup {...screen} />)} />
         <Route path="jobs" element={wait(<Jobs {...screen} />)} />
         <Route path="jobs/:id" element={wait(<Apply {...screen} />)} />

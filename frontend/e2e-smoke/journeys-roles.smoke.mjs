@@ -12,8 +12,8 @@ const info = () => { try { return JSON.parse(readFileSync(join(STATE, 'info.json
 const ready = (who) => { const i = info(); const d = i.demos?.[who]; test.skip(!d?.ok, i.adminError ? `admin sign-in failed: ${i.adminError}` : d?.error ? `demo not opened: ${d.error}` : 'no live admin secrets'); return d; };
 const ALLOW404 = ['/api/me/offer', '/api/me/drive'];
 const ME = ['/me', '/me/orders', '/me/messages', '/me/profile', '/me/certificates', '/me/resumes', '/me/ats', '/me/covers', '/me/jobs', '/me/auto-apply/v2', '/me/auto-apply/v2',
-  '/me/hire', '/me/skill-checks', '/me/interviews', '/me/verification', '/me/roles', '/me/learn', '/me/practice', '/me/offer-check', '/me/feedback', '/me/programs', '/me/guidance',
-  '/me/progress', '/me/share', '/me/groups', '/me/launch', '/me/payments', '/me/upgrade', '/me/settings', '/me/help', '/me/drive', '/me/alumni', '/builder', '/jobs', '/start/jobseeker'];
+  '/me/hire', '/me/skill-checks', '/me/interviews', '/me/verification', '/me/learn', '/me/practice', '/me/offer-check', '/me/guidance',
+  '/me/progress', '/me/share', '/me/groups', '/me/payments', '/me/upgrade', '/me/settings', '/me/help', '/me/drive', '/me/alumni', '/builder', '/jobs', '/start/jobseeker'];
 
 /** Visits each path, then every menu link (header, nav, aside, footer) it finds under the same area. */
 async function sweep(page, r, paths, { area = /^\/(me|builder|jobs)/, skip = /^\/(api|admin|org\/|company|expert)/ } = {}) {
@@ -200,7 +200,7 @@ test.describe('journey student', () => {
     const r = recorder(ti, { role: 'student', signedIn: true, allow404: ALLOW404 });
     r.watch(page);
     const writes = await guard(page, { mode: 'log' });
-    await sweep(page, r, ['/me', '/me/learn', '/me/auto-apply/v2', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes', '/me/skill-checks', '/me/practice', '/me/roles', '/me/programs', '/start/student']);
+    await sweep(page, r, ['/me', '/me/learn', '/me/auto-apply/v2', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes', '/me/skill-checks', '/me/practice', '/start/student']);
     await setupCard(page, r, '/me');
     await setupCard(page, r, '/me/learn', { optional: true }); // the Auto Apply demo student is an older account without the student role: its home is /me
     r.finish(writes);

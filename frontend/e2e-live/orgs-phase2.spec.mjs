@@ -171,7 +171,7 @@ test('invite → accept → coordinator portal → approve → remind → export
   const ectx = await browser.newContext();
   const e = await ectx.newPage();
   await login(e, ex);
-  await e.waitForURL('**/expert**');
+  await e.waitForURL(/\/(me|expert)/); // the expert portal left (23 Dec 2026): an expert lands on /me
   await e.goto('/org');
   await expect(e.getByRole('heading', { name: 'Different account needed' })).toBeVisible();
   await expect(e).toHaveTitle('Different account needed · Nm7');

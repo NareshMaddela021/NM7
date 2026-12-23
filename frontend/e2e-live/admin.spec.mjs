@@ -17,8 +17,6 @@ test('admin console shows real data (no samples), and every action is saved and 
   const cust = email('cust');
   seed('customer', cust, 'Kiran Rao', PASSWORD);
   const order = seed('paid-order', cust, 'expert').id;
-  const ex = email('expert');
-  const expertId = seed('expert', ex, 'Ravi Kumar', PASSWORD, 'review').id;
 
   await adminLogin(page, owner, secret);
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
@@ -32,35 +30,25 @@ test('admin console shows real data (no samples), and every action is saved and 
   // clear labels: verified customers (all time) vs sign-ups in the period
   await expect(page.getByText('Verified customers')).toBeVisible();
   await expect(page.getByText(/sign-up\(s\) in this period/)).toBeVisible();
-  await expect(page.getByText(/paid order\(s\) without an expert/)).toBeVisible();
 
   // refunds: real empty state
   await page.getByRole('link', { name: 'Refunds & disputes' }).click();
   await expect(page.getByText('No refund requests waiting.')).toBeVisible();
 
-  // approve the expert application
-  await page.getByRole('link', { name: 'Experts' }).click();
-  await page.getByRole('button', { name: 'Ravi Kumar' }).click();
-  await page.getByRole('button', { name: 'Approve without test' }).click();
-  await expect(page.getByText('Approved', { exact: true }).first()).toBeVisible();
-  expect(emailsTo(ex).some((m) => m.includes('approved'))).toBe(true);
-  await closePanel(page); // the expert panel slides over the list: close it before using the menu
-
-  // offer the paid order to the expert
+  // the order shows up (no expert assignment any more: Expert rewrite left on 23 Dec 2026)
   await page.getByRole('link', { name: 'Orders' }).click();
   await page.getByRole('button', { name: order }).click();
-  await page.getByLabel('Offer to an expert').selectOption(expertId);
-  await page.getByRole('button', { name: 'Offer order' }).click();
-  await expect(page.getByText('Offered to the expert')).toBeVisible();
+  await expect(page.getByLabel('Offer to an expert')).toHaveCount(0);
 
   // change a price; the public price list follows
   await closePanel(page);
   await page.getByRole('link', { name: 'Settings & prices' }).click();
-  await page.getByLabel('Expert rewrite price in rupees').fill('899');
+  await expect(page.getByLabel('Expert rewrite price in rupees')).toHaveCount(0); // not sold any more
+  await page.getByLabel('Fix it yourself price in rupees').fill('89');
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByText('Saved — new orders use these prices')).toBeVisible();
   const prices = await page.evaluate(async (api) => (await fetch(`${api}/api/public/prices`)).json(), API);
-  expect(prices.plans.expert.price).toBe(899);
+  expect(prices.plans.diy.price).toBe(89);
 
   // customer ticket → reply from the console → customer sees it
   const c = await browser.newContext();
@@ -85,21 +73,11 @@ test('admin console shows real data (no samples), and every action is saved and 
   // audit log lists what we did
   await closePanel(page);
   await page.getByRole('link', { name: 'Team and access' }).click();
-  for (const action of ['expert.approve', 'order.assigned', 'settings.changed', 'ticket.replied']) {
+  for (const action of ['settings.changed', 'ticket.replied']) {
     await expect(page.getByRole('cell', { name: actionWords(action), exact: true })).toBeVisible(); // plain words (Batch E item 48)
   }
 
-  // the expert sees the offered order in their portal and accepts it
-  const e = await browser.newContext();
-  const ep = await e.newPage();
-  await login(ep, ex);
-  await ep.waitForURL('**/expert');
-  // items 36, 37: the home greets the expert by name and shows the Earnings page's real number (no sample amount)
-  await expect(ep.getByRole('heading', { level: 1 })).toContainText('Hi Ravi');
-  await expect(ep.getByTestId('ex-earned')).toHaveText('₹0');
-  await ep.goto('/expert/orders');
-  await expect(ep.getByText(order).first()).toBeVisible();
-  await e.close();
+  // (the expert portal left on 23 Dec 2026: no expert-side check any more)
 });
 
 test('roles only see their sections; the setup page is closed once an admin exists', async ({ page }) => {
