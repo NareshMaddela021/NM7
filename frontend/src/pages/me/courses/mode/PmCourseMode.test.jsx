@@ -91,7 +91,7 @@ describe('the AI product management course in the course mode', () => {
   });
 
   it('a lesson not written yet: its Practise is named Practice tasks and shows coming soon', async () => {
-    await show('/me/courses/pm/pm-4-1?part=practise');
+    await show('/me/courses/pm/pm-7-1?part=practise');
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
     expect(host.textContent).toContain('Practice tasks');
     expect(host.textContent).not.toContain('Prompt challenges');
