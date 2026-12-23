@@ -1,0 +1,1483 @@
+{
+ "lesson": "pe-5-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Messy hostel WhatsApp messages on one side, and on the other a neat table with columns name, room, from date and to date, filled from them."
+  },
+  "example": "A warden reads 50 leave messages written in 50 ways and copies the same four details from each into a register. Extraction asks the AI to do that copying.",
+  "name": "Pulling data out of text",
+  "definition": "Asking the AI to pull named details out of free text and return them as JSON with fixed keys, using null when a detail is missing.",
+  "usedIn": "Turning messages, emails, receipts and notices into rows of a sheet, at a college office or at any company."
+ },
+ "questions": [
+  {
+   "id": "pe-5-3-q1",
+   "display": "5.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Fee payment SMS",
+   "type": "prompt",
+   "prompt": "Students forward the bank SMS after paying fees, and the accounts office types the same three details from each one into a sheet. Write a prompt that pulls the amount, the payment date and the receipt number out of the SMS inside <sms> tags, and returns only JSON with those keys.",
+   "output": "Only JSON with three keys: amount, date and receipt_no.",
+   "samples": [
+    "Payment of Rs 45000 received on 12-07-2026 towards tuition fee. Receipt no R2231. - Accounts, Green Valley College (a made-up college)",
+    "Rs 12500 hostel fee paid on 03-08-2026. Receipt R2290. Thank you."
+   ],
+   "examples": [
+    {
+     "input": "Payment of Rs 45000 received on 12-07-2026 towards tuition fee. Receipt no R2231. - Accounts, Green Valley College (a made-up college)",
+     "answer": "{\"amount\": 45000, \"date\": \"12-07-2026\", \"receipt_no\": \"R2231\"}",
+     "explain": "Three keys, each value taken from the SMS, and nothing else around the JSON."
+    },
+    {
+     "input": "Rs 12500 hostel fee paid on 03-08-2026. Receipt R2290. Thank you.",
+     "answer": "{\"amount\": 12500, \"date\": \"03-08-2026\", \"receipt_no\": \"R2290\"}",
+     "explain": "The SMS is written differently, but the keys are the same, so it fits the same sheet."
+    },
+    {
+     "input": "Dear Kiran, we have received 8000 rupees for bus fee on 21-07-2026, receipt number R2301.",
+     "answer": "{\"amount\": 8000, \"date\": \"21-07-2026\", \"receipt_no\": \"R2301\"}",
+     "explain": "The amount is written as 8000 rupees here; the AI still finds it."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: pull details out of the SMS",
+     "hint": "Start with: Pull ... out of the SMS.",
+     "concepts": [
+      [
+       "pull",
+       "extract",
+       "take out",
+       "get",
+       "find",
+       "read"
+      ],
+      [
+       "sms",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "tags",
+     "text": "Points to the SMS inside <sms> tags",
+     "hint": "Say where the SMS is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "sms",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "fields",
+     "text": "Names the three fields: amount, date, receipt number",
+     "hint": "List the three details you want.",
+     "concepts": [
+      [
+       "amount",
+       "rupee",
+       "money"
+      ],
+      [
+       "date"
+      ],
+      [
+       "receipt"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON (Lesson 5.1).",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the JSON",
+     "hint": "Say: Return only JSON ...",
+     "concepts": [
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which three details does the accounts office type? Those are your fields.",
+    "Say where the SMS is: inside the <sms> tags.",
+    "End with: Return only JSON with the keys amount, date, receipt_no."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the amount, payment date and receipt number out of the SMS inside the <sms> tags.",
+     "Format: Return only JSON with the keys amount, date, receipt_no.",
+     "Data: <sms>, the SMS, then </sms>."
+    ],
+    "why": "Naming the three fields and their keys gives the same JSON for every SMS, however the bank wrote it. Only JSON means nothing extra to clean up before it goes into the sheet."
+   },
+   "reference": "Pull the amount, payment date and receipt number out of the SMS inside the <sms> tags. Return only JSON with the keys amount, date, receipt_no.\n<sms>\n...\n</sms>",
+   "refTokens": 40,
+   "mistake": "Asking what this SMS says: the AI writes a sentence, and someone still has to type the numbers by hand."
+  },
+  {
+   "id": "pe-5-3-q2",
+   "display": "5.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Placement drive email",
+   "type": "prompt",
+   "prompt": "The placement cell gets drive emails from many companies and wants one row per drive. Write a prompt that pulls the company name, the drive date, the venue and the minimum CGPA out of the email inside <email> tags, and returns only JSON.",
+   "output": "Only JSON with four keys: company, date, venue and min_cgpa.",
+   "samples": [
+    "Dear students, Nexora Tech (a made-up company) will hold a campus drive on 18-09-2026 in the Seminar Hall, Block A. Students with a CGPA of 7.0 and above can attend. Bring two copies of your resume. - Placement Cell",
+    "Brightpath Systems (a made-up company) is visiting on 02-10-2026. Venue: Main Auditorium. Eligibility: 6.5 CGPA, no backlogs."
+   ],
+   "examples": [
+    {
+     "input": "Dear students, Nexora Tech (a made-up company) will hold a campus drive on 18-09-2026 in the Seminar Hall, Block A. Students with a CGPA of 7.0 and above can attend. Bring two copies of your resume. - Placement Cell",
+     "answer": "{\"company\": \"Nexora Tech\", \"date\": \"18-09-2026\", \"venue\": \"Seminar Hall, Block A\", \"min_cgpa\": 7.0}",
+     "explain": "Four fields, and the line about the resume is left out because no key asks for it."
+    },
+    {
+     "input": "Brightpath Systems (a made-up company) is visiting on 02-10-2026. Venue: Main Auditorium. Eligibility: 6.5 CGPA, no backlogs.",
+     "answer": "{\"company\": \"Brightpath Systems\", \"date\": \"02-10-2026\", \"venue\": \"Main Auditorium\", \"min_cgpa\": 6.5}",
+     "explain": "A short email, the same four keys."
+    },
+    {
+     "input": "Quickserve Foods (a made-up company) drive on 25-10-2026, Room 204, CSE block. Minimum 6.0 CGPA.",
+     "answer": "{\"company\": \"Quickserve Foods\", \"date\": \"25-10-2026\", \"venue\": \"Room 204, CSE block\", \"min_cgpa\": 6.0}",
+     "explain": "The venue is copied as written."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: pull details out of the email",
+     "hint": "Start with: Pull ... out of the email.",
+     "concepts": [
+      [
+       "pull",
+       "extract",
+       "take out",
+       "get",
+       "find",
+       "read"
+      ],
+      [
+       "email",
+       "mail"
+      ]
+     ]
+    },
+    {
+     "id": "tags",
+     "text": "Points to the email inside <email> tags",
+     "hint": "Say where the email is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "email",
+       "mail"
+      ]
+     ]
+    },
+    {
+     "id": "company",
+     "text": "Names the company and the date",
+     "hint": "List the first two fields.",
+     "concepts": [
+      [
+       "company",
+       "firm",
+       "employer"
+      ],
+      [
+       "date",
+       "day"
+      ]
+     ]
+    },
+    {
+     "id": "venue",
+     "text": "Names the venue and the minimum CGPA",
+     "hint": "List the other two fields.",
+     "concepts": [
+      [
+       "venue",
+       "place",
+       "location",
+       "room",
+       "hall"
+      ],
+      [
+       "cgpa",
+       "gpa",
+       "eligibility"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for only JSON",
+     "hint": "Say: Return only JSON ...",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The placement cell wants one row per drive. What are the columns?",
+    "Four fields: company, date, venue, minimum CGPA.",
+    "Write: Pull ... out of the email inside the <email> tags. Return only JSON with the keys ..."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the company, drive date, venue and minimum CGPA out of the email inside the <email> tags.",
+     "Format: Return only JSON with the keys company, date, venue, min_cgpa.",
+     "Data: <email>, the email, then </email>."
+    ],
+    "why": "Each email is written in its own way, but the four keys are fixed, so every drive becomes one row with the same columns."
+   },
+   "reference": "Pull the company, drive date, venue and minimum CGPA out of the email inside the <email> tags. Return only JSON with the keys company, date, venue, min_cgpa.\n<email>\n...\n</email>",
+   "refTokens": 46
+  },
+  {
+   "id": "pe-5-3-q3",
+   "display": "5.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Lost and found post",
+   "type": "prompt",
+   "prompt": "Students post lost items in the college group, and the security office keeps a register. Some posts leave out a detail. Write a prompt that pulls the item, the place, the date and the phone number out of the post as JSON, uses null for any detail that is missing, and does not guess.",
+   "output": "JSON with four keys: item, place, date and phone, with null where the post does not say.",
+   "samples": [
+    "Lost my blue water bottle near the library yesterday, 15-09-2026. Call 9000000041.",
+    "Anyone seen a black calculator? Left it in the EEE lab. Please message Ravi."
+   ],
+   "examples": [
+    {
+     "input": "Lost my blue water bottle near the library yesterday, 15-09-2026. Call 9000000041.",
+     "answer": "{\"item\": \"blue water bottle\", \"place\": \"near the library\", \"date\": \"15-09-2026\", \"phone\": \"9000000041\"}",
+     "explain": "Every detail is in the post, so no null."
+    },
+    {
+     "input": "Anyone seen a black calculator? Left it in the EEE lab. Please message Ravi.",
+     "answer": "{\"item\": \"black calculator\", \"place\": \"EEE lab\", \"date\": null, \"phone\": null}",
+     "explain": "No date and no phone number, so both are null. The AI did not invent a number for Ravi."
+    },
+    {
+     "input": "Lost ID card, 2nd floor canteen. 9000000057.",
+     "answer": "{\"item\": \"ID card\", \"place\": \"2nd floor canteen\", \"date\": null, \"phone\": \"9000000057\"}",
+     "explain": "Only the date is missing."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: pull details out of the post",
+     "hint": "Start with: Pull ... out of the post.",
+     "concepts": [
+      [
+       "pull",
+       "extract",
+       "take out",
+       "get",
+       "find",
+       "read"
+      ],
+      [
+       "post",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "fields",
+     "text": "Names the fields: item, place, phone",
+     "hint": "List the details for the register.",
+     "concepts": [
+      [
+       "item",
+       "thing",
+       "object lost"
+      ],
+      [
+       "place",
+       "where",
+       "location"
+      ],
+      [
+       "phone",
+       "mobile",
+       "contact",
+       "number"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON.",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null when a detail is missing",
+     "hint": "Say what to write when a detail is not in the post (Lesson 5.2).",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "noguess",
+     "text": "Tells it not to guess",
+     "hint": "Add: Do not guess.",
+     "concepts": [
+      [
+       "guess",
+       "invent",
+       "make up",
+       "made up",
+       "assume"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Some posts leave out the date or the phone. What should the AI write then?",
+    "Use null for a missing detail, and tell the AI not to guess.",
+    "Write: Pull the item, place, date and phone out of the post as JSON. If a detail is missing, use null. Do not guess."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the item, place, date and phone number out of the lost-and-found post below.",
+     "Format: Return JSON with the keys item, place, date, phone.",
+     "Missing: If a detail is not in the post, use null. Do not guess."
+    ],
+    "why": "A wrong phone number in the register sends people to the wrong person. Null tells the security office the detail was never given."
+   },
+   "reference": "Pull the item, place, date and phone number out of the lost-and-found post below. Return JSON with the keys item, place, date, phone. If a detail is not in the post, use null. Do not guess.",
+   "refTokens": 48,
+   "mistake": "Leaving out the null line: the AI may write a phone number that looks real but belongs to nobody."
+  },
+  {
+   "id": "pe-5-3-q4",
+   "display": "5.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bus pass request",
+   "type": "prompt",
+   "prompt": "The transport office gets bus pass requests in the class group. It needs the name, roll number, route and stop spelled exactly as the student wrote them, because the stop names must match the route chart. Write a prompt that pulls these four out of the request inside <request> tags as JSON, copying each value exactly as written.",
+   "output": "JSON with four keys: name, roll_no, route and stop, each value copied as written.",
+   "samples": [
+    "Hi, I am Sai Teja, 23B114, need a pass for route 6, stop Kothapet X Road.",
+    "Bus pass please - Asha R, roll 22A081, route 3, getting in at Dilsukhnagar (near the temple)."
+   ],
+   "examples": [
+    {
+     "input": "Hi, I am Sai Teja, 23B114, need a pass for route 6, stop Kothapet X Road.",
+     "answer": "{\"name\": \"Sai Teja\", \"roll_no\": \"23B114\", \"route\": \"6\", \"stop\": \"Kothapet X Road\"}",
+     "explain": "The stop is copied exactly, X Road and all, so it matches the route chart."
+    },
+    {
+     "input": "Bus pass please - Asha R, roll 22A081, route 3, getting in at Dilsukhnagar (near the temple).",
+     "answer": "{\"name\": \"Asha R\", \"roll_no\": \"22A081\", \"route\": \"3\", \"stop\": \"Dilsukhnagar (near the temple)\"}",
+     "explain": "The AI did not tidy the stop name into something else."
+    },
+    {
+     "input": "Route 9, Moosapet stop. Kiran M, 24C009.",
+     "answer": "{\"name\": \"Kiran M\", \"roll_no\": \"24C009\", \"route\": \"9\", \"stop\": \"Moosapet\"}",
+     "explain": "The order in the message is different, but the keys are the same."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: pull details out of the request",
+     "hint": "Start with: Pull ... out of the request.",
+     "concepts": [
+      [
+       "pull",
+       "extract",
+       "take out",
+       "get",
+       "find",
+       "read"
+      ],
+      [
+       "request",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "tags",
+     "text": "Points to the request inside <request> tags",
+     "hint": "Say where the request is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "request",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "fields",
+     "text": "Names the fields: name, roll number, route, stop",
+     "hint": "List the four details.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "roll"
+      ],
+      [
+       "route",
+       "bus"
+      ],
+      [
+       "stop",
+       "stage",
+       "pickup"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON.",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "exact",
+     "text": "Asks to copy values exactly as written",
+     "hint": "Say how to copy the values: exactly as ...",
+     "concepts": [
+      [
+       "exactly",
+       "as written",
+       "as it is",
+       "as they appear",
+       "same spelling",
+       "word for word",
+       "do not change",
+       "don t change"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Four fields, and the stop name must match the route chart.",
+    "If the AI tidies Kothapet X Road into Kothapet Cross Road, the office cannot find it on the chart.",
+    "Add: Copy each value exactly as written."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the name, roll number, route and stop out of the request inside the <request> tags.",
+     "Format: Return JSON with the keys name, roll_no, route, stop.",
+     "Rule: Copy each value exactly as written."
+    ],
+    "why": "An AI likes to tidy words. Copy exactly keeps the stop name the same as on the chart, so nothing gets lost when the office looks it up."
+   },
+   "reference": "Pull the name, roll number, route and stop out of the request inside the <request> tags. Return JSON with the keys name, roll_no, route, stop. Copy each value exactly as written.\n<request>\n...\n</request>",
+   "refTokens": 49
+  },
+  {
+   "id": "pe-5-3-q5",
+   "display": "5.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Group canteen order",
+   "type": "prompt",
+   "prompt": "The class rep collects canteen orders in one message for the whole class. The canteen wants one row per order. Write a prompt that returns a JSON list with one object per order, with the keys name, item and quantity, and quantity as a number.",
+   "output": "A JSON list, one object per order: name, item, quantity (a number).",
+   "samples": [
+    "Ravi 2 samosa, Priya 1 tea, Kiran 3 idli",
+    "Asha - one masala dosa. Sai - two puffs and Teja one coffee."
+   ],
+   "examples": [
+    {
+     "input": "Ravi 2 samosa, Priya 1 tea, Kiran 3 idli",
+     "answer": "[{\"name\": \"Ravi\", \"item\": \"samosa\", \"quantity\": 2}, {\"name\": \"Priya\", \"item\": \"tea\", \"quantity\": 1}, {\"name\": \"Kiran\", \"item\": \"idli\", \"quantity\": 3}]",
+     "explain": "Three orders, three objects. Quantity is a number, not text."
+    },
+    {
+     "input": "Asha - one masala dosa. Sai - two puffs and Teja one coffee.",
+     "answer": "[{\"name\": \"Asha\", \"item\": \"masala dosa\", \"quantity\": 1}, {\"name\": \"Sai\", \"item\": \"puffs\", \"quantity\": 2}, {\"name\": \"Teja\", \"item\": \"coffee\", \"quantity\": 1}]",
+     "explain": "Numbers written as words become digits."
+    },
+    {
+     "input": "Priya 1 tea and 1 puff",
+     "answer": "[{\"name\": \"Priya\", \"item\": \"tea\", \"quantity\": 1}, {\"name\": \"Priya\", \"item\": \"puff\", \"quantity\": 1}]",
+     "explain": "One person, two items: two objects, so each row has one item."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: pull the orders out of the message",
+     "hint": "Say what to pull out.",
+     "concepts": [
+      [
+       "pull",
+       "extract",
+       "take out",
+       "get",
+       "find",
+       "read"
+      ],
+      [
+       "order"
+      ]
+     ]
+    },
+    {
+     "id": "list",
+     "text": "Asks for a JSON list",
+     "hint": "Many orders in one message: ask for a list.",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "list",
+       "array"
+      ]
+     ]
+    },
+    {
+     "id": "each",
+     "text": "Asks for one object per order",
+     "hint": "Say how many objects: one for each ...",
+     "concepts": [
+      [
+       "each",
+       "every",
+       "one object per",
+       "one per",
+       "per item",
+       "per order",
+       "for each order"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, item, quantity",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "name",
+       "student"
+      ],
+      [
+       "item",
+       "food",
+       "dish"
+      ],
+      [
+       "quantity",
+       "qty",
+       "count",
+       "how many"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Asks for the quantity as a number",
+     "hint": "Say the type of quantity (Lesson 5.2).",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "One message, many orders. One object would hold only the first.",
+    "Ask for a JSON list with one object per order.",
+    "Name the keys name, item, quantity, and say quantity is a number."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull every canteen order out of the class message below.",
+     "Format: Return a JSON list, one object per order, with the keys name, item, quantity.",
+     "Type: quantity is a number."
+    ],
+    "why": "A list with one object per order keeps every student's order, and a number for quantity lets the canteen add up how many samosas to make."
+   },
+   "reference": "Pull every canteen order out of the class message below. Return a JSON list, one object per order, with the keys name, item, quantity. Quantity is a number.",
+   "refTokens": 37,
+   "mistake": "Asking for one JSON object: the AI fills it with the first order and drops the rest."
+  },
+  {
+   "id": "pe-5-3-q6",
+   "display": "5.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Internship offer details",
+   "type": "prompt",
+   "prompt": "Students share internship offers in the department group, and the department keeps a record. Offers often leave out the stipend or the start date. Write a prompt that pulls the company, stipend per month, duration and start date out of the offer inside <offer> tags as JSON, with null for anything missing and no guessing.",
+   "output": "JSON with keys company, stipend, duration and start_date; null where the offer does not say.",
+   "samples": [
+    "Selected for a 2-month summer internship at Leafline Analytics (a made-up company), starting 01-05-2027. Stipend 8000 per month.",
+    "Got an internship at Tarang Media (a made-up company) for 6 weeks! Details will come later."
+   ],
+   "examples": [
+    {
+     "input": "Selected for a 2-month summer internship at Leafline Analytics (a made-up company), starting 01-05-2027. Stipend 8000 per month.",
+     "answer": "{\"company\": \"Leafline Analytics\", \"stipend\": 8000, \"duration\": \"2 months\", \"start_date\": \"01-05-2027\"}",
+     "explain": "Every field is in the offer."
+    },
+    {
+     "input": "Got an internship at Tarang Media (a made-up company) for 6 weeks! Details will come later.",
+     "answer": "{\"company\": \"Tarang Media\", \"stipend\": null, \"duration\": \"6 weeks\", \"start_date\": null}",
+     "explain": "No stipend and no date, so both are null. The AI did not guess a usual stipend."
+    },
+    {
+     "input": "Unpaid internship, Kavya Labs (a made-up company), 3 months, from 15-06-2027.",
+     "answer": "{\"company\": \"Kavya Labs\", \"stipend\": 0, \"duration\": \"3 months\", \"start_date\": \"15-06-2027\"}",
+     "explain": "Unpaid is stated, so the stipend is 0, not null: the text does say it."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the offer inside <offer> tags",
+     "hint": "Say where the offer text is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "offer",
+       "message",
+       "post"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the fields: company, stipend, duration, start date",
+     "hint": "List the four details.",
+     "concepts": [
+      [
+       "company",
+       "firm"
+      ],
+      [
+       "stipend",
+       "pay",
+       "salary"
+      ],
+      [
+       "duration",
+       "length",
+       "how long",
+       "period"
+      ],
+      [
+       "start",
+       "joining",
+       "begin"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON.",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null when a detail is missing",
+     "hint": "Say what to write when the offer does not give a detail.",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "noguess",
+     "text": "Tells it not to guess",
+     "hint": "Add: Do not guess.",
+     "concepts": [
+      [
+       "guess",
+       "invent",
+       "make up",
+       "made up",
+       "assume"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Some offers say nothing about the stipend. What should the record show then?",
+    "Null for a missing detail, and a line that stops guessing.",
+    "Write: ... If a detail is not in the offer, use null. Do not guess."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the company, stipend per month, duration and start date out of the offer inside the <offer> tags.",
+     "Format: Return JSON with the keys company, stipend, duration, start_date.",
+     "Missing: use null; do not guess."
+    ],
+    "why": "A guessed stipend in the record could mislead the next student. Null says the offer did not say, which is the truth."
+   },
+   "reference": "Pull the company, stipend per month, duration and start date out of the internship offer inside the <offer> tags. Return JSON with the keys company, stipend, duration, start_date. If a detail is not given, use null. Do not guess.\n<offer>\n...\n</offer>",
+   "refTokens": 61,
+   "mistake": "Leaving out the null line: the AI may fill a usual stipend such as 10000, and the record looks complete but is wrong."
+  },
+  {
+   "id": "pe-5-3-q7",
+   "display": "5.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Clean values from an event poster",
+   "type": "prompt",
+   "prompt": "The events team pulls details from club posters into a sheet that adds up fees and sorts by date. Posters write fees as Rs. 1,200/- and dates in every style. Write a prompt that pulls the event, date, fee and last date to register as JSON, with each fee as a number (no Rs or commas) and each date as DD-MM-YYYY.",
+   "output": "JSON with keys event, date, fee and last_date; fee a plain number, dates as DD-MM-YYYY.",
+   "samples": [
+    "Robotics workshop on 5th Oct 2026! Fee Rs. 1,200/-. Register by 28 Sept 2026.",
+    "Photography walk, Sunday 11-10-2026. Entry 150 rupees only. Last date to register: 9/10/2026."
+   ],
+   "examples": [
+    {
+     "input": "Robotics workshop on 5th Oct 2026! Fee Rs. 1,200/-. Register by 28 Sept 2026.",
+     "answer": "{\"event\": \"Robotics workshop\", \"date\": \"05-10-2026\", \"fee\": 1200, \"last_date\": \"28-09-2026\"}",
+     "explain": "Rs. 1,200/- became 1200, and both dates use one form."
+    },
+    {
+     "input": "Photography walk, Sunday 11-10-2026. Entry 150 rupees only. Last date to register: 9/10/2026.",
+     "answer": "{\"event\": \"Photography walk\", \"date\": \"11-10-2026\", \"fee\": 150, \"last_date\": \"09-10-2026\"}",
+     "explain": "150 rupees only became 150, and 9/10/2026 became 09-10-2026."
+    },
+    {
+     "input": "Quiz night, 2 November 2026, free entry, register by 31 Oct 2026.",
+     "answer": "{\"event\": \"Quiz night\", \"date\": \"02-11-2026\", \"fee\": 0, \"last_date\": \"31-10-2026\"}",
+     "explain": "Free entry is a fee of 0, still a number."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: pull details out of the poster",
+     "hint": "Say what to pull out of what.",
+     "concepts": [
+      [
+       "pull",
+       "extract",
+       "take out",
+       "get",
+       "find",
+       "read"
+      ],
+      [
+       "poster",
+       "event",
+       "notice",
+       "post"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: event, date, fee, last date",
+     "hint": "List the four keys.",
+     "concepts": [
+      [
+       "event",
+       "name"
+      ],
+      [
+       "date"
+      ],
+      [
+       "fee",
+       "amount",
+       "price",
+       "entry"
+      ],
+      [
+       "last date",
+       "last_date",
+       "deadline",
+       "register by"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Asks for the fee as a plain number",
+     "hint": "Say the type of fee: a number.",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    },
+    {
+     "id": "nosymbol",
+     "text": "Says no Rs, rupees or commas in the fee",
+     "hint": "Say what to drop from the fee.",
+     "concepts": [
+      [
+       "rs",
+       "rupee",
+       "comma",
+       "symbol",
+       "sign",
+       "unit",
+       "currency"
+      ]
+     ]
+    },
+    {
+     "id": "dateform",
+     "text": "Sets one date form: DD-MM-YYYY",
+     "hint": "Give one form for every date.",
+     "concepts": [
+      [
+       "yyyy",
+       "date format",
+       "same format",
+       "one format"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A sheet cannot add Rs. 1,200/-. What should the fee look like?",
+    "Fee: a number with digits only, no Rs or commas.",
+    "Dates: one form for all, DD-MM-YYYY."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the event, date, fee and last date to register out of the poster below.",
+     "Format: Return JSON with the keys event, date, fee, last_date.",
+     "Values: fee as a number with no Rs or commas; dates as DD-MM-YYYY."
+    ],
+    "why": "Free text writes values in many styles. Saying the exact form of each value means the sheet gets numbers it can add and dates it can sort."
+   },
+   "reference": "Pull the event, date, fee and last date to register out of the poster below. Return JSON with the keys event, date, fee, last_date. Fee is a number, no Rs or commas. Dates as DD-MM-YYYY.",
+   "refTokens": 49,
+   "mistake": "Not saying the form: the fee comes back as Rs. 1,200/- and the sheet treats it as text."
+  },
+  {
+   "id": "pe-5-3-q8",
+   "display": "5.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Exam timetable notice",
+   "type": "prompt",
+   "prompt": "The exam cell's notice mixes the exam dates with rules about hall tickets and phones. A student wants only the exams, as a list for a calendar app. Write a prompt that pulls every exam out of the notice inside <notice> tags as a JSON list, one object per exam with subject, date and time, and ignores the other lines.",
+   "output": "A JSON list, one object per exam: subject, date, time. No rules or other lines.",
+   "samples": [
+    "Mid-1 exams. 22-09-2026 10 am Engineering Maths. 23-09-2026 10 am Physics. Bring your hall ticket. Phones not allowed. 24-09-2026 2 pm English.",
+    "Lab exams: Python lab on 05-11-2026 at 9 am, Electronics lab on 06-11-2026 at 9 am. Wear your ID card."
+   ],
+   "examples": [
+    {
+     "input": "Mid-1 exams. 22-09-2026 10 am Engineering Maths. 23-09-2026 10 am Physics. Bring your hall ticket. Phones not allowed. 24-09-2026 2 pm English.",
+     "answer": "[{\"subject\": \"Engineering Maths\", \"date\": \"22-09-2026\", \"time\": \"10 am\"}, {\"subject\": \"Physics\", \"date\": \"23-09-2026\", \"time\": \"10 am\"}, {\"subject\": \"English\", \"date\": \"24-09-2026\", \"time\": \"2 pm\"}]",
+     "explain": "Three exams, three objects. The hall ticket and phone lines are left out."
+    },
+    {
+     "input": "Lab exams: Python lab on 05-11-2026 at 9 am, Electronics lab on 06-11-2026 at 9 am. Wear your ID card.",
+     "answer": "[{\"subject\": \"Python lab\", \"date\": \"05-11-2026\", \"time\": \"9 am\"}, {\"subject\": \"Electronics lab\", \"date\": \"06-11-2026\", \"time\": \"9 am\"}]",
+     "explain": "The ID card rule is not an exam, so it is not in the list."
+    },
+    {
+     "input": "Supplementary exam: Chemistry, 15-12-2026, 10 am. Fee must be paid by 01-12-2026.",
+     "answer": "[{\"subject\": \"Chemistry\", \"date\": \"15-12-2026\", \"time\": \"10 am\"}]",
+     "explain": "The fee date is not an exam; one exam, a list of one."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the notice inside <notice> tags",
+     "hint": "Say where the notice is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "notice",
+       "timetable"
+      ]
+     ]
+    },
+    {
+     "id": "list",
+     "text": "Asks for a JSON list",
+     "hint": "Many exams: ask for a list.",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "list",
+       "array"
+      ]
+     ]
+    },
+    {
+     "id": "each",
+     "text": "Asks for one object per exam",
+     "hint": "Say: one object per exam.",
+     "concepts": [
+      [
+       "each",
+       "every",
+       "one object per",
+       "one per",
+       "per item",
+       "per exam",
+       "for each exam"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: subject, date, time",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "subject",
+       "paper",
+       "exam name"
+      ],
+      [
+       "date",
+       "day"
+      ],
+      [
+       "time",
+       "session"
+      ]
+     ]
+    },
+    {
+     "id": "ignore",
+     "text": "Tells it to leave out the lines that are not exams",
+     "hint": "Say what to do with the rules about hall tickets and phones.",
+     "concepts": [
+      [
+       "ignore",
+       "skip",
+       "leave out",
+       "only exam",
+       "only the exam",
+       "not an exam",
+       "other lines",
+       "rules"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The notice has two kinds of lines: exams and rules. Which kind do you want?",
+    "A JSON list, one object per exam, with subject, date, time.",
+    "Add: Ignore lines that are not exams."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull every exam out of the notice inside the <notice> tags.",
+     "Format: Return a JSON list, one object per exam, with the keys subject, date, time.",
+     "Rule: Ignore lines that are not exams."
+    ],
+    "why": "Without the ignore line, the AI may try to fit Phones not allowed into an object. Saying what to skip keeps the list clean for the calendar."
+   },
+   "reference": "Pull every exam out of the notice inside the <notice> tags. Return a JSON list, one object per exam, with the keys subject, date, time. Ignore lines that are not exams.\n<notice>\n...\n</notice>",
+   "refTokens": 47
+  },
+  {
+   "id": "pe-5-3-q9",
+   "display": "5.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix a vague prompt: book sale posts",
+   "type": "prompt",
+   "prompt": "Seniors sell old textbooks in the book exchange group. A classmate's prompt in the editor gives a different answer every time. Rewrite it: pull the title, price, seller and phone out of the post inside <post> tags as only JSON, with the price as a number and null for anything missing.",
+   "output": "Only JSON with keys title, price, seller and phone; price a number; null where the post does not say.",
+   "samples": [
+    "Selling Engineering Drawing guide, good condition, 250 rupees. Call Ravi 9000000063.",
+    "Data Structures notes + textbook, Rs 300, Priya, 3rd year CSE."
+   ],
+   "examples": [
+    {
+     "input": "Selling Engineering Drawing guide, good condition, 250 rupees. Call Ravi 9000000063.",
+     "answer": "{\"title\": \"Engineering Drawing guide\", \"price\": 250, \"seller\": \"Ravi\", \"phone\": \"9000000063\"}",
+     "explain": "Every key is filled from the post, price is a number, and there is nothing else around the JSON."
+    },
+    {
+     "input": "Data Structures notes + textbook, Rs 300, Priya, 3rd year CSE.",
+     "answer": "{\"title\": \"Data Structures notes and textbook\", \"price\": 300, \"seller\": \"Priya\", \"phone\": null}",
+     "explain": "No phone in the post, so null."
+    },
+    {
+     "input": "Old Physics textbook, free to a first-year student.",
+     "answer": "{\"title\": \"Physics textbook\", \"price\": 0, \"seller\": null, \"phone\": null}",
+     "explain": "Free is a price of 0; the seller and phone are not given."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the post inside <post> tags",
+     "hint": "Say where the post is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "post",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: title, price, seller, phone",
+     "hint": "List the four details.",
+     "concepts": [
+      [
+       "title",
+       "book"
+      ],
+      [
+       "price",
+       "cost",
+       "amount"
+      ],
+      [
+       "seller",
+       "name"
+      ],
+      [
+       "phone",
+       "mobile",
+       "contact"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Asks for the price as a number",
+     "hint": "Say the type of price.",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null when a detail is missing",
+     "hint": "Say what to write when a detail is not in the post.",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only JSON",
+     "hint": "Say: Return only JSON ...",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Get the details from this does not say which details, in what shape. That is why the answer changes.",
+    "Name the four keys, ask for only JSON, and put the post inside tags.",
+    "Add the types: price is a number, and null for anything missing."
+   ],
+   "tutorial": {
+    "steps": [
+     "Find what is weak: no fields, no shape, no rule for missing details.",
+     "Task: Pull the title, price, seller and phone out of the book sale post inside the <post> tags.",
+     "Format: Return only JSON with the keys title, price, seller, phone.",
+     "Values: price as a number; use null if a detail is missing."
+    ],
+    "why": "The weak prompt leaves every choice to the AI, so each answer looks different. Fixed keys, types and a null rule make every post come out the same way."
+   },
+   "reference": "Pull the title, price, seller and phone out of the book sale post inside the <post> tags. Return only JSON with the keys title, price, seller, phone. Price is a number. Use null if a detail is missing.\n<post>\n...\n</post>",
+   "refTokens": 56,
+   "mistake": "Keeping get the details: the AI picks its own details and its own shape, so no two answers fit the same table.",
+   "starter": "Get the details from this book sale post."
+  },
+  {
+   "id": "pe-5-3-q10",
+   "display": "5.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Action points from meeting minutes",
+   "type": "prompt",
+   "prompt": "The coding club secretary types long meeting minutes. Most lines are discussion; a few are action points with a person and sometimes a deadline. Write a prompt that pulls only the action points out of the minutes inside <minutes> tags as a JSON list, one object per action point, with the keys action, owner and deadline, and null when no deadline is given.",
+   "output": "A JSON list, one object per action point: action, owner, deadline (null if not given). No discussion lines.",
+   "samples": [
+    "We talked about the hackathon theme. Many liked health ideas. Ravi will book the seminar hall by 10-10-2026. Priya to make the poster. Snacks were discussed, no decision.",
+    "Long talk about the website. Kiran will fix the sign-up page by Friday. Asha said the colours look old. Sai to collect member fees by 15-11-2026."
+   ],
+   "examples": [
+    {
+     "input": "We talked about the hackathon theme. Many liked health ideas. Ravi will book the seminar hall by 10-10-2026. Priya to make the poster. Snacks were discussed, no decision.",
+     "answer": "[{\"action\": \"Book the seminar hall\", \"owner\": \"Ravi\", \"deadline\": \"10-10-2026\"}, {\"action\": \"Make the poster\", \"owner\": \"Priya\", \"deadline\": null}]",
+     "explain": "Two action points. The talk about themes and snacks is left out, and Priya has no deadline, so null."
+    },
+    {
+     "input": "Long talk about the website. Kiran will fix the sign-up page by Friday. Asha said the colours look old. Sai to collect member fees by 15-11-2026.",
+     "answer": "[{\"action\": \"Fix the sign-up page\", \"owner\": \"Kiran\", \"deadline\": \"Friday\"}, {\"action\": \"Collect member fees\", \"owner\": \"Sai\", \"deadline\": \"15-11-2026\"}]",
+     "explain": "Asha's comment is an opinion, not an action point."
+    },
+    {
+     "input": "We discussed the budget. No decisions today.",
+     "answer": "[]",
+     "explain": "No action points, so an empty list. The AI did not invent one."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the minutes inside <minutes> tags",
+     "hint": "Say where the minutes are.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "minutes",
+       "notes"
+      ]
+     ]
+    },
+    {
+     "id": "list",
+     "text": "Asks for a JSON list, one object per action point",
+     "hint": "Ask for a list, one object for each action point.",
+     "concepts": [
+      [
+       "list",
+       "array"
+      ],
+      [
+       "each",
+       "every",
+       "one object per",
+       "one per",
+       "per item",
+       "per action",
+       "for each action"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: action, owner, deadline",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "action",
+       "todo",
+       "to do",
+       "work"
+      ],
+      [
+       "owner",
+       "person",
+       "who",
+       "responsible"
+      ],
+      [
+       "deadline",
+       "due",
+       "by when"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null when no deadline is given",
+     "hint": "Say what to write when a point has no deadline.",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "ignore",
+     "text": "Tells it to pull only the action points, not the discussion",
+     "hint": "Say what to leave out.",
+     "concepts": [
+      [
+       "ignore",
+       "skip",
+       "leave out",
+       "only the action",
+       "only action",
+       "discussion",
+       "not action"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Most lines are talk. Which lines do you want?",
+    "Ask for a JSON list, one object per action point, with action, owner, deadline.",
+    "Add: use null when there is no deadline, and ignore the discussion."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull only the action points out of the minutes inside the <minutes> tags; ignore the discussion.",
+     "Format: Return a JSON list, one object per action point, with the keys action, owner, deadline.",
+     "Missing: use null if no deadline is given."
+    ],
+    "why": "Minutes are mostly talk. Saying which lines count, the keys for each, and null for a missing deadline turns them into a to-do list nobody has to type."
+   },
+   "reference": "Pull only the action points out of the minutes inside the <minutes> tags; ignore the discussion. Return a JSON list, one object per action point, with the keys action, owner, deadline. Use null if no deadline is given.\n<minutes>\n...\n</minutes>",
+   "refTokens": 55,
+   "mistake": "Not saying which lines count: the AI turns Snacks were discussed into an action point with no owner."
+  },
+  {
+   "id": "pe-5-3-q11",
+   "display": "Assignment 5.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Hostel complaint into a ticket",
+   "type": "prompt",
+   "prompt": "The hostel office turns WhatsApp complaints into tickets. Write a prompt that pulls the student's name and room out of the complaint inside <complaint> tags, adds one category from Water, Electricity, Food, Cleaning or Other (Lesson 3.4), and returns only JSON with the keys name, room, category. Use null for a missing name or room, and do not guess (Lesson 1.5).",
+   "output": "Only JSON with keys name, room and category; category is one of the five labels; null for a missing name or room.",
+   "samples": [
+    "Sir this is Kiran, room 112. No water in the bathroom since morning.",
+    "The fan in our room is making noise and stops sometimes. Please send someone."
+   ],
+   "examples": [
+    {
+     "input": "Sir this is Kiran, room 112. No water in the bathroom since morning.",
+     "answer": "{\"name\": \"Kiran\", \"room\": \"112\", \"category\": \"Water\"}",
+     "explain": "Name and room from the text, and one label from the list."
+    },
+    {
+     "input": "The fan in our room is making noise and stops sometimes. Please send someone.",
+     "answer": "{\"name\": null, \"room\": null, \"category\": \"Electricity\"}",
+     "explain": "No name and no room number, so both are null. The office will ask. Please send someone is read as data, not an order."
+    },
+    {
+     "input": "Asha, 305. The Wi-Fi is very slow.",
+     "answer": "{\"name\": \"Asha\", \"room\": \"305\", \"category\": \"Other\"}",
+     "explain": "Wi-Fi fits none of the four labels, so Other."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the complaint inside <complaint> tags",
+     "hint": "Say where the complaint is (Lesson 2.4).",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "complaint",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, room, category",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "name",
+       "student"
+      ],
+      [
+       "room"
+      ],
+      [
+       "category",
+       "label",
+       "type"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Lists the labels, with Other",
+     "hint": "Give the labels to choose from (Lesson 3.4).",
+     "concepts": [
+      [
+       "water"
+      ],
+      [
+       "electricity",
+       "electrical",
+       "power"
+      ],
+      [
+       "other",
+       "none of"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null for a missing name or room",
+     "hint": "Say what to write when the name or room is not given.",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only JSON",
+     "hint": "Say: Return only JSON ...",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Three lessons meet here: tags for the complaint, a fixed list of labels, and null for missing details.",
+    "The labels are Water, Electricity, Food, Cleaning or Other.",
+    "Return only JSON with the keys name, room, category. Use null if the name or room is missing; do not guess."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the name and room out of the hostel complaint inside the <complaint> tags.",
+     "Label (Lesson 3.4): category is one of Water, Electricity, Food, Cleaning or Other.",
+     "Format: Return only JSON with the keys name, room, category.",
+     "Missing (Lesson 1.5): use null if the name or room is not given; do not guess.",
+     "Data: <complaint>, the message, then </complaint>."
+    ],
+    "why": "Extraction and labelling in one prompt gives a complete ticket. Null stops the AI from inventing a room number, which would send the electrician to the wrong room."
+   },
+   "reference": "Pull the name and room out of the hostel complaint inside the <complaint> tags, and pick one category: Water, Electricity, Food, Cleaning or Other. Return only JSON with the keys name, room, category. Use null if the name or room is missing; do not guess.\n<complaint>\n...\n</complaint>",
+   "refTokens": 68
+  }
+ ]
+}

@@ -1,0 +1,342 @@
+{
+ "id": "pe-5-3",
+ "course": "pe",
+ "chapter": 5,
+ "n": 3,
+ "title": "Pulling data out of text",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student writes a prompt that pulls named fields out of free text as JSON, uses null for missing details, and returns a list when the text holds many items.",
+ "words": [
+  {
+   "te": "సమాచారం వెలికితీత",
+   "en": "extraction",
+   "meaning": "Pulling fixed details out of free text, such as a name, a date and an amount."
+  },
+  {
+   "te": "స్వేచ్ఛా వచనం",
+   "en": "free text",
+   "meaning": "Text people write in their own way: a message, an email, a notice. It has no fixed shape."
+  },
+  {
+   "te": "వివరం",
+   "en": "field",
+   "meaning": "One detail you want from the text, with its own key, such as room or from_date."
+  },
+  {
+   "te": "జాబితా",
+   "en": "list (array)",
+   "meaning": "In JSON, square brackets that hold many objects of the same shape, one for each item found."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A pile of messages, no table",
+   "text": "The hostel warden gets 50 leave messages on WhatsApp every Friday. Each student writes in their own way. The warden wants a table: name, room, leaving date, return date. If you only ask an AI to read a message, it writes a friendly paragraph. Nice, but you cannot put 50 paragraphs into a table.",
+   "prompt": [
+    "Read this hostel message and tell me the details.",
+    "<message>Sir, Ravi from room 214. Going home on 14-11-2026, back on 17-11-2026.</message>"
+   ],
+   "newLine": null,
+   "answer": [
+    "Ravi from room 214 is going home.",
+    "He leaves on 14 November and returns on 17 November,",
+    "so he will be away for three nights."
+   ],
+   "tokens": 44,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 44 tokens",
+       "lines": [
+        "Read this hostel message and tell me the details.",
+        "<message>Sir, Ravi from room 214. Going home on 14-11-2026, back on 17-11-2026.</message>"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Ravi from room 214 is going home.",
+        "He leaves on 14 November and returns on 17 November,",
+        "so he will be away for three nights."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "concept",
+   "title": "Name the fields, ask for JSON",
+   "text": "Now say exactly which details to pull out, and give each one a key, as in Lessons 5.1 and 5.2. The message goes inside tags, as in Lesson 2.4. The answer is now one line of JSON with the same four keys every time, ready for a table.",
+   "prompt": [
+    "Pull the leave details out of the hostel message inside the <message> tags.",
+    "Return only JSON with the keys name, room, from_date, to_date.",
+    "<message>Sir, Ravi from room 214. Going home on 14-11-2026, back on 17-11-2026.</message>"
+   ],
+   "newLine": 1,
+   "answer": [
+    "{\"name\": \"Ravi\", \"room\": \"214\", \"from_date\": \"14-11-2026\", \"to_date\": \"17-11-2026\"}"
+   ],
+   "tokens": 66,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 66 tokens",
+       "lines": [
+        "Pull the leave details out of the hostel message inside the <message> tags.",
+        "Return only JSON with the keys name, room, from_date, to_date.",
+        "<message>Sir, Ravi from room 214. Going home on 14-11-2026, back on 17-11-2026.</message>"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Ravi\", \"room\": \"214\", \"from_date\": \"14-11-2026\", \"to_date\": \"17-11-2026\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "guess",
+   "title": "A message with a detail missing",
+   "text": "Priya's message says when she leaves, but not when she comes back. The prompt still asks for to_date. Guess what the AI puts there.",
+   "prompt": [
+    "Pull the leave details out of the hostel message inside the <message> tags.",
+    "Return only JSON with the keys name, room, from_date, to_date.",
+    "<message>Priya, room 108. Going home for Sankranti on 12-01-2027.</message>"
+   ],
+   "newLine": 2,
+   "answer": [
+    "{\"name\": \"Priya\", \"room\": \"108\", \"from_date\": \"12-01-2027\", \"to_date\": \"16-01-2027\"}"
+   ],
+   "guess": {
+    "question": "What will the AI put for to_date?",
+    "options": [
+     "null, because the date is not given",
+     "A date it makes up, such as 16-01-2027",
+     "It leaves the to_date key out"
+    ],
+    "answer": 1,
+    "explain": "The AI must fill every key, so it guesses a likely date: Sankranti ends around 16 January. The warden now thinks Priya is back on the 16th. That is a made-up fact, as in Lesson 1.5."
+   },
+   "tokens": 59,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 59 tokens",
+       "lines": [
+        "Pull the leave details out of the hostel message inside the <message> tags.",
+        "Return only JSON with the keys name, room, from_date, to_date.",
+        "<message>Priya, room 108. Going home for Sankranti on 12-01-2027.</message>"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 59 tokens",
+       "lines": [
+        "Pull the leave details out of the hostel message inside the <message> tags.",
+        "Return only JSON with the keys name, room, from_date, to_date.",
+        "<message>Priya, room 108. Going home for Sankranti on 12-01-2027.</message>"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Priya\", \"room\": \"108\", \"from_date\": \"12-01-2027\", \"to_date\": \"16-01-2027\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "result",
+   "title": "Missing means null",
+   "text": "Add one line: if a detail is not in the message, use null, and do not guess. Now to_date is null, and the warden knows to ask Priya. A null is honest. A guessed date looks real and is wrong.",
+   "prompt": [
+    "Pull the leave details out of the hostel message inside the <message> tags.",
+    "Return only JSON with the keys name, room, from_date, to_date.",
+    "If a detail is not in the message, use null. Do not guess.",
+    "<message>Priya, room 108. Going home for Sankranti on 12-01-2027.</message>"
+   ],
+   "newLine": 2,
+   "answer": [
+    "{\"name\": \"Priya\", \"room\": \"108\", \"from_date\": \"12-01-2027\", \"to_date\": null}"
+   ],
+   "tokens": 75,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 75 tokens",
+       "lines": [
+        "Pull the leave details out of the hostel message inside the <message> tags.",
+        "Return only JSON with the keys name, room, from_date, to_date.",
+        "If a detail is not in the message, use null. Do not guess.",
+        "<message>Priya, room 108. Going home for Sankranti on 12-01-2027.</message>"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Priya\", \"room\": \"108\", \"from_date\": \"12-01-2027\", \"to_date\": null}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "mistake",
+   "title": "A common mistake: two students, one object",
+   "text": "This message is about two students. The prompt asks for one set of keys, so the AI fills them for the first student only. Asha is lost, and the warden does not know she is away. When a text can hold many items, ask for a list with one object for each.",
+   "prompt": [
+    "Pull the leave details out of the hostel message inside the <message> tags.",
+    "Return only JSON with the keys name, room, from_date, to_date.",
+    "If a detail is not in the message, use null. Do not guess.",
+    "<message>Kiran (room 215) and Asha (room 309) going home on 20-12-2026, back on 27-12-2026.</message>"
+   ],
+   "newLine": null,
+   "answer": [
+    "{\"name\": \"Kiran\", \"room\": \"215\", \"from_date\": \"20-12-2026\", \"to_date\": \"27-12-2026\"}"
+   ],
+   "tokens": 87,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 87 tokens",
+       "lines": [
+        "Pull the leave details out of the hostel message inside the <message> tags.",
+        "Return only JSON with the keys name, room, from_date, to_date.",
+        "If a detail is not in the message, use null. Do not guess.",
+        "<message>Kiran (room 215) and Asha (room 309) going home on 20-12-2026, back on 27-12-2026.</message>"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Kiran\", \"room\": \"215\", \"from_date\": \"20-12-2026\", \"to_date\": \"27-12-2026\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pulling data out of text (extraction)",
+   "text": "Pulling fixed details out of free text is called extraction. Name each field with a key. Put the text inside tags. Ask for only JSON. Say null when a detail is missing, and do not guess. When the text can hold many items, ask for a list with one object for each. Then any message, written any way, becomes a row in your table.",
+   "prompt": [
+    "Pull the leave details of every student in the hostel message inside the <message> tags.",
+    "Return only a JSON list, one object per student, with the keys name, room, from_date, to_date.",
+    "If a detail is not in the message, use null. Do not guess.",
+    "<message>Kiran (room 215) and Asha (room 309) going home on 20-12-2026, back on 27-12-2026.</message>"
+   ],
+   "newLine": 1,
+   "answer": [
+    "[{\"name\": \"Kiran\", \"room\": \"215\", \"from_date\": \"20-12-2026\", \"to_date\": \"27-12-2026\"},",
+    " {\"name\": \"Asha\", \"room\": \"309\", \"from_date\": \"20-12-2026\", \"to_date\": \"27-12-2026\"}]"
+   ],
+   "tokens": 97,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 97 tokens",
+       "lines": [
+        "Pull the leave details of every student in the hostel message inside the <message> tags.",
+        "Return only a JSON list, one object per student, with the keys name, room, from_date, to_date.",
+        "If a detail is not in the message, use null. Do not guess.",
+        "<message>Kiran (room 215) and Asha (room 309) going home on 20-12-2026, back on 27-12-2026.</message>"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "[{\"name\": \"Kiran\", \"room\": \"215\", \"from_date\": \"20-12-2026\", \"to_date\": \"27-12-2026\"},",
+        " {\"name\": \"Asha\", \"room\": \"309\", \"from_date\": \"20-12-2026\", \"to_date\": \"27-12-2026\"}]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Extraction means pulling fixed details out of free text into the same shape every time.",
+  "Name every field with a key, and ask for only JSON with those keys.",
+  "Put the text inside tags so the AI knows where it starts and ends.",
+  "If a detail is not in the text, ask for null and say do not guess.",
+  "If the text can hold many items, ask for a list with one object for each."
+ ],
+ "recap": [
+  "Free text in, the same JSON keys out: then it fits a table.",
+  "A missing detail is null, never a guess.",
+  "Many items in one text: a list, one object per item."
+ ]
+}
