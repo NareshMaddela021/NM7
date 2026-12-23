@@ -1,0 +1,1435 @@
+{
+ "lesson": "pe-5-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An AI answer with Sure! before the JSON and a missing bracket at the end, a red error from a sheet tool, and the same answer fixed and read into a row."
+  },
+  "example": "A form with a word in the phone box gets sent back by the college office. Someone must fix just that box, without changing the rest of the form.",
+  "name": "Fixing broken output",
+  "definition": "Preventing JSON a program cannot read with only-JSON, exact keys and types, and fixing it with a repair prompt that names the error.",
+  "usedIn": "Any tool or sheet that reads AI answers: placement lists, fee records, attendance tools and company apps."
+ },
+ "questions": [
+  {
+   "id": "pe-5-4-q1",
+   "display": "5.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "No extra words: hall ticket details",
+   "type": "prompt",
+   "prompt": "The exam cell's tool reads the AI's JSON, but the AI keeps starting with Sure, here is your JSON, and the tool stops. Write a prompt that pulls the name, roll number and exam centre out of the hall ticket text inside <ticket> tags, and returns only the JSON, with no words before or after it.",
+   "output": "Only JSON with keys name, roll_no and centre: no greeting, no words after it.",
+   "samples": [
+    "Hall ticket. Name: Asha Reddy. Roll No: 23A0512. Centre: Block C, Room 12.",
+    "Candidate Ravi Kumar, roll number 22B0457, will write at the Main Block exam hall."
+   ],
+   "examples": [
+    {
+     "input": "Hall ticket. Name: Asha Reddy. Roll No: 23A0512. Centre: Block C, Room 12.",
+     "answer": "{\"name\": \"Asha Reddy\", \"roll_no\": \"23A0512\", \"centre\": \"Block C, Room 12\"}",
+     "explain": "The answer starts with an opening bracket and ends with a closing one. The tool can read all of it."
+    },
+    {
+     "input": "Candidate Ravi Kumar, roll number 22B0457, will write at the Main Block exam hall.",
+     "answer": "{\"name\": \"Ravi Kumar\", \"roll_no\": \"22B0457\", \"centre\": \"Main Block exam hall\"}",
+     "explain": "No Sure! and no Hope this helps!, only the JSON."
+    },
+    {
+     "input": "Priya S - 24C0033 - Seminar Hall 2",
+     "answer": "{\"name\": \"Priya S\", \"roll_no\": \"24C0033\", \"centre\": \"Seminar Hall 2\"}",
+     "explain": "A very short text, the same clean answer."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the hall ticket inside <ticket> tags",
+     "hint": "Say where the hall ticket text is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "ticket",
+       "hall ticket"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, roll number, centre",
+     "hint": "List the three details.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "roll"
+      ],
+      [
+       "centre",
+       "center",
+       "venue",
+       "hall"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON.",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the JSON",
+     "hint": "Say: Return only the JSON.",
+     "concepts": [
+      [
+       "only"
+      ]
+     ]
+    },
+    {
+     "id": "nowords",
+     "text": "Says no words before or after it",
+     "hint": "Say what must not be around the JSON.",
+     "concepts": [
+      [
+       "before",
+       "after",
+       "extra word",
+       "extra text",
+       "greeting",
+       "no other",
+       "nothing else",
+       "no words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The tool stops at the first word that is not JSON. Where do the extra words come from?",
+    "The AI adds friendly words when nobody says not to.",
+    "Add: Return only the JSON, with no words before or after it."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the name, roll number and exam centre out of the hall ticket inside the <ticket> tags.",
+     "Format: Return only the JSON, with no words before or after it."
+    ],
+    "why": "An AI is trained to be friendly, so it adds Sure! and Hope this helps! Saying no words before or after leaves only what the tool can read."
+   },
+   "reference": "Pull the name, roll number and exam centre out of the hall ticket inside the <ticket> tags. Return only the JSON, with no words before or after it.\n<ticket>\n...\n</ticket>",
+   "refTokens": 41,
+   "mistake": "Writing Give JSON without only: the JSON is right, but the friendly line before it still breaks the tool."
+  },
+  {
+   "id": "pe-5-4-q2",
+   "display": "5.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Repair a missing bracket: attendance",
+   "type": "prompt",
+   "prompt": "The AI's attendance answer was cut off, and the tool says the JSON is not valid. Write a repair prompt: fix the JSON inside <broken> tags so it is valid, keep every key and value the same, and return only the fixed JSON.",
+   "output": "Only the fixed JSON, with the same keys and values as before.",
+   "samples": [
+    "{\"roll_no\": \"23A044\", \"present\": 42, \"total\": 48",
+    "{\"roll_no\": \"22B310\", \"present\": 39, \"total\": 48,"
+   ],
+   "examples": [
+    {
+     "input": "{\"roll_no\": \"23A044\", \"present\": 42, \"total\": 48",
+     "answer": "{\"roll_no\": \"23A044\", \"present\": 42, \"total\": 48}",
+     "explain": "Only the closing bracket is added. 42 and 48 stay the same."
+    },
+    {
+     "input": "{\"roll_no\": \"22B310\", \"present\": 39, \"total\": 48,",
+     "answer": "{\"roll_no\": \"22B310\", \"present\": 39, \"total\": 48}",
+     "explain": "The extra comma at the end is removed, and the bracket is closed."
+    },
+    {
+     "input": "{\"roll_no\": \"24C101\" \"present\": 45, \"total\": 48}",
+     "answer": "{\"roll_no\": \"24C101\", \"present\": 45, \"total\": 48}",
+     "explain": "A missing comma between two keys is added. Nothing else changes."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "task",
+     "text": "Says the job: fix the JSON",
+     "hint": "Start with: Fix the JSON ...",
+     "concepts": [
+      [
+       "fix",
+       "repair",
+       "correct",
+       "mend",
+       "rewrite"
+      ],
+      [
+       "json"
+      ]
+     ]
+    },
+    {
+     "id": "tags",
+     "text": "Points to the broken JSON inside <broken> tags",
+     "hint": "Say where the broken answer is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "broken",
+       "output",
+       "answer"
+      ]
+     ]
+    },
+    {
+     "id": "valid",
+     "text": "Says the goal: valid JSON",
+     "hint": "Say what fixed means: so it is ...",
+     "concepts": [
+      [
+       "valid",
+       "readable",
+       "can be read",
+       "proper"
+      ]
+     ]
+    },
+    {
+     "id": "keep",
+     "text": "Says keep every key and value the same",
+     "hint": "Say what must not change.",
+     "concepts": [
+      [
+       "keep",
+       "same",
+       "unchanged",
+       "not change",
+       "don t change",
+       "do not change",
+       "no change"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the fixed JSON",
+     "hint": "Say: Return only ...",
+     "concepts": [
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The tool only needs the bracket closed. What else could the AI change if you do not stop it?",
+    "Say keep every key and value the same.",
+    "Write: Fix the JSON inside the <broken> tags so it is valid. Keep every key and value the same. Return only the fixed JSON."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Fix the JSON inside the <broken> tags so it is valid.",
+     "Rule: Keep every key and value the same.",
+     "Format: Return only the fixed JSON.",
+     "Data: <broken>, the broken answer, then </broken>."
+    ],
+    "why": "The tags mark the broken answer as data. Keep everything the same stops the AI from changing 42 classes to 43 while it fixes the bracket."
+   },
+   "reference": "Fix the JSON inside the <broken> tags so it is valid. Keep every key and value the same. Return only the fixed JSON.\n<broken>\n...\n</broken>",
+   "refTokens": 35
+  },
+  {
+   "id": "pe-5-4-q3",
+   "display": "5.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Amounts as numbers: canteen bills",
+   "type": "prompt",
+   "prompt": "The canteen's sheet adds up bills, but the AI writes the total as Rs 85, and the sheet cannot add text. Write a prompt that pulls the number of items and the total out of the bill inside <bill> tags as JSON, with both values as numbers: digits only, no Rs or commas.",
+   "output": "JSON with keys items and total, both plain numbers.",
+   "samples": [
+    "2 tea, 1 samosa. Total: Rs 45",
+    "Veg biryani x 12, curd rice x 8, total Rs. 1,160 for the class party order"
+   ],
+   "examples": [
+    {
+     "input": "2 tea, 1 samosa. Total: Rs 45",
+     "answer": "{\"items\": 3, \"total\": 45}",
+     "explain": "Rs is dropped, so 45 is a number the sheet can add."
+    },
+    {
+     "input": "Veg biryani x 12, curd rice x 8, total Rs. 1,160 for the class party order",
+     "answer": "{\"items\": 20, \"total\": 1160}",
+     "explain": "The comma and Rs are dropped; the total is 1160."
+    },
+    {
+     "input": "1 coffee - 20 rupees",
+     "answer": "{\"items\": 1, \"total\": 20}",
+     "explain": "Rupees is dropped too."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the bill inside <bill> tags",
+     "hint": "Say where the bill is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "bill",
+       "receipt"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: items, total",
+     "hint": "Name the two keys.",
+     "concepts": [
+      [
+       "items",
+       "count",
+       "number of items"
+      ],
+      [
+       "total",
+       "amount"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Says both values are numbers",
+     "hint": "Say the type of the values.",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    },
+    {
+     "id": "nosymbol",
+     "text": "Says no Rs or commas",
+     "hint": "Say what to drop from the total.",
+     "concepts": [
+      [
+       "rs",
+       "rupee",
+       "comma",
+       "symbol",
+       "sign",
+       "unit",
+       "currency"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON.",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The sheet can add 85, but not Rs 85. What do you need to say?",
+    "Say the type: both values are numbers.",
+    "Add: digits only, no Rs or commas."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the number of items and the total out of the bill inside the <bill> tags.",
+     "Format: Return JSON with the keys items, total.",
+     "Types: both are numbers, digits only, no Rs or commas."
+    ],
+    "why": "The AI copies what it sees. Saying the type and what to drop turns Rs 85 into 85, a number the sheet can add."
+   },
+   "reference": "Pull the number of items and the total out of the bill inside the <bill> tags. Return JSON with the keys items, total. Both are numbers: digits only, no Rs or commas.\n<bill>\n...\n</bill>",
+   "refTokens": 47
+  },
+  {
+   "id": "pe-5-4-q4",
+   "display": "5.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Exact key names: library returns",
+   "type": "prompt",
+   "prompt": "The library tool looks for the keys roll_no, book and return_date, but the AI keeps writing its own, like Book Name. Write a prompt that pulls these three out of the return slip inside <slip> tags as JSON, using exactly these keys and no others.",
+   "output": "JSON with exactly three keys: roll_no, book and return_date.",
+   "samples": [
+    "Returned: Basic Electronics, by roll 23A0901 on 04-09-2026.",
+    "Roll number 22B0118 gave back Engineering Chemistry, 06-09-2026, cover torn."
+   ],
+   "examples": [
+    {
+     "input": "Returned: Basic Electronics, by roll 23A0901 on 04-09-2026.",
+     "answer": "{\"roll_no\": \"23A0901\", \"book\": \"Basic Electronics\", \"return_date\": \"04-09-2026\"}",
+     "explain": "The keys are spelled exactly as the tool wants."
+    },
+    {
+     "input": "Roll number 22B0118 gave back Engineering Chemistry, 06-09-2026, cover torn.",
+     "answer": "{\"roll_no\": \"22B0118\", \"book\": \"Engineering Chemistry\", \"return_date\": \"06-09-2026\"}",
+     "explain": "No extra key for the torn cover: only the three keys."
+    },
+    {
+     "input": "Kiran, 24C0077, Data Structures, back on 10-09-2026",
+     "answer": "{\"roll_no\": \"24C0077\", \"book\": \"Data Structures\", \"return_date\": \"10-09-2026\"}",
+     "explain": "The name is not one of the keys, so it is left out."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the slip inside <slip> tags",
+     "hint": "Say where the return slip is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "slip",
+       "return"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: roll_no, book, return_date",
+     "hint": "Write the three keys as the tool wants them.",
+     "concepts": [
+      [
+       "roll"
+      ],
+      [
+       "book",
+       "title"
+      ],
+      [
+       "return"
+      ]
+     ]
+    },
+    {
+     "id": "exact",
+     "text": "Says to use exactly these keys",
+     "hint": "Say how strict the key names are.",
+     "concepts": [
+      [
+       "exactly",
+       "exact",
+       "these keys",
+       "same keys",
+       "spelled"
+      ]
+     ]
+    },
+    {
+     "id": "noothers",
+     "text": "Says no other keys",
+     "hint": "Say what to do with details that are not in your keys.",
+     "concepts": [
+      [
+       "no other",
+       "no extra",
+       "only these",
+       "no new",
+       "nothing else",
+       "no more",
+       "do not add",
+       "don t add"
+      ]
+     ]
+    },
+    {
+     "id": "json",
+     "text": "Asks for JSON",
+     "hint": "Say the answer is JSON.",
+     "concepts": [
+      [
+       "json"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The tool looks for book, and the AI wrote Book Name. Why did the AI pick its own name?",
+    "Nobody said the names were strict. Say: use exactly these keys.",
+    "Add: and no other keys, so the torn cover does not get its own key."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the roll number, book and return date out of the slip inside the <slip> tags.",
+     "Format: Return JSON using exactly the keys roll_no, book, return_date, and no other keys."
+    ],
+    "why": "A program finds values by key name. Exactly these keys and no others means every answer has the same three names the tool looks for."
+   },
+   "reference": "Pull the roll number, book and return date out of the slip inside the <slip> tags. Return JSON using exactly the keys roll_no, book, return_date, and no other keys.\n<slip>\n...\n</slip>",
+   "refTokens": 49,
+   "mistake": "Not saying exactly: the AI writes bookTitle one day and Book Name the next, and the tool finds neither."
+  },
+  {
+   "id": "pe-5-4-q5",
+   "display": "5.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Send the error back: club sign-up",
+   "type": "prompt",
+   "prompt": "The club's tool rejected the AI's JSON with the error: missing key phone. The sign-up did not give a phone number. Write a repair prompt that gives the AI the broken JSON inside <broken> tags and the error, asks it to add the missing key with null, keep everything else the same, and return only the JSON.",
+   "output": "Only the JSON, the same as before plus the phone key set to null.",
+   "samples": [
+    "{\"name\": \"Priya\", \"branch\": \"Civil\", \"year\": 2}",
+    "{\"name\": \"Sai\", \"branch\": \"Mech\", \"year\": 1}"
+   ],
+   "examples": [
+    {
+     "input": "{\"name\": \"Priya\", \"branch\": \"Civil\", \"year\": 2}",
+     "answer": "{\"name\": \"Priya\", \"branch\": \"Civil\", \"year\": 2, \"phone\": null}",
+     "explain": "The missing key is added with null. Nothing else changed."
+    },
+    {
+     "input": "{\"name\": \"Sai\", \"branch\": \"Mech\", \"year\": 1}",
+     "answer": "{\"name\": \"Sai\", \"branch\": \"Mech\", \"year\": 1, \"phone\": null}",
+     "explain": "The AI did not invent a phone number for Sai."
+    },
+    {
+     "input": "{\"name\": \"Asha\", \"branch\": \"IT\", \"year\": 3}",
+     "answer": "{\"name\": \"Asha\", \"branch\": \"IT\", \"year\": 3, \"phone\": null}",
+     "explain": "The same repair for any sign-up with no phone."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the broken JSON inside <broken> tags",
+     "hint": "Say where the broken answer is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "broken",
+       "output",
+       "answer"
+      ]
+     ]
+    },
+    {
+     "id": "error",
+     "text": "Gives the error message",
+     "hint": "Tell the AI what the tool said.",
+     "concepts": [
+      [
+       "error",
+       "problem",
+       "issue",
+       "rejected",
+       "failed",
+       "missing key"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks to add the missing key with null",
+     "hint": "Say what value the missing key gets.",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "keep",
+     "text": "Says keep everything else the same",
+     "hint": "Say what must not change.",
+     "concepts": [
+      [
+       "keep",
+       "same",
+       "unchanged",
+       "not change",
+       "don t change",
+       "do not change",
+       "no change"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the JSON",
+     "hint": "Say: Return only ...",
+     "concepts": [
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The tool already told you what is wrong. Pass that on.",
+    "The phone was never given, so its value is null (Lesson 5.2).",
+    "Add: keep everything else the same, and return only the JSON."
+   ],
+   "tutorial": {
+    "steps": [
+     "Error: The JSON inside the <broken> tags gave this error: missing key phone.",
+     "Fix: Add the key phone with the value null.",
+     "Rule: Keep everything else the same.",
+     "Format: Return only the JSON."
+    ],
+    "why": "The error message tells the AI exactly what to fix, so it does not have to guess. Null and keep-the-same stop it from inventing a phone number."
+   },
+   "reference": "The JSON inside the <broken> tags gave this error: missing key phone. Add phone with the value null. Keep everything else the same. Return only the JSON.\n<broken>\n...\n</broken>",
+   "refTokens": 41,
+   "mistake": "Not giving the error: the AI does not know what is wrong and may change the year or the branch instead."
+  },
+  {
+   "id": "pe-5-4-q6",
+   "display": "5.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Answer cut off: long feedback list",
+   "type": "prompt",
+   "prompt": "The AI's answer for 40 feedback forms stopped halfway, because it wrote long comments for each student. Write a prompt that returns a JSON list, one object per form, with only the keys roll_no, rating and summary, the rating as a number and each summary under 10 words, so the whole answer fits.",
+   "output": "A JSON list, one short object per form: roll_no, rating (a number), summary (under 10 words). No other keys.",
+   "samples": [
+    "23A001: 4 out of 5. Labs are good but the fans in Lab 2 do not work and it gets very hot after lunch.",
+    "23A002: rating 3. The teacher is good but goes too fast, and the notes are not shared on time before the exams."
+   ],
+   "examples": [
+    {
+     "input": "23A001: 4 out of 5. Labs are good but the fans in Lab 2 do not work and it gets very hot after lunch.",
+     "answer": "[{\"roll_no\": \"23A001\", \"rating\": 4, \"summary\": \"Good labs, but Lab 2 fans do not work.\"}]",
+     "explain": "Nine words, not the whole comment. Short values keep 40 objects short enough to finish."
+    },
+    {
+     "input": "23A002: rating 3. The teacher is good but goes too fast, and the notes are not shared on time before the exams.",
+     "answer": "[{\"roll_no\": \"23A002\", \"rating\": 3, \"summary\": \"Teaching too fast; notes shared late.\"}]",
+     "explain": "Rating is a number, and there is no extra key for the teacher."
+    },
+    {
+     "input": "23A003: 5. All good.",
+     "answer": "[{\"roll_no\": \"23A003\", \"rating\": 5, \"summary\": \"All good.\"}]",
+     "explain": "A summary can be shorter than 10 words."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "list",
+     "text": "Asks for a JSON list, one object per form",
+     "hint": "Ask for a list, one object for each form.",
+     "concepts": [
+      [
+       "list",
+       "array"
+      ],
+      [
+       "each",
+       "every",
+       "one object per",
+       "one per",
+       "per item",
+       "per form",
+       "for each form"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: roll_no, rating, summary",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "roll"
+      ],
+      [
+       "rating",
+       "score"
+      ],
+      [
+       "summary",
+       "summarise",
+       "summarize"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Says the rating is a number",
+     "hint": "Say the type of rating.",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    },
+    {
+     "id": "short",
+     "text": "Keeps each summary under 10 words",
+     "hint": "Give a word limit for the summary.",
+     "concepts": [
+      [
+       "10 word",
+       "under 10",
+       "short",
+       "brief",
+       "few words"
+      ]
+     ]
+    },
+    {
+     "id": "noothers",
+     "text": "Says only these keys, no others",
+     "hint": "Say no extra keys.",
+     "concepts": [
+      [
+       "no other",
+       "no extra",
+       "only these",
+       "no new",
+       "nothing else",
+       "no more",
+       "do not add",
+       "don t add",
+       "only the keys",
+       "only keys"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Why was the answer cut off? Look at how long each object was.",
+    "Fewer keys and shorter values make the whole answer shorter.",
+    "Ask for only roll_no, rating and summary, the summary under 10 words, and the rating as a number."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Read each feedback form below.",
+     "Format: Return a JSON list, one object per form, with only the keys roll_no, rating, summary.",
+     "Values: rating is a number; summary under 10 words."
+    ],
+    "why": "An AI can only write so much in one answer (Lessons 1.3 and 2.3). Short values and no extra keys keep 40 objects inside that limit, so the closing bracket is reached."
+   },
+   "reference": "Return a JSON list, one object per feedback form below, with only the keys roll_no, rating, summary. Rating is a number. Keep each summary under 10 words.",
+   "refTokens": 36,
+   "mistake": "Asking for the full comment in each object: the answer runs out of room and stops without a closing bracket."
+  },
+  {
+   "id": "pe-5-4-q7",
+   "display": "5.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Check before you answer: scholarship",
+   "type": "prompt",
+   "prompt": "Some answers for the scholarship list have a key missing or a number written as text. Write a prompt that pulls the name, family_income and eligible out of the application inside <application> tags as only JSON, with family_income a number and eligible true or false (true when the income is below 200000), and asks the AI to check its JSON against these rules before it answers (Lesson 4.3).",
+   "output": "Only JSON with keys name, family_income (a number) and eligible (true or false), checked before it is sent.",
+   "samples": [
+    "Name: Kiran Kumar. Father is a farmer. Family income: 1,20,000 per year.",
+    "Applicant Asha M, family income Rs 2,50,000 a year, mother is a teacher."
+   ],
+   "examples": [
+    {
+     "input": "Name: Kiran Kumar. Father is a farmer. Family income: 1,20,000 per year.",
+     "answer": "{\"name\": \"Kiran Kumar\", \"family_income\": 120000, \"eligible\": true}",
+     "explain": "The income is a number, and 120000 is below 200000, so true."
+    },
+    {
+     "input": "Applicant Asha M, family income Rs 2,50,000 a year, mother is a teacher.",
+     "answer": "{\"name\": \"Asha M\", \"family_income\": 250000, \"eligible\": false}",
+     "explain": "false is written without quotes, as true or false, not as text."
+    },
+    {
+     "input": "Ravi, income 1.8 lakh.",
+     "answer": "{\"name\": \"Ravi\", \"family_income\": 180000, \"eligible\": true}",
+     "explain": "1.8 lakh is 180000, a number."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the application inside <application> tags",
+     "hint": "Say where the application is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "application",
+       "form"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, family_income, eligible",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "income"
+      ],
+      [
+       "eligible",
+       "eligibility"
+      ]
+     ]
+    },
+    {
+     "id": "truefalse",
+     "text": "Says eligible is true or false",
+     "hint": "Say the two values eligible can have.",
+     "concepts": [
+      [
+       "true"
+      ],
+      [
+       "false"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Asks the AI to check its JSON before answering",
+     "hint": "Add a check line (Lesson 4.3).",
+     "concepts": [
+      [
+       "check",
+       "verify",
+       "make sure",
+       "confirm",
+       "review",
+       "test"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only JSON",
+     "hint": "Say: Return only JSON ...",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Mistakes slip in even with a good prompt. What did you learn in Lesson 4.3?",
+    "Ask the AI to check its own answer before it sends it.",
+    "Add: Before you answer, check that every key is there and family_income is a number."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull the name, family_income and eligible out of the application inside the <application> tags.",
+     "Format: Return only JSON. family_income is a number; eligible is true if it is below 200000, else false.",
+     "Check (Lesson 4.3): Before you answer, check every key and type."
+    ],
+    "why": "The check line makes the AI look at its JSON once more against your rules, so a missing key or a number written as text is caught before the tool sees it."
+   },
+   "reference": "Pull the name, family_income and eligible out of the application inside the <application> tags. Return only JSON. family_income is a number; eligible is true if it is below 200000, else false. Before you answer, check every key and type.\n<application>\n...\n</application>",
+   "refTokens": 60
+  },
+  {
+   "id": "pe-5-4-q8",
+   "display": "5.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "One list, not many objects: sports team",
+   "type": "prompt",
+   "prompt": "The sports tool expects one JSON list, but the AI wrote one object, then another, then another, with nothing around them. Write a prompt that pulls every player out of the team message inside <team> tags into one JSON list, one object per player, with the keys name, sport and year, and only the JSON.",
+   "output": "One JSON list holding one object per player: name, sport, year. Nothing else.",
+   "samples": [
+    "Cricket team: Ravi (2nd year), Sai (3rd year), Teja (1st year).",
+    "Kabaddi - Priya 2nd yr, Asha 4th yr. Athletics - Kiran 1st yr."
+   ],
+   "examples": [
+    {
+     "input": "Cricket team: Ravi (2nd year), Sai (3rd year), Teja (1st year).",
+     "answer": "[{\"name\": \"Ravi\", \"sport\": \"cricket\", \"year\": 2}, {\"name\": \"Sai\", \"sport\": \"cricket\", \"year\": 3}, {\"name\": \"Teja\", \"sport\": \"cricket\", \"year\": 1}]",
+     "explain": "One pair of square brackets around all three objects, so the tool reads one list."
+    },
+    {
+     "input": "Kabaddi - Priya 2nd yr, Asha 4th yr. Athletics - Kiran 1st yr.",
+     "answer": "[{\"name\": \"Priya\", \"sport\": \"kabaddi\", \"year\": 2}, {\"name\": \"Asha\", \"sport\": \"kabaddi\", \"year\": 4}, {\"name\": \"Kiran\", \"sport\": \"athletics\", \"year\": 1}]",
+     "explain": "Two sports, still one list."
+    },
+    {
+     "input": "Chess: Sai, 3rd year.",
+     "answer": "[{\"name\": \"Sai\", \"sport\": \"chess\", \"year\": 3}]",
+     "explain": "One player is still a list, with one object in it."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the team message inside <team> tags",
+     "hint": "Say where the message is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "team",
+       "message"
+      ]
+     ]
+    },
+    {
+     "id": "onelist",
+     "text": "Asks for one list",
+     "hint": "Say how many lists: one ...",
+     "concepts": [
+      [
+       "one list",
+       "single list",
+       "1 list",
+       "one array",
+       "single array",
+       "1 array",
+       "one json list",
+       "a single json"
+      ]
+     ]
+    },
+    {
+     "id": "each",
+     "text": "Asks for one object per player",
+     "hint": "Say: one object per player.",
+     "concepts": [
+      [
+       "each",
+       "every",
+       "one object per",
+       "one per",
+       "per item",
+       "per player",
+       "for each player"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, sport, year",
+     "hint": "List the three keys.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "sport",
+       "game"
+      ],
+      [
+       "year"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the JSON",
+     "hint": "Say: Return only ...",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The tool wants one thing to read. Three loose objects are three things.",
+    "Ask for one JSON list, with one object per player inside it.",
+    "Add the keys name, sport, year, and only the JSON."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task: Pull every player out of the team message inside the <team> tags.",
+     "Format: Return only one JSON list, one object per player, with the keys name, sport, year."
+    ],
+    "why": "Loose objects one after another are not valid JSON. One list around them all gives the tool a single thing it can read."
+   },
+   "reference": "Pull every player out of the team message inside the <team> tags. Return only one JSON list, one object per player, with the keys name, sport, year.\n<team>\n...\n</team>",
+   "refTokens": 42
+  },
+  {
+   "id": "pe-5-4-q9",
+   "display": "5.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix a prompt that keeps breaking",
+   "type": "prompt",
+   "prompt": "A classmate's prompt in the editor breaks the placement tool almost every day: extra words, its own key names, CGPA as text, made-up phone numbers. Rewrite it so the answer cannot break: the form inside <form> tags, exactly the keys name, branch, cgpa and phone, cgpa a number, null for anything missing, and only the JSON with nothing before or after it.",
+   "output": "Only JSON with keys name, branch, cgpa (a number) and phone, null where the form does not say.",
+   "samples": [
+    "Internship form. Name: Teja. Branch: ECE. CGPA: 8.6 / 10. Phone: 9000000081.",
+    "Form - Priya, IT, CGPA 7.2. (phone not filled)"
+   ],
+   "examples": [
+    {
+     "input": "Internship form. Name: Teja. Branch: ECE. CGPA: 8.6 / 10. Phone: 9000000081.",
+     "answer": "{\"name\": \"Teja\", \"branch\": \"ECE\", \"cgpa\": 8.6, \"phone\": \"9000000081\"}",
+     "explain": "Exact keys, cgpa a number, nothing around the JSON."
+    },
+    {
+     "input": "Form - Priya, IT, CGPA 7.2. (phone not filled)",
+     "answer": "{\"name\": \"Priya\", \"branch\": \"IT\", \"cgpa\": 7.2, \"phone\": null}",
+     "explain": "No phone, so null, not a made-up number."
+    },
+    {
+     "input": "Name Sai, Mech. CGPA awaited.",
+     "answer": "{\"name\": \"Sai\", \"branch\": \"Mech\", \"cgpa\": null, \"phone\": null}",
+     "explain": "CGPA awaited is not a number, so null."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the form inside <form> tags",
+     "hint": "Say where the form is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "form",
+       "application"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, branch, cgpa, phone",
+     "hint": "List the four keys.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "branch",
+       "department"
+      ],
+      [
+       "cgpa",
+       "gpa"
+      ],
+      [
+       "phone",
+       "mobile",
+       "contact"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Says cgpa is a number",
+     "hint": "Say the type of cgpa.",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null when a detail is missing",
+     "hint": "Say what to write when the form does not give a detail.",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the JSON",
+     "hint": "Say: Return only the JSON ...",
+     "concepts": [
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "List every way the answer broke. Each one needs one line in the prompt.",
+    "Extra words: only the JSON. Own key names: exactly these keys. CGPA as text: cgpa is a number.",
+    "Made-up phones: null if missing. And put the form inside tags."
+   ],
+   "tutorial": {
+    "steps": [
+     "Find what is weak: no keys, no types, no rule for missing details, nothing about extra words.",
+     "Task: Pull the details out of the form inside the <form> tags.",
+     "Keys: exactly name, branch, cgpa, phone; cgpa is a number.",
+     "Missing: use null.",
+     "Format: Return only the JSON, with nothing before or after it."
+    ],
+    "why": "Each line closes one way the answer broke. Together they leave the AI no room for extra words, other keys, text numbers or invented phones."
+   },
+   "reference": "Pull the details out of the form inside the <form> tags. Use exactly the keys name, branch, cgpa, phone. cgpa is a number. Use null if a detail is missing. Return only the JSON, with nothing before or after it.\n<form>\n...\n</form>",
+   "refTokens": 59,
+   "mistake": "Fixing only the extra words: the tool still breaks the next day on CGPA written as 8.6 / 10.",
+   "starter": "Give me the internship form details as JSON."
+  },
+  {
+   "id": "pe-5-4-q10",
+   "display": "5.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Repair three problems: placement shortlist",
+   "type": "prompt",
+   "prompt": "The AI's shortlist answer, inside <output> tags, has three problems: a sentence before the JSON, the key student instead of name, and cgpa written as text such as 8.2 CGPA. Write a repair prompt that fixes it to the keys name, branch and cgpa with cgpa a number, removes the extra text, keeps every value the same, and returns only the JSON.",
+   "output": "Only the fixed JSON: keys name, branch, cgpa (a number), with the same values as before.",
+   "samples": [
+    "Here is the shortlist: [{\"student\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": \"8.2 CGPA\"}]",
+    "Shortlisted students below. [{\"student\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": \"7.9 CGPA\"}, {\"student\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": \"8.0 CGPA\"}]"
+   ],
+   "examples": [
+    {
+     "input": "Here is the shortlist: [{\"student\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": \"8.2 CGPA\"}]",
+     "answer": "[{\"name\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": 8.2}]",
+     "explain": "The sentence is gone, student became name, and 8.2 CGPA became the number 8.2."
+    },
+    {
+     "input": "Shortlisted students below. [{\"student\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": \"7.9 CGPA\"}, {\"student\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": \"8.0 CGPA\"}]",
+     "answer": "[{\"name\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": 7.9}, {\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.0}]",
+     "explain": "Every object is fixed, and no name or branch changed."
+    },
+    {
+     "input": "Result: [{\"student\": \"Sai\", \"branch\": \"Civil\", \"cgpa\": \"6.9 CGPA\"}] Good luck!",
+     "answer": "[{\"name\": \"Sai\", \"branch\": \"Civil\", \"cgpa\": 6.9}]",
+     "explain": "Text before and after the JSON is removed."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the answer inside <output> tags",
+     "hint": "Say where the broken answer is.",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "output",
+       "broken",
+       "answer"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the right keys: name, branch, cgpa",
+     "hint": "List the keys it must use.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "branch"
+      ],
+      [
+       "cgpa",
+       "gpa"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Says cgpa is a number",
+     "hint": "Say the type of cgpa.",
+     "concepts": [
+      [
+       "number",
+       "numeric",
+       "integer",
+       "digit"
+      ]
+     ]
+    },
+    {
+     "id": "extra",
+     "text": "Asks to remove the extra text",
+     "hint": "Say what to do with the sentence around the JSON.",
+     "concepts": [
+      [
+       "remove",
+       "delete",
+       "drop",
+       "strip",
+       "only",
+       "nothing before",
+       "no words",
+       "no text"
+      ]
+     ]
+    },
+    {
+     "id": "keep",
+     "text": "Says keep every value the same",
+     "hint": "Say what must not change.",
+     "concepts": [
+      [
+       "keep",
+       "same",
+       "unchanged",
+       "not change",
+       "don t change",
+       "do not change",
+       "no change"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Three problems, three fixes. Name each one in the repair prompt.",
+    "Keys: name, branch, cgpa (rename student to name). Type: cgpa is a number.",
+    "Remove the text outside the JSON, keep every value the same, return only the JSON."
+   ],
+   "tutorial": {
+    "steps": [
+     "Find the three problems: a sentence before the JSON, the key student, cgpa as text.",
+     "Fix: Use the keys name, branch, cgpa; cgpa is a number.",
+     "Clean: Remove any text outside the JSON.",
+     "Rule: Keep every value the same. Return only the JSON."
+    ],
+    "why": "A repair prompt that names each problem fixes all three at once. Keep every value the same protects the real names and grades while the shape changes."
+   },
+   "reference": "Fix the answer inside the <output> tags. Use the keys name, branch, cgpa; cgpa is a number. Remove any text outside the JSON. Keep every value the same. Return only the JSON.\n<output>\n...\n</output>",
+   "refTokens": 51,
+   "mistake": "Not saying keep every value the same: while fixing cgpa, the AI may round 8.2 to 8 or change a branch."
+  },
+  {
+   "id": "pe-5-4-q11",
+   "display": "Assignment 5.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "A scholarship letter reader that never breaks",
+   "type": "prompt",
+   "prompt": "The scholarship cell reads letters from many trusts, and its tool must never break. Write a prompt that pulls the student name, the scheme, the amount and the last date out of the letter inside <letter> tags (Lessons 2.4 and 5.3); returns only the JSON with exactly those keys; uses null for anything missing (Lesson 5.2); and asks the AI to check its JSON before answering (Lesson 4.3).",
+   "output": "Only JSON with keys name, scheme, amount and last_date; null where the letter does not say; checked before it is sent.",
+   "samples": [
+    "Dear Asha, you are selected for the Vidya Jyothi Merit Scholarship (a made-up scheme) of Rs 25,000. Submit your bank details by 30-11-2026.",
+    "Congratulations Ravi! The Pragathi Trust (a made-up trust) will support your hostel fees this year. Details will follow."
+   ],
+   "examples": [
+    {
+     "input": "Dear Asha, you are selected for the Vidya Jyothi Merit Scholarship (a made-up scheme) of Rs 25,000. Submit your bank details by 30-11-2026.",
+     "answer": "{\"name\": \"Asha\", \"scheme\": \"Vidya Jyothi Merit Scholarship\", \"amount\": 25000, \"last_date\": \"30-11-2026\"}",
+     "explain": "Exact keys, every value from the letter, nothing around the JSON."
+    },
+    {
+     "input": "Congratulations Ravi! The Pragathi Trust (a made-up trust) will support your hostel fees this year. Details will follow.",
+     "answer": "{\"name\": \"Ravi\", \"scheme\": \"Pragathi Trust\", \"amount\": null, \"last_date\": null}",
+     "explain": "No amount and no date, so both are null. The AI did not guess a usual amount."
+    },
+    {
+     "input": "Kiran, your Sakthi Merit Award (a made-up scheme) of 10000 rupees is approved.",
+     "answer": "{\"name\": \"Kiran\", \"scheme\": \"Sakthi Merit Award\", \"amount\": 10000, \"last_date\": null}",
+     "explain": "Only the last date is missing."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tags",
+     "text": "Points to the letter inside <letter> tags",
+     "hint": "Say where the letter is (Lesson 2.4).",
+     "concepts": [
+      [
+       "tag",
+       "inside",
+       "between",
+       "within",
+       "enclosed",
+       "wrapped"
+      ],
+      [
+       "letter"
+      ]
+     ]
+    },
+    {
+     "id": "keys",
+     "text": "Names the keys: name, scheme, amount, last date",
+     "hint": "List the four keys.",
+     "concepts": [
+      [
+       "name",
+       "student"
+      ],
+      [
+       "scheme",
+       "scholarship",
+       "trust"
+      ],
+      [
+       "amount",
+       "money"
+      ],
+      [
+       "last date",
+       "last_date",
+       "deadline",
+       "due date"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Asks for null when a detail is missing",
+     "hint": "Say what to write when a detail is not in the letter (Lesson 5.2).",
+     "concepts": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Asks the AI to check its JSON before answering",
+     "hint": "Add a check line (Lesson 4.3).",
+     "concepts": [
+      [
+       "check",
+       "verify",
+       "make sure",
+       "confirm",
+       "review",
+       "test"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Asks for only the JSON",
+     "hint": "Say: Return only the JSON ...",
+     "concepts": [
+      [
+       "json"
+      ],
+      [
+       "only",
+       "nothing else",
+       "no other text",
+       "no extra text",
+       "no extra words"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Four lessons meet here: tags, extraction, null, and a check.",
+    "Name the four keys, ask for only the JSON, and say null for anything missing.",
+    "End with: Before you answer, check every key is there and nothing is outside the JSON."
+   ],
+   "tutorial": {
+    "steps": [
+     "Task (Lesson 5.3): Pull the name, scheme, amount and last date out of the letter inside the <letter> tags.",
+     "Format: Return only the JSON with exactly the keys name, scheme, amount, last_date; amount is a number.",
+     "Missing (Lesson 5.2): use null.",
+     "Check (Lesson 4.3): Before you answer, check every key and type.",
+     "Data: <letter>, the letter, then </letter>."
+    ],
+    "why": "Prevention and a self-check in one prompt: the keys and types stop most breaks, null stops guesses, and the check line catches what slips through."
+   },
+   "reference": "Pull the name, scheme, amount and last date out of the scholarship letter inside the <letter> tags. Return only the JSON with exactly the keys name, scheme, amount, last_date; amount is a number. Use null if a detail is missing. Before you answer, check every key and type.\n<letter>\n...\n</letter>",
+   "refTokens": 69
+  }
+ ]
+}

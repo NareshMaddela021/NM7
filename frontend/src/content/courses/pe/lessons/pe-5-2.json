@@ -1,0 +1,413 @@
+{
+ "id": "pe-5-2",
+ "course": "pe",
+ "chapter": 5,
+ "n": 2,
+ "title": "Giving a schema",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student gives the AI a schema: the keys, the type of each value, and null when a value is missing.",
+ "words": [
+  {
+   "te": "రూపురేఖ పట్టిక",
+   "en": "schema",
+   "meaning": "The list of keys the answer must have, with the type of each value."
+  },
+  {
+   "te": "రకం",
+   "en": "type",
+   "meaning": "The kind of value a key holds: text, number, true or false, or a list."
+  },
+  {
+   "te": "అవును / కాదు విలువ",
+   "en": "true or false",
+   "meaning": "A yes-or-no value, written true or false with no quotes."
+  },
+  {
+   "te": "జాబితా",
+   "en": "list",
+   "meaning": "Many values inside square brackets, with commas between them."
+  },
+  {
+   "te": "ఖాళీ విలువ (లేదు అని)",
+   "en": "null",
+   "meaning": "A special JSON value, with no quotes, that means not given."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The right keys, the wrong kind of value",
+   "text": "Kiran in the accounts office adds up every fee payment with a small program. The prompt from 5.1 gives JSON with the right keys. But look at amount: \"12,000 rupees\", in quotes, with a comma and a word. That is text, and a program cannot add text. The prompt fixed the keys but left the kind of value to the AI.",
+   "prompt": [
+    "Give the fee payment below as JSON with the keys name, amount and paid_on.",
+    "Reply with only the JSON.",
+    "Payment: Ravi paid the bus fee of 12,000 rupees on 3 July."
+   ],
+   "newLine": 0,
+   "answer": [
+    "{",
+    "  \"name\": \"Ravi\",",
+    "  \"amount\": \"12,000 rupees\",",
+    "  \"paid_on\": \"3 July\"",
+    "}"
+   ],
+   "tokens": 43,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 43 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with the keys name, amount and paid_on.",
+        "Reply with only the JSON.",
+        "Payment: Ravi paid the bus fee of 12,000 rupees on 3 July."
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{",
+        "  \"name\": \"Ravi\",",
+        "  \"amount\": \"12,000 rupees\",",
+        "  \"paid_on\": \"3 July\"",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "concept",
+   "title": "Give each key a type",
+   "text": "A schema is the list of keys with the type of value each key holds. JSON has four types you will use. Text goes in double quotes. A number has no quotes, no commas and no words: 12000. True or false is written without quotes: true. A list goes in square brackets. Now amount is a number the program can add, and late is true or false.",
+   "prompt": [
+    "Give the fee payment below as JSON with this schema:",
+    "name: text, amount: number, paid_on: text, late: true or false",
+    "Reply with only the JSON.",
+    "Payment: Ravi paid the bus fee of 12,000 rupees on 3 July. Last date: 30 June."
+   ],
+   "newLine": 1,
+   "answer": [
+    "{",
+    "  \"name\": \"Ravi\",",
+    "  \"amount\": 12000,",
+    "  \"paid_on\": \"3 July\",",
+    "  \"late\": true",
+    "}"
+   ],
+   "tokens": 63,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 63 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with this schema:",
+        "name: text, amount: number, paid_on: text, late: true or false",
+        "Reply with only the JSON.",
+        "Payment: Ravi paid the bus fee of 12,000 rupees on 3 July. Last date: 30 June."
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{",
+        "  \"name\": \"Ravi\",",
+        "  \"amount\": 12000,",
+        "  \"paid_on\": \"3 July\",",
+        "  \"late\": true",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "guess",
+   "title": "A payment with no date",
+   "text": "The next payment has no date. Our prompt asks for paid_on, but the fact is not there. Before you look at the answer, guess what the AI puts for paid_on.",
+   "prompt": [
+    "Give the fee payment below as JSON with this schema:",
+    "name: text, amount: number, paid_on: text, late: true or false",
+    "Reply with only the JSON.",
+    "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+   ],
+   "newLine": 3,
+   "answer": [
+    "{",
+    "  \"name\": \"Asha\",",
+    "  \"amount\": 25000,",
+    "  \"paid_on\": \"30 June\",",
+    "  \"late\": false",
+    "}"
+   ],
+   "guess": {
+    "question": "The payment has no date. What will the AI most likely put for paid_on?",
+    "options": [
+     "A made-up date, such as 30 June",
+     "It leaves out the whole answer",
+     "The word missing"
+    ],
+    "answer": 0,
+    "explain": "Nothing in the prompt says what to do when a value is missing. As you saw in Chapter 1, the AI fills the gap with a guess that looks real. Here it took the last date and called it the payment date."
+   },
+   "tokens": 59,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 59 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with this schema:",
+        "name: text, amount: number, paid_on: text, late: true or false",
+        "Reply with only the JSON.",
+        "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 59 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with this schema:",
+        "name: text, amount: number, paid_on: text, late: true or false",
+        "Reply with only the JSON.",
+        "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{",
+        "  \"name\": \"Asha\",",
+        "  \"amount\": 25000,",
+        "  \"paid_on\": \"30 June\",",
+        "  \"late\": false",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "result",
+   "title": "Null if missing",
+   "text": "We add one line: if a value is not given, use null. null is a special JSON value, written with no quotes, that means not given. Now paid_on is null, and so is late, because without a date nobody can say if it was late. Kiran's program can look for null and ask Asha for her receipt, instead of trusting a made-up date.",
+   "prompt": [
+    "Give the fee payment below as JSON with this schema:",
+    "name: text, amount: number, paid_on: text, late: true or false",
+    "If a value is not given, use null.",
+    "Reply with only the JSON.",
+    "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+   ],
+   "newLine": 2,
+   "answer": [
+    "{",
+    "  \"name\": \"Asha\",",
+    "  \"amount\": 25000,",
+    "  \"paid_on\": null,",
+    "  \"late\": null",
+    "}"
+   ],
+   "tokens": 69,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 69 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with this schema:",
+        "name: text, amount: number, paid_on: text, late: true or false",
+        "If a value is not given, use null.",
+        "Reply with only the JSON.",
+        "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{",
+        "  \"name\": \"Asha\",",
+        "  \"amount\": 25000,",
+        "  \"paid_on\": null,",
+        "  \"late\": null",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "mistake",
+   "title": "A common mistake: NA instead of null",
+   "text": "Here a student wrote: if a value is missing, write NA. The AI did. But \"NA\" in quotes is text, so paid_on looks like a real value. Worse, late should be true or false, and now it holds text, so the program that counts late payments breaks. JSON already has one value for not given: null, with no quotes. Use it.",
+   "prompt": [
+    "Give the fee payment below as JSON with this schema:",
+    "name: text, amount: number, paid_on: text, late: true or false",
+    "If a value is missing, write NA.",
+    "Reply with only the JSON.",
+    "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+   ],
+   "newLine": 2,
+   "answer": [
+    "{",
+    "  \"name\": \"Asha\",",
+    "  \"amount\": 25000,",
+    "  \"paid_on\": \"NA\",",
+    "  \"late\": \"NA\"",
+    "}"
+   ],
+   "tokens": 68,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 68 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with this schema:",
+        "name: text, amount: number, paid_on: text, late: true or false",
+        "If a value is missing, write NA.",
+        "Reply with only the JSON.",
+        "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{",
+        "  \"name\": \"Asha\",",
+        "  \"amount\": 25000,",
+        "  \"paid_on\": \"NA\",",
+        "  \"late\": \"NA\"",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A schema",
+   "text": "A schema tells the AI the keys, the type of each value (text, number, true or false, or a list) and what to do when a value is missing: use null. With a schema, every answer has the same keys and the same kinds of values, and nothing is made up to fill a gap.",
+   "prompt": [
+    "Give the fee payment below as JSON with this schema:",
+    "name: text, amount: number, paid_on: text, late: true or false",
+    "If a value is not given, use null.",
+    "Reply with only the JSON.",
+    "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+   ],
+   "newLine": null,
+   "answer": [
+    "{",
+    "  \"name\": \"Asha\",",
+    "  \"amount\": 25000,",
+    "  \"paid_on\": null,",
+    "  \"late\": null",
+    "}"
+   ],
+   "tokens": 69,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 69 tokens",
+       "lines": [
+        "Give the fee payment below as JSON with this schema:",
+        "name: text, amount: number, paid_on: text, late: true or false",
+        "If a value is not given, use null.",
+        "Reply with only the JSON.",
+        "Payment: Asha paid the hostel fee of 25,000 rupees. Last date: 30 June."
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{",
+        "  \"name\": \"Asha\",",
+        "  \"amount\": 25000,",
+        "  \"paid_on\": null,",
+        "  \"late\": null",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A schema is the list of keys with the type of each value, given in your prompt.",
+  "Four types: text in double quotes, a number with no quotes or commas, true or false with no quotes, and a list in square brackets.",
+  "Add: If a value is not given, use null. null has no quotes and means not given.",
+  "Without the null line, the AI may invent a value to fill the gap.",
+  "Use null, not NA or unknown in quotes: those look like real text."
+ ],
+ "recap": [
+  "Keys are not enough: give each key a type.",
+  "Numbers without quotes, true or false without quotes.",
+  "Null if missing, so nothing is invented."
+ ]
+}

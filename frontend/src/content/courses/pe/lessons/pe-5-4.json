@@ -1,0 +1,341 @@
+{
+ "id": "pe-5-4",
+ "course": "pe",
+ "chapter": 5,
+ "n": 4,
+ "title": "Fixing broken output",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student prevents broken JSON with only-JSON, exact keys and types, and writes a repair prompt that fixes one error without changing anything else.",
+ "words": [
+  {
+   "te": "పాడైన జవాబు",
+   "en": "broken output",
+   "meaning": "An AI answer a program cannot read, such as JSON with extra words or a missing bracket."
+  },
+  {
+   "te": "సరైన రూపంలోని JSON",
+   "en": "valid JSON",
+   "meaning": "JSON with every bracket, comma and quote in place, so a program can read it."
+  },
+  {
+   "te": "దోష సందేశం",
+   "en": "error message",
+   "meaning": "The line a program shows when it cannot read an answer, such as missing key phone."
+  },
+  {
+   "te": "సరిచేసే సూచన",
+   "en": "repair prompt",
+   "meaning": "A second prompt that gives the AI its broken answer and the error, and asks it to fix only that."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Right JSON, wrong answer",
+   "text": "The placement cell's sheet tool reads the AI's answer and adds a row. It can only read pure JSON. Here the JSON inside is right, but the answer starts with Sure! The tool reads the first word, finds it is not JSON, and stops with an error. An answer a program cannot read is called broken output.",
+   "prompt": [
+    "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+    "Give JSON with the keys name, branch, cgpa.",
+    "<message>Hi, I am Asha, ECE, CGPA 8.4.</message>"
+   ],
+   "newLine": null,
+   "answer": [
+    "Sure! Here is the JSON you asked for:",
+    "{\"name\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": \"8.4\"}",
+    "Let me know if you need anything else!"
+   ],
+   "tokens": 54,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 54 tokens",
+       "lines": [
+        "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+        "Give JSON with the keys name, branch, cgpa.",
+        "<message>Hi, I am Asha, ECE, CGPA 8.4.</message>"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Sure! Here is the JSON you asked for:",
+        "{\"name\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": \"8.4\"}",
+        "Let me know if you need anything else!"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "concept",
+   "title": "Fix 1: only the JSON",
+   "text": "The first fix goes in the prompt itself. Say: Return only the JSON, with no words before or after it. Now the answer starts with an opening bracket and ends with a closing one, and the tool can read it.",
+   "prompt": [
+    "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+    "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+    "<message>Hi, I am Asha, ECE, CGPA 8.4.</message>"
+   ],
+   "newLine": 1,
+   "answer": [
+    "{\"name\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": \"8.4\"}"
+   ],
+   "tokens": 65,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 65 tokens",
+       "lines": [
+        "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+        "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+        "<message>Hi, I am Asha, ECE, CGPA 8.4.</message>"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Asha\", \"branch\": \"ECE\", \"cgpa\": \"8.4\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "guess",
+   "title": "A value in the wrong type",
+   "text": "A new message comes in. Ravi writes his CGPA as 7.9 out of 10. The prompt says nothing about the type of cgpa. Guess what the AI puts there.",
+   "prompt": [
+    "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+    "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+    "<message>Ravi here, CSE, my CGPA is 7.9 out of 10.</message>"
+   ],
+   "newLine": 2,
+   "answer": [
+    "{\"name\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": \"7.9 out of 10\"}"
+   ],
+   "guess": {
+    "question": "What will the AI put for cgpa?",
+    "options": [
+     "7.9, a number",
+     "7.9 out of 10, as text",
+     "null"
+    ],
+    "answer": 1,
+    "explain": "Nobody said cgpa is a number, so the AI copies the words. Now the sheet cannot sort students by CGPA. The JSON is valid, but the value is the wrong type."
+   },
+   "tokens": 67,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 67 tokens",
+       "lines": [
+        "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+        "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+        "<message>Ravi here, CSE, my CGPA is 7.9 out of 10.</message>"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 67 tokens",
+       "lines": [
+        "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+        "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+        "<message>Ravi here, CSE, my CGPA is 7.9 out of 10.</message>"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": \"7.9 out of 10\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "result",
+   "title": "Fix 2: say the type",
+   "text": "Add the type, as in Lesson 5.2: cgpa is a number, digits only. Now the value is 7.9, and the sheet can sort. Saying the exact keys and types stops most broken output before it starts.",
+   "prompt": [
+    "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+    "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+    "cgpa is a number, digits only.",
+    "<message>Ravi here, CSE, my CGPA is 7.9 out of 10.</message>"
+   ],
+   "newLine": 2,
+   "answer": [
+    "{\"name\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": 7.9}"
+   ],
+   "tokens": 76,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 76 tokens",
+       "lines": [
+        "Pull the student's name, branch and CGPA out of the message inside the <message> tags.",
+        "Return only the JSON, with no words before or after it. Use the keys name, branch, cgpa.",
+        "cgpa is a number, digits only.",
+        "<message>Ravi here, CSE, my CGPA is 7.9 out of 10.</message>"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Ravi\", \"branch\": \"CSE\", \"cgpa\": 7.9}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "mistake",
+   "title": "A common mistake: just say fix it",
+   "text": "One answer was cut off and the closing bracket is missing. A student sends only: Fix this JSON. The AI adds the bracket, but it also adds words again, and a phone key with a number nobody gave. A vague fix request lets the AI change anything.",
+   "prompt": [
+    "Fix this JSON.",
+    "{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Sure! Here is the fixed JSON:",
+    "{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1, \"phone\": \"9000000072\"}"
+   ],
+   "tokens": 25,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 25 tokens",
+       "lines": [
+        "Fix this JSON.",
+        "{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Sure! Here is the fixed JSON:",
+        "{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1, \"phone\": \"9000000072\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fixing broken output (a repair prompt)",
+   "text": "Broken output is an answer a program cannot read: words around the JSON, wrong keys, wrong types, a missing bracket. First prevent it: only the JSON, exact keys, types. When it still breaks, send a repair prompt: the broken answer inside tags, the error message, fix only that, keep everything else the same, return only the JSON.",
+   "prompt": [
+    "The JSON inside the <broken> tags gave this error: the closing bracket is missing.",
+    "Fix only that error. Keep every key and value the same. Do not add keys.",
+    "Return only the fixed JSON.",
+    "<broken>{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1</broken>"
+   ],
+   "newLine": 0,
+   "answer": [
+    "{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1}"
+   ],
+   "tokens": 68,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 68 tokens",
+       "lines": [
+        "The JSON inside the <broken> tags gave this error: the closing bracket is missing.",
+        "Fix only that error. Keep every key and value the same. Do not add keys.",
+        "Return only the fixed JSON.",
+        "<broken>{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1</broken>"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "{\"name\": \"Kiran\", \"branch\": \"EEE\", \"cgpa\": 8.1}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Broken output is an answer a program cannot read: extra words, wrong keys, wrong types, missing brackets.",
+  "Prevent it in the prompt: only the JSON, no words before or after, exact keys, and the type of each value.",
+  "Keep answers short so they are not cut off: only the keys you need, short values.",
+  "When it still breaks, send a repair prompt: the broken answer inside tags and the error message.",
+  "In a repair prompt, say fix only that error and keep every key and value the same."
+ ],
+ "recap": [
+  "Valid JSON can still be wrong: check the keys and the types too.",
+  "Prevent first, then repair.",
+  "A repair prompt names the error and changes nothing else."
+ ]
+}
