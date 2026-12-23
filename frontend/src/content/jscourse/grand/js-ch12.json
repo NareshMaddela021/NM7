@@ -1,0 +1,87 @@
+{
+ "chapter": "js-ch12",
+ "finished": true,
+ "problem": {
+  "id": "js-ch12-grand",
+  "display": "Grand assignment 12",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Cricket scoreboard",
+  "prompt": "Make a cricket scoreboard. Use one click listener on #pad and event.target (a click on the pad itself does nothing). The buttons 0, 1, 2, 4, 6 and W are balls: keep each in an array and add an li with the button's text at the end of #balls, with the class four for 4, six for 6 and out for W. After 10 wickets, balls are ignored. Undo takes off the last ball and its li (with no balls it does nothing). After every click show #score as runs/wickets, like 13/1, #overs as Overs: whole overs.balls, like Overs: 1.2 for 8 balls, and #msg: All out at 10 wickets, else End of over N when the balls make exactly N overs (N above 0), else empty. On the form #team's submit, stop the reload; a trimmed name that is not empty becomes the text of #title; empty the box.",
+  "type": "program",
+  "web": true,
+  "files": {
+   "index.html": "<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">0/0</p>\n<p id=\"overs\">Overs: 0.0</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\"></ul>\n<p id=\"msg\"></p>"
+  },
+  "outFile": "index.html",
+  "tests": [
+   {
+    "in": "click #r4\nclick #r1\nclick #w\nclick #r6\nclick #r0\nclick #r2\nclick #r1\nclick #r1",
+    "out": "--- index.html ---\n<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">15/1</p>\n<p id=\"overs\">Overs: 1.2</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li class=\"four\">4</li>\n  <li>1</li>\n  <li class=\"out\">W</li>\n  <li class=\"six\">6</li>\n  <li>0</li>\n  <li>2</li>\n  <li>1</li>\n  <li>1</li>\n</ul>\n<p id=\"msg\"></p>"
+   },
+   {
+    "in": "click #r1\nclick #r1\nclick #r1\nclick #r1\nclick #r1\nclick #r1",
+    "out": "--- index.html ---\n<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">6/0</p>\n<p id=\"overs\">Overs: 1.0</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n</ul>\n<p id=\"msg\">End of over 1</p>"
+   },
+   {
+    "in": "type #name Asha XI\nsubmit #team\nclick #r6\nclick #r4\nclick #undo",
+    "out": "--- index.html ---\n<h1 id=\"title\">Asha XI</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">6/0</p>\n<p id=\"overs\">Overs: 0.1</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li class=\"six\">6</li>\n</ul>\n<p id=\"msg\"></p>"
+   },
+   {
+    "in": "click #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #r6",
+    "out": "--- index.html ---\n<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">0/10</p>\n<p id=\"overs\">Overs: 1.4</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n</ul>\n<p id=\"msg\">All out</p>"
+   },
+   {
+    "in": "click #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #w\nclick #undo\nclick #r4",
+    "out": "--- index.html ---\n<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">4/9</p>\n<p id=\"overs\">Overs: 1.4</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"out\">W</li>\n  <li class=\"four\">4</li>\n</ul>\n<p id=\"msg\"></p>"
+   },
+   {
+    "in": "click #undo\nclick #pad\ntype #name    \nsubmit #team",
+    "out": "--- index.html ---\n<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">0/0</p>\n<p id=\"overs\">Overs: 0.0</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\"></ul>\n<p id=\"msg\"></p>"
+   },
+   {
+    "in": "click #r1\nclick #r1\nclick #r1\nclick #r1\nclick #r1\nclick #r1\nclick #undo",
+    "out": "--- index.html ---\n<h1 id=\"title\">Scoreboard</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">5/0</p>\n<p id=\"overs\">Overs: 0.5</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n  <li>1</li>\n</ul>\n<p id=\"msg\"></p>"
+   },
+   {
+    "in": "click #r2\ntype #name Ravi Kings\nclick #team>button\nclick #r6\nclick #r6\nclick #w\nclick #r4\nclick #r4\nclick #r0\nclick #r1",
+    "out": "--- index.html ---\n<h1 id=\"title\">Ravi Kings</h1>\n<form id=\"team\">\n  <input id=\"name\" type=\"text\">\n  <button type=\"submit\">Set team</button>\n</form>\n<p id=\"score\">23/1</p>\n<p id=\"overs\">Overs: 1.2</p>\n<div id=\"pad\">\n  <button id=\"r0\">0</button>\n  <button id=\"r1\">1</button>\n  <button id=\"r2\">2</button>\n  <button id=\"r4\">4</button>\n  <button id=\"r6\">6</button>\n  <button id=\"w\">W</button>\n  <button id=\"undo\">Undo</button>\n</div>\n<ul id=\"balls\">\n  <li>2</li>\n  <li class=\"six\">6</li>\n  <li class=\"six\">6</li>\n  <li class=\"out\">W</li>\n  <li class=\"four\">4</li>\n  <li class=\"four\">4</li>\n  <li>0</li>\n  <li>1</li>\n</ul>\n<p id=\"msg\"></p>"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "8 balls: 4 + 1 + 6 + 0 + 2 + 1 + 1 = 15 runs and one W, so 15/1. 8 balls are 1 over and 2 balls: Overs: 1.2. The 4 has the class four, the 6 six, the W out."
+   },
+   {
+    "test": 1,
+    "why": "Six balls of 1 run: 6/0 and Overs: 1.0, exactly one over, so #msg says End of over 1."
+   },
+   {
+    "test": 2,
+    "why": "The team name becomes the heading. 6 and 4 are scored, then Undo takes off the 4: 6/0, Overs: 0.1, one li left."
+   }
+  ],
+  "hints": {
+   "idea": "The array of balls is the truth; the score, the overs and the message are worked out from it again after every click, and the list on the page follows the array.",
+   "approach": "One click listener on #pad with event.target; an array with push and pop; filter and reduce for wickets and runs; createElement, appendChild and remove for the li; a submit listener with preventDefault.",
+   "outline": "Keep balls = []. Write show(): runs, wickets, overs with Math.floor and %, then the message. In the pad listener: stop on the pad itself; Undo pops and removes the last li; any other button, if fewer than 10 wickets, pushes the ball and appends its li with its class. Call show(). The form's submit sets the heading."
+  },
+  "tutorial": {
+   "steps": [
+    "Overs: Math.floor(n / 6) whole overs and n % 6 balls, so 8 balls are 1.2.",
+    "Runs: add Number(b) for every ball that is not W; wickets: count the W balls.",
+    "An object { 4: \"four\", 6: \"six\", W: \"out\" } gives the class; 0, 1 and 2 have none.",
+    "The last li is list.children[list.children.length - 1]; remove it together with balls.pop().",
+    "All out comes first, so the tenth wicket on a sixth ball says All out, not End of over."
+   ],
+   "why": "show() looks at every ball after each click. O(n) time per click and O(n) memory for n balls."
+  },
+  "solution": {
+   "javascript": "const pad = document.getElementById(\"pad\");\nconst list = document.getElementById(\"balls\");\nconst score = document.getElementById(\"score\");\nconst overs = document.getElementById(\"overs\");\nconst msg = document.getElementById(\"msg\");\nconst nameBox = document.getElementById(\"name\");\nconst classes = { 4: \"four\", 6: \"six\", W: \"out\" };\nconst balls = [];\n\nconst wickets = () => balls.filter((b) => b === \"W\").length;\n\nfunction show() {\n  const runs = balls.reduce((sum, b) => (b === \"W\" ? sum : sum + Number(b)), 0);\n  score.textContent = `${runs}/${wickets()}`;\n  overs.textContent = `Overs: ${Math.floor(balls.length / 6)}.${balls.length % 6}`;\n  if (wickets() === 10) {\n    msg.textContent = \"All out\";\n  } else if (balls.length > 0 && balls.length % 6 === 0) {\n    msg.textContent = `End of over ${balls.length / 6}`;\n  } else {\n    msg.textContent = \"\";\n  }\n}\n\npad.addEventListener(\"click\", (event) => {\n  const button = event.target;\n  if (button === pad) {\n    return;\n  }\n  if (button.id === \"undo\") {\n    if (balls.length > 0) {\n      balls.pop();\n      list.children[list.children.length - 1].remove();\n    }\n  } else if (wickets() < 10) {\n    const ball = button.textContent;\n    balls.push(ball);\n    const li = document.createElement(\"li\");\n    li.textContent = ball;\n    if (classes[ball] !== undefined) {\n      li.className = classes[ball];\n    }\n    list.appendChild(li);\n  }\n  show();\n});\n\ndocument.getElementById(\"team\").addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const name = nameBox.value.trim();\n  if (name !== \"\") {\n    document.getElementById(\"title\").textContent = name;\n  }\n  nameBox.value = \"\";\n});\n"
+  },
+  "starter": {
+   "javascript": "const balls = [];\n// show(): #score, #overs and #msg from the balls\n// One click listener on #pad: a ball adds an li, Undo removes the last one\n// The form #team sets the heading\n"
+  }
+ }
+}

@@ -51,12 +51,23 @@ describe('the recorder', () => {
     expect(r.frames.at(-1).vars[1]).toEqual(['d', 2026]);
     expect(r.frames.at(-1).views[0].lines).toEqual(['1767225600000']);
   });
+  it('with a page (Chapter 12): document works and each snapshot shows the page as it is then', async () => {
+    const r = await twice('const h = document.querySelector("h1");\nh.textContent = "Hello";\nh.classList.add("big");\nconsole.log(h);\n', '', { page: '<h1>Hi</h1><p>x</p>' });
+    expect(r.frames.map((f) => f.views[1])).toEqual([
+      { kind: 'console', name: 'page', lines: ['<h1>Hi</h1>', '<p>x</p>'] },
+      { kind: 'console', name: 'page', lines: ['<h1>Hello</h1>', '<p>x</p>'] },
+      { kind: 'console', name: 'page', lines: ['<h1 class="big">Hello</h1>', '<p>x</p>'] },
+      { kind: 'console', name: 'page', lines: ['<h1 class="big">Hello</h1>', '<p>x</p>'] },
+    ]);
+    expect(r.frames[3].views[0].lines).toEqual(['<h1.big>']);
+    expect(r.frames[0].vars).toEqual([['h', '<h1>']]);
+  });
   it('runs timers on a pretend clock, awaits at the top level and fetches only from the program\'s own answers', async () => {
     const code = 'const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));\nsetTimeout(() => console.log("late"), 50);\nconsole.log("a");\nawait wait(10);\nconsole.log("b");\nconst res = await fetch("https://api.test/u");\nconst user = await res.json();\nconsole.log(user.name);\n';
     const r = await twice(code, '', { fetch: { 'https://api.test/u': { name: 'Asha' } } });
     expect(r.frames.at(-1).views[0].lines).toEqual(['a', 'b', 'Asha', 'late']);
     const bad = await twice('const res = await fetch("https://other.test");\n');
-    expect(bad.frames.at(-1).views[0].error).toBe('Line 1: TypeError: fetch failed');
+    expect(bad.frames.at(-1).views[0].error).toBe('Line 1: TypeError: Failed to fetch');
   });
   it('gives up on a program that never ends', async () => {
     await expect(recordJs('let i = 0;\nwhile (true) {\n  i++;\n}\n')).rejects.toThrow(/too many steps/);

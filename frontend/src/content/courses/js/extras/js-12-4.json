@@ -1,0 +1,100 @@
+{
+ "lesson": "js-12-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "element.addEventListener(\"click\", fn) runs fn each time the element is clicked. Pass fn, not fn().",
+   "input: the text in a box changed. Read it with event.target.value (the box itself is event.target).",
+   "keydown: a key was pressed; event.key is its name: \"Enter\", \"Escape\", \"a\".",
+   "submit is on the form, and comes from its submit button or Enter: start with event.preventDefault().",
+   "A box's value is always text: use Number(box.value) for sums, and check for \"\" first."
+  ],
+  "syntax": [
+   {
+    "code": "const likes = document.getElementById(\"likes\");\nlet likeCount = 0;\ndocument.getElementById(\"like\").addEventListener(\"click\", () => {\n  likeCount += 1;\n  likes.textContent = `${likeCount} likes`;\n});",
+    "note": "Each click on #like adds one; after 3 clicks #likes says 3 likes. The count lives outside the function so it is kept between clicks."
+   },
+   {
+    "code": "const shout = document.getElementById(\"shout\");\ndocument.getElementById(\"town\").addEventListener(\"input\", (event) => {\n  shout.textContent = event.target.value.toUpperCase();\n});",
+    "note": "Typing guntur in #town shows GUNTUR in #shout, letter by letter, because input runs on every change."
+   },
+   {
+    "code": "const note = document.getElementById(\"note\");\nnote.addEventListener(\"keydown\", (event) => {\n  if (event.key === \"Escape\") {\n    note.value = \"\";\n  }\n});",
+    "note": "Pressing Escape in the box empties it; every other key is left alone."
+   },
+   {
+    "code": "document.getElementById(\"feedback\").addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  document.getElementById(\"thanks\").textContent = \"Thank you!\";\n});",
+    "note": "The form is sent by its button or by Enter. preventDefault stops the reload, so Thank you! stays on the page."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "button.addEventListener(\"click\", showTotal()); with brackets.",
+    "fix": "That runs showTotal once at the start and hands its result (undefined) to the button. Write showTotal without brackets."
+   },
+   {
+    "mistake": "Reading the box once at the top: const n = Number(box.value); outside the listener.",
+    "fix": "That reads the box before anyone types. Read box.value inside the listener, when the event happens."
+   },
+   {
+    "mistake": "A submit listener without event.preventDefault().",
+    "fix": "In a browser the page reloads at once and your message disappears. Call event.preventDefault() first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "function hi() { msg.textContent = \"Hi\"; } Which line makes hi run each time the button btn is clicked?",
+   "options": [
+    "btn.addEventListener(\"click\", hi());",
+    "btn.addEventListener(\"click\", hi);",
+    "btn.addEventListener(hi, \"click\");",
+    "hi(btn);"
+   ],
+   "answer": 1,
+   "explain": "addEventListener takes the event name, then the function itself. hi() would run it at once and pass its result."
+  },
+  {
+   "q": "A box has a listener for input that shows event.target.value in #out. The student types Ravi, one letter at a time. How many times does the listener run?",
+   "options": [
+    "4",
+    "1",
+    "0"
+   ],
+   "answer": 0,
+   "explain": "input happens on every change of the text: R, Ra, Rav, Ravi. Four changes, four runs."
+  },
+  {
+   "q": "In a keydown listener, which test is true only when the Enter key was pressed?",
+   "options": [
+    "event.target === \"Enter\"",
+    "event.value === \"Enter\"",
+    "event.key === \"Enter\"",
+    "event === \"Enter\""
+   ],
+   "answer": 2,
+   "explain": "event.key is the name of the key. event.target is the element, not the key."
+  },
+  {
+   "q": "Why does a submit listener start with event.preventDefault()?",
+   "options": [
+    "So the form is sent twice",
+    "So the browser does not reload the page when the form is sent",
+    "So event.target becomes the button",
+    "So the box is emptied"
+   ],
+   "answer": 1,
+   "explain": "Sending a form makes a browser load the page again. preventDefault stops that, so your script can show its answer on the same page."
+  },
+  {
+   "q": "box holds 2. The script says const n = Number(box.value); and a click listener on btn shows n * 10. The student changes the box to 5 and clicks. What is shown?",
+   "options": [
+    "50",
+    "Nothing",
+    "An error",
+    "20"
+   ],
+   "answer": 3,
+   "explain": "n was read once, at the start, when the box held 2. Read box.value inside the listener to get the 5."
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "lesson": "js-13-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "setTimeout(fn, ms): run fn once after ms milliseconds. 1000 ms = 1 second.",
+   "The line after setTimeout runs at once; it does not wait.",
+   "Order: every line of the program first, then the timers, shortest delay first (equal delays in the order set).",
+   "setInterval(fn, ms) repeats fn every ms milliseconds and returns an id; clearInterval(id) stops it.",
+   "Lines that must happen later go inside the function you hand to the timer."
+  ],
+  "syntax": [
+   {
+    "code": "console.log(\"Kettle on\");\nsetTimeout(() => {\n  console.log(\"Water boiled\");\n}, 3000);\nconsole.log(\"Cups ready\");",
+    "note": "Shows Kettle on, Cups ready, then Water boiled. The program does not stop for the 3000 ms (3 seconds)."
+   },
+   {
+    "code": "setTimeout(() => console.log(\"second\"), 100);\nsetTimeout(() => console.log(\"first\"), 0);\nconsole.log(\"zero\");",
+    "note": "Shows zero, first, second. A delay of 0 still waits for the program's own lines; then the timers go in time order."
+   },
+   {
+    "code": "let lap = 0;\nconst id = setInterval(() => {\n  lap++;\n  console.log(\"Lap \" + lap);\n  if (lap === 3) {\n    clearInterval(id);\n  }\n}, 2000);",
+    "note": "Shows Lap 1, Lap 2, Lap 3, one every 2 seconds, then stops. Without clearInterval it would never stop."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "setTimeout(ready(), 1000); with brackets after the name.",
+    "fix": "ready() runs the function at once and hands setTimeout what it returns. Hand over the function itself: setTimeout(ready, 1000)."
+   },
+   {
+    "mistake": "Writing the delay in seconds: setTimeout(f, 5) for 5 seconds.",
+    "fix": "The delay is in milliseconds. 5 seconds is 5000."
+   },
+   {
+    "mistake": "Expecting the line after setTimeout to wait for it.",
+    "fix": "Only the function inside the timer waits. Put the lines that must come later inside it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "console.log(\"A\"); setTimeout(() => console.log(\"B\"), 1000); console.log(\"C\"); What does the screen show?",
+   "options": [
+    "A B C",
+    "A C B",
+    "B A C",
+    "A C"
+   ],
+   "answer": 1,
+   "explain": "The program does not wait for the timer: A and C print first, then B after 1 second."
+  },
+  {
+   "q": "How long does setTimeout(f, 1500) wait before it runs f?",
+   "options": [
+    "1500 seconds",
+    "1.5 seconds",
+    "15 seconds",
+    "0.15 seconds"
+   ],
+   "answer": 1,
+   "explain": "The delay is in milliseconds: 1500 thousandths of a second is 1.5 seconds."
+  },
+  {
+   "q": "setTimeout(() => console.log(\"x\"), 0); console.log(\"y\"); What prints first?",
+   "options": [
+    "y",
+    "x",
+    "Only x prints"
+   ],
+   "answer": 0,
+   "explain": "Even a delay of 0 waits until the program's own lines are done, so y comes first, then x."
+  },
+  {
+   "q": "setTimeout(f, 300) is set first and setTimeout(g, 100) second. Which function runs first?",
+   "options": [
+    "Both at the same moment, in a random order",
+    "f, because it was set first",
+    "g, because its delay is shorter"
+   ],
+   "answer": 2,
+   "explain": "Timers fire in time order: 100 ms comes before 300 ms. The order they were set matters only for equal delays."
+  },
+  {
+   "q": "What stops a setInterval?",
+   "options": [
+    "clearInterval with the id that setInterval gave back",
+    "setTimeout with a delay of 0",
+    "Nothing: it stops by itself after 10 rounds",
+    "Calling setInterval again"
+   ],
+   "answer": 0,
+   "explain": "setInterval returns an id number; clearInterval(id) stops that interval. Without it, it repeats for ever."
+  }
+ ]
+}

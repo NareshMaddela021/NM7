@@ -1,0 +1,787 @@
+{
+ "lesson": "js-12-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A to-do list on a phone: a box and an Add button on top, a list of tasks below, one task struck out as done, and 2 left at the bottom."
+  },
+  "example": "A shopping list on the fridge grows when someone writes a new line, a line gets crossed out when the thing is bought, and old lines are wiped off.",
+  "name": "making elements (a to-do list)",
+  "definition": "The script makes new elements with createElement, puts them on the page with appendChild and takes them off with remove.",
+  "usedIn": "Chat apps adding messages, shopping carts adding items, comment boxes, notifications, any list that grows while you use the page."
+ },
+ "questions": [
+  {
+   "id": "js-12-5-q1",
+   "display": "12.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Shopping list",
+   "prompt": "The page has a box #item, a button #add and an empty list #list. On a click of #add, take the text in the box without spaces at the ends. If it is empty, do nothing. Else make a new li with that text, add it at the end of #list and empty the box.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h1>Shopping</h1>\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #item Milk\nclick #add\ntype #item Bread\nclick #add",
+     "out": "--- index.html ---\n<h1>Shopping</h1>\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li>Milk</li>\n  <li>Bread</li>\n</ul>"
+    },
+    {
+     "in": "click #add",
+     "out": "--- index.html ---\n<h1>Shopping</h1>\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>"
+    },
+    {
+     "in": "type #item Rice\nclick #add\nclick #add",
+     "out": "--- index.html ---\n<h1>Shopping</h1>\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li>Rice</li>\n</ul>"
+    },
+    {
+     "in": "type #item    \nclick #add",
+     "out": "--- index.html ---\n<h1>Shopping</h1>\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>"
+    },
+    {
+     "in": "type #item Tea\nclick #add\ntype #item Sugar\nclick #add\ntype #item Bananas\nclick #add",
+     "out": "--- index.html ---\n<h1>Shopping</h1>\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li>Tea</li>\n  <li>Sugar</li>\n  <li>Bananas</li>\n</ul>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two items added in order: Milk, then Bread at the end. The box is empty after each."
+    },
+    {
+     "test": 1,
+     "why": "The box is empty, so nothing is added: the list stays empty."
+    },
+    {
+     "test": 2,
+     "why": "The second click finds an empty box (it was emptied after Rice), so Rice is added only once."
+    }
+   ],
+   "hints": {
+    "idea": "Each click makes one new element and puts it on the page.",
+    "approach": "createElement(\"li\"), textContent, appendChild; trim() and a check for \"\".",
+    "outline": "On a click: read and trim the box. Stop if empty. Make an li, give it the text, append it to the list, empty the box."
+   },
+   "tutorial": {
+    "steps": [
+     "A new element is not on the page until appendChild puts it there.",
+     "Make a new li on every click; one li cannot be in the list twice.",
+     "Emptying the box makes a second click do nothing."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(n) memory for n items."
+   },
+   "mistake": {
+    "text": "Making the li once, outside the listener.",
+    "why": "Then every click moves the same li to the end instead of adding a new one, and the list never has more than one item."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"item\");\nconst list = document.getElementById(\"list\");\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const text = box.value.trim();\n  if (text === \"\") {\n    return;\n  }\n  const li = document.createElement(\"li\");\n  li.textContent = text;\n  list.appendChild(li);\n  box.value = \"\";\n});\n"
+   },
+   "starter": {
+    "javascript": "const box = document.getElementById(\"item\");\nconst list = document.getElementById(\"list\");\n// On a click of #add: make an li with the text and add it to #list\n"
+   }
+  },
+  {
+   "id": "js-12-5-q2",
+   "display": "12.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Guest list on Enter",
+   "prompt": "The page has a box #guest, a list #guests and #count that says Guests: 0. When Enter is pressed in the box (keydown with event.key Enter), add the trimmed name as a new li at the end of #guests, show Guests: and the number of guests, and empty the box. An empty name is ignored, and so is every other key.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"guest\" type=\"text\" placeholder=\"Name, then Enter\">\n<ul id=\"guests\"></ul>\n<p id=\"count\">Guests: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #guest Asha\npress #guest Enter\ntype #guest Ravi\npress #guest Enter",
+     "out": "--- index.html ---\n<input id=\"guest\" type=\"text\" placeholder=\"Name, then Enter\">\n<ul id=\"guests\">\n  <li>Asha</li>\n  <li>Ravi</li>\n</ul>\n<p id=\"count\">Guests: 2</p>"
+    },
+    {
+     "in": "type #guest Priya\npress #guest x",
+     "out": "--- index.html ---\n<input id=\"guest\" type=\"text\" placeholder=\"Name, then Enter\" value=\"Priya\">\n<ul id=\"guests\"></ul>\n<p id=\"count\">Guests: 0</p>"
+    },
+    {
+     "in": "press #guest Enter",
+     "out": "--- index.html ---\n<input id=\"guest\" type=\"text\" placeholder=\"Name, then Enter\">\n<ul id=\"guests\"></ul>\n<p id=\"count\">Guests: 0</p>"
+    },
+    {
+     "in": "type #guest Kiran\npress #guest Enter\npress #guest Enter",
+     "out": "--- index.html ---\n<input id=\"guest\" type=\"text\" placeholder=\"Name, then Enter\">\n<ul id=\"guests\">\n  <li>Kiran</li>\n</ul>\n<p id=\"count\">Guests: 1</p>"
+    },
+    {
+     "in": "type #guest Meena Rao\npress #guest Tab\npress #guest Enter",
+     "out": "--- index.html ---\n<input id=\"guest\" type=\"text\" placeholder=\"Name, then Enter\">\n<ul id=\"guests\">\n  <li>Meena Rao</li>\n</ul>\n<p id=\"count\">Guests: 1</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two names with Enter: two li items and Guests: 2."
+    },
+    {
+     "test": 1,
+     "why": "x is not Enter, so nothing is added; Priya stays in the box."
+    },
+    {
+     "test": 2,
+     "why": "Enter on an empty box adds nothing: Guests: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Only the Enter key adds; the list itself can tell you how many guests there are.",
+    "approach": "A keydown listener; event.key; createElement and appendChild; guests.children.length.",
+    "outline": "On keydown: read the trimmed name. Stop if the key is not Enter or the name is empty. Make the li, append it, show Guests: and the children count, empty the box."
+   },
+   "tutorial": {
+    "steps": [
+     "children is the list of elements inside #guests, so its length is the number of guests.",
+     "One if with || handles both cases where nothing should happen.",
+     "After the box is emptied, a second Enter adds nothing."
+    ],
+    "why": "Each key does a fixed amount of work. O(1) time per key and O(n) memory for n guests."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"guest\");\nconst guests = document.getElementById(\"guests\");\nconst count = document.getElementById(\"count\");\n\nbox.addEventListener(\"keydown\", (event) => {\n  const name = box.value.trim();\n  if (event.key !== \"Enter\" || name === \"\") {\n    return;\n  }\n  const li = document.createElement(\"li\");\n  li.textContent = name;\n  guests.appendChild(li);\n  count.textContent = `Guests: ${guests.children.length}`;\n  box.value = \"\";\n});\n"
+   },
+   "starter": {
+    "javascript": "const box = document.getElementById(\"guest\");\n// On keydown Enter: add the name to #guests and show the count\n"
+   }
+  },
+  {
+   "id": "js-12-5-q3",
+   "display": "12.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Expense list",
+   "prompt": "The page has boxes #what and #amount, a button #add, a list #list and #total that says Total: 0 rupees. On a click of #add: if the trimmed #what is empty or the amount is not more than 0, do nothing. Else add an li like Tea - 20 rupees at the end of #list, add the amount to the total, show Total: and the total and rupees, and empty both boxes.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"what\" type=\"text\" placeholder=\"What\">\n<input id=\"amount\" type=\"number\" placeholder=\"Rupees\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"total\">Total: 0 rupees</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #what Tea\ntype #amount 20\nclick #add\ntype #what Bus\ntype #amount 35\nclick #add",
+     "out": "--- index.html ---\n<input id=\"what\" type=\"text\" placeholder=\"What\">\n<input id=\"amount\" type=\"number\" placeholder=\"Rupees\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li>Tea - 20 rupees</li>\n  <li>Bus - 35 rupees</li>\n</ul>\n<p id=\"total\">Total: 55 rupees</p>"
+    },
+    {
+     "in": "type #what Lunch\nclick #add",
+     "out": "--- index.html ---\n<input id=\"what\" type=\"text\" placeholder=\"What\" value=\"Lunch\">\n<input id=\"amount\" type=\"number\" placeholder=\"Rupees\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"total\">Total: 0 rupees</p>"
+    },
+    {
+     "in": "type #amount 50\nclick #add",
+     "out": "--- index.html ---\n<input id=\"what\" type=\"text\" placeholder=\"What\">\n<input id=\"amount\" type=\"number\" placeholder=\"Rupees\" value=\"50\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"total\">Total: 0 rupees</p>"
+    },
+    {
+     "in": "type #what Book\ntype #amount -10\nclick #add",
+     "out": "--- index.html ---\n<input id=\"what\" type=\"text\" placeholder=\"What\" value=\"Book\">\n<input id=\"amount\" type=\"number\" placeholder=\"Rupees\" value=\"-10\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"total\">Total: 0 rupees</p>"
+    },
+    {
+     "in": "type #what Auto\ntype #amount 0\nclick #add\ntype #amount 80\nclick #add",
+     "out": "--- index.html ---\n<input id=\"what\" type=\"text\" placeholder=\"What\">\n<input id=\"amount\" type=\"number\" placeholder=\"Rupees\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li>Auto - 80 rupees</li>\n</ul>\n<p id=\"total\">Total: 80 rupees</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two expenses: Tea - 20 rupees and Bus - 35 rupees; the total is 55."
+    },
+    {
+     "test": 1,
+     "why": "No amount: Number(\"\") is 0, which is not more than 0, so nothing is added."
+    },
+    {
+     "test": 2,
+     "why": "An amount but no name: nothing is added."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the total in a variable and add each new amount to it.",
+    "approach": "Number(amount.value); one if for the two checks; createElement and appendChild; a template literal for the text.",
+    "outline": "On a click: read the trimmed name and the number. Stop if the name is empty or the number is not above 0. Add the li, add to the total, show it, empty both boxes."
+   },
+   "tutorial": {
+    "steps": [
+     "!(rupees > 0) also catches NaN, when the box holds no number.",
+     "The total is a number variable, so += adds, it does not join text.",
+     "Both boxes are emptied only after a good expense."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(n) memory for n expenses."
+   },
+   "solution": {
+    "javascript": "const what = document.getElementById(\"what\");\nconst amount = document.getElementById(\"amount\");\nconst list = document.getElementById(\"list\");\nconst totalLine = document.getElementById(\"total\");\nlet total = 0;\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const name = what.value.trim();\n  const rupees = Number(amount.value);\n  if (name === \"\" || !(rupees > 0)) {\n    return;\n  }\n  const li = document.createElement(\"li\");\n  li.textContent = `${name} - ${rupees} rupees`;\n  list.appendChild(li);\n  total += rupees;\n  totalLine.textContent = `Total: ${total} rupees`;\n  what.value = \"\";\n  amount.value = \"\";\n});\n"
+   },
+   "starter": {
+    "javascript": "let total = 0;\n// On a click of #add: check the two boxes, add an li, update the total\n"
+   }
+  },
+  {
+   "id": "js-12-5-q4",
+   "display": "12.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Token queue",
+   "prompt": "A clinic gives tokens. A click of #next adds an li Token 1, then Token 2 and so on at the end of #queue (the numbers keep going up, even after serving). A click of #serve removes the first li of #queue; with nobody waiting it does nothing. After every click #waiting says Waiting: and the number of li items left.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<button id=\"next\">New token</button>\n<button id=\"serve\">Serve</button>\n<ol id=\"queue\"></ol>\n<p id=\"waiting\">Waiting: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "click #next\nclick #next\nclick #next",
+     "out": "--- index.html ---\n<button id=\"next\">New token</button>\n<button id=\"serve\">Serve</button>\n<ol id=\"queue\">\n  <li>Token 1</li>\n  <li>Token 2</li>\n  <li>Token 3</li>\n</ol>\n<p id=\"waiting\">Waiting: 3</p>"
+    },
+    {
+     "in": "click #next\nclick #next\nclick #serve",
+     "out": "--- index.html ---\n<button id=\"next\">New token</button>\n<button id=\"serve\">Serve</button>\n<ol id=\"queue\">\n  <li>Token 2</li>\n</ol>\n<p id=\"waiting\">Waiting: 1</p>"
+    },
+    {
+     "in": "click #serve",
+     "out": "--- index.html ---\n<button id=\"next\">New token</button>\n<button id=\"serve\">Serve</button>\n<ol id=\"queue\"></ol>\n<p id=\"waiting\">Waiting: 0</p>"
+    },
+    {
+     "in": "click #next\nclick #serve\nclick #next",
+     "out": "--- index.html ---\n<button id=\"next\">New token</button>\n<button id=\"serve\">Serve</button>\n<ol id=\"queue\">\n  <li>Token 2</li>\n</ol>\n<p id=\"waiting\">Waiting: 1</p>"
+    },
+    {
+     "in": "click #next\nclick #next\nclick #serve\nclick #serve\nclick #serve\nclick #next",
+     "out": "--- index.html ---\n<button id=\"next\">New token</button>\n<button id=\"serve\">Serve</button>\n<ol id=\"queue\">\n  <li>Token 3</li>\n</ol>\n<p id=\"waiting\">Waiting: 1</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three tokens: Token 1 to Token 3, Waiting: 3."
+    },
+    {
+     "test": 1,
+     "why": "Two tokens, then serve takes Token 1 off the top: only Token 2 waits."
+    },
+    {
+     "test": 2,
+     "why": "Nobody is waiting, so serve does nothing: Waiting: 0."
+    }
+   ],
+   "hints": {
+    "idea": "The page list is the queue: add at the end, take from the front.",
+    "approach": "A token counter; createElement and appendChild; queue.children[0].remove() for the first.",
+    "outline": "Keep token at 0. On next: add 1, make the li Token N, append, show the count. On serve: if there are children, remove children[0]; show the count."
+   },
+   "tutorial": {
+    "steps": [
+     "children[0] is the first li; remove() takes it off the page.",
+     "Check the length first: with no children, children[0] is undefined and .remove() would be an error.",
+     "The token number is its own variable, so it does not go back down after serving."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(n) memory for n tokens."
+   },
+   "solution": {
+    "javascript": "const queue = document.getElementById(\"queue\");\nconst waiting = document.getElementById(\"waiting\");\nlet token = 0;\n\nfunction showWaiting() {\n  waiting.textContent = `Waiting: ${queue.children.length}`;\n}\n\ndocument.getElementById(\"next\").addEventListener(\"click\", () => {\n  token += 1;\n  const li = document.createElement(\"li\");\n  li.textContent = `Token ${token}`;\n  queue.appendChild(li);\n  showWaiting();\n});\n\ndocument.getElementById(\"serve\").addEventListener(\"click\", () => {\n  if (queue.children.length > 0) {\n    queue.children[0].remove();\n  }\n  showWaiting();\n});\n"
+   },
+   "starter": {
+    "javascript": "const queue = document.getElementById(\"queue\");\nlet token = 0;\n// #next adds Token N, #serve removes the first li; then show Waiting:\n"
+   }
+  },
+  {
+   "id": "js-12-5-q5",
+   "display": "12.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Tick when done",
+   "prompt": "On a click of #add, add the trimmed text of #task as a new li at the end of #list (ignore empty text) and empty the box. Give the li ids in order: the first li added is t1, the next t2, and so on. A click on an li switches its class done on or off. After every change, #left says the number of li items without done, and left, like 2 left.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #task Pay fees\nclick #add\ntype #task Buy pens\nclick #add\nclick #t1",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"done\">Pay fees</li>\n  <li id=\"t2\">Buy pens</li>\n</ul>\n<p id=\"left\">1 left</p>"
+    },
+    {
+     "in": "type #task Read 12.5\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\">Read 12.5</li>\n</ul>\n<p id=\"left\">1 left</p>"
+    },
+    {
+     "in": "type #task A\nclick #add\nclick #t1\nclick #t1",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"\">A</li>\n</ul>\n<p id=\"left\">1 left</p>"
+    },
+    {
+     "in": "click #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>"
+    },
+    {
+     "in": "type #task X\nclick #add\ntype #task Y\nclick #add\ntype #task Z\nclick #add\nclick #t3\nclick #t1",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"done\">X</li>\n  <li id=\"t2\">Y</li>\n  <li id=\"t3\" class=\"done\">Z</li>\n</ul>\n<p id=\"left\">1 left</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two tasks, then a click on the first marks it done: 1 left."
+    },
+    {
+     "test": 1,
+     "why": "One new task, not done: 1 left."
+    },
+    {
+     "test": 2,
+     "why": "Two clicks on t1 switch done on, then off again: 1 left and no class."
+    }
+   ],
+   "hints": {
+    "idea": "Each new li gets its own click listener when it is made.",
+    "approach": "li.id = `t${made}`; li.addEventListener(\"click\", ...) with classList.toggle(\"done\"); list.querySelectorAll(\".done\").length.",
+    "outline": "Count the items made. On add: stop on empty text; make the li with its id and text, give it a click listener that toggles done and updates the count; append it; empty the box; update the count."
+   },
+   "tutorial": {
+    "steps": [
+     "The listener is made inside the add listener, so li in it is always that one item.",
+     "Items left = all children minus the ones with the class done.",
+     "After done is switched off the li shows class=\"\": it is there but empty, so the item counts as left."
+    ],
+    "why": "Counting the done items looks at every item. O(n) time per click and O(n) memory for n tasks."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"task\");\nconst list = document.getElementById(\"list\");\nconst left = document.getElementById(\"left\");\nlet made = 0;\n\nfunction showLeft() {\n  const done = list.querySelectorAll(\".done\").length;\n  left.textContent = `${list.children.length - done} left`;\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const text = box.value.trim();\n  if (text === \"\") {\n    return;\n  }\n  made += 1;\n  const li = document.createElement(\"li\");\n  li.id = `t${made}`;\n  li.textContent = text;\n  li.addEventListener(\"click\", () => {\n    li.classList.toggle(\"done\");\n    showLeft();\n  });\n  list.appendChild(li);\n  box.value = \"\";\n  showLeft();\n});\n"
+   },
+   "starter": {
+    "javascript": "const list = document.getElementById(\"list\");\n// On #add: make an li with id t1, t2, ...; a click on it switches the class done\n// Show how many are left in #left\n"
+   }
+  },
+  {
+   "id": "js-12-5-q6",
+   "display": "12.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Remove buttons",
+   "prompt": "On a click of #add (ignore empty trimmed text), add an li with the id t1, t2, ... in order, holding a span with the text and then a button with the text Remove. A click on that button removes its whole li. After each change #count says Items: and the number of li items, and the box is emptied after an add.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"count\">Items: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #item Milk\nclick #add\ntype #item Eggs\nclick #add\nclick #t1>button",
+     "out": "--- index.html ---\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t2\">\n    <span>Eggs</span>\n    <button>Remove</button>\n  </li>\n</ul>\n<p id=\"count\">Items: 1</p>"
+    },
+    {
+     "in": "type #item Soap\nclick #add",
+     "out": "--- index.html ---\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\">\n    <span>Soap</span>\n    <button>Remove</button>\n  </li>\n</ul>\n<p id=\"count\">Items: 1</p>"
+    },
+    {
+     "in": "type #item A\nclick #add\nclick #t1>button",
+     "out": "--- index.html ---\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"count\">Items: 0</p>"
+    },
+    {
+     "in": "click #add",
+     "out": "--- index.html ---\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"count\">Items: 0</p>"
+    },
+    {
+     "in": "type #item P\nclick #add\ntype #item Q\nclick #add\ntype #item R\nclick #add\nclick #t2>button\ntype #item S\nclick #add",
+     "out": "--- index.html ---\n<input id=\"item\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\">\n    <span>P</span>\n    <button>Remove</button>\n  </li>\n  <li id=\"t3\">\n    <span>R</span>\n    <button>Remove</button>\n  </li>\n  <li id=\"t4\">\n    <span>S</span>\n    <button>Remove</button>\n  </li>\n</ul>\n<p id=\"count\">Items: 3</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Milk and Eggs are added; Remove on t1 takes Milk away: only Eggs is left, Items: 1."
+    },
+    {
+     "test": 1,
+     "why": "One item with its span and its Remove button: Items: 1."
+    },
+    {
+     "test": 2,
+     "why": "The only item is removed: the list is empty again, Items: 0."
+    }
+   ],
+   "hints": {
+    "idea": "An li can hold other elements: make them and append them into the li first.",
+    "approach": "Three createElement calls; the button's click listener calls li.remove().",
+    "outline": "On add: stop on empty text; make the li with its id, a span with the text and a Remove button whose listener removes the li and updates the count; append span and button to the li, the li to the list; empty the box; update the count."
+   },
+   "tutorial": {
+    "steps": [
+     "The button's listener knows its own li because it was made in the same run of the add listener.",
+     "remove() takes the li off the page with everything inside it.",
+     "The id counter keeps going, so a new item after a removal gets a new number."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(n) memory for n items."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"item\");\nconst list = document.getElementById(\"list\");\nconst count = document.getElementById(\"count\");\nlet made = 0;\n\nfunction showCount() {\n  count.textContent = `Items: ${list.children.length}`;\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const text = box.value.trim();\n  if (text === \"\") {\n    return;\n  }\n  made += 1;\n  const li = document.createElement(\"li\");\n  li.id = `t${made}`;\n  const span = document.createElement(\"span\");\n  span.textContent = text;\n  const button = document.createElement(\"button\");\n  button.textContent = \"Remove\";\n  button.addEventListener(\"click\", () => {\n    li.remove();\n    showCount();\n  });\n  li.appendChild(span);\n  li.appendChild(button);\n  list.appendChild(li);\n  box.value = \"\";\n  showCount();\n});\n"
+   },
+   "starter": {
+    "javascript": "const list = document.getElementById(\"list\");\n// On #add: an li (id t1, t2, ...) with a span and a Remove button\n// The Remove button removes its li; show Items: in #count\n"
+   }
+  },
+  {
+   "id": "js-12-5-q7",
+   "display": "12.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "No repeated names",
+   "prompt": "On a click of #add, read the trimmed name in #name; ignore an empty one. If an li in #names already has that name, ignoring capitals, #msg says the name and is already in the list, like Ravi is already in the list, and nothing is added. Else add an li with the name at the end and make #msg empty. Empty the box after every click.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"names\"></ul>\n<p id=\"msg\"></p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #name Asha\nclick #add\ntype #name Ravi\nclick #add\ntype #name ravi\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"names\">\n  <li>Asha</li>\n  <li>Ravi</li>\n</ul>\n<p id=\"msg\">ravi is already in the list</p>"
+    },
+    {
+     "in": "type #name Kiran\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"names\">\n  <li>Kiran</li>\n</ul>\n<p id=\"msg\"></p>"
+    },
+    {
+     "in": "type #name Asha\nclick #add\ntype #name ASHA\nclick #add\ntype #name Priya\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"names\">\n  <li>Asha</li>\n  <li>Priya</li>\n</ul>\n<p id=\"msg\"></p>"
+    },
+    {
+     "in": "click #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"names\"></ul>\n<p id=\"msg\"></p>"
+    },
+    {
+     "in": "type #name Ravi Kumar\nclick #add\ntype #name Ravi\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"names\">\n  <li>Ravi Kumar</li>\n  <li>Ravi</li>\n</ul>\n<p id=\"msg\"></p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ravi is Ravi with a small r: it is already there, so the message shows and only two names are in the list."
+    },
+    {
+     "test": 1,
+     "why": "A new name: it is added and the message stays empty."
+    },
+    {
+     "test": 2,
+     "why": "ASHA is a repeat and is refused, then Priya is added and the message is emptied."
+    }
+   ],
+   "hints": {
+    "idea": "Before adding, look through the li items already on the page.",
+    "approach": "for..of over names.children; compare toLowerCase() of both; a helper has(name) that returns true or false.",
+    "outline": "On a click: read and trim, empty the box, stop if empty. If has(name), show the message and stop. Else add the li and empty the message."
+   },
+   "tutorial": {
+    "steps": [
+     "The page is the list: no array is needed, the li texts are the names.",
+     "Compare both in small letters, so Ravi, ravi and RAVI are the same.",
+     "Ravi Kumar and Ravi are different names."
+    ],
+    "why": "Each add looks at every name. O(n) time per click and O(n) memory for n names."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"name\");\nconst names = document.getElementById(\"names\");\nconst msg = document.getElementById(\"msg\");\n\nfunction has(name) {\n  for (const li of names.children) {\n    if (li.textContent.toLowerCase() === name.toLowerCase()) {\n      return true;\n    }\n  }\n  return false;\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const name = box.value.trim();\n  box.value = \"\";\n  if (name === \"\") {\n    return;\n  }\n  if (has(name)) {\n    msg.textContent = `${name} is already in the list`;\n    return;\n  }\n  const li = document.createElement(\"li\");\n  li.textContent = name;\n  names.appendChild(li);\n  msg.textContent = \"\";\n});\n"
+   },
+   "starter": {
+    "javascript": "const names = document.getElementById(\"names\");\n// On #add: if the name is already an li (ignoring capitals) show a message, else add it\n"
+   }
+  },
+  {
+   "id": "js-12-5-q8",
+   "display": "12.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Urgent to the top",
+   "prompt": "The page has a box #task, a checkbox #urgent, a button #add and a list #list. On a click of #add (ignore empty trimmed text), make an li with the text. If #urgent is ticked (its checked is true), give the li the class urgent and put it at the top of the list with prepend; else add it at the end. Then empty the box; the checkbox stays as it is.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"task\" type=\"text\">\n<label><input id=\"urgent\" type=\"checkbox\"> Urgent</label>\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #task Wash clothes\nclick #add\nchange #urgent on\ntype #task Pay fees\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<label>\n  <input id=\"urgent\" type=\"checkbox\" checked>\n  Urgent\n</label>\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li class=\"urgent\">Pay fees</li>\n  <li>Wash clothes</li>\n</ul>"
+    },
+    {
+     "in": "type #task Read\nclick #add\ntype #task Cook\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<label>\n  <input id=\"urgent\" type=\"checkbox\">\n  Urgent\n</label>\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li>Read</li>\n  <li>Cook</li>\n</ul>"
+    },
+    {
+     "in": "change #urgent on\ntype #task A\nclick #add\ntype #task B\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<label>\n  <input id=\"urgent\" type=\"checkbox\" checked>\n  Urgent\n</label>\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li class=\"urgent\">B</li>\n  <li class=\"urgent\">A</li>\n</ul>"
+    },
+    {
+     "in": "change #urgent on\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<label>\n  <input id=\"urgent\" type=\"checkbox\" checked>\n  Urgent\n</label>\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>"
+    },
+    {
+     "in": "change #urgent on\ntype #task Call Ravi\nclick #add\nchange #urgent off\ntype #task Iron shirt\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<label>\n  <input id=\"urgent\" type=\"checkbox\">\n  Urgent\n</label>\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li class=\"urgent\">Call Ravi</li>\n  <li>Iron shirt</li>\n</ul>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wash clothes goes to the end; Pay fees is urgent, so it goes on top with the class urgent."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is urgent: both go to the end in order."
+    },
+    {
+     "test": 2,
+     "why": "Both are urgent: each prepend puts the new one on top, so B is above A."
+    }
+   ],
+   "hints": {
+    "idea": "prepend puts an element first inside its parent; appendChild puts it last.",
+    "approach": "checkbox.checked is true or false; classList.add(\"urgent\") and prepend for urgent ones.",
+    "outline": "On a click: read and trim; stop if empty. Make the li. If the box is ticked add the class and prepend, else appendChild. Empty the text box."
+   },
+   "tutorial": {
+    "steps": [
+     "Two urgent tasks in a row: the newest is on top.",
+     "The checkbox is not changed by the script, so it keeps its tick.",
+     "An empty task is ignored even when urgent is ticked."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(n) memory for n tasks."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"task\");\nconst urgent = document.getElementById(\"urgent\");\nconst list = document.getElementById(\"list\");\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const text = box.value.trim();\n  if (text === \"\") {\n    return;\n  }\n  const li = document.createElement(\"li\");\n  li.textContent = text;\n  if (urgent.checked) {\n    li.classList.add(\"urgent\");\n    list.prepend(li);\n  } else {\n    list.appendChild(li);\n  }\n  box.value = \"\";\n});\n"
+   },
+   "starter": {
+    "javascript": "const list = document.getElementById(\"list\");\n// On #add: an urgent task goes to the top with the class urgent, others to the end\n"
+   }
+  },
+  {
+   "id": "js-12-5-q9",
+   "display": "12.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "The full to-do list",
+   "prompt": "Build the to-do list. Add the trimmed text of #task on a click of #add or on Enter in the box (ignore empty text), as an li at the end of #list with the id t1, t2, ... (the number never goes back), and empty the box. A click on an li switches its class done. A click on #clear removes every li with the class done. After every change #left says the number of li items without done and left, like 2 left.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h1>To-do</h1>\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>\n<button id=\"clear\">Clear done</button>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #task Pay fees\nclick #add\ntype #task Buy pens\npress #task Enter\ntype #task Call Asha\nclick #add\nclick #t2",
+     "out": "--- index.html ---\n<h1>To-do</h1>\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\">Pay fees</li>\n  <li id=\"t2\" class=\"done\">Buy pens</li>\n  <li id=\"t3\">Call Asha</li>\n</ul>\n<p id=\"left\">2 left</p>\n<button id=\"clear\">Clear done</button>"
+    },
+    {
+     "in": "type #task A\nclick #add\ntype #task B\nclick #add\nclick #t1\nclick #clear",
+     "out": "--- index.html ---\n<h1>To-do</h1>\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t2\">B</li>\n</ul>\n<p id=\"left\">1 left</p>\n<button id=\"clear\">Clear done</button>"
+    },
+    {
+     "in": "click #add\npress #task Enter\nclick #clear",
+     "out": "--- index.html ---\n<h1>To-do</h1>\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>\n<button id=\"clear\">Clear done</button>"
+    },
+    {
+     "in": "type #task X\npress #task Enter\nclick #t1\nclick #t1\nclick #clear",
+     "out": "--- index.html ---\n<h1>To-do</h1>\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"\">X</li>\n</ul>\n<p id=\"left\">1 left</p>\n<button id=\"clear\">Clear done</button>"
+    },
+    {
+     "in": "type #task P\nclick #add\ntype #task Q\nclick #add\nclick #t1\nclick #t2\nclick #clear\ntype #task R\nclick #add",
+     "out": "--- index.html ---\n<h1>To-do</h1>\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<ul id=\"list\">\n  <li id=\"t3\">R</li>\n</ul>\n<p id=\"left\">1 left</p>\n<button id=\"clear\">Clear done</button>"
+    },
+    {
+     "in": "type #task Milk\npress #task m",
+     "out": "--- index.html ---\n<h1>To-do</h1>\n<input id=\"task\" type=\"text\" value=\"Milk\">\n<button id=\"add\">Add</button>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>\n<button id=\"clear\">Clear done</button>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three tasks (one added with Enter); Buy pens is marked done: 2 left."
+    },
+    {
+     "test": 1,
+     "why": "A is done and Clear done removes it: only B is left, 1 left."
+    },
+    {
+     "test": 2,
+     "why": "Nothing to add and nothing done: the list stays empty, 0 left."
+    }
+   ],
+   "hints": {
+    "idea": "Two ways to add call the same function; the page holds the list and its state.",
+    "approach": "addTask() for the click and the Enter key; a listener per li with classList.toggle; querySelectorAll(\".done\") and remove() for Clear done.",
+    "outline": "Write showLeft and addTask (trim, skip empty, id, text, a toggle listener, append, empty the box). Call addTask on click and on keydown Enter. Clear done removes each li found by querySelectorAll(\".done\"), then showLeft."
+   },
+   "tutorial": {
+    "steps": [
+     "querySelectorAll gives a list that does not change while you remove items, so a for..of over it is safe.",
+     "After clearing, new items still get new ids (t3, not t1 again).",
+     "A key other than Enter does nothing, so Milk stays in the box and the list stays empty.",
+     "Every change calls showLeft, so the count is always right."
+    ],
+    "why": "Adding is O(1); counting and clearing look at every item. O(n) time per click and O(n) memory for n tasks."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"task\");\nconst list = document.getElementById(\"list\");\nconst left = document.getElementById(\"left\");\nlet made = 0;\n\nfunction showLeft() {\n  const done = list.querySelectorAll(\".done\").length;\n  left.textContent = `${list.children.length - done} left`;\n}\n\nfunction addTask() {\n  const text = box.value.trim();\n  if (text === \"\") {\n    return;\n  }\n  made += 1;\n  const li = document.createElement(\"li\");\n  li.id = `t${made}`;\n  li.textContent = text;\n  li.addEventListener(\"click\", () => {\n    li.classList.toggle(\"done\");\n    showLeft();\n  });\n  list.appendChild(li);\n  box.value = \"\";\n  showLeft();\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", addTask);\nbox.addEventListener(\"keydown\", (event) => {\n  if (event.key === \"Enter\") {\n    addTask();\n  }\n});\ndocument.getElementById(\"clear\").addEventListener(\"click\", () => {\n  for (const li of list.querySelectorAll(\".done\")) {\n    li.remove();\n  }\n  showLeft();\n});\n"
+   },
+   "starter": {
+    "javascript": "const box = document.getElementById(\"task\");\nconst list = document.getElementById(\"list\");\n// addTask(): on #add and on Enter; each li has an id and switches done on a click\n// #clear removes the done items; #left shows how many are left\n"
+   }
+  },
+  {
+   "id": "js-12-5-q10",
+   "display": "12.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Sorted name list",
+   "prompt": "On a click of #add, read the trimmed name in #name (ignore empty) and empty the box. Keep all the names in an array. After each add, show the whole list in #names in A to Z order, ignoring capitals (ravi comes before Suma): empty the list with innerHTML, then add one li per name in order. #count says Names: and how many. Two names that differ only in capitals never come in the tests.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ol id=\"names\"></ol>\n<p id=\"count\">Names: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #name Ravi\nclick #add\ntype #name Asha\nclick #add\ntype #name Kiran\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ol id=\"names\">\n  <li>Asha</li>\n  <li>Kiran</li>\n  <li>Ravi</li>\n</ol>\n<p id=\"count\">Names: 3</p>"
+    },
+    {
+     "in": "type #name suma\nclick #add\ntype #name Ravi\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ol id=\"names\">\n  <li>Ravi</li>\n  <li>suma</li>\n</ol>\n<p id=\"count\">Names: 2</p>"
+    },
+    {
+     "in": "click #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ol id=\"names\"></ol>\n<p id=\"count\">Names: 0</p>"
+    },
+    {
+     "in": "type #name Zoya\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ol id=\"names\">\n  <li>Zoya</li>\n</ol>\n<p id=\"count\">Names: 1</p>"
+    },
+    {
+     "in": "type #name meena\nclick #add\ntype #name Arjun\nclick #add\ntype #name lakshmi\nclick #add\ntype #name Bala\nclick #add\nclick #add",
+     "out": "--- index.html ---\n<input id=\"name\" type=\"text\">\n<button id=\"add\">Add</button>\n<ol id=\"names\">\n  <li>Arjun</li>\n  <li>Bala</li>\n  <li>lakshmi</li>\n  <li>meena</li>\n</ol>\n<p id=\"count\">Names: 4</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi, Asha and Kiran come in that order but are shown A to Z: Asha, Kiran, Ravi."
+    },
+    {
+     "test": 1,
+     "why": "Ignoring capitals, ravi comes before suma, so Ravi is shown first."
+    },
+    {
+     "test": 2,
+     "why": "An empty name is ignored: Names: 0 and an empty list."
+    }
+   ],
+   "hints": {
+    "idea": "The array is the truth; the page list is drawn again from it after each change.",
+    "approach": "push, sort with (a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1), innerHTML = \"\" to empty the list, then createElement for each.",
+    "outline": "On a click: read, trim, empty the box, stop if empty. Push and sort the array. In showAll: empty the list, add an li per name, show the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Plain sort() puts all capitals before small letters (Zoya before arjun), so compare in small letters.",
+     "Emptying the list first stops old items from being shown twice.",
+     "Drawing again from the array is simpler than finding the right place on the page."
+    ],
+    "why": "Each add sorts the names and draws them all. O(n log n) time per click and O(n) memory for n names."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"name\");\nconst list = document.getElementById(\"names\");\nconst count = document.getElementById(\"count\");\nconst names = [];\n\nfunction showAll() {\n  list.innerHTML = \"\";\n  for (const name of names) {\n    const li = document.createElement(\"li\");\n    li.textContent = name;\n    list.appendChild(li);\n  }\n  count.textContent = `Names: ${names.length}`;\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", () => {\n  const name = box.value.trim();\n  box.value = \"\";\n  if (name === \"\") {\n    return;\n  }\n  names.push(name);\n  names.sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1));\n  showAll();\n});\n"
+   },
+   "starter": {
+    "javascript": "const names = [];\n// On #add: push the name, sort the array ignoring capitals, then draw the list again\n"
+   }
+  },
+  {
+   "id": "js-12-5-q11",
+   "display": "Assignment 12.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "To-do list with filters",
+   "prompt": "Add the trimmed text of #task on #add or Enter (ignore empty), as an li with the id t1, t2, ... at the end of #list; empty the box. A click on an li switches its class done. Three buttons pick what is shown: #all (every li), #active (only li without done) and #finished (only li with done); it starts at all. A hidden li has style display none; a shown one has display set to an empty text. Apply the filter after every change, new and switched items too. #left says how many li have no done and left, like 1 left.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #task Pay fees\nclick #add\ntype #task Buy pens\npress #task Enter\nclick #t1\nclick #active",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"done\" style=\"display: none;\">Pay fees</li>\n  <li id=\"t2\">Buy pens</li>\n</ul>\n<p id=\"left\">1 left</p>"
+    },
+    {
+     "in": "type #task Read\nclick #add\nclick #t1\nclick #finished",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"done\">Read</li>\n</ul>\n<p id=\"left\">0 left</p>"
+    },
+    {
+     "in": "click #active\ntype #task Cook\nclick #add\nclick #t1",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"done\" style=\"display: none;\">Cook</li>\n</ul>\n<p id=\"left\">0 left</p>"
+    },
+    {
+     "in": "click #finished\nclick #add",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\"></ul>\n<p id=\"left\">0 left</p>"
+    },
+    {
+     "in": "type #task A\nclick #add\ntype #task B\nclick #add\nclick #t2\nclick #finished\nclick #all\ntype #task C\npress #task Enter",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\">\n  <li id=\"t1\">A</li>\n  <li id=\"t2\" class=\"done\">B</li>\n  <li id=\"t3\">C</li>\n</ul>\n<p id=\"left\">2 left</p>"
+    },
+    {
+     "in": "type #task X\nclick #add\nclick #active\nclick #t1\nclick #all",
+     "out": "--- index.html ---\n<input id=\"task\" type=\"text\">\n<button id=\"add\">Add</button>\n<div>\n  <button id=\"all\">All</button>\n  <button id=\"active\">Active</button>\n  <button id=\"finished\">Done</button>\n</div>\n<ul id=\"list\">\n  <li id=\"t1\" class=\"done\">X</li>\n</ul>\n<p id=\"left\">0 left</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pay fees is done; Active shows only Buy pens, so Pay fees gets display none. 1 left."
+    },
+    {
+     "test": 1,
+     "why": "Read is done and the Done filter is on: it stays shown. 0 left."
+    },
+    {
+     "test": 2,
+     "why": "Active is on; Cook is added and shown, then marked done, so it hides at once. 0 left."
+    }
+   ],
+   "hints": {
+    "idea": "One refresh() function decides, for every li, whether it is shown, and counts what is left.",
+    "approach": "A filter variable; li.classList.contains(\"done\"); li.style.display = \"none\" or \"\"; one listener per filter button.",
+    "outline": "Keep made and filter. refresh(): loop over the children, count the not done ones, work out show from the filter and set display. addTask as in 12.5.9 but call refresh. Each filter button sets filter and calls refresh."
+   },
+   "tutorial": {
+    "steps": [
+     "Setting display to an empty text shows the li again, and removes the style from the page.",
+     "A for..of over the three ids gives each button its own listener with its own id.",
+     "Switching done under the Active filter hides the item at once, because refresh runs again."
+    ],
+    "why": "Each change looks at every item once. O(n) time per click and O(n) memory for n tasks."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"task\");\nconst list = document.getElementById(\"list\");\nconst left = document.getElementById(\"left\");\nlet made = 0;\nlet filter = \"all\";\n\nfunction refresh() {\n  let notDone = 0;\n  for (const li of list.children) {\n    const done = li.classList.contains(\"done\");\n    if (!done) {\n      notDone += 1;\n    }\n    const show = filter === \"all\" || (filter === \"active\" && !done) || (filter === \"finished\" && done);\n    li.style.display = show ? \"\" : \"none\";\n  }\n  left.textContent = `${notDone} left`;\n}\n\nfunction addTask() {\n  const text = box.value.trim();\n  if (text === \"\") {\n    return;\n  }\n  made += 1;\n  const li = document.createElement(\"li\");\n  li.id = `t${made}`;\n  li.textContent = text;\n  li.addEventListener(\"click\", () => {\n    li.classList.toggle(\"done\");\n    refresh();\n  });\n  list.appendChild(li);\n  box.value = \"\";\n  refresh();\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", addTask);\nbox.addEventListener(\"keydown\", (event) => {\n  if (event.key === \"Enter\") {\n    addTask();\n  }\n});\nfor (const id of [\"all\", \"active\", \"finished\"]) {\n  document.getElementById(id).addEventListener(\"click\", () => {\n    filter = id;\n    refresh();\n  });\n}\n"
+   },
+   "starter": {
+    "javascript": "let filter = \"all\";\n// addTask() on #add and Enter; a click on an li switches done\n// #all, #active, #finished set the filter; refresh() hides or shows each li and updates #left\n"
+   }
+  }
+ ]
+}

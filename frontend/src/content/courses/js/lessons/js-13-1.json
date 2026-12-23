@@ -1,0 +1,347 @@
+{
+ "id": "js-13-1",
+ "course": "js",
+ "chapter": 13,
+ "n": 1,
+ "title": "Why async (setTimeout)",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student runs a function later with setTimeout, says exactly in what order the lines print (the program's own lines first, then the timers by time), and repeats a job with setInterval until clearInterval stops it.",
+ "words": [
+  {
+   "te": "వేచి ఉండకుండా ముందుకు సాగడం",
+   "en": "asynchronous",
+   "meaning": "Code that does not stop and wait: a slow job is set aside to finish later, and the next lines run at once."
+  },
+  {
+   "te": "ఒకసారి తర్వాత నడపడం",
+   "en": "setTimeout",
+   "meaning": "Runs a function once, after a delay."
+  },
+  {
+   "te": "ఆలస్యం (మిల్లీసెకన్లు)",
+   "en": "delay (milliseconds)",
+   "meaning": "How long a timer waits, in thousandths of a second: 1000 is one second."
+  },
+  {
+   "te": "మళ్ళీ మళ్ళీ నడపడం",
+   "en": "setInterval",
+   "meaning": "Runs a function again and again, once every delay, until it is stopped."
+  },
+  {
+   "te": "టైమర్‌ను ఆపడం",
+   "en": "clearInterval",
+   "meaning": "Stops a setInterval, using the id number that setInterval gave back."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "const ready = () => console.log(\"Tea is ready\");\nconsole.log(\"Order placed\");\nsetTimeout(ready, 2000);\nsetTimeout(() => console.log(\"Bill printed\"), 500);\nconsole.log(\"Waiting...\");\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "const ready = () => console.log(\"Tea is ready\");\nconsole.log(\"Order placed\");\nsetTimeout(ready, 2);\nsetTimeout(() => console.log(\"Bill printed\"), 500);\nconsole.log(\"Waiting...\");\n",
+   "input": ""
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Order, take a token, step aside",
+   "trace": [
+    0,
+    1
+   ],
+   "text": "At a busy canteen you order tea and get a token. The counter does not freeze until your tea is made: it serves the next person, and your tea comes when it is ready. JavaScript can work the same way. Line 1 keeps a small function named ready that prints Tea is ready. It does not run yet. Line 2 prints Order placed.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "Setting two timers",
+   "trace": [
+    2,
+    3
+   ],
+   "text": "Line 3 does not run ready now. It hands ready to setTimeout with the number 2000: run this function after 2000 milliseconds, which is 2 seconds. JavaScript makes a note and goes straight on. Line 4 sets one more timer: print Bill printed after 500 milliseconds. Look at the screen: still only Order placed. Nothing waited.",
+   "frames": [
+    {
+     "line": "L3",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "What comes next on the screen?",
+   "trace": [
+    3,
+    3
+   ],
+   "reveal": [
+    4,
+    4
+   ],
+   "text": "Line 5 is the last line of the program. Two timers are still waiting: one for 2000 milliseconds and one for 500.",
+   "guess": {
+    "question": "In what order do the next three lines appear on the screen?",
+    "options": [
+     "Tea is ready, Bill printed, Waiting...",
+     "Waiting..., Bill printed, Tea is ready",
+     "Waiting..., Tea is ready, Bill printed"
+    ],
+    "answer": 1,
+    "right": "Yes. Line 5 runs at once, because no line waits for a timer. Then the timers fire, shortest delay first: Bill printed at 500 milliseconds, Tea is ready at 2000.",
+    "wrong": "No line waits for a timer, so Waiting... from line 5 comes first. Then the timers fire in time order: 500 milliseconds comes before 2000, so Bill printed comes before Tea is ready."
+   },
+   "frames": [
+    {
+     "line": "L4",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L5",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed",
+        "Waiting...",
+        "Bill printed",
+        "Tea is ready"
+       ],
+       "cur": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: seconds instead of milliseconds",
+   "trace": [
+    0,
+    4
+   ],
+   "text": "Here line 3 says 2, meant as 2 seconds. But setTimeout counts in milliseconds, thousandths of a second, so 2 is almost no wait at all. Now Tea is ready comes before Bill printed, which still waits 500. For 2 seconds, write 2000.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L3",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed",
+        "Waiting...",
+        "Tea is ready",
+        "Bill printed"
+       ],
+       "cur": 3
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L3",
+    "text": {
+     "javascript": "setTimeout(ready, 2);"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "asynchronous, setTimeout, setInterval",
+   "trace": [
+    4,
+    4
+   ],
+   "text": "Now the names. Code that does not stop and wait, but sets a slow job aside and carries on, is asynchronous. setTimeout(fn, ms) runs the function fn once after ms milliseconds: that number is the delay. setInterval(fn, ms) runs fn again and again, every ms milliseconds. It gives back an id number: keep it, as in const id = setInterval(tick, 1000), and clearInterval(id) stops it. Even a delay of 0 waits until the program's own lines are done.",
+   "frames": [
+    {
+     "line": "L5",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order placed",
+        "Waiting...",
+        "Bill printed",
+        "Tea is ready"
+       ],
+       "cur": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "setTimeout(fn, ms) runs the function fn once, after ms milliseconds (1000 ms is 1 second).",
+  "JavaScript does not wait for a timer: the next lines run at once.",
+  "Timers fire after the program's own lines are done, shortest delay first; equal delays go in the order they were set.",
+  "setInterval(fn, ms) runs fn every ms milliseconds; keep its id and stop it with clearInterval(id).",
+  "Hand over the function itself (ready), not a call (ready())."
+ ],
+ "recap": [
+  "Set a timer, keep going.",
+  "The program's own lines first, then the timers in time order.",
+  "setInterval repeats until clearInterval stops it."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "const ready = () => console.log(\"Tea is ready\");"
+   ],
+   [
+    "L2",
+    "console.log(\"Order placed\");"
+   ],
+   [
+    "L3",
+    "setTimeout(ready, 2000);"
+   ],
+   [
+    "L4",
+    "setTimeout(() => console.log(\"Bill printed\"), 500);"
+   ],
+   [
+    "L5",
+    "console.log(\"Waiting...\");"
+   ]
+  ]
+ }
+}

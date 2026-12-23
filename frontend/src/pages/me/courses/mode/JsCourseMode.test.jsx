@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 // The JavaScript course in the course mode (/me/courses/js/...), on the DSA course's screens like the Python course
 // (PyCourseMode.test.jsx): the sidebar's Start here with "No coding before? Start with Chapter 0" and the quick check,
-// Chapter 0 to 14, a lesson not written yet shows coming soon, and the quick check that skips Chapter 0. The lesson
-// tests (exercises, step-through, workspace) join PyCourseMode's once the first chapters are written.
+// Chapter 0 to 14 (every lesson written), and the quick check that skips Chapter 0.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -80,11 +79,6 @@ describe('the JavaScript course in the course mode', () => {
     await show('/me/courses/js/start/js-start-how', 'cm-start-reading');
     expect(host.textContent).toContain('No coding before? Start with Chapter 0');
     expect(host.textContent).not.toContain('Python');
-  });
-
-  it('a lesson not written yet shows coming soon', async () => {
-    await show('/me/courses/js/js-12-2', 'course-mode');
-    await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
   });
 
   it('the quick check: a pass makes Chapter 0 count as done', async () => {

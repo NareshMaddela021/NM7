@@ -1,0 +1,919 @@
+{
+ "lesson": "js-12-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A train stop list with one stop marked late; a finger points at it by its label, and a net scoops up every stop at once."
+  },
+  "example": "A teacher calls one student by roll number, or says all students in the blue house, stand up. One name gives one person; a group name gives everyone in it.",
+  "name": "selecting elements",
+  "definition": "Finding the parts of a page you want: one by its id or selector, or all that match a selector, and null when nothing does.",
+  "usedIn": "Reading a form on a booking site, counting items in a cart, finding a price on a shop page."
+ },
+ "questions": [
+  {
+   "id": "js-12-2-q1",
+   "display": "12.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Hello from a field",
+   "prompt": "The page has a field <input id=\"name\">. Print Hello, a comma, a space and what is in the field, like Hello, Asha. If the field is empty, print Hello, guest.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h2>Who are you?</h2>\n<input id=\"name\" value=\"Asha\">\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Hello, Asha"
+    },
+    {
+     "in": "",
+     "out": "Hello, Ravi Kumar",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Ravi Kumar\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Hello, guest",
+     "files": {
+      "index.html": "<p>Type your name</p>\n<input id=\"name\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Hello, guest",
+     "files": {
+      "index.html": "<input id=\"name\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Hello, K",
+     "files": {
+      "index.html": "<input id=\"city\" value=\"Pune\">\n<input id=\"name\" value=\"K\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The field holds Asha, so name.value is Asha."
+    },
+    {
+     "test": 1,
+     "why": "The whole text of the field is read, space included."
+    },
+    {
+     "test": 2,
+     "why": "value=\"\" is an empty field, so the answer is Hello, guest."
+    }
+   ],
+   "hints": {
+    "idea": "Find the field by its id, then read its value.",
+    "approach": "document.getElementById(\"name\").value, and an if for \"\".",
+    "outline": "Get the field. If its value is \"\", print Hello, guest. Else print Hello, and the value."
+   },
+   "tutorial": {
+    "steps": [
+     "getElementById takes the id without #.",
+     "A field with no value gives \"\".",
+     "Compare with === \"\" to spot the empty field."
+    ],
+    "why": "One element found and read. O(n) time to search a page of n elements and O(1) memory."
+   },
+   "mistake": {
+    "text": "Printing the element itself: console.log(field).",
+    "why": "That shows the element, not what is typed in it. Read field.value."
+   },
+   "solution": {
+    "javascript": "const name = document.getElementById(\"name\").value;\nif (name === \"\") {\n  console.log(\"Hello, guest\");\n} else {\n  console.log(`Hello, ${name}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the field with id name and greet\n"
+   }
+  },
+  {
+   "id": "js-12-2-q2",
+   "display": "12.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the items",
+   "prompt": "Print Items: and how many li elements the page has anywhere, inside any list, like Items: 4.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<ul>\n  <li>Rice</li>\n  <li>Dal</li>\n</ul>\n<ol>\n  <li>Wash</li>\n  <li>Cook</li>\n</ol>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Items: 4"
+    },
+    {
+     "in": "",
+     "out": "Items: 1",
+     "files": {
+      "index.html": "<ul>\n  <li>One</li>\n</ul>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 0",
+     "files": {
+      "index.html": "<p>No list today</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 0",
+     "files": {
+      "index.html": "<ul></ul>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 4",
+     "files": {
+      "index.html": "<div>\n  <ul>\n    <li>a</li>\n    <li>b</li>\n    <li>c</li>\n  </ul>\n</div>\n<li>loose</li>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two in the ul and two in the ol: 4. querySelectorAll searches the whole page."
+    },
+    {
+     "test": 1,
+     "why": "One item."
+    },
+    {
+     "test": 2,
+     "why": "No li at all: the list is empty and its length is 0."
+    }
+   ],
+   "hints": {
+    "idea": "You want all matches, not the first.",
+    "approach": "document.querySelectorAll(\"li\").length.",
+    "outline": "Select every li, then print the length of the list."
+   },
+   "tutorial": {
+    "steps": [
+     "\"li\" is a tag selector.",
+     "querySelectorAll finds matches at any depth.",
+     "An empty NodeList has length 0, not null."
+    ],
+    "why": "The page is searched once. O(n) time and O(k) memory for the k matches."
+   },
+   "mistake": {
+    "text": "Using querySelector(\"li\").length.",
+    "why": "querySelector gives one element, which has no length, so this prints undefined."
+   },
+   "solution": {
+    "javascript": "const items = document.querySelectorAll(\"li\");\nconsole.log(`Items: ${items.length}`);\n"
+   },
+   "starter": {
+    "javascript": "// Print Items: and how many li elements the page has\n"
+   }
+  },
+  {
+   "id": "js-12-2-q3",
+   "display": "12.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Is there an offer?",
+   "prompt": "Some pages have an element with id=\"offer\" and an attribute data-percent, like <p id=\"offer\" data-percent=\"20\">. If the page has it, print Offer: and the percent and % off, like Offer: 20% off. If not, print No offer today.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h1>Shoes</h1>\n<p id=\"offer\" data-percent=\"20\">Big sale</p>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Offer: 20% off"
+    },
+    {
+     "in": "",
+     "out": "No offer today",
+     "files": {
+      "index.html": "<h1>Bags</h1>\n<p>Fresh stock</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Offer: 5% off",
+     "files": {
+      "index.html": "<div id=\"offer\" data-percent=\"5\"></div>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No offer today",
+     "files": {
+      "index.html": "<p class=\"offer\" data-percent=\"50\">not an id</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Offer: 100% off",
+     "files": {
+      "index.html": "<span id=\"offer\" data-percent=\"100\">Free</span>\n<p id=\"note\">x</p>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The element exists and its data-percent is 20."
+    },
+    {
+     "test": 1,
+     "why": "Nothing has id=\"offer\", so the search gives null."
+    },
+    {
+     "test": 2,
+     "why": "Any element with that id counts; here a div with 5."
+    }
+   ],
+   "hints": {
+    "idea": "A search that finds nothing gives null.",
+    "approach": "getElementById(\"offer\"), an if on null, and getAttribute(\"data-percent\").",
+    "outline": "Get the element. If it is null print No offer today. Else read data-percent and print the offer line."
+   },
+   "tutorial": {
+    "steps": [
+     "const offer = document.getElementById(\"offer\");",
+     "if (offer === null) handles the missing case first.",
+     "getAttribute gives the attribute as text."
+    ],
+    "why": "One search. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Reading offer.getAttribute(...) before the null check.",
+    "why": "On a page with no offer that is null.getAttribute, a TypeError."
+   },
+   "solution": {
+    "javascript": "const offer = document.getElementById(\"offer\");\nif (offer === null) {\n  console.log(\"No offer today\");\n} else {\n  console.log(`Offer: ${offer.getAttribute(\"data-percent\")}% off`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const offer = document.getElementById(\"offer\");\n// Print the offer, or No offer today\n"
+   }
+  },
+  {
+   "id": "js-12-2-q4",
+   "display": "12.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Fill in the total",
+   "prompt": "The page has three fields: #price, #qty and #total. Work out price times quantity, put it in the #total field (set its value) and print Total: and the number, like Total: 120. The page is shown after the output, so the total field must hold the answer too.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"price\" value=\"40\">\n<input id=\"qty\" value=\"3\">\n<input id=\"total\" value=\"\">\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "Total: 120\n--- index.html ---\n<input id=\"price\" value=\"40\">\n<input id=\"qty\" value=\"3\">\n<input id=\"total\" value=\"120\">"
+    },
+    {
+     "in": "",
+     "out": "Total: 500\n--- index.html ---\n<input id=\"price\" value=\"250\">\n<input id=\"qty\" value=\"2\">\n<input id=\"total\" value=\"500\">",
+     "files": {
+      "index.html": "<input id=\"price\" value=\"250\">\n<input id=\"qty\" value=\"2\">\n<input id=\"total\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 0\n--- index.html ---\n<input id=\"price\" value=\"99\">\n<input id=\"qty\" value=\"0\">\n<input id=\"total\" value=\"0\">",
+     "files": {
+      "index.html": "<input id=\"price\" value=\"99\">\n<input id=\"qty\" value=\"0\">\n<input id=\"total\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 1\n--- index.html ---\n<input id=\"price\" value=\"1\">\n<input id=\"qty\" value=\"1\">\n<input id=\"total\" value=\"1\">",
+     "files": {
+      "index.html": "<input id=\"price\" value=\"1\">\n<input id=\"qty\" value=\"1\">\n<input id=\"total\" value=\"old\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 18000\n--- index.html ---\n<input id=\"price\" value=\"1500\">\n<input id=\"qty\" value=\"12\">\n<input id=\"total\" value=\"18000\">",
+     "files": {
+      "index.html": "<input id=\"price\" value=\"1500\">\n<input id=\"qty\" value=\"12\">\n<input id=\"total\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "40 times 3 is 120; the total field now shows value=\"120\"."
+    },
+    {
+     "test": 1,
+     "why": "250 times 2 is 500."
+    },
+    {
+     "test": 2,
+     "why": "A quantity of 0 makes the total 0."
+    }
+   ],
+   "hints": {
+    "idea": ".value is text: turn it into a number before multiplying, then store the answer in a field's value.",
+    "approach": "Number(...value) for price and quantity; total.value = answer;",
+    "outline": "Get the three fields. Multiply the numbers. Set the total field's value. Print Total: and the answer."
+   },
+   "tutorial": {
+    "steps": [
+     "Number(document.getElementById(\"price\").value) is a number.",
+     "Setting .value changes what the field shows.",
+     "The page lines after --- index.html --- show value=\"120\"."
+    ],
+    "why": "Three fields found. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const price = Number(document.getElementById(\"price\").value);\nconst qty = Number(document.getElementById(\"qty\").value);\nconst answer = price * qty;\ndocument.getElementById(\"total\").value = answer;\nconsole.log(`Total: ${answer}`);\n"
+   },
+   "starter": {
+    "javascript": "// Multiply price and qty, put the answer in the total field and print it\n"
+   }
+  },
+  {
+   "id": "js-12-2-q5",
+   "display": "12.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Packing list",
+   "prompt": "The page has checkboxes with the class pack, each with an id, like <input type=\"checkbox\" class=\"pack\" id=\"charger\" checked>. Print the id of each ticked one (checked is true), one per line in page order. Then print Packed, how many are ticked, of and how many there are, like Packed 2 of 4.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input type=\"checkbox\" class=\"pack\" id=\"charger\" checked>\n<input type=\"checkbox\" class=\"pack\" id=\"towel\">\n<input type=\"checkbox\" class=\"pack\" id=\"ticket\" checked>\n<input type=\"checkbox\" class=\"pack\" id=\"snacks\">\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "charger\nticket\nPacked 2 of 4"
+    },
+    {
+     "in": "",
+     "out": "Packed 0 of 2",
+     "files": {
+      "index.html": "<input type=\"checkbox\" class=\"pack\" id=\"bag\">\n<input type=\"checkbox\" class=\"pack\" id=\"water\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "phone\nPacked 1 of 1",
+     "files": {
+      "index.html": "<input type=\"checkbox\" class=\"pack\" id=\"phone\" checked>\n<input type=\"checkbox\" id=\"extra\" checked>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Packed 0 of 0",
+     "files": {
+      "index.html": "<p>Nothing to pack</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "a\nb\nc\nPacked 3 of 3",
+     "files": {
+      "index.html": "<input type=\"checkbox\" class=\"pack\" id=\"a\" checked>\n<input type=\"checkbox\" class=\"pack\" id=\"b\" checked>\n<input type=\"checkbox\" class=\"pack\" id=\"c\" checked>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "charger and ticket are ticked: 2 of the 4 pack boxes."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is ticked: Packed 0 of 2."
+    },
+    {
+     "test": 2,
+     "why": "The extra box is ticked but has no class pack, so it is not counted."
+    }
+   ],
+   "hints": {
+    "idea": "A checkbox's .checked is true when it is ticked.",
+    "approach": "querySelectorAll(\".pack\"), a for...of loop and a counter.",
+    "outline": "Select the pack boxes. For each: if box.checked, print its id and add 1. Print Packed, the count, of and the list length."
+   },
+   "tutorial": {
+    "steps": [
+     ".pack selects by class.",
+     "box.checked is true or false.",
+     "boxes.length is the number of pack boxes."
+    ],
+    "why": "One look at each box. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Selecting with \"pack\" (no dot).",
+    "why": "That looks for a <pack> tag and finds nothing. A class needs the dot: \".pack\"."
+   },
+   "solution": {
+    "javascript": "const boxes = document.querySelectorAll(\".pack\");\nlet packed = 0;\nfor (const box of boxes) {\n  if (box.checked) {\n    console.log(box.id);\n    packed++;\n  }\n}\nconsole.log(`Packed ${packed} of ${boxes.length}`);\n"
+   },
+   "starter": {
+    "javascript": "const boxes = document.querySelectorAll(\".pack\");\n// Print the ticked ids, then Packed ... of ...\n"
+   }
+  },
+  {
+   "id": "js-12-2-q6",
+   "display": "12.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Cart total",
+   "prompt": "Each cart item is an element with the class item and three attributes: data-name, data-price and data-qty. For each item print the name, the quantity, x, the price, = and their product, like Rice: 2 x 60 = 120. Then print Total: and the sum with rupees, like Total: 170 rupees. If there are no items, print Cart is empty.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<ul>\n  <li class=\"item\" data-name=\"Rice\" data-price=\"60\" data-qty=\"2\">Rice</li>\n  <li class=\"item\" data-name=\"Dal\" data-price=\"50\" data-qty=\"1\">Dal</li>\n</ul>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rice: 2 x 60 = 120\nDal: 1 x 50 = 50\nTotal: 170 rupees"
+    },
+    {
+     "in": "",
+     "out": "Notebook: 10 x 45 = 450\nTotal: 450 rupees",
+     "files": {
+      "index.html": "<div class=\"item\" data-name=\"Notebook\" data-price=\"45\" data-qty=\"10\">x</div>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Cart is empty",
+     "files": {
+      "index.html": "<p>Your cart</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen: 0 x 10 = 0\nTotal: 0 rupees",
+     "files": {
+      "index.html": "<li class=\"item\" data-name=\"Pen\" data-price=\"10\" data-qty=\"0\">Pen</li>\n<li class=\"sale\" data-name=\"Bag\" data-price=\"900\" data-qty=\"1\">Bag</li>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Laptop: 2 x 55000 = 110000\nMouse: 3 x 450 = 1350\nPad: 1 x 150 = 150\nTotal: 111500 rupees",
+     "files": {
+      "index.html": "<li class=\"item\" data-name=\"Laptop\" data-price=\"55000\" data-qty=\"2\">a</li>\n<li class=\"item\" data-name=\"Mouse\" data-price=\"450\" data-qty=\"3\">b</li>\n<li class=\"item\" data-name=\"Pad\" data-price=\"150\" data-qty=\"1\">c</li>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rice 2 x 60 = 120 and Dal 1 x 50 = 50; 120 + 50 = 170."
+    },
+    {
+     "test": 1,
+     "why": "Any element can carry the class item, here a div: 10 x 45 = 450."
+    },
+    {
+     "test": 2,
+     "why": "No element has the class item: Cart is empty."
+    }
+   ],
+   "hints": {
+    "idea": "Every number read from an attribute is text: Number() it.",
+    "approach": "querySelectorAll(\".item\"), getAttribute three times, a running total.",
+    "outline": "Select the items. If none, print Cart is empty. Else for each: read name, price and qty, print the line and add the product to the total. Print Total:."
+   },
+   "tutorial": {
+    "steps": [
+     "Number(item.getAttribute(\"data-price\")) is a number.",
+     "total += price * qty; for each item.",
+     "Check length === 0 for the empty cart."
+    ],
+    "why": "One look at each item. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const items = document.querySelectorAll(\".item\");\nif (items.length === 0) {\n  console.log(\"Cart is empty\");\n} else {\n  let total = 0;\n  for (const item of items) {\n    const name = item.getAttribute(\"data-name\");\n    const price = Number(item.getAttribute(\"data-price\"));\n    const qty = Number(item.getAttribute(\"data-qty\"));\n    console.log(`${name}: ${qty} x ${price} = ${qty * price}`);\n    total += qty * price;\n  }\n  console.log(`Total: ${total} rupees`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const items = document.querySelectorAll(\".item\");\n// Print each item line and the total, or Cart is empty\n"
+   }
+  },
+  {
+   "id": "js-12-2-q7",
+   "display": "12.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Find the fields",
+   "prompt": "A sign-up form needs fields with the ids name, phone and email. Keep these three ids in an array. For each id, in that order, print the id, a colon and found if the page has an element with that id, or missing if not, like phone: missing. Then print Missing: and how many were missing.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<form>\n  <input id=\"name\">\n  <input id=\"phone\">\n  <input id=\"email\">\n</form>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name: found\nphone: found\nemail: found\nMissing: 0"
+    },
+    {
+     "in": "",
+     "out": "name: found\nphone: missing\nemail: missing\nMissing: 2",
+     "files": {
+      "index.html": "<input id=\"name\">\n<input id=\"mail\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: missing\nphone: missing\nemail: missing\nMissing: 3",
+     "files": {
+      "index.html": "<p>Form coming soon</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: found\nphone: found\nemail: found\nMissing: 0",
+     "files": {
+      "index.html": "<input id=\"email\">\n<input id=\"phone\">\n<input id=\"name\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: missing\nphone: missing\nemail: found\nMissing: 2",
+     "files": {
+      "index.html": "<input class=\"name\">\n<input id=\"Phone\">\n<input id=\"email\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "All three ids exist: 0 missing."
+    },
+    {
+     "test": 1,
+     "why": "email is spelled mail on this page, so it is missing, and so is phone."
+    },
+    {
+     "test": 2,
+     "why": "No fields at all: all three are missing."
+    }
+   ],
+   "hints": {
+    "idea": "getElementById gives null for an id the page does not have.",
+    "approach": "An array of ids, a for...of loop, and an if on null.",
+    "outline": "const wanted = [\"name\", \"phone\", \"email\"]. For each id: if getElementById(id) is null, print missing and add 1, else print found. Print Missing:."
+   },
+   "tutorial": {
+    "steps": [
+     "The order of the output follows the array, not the page.",
+     "null means the id is not on the page.",
+     "Ids are case-sensitive: Phone is not phone."
+    ],
+    "why": "Three searches of the page. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wanted = [\"name\", \"phone\", \"email\"];\nlet missing = 0;\nfor (const id of wanted) {\n  if (document.getElementById(id) === null) {\n    console.log(`${id}: missing`);\n    missing++;\n  } else {\n    console.log(`${id}: found`);\n  }\n}\nconsole.log(`Missing: ${missing}`);\n"
+   },
+   "starter": {
+    "javascript": "const wanted = [\"name\", \"phone\", \"email\"];\n// Print found or missing for each id, then Missing:\n"
+   }
+  },
+  {
+   "id": "js-12-2-q8",
+   "display": "12.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Order line",
+   "prompt": "A shirt shop page has a select box #size and a field #qty. Print the order, like 2 shirts, size M. For a quantity of 1, write shirt, like 1 shirt, size L. For a quantity of 0, print Nothing ordered. (The value of a select box is the value of its chosen option.)",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<select id=\"size\">\n  <option value=\"S\">Small</option>\n  <option value=\"M\" selected>Medium</option>\n  <option value=\"L\">Large</option>\n</select>\n<input id=\"qty\" value=\"2\">\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2 shirts, size M"
+    },
+    {
+     "in": "",
+     "out": "1 shirt, size L",
+     "files": {
+      "index.html": "<select id=\"size\">\n  <option value=\"S\">Small</option>\n  <option value=\"L\" selected>Large</option>\n</select>\n<input id=\"qty\" value=\"1\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Nothing ordered",
+     "files": {
+      "index.html": "<select id=\"size\">\n  <option value=\"M\">Medium</option>\n</select>\n<input id=\"qty\" value=\"0\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "12 shirts, size XL",
+     "files": {
+      "index.html": "<select id=\"size\">\n  <option value=\"XL\">Extra large</option>\n  <option value=\"S\">Small</option>\n</select>\n<input id=\"qty\" value=\"12\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 shirt, size S",
+     "files": {
+      "index.html": "<input id=\"qty\" value=\"1\">\n<select id=\"size\">\n  <option value=\"S\" selected>Small</option>\n</select>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The chosen option is M and the quantity 2: 2 shirts, size M."
+    },
+    {
+     "test": 1,
+     "why": "Quantity 1 takes the word shirt."
+    },
+    {
+     "test": 2,
+     "why": "Quantity 0: Nothing ordered."
+    }
+   ],
+   "hints": {
+    "idea": "A select box gives the value of its chosen option (the first one when none is marked selected).",
+    "approach": ".value on both, Number() on the quantity, and an if / else if / else.",
+    "outline": "Read size and qty. If qty is 0 print Nothing ordered; else if it is 1 print 1 shirt and the size; else print the number, shirts and the size."
+   },
+   "tutorial": {
+    "steps": [
+     "document.getElementById(\"size\").value is S, M or L.",
+     "Number() turns the quantity into a number for the checks.",
+     "Check 0 first, then 1, then the rest."
+    ],
+    "why": "Two fields read. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const size = document.getElementById(\"size\").value;\nconst qty = Number(document.getElementById(\"qty\").value);\nif (qty === 0) {\n  console.log(\"Nothing ordered\");\n} else if (qty === 1) {\n  console.log(`1 shirt, size ${size}`);\n} else {\n  console.log(`${qty} shirts, size ${size}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the size and the quantity, then print the order line\n"
+   }
+  },
+  {
+   "id": "js-12-2-q9",
+   "display": "12.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Marks sheet",
+   "prompt": "The page has fields with the class mark, each with a data-subject attribute and a mark as its value, like <input class=\"mark\" data-subject=\"Maths\" value=\"78\">. There is at least one. Print Highest: and the subject with the highest mark (the first one if two are equal), then Average: and the average rounded down (Math.floor), then Fail: and the subjects with a mark below 35, separated by a comma and a space, or none.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input class=\"mark\" data-subject=\"Maths\" value=\"78\">\n<input class=\"mark\" data-subject=\"Physics\" value=\"30\">\n<input class=\"mark\" data-subject=\"English\" value=\"91\">\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Highest: English\nAverage: 66\nFail: Physics"
+    },
+    {
+     "in": "",
+     "out": "Highest: Telugu\nAverage: 60\nFail: none",
+     "files": {
+      "index.html": "<input class=\"mark\" data-subject=\"Telugu\" value=\"60\">\n<input class=\"mark\" data-subject=\"Hindi\" value=\"60\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Highest: Maths\nAverage: 27\nFail: Chemistry, Biology",
+     "files": {
+      "index.html": "<input class=\"mark\" data-subject=\"Chemistry\" value=\"12\">\n<input class=\"mark\" data-subject=\"Biology\" value=\"34\">\n<input class=\"mark\" data-subject=\"Maths\" value=\"35\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Highest: Drawing\nAverage: 0\nFail: Drawing",
+     "files": {
+      "index.html": "<input class=\"mark\" data-subject=\"Drawing\" value=\"0\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Highest: A\nAverage: 99\nFail: none",
+     "files": {
+      "index.html": "<h2>Term 1</h2>\n<input class=\"mark\" data-subject=\"A\" value=\"100\">\n<input class=\"mark\" data-subject=\"B\" value=\"99\">\n<input class=\"mark\" data-subject=\"C\" value=\"100\">\n<input id=\"note\" value=\"5\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "English has 91, the highest. (78 + 30 + 91) / 3 is 66.33, rounded down 66. Only Physics is below 35."
+    },
+    {
+     "test": 1,
+     "why": "Both 60: the first, Telugu, is named. Nobody failed."
+    },
+    {
+     "test": 2,
+     "why": "35 is a pass; 12 and 34 are below 35."
+    }
+   ],
+   "hints": {
+    "idea": "One pass over the fields can keep the best subject, the sum and the failed subjects.",
+    "approach": "querySelectorAll(\".mark\"), Number(field.value), an array for fails, Math.floor for the average.",
+    "outline": "Start best at the first field. For each field: add its mark to the sum; if it is above the best mark, it becomes the best; if it is below 35, push its subject. Print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep bestMark and bestSubject; change them only on a bigger mark.",
+     "sum / fields.length is the average; Math.floor rounds it down.",
+     "fails.join(\", \") or none."
+    ],
+    "why": "One look at each field. O(n) time and O(n) memory for the failed list."
+   },
+   "mistake": {
+    "text": "Adding field.value without Number().",
+    "why": "The marks are text, so sum becomes a long joined text like 0783091."
+   },
+   "solution": {
+    "javascript": "const fields = document.querySelectorAll(\".mark\");\nlet bestMark = -1;\nlet bestSubject = \"\";\nlet sum = 0;\nconst fails = [];\nfor (const field of fields) {\n  const mark = Number(field.value);\n  const subject = field.getAttribute(\"data-subject\");\n  sum += mark;\n  if (mark > bestMark) {\n    bestMark = mark;\n    bestSubject = subject;\n  }\n  if (mark < 35) {\n    fails.push(subject);\n  }\n}\nconsole.log(`Highest: ${bestSubject}`);\nconsole.log(`Average: ${Math.floor(sum / fields.length)}`);\nconsole.log(`Fail: ${fails.length === 0 ? \"none\" : fails.join(\", \")}`);\n"
+   },
+   "starter": {
+    "javascript": "const fields = document.querySelectorAll(\".mark\");\n// Print Highest:, Average: and Fail:\n"
+   }
+  },
+  {
+   "id": "js-12-2-q10",
+   "display": "12.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Check the form",
+   "prompt": "A sign-up page should have fields #name, #phone and #age. First, for each of these ids missing from the page, in that order, print No field: and the id, and stop there (print nothing else). If all three exist, print each problem on its own line, in this order: Name is empty (an empty name), Phone needs 10 digits (the phone text is not exactly 10 characters long), Too young (age below 18). If there is no problem, print All good.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"name\" value=\"Asha\">\n<input id=\"phone\" value=\"9876543210\">\n<input id=\"age\" value=\"19\">\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "All good"
+    },
+    {
+     "in": "",
+     "out": "Name is empty\nPhone needs 10 digits\nToo young",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"\">\n<input id=\"phone\" value=\"98765\">\n<input id=\"age\" value=\"16\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No field: phone",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Ravi\">\n<input id=\"age\" value=\"20\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No field: name\nNo field: phone\nNo field: age",
+     "files": {
+      "index.html": "<p>No form</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "All good",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Kiran\">\n<input id=\"phone\" value=\"9000000000\">\n<input id=\"age\" value=\"18\">\n<input id=\"email\" value=\"\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every field is fine: All good."
+    },
+    {
+     "test": 1,
+     "why": "All three rules break, so three lines in the given order."
+    },
+    {
+     "test": 2,
+     "why": "The phone field is missing, so only No field: phone is printed."
+    }
+   ],
+   "hints": {
+    "idea": "Do the null checks first; only use .value once you know every field exists.",
+    "approach": "getElementById for each, a counter of missing fields, then three ifs and a count of problems.",
+    "outline": "Get the three fields. Print No field: for each that is null and count them. If none were missing: check name, phone length and Number(age) one by one, counting problems; if the count is 0 print All good."
+   },
+   "tutorial": {
+    "steps": [
+     "Using .value on a null field would stop the program, so check null first.",
+     "phone.value.length !== 10 for the phone rule.",
+     "Number(age.value) < 18 for the age rule.",
+     "A counter tells you whether to print All good."
+    ],
+    "why": "Three fields found and checked. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const name = document.getElementById(\"name\");\nconst phone = document.getElementById(\"phone\");\nconst age = document.getElementById(\"age\");\nlet missing = 0;\nif (name === null) {\n  console.log(\"No field: name\");\n  missing++;\n}\nif (phone === null) {\n  console.log(\"No field: phone\");\n  missing++;\n}\nif (age === null) {\n  console.log(\"No field: age\");\n  missing++;\n}\nif (missing === 0) {\n  let problems = 0;\n  if (name.value === \"\") {\n    console.log(\"Name is empty\");\n    problems++;\n  }\n  if (phone.value.length !== 10) {\n    console.log(\"Phone needs 10 digits\");\n    problems++;\n  }\n  if (Number(age.value) < 18) {\n    console.log(\"Too young\");\n    problems++;\n  }\n  if (problems === 0) {\n    console.log(\"All good\");\n  }\n}\n"
+   },
+   "starter": {
+    "javascript": "const name = document.getElementById(\"name\");\nconst phone = document.getElementById(\"phone\");\nconst age = document.getElementById(\"age\");\n// Check for missing fields first, then the three rules\n"
+   }
+  },
+  {
+   "id": "js-12-2-q11",
+   "display": "Assignment 12.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Shop bill",
+   "prompt": "Items are elements with the class item and the attributes data-name, data-price and data-qty. If there are none, print Cart is empty and stop. Else print one line per item, like Rice x 2 = 120, then Total: and the sum. The page may have a field #coupon: if it exists and its value is SAVE10, the discount is 10% of the total rounded down (Math.floor), else 0. Print Discount: and the discount, then To pay: and total minus discount, and put that amount in the #pay field's value. The page is shown after the output.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<li class=\"item\" data-name=\"Rice\" data-price=\"60\" data-qty=\"2\">Rice</li>\n<li class=\"item\" data-name=\"Oil\" data-price=\"155\" data-qty=\"1\">Oil</li>\n<input id=\"coupon\" value=\"SAVE10\">\n<input id=\"pay\" value=\"\">\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "Rice x 2 = 120\nOil x 1 = 155\nTotal: 275\nDiscount: 27\nTo pay: 248\n--- index.html ---\n<li class=\"item\" data-name=\"Rice\" data-price=\"60\" data-qty=\"2\">Rice</li>\n<li class=\"item\" data-name=\"Oil\" data-price=\"155\" data-qty=\"1\">Oil</li>\n<input id=\"coupon\" value=\"SAVE10\">\n<input id=\"pay\" value=\"248\">"
+    },
+    {
+     "in": "",
+     "out": "Soap x 3 = 105\nTotal: 105\nDiscount: 0\nTo pay: 105\n--- index.html ---\n<li class=\"item\" data-name=\"Soap\" data-price=\"35\" data-qty=\"3\">Soap</li>\n<input id=\"coupon\" value=\"save10\">\n<input id=\"pay\" value=\"105\">",
+     "files": {
+      "index.html": "<li class=\"item\" data-name=\"Soap\" data-price=\"35\" data-qty=\"3\">Soap</li>\n<input id=\"coupon\" value=\"save10\">\n<input id=\"pay\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen x 1 = 9\nTotal: 9\nDiscount: 0\nTo pay: 9\n--- index.html ---\n<li class=\"item\" data-name=\"Pen\" data-price=\"9\" data-qty=\"1\">Pen</li>\n<input id=\"pay\" value=\"9\">",
+     "files": {
+      "index.html": "<li class=\"item\" data-name=\"Pen\" data-price=\"9\" data-qty=\"1\">Pen</li>\n<input id=\"pay\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Cart is empty\n--- index.html ---\n<p>Nothing yet</p>\n<input id=\"coupon\" value=\"SAVE10\">\n<input id=\"pay\" value=\"\">",
+     "files": {
+      "index.html": "<p>Nothing yet</p>\n<input id=\"coupon\" value=\"SAVE10\">\n<input id=\"pay\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Phone x 1 = 12999\nCover x 2 = 398\nTotal: 13397\nDiscount: 1339\nTo pay: 12058\n--- index.html ---\n<li class=\"item\" data-name=\"Phone\" data-price=\"12999\" data-qty=\"1\">a</li>\n<li class=\"item\" data-name=\"Cover\" data-price=\"199\" data-qty=\"2\">b</li>\n<input id=\"coupon\" value=\"SAVE10\">\n<input id=\"pay\" value=\"12058\">",
+     "files": {
+      "index.html": "<li class=\"item\" data-name=\"Phone\" data-price=\"12999\" data-qty=\"1\">a</li>\n<li class=\"item\" data-name=\"Cover\" data-price=\"199\" data-qty=\"2\">b</li>\n<input id=\"coupon\" value=\"SAVE10\">\n<input id=\"pay\" value=\"0\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "120 + 155 = 275; 10% is 27.5, rounded down 27; 275 - 27 = 248."
+    },
+    {
+     "test": 1,
+     "why": "save10 in small letters is not SAVE10, so there is no discount."
+    },
+    {
+     "test": 2,
+     "why": "This page has no coupon field at all: the discount is 0, not an error."
+    }
+   ],
+   "hints": {
+    "idea": "A missing #coupon is null: check before reading its value.",
+    "approach": "querySelectorAll(\".item\") and getAttribute for the bill; getElementById for the coupon and the pay field.",
+    "outline": "Select items; if none print Cart is empty. Else print each line and add up the total. Get the coupon; if it is not null and its value is SAVE10, discount = Math.floor(total / 10). Print the three lines and set pay.value."
+   },
+   "tutorial": {
+    "steps": [
+     "The cart part is like problem 12.2.6.",
+     "coupon !== null && coupon.value === \"SAVE10\": the && stops before .value when coupon is null.",
+     "Math.floor(total / 10) is 10% rounded down.",
+     "Set document.getElementById(\"pay\").value to the amount to pay."
+    ],
+    "why": "One look at each item. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const items = document.querySelectorAll(\".item\");\nif (items.length === 0) {\n  console.log(\"Cart is empty\");\n} else {\n  let total = 0;\n  for (const item of items) {\n    const price = Number(item.getAttribute(\"data-price\"));\n    const qty = Number(item.getAttribute(\"data-qty\"));\n    console.log(`${item.getAttribute(\"data-name\")} x ${qty} = ${price * qty}`);\n    total += price * qty;\n  }\n  const coupon = document.getElementById(\"coupon\");\n  let discount = 0;\n  if (coupon !== null && coupon.value === \"SAVE10\") {\n    discount = Math.floor(total / 10);\n  }\n  console.log(`Total: ${total}`);\n  console.log(`Discount: ${discount}`);\n  console.log(`To pay: ${total - discount}`);\n  document.getElementById(\"pay\").value = total - discount;\n}\n"
+   },
+   "starter": {
+    "javascript": "const items = document.querySelectorAll(\".item\");\n// Print the bill, apply the coupon if there is one, and fill the pay field\n"
+   }
+  }
+ ]
+}

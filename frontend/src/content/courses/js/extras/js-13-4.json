@@ -1,0 +1,95 @@
+{
+ "lesson": "js-13-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "const res = await fetch(url); then const data = await res.json(); Two awaits.",
+   "res.ok is true for status 200 to 299; res.status is the number (404 Not Found, 500 server error).",
+   "fetch does not throw for 404 or 500: check res.ok and stop or print a message.",
+   "No network (or a wrong address): fetch throws a TypeError, so wrap it in try and catch.",
+   "Practice API, free and with no key: https://jsonplaceholder.typicode.com with /users, /posts, /todos, /comments, /albums. Open any address in a browser to see its data."
+  ],
+  "syntax": [
+   {
+    "code": "const res = await fetch(\"https://jsonplaceholder.typicode.com/albums/1\");\nconst album = await res.json();\nconsole.log(album.title);",
+    "note": "Shows the title of album 1. Open the same address in a browser to see the whole answer: userId, id and title."
+   },
+   {
+    "code": "const res = await fetch(\"https://jsonplaceholder.typicode.com/users/50\");\nif (!res.ok) {\n  console.log(\"Error \" + res.status);\n}",
+    "note": "There are only 10 users, so this shows Error 404. fetch did not throw: res.ok told us."
+   },
+   {
+    "code": "try {\n  const res = await fetch(\"https://jsonplaceholder.typicode.com/photos/1\");\n  const photo = await res.json();\n  console.log(photo.title);\n} catch (err) {\n  console.log(\"No network: \" + err.name);\n}",
+    "note": "With the internet on, shows the photo's title. With no internet, fetch throws and this shows No network: TypeError."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "const data = res.json(); without await.",
+    "fix": "data is a promise, so data.name is undefined. Write await res.json()."
+   },
+   {
+    "mistake": "Using the data without checking res.ok.",
+    "fix": "A 404 answer has an empty body, so every field is undefined. Check if (!res.ok) first."
+   },
+   {
+    "mistake": "Printing res itself to see the data.",
+    "fix": "res is the response, not the data. The data comes from await res.json()."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does fetch(url) give back straight away?",
+   "options": [
+    "The data as an object",
+    "A promise of the response",
+    "The JSON text",
+    "The status code"
+   ],
+   "answer": 1,
+   "explain": "The answer takes time, so fetch gives a promise; await fetch(url) gives the response."
+  },
+  {
+   "q": "The server answers with status 404. What does await fetch(url) do?",
+   "options": [
+    "Gives a response with ok false and status 404",
+    "Throws an error",
+    "Waits for ever"
+   ],
+   "answer": 0,
+   "explain": "A 404 is still an answer: fetch gives a response, and res.ok is false. Only a failed network makes fetch throw."
+  },
+  {
+   "q": "Which line turns the response's body into an object?",
+   "options": [
+    "const data = res.body;",
+    "const data = await res.json();",
+    "const data = JSON(res);",
+    "const data = await fetch.json();"
+   ],
+   "answer": 1,
+   "explain": "res.json() reads the JSON body and gives a promise of the object, so it needs await."
+  },
+  {
+   "q": "res.ok is true when the status is:",
+   "options": [
+    "exactly 200 only",
+    "404 or 500",
+    "any number from 200 to 299"
+   ],
+   "answer": 2,
+   "explain": "Every status from 200 to 299 means success, and res.ok is true for all of them."
+  },
+  {
+   "q": "The computer has no internet. What happens at const res = await fetch(url);?",
+   "options": [
+    "res.status is 0",
+    "fetch throws a TypeError, which try and catch can handle",
+    "res.ok is true",
+    "The program waits until the internet comes back"
+   ],
+   "answer": 1,
+   "explain": "With no network there is no response at all: the promise is broken with a TypeError."
+  }
+ ]
+}

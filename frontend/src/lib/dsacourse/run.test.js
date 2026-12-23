@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { engineCases, engineProblem, exampleTests, runsHere, starterCode } from './run';
+import { engineCases, engineProblem, exampleTests, runsHere, starterCode, startCasesOf } from './run';
 
 const prog = { id: 'p', type: 'program', tests: [{ in: '', out: 'Hi' }], examples: [{ test: 0 }], starter: { python: '# go\n' } };
 const fn = { id: 'f', type: 'function', fn: 'add_two', params: [{ name: 'a', type: 'int' }, { name: 'b', type: 'int' }], returns: 'int',
@@ -39,5 +39,21 @@ describe('files for a program (PLAN PY Chapter 10)', () => {
     const plain = { id: 'p', type: 'program', tests: [{ in: '1', out: '1' }] };
     expect(engineCases(plain)[0].files).toBeUndefined();
     expect(engineProblem(plain).outFile).toBeUndefined();
+  });
+
+  it('the Testcase panel starts with the examples, each with its own page and fetch answers (Run = Submit)', () => {
+    const page = { 'index.html': '<p id="a"></p>' };
+    const q = {
+      id: 'w', type: 'program', web: true, files: page,
+      tests: [
+        { in: '1', out: 'x\n', fetch: { 'https://jsonplaceholder.typicode.com/users/1': { name: 'A' } } },
+        { in: '2', out: 'y\n' },
+      ],
+      examples: [{ test: 0 }, { test: 1 }],
+    };
+    expect(startCasesOf(q)).toEqual([
+      { args: ['1'], files: page, fetch: { 'https://jsonplaceholder.typicode.com/users/1': { name: 'A' } } },
+      { args: ['2'], files: page },
+    ]);
   });
 });

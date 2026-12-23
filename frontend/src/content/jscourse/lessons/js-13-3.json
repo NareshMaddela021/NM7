@@ -1,0 +1,738 @@
+{
+ "lesson": "js-13-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A recipe card with the line Wait 10 minutes for the rice; the cook waits on that step while the radio keeps playing."
+  },
+  "example": "A recipe says: boil the rice, wait 10 minutes, then add the dal. You follow it top to bottom, and the wait is one step in the list while the rest of the kitchen goes on.",
+  "name": "async and await",
+  "definition": "An async function can await a promise: it pauses there until the value comes, so slow code reads top to bottom.",
+  "usedIn": "Almost all modern JavaScript that loads data: sign-in screens, payment pages, chat apps."
+ },
+ "questions": [
+  {
+   "id": "js-13-3-q1",
+   "display": "13.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Wait your turn",
+   "prompt": "Write wait(ms), a promise kept after ms milliseconds. Read a name and a number of seconds s. Print Hi, the name, , wait, s and seconds. Then await wait(s * 1000) and print Go in, and the name.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Asha\n5\n",
+     "out": "Hi Asha, wait 5 seconds\nGo in, Asha"
+    },
+    {
+     "in": "Ravi\n0\n",
+     "out": "Hi Ravi, wait 0 seconds\nGo in, Ravi"
+    },
+    {
+     "in": "Kiran\n30\n",
+     "out": "Hi Kiran, wait 30 seconds\nGo in, Kiran"
+    },
+    {
+     "in": "Priya\n1\n",
+     "out": "Hi Priya, wait 1 seconds\nGo in, Priya"
+    },
+    {
+     "in": "Sai\n600\n",
+     "out": "Hi Sai, wait 600 seconds\nGo in, Sai"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hi Asha, wait 5 seconds; after 5000 ms Go in, Asha."
+    },
+    {
+     "test": 1,
+     "why": "Zero seconds: Go in still comes after the Hi line."
+    },
+    {
+     "test": 2,
+     "why": "Any seconds work the same."
+    }
+   ],
+   "hints": {
+    "idea": "await makes the program wait right there, top to bottom.",
+    "approach": "wait(ms) as in the lesson, and top-level await.",
+    "outline": "Write wait. Read the name and s. Print the Hi line, await wait(s * 1000), print the Go in line."
+   },
+   "tutorial": {
+    "steps": [
+     "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));",
+     "await works at the top of the program here.",
+     "Multiply the seconds by 1000."
+    ],
+    "why": "One wait. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nconst name = prompt();\nconst s = Number(prompt());\nconsole.log(`Hi ${name}, wait ${s} seconds`);\nawait wait(s * 1000);\nconsole.log(`Go in, ${name}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms)\n// Read the name and seconds, print Hi, wait, then print Go in\n"
+   }
+  },
+  {
+   "id": "js-13-3-q2",
+   "display": "13.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Double, then double again",
+   "prompt": "Write an async function double(n) that waits 100 ms and returns n * 2. Read n. Print Double of, n, is and await double(n). Then double that answer again and print Double again is and the result.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "5\n",
+     "out": "Double of 5 is 10\nDouble again is 20"
+    },
+    {
+     "in": "0\n",
+     "out": "Double of 0 is 0\nDouble again is 0"
+    },
+    {
+     "in": "-4\n",
+     "out": "Double of -4 is -8\nDouble again is -16"
+    },
+    {
+     "in": "1\n",
+     "out": "Double of 1 is 2\nDouble again is 4"
+    },
+    {
+     "in": "250\n",
+     "out": "Double of 250 is 500\nDouble again is 1000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "double(5) gives 10; double(10) gives 20."
+    },
+    {
+     "test": 1,
+     "why": "0 doubled is 0, twice."
+    },
+    {
+     "test": 2,
+     "why": "-4 gives -8, then -16."
+    }
+   ],
+   "hints": {
+    "idea": "await gives the value; you can pass it straight to the next call.",
+    "approach": "async function with await wait(100) and return.",
+    "outline": "Write wait and double. Read n. const a = await double(n); print. const b = await double(a); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Without await, a would be a promise and a * 2 would be NaN.",
+     "Each double waits 100 ms, so the two lines come 100 ms apart.",
+     "Use template literals for the lines."
+    ],
+    "why": "Two waits. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function double(n) {\n  await wait(100);\n  return n * 2;\n}\nconst n = Number(prompt());\nconst a = await double(n);\nconsole.log(`Double of ${n} is ${a}`);\nconst b = await double(a);\nconsole.log(`Double again is ${b}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms) and the async function double(n)\n// Read n and print the two lines\n"
+   }
+  },
+  {
+   "id": "js-13-3-q3",
+   "display": "13.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Recipe steps",
+   "prompt": "Read n, then n recipe steps, one per line. For each step, await a wait of 500 ms, then print Step, its number, : and the text. At the end print Ready after, n * 500 and ms.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nWash rice\nBoil water\nAdd rice\n",
+     "out": "Step 1: Wash rice\nStep 2: Boil water\nStep 3: Add rice\nReady after 1500 ms"
+    },
+    {
+     "in": "1\nServe\n",
+     "out": "Step 1: Serve\nReady after 500 ms"
+    },
+    {
+     "in": "0\n",
+     "out": "Ready after 0 ms"
+    },
+    {
+     "in": "2\nCut onions\nFry them\n",
+     "out": "Step 1: Cut onions\nStep 2: Fry them\nReady after 1000 ms"
+    },
+    {
+     "in": "4\nA\nB\nC\nD\n",
+     "out": "Step 1: A\nStep 2: B\nStep 3: C\nStep 4: D\nReady after 2000 ms"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One step every 500 ms, then Ready after 1500 ms."
+    },
+    {
+     "test": 1,
+     "why": "One step: Ready after 500 ms."
+    },
+    {
+     "test": 2,
+     "why": "No steps: only Ready after 0 ms."
+    }
+   ],
+   "hints": {
+    "idea": "await inside a loop waits each time round.",
+    "approach": "A for loop with await wait(500) inside.",
+    "outline": "Write wait. Read n. For k from 1 to n: read the step, await wait(500), print it. Print the Ready line."
+   },
+   "tutorial": {
+    "steps": [
+     "You can read the step before or after the wait.",
+     "await inside a for loop at the top level is fine.",
+     "The total is n * 500."
+    ],
+    "why": "One wait per step. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nconst n = Number(prompt());\nfor (let k = 1; k <= n; k++) {\n  const step = prompt();\n  await wait(500);\n  console.log(`Step ${k}: ${step}`);\n}\nconsole.log(`Ready after ${n * 500} ms`);\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms)\n// Read the steps; wait 500 ms before printing each, then print the Ready line\n"
+   }
+  },
+  {
+   "id": "js-13-3-q4",
+   "display": "13.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Age check",
+   "prompt": "Write an async function enter(age): it waits 100 ms, throws new Error(\"Too young: \" + age) when age is less than 18, and else returns Welcome. Read an age. Inside try, print await enter(age); in catch print Sorry, and the message; in finally print Next please.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "21\n",
+     "out": "Welcome\nNext please"
+    },
+    {
+     "in": "15\n",
+     "out": "Sorry, Too young: 15\nNext please"
+    },
+    {
+     "in": "18\n",
+     "out": "Welcome\nNext please"
+    },
+    {
+     "in": "17\n",
+     "out": "Sorry, Too young: 17\nNext please"
+    },
+    {
+     "in": "0\n",
+     "out": "Sorry, Too young: 0\nNext please"
+    },
+    {
+     "in": "99\n",
+     "out": "Welcome\nNext please"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "21 is 18 or more: Welcome, then Next please."
+    },
+    {
+     "test": 1,
+     "why": "15 is less than 18: the throw breaks the promise, await throws, catch prints Sorry, Too young: 15."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 18 is allowed."
+    }
+   ],
+   "hints": {
+    "idea": "await throws the error of a broken promise, so try and catch work just as in 9.2.",
+    "approach": "throw inside an async function, try / catch / finally around await.",
+    "outline": "Write wait and enter. Read the age. try { print await enter(age) } catch (err) { print the sorry line } finally { print Next please }."
+   },
+   "tutorial": {
+    "steps": [
+     "throw new Error(...) inside an async function breaks its promise.",
+     "err.message is the text of the Error.",
+     "finally runs both times."
+    ],
+    "why": "One wait. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function enter(age) {\n  await wait(100);\n  if (age < 18) {\n    throw new Error(\"Too young: \" + age);\n  }\n  return \"Welcome\";\n}\nconst age = Number(prompt());\ntry {\n  console.log(await enter(age));\n} catch (err) {\n  console.log(\"Sorry, \" + err.message);\n} finally {\n  console.log(\"Next please\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms) and the async function enter(age)\n// Read the age and print the answer, using try, catch and finally\n"
+   }
+  },
+  {
+   "id": "js-13-3-q5",
+   "display": "13.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "One after another",
+   "prompt": "Read n, then n lines, each a job and its milliseconds, like Wash 300. Do the jobs one after another with await wait(ms), keeping a running total of the time. After each job print the job, done at, the total so far and ms. At the end print Total: and the total and ms.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nWash 300\nDry 100\nIron 200\n",
+     "out": "Wash done at 300 ms\nDry done at 400 ms\nIron done at 600 ms\nTotal: 600 ms"
+    },
+    {
+     "in": "1\nCook 50\n",
+     "out": "Cook done at 50 ms\nTotal: 50 ms"
+    },
+    {
+     "in": "0\n",
+     "out": "Total: 0 ms"
+    },
+    {
+     "in": "2\nA 0\nB 0\n",
+     "out": "A done at 0 ms\nB done at 0 ms\nTotal: 0 ms"
+    },
+    {
+     "in": "4\nW 400\nX 300\nY 200\nZ 100\n",
+     "out": "W done at 400 ms\nX done at 700 ms\nY done at 900 ms\nZ done at 1000 ms\nTotal: 1000 ms"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dry is quicker but waits its turn: Wash done at 300, Dry at 400, Iron at 600."
+    },
+    {
+     "test": 1,
+     "why": "One job: done at 50, Total: 50 ms."
+    },
+    {
+     "test": 2,
+     "why": "No jobs: Total: 0 ms."
+    }
+   ],
+   "hints": {
+    "idea": "await in a loop makes each job wait for the one before.",
+    "approach": "A for loop with await wait(ms) and a let total.",
+    "outline": "Read n. Start total at 0. For each line: split, await wait(ms), add ms to total, print the done line. Print the Total line."
+   },
+   "tutorial": {
+    "steps": [
+     "Add ms to the total before printing the done line.",
+     "Unlike 13.1's timers, the order here is the input order.",
+     "Number(parts[1]) is the milliseconds."
+    ],
+    "why": "One wait per job. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nconst n = Number(prompt());\nlet total = 0;\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const ms = Number(parts[1]);\n  await wait(ms);\n  total += ms;\n  console.log(`${parts[0]} done at ${total} ms`);\n}\nconsole.log(`Total: ${total} ms`);\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms)\n// Read the jobs and do them one after another, printing the time\n"
+   }
+  },
+  {
+   "id": "js-13-3-q6",
+   "display": "13.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "All together",
+   "prompt": "Write an async function square(x) that waits 100 ms and returns x * x. Read a line of whole numbers separated by spaces. Square them all at the same time: const all = await Promise.all(...) with square called for every number. Print Squares: and the squares joined by spaces, then Sum: and their sum.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1 2 3\n",
+     "out": "Squares: 1 4 9\nSum: 14"
+    },
+    {
+     "in": "5\n",
+     "out": "Squares: 25\nSum: 25"
+    },
+    {
+     "in": "-2 0 2\n",
+     "out": "Squares: 4 0 4\nSum: 8"
+    },
+    {
+     "in": "10 20 30 40\n",
+     "out": "Squares: 100 400 900 1600\nSum: 3000"
+    },
+    {
+     "in": "7 7\n",
+     "out": "Squares: 49 49\nSum: 98"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Squares: 1 4 9, Sum: 14."
+    },
+    {
+     "test": 1,
+     "why": "One number: 25."
+    },
+    {
+     "test": 2,
+     "why": "A negative number squares to a positive one: 4 0 4, Sum: 8."
+    }
+   ],
+   "hints": {
+    "idea": "Promise.all with await waits once for all of them: 100 ms in all, not 100 ms each.",
+    "approach": "map to turn the numbers into promises, Promise.all, await, join and reduce (or a loop).",
+    "outline": "Read the line, split it, turn it into numbers. const all = await Promise.all(nums.map((x) => square(x))). Print the joined squares and the sum."
+   },
+   "tutorial": {
+    "steps": [
+     "map((x) => square(x)) gives an array of promises.",
+     "all.join(\" \") joins the squares.",
+     "all.reduce((s, v) => s + v, 0) adds them."
+    ],
+    "why": "All squares wait together. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function square(x) {\n  await wait(100);\n  return x * x;\n}\nconst nums = prompt().split(\" \").map(Number);\nconst all = await Promise.all(nums.map((x) => square(x)));\nconsole.log(\"Squares: \" + all.join(\" \"));\nconsole.log(\"Sum: \" + all.reduce((s, v) => s + v, 0));\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms) and the async function square(x)\n// Read the numbers, square them together with Promise.all, print the squares and the sum\n"
+   }
+  },
+  {
+   "id": "js-13-3-q7",
+   "display": "13.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "ATM",
+   "prompt": "Read a balance, then k, then k amounts. Write an async function withdraw(amount) that waits 200 ms and: throws new Error(\"Amount must be more than 0\") for 0 or less; throws new Error(\"Rs \" + amount + \" is more than the balance \" + balance) when it is more than the balance; else takes it away and returns the new balance. For each amount, in try print Took, the amount, , left and the new balance; in catch print No: and the message. At the end print Balance: and the balance.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1000\n3\n200\n900\n300\n",
+     "out": "Took 200, left 800\nNo: Rs 900 is more than the balance 800\nTook 300, left 500\nBalance: 500"
+    },
+    {
+     "in": "500\n1\n0\n",
+     "out": "No: Amount must be more than 0\nBalance: 500"
+    },
+    {
+     "in": "100\n2\n100\n1\n",
+     "out": "Took 100, left 0\nNo: Rs 1 is more than the balance 0\nBalance: 0"
+    },
+    {
+     "in": "0\n1\n50\n",
+     "out": "No: Rs 50 is more than the balance 0\nBalance: 0"
+    },
+    {
+     "in": "5000\n4\n-10\n2500\n2500\n1\n",
+     "out": "No: Amount must be more than 0\nTook 2500, left 2500\nTook 2500, left 0\nNo: Rs 1 is more than the balance 0\nBalance: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "200 leaves 800; 900 is more than 800 so No; 300 leaves 500."
+    },
+    {
+     "test": 1,
+     "why": "0 is not allowed: No: Amount must be more than 0."
+    },
+    {
+     "test": 2,
+     "why": "The whole 100 can be taken; then 1 is more than 0 left."
+    }
+   ],
+   "hints": {
+    "idea": "The balance lives outside the function; withdraw changes it only when the amount is fine.",
+    "approach": "An async function with throw, and a loop with try and catch around await.",
+    "outline": "Read the balance and k. Write withdraw with the two checks. For each amount: try { const left = await withdraw(a); print } catch (err) { print No line }. Print the balance."
+   },
+   "tutorial": {
+    "steps": [
+     "Use let balance, since withdraw changes it.",
+     "Check amount <= 0 first, then amount > balance.",
+     "One failed withdrawal does not stop the loop: catch handles it and the loop goes on."
+    ],
+    "why": "One wait per amount. O(k) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nlet balance = Number(prompt());\nconst k = Number(prompt());\nasync function withdraw(amount) {\n  await wait(200);\n  if (amount <= 0) {\n    throw new Error(\"Amount must be more than 0\");\n  }\n  if (amount > balance) {\n    throw new Error(\"Rs \" + amount + \" is more than the balance \" + balance);\n  }\n  balance -= amount;\n  return balance;\n}\nfor (let i = 0; i < k; i++) {\n  const amount = Number(prompt());\n  try {\n    const left = await withdraw(amount);\n    console.log(`Took ${amount}, left ${left}`);\n  } catch (err) {\n    console.log(\"No: \" + err.message);\n  }\n}\nconsole.log(\"Balance: \" + balance);\n"
+   },
+   "starter": {
+    "javascript": "// Read the balance and k; write the async function withdraw(amount)\n// Try each amount and print what happened, then the balance\n"
+   }
+  },
+  {
+   "id": "js-13-3-q8",
+   "display": "13.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "PIN tries",
+   "prompt": "Read the right PIN, then up to 3 tries, one per line. Write an async function checkPin(pin) that waits 200 ms, throws new Error(\"Wrong PIN\") when pin is not the right one, and else returns Card unlocked. For tries 1 to 3: read a try; inside try print await checkPin(it) and stop trying (break); in catch print Try, the number, : and the message. If all 3 are wrong, print Card blocked.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "4321\n1234\n4321\n",
+     "out": "Try 1: Wrong PIN\nCard unlocked"
+    },
+    {
+     "in": "1111\n1111\n",
+     "out": "Card unlocked"
+    },
+    {
+     "in": "2580\n0000\n1234\n9999\n",
+     "out": "Try 1: Wrong PIN\nTry 2: Wrong PIN\nTry 3: Wrong PIN\nCard blocked"
+    },
+    {
+     "in": "9999\n1\n2\n9999\n",
+     "out": "Try 1: Wrong PIN\nTry 2: Wrong PIN\nCard unlocked"
+    },
+    {
+     "in": "0007\n7\n0070\n0007\n",
+     "out": "Try 1: Wrong PIN\nTry 2: Wrong PIN\nCard unlocked"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first try is wrong, the second right: Card unlocked, and no more tries."
+    },
+    {
+     "test": 1,
+     "why": "Right the first time."
+    },
+    {
+     "test": 2,
+     "why": "Three wrong tries: Card blocked."
+    }
+   ],
+   "hints": {
+    "idea": "Keep track of whether the card was unlocked, to know if all 3 failed.",
+    "approach": "A for loop with try, catch, break, and a let flag.",
+    "outline": "Read the PIN. let unlocked = false. For k from 1 to 3: read the try; try { print await checkPin(p); unlocked = true; break; } catch (err) { print the Try line }. If not unlocked, print Card blocked."
+   },
+   "tutorial": {
+    "steps": [
+     "Compare the PINs as text: 0007 and 7 are different PINs.",
+     "break inside try leaves the loop.",
+     "The tries after the right one are never read."
+    ],
+    "why": "At most 3 tries. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nconst pin = prompt();\nasync function checkPin(p) {\n  await wait(200);\n  if (p !== pin) {\n    throw new Error(\"Wrong PIN\");\n  }\n  return \"Card unlocked\";\n}\nlet unlocked = false;\nfor (let k = 1; k <= 3; k++) {\n  const p = prompt();\n  try {\n    console.log(await checkPin(p));\n    unlocked = true;\n    break;\n  } catch (err) {\n    console.log(`Try ${k}: ${err.message}`);\n  }\n}\nif (!unlocked) {\n  console.log(\"Card blocked\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the PIN and write the async function checkPin(pin)\n// Give up to 3 tries; print Card blocked if all are wrong\n"
+   }
+  },
+  {
+   "id": "js-13-3-q9",
+   "display": "13.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Food order tracker",
+   "prompt": "The menu is Idli, Dosa, Vada, Upma and Poori. Write async placeOrder(item): waits 100 ms and throws new Error(item + \" is not on the menu\") for any other item. Write async deliver(item, km): waits km * 100 ms, throws new Error(km + \" km is too far\") when km is more than 10, and else returns the minutes, km * 3 + 10. Read n, then n orders, each an item and the km. Handle them one after another: print the item, delivered in, the minutes and minutes, or the item, : and the error message. At the end print Delivered, the count, , failed and the count.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nIdli 2\nPizza 1\nDosa 12\n",
+     "out": "Idli delivered in 16 minutes\nPizza: Pizza is not on the menu\nDosa: 12 km is too far\nDelivered 1, failed 2"
+    },
+    {
+     "in": "1\nVada 10\n",
+     "out": "Vada delivered in 40 minutes\nDelivered 1, failed 0"
+    },
+    {
+     "in": "0\n",
+     "out": "Delivered 0, failed 0"
+    },
+    {
+     "in": "2\nUpma 0\nPoori 4\n",
+     "out": "Upma delivered in 10 minutes\nPoori delivered in 22 minutes\nDelivered 2, failed 0"
+    },
+    {
+     "in": "4\nBurger 20\nDosa 11\nIdli 1\nNoodles 3\n",
+     "out": "Burger: Burger is not on the menu\nDosa: 11 km is too far\nIdli delivered in 13 minutes\nNoodles: Noodles is not on the menu\nDelivered 1, failed 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Idli: 2 * 3 + 10 = 16 minutes. Pizza is not on the menu. Dosa: 12 km is too far."
+    },
+    {
+     "test": 1,
+     "why": "Exactly 10 km is fine: 40 minutes."
+    },
+    {
+     "test": 2,
+     "why": "No orders: Delivered 0, failed 0."
+    }
+   ],
+   "hints": {
+    "idea": "One try block can hold both awaits: if either throws, catch gets that error.",
+    "approach": "Two async functions with throw, a for loop, try and catch, and two counters.",
+    "outline": "Write both functions. Read n. For each order: try { await placeOrder; const m = await deliver; print; delivered++ } catch (err) { print; failed++ }. Print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "menu.includes(item) tells whether the item is on the menu.",
+     "An item that is not on the menu never reaches deliver.",
+     "Count in the try after the print, and in the catch."
+    ],
+    "why": "One order at a time. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nconst menu = [\"Idli\", \"Dosa\", \"Vada\", \"Upma\", \"Poori\"];\nasync function placeOrder(item) {\n  await wait(100);\n  if (!menu.includes(item)) {\n    throw new Error(item + \" is not on the menu\");\n  }\n}\nasync function deliver(item, km) {\n  await wait(km * 100);\n  if (km > 10) {\n    throw new Error(km + \" km is too far\");\n  }\n  return km * 3 + 10;\n}\nconst n = Number(prompt());\nlet delivered = 0;\nlet failed = 0;\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const item = parts[0];\n  try {\n    await placeOrder(item);\n    const minutes = await deliver(item, Number(parts[1]));\n    console.log(`${item} delivered in ${minutes} minutes`);\n    delivered++;\n  } catch (err) {\n    console.log(`${item}: ${err.message}`);\n    failed++;\n  }\n}\nconsole.log(`Delivered ${delivered}, failed ${failed}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write placeOrder(item) and deliver(item, km) as async functions\n// Handle the orders one after another, then print the counts\n"
+   }
+  },
+  {
+   "id": "js-13-3-q10",
+   "display": "13.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Cheapest open shop",
+   "prompt": "Read n, then n lines, each a shop and its price, or the shop and closed. Write async getQuote(shop, price, ms): waits ms, throws new Error(shop + \" is closed\") when the price is closed, and else returns an object { shop, price } with the price as a number. Shop k (from 0) answers after (k + 1) * 100 ms. Ask all the shops at the same time with Promise.all, but so that a closed shop does not spoil the rest: for a closed shop print its message and count it as no answer. Then print Best: the cheapest shop, at Rs and its price (the first one read on a tie), or No shop open.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nRaju 120\nSita closed\nAnil 95\n",
+     "out": "Sita is closed\nBest: Anil at Rs 95"
+    },
+    {
+     "in": "2\nA closed\nB closed\n",
+     "out": "A is closed\nB is closed\nNo shop open"
+    },
+    {
+     "in": "1\nKiosk 40\n",
+     "out": "Best: Kiosk at Rs 40"
+    },
+    {
+     "in": "0\n",
+     "out": "No shop open"
+    },
+    {
+     "in": "4\nW 50\nX 30\nY closed\nZ 30\n",
+     "out": "Y is closed\nBest: X at Rs 30"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sita is closed; of 120 and 95, Anil is cheaper."
+    },
+    {
+     "test": 1,
+     "why": "Both closed: their messages, then No shop open."
+    },
+    {
+     "test": 2,
+     "why": "One open shop is the best."
+    }
+   ],
+   "hints": {
+    "idea": "Promise.all fails if one promise breaks, so give it promises that never break: catch inside each.",
+    "approach": "A small async function safe(...) with try, catch and return null; Promise.all; then a loop for the cheapest.",
+    "outline": "Write getQuote. Read the shops. For each, push safe(...), which returns await getQuote(...) or prints the message and returns null. const all = await Promise.all(list). Skip the nulls and keep the cheapest. Print it, or No shop open."
+   },
+   "tutorial": {
+    "steps": [
+     "Inside safe, write return await getQuote(...) inside try, so catch sees the error.",
+     "Use < (not <=) so the first cheapest stays on a tie.",
+     "The closed messages come in time order, which is the input order here."
+    ],
+    "why": "All shops are asked together. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Passing the getQuote promises straight to Promise.all.",
+    "why": "One closed shop then breaks the whole Promise.all and you lose the open shops' prices."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function getQuote(shop, price, ms) {\n  await wait(ms);\n  if (price === \"closed\") {\n    throw new Error(shop + \" is closed\");\n  }\n  return { shop: shop, price: Number(price) };\n}\nasync function safe(shop, price, ms) {\n  try {\n    return await getQuote(shop, price, ms);\n  } catch (err) {\n    console.log(err.message);\n    return null;\n  }\n}\nconst n = Number(prompt());\nconst asks = [];\nfor (let k = 0; k < n; k++) {\n  const parts = prompt().split(\" \");\n  asks.push(safe(parts[0], parts[1], (k + 1) * 100));\n}\nconst all = await Promise.all(asks);\nlet best = null;\nfor (const q of all) {\n  if (q !== null && (best === null || q.price < best.price)) {\n    best = q;\n  }\n}\nif (best === null) {\n  console.log(\"No shop open\");\n} else {\n  console.log(`Best: ${best.shop} at Rs ${best.price}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write wait(ms) and getQuote(shop, price, ms)\n// Ask every shop at once with Promise.all, then print the cheapest open shop\n"
+   }
+  },
+  {
+   "id": "js-13-3-q11",
+   "display": "Assignment 13.3",
+   "kind": "assignment",
+   "level": "Medium",
+   "title": "Train ticket booking",
+   "prompt": "Read the free seats s, then n, then n requests, each a name and the number of seats, like Asha 2. Write an async function book(name, k): it waits 200 ms; throws new Error(\"Ask for 1 to 6 seats\") when k is less than 1 or more than 6; throws new Error(\"Only \" + s + \" seats left for \" + name) when k is more than the seats left; else takes the seats and returns the name, booked, k and seats. Handle the requests one after another with try and catch: print the answer, or Error: and the message. At the end print Seats left: and the seats.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "10\n3\nAsha 4\nRavi 7\nKiran 6\n",
+     "out": "Asha booked 4 seats\nError: Ask for 1 to 6 seats\nKiran booked 6 seats\nSeats left: 0"
+    },
+    {
+     "in": "5\n2\nPriya 0\nSai 5\n",
+     "out": "Error: Ask for 1 to 6 seats\nSai booked 5 seats\nSeats left: 0"
+    },
+    {
+     "in": "0\n1\nMeena 1\n",
+     "out": "Error: Only 0 seats left for Meena\nSeats left: 0"
+    },
+    {
+     "in": "6\n0\n",
+     "out": "Seats left: 6"
+    },
+    {
+     "in": "20\n4\nA 6\nB 6\nC 6\nD 3\n",
+     "out": "A booked 6 seats\nB booked 6 seats\nC booked 6 seats\nError: Only 2 seats left for D\nSeats left: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha takes 4 (6 left); Ravi asks for 7, more than 6 allowed; Kiran takes the last 6."
+    },
+    {
+     "test": 1,
+     "why": "0 seats is not allowed; Sai takes all 5."
+    },
+    {
+     "test": 2,
+     "why": "No seats at all: Only 0 seats left for Meena."
+    }
+   ],
+   "hints": {
+    "idea": "The seats left live outside book, and only a good request changes them.",
+    "approach": "An async function with two throws; a loop with try and catch around await.",
+    "outline": "Read s and n. Write book. For each request: try { print await book(name, k) } catch (err) { print Error: and the message }. Print Seats left."
+   },
+   "tutorial": {
+    "steps": [
+     "Check the 1 to 6 rule first, then the seats left.",
+     "let seats, because book changes it.",
+     "A failed request does not change the seats."
+    ],
+    "why": "One request at a time. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nlet seats = Number(prompt());\nconst n = Number(prompt());\nasync function book(name, k) {\n  await wait(200);\n  if (k < 1 || k > 6) {\n    throw new Error(\"Ask for 1 to 6 seats\");\n  }\n  if (k > seats) {\n    throw new Error(\"Only \" + seats + \" seats left for \" + name);\n  }\n  seats -= k;\n  return `${name} booked ${k} seats`;\n}\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  try {\n    console.log(await book(parts[0], Number(parts[1])));\n  } catch (err) {\n    console.log(\"Error: \" + err.message);\n  }\n}\nconsole.log(\"Seats left: \" + seats);\n"
+   },
+   "starter": {
+    "javascript": "// Read the seats and the number of requests; write the async function book(name, k)\n// Handle each request with try and catch, then print the seats left\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,341 @@
+{
+ "id": "js-13-3",
+ "course": "js",
+ "chapter": 13,
+ "n": 3,
+ "title": "async and await",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student writes an async function, uses await to get a promise's value as if it were a normal line, catches a broken promise with try and catch around await, and uses await at the top of a program.",
+ "words": [
+  {
+   "te": "వేచి చూసే ఫంక్షన్",
+   "en": "async function",
+   "meaning": "A function marked async: it may wait inside, and it always gives back a promise."
+  },
+  {
+   "te": "ఫలితం కోసం ఎదురుచూడటం",
+   "en": "await",
+   "meaning": "Pauses an async function until a promise is kept, then gives its value."
+  },
+  {
+   "te": "బయటే ఎదురుచూడటం",
+   "en": "top-level await",
+   "meaning": "await written outside any function, at the top of the program."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function makeTea() {\n  await wait(1000);\n  return \"Tea\";\n}\nconsole.log(\"Kettle on\");\nconst drink = await makeTea();\nconsole.log(drink + \" is ready\");\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function makeTea() {\n  await wait(1000);\n  return \"Tea\";\n}\nconsole.log(\"Kettle on\");\nconst drink = makeTea();\nconsole.log(drink + \" is ready\");\n",
+   "input": ""
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A recipe with a wait in it",
+   "trace": [
+    0,
+    1
+   ],
+   "text": "A recipe says: put the kettle on, wait, then pour. You read it top to bottom, and the wait is just one step. JavaScript can read like that too. Line 1 writes wait(ms): a promise kept after ms milliseconds, as in 13.2. Lines 2 to 5 write makeTea, with the word async in front. Nothing runs inside it yet.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L2",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "The kettle goes on",
+   "trace": [
+    2,
+    2
+   ],
+   "text": "Line 6 prints Kettle on, like any line.",
+   "frames": [
+    {
+     "line": "L6",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "await on line 7",
+   "trace": [
+    2,
+    2
+   ],
+   "reveal": [
+    3,
+    4
+   ],
+   "text": "Line 7 calls makeTea() with await in front of it. Inside makeTea, line 3 says await wait(1000): makeTea pauses until that timer keeps its promise. Then line 4 returns Tea.",
+   "guess": {
+    "question": "What does line 8 print?",
+    "options": [
+     "Tea is ready",
+     "[object Promise] is ready",
+     "undefined is ready"
+    ],
+    "answer": 0,
+    "right": "Yes. await waits for the promise from makeTea and gives its value, Tea, to drink. Only then does line 8 run.",
+    "wrong": "await takes the value out of the promise: after the 1000 ms wait, drink gets Tea. So line 8 prints Tea is ready."
+   },
+   "frames": [
+    {
+     "line": "L6",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L7",
+     "vars": [
+      [
+       "drink",
+       "Tea"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "drink",
+       "Tea"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on",
+        "Tea is ready"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: forgetting await",
+   "trace": [
+    2,
+    4
+   ],
+   "text": "Here line 7 calls makeTea() without await. An async function always gives back a promise at once, so drink is a Promise, not Tea. Line 8 joins it into text and prints [object Promise] is ready. Put await in front of the call to get the value.",
+   "frames": [
+    {
+     "line": "L6",
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L7",
+     "vars": [
+      [
+       "drink",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "drink",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on",
+        "[object Promise] is ready"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L7",
+    "text": {
+     "javascript": "const drink = makeTea();"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "async function, await, top-level await",
+   "trace": [
+    4,
+    4
+   ],
+   "text": "Now the names. A function marked async is an async function: it always returns a promise, and return x keeps that promise with x. Inside it, await p pauses that function until the promise p is kept and gives its value; the rest of the program carries on meanwhile. await outside any function, as on line 7, is top-level await. If the promise is broken, await throws its error, so catch it with try { ... } catch (err) { ... }, as in 9.2.",
+   "frames": [
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "drink",
+       "Tea"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Kettle on",
+        "Tea is ready"
+       ],
+       "cur": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "async function f() { ... } always returns a promise; return x keeps it with x.",
+  "await p pauses the async function until p is kept, and gives its value.",
+  "Without await you get the promise itself, not its value.",
+  "If the promise is broken, await throws its error: put it inside try { ... } catch (err) { ... }.",
+  "await also works at the top of a program (top-level await)."
+ ],
+ "recap": [
+  "async functions return promises.",
+  "await takes the value out, top to bottom.",
+  "try and catch around await for errors."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));"
+   ],
+   [
+    "L2",
+    "async function makeTea() {"
+   ],
+   [
+    "L3",
+    "  await wait(1000);"
+   ],
+   [
+    "L4",
+    "  return \"Tea\";"
+   ],
+   [
+    "L5",
+    "}"
+   ],
+   [
+    "L6",
+    "console.log(\"Kettle on\");"
+   ],
+   [
+    "L7",
+    "const drink = await makeTea();"
+   ],
+   [
+    "L8",
+    "console.log(drink + \" is ready\");"
+   ]
+  ]
+ }
+}

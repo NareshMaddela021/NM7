@@ -1,0 +1,100 @@
+{
+ "lesson": "js-14-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Format: n on line 1, the numbers on line 2. Read them with prompt().split(\" \").map(Number).",
+   "One pass: walk the array once and keep running values (best, count, total, seen).",
+   "Start running values at the first item, not at 0.",
+   "Two slices rotate: the tail slice, then the head slice, joined with spread.",
+   "A Set or a Map answers \"have I seen this before?\" quickly; includes in a loop is slow.",
+   "Print with join(\" \"); before submitting, try n = 1, all equal, all negative and zeros."
+  ],
+  "syntax": [
+   {
+    "code": "const count = Number(prompt());\nconst marks = prompt().split(\" \").map(Number);\nconsole.log(count, marks.join(\" \"));",
+    "note": "With input 3 and 55 70 62 this shows 3 55 70 62: the usual two-line array format."
+   },
+   {
+    "code": "let low = marks[0];\nlet pos = 0;\nfor (let i = 0; i < marks.length; i++) {\n  if (marks[i] < low) {\n    low = marks[i];\n    pos = i;\n  }\n}\nconsole.log(low, pos);",
+    "note": "One pass for the smallest value and its position. For 55 70 62 it shows 55 0."
+   },
+   {
+    "code": "const days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\"];\nconsole.log([...days.slice(2), ...days.slice(0, 2)].join(\" \"));",
+    "note": "Shows Wed Thu Mon Tue: two slices move the first 2 items to the end."
+   },
+   {
+    "code": "const trains = [12, 7, 12, 9];\nconst met = new Set();\nfor (const t of trains) {\n  if (met.has(t)) {\n    console.log(\"First repeat: \" + t);\n    break;\n  }\n  met.add(t);\n}",
+    "note": "Shows First repeat: 12. A Set remembers what came before, so one pass is enough."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "let best = 0; before looking for the largest value",
+    "fix": "Fails when every value is negative. Write let best = nums[0];"
+   },
+   {
+    "mistake": "nums.sort() on numbers",
+    "fix": "With no compare function sort compares text, so 10 comes before 9. Write nums.sort((a, b) => a - b)."
+   },
+   {
+    "mistake": "console.log(result) for an array",
+    "fix": "That shows brackets and commas. Write console.log(result.join(\" \")) to print the values with spaces."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The input is: line 1 has n, line 2 has n numbers separated by spaces. After const n = Number(prompt()); which line reads the numbers into an array of numbers?",
+   "options": [
+    "const nums = prompt();",
+    "const nums = prompt().split(\" \").map(Number);",
+    "const nums = Number(prompt());",
+    "const nums = prompt().split(\" \");"
+   ],
+   "answer": 1,
+   "explain": "split cuts the line into pieces and map(Number) turns each piece into a number. split alone gives texts, not numbers."
+  },
+  {
+   "q": "A program finds the largest value with let best = 0; at the start. On which hidden test can it fail?",
+   "options": [
+    "All values are negative",
+    "All values are positive",
+    "The array has 10 values"
+   ],
+   "answer": 0,
+   "explain": "With only negative values nothing is bigger than 0, so it prints 0, which is not in the array."
+  },
+  {
+   "q": "nums is [1, 2, 3, 4, 5]. What does [...nums.slice(3), ...nums.slice(0, 3)].join(\" \") give?",
+   "options": [
+    "1 2 3 4 5",
+    "3 4 5 1 2",
+    "4 5 1 2 3",
+    "5 4 3 2 1"
+   ],
+   "answer": 2,
+   "explain": "nums.slice(3) is [4, 5] and nums.slice(0, 3) is [1, 2, 3]; together 4 5 1 2 3."
+  },
+  {
+   "q": "n can be 100000. Which way to count pairs with a given sum fits a 1 second time limit?",
+   "options": [
+    "Two loops, every value against every other",
+    "One pass with a Map of the values seen so far",
+    "Calling includes for every value"
+   ],
+   "answer": 1,
+   "explain": "Two loops need about 5 billion steps, and includes walks the array each time. One pass with a Map needs about 100000 steps."
+  },
+  {
+   "q": "Two sorted arrays [1, 4] and [2, 3] are merged with two positions i and j. Which value is pushed first, and which position moves?",
+   "options": [
+    "2, and j moves",
+    "1, and j moves",
+    "4, and i moves",
+    "1, and i moves"
+   ],
+   "answer": 3,
+   "explain": "The two front values are 1 and 2. The smaller one, 1, comes from the first array, so it is pushed and i moves on."
+  }
+ ]
+}

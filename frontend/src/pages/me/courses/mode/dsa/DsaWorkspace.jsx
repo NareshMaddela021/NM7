@@ -18,6 +18,7 @@ import { allPassed, runCases } from '../../../../../lib/coding/run';
 import { engineCases, engineProblem, starterCode } from '../../../../../lib/dsacourse/run';
 import { COURSE_LANGS, langLabel } from '../../../../../lib/dsacourse/lang';
 import { constraintsOf, examplesFor } from '../../../../../lib/dsacourse/describe';
+import { startCasesOf } from '../../../../../lib/dsacourse/run';
 import { pickerOptions, runnableLang } from '../../../../../lib/coding/langs';
 import { formatCode } from '../../../../../lib/coding/formatCode';
 import { threadId } from '../../../../../lib/discuss';
@@ -43,7 +44,7 @@ export const LATER = 'Java and C++ will run on the code runner later. To run you
 const show = (q, v) => (q.type === 'program' ? String(v) : JSON.stringify(v));
 const inputOf = (q, t) => (q.type === 'program' ? t.in : q.params.map((p, j) => `${p.name} = ${JSON.stringify(t[0][j])}`).join('\n'));
 // PLAN PY: a test's files are part of its key (two examples can read the same input with other files)
-const argsKey = (args, files) => args.join('\u0000') + (files ? `\u0000${JSON.stringify(files)}` : '');
+const argsKey = (args, files, fetch) => args.join('\u0000') + (files ? `\u0000${JSON.stringify(files)}` : '') + (fetch ? `\u0000${JSON.stringify(fetch)}` : '');
 
 /** The full answer in a language: a tab per language that has one. */
 function AnswerCode({ q, lang }) {
@@ -69,8 +70,6 @@ export function costOf(text) {
   return { time, memory };
 }
 
-/** The cases the Testcase panel starts with: the shown examples' inputs. */
-const startCasesOf = (q) => examplesFor(q).map((e) => { const { args, files } = engineCases(q, [e.test])[0]; return files ? { args, files } : { args }; });
 
 /**
  * q: the problem; langs: the languages offered; lang / setLang: the student's language; back: { path, title } (the
@@ -116,8 +115,8 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
   const go = async (mode) => {
     job.current?.stop?.();
     // Run and Debug: the cases in the Testcase panel (a case that is one of the tests has its answer); Submit: every test
-    const known = new Map(engineCases(q).map((c) => [argsKey(c.args, c.files), c.expected]));
-    const list = mode === 'submit' ? engineCases(q) : cases.map((c) => ({ ...c, expected: known.get(argsKey(c.args, c.files || q.files)) ?? null }));
+    const known = new Map(engineCases(q).map((c) => [argsKey(c.args, c.files, c.fetch), c.expected]));
+    const list = mode === 'submit' ? engineCases(q) : cases.map((c) => ({ ...c, expected: known.get(argsKey(c.args, c.files || q.files, c.fetch)) ?? null }));
     const at = Date.now();
     setRes({ status: 'running', kind: mode, at }); setSolvedNow(null);
     // PLAN PY: a given-values problem runs each case on its own, its values in front of the first line (given.js)
@@ -195,7 +194,7 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
       ed={{ file: FILE[lang], text: code, docKey: `${q.id}:${lang}:${docV}`, onChange: edit, label: `${langLabel(lang)} for ${q.title}`, editorRef: editor, plainTestid: 'cm-code' }}
       onFormat={format} onReset={() => { edit(starterCode(q, lang)); setDocV((v) => v + 1); say('Back to the starter code.'); }}
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
-      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', files: q.files, inputLabel: givenRun ? 'The given values (one name = value line each; change them to try another case)' : kit?.inputLabel } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
+      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', files: q.files, inputLabel: givenRun ? 'The given values (one name = value line each; change them to try another case)' : q.files?.['index.html'] ? 'What you do on the page, one per line: click #id, type #id text, press #id Enter' : kit?.inputLabel } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
       result={result} saved="Saved" langLabel={langLabel(lang)} running={running}
       onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop?.(); job.current = null; setRes(null); }}
       notes={notes} debugPanel={<DebugPanel res={res} />} />

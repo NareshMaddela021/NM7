@@ -3,7 +3,9 @@
 // 2^53 arrive as BigInt. Answers go back as JSON text (BigInt as its digits), and the page compares them with the
 // expected values without ever parsing those as JavaScript numbers (lib/coding/rawjson.js).
 // In:  { code, fn, cases (JSON text [{ a: [args], e? }]) }, or { mode: 'stdio', code, cases (JSON text [{ in, files? }]) }
-//      for a whole program (Programming basics, harnessStdioJs.js; the result is { error } or { tests: [{ out, error }] }).
+//      for a whole program (Programming basics, harnessStdioJs.js; the result is { error } or { tests: [{ out, error }] }),
+//      or { mode: 'web', ... } for one on a page, with timers and fetch (the JavaScript course's Chapters 12-13,
+//      harnessWebJs.js; the same result).
 // Out: { type: 'ready' } as soon as the engine has loaded (the page starts the time limit then), then
 //      { type: 'result', json: { printed, error?, cases: [{ got, out, error }] } }.
 import { lockdown } from '../playground/lockdown';
@@ -11,12 +13,23 @@ import { show } from '../playground/format';
 import { parse } from './rawjson';
 import { toJson, toValue, where } from './jsvalues';
 import { runJsStdio } from './harnessStdioJs';
+import { runJsWeb } from './harnessWebJs';
 
 const post = self.postMessage.bind(self);
 
 self.onmessage = (ev) => {
   self.onmessage = null;
   const { code = '', fn = '', cases = '[]', mode = '' } = ev.data || {};
+  if (mode === 'web') {
+    lockdown(self); // (timers stay: the pretend clock waits on them; the program's fetch is the problem's own answers)
+    runJsWeb(String(code), JSON.parse(String(cases))).then((r) => {
+      if (!r.syntax) { post({ type: 'result', json: JSON.stringify(r) }); return; }
+      const e = { name: 'SyntaxError', message: r.error.replace(/^SyntaxError: /, '') };
+      import('./jsSyntax').then((m) => m.syntaxWhere(code, e), () => r.error)
+        .then((error) => post({ type: 'result', json: JSON.stringify({ error }) }));
+    });
+    return;
+  }
   if (mode === 'stdio') {
     lockdown(self);
     const r = runJsStdio(String(code), JSON.parse(String(cases)));

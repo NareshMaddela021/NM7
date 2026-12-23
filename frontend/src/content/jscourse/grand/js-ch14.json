@@ -1,0 +1,78 @@
+{
+ "chapter": "js-ch14",
+ "finished": true,
+ "problem": {
+  "id": "js-ch14-grand",
+  "display": "Grand assignment 14",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Placement drive shortlist",
+  "prompt": "A company visits the campus. Input: the first line has n and k. Each of the next n lines has a student: name, branch, CGPA (like 8.5), number of backlogs, and online test score (0 to 100), separated by single spaces. A student is eligible with CGPA at least 7.0 and no backlogs. Output: Eligible: e of n. If e is 0, print No one shortlisted and stop. Otherwise print Shortlist: and then the top k eligible students (all of them if fewer than k), one per line as rank. name (branch) score, ranked by score high to low, then CGPA high to low, then name A to Z. Then print Branches: and, for each branch in the shortlist (A to Z), branch: count. Constraints: 1 <= n <= 10^4, 1 <= k <= n.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "6 3\nAsha CSE 8.5 0 92\nRavi ECE 6.8 0 95\nPriya CSE 9.1 0 88\nKiran MECH 7.4 1 90\nMeena EEE 7.0 0 92\nArun ECE 8.0 0 75\n",
+    "out": "Eligible: 4 of 6\nShortlist:\n1. Asha (CSE) 92\n2. Meena (EEE) 92\n3. Priya (CSE) 88\nBranches:\nCSE: 2\nEEE: 1"
+   },
+   {
+    "in": "4 5\nDev IT 7.5 0 70\nLata CSE 8.2 0 70\nSai IT 9.0 0 85\nNeel ECE 6.0 2 99\n",
+    "out": "Eligible: 3 of 4\nShortlist:\n1. Sai (IT) 85\n2. Lata (CSE) 70\n3. Dev (IT) 70\nBranches:\nCSE: 1\nIT: 2"
+   },
+   {
+    "in": "2 1\nRahul CSE 6.9 0 99\nNeha IT 9.5 1 98\n",
+    "out": "Eligible: 0 of 2\nNo one shortlisted"
+   },
+   {
+    "in": "1 1\nAnil CIVIL 7.0 0 0\n",
+    "out": "Eligible: 1 of 1\nShortlist:\n1. Anil (CIVIL) 0\nBranches:\nCIVIL: 1"
+   },
+   {
+    "in": "5 4\nBala ECE 8.0 0 80\nAbdul ECE 8.0 0 80\nChitra CSE 7.2 0 80\nGopi MECH 9.9 0 60\nSita CSE 7.1 3 100\n",
+    "out": "Eligible: 4 of 5\nShortlist:\n1. Abdul (ECE) 80\n2. Bala (ECE) 80\n3. Chitra (CSE) 80\n4. Gopi (MECH) 60\nBranches:\nCSE: 1\nECE: 2\nMECH: 1"
+   },
+   {
+    "in": "3 2\nZoya IT 7.0 0 50\nYash IT 7.0 0 50\nXena IT 7.0 0 50\n",
+    "out": "Eligible: 3 of 3\nShortlist:\n1. Xena (IT) 50\n2. Yash (IT) 50\nBranches:\nIT: 2"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Ravi (CGPA 6.8) and Kiran (1 backlog) are out. Asha and Meena both scored 92; Asha has the higher CGPA. Priya is third with 88; Arun (75) is left out by k = 3."
+   },
+   {
+    "test": 1,
+    "why": "k is 5 but only 3 are eligible, so all 3 are listed. Lata and Dev both have 70; Lata has the higher CGPA."
+   },
+   {
+    "test": 2,
+    "why": "Rahul is below 7.0 and Neha has backlogs: nobody is eligible."
+   }
+  ],
+  "hints": {
+   "idea": "Three jobs: filter the eligible, sort them with the right tie rules, then count branches.",
+   "approach": "A function for the eligibility rule, an array of objects, sort with a compare function, slice, and a Map.",
+   "outline": "Read n and k. For each student, keep { name, branch, cgpa, score } if eligible. Print the Eligible line; stop with No one shortlisted if none. Sort by score, then CGPA, then name; take the first k and print them with ranks. Count branches in a Map and print them A to Z."
+  },
+  "tutorial": {
+   "steps": [
+    "eligible(cgpa, backlogs) holds the rule in one place: cgpa >= 7 && backlogs === 0.",
+    "The compare function returns y.score - x.score when the scores differ, else y.cgpa - x.cgpa when the CGPAs differ, else compares the names with <.",
+    "people.slice(0, k) takes the top k, or all of them when there are fewer.",
+    "The rank is the position in the chosen array plus 1.",
+    "A Map counts the shortlisted students per branch; sort its keys to print the branches A to Z."
+   ],
+   "why": "One pass to read and filter, one sort of the e eligible students, one pass over the k chosen. O(n + e log e) time and O(n) memory."
+  },
+  "mistake": {
+   "text": "Sorting only by score.",
+   "why": "Equal scores then keep the input order: Meena could come before Asha though Asha has the higher CGPA."
+  },
+  "solution": {
+   "javascript": "const eligible = (cgpa, backlogs) => cgpa >= 7 && backlogs === 0;\n\nconst [n, k] = prompt().split(\" \").map(Number);\nconst people = [];\nfor (let i = 0; i < n; i++) {\n  const [name, branch, cgpa, backlogs, score] = prompt().split(\" \");\n  if (eligible(Number(cgpa), Number(backlogs))) {\n    people.push({ name: name, branch: branch, cgpa: Number(cgpa), score: Number(score) });\n  }\n}\nconsole.log(`Eligible: ${people.length} of ${n}`);\nif (people.length === 0) {\n  console.log(\"No one shortlisted\");\n} else {\n  people.sort((x, y) => {\n    if (x.score !== y.score) {\n      return y.score - x.score;\n    }\n    if (x.cgpa !== y.cgpa) {\n      return y.cgpa - x.cgpa;\n    }\n    return x.name < y.name ? -1 : 1;\n  });\n  const chosen = people.slice(0, k);\n  console.log(\"Shortlist:\");\n  chosen.forEach((p, i) => {\n    console.log(`${i + 1}. ${p.name} (${p.branch}) ${p.score}`);\n  });\n  const branches = new Map();\n  for (const p of chosen) {\n    branches.set(p.branch, (branches.get(p.branch) || 0) + 1);\n  }\n  console.log(\"Branches:\");\n  for (const b of [...branches.keys()].sort()) {\n    console.log(`${b}: ${branches.get(b)}`);\n  }\n}\n"
+  },
+  "starter": {
+   "javascript": "// Line 1: n and k. Then n lines: name branch cgpa backlogs score.\n// Print Eligible, the Shortlist and the Branches\n"
+  }
+ }
+}

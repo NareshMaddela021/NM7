@@ -1,0 +1,812 @@
+{
+ "lesson": "js-12-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A page with a button and a box, and a small listener standing next to each one, waiting; when a finger clicks the button, its listener runs."
+  },
+  "example": "A doorbell does nothing until someone presses it; then it rings. A page is the same: the script sets up what to do, and the page waits until the student clicks or types.",
+  "name": "events and event listeners",
+  "definition": "An event is something the user does on the page; a listener is your function that the page runs each time that event happens.",
+  "usedIn": "Every button, search box, form and menu on every website: buy now, log in, like, send."
+ },
+ "questions": [
+  {
+   "id": "js-12-4-q1",
+   "display": "12.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Cheer counter",
+   "prompt": "The page has a button #cheer and a paragraph #count that says Cheers: 0. Each click on the button adds one cheer: the paragraph then says Cheers: 1, Cheers: 2 and so on. Write the script. The test clicks the button some number of times and then shows the page.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h1>Cheer for Asha</h1>\n<button id=\"cheer\">Cheer</button>\n<p id=\"count\">Cheers: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "click #cheer\nclick #cheer\nclick #cheer",
+     "out": "--- index.html ---\n<h1>Cheer for Asha</h1>\n<button id=\"cheer\">Cheer</button>\n<p id=\"count\">Cheers: 3</p>"
+    },
+    {
+     "in": "click #cheer",
+     "out": "--- index.html ---\n<h1>Cheer for Asha</h1>\n<button id=\"cheer\">Cheer</button>\n<p id=\"count\">Cheers: 1</p>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<h1>Cheer for Asha</h1>\n<button id=\"cheer\">Cheer</button>\n<p id=\"count\">Cheers: 0</p>"
+    },
+    {
+     "in": "click #cheer\nclick #cheer",
+     "out": "--- index.html ---\n<h1>Cheer for Asha</h1>\n<button id=\"cheer\">Cheer</button>\n<p id=\"count\">Cheers: 2</p>"
+    },
+    {
+     "in": "click #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer\nclick #cheer",
+     "out": "--- index.html ---\n<h1>Cheer for Asha</h1>\n<button id=\"cheer\">Cheer</button>\n<p id=\"count\">Cheers: 12</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three clicks: the listener runs three times, so Cheers: 3."
+    },
+    {
+     "test": 1,
+     "why": "One click: Cheers: 1."
+    },
+    {
+     "test": 2,
+     "why": "No clicks: the listener never runs and the page still says Cheers: 0."
+    }
+   ],
+   "hints": {
+    "idea": "The page does nothing by itself: your function must run on every click.",
+    "approach": "A let variable for the count, and addEventListener(\"click\", addCheer) on the button.",
+    "outline": "Find #count. Keep cheers at 0. Write addCheer: add 1 and put Cheers: and the number into #count. Hand addCheer to the button's addEventListener."
+   },
+   "tutorial": {
+    "steps": [
+     "The count lives in a variable outside the function, so it is kept between clicks.",
+     "addCheer is given to addEventListener without brackets: the page calls it on each click.",
+     "textContent replaces the whole text of the paragraph."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing let cheers = 0; inside the function.",
+    "why": "Then the count starts again from 0 on every click and the page always says Cheers: 1."
+   },
+   "solution": {
+    "javascript": "const count = document.getElementById(\"count\");\nlet cheers = 0;\n\nfunction addCheer() {\n  cheers += 1;\n  count.textContent = `Cheers: ${cheers}`;\n}\n\ndocument.getElementById(\"cheer\").addEventListener(\"click\", addCheer);\n"
+   },
+   "starter": {
+    "javascript": "// Keep a number of cheers in a variable\n// Listen for clicks on #cheer: add 1 and show Cheers: and the number in #count\n"
+   }
+  },
+  {
+   "id": "js-12-4-q2",
+   "display": "12.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Hello as you type",
+   "prompt": "The page has a text box #name and a paragraph #hello. Each time the student types in the box (an input event), show Hello, then the name and ! in #hello, like Hello, Asha!. When the box is empty, show just Hello!. Read the text with event.target.value.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<label for=\"name\">Your name</label>\n<input id=\"name\" type=\"text\">\n<p id=\"hello\">Hello!</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #name Asha",
+     "out": "--- index.html ---\n<label for=\"name\">Your name</label>\n<input id=\"name\" type=\"text\" value=\"Asha\">\n<p id=\"hello\">Hello, Asha!</p>"
+    },
+    {
+     "in": "type #name Ra\ntype #name Ravi",
+     "out": "--- index.html ---\n<label for=\"name\">Your name</label>\n<input id=\"name\" type=\"text\" value=\"Ravi\">\n<p id=\"hello\">Hello, Ravi!</p>"
+    },
+    {
+     "in": "type #name Priya\ntype #name",
+     "out": "--- index.html ---\n<label for=\"name\">Your name</label>\n<input id=\"name\" type=\"text\">\n<p id=\"hello\">Hello!</p>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<label for=\"name\">Your name</label>\n<input id=\"name\" type=\"text\">\n<p id=\"hello\">Hello!</p>"
+    },
+    {
+     "in": "type #name Kiran Kumar",
+     "out": "--- index.html ---\n<label for=\"name\">Your name</label>\n<input id=\"name\" type=\"text\" value=\"Kiran Kumar\">\n<p id=\"hello\">Hello, Kiran Kumar!</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The input event gives the box's text, Asha, so the paragraph says Hello, Asha!."
+    },
+    {
+     "test": 1,
+     "why": "Each typing runs the listener again; the last text, Ravi, wins."
+    },
+    {
+     "test": 2,
+     "why": "The box was emptied, so the paragraph goes back to Hello!."
+    }
+   ],
+   "hints": {
+    "idea": "An input event happens every time the text in the box changes.",
+    "approach": "addEventListener(\"input\", ...) on the box; event.target is the box, so event.target.value is its text.",
+    "outline": "Find #hello. Listen for input on #name. Read event.target.value. If it is empty show Hello!, else Hello, the name and !."
+   },
+   "tutorial": {
+    "steps": [
+     "The listener runs on every change, so the paragraph always matches the box.",
+     "event.target is the element the event happened on: here the text box.",
+     "Check for the empty text first."
+    ],
+    "why": "Each input event does a fixed amount of work. O(1) time per event and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const hello = document.getElementById(\"hello\");\n\ndocument.getElementById(\"name\").addEventListener(\"input\", (event) => {\n  const name = event.target.value;\n  if (name === \"\") {\n    hello.textContent = \"Hello!\";\n  } else {\n    hello.textContent = `Hello, ${name}!`;\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "// Listen for input on #name\n// Show Hello, NAME! in #hello (just Hello! when the box is empty)\n"
+   }
+  },
+  {
+   "id": "js-12-4-q3",
+   "display": "12.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Light switch",
+   "prompt": "The paragraph #bulb starts with the class off and the text Light is OFF. Each click on the button #switch turns the light the other way: from off to on it gets the class on (and not off) and the text Light is ON; from on to off it goes back to the class off and Light is OFF.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<p id=\"bulb\" class=\"off\">Light is OFF</p>\n<button id=\"switch\">Switch</button>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "click #switch",
+     "out": "--- index.html ---\n<p id=\"bulb\" class=\"on\">Light is ON</p>\n<button id=\"switch\">Switch</button>"
+    },
+    {
+     "in": "click #switch\nclick #switch",
+     "out": "--- index.html ---\n<p id=\"bulb\" class=\"off\">Light is OFF</p>\n<button id=\"switch\">Switch</button>"
+    },
+    {
+     "in": "click #switch\nclick #switch\nclick #switch",
+     "out": "--- index.html ---\n<p id=\"bulb\" class=\"on\">Light is ON</p>\n<button id=\"switch\">Switch</button>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<p id=\"bulb\" class=\"off\">Light is OFF</p>\n<button id=\"switch\">Switch</button>"
+    },
+    {
+     "in": "click #switch\nclick #switch\nclick #switch\nclick #switch",
+     "out": "--- index.html ---\n<p id=\"bulb\" class=\"off\">Light is OFF</p>\n<button id=\"switch\">Switch</button>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One click: off becomes on, so the class is on and the text Light is ON."
+    },
+    {
+     "test": 1,
+     "why": "Two clicks: on, then off again."
+    },
+    {
+     "test": 2,
+     "why": "Three clicks: off, on, off, on: the light is ON."
+    }
+   ],
+   "hints": {
+    "idea": "The class says which way the light is now; look at it on every click.",
+    "approach": "classList.contains(\"off\") tells you; classList.remove and classList.add change it.",
+    "outline": "Find #bulb. On a click of #switch: if it has off, remove off, add on and set the ON text; else remove on, add off and set the OFF text."
+   },
+   "tutorial": {
+    "steps": [
+     "The page itself remembers the state in the class: no extra variable is needed.",
+     "Remove the old class before you add the new one, so only one is there.",
+     "An even number of clicks brings the light back to OFF."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time per click and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const bulb = document.getElementById(\"bulb\");\n\ndocument.getElementById(\"switch\").addEventListener(\"click\", () => {\n  if (bulb.classList.contains(\"off\")) {\n    bulb.classList.remove(\"off\");\n    bulb.classList.add(\"on\");\n    bulb.textContent = \"Light is ON\";\n  } else {\n    bulb.classList.remove(\"on\");\n    bulb.classList.add(\"off\");\n    bulb.textContent = \"Light is OFF\";\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "const bulb = document.getElementById(\"bulb\");\n// Listen for clicks on #switch and turn the light the other way\n"
+   }
+  },
+  {
+   "id": "js-12-4-q4",
+   "display": "12.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Letters left",
+   "prompt": "A message may have 20 letters. The page has a text box #msg and a paragraph #left that says 20 letters left. On every input in the box, show how many letters are left, like 13 letters left. When the text is longer than 20, show Too long by and the extra count instead, like Too long by 5.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"msg\" type=\"text\">\n<p id=\"left\">20 letters left</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #msg Hi Asha",
+     "out": "--- index.html ---\n<input id=\"msg\" type=\"text\" value=\"Hi Asha\">\n<p id=\"left\">13 letters left</p>"
+    },
+    {
+     "in": "type #msg Train at 6 pm, platform 4",
+     "out": "--- index.html ---\n<input id=\"msg\" type=\"text\" value=\"Train at 6 pm, platform 4\">\n<p id=\"left\">Too long by 5</p>"
+    },
+    {
+     "in": "type #msg 12345678901234567890",
+     "out": "--- index.html ---\n<input id=\"msg\" type=\"text\" value=\"12345678901234567890\">\n<p id=\"left\">0 letters left</p>"
+    },
+    {
+     "in": "type #msg Hello\ntype #msg",
+     "out": "--- index.html ---\n<input id=\"msg\" type=\"text\">\n<p id=\"left\">20 letters left</p>"
+    },
+    {
+     "in": "type #msg A",
+     "out": "--- index.html ---\n<input id=\"msg\" type=\"text\" value=\"A\">\n<p id=\"left\">19 letters left</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hi Asha has 7 letters (the space counts), so 20 - 7 = 13 letters left."
+    },
+    {
+     "test": 1,
+     "why": "That text has 25 letters: 5 more than 20, so Too long by 5."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 20 letters: 0 letters left, not too long."
+    }
+   ],
+   "hints": {
+    "idea": "Every letter, space and comma counts in .length.",
+    "approach": "An input listener on #msg; event.target.value.length is the count.",
+    "outline": "Find #left. On input, work out 20 minus the length. If it is 0 or more, show that many letters left; else show Too long by the minus of it."
+   },
+   "tutorial": {
+    "steps": [
+     "20 letters exactly leaves 0, which is still fine.",
+     "Emptying the box gives back 20 letters left.",
+     "-n turns a minus count into the extra letters."
+    ],
+    "why": "Reading the length is quick. O(1) time per input and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const left = document.getElementById(\"left\");\n\ndocument.getElementById(\"msg\").addEventListener(\"input\", (event) => {\n  const n = 20 - event.target.value.length;\n  if (n >= 0) {\n    left.textContent = `${n} letters left`;\n  } else {\n    left.textContent = `Too long by ${-n}`;\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "// Listen for input on #msg\n// Show how many of the 20 letters are left in #left\n"
+   }
+  },
+  {
+   "id": "js-12-4-q5",
+   "display": "12.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Marks to grade",
+   "prompt": "The page has a box #marks, a button #check and a paragraph #grade. On a click of #check, read the box. Empty box: Type the marks first. Below 0 or above 100: Marks are 0 to 100. Else 75 or more: Grade A, 60 or more: Grade B, 40 or more: Grade C, below 40: Fail. Fail and the two messages are shown in red (style color red); the grades have no color (set color to an empty text).",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\">\n<button id=\"check\">Check</button>\n<p id=\"grade\"></p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #marks 82\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"82\">\n<button id=\"check\">Check</button>\n<p id=\"grade\">Grade A</p>"
+    },
+    {
+     "in": "type #marks 35\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"35\">\n<button id=\"check\">Check</button>\n<p id=\"grade\" style=\"color: red;\">Fail</p>"
+    },
+    {
+     "in": "click #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\">\n<button id=\"check\">Check</button>\n<p id=\"grade\" style=\"color: red;\">Type the marks first</p>"
+    },
+    {
+     "in": "type #marks 140\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"140\">\n<button id=\"check\">Check</button>\n<p id=\"grade\" style=\"color: red;\">Marks are 0 to 100</p>"
+    },
+    {
+     "in": "type #marks 30\nclick #check\ntype #marks 75\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"75\">\n<button id=\"check\">Check</button>\n<p id=\"grade\">Grade A</p>"
+    },
+    {
+     "in": "type #marks 40\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"40\">\n<button id=\"check\">Check</button>\n<p id=\"grade\">Grade C</p>"
+    },
+    {
+     "in": "type #marks 60\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"60\">\n<button id=\"check\">Check</button>\n<p id=\"grade\">Grade B</p>"
+    },
+    {
+     "in": "type #marks -5\nclick #check",
+     "out": "--- index.html ---\n<label for=\"marks\">Marks</label>\n<input id=\"marks\" type=\"number\" value=\"-5\">\n<button id=\"check\">Check</button>\n<p id=\"grade\" style=\"color: red;\">Marks are 0 to 100</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "82 is 75 or more: Grade A, with no color."
+    },
+    {
+     "test": 1,
+     "why": "35 is below 40: Fail, in red."
+    },
+    {
+     "test": 2,
+     "why": "The box is empty when the button is clicked: Type the marks first, in red."
+    }
+   ],
+   "hints": {
+    "idea": "Nothing happens while the student types; the work is done on the click.",
+    "approach": "A click listener on #check; box.value is text, so test for \"\" before Number(box.value); else if for the grades.",
+    "outline": "On a click: if the box is empty show the first message. Else make it a number, check the range, then the grades from the top. Set the text and the color each time."
+   },
+   "tutorial": {
+    "steps": [
+     "Check the empty text first: Number(\"\") is 0, which would look like a Fail.",
+     "Set the color every time: after a red Fail, a Grade A must lose the red.",
+     "40 is Grade C and 75 is Grade A: use >=."
+    ],
+    "why": "One click does a fixed number of checks. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Passing check() to addEventListener instead of check.",
+    "why": "check() runs once at the start, while the box is empty, and gives back undefined, so the clicks do nothing."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"marks\");\nconst grade = document.getElementById(\"grade\");\n\nfunction show(text, color) {\n  grade.textContent = text;\n  grade.style.color = color;\n}\n\nfunction check() {\n  if (box.value === \"\") {\n    show(\"Type the marks first\", \"red\");\n    return;\n  }\n  const m = Number(box.value);\n  if (m < 0 || m > 100) {\n    show(\"Marks are 0 to 100\", \"red\");\n  } else if (m >= 75) {\n    show(\"Grade A\", \"\");\n  } else if (m >= 60) {\n    show(\"Grade B\", \"\");\n  } else if (m >= 40) {\n    show(\"Grade C\", \"\");\n  } else {\n    show(\"Fail\", \"red\");\n  }\n}\n\ndocument.getElementById(\"check\").addEventListener(\"click\", check);\n"
+   },
+   "starter": {
+    "javascript": "const box = document.getElementById(\"marks\");\nconst grade = document.getElementById(\"grade\");\n// On a click of #check, show the grade or the message in #grade\n"
+   }
+  },
+  {
+   "id": "js-12-4-q6",
+   "display": "12.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Search on Enter",
+   "prompt": "The page has a box #city, a paragraph #result and a paragraph #count that says Searches: 0. When a key is pressed in the box (keydown) and the key is Enter: if the box holds only spaces or nothing, do nothing; else show Trains to and the city (trimmed) in #result, add one to the searches in #count, and empty the box. Any other key does nothing.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"city\" type=\"text\" placeholder=\"City\">\n<p id=\"result\">Type a city and press Enter</p>\n<p id=\"count\">Searches: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #city Pune\npress #city Enter",
+     "out": "--- index.html ---\n<input id=\"city\" type=\"text\" placeholder=\"City\">\n<p id=\"result\">Trains to Pune</p>\n<p id=\"count\">Searches: 1</p>"
+    },
+    {
+     "in": "type #city Pune\npress #city a",
+     "out": "--- index.html ---\n<input id=\"city\" type=\"text\" placeholder=\"City\" value=\"Pune\">\n<p id=\"result\">Type a city and press Enter</p>\n<p id=\"count\">Searches: 0</p>"
+    },
+    {
+     "in": "type #city Delhi\npress #city Enter\ntype #city Chennai\npress #city Enter",
+     "out": "--- index.html ---\n<input id=\"city\" type=\"text\" placeholder=\"City\">\n<p id=\"result\">Trains to Chennai</p>\n<p id=\"count\">Searches: 2</p>"
+    },
+    {
+     "in": "press #city Enter",
+     "out": "--- index.html ---\n<input id=\"city\" type=\"text\" placeholder=\"City\">\n<p id=\"result\">Type a city and press Enter</p>\n<p id=\"count\">Searches: 0</p>"
+    },
+    {
+     "in": "type #city Vizag\npress #city Shift\npress #city Enter\npress #city Enter",
+     "out": "--- index.html ---\n<input id=\"city\" type=\"text\" placeholder=\"City\">\n<p id=\"result\">Trains to Vizag</p>\n<p id=\"count\">Searches: 1</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Enter with Pune in the box: Trains to Pune, Searches: 1, and the box is emptied."
+    },
+    {
+     "test": 1,
+     "why": "The key a is not Enter, so nothing changes; Pune stays in the box."
+    },
+    {
+     "test": 2,
+     "why": "Two searches: the last city is shown and the count is 2."
+    }
+   ],
+   "hints": {
+    "idea": "A keydown event happens for every key; event.key says which one.",
+    "approach": "addEventListener(\"keydown\", ...) on the box; return early when event.key !== \"Enter\" or the trimmed text is empty.",
+    "outline": "Keep a searches count. On keydown: stop unless the key is Enter. Trim the text; stop if empty. Show the city, add 1, show the count, empty the box."
+   },
+   "tutorial": {
+    "steps": [
+     "event.key is the name of the key: \"Enter\", \"a\", \"Shift\".",
+     "Return early for keys you do not want, so the rest of the function is only about Enter.",
+     "Emptying the box means a second Enter right after does nothing."
+    ],
+    "why": "Each key press does a fixed amount of work. O(1) time per key and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const box = document.getElementById(\"city\");\nconst result = document.getElementById(\"result\");\nconst count = document.getElementById(\"count\");\nlet searches = 0;\n\nbox.addEventListener(\"keydown\", (event) => {\n  if (event.key !== \"Enter\") {\n    return;\n  }\n  const city = box.value.trim();\n  if (city === \"\") {\n    return;\n  }\n  result.textContent = `Trains to ${city}`;\n  searches += 1;\n  count.textContent = `Searches: ${searches}`;\n  box.value = \"\";\n});\n"
+   },
+   "starter": {
+    "javascript": "const box = document.getElementById(\"city\");\n// Listen for keydown on the box; act only when event.key is Enter\n"
+   }
+  },
+  {
+   "id": "js-12-4-q7",
+   "display": "12.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Log in form",
+   "prompt": "The page has a form #login with boxes #user and #pin and a submit button, and a paragraph #msg. On the form's submit event, first call event.preventDefault() so the page does not reload. Then: no name (after trim): Type your name with the class error. A PIN that is not exactly 4 letters long: PIN has 4 digits with the class error. Else Welcome, and the name, with the class ok, and empty the PIN box. #msg has only one class at a time.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<form id=\"login\">\n  <input id=\"user\" type=\"text\">\n  <input id=\"pin\" type=\"password\">\n  <button type=\"submit\">Log in</button>\n</form>\n<p id=\"msg\"></p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #user Asha\ntype #pin 1234\nsubmit #login",
+     "out": "--- index.html ---\n<form id=\"login\">\n  <input id=\"user\" type=\"text\" value=\"Asha\">\n  <input id=\"pin\" type=\"password\">\n  <button type=\"submit\">Log in</button>\n</form>\n<p id=\"msg\" class=\"ok\">Welcome, Asha</p>"
+    },
+    {
+     "in": "type #pin 1234\nsubmit #login",
+     "out": "--- index.html ---\n<form id=\"login\">\n  <input id=\"user\" type=\"text\">\n  <input id=\"pin\" type=\"password\" value=\"1234\">\n  <button type=\"submit\">Log in</button>\n</form>\n<p id=\"msg\" class=\"error\">Type your name</p>"
+    },
+    {
+     "in": "type #user Ravi\ntype #pin 12\nsubmit #login",
+     "out": "--- index.html ---\n<form id=\"login\">\n  <input id=\"user\" type=\"text\" value=\"Ravi\">\n  <input id=\"pin\" type=\"password\" value=\"12\">\n  <button type=\"submit\">Log in</button>\n</form>\n<p id=\"msg\" class=\"error\">PIN has 4 digits</p>"
+    },
+    {
+     "in": "type #user Priya\ntype #pin 99\nclick button\ntype #pin 9999\nclick button",
+     "out": "--- index.html ---\n<form id=\"login\">\n  <input id=\"user\" type=\"text\" value=\"Priya\">\n  <input id=\"pin\" type=\"password\">\n  <button type=\"submit\">Log in</button>\n</form>\n<p id=\"msg\" class=\"ok\">Welcome, Priya</p>"
+    },
+    {
+     "in": "submit #login",
+     "out": "--- index.html ---\n<form id=\"login\">\n  <input id=\"user\" type=\"text\">\n  <input id=\"pin\" type=\"password\">\n  <button type=\"submit\">Log in</button>\n</form>\n<p id=\"msg\" class=\"error\">Type your name</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A name and a 4 digit PIN: Welcome, Asha with the class ok, and the PIN box is emptied."
+    },
+    {
+     "test": 1,
+     "why": "No name: Type your name with the class error."
+    },
+    {
+     "test": 2,
+     "why": "The PIN 12 has 2 digits: PIN has 4 digits."
+    }
+   ],
+   "hints": {
+    "idea": "A form sends itself when its submit button is clicked or Enter is pressed in it; listen on the form, not the button.",
+    "approach": "addEventListener(\"submit\", ...) on the form; event.preventDefault(); className sets the one class.",
+    "outline": "On submit: stop the reload. Read the trimmed name; check it, then the PIN length, and show the right message with its class. On success empty the PIN box."
+   },
+   "tutorial": {
+    "steps": [
+     "The submit event comes from clicking the submit button too, so one listener covers both.",
+     "Without preventDefault a real browser reloads the page and your message is gone at once.",
+     "msg.className = \"ok\" replaces the old class error, so only one is there."
+    ],
+    "why": "Each submit does a fixed amount of work. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const user = document.getElementById(\"user\");\nconst pin = document.getElementById(\"pin\");\nconst msg = document.getElementById(\"msg\");\n\nfunction say(text, kind) {\n  msg.textContent = text;\n  msg.className = kind;\n}\n\ndocument.getElementById(\"login\").addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const name = user.value.trim();\n  if (name === \"\") {\n    say(\"Type your name\", \"error\");\n  } else if (pin.value.length !== 4) {\n    say(\"PIN has 4 digits\", \"error\");\n  } else {\n    say(`Welcome, ${name}`, \"ok\");\n    pin.value = \"\";\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "const msg = document.getElementById(\"msg\");\n// Listen for submit on #login; call event.preventDefault() first\n"
+   }
+  },
+  {
+   "id": "js-12-4-q8",
+   "display": "12.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Ticket counter",
+   "prompt": "A train ticket costs 150 rupees. The page shows the number of tickets in #qty (starting at 1) between a button #minus and a button #plus, and #total says Total: 150 rupees. #plus adds a ticket and #minus takes one away, but the number stays between 1 and 6: a click that would go past the limit changes nothing. After every click show the number and Total: and the cost in rupees. Write one function that shows both and call it from both listeners.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<p>Train ticket: 150 rupees</p>\n<button id=\"minus\">-</button>\n<span id=\"qty\">1</span>\n<button id=\"plus\">+</button>\n<p id=\"total\">Total: 150 rupees</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "click #plus\nclick #plus",
+     "out": "--- index.html ---\n<p>Train ticket: 150 rupees</p>\n<button id=\"minus\">-</button>\n<span id=\"qty\">3</span>\n<button id=\"plus\">+</button>\n<p id=\"total\">Total: 450 rupees</p>"
+    },
+    {
+     "in": "click #minus",
+     "out": "--- index.html ---\n<p>Train ticket: 150 rupees</p>\n<button id=\"minus\">-</button>\n<span id=\"qty\">1</span>\n<button id=\"plus\">+</button>\n<p id=\"total\">Total: 150 rupees</p>"
+    },
+    {
+     "in": "click #plus\nclick #plus\nclick #plus\nclick #plus\nclick #plus\nclick #plus\nclick #plus\nclick #plus",
+     "out": "--- index.html ---\n<p>Train ticket: 150 rupees</p>\n<button id=\"minus\">-</button>\n<span id=\"qty\">6</span>\n<button id=\"plus\">+</button>\n<p id=\"total\">Total: 900 rupees</p>"
+    },
+    {
+     "in": "click #plus\nclick #plus\nclick #plus\nclick #minus",
+     "out": "--- index.html ---\n<p>Train ticket: 150 rupees</p>\n<button id=\"minus\">-</button>\n<span id=\"qty\">3</span>\n<button id=\"plus\">+</button>\n<p id=\"total\">Total: 450 rupees</p>"
+    },
+    {
+     "in": "click #plus\nclick #minus\nclick #minus\nclick #plus",
+     "out": "--- index.html ---\n<p>Train ticket: 150 rupees</p>\n<button id=\"minus\">-</button>\n<span id=\"qty\">2</span>\n<button id=\"plus\">+</button>\n<p id=\"total\">Total: 300 rupees</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two clicks on +: 3 tickets, 3 * 150 = 450 rupees."
+    },
+    {
+     "test": 1,
+     "why": "- at 1 ticket changes nothing: still 1 and 150 rupees."
+    },
+    {
+     "test": 2,
+     "why": "Eight clicks on +, but the number stops at 6: 900 rupees."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the number in a variable; the page only shows it.",
+    "approach": "Two click listeners, each with an if for its limit, and one show() function they both call.",
+    "outline": "Start tickets at 1. Write show(): the number into #qty and the total into #total. On + add 1 if below 6; on - take 1 if above 1; then call show()."
+   },
+   "tutorial": {
+    "steps": [
+     "The check is before the change, so the number never leaves 1 to 6.",
+     "One show() keeps the two places on the page the same.",
+     "textContent can take a number; it becomes text."
+    ],
+    "why": "Each click does a fixed amount of work. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const qty = document.getElementById(\"qty\");\nconst total = document.getElementById(\"total\");\nlet tickets = 1;\n\nfunction show() {\n  qty.textContent = tickets;\n  total.textContent = `Total: ${tickets * 150} rupees`;\n}\n\ndocument.getElementById(\"plus\").addEventListener(\"click\", () => {\n  if (tickets < 6) {\n    tickets += 1;\n  }\n  show();\n});\n\ndocument.getElementById(\"minus\").addEventListener(\"click\", () => {\n  if (tickets > 1) {\n    tickets -= 1;\n  }\n  show();\n});\n"
+   },
+   "starter": {
+    "javascript": "let tickets = 1;\n// Write show(), then listen for clicks on #plus and #minus\n"
+   }
+  },
+  {
+   "id": "js-12-4-q9",
+   "display": "12.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "PIN keypad",
+   "prompt": "The page has a #screen, a box #pad holding buttons 1, 2, 3, 0, Del and OK, and #msg. Add one click listener, on #pad only. Use event.target to see which button was clicked (a click on the pad itself, not a button, does nothing). A digit is added to the end of the screen, but only while the screen has fewer than 4 digits. Del takes off the last digit. OK: with 4 digits, #msg says PIN and the digits and saved, and the screen is emptied; else #msg says Need 4 digits. A digit or Del empties #msg.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<p id=\"screen\"></p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\">Enter a 4 digit PIN</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "click #k1\nclick #k2\nclick #k3\nclick #k0\nclick #ok",
+     "out": "--- index.html ---\n<p id=\"screen\"></p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\">PIN 1230 saved</p>"
+    },
+    {
+     "in": "click #k1\nclick #k2\nclick #ok",
+     "out": "--- index.html ---\n<p id=\"screen\">12</p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\">Need 4 digits</p>"
+    },
+    {
+     "in": "click #k3\nclick #k3\nclick #del\nclick #k1",
+     "out": "--- index.html ---\n<p id=\"screen\">31</p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\"></p>"
+    },
+    {
+     "in": "click #k1\nclick #k1\nclick #k2\nclick #k2\nclick #k3\nclick #k3",
+     "out": "--- index.html ---\n<p id=\"screen\">1122</p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\"></p>"
+    },
+    {
+     "in": "click #del\nclick #pad",
+     "out": "--- index.html ---\n<p id=\"screen\"></p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\"></p>"
+    },
+    {
+     "in": "click #k2\nclick #k0\nclick #k2\nclick #k0\nclick #ok\nclick #ok",
+     "out": "--- index.html ---\n<p id=\"screen\"></p>\n<div id=\"pad\">\n  <button id=\"k1\">1</button>\n  <button id=\"k2\">2</button>\n  <button id=\"k3\">3</button>\n  <button id=\"k0\">0</button>\n  <button id=\"del\">Del</button>\n  <button id=\"ok\">OK</button>\n</div>\n<p id=\"msg\">Need 4 digits</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four digits, then OK: PIN 1230 saved, and the screen is empty again."
+    },
+    {
+     "test": 1,
+     "why": "Only two digits at OK: Need 4 digits, and the 12 stays on the screen."
+    },
+    {
+     "test": 2,
+     "why": "33, Del takes off one 3, then 1: the screen shows 31 and #msg is empty."
+    }
+   ],
+   "hints": {
+    "idea": "A click on a button inside #pad goes up to #pad too, and event.target is the button that was clicked.",
+    "approach": "One listener on #pad; event.target.textContent says which key; slice(0, -1) drops the last letter.",
+    "outline": "On a click: stop if the target is the pad itself. Read the key and the screen. OK: save or say Need 4 digits. Else empty #msg; Del drops the last digit; a digit is added if fewer than 4."
+   },
+   "tutorial": {
+    "steps": [
+     "Events go up from the button to its parents, so one listener on the box hears every button.",
+     "Comparing event.target with pad finds a click on the empty part of the box.",
+     "Handle OK first and return, so the other keys come after.",
+     "Del on an empty screen gives an empty text again: slice is safe."
+    ],
+    "why": "Each click does a fixed amount of work on a text of at most 4 letters. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const screen = document.getElementById(\"screen\");\nconst msg = document.getElementById(\"msg\");\nconst pad = document.getElementById(\"pad\");\n\npad.addEventListener(\"click\", (event) => {\n  const button = event.target;\n  if (button === pad) {\n    return;\n  }\n  const key = button.textContent;\n  const pin = screen.textContent;\n  if (key === \"OK\") {\n    if (pin.length === 4) {\n      msg.textContent = `PIN ${pin} saved`;\n      screen.textContent = \"\";\n    } else {\n      msg.textContent = \"Need 4 digits\";\n    }\n    return;\n  }\n  msg.textContent = \"\";\n  if (key === \"Del\") {\n    screen.textContent = pin.slice(0, -1);\n  } else if (pin.length < 4) {\n    screen.textContent = pin + key;\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "const pad = document.getElementById(\"pad\");\n// One click listener on #pad: event.target is the button that was clicked\n"
+   }
+  },
+  {
+   "id": "js-12-4-q10",
+   "display": "12.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Password checker",
+   "prompt": "On every input in the box #pw, check three rules and give each rule's paragraph the class ok when it holds, else bad: #len (8 or more letters), #digit (at least one of 0 to 9), #upper (at least one capital A to Z). Then #strength says Weak for 0 or 1 rules, Medium for 2 and Strong for 3, with style color red, orange or green.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"pw\" type=\"password\">\n<p id=\"len\" class=\"bad\">8 or more letters</p>\n<p id=\"digit\" class=\"bad\">A digit</p>\n<p id=\"upper\" class=\"bad\">A capital letter</p>\n<p id=\"strength\">Weak</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "type #pw Asha2026",
+     "out": "--- index.html ---\n<input id=\"pw\" type=\"password\" value=\"Asha2026\">\n<p id=\"len\" class=\"ok\">8 or more letters</p>\n<p id=\"digit\" class=\"ok\">A digit</p>\n<p id=\"upper\" class=\"ok\">A capital letter</p>\n<p id=\"strength\" style=\"color: green;\">Strong</p>"
+    },
+    {
+     "in": "type #pw ravikumar",
+     "out": "--- index.html ---\n<input id=\"pw\" type=\"password\" value=\"ravikumar\">\n<p id=\"len\" class=\"ok\">8 or more letters</p>\n<p id=\"digit\" class=\"bad\">A digit</p>\n<p id=\"upper\" class=\"bad\">A capital letter</p>\n<p id=\"strength\" style=\"color: red;\">Weak</p>"
+    },
+    {
+     "in": "type #pw abc",
+     "out": "--- index.html ---\n<input id=\"pw\" type=\"password\" value=\"abc\">\n<p id=\"len\" class=\"bad\">8 or more letters</p>\n<p id=\"digit\" class=\"bad\">A digit</p>\n<p id=\"upper\" class=\"bad\">A capital letter</p>\n<p id=\"strength\" style=\"color: red;\">Weak</p>"
+    },
+    {
+     "in": "type #pw Hyderabad",
+     "out": "--- index.html ---\n<input id=\"pw\" type=\"password\" value=\"Hyderabad\">\n<p id=\"len\" class=\"ok\">8 or more letters</p>\n<p id=\"digit\" class=\"bad\">A digit</p>\n<p id=\"upper\" class=\"ok\">A capital letter</p>\n<p id=\"strength\" style=\"color: orange;\">Medium</p>"
+    },
+    {
+     "in": "type #pw 12345678",
+     "out": "--- index.html ---\n<input id=\"pw\" type=\"password\" value=\"12345678\">\n<p id=\"len\" class=\"ok\">8 or more letters</p>\n<p id=\"digit\" class=\"ok\">A digit</p>\n<p id=\"upper\" class=\"bad\">A capital letter</p>\n<p id=\"strength\" style=\"color: orange;\">Medium</p>"
+    },
+    {
+     "in": "type #pw Ab1\ntype #pw Ab1",
+     "out": "--- index.html ---\n<input id=\"pw\" type=\"password\" value=\"Ab1\">\n<p id=\"len\" class=\"bad\">8 or more letters</p>\n<p id=\"digit\" class=\"ok\">A digit</p>\n<p id=\"upper\" class=\"ok\">A capital letter</p>\n<p id=\"strength\" style=\"color: orange;\">Medium</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 letters, a digit and a capital: all three ok, Strong in green."
+    },
+    {
+     "test": 1,
+     "why": "9 letters but no digit and no capital: one rule, Weak in red."
+    },
+    {
+     "test": 2,
+     "why": "abc breaks every rule: all bad, Weak."
+    }
+   ],
+   "hints": {
+    "idea": "Go through the password letter by letter and remember what you saw.",
+    "approach": "An input listener; for..of over the text with two true/false variables; className to set ok or bad.",
+    "outline": "On input: set hasDigit and hasUpper to false, loop over the letters and set them. Mark each of the three paragraphs and count the rules that hold. Pick the strength text and color from the count."
+   },
+   "tutorial": {
+    "steps": [
+     "A helper mark(id, good) sets the class and gives back 1 or 0, so adding three calls counts the rules.",
+     "ch >= \"A\" && ch <= \"Z\" is true only for capital letters.",
+     "className = \"ok\" replaces bad completely."
+    ],
+    "why": "Each input looks at every letter once. O(n) time for n letters and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const strength = document.getElementById(\"strength\");\n\nfunction mark(id, good) {\n  const p = document.getElementById(id);\n  if (good) {\n    p.className = \"ok\";\n  } else {\n    p.className = \"bad\";\n  }\n  return good ? 1 : 0;\n}\n\ndocument.getElementById(\"pw\").addEventListener(\"input\", (event) => {\n  const pw = event.target.value;\n  let hasDigit = false;\n  let hasUpper = false;\n  for (const ch of pw) {\n    if (\"0123456789\".includes(ch)) {\n      hasDigit = true;\n    }\n    if (ch >= \"A\" && ch <= \"Z\") {\n      hasUpper = true;\n    }\n  }\n  const rules = mark(\"len\", pw.length >= 8) + mark(\"digit\", hasDigit) + mark(\"upper\", hasUpper);\n  if (rules === 3) {\n    strength.textContent = \"Strong\";\n    strength.style.color = \"green\";\n  } else if (rules === 2) {\n    strength.textContent = \"Medium\";\n    strength.style.color = \"orange\";\n  } else {\n    strength.textContent = \"Weak\";\n    strength.style.color = \"red\";\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "// Listen for input on #pw\n// Check the three rules, set each class to ok or bad, then show the strength\n"
+   }
+  },
+  {
+   "id": "js-12-4-q11",
+   "display": "Assignment 12.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Canteen order",
+   "prompt": "Prices: Idli 30, Dosa 50, Tea 10 (keep them in an object). The page has a select #item, a box #qty (value 1), a button #add, #last and #bill. Add an order on a click of #add or on Enter in #qty: the quantity must be a whole number from 1 to 10, else #last says Quantity 1 to 10 in red (style color) and nothing is added. A good order makes #last say Added, the quantity, the item, = and the cost, like Added 2 Dosa = 100, with no color; #bill says Bill:, the total, rupees, plates: and the count, like Bill: 130 rupees, plates: 3; and #qty goes back to 1.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<select id=\"item\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"1\">\n<button id=\"add\">Add</button>\n<p id=\"last\"></p>\n<p id=\"bill\">Bill: 0 rupees, plates: 0</p>"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "change #item Dosa\ntype #qty 2\nclick #add\nchange #item Idli\nclick #add",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Idli\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"1\">\n<button id=\"add\">Add</button>\n<p id=\"last\">Added 1 Idli = 30</p>\n<p id=\"bill\">Bill: 130 rupees, plates: 3</p>"
+    },
+    {
+     "in": "type #qty 0\nclick #add",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Idli\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"0\">\n<button id=\"add\">Add</button>\n<p id=\"last\" style=\"color: red;\">Quantity 1 to 10</p>\n<p id=\"bill\">Bill: 0 rupees, plates: 0</p>"
+    },
+    {
+     "in": "change #item Tea\ntype #qty 3\npress #qty Enter",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Tea\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"1\">\n<button id=\"add\">Add</button>\n<p id=\"last\">Added 3 Tea = 30</p>\n<p id=\"bill\">Bill: 30 rupees, plates: 3</p>"
+    },
+    {
+     "in": "click #add\ntype #qty 11\npress #qty Enter",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Idli\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"11\">\n<button id=\"add\">Add</button>\n<p id=\"last\" style=\"color: red;\">Quantity 1 to 10</p>\n<p id=\"bill\">Bill: 30 rupees, plates: 1</p>"
+    },
+    {
+     "in": "type #qty 2.5\nclick #add\ntype #qty 10\nclick #add",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Idli\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"1\">\n<button id=\"add\">Add</button>\n<p id=\"last\">Added 10 Idli = 300</p>\n<p id=\"bill\">Bill: 300 rupees, plates: 10</p>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Idli\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"1\">\n<button id=\"add\">Add</button>\n<p id=\"last\"></p>\n<p id=\"bill\">Bill: 0 rupees, plates: 0</p>"
+    },
+    {
+     "in": "change #item Dosa\ntype #qty 1\npress #qty a\nclick #add",
+     "out": "--- index.html ---\n<select id=\"item\" value=\"Dosa\">\n  <option value=\"Idli\">Idli - 30</option>\n  <option value=\"Dosa\">Dosa - 50</option>\n  <option value=\"Tea\">Tea - 10</option>\n</select>\n<input id=\"qty\" type=\"number\" value=\"1\">\n<button id=\"add\">Add</button>\n<p id=\"last\">Added 1 Dosa = 50</p>\n<p id=\"bill\">Bill: 50 rupees, plates: 1</p>"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 Dosa = 100, then 1 Idli (the box went back to 1) = 30: Bill: 130 rupees, plates: 3."
+    },
+    {
+     "test": 1,
+     "why": "0 plates is not allowed: Quantity 1 to 10 in red, and the bill stays at 0."
+    },
+    {
+     "test": 2,
+     "why": "Enter in the box adds the order too: 3 Tea = 30."
+    }
+   ],
+   "hints": {
+    "idea": "One function adds an order; the click and the Enter key both call it.",
+    "approach": "An object for the prices, prices[item.value]; Math.floor(n) !== n finds a part number; a range check; two listeners.",
+    "outline": "Keep total and plates. addOrder: read the number; if it is not a whole number from 1 to 10 show the red message and stop. Else work out the cost, add to total and plates, show the two lines, reset the box. Listen for click on #add and keydown Enter on #qty."
+   },
+   "tutorial": {
+    "steps": [
+     "item.value is the chosen option's value, like Dosa, which is also the key in prices.",
+     "Number(\"2.5\") is 2.5, and Math.floor(2.5) is 2, so it is not a whole number, and Number(\"\") is 0: both fail the check.",
+     "Clear the red color on a good order, so an old error color does not stay.",
+     "Pass addOrder without brackets to addEventListener."
+    ],
+    "why": "Each order does a fixed amount of work. O(1) time per order and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const prices = { Idli: 30, Dosa: 50, Tea: 10 };\nconst item = document.getElementById(\"item\");\nconst qty = document.getElementById(\"qty\");\nconst last = document.getElementById(\"last\");\nconst bill = document.getElementById(\"bill\");\nlet total = 0;\nlet plates = 0;\n\nfunction addOrder() {\n  const n = Number(qty.value);\n  if (Math.floor(n) !== n || n < 1 || n > 10) {\n    last.textContent = \"Quantity 1 to 10\";\n    last.style.color = \"red\";\n    return;\n  }\n  const cost = prices[item.value] * n;\n  total += cost;\n  plates += n;\n  last.textContent = `Added ${n} ${item.value} = ${cost}`;\n  last.style.color = \"\";\n  bill.textContent = `Bill: ${total} rupees, plates: ${plates}`;\n  qty.value = \"1\";\n}\n\ndocument.getElementById(\"add\").addEventListener(\"click\", addOrder);\nqty.addEventListener(\"keydown\", (event) => {\n  if (event.key === \"Enter\") {\n    addOrder();\n  }\n});\n"
+   },
+   "starter": {
+    "javascript": "const prices = { Idli: 30, Dosa: 50, Tea: 10 };\n// Write addOrder(), then call it on a click of #add and on Enter in #qty\n"
+   }
+  }
+ ]
+}
