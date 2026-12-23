@@ -11,7 +11,7 @@ from app.jobsearch import ai as job_ai
 from app.jobsearch import skills
 from app.jobsearch.parse import parse
 from app.jobsearch.score import WEIGHTS, score
-from tests.conftest import buy, signup
+from tests.conftest import buy, buy_old_launch, signup
 from tests.jobs_helpers import POSTS, add_resume, mock_claude, reply, resume
 
 DA = POSTS["01_data_analyst_fresher"]
@@ -233,11 +233,11 @@ async def test_paid_order_unlocks_and_refund_takes_it_back(customer, owner, razo
     assert (await customer.get("/api/me/jobs/access")).json()["tailor"] is False
 
 
-async def test_the_rs_99_plan_includes_the_tailor_pack_and_launch_the_interview_pack(customer, owner, razorpay):
+async def test_the_rs_99_plan_includes_the_tailor_pack_and_launch_the_interview_pack(customer, owner, razorpay, db):
     await buy(customer, plan="diy", role=None)
     acc = (await customer.get("/api/me/jobs/access")).json()
     assert acc["tailor"] and acc["tailorSource"] == "plan" and not acc["interview"]
-    await buy(customer, plan="launch", role="Analyst")
+    await buy_old_launch(customer, db, role="Analyst")  # an earlier Career Launch order still counts
     assert (await customer.get("/api/me/jobs/access")).json()["interview"] is True
 
 

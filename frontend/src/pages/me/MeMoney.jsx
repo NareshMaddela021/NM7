@@ -3,7 +3,6 @@
 // (lib/movedPages.js). The Upgrade tab also holds the Career Pass (moved from Home; /me?pass=1 opens it here).
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useFlow } from '../../lib/flow';
 import { useToast } from '../../components/ui';
 import { useMe, payments, orderView, buyAddon, upgradeOrder, getMe } from '../../lib/customerStore';
 import { useExpertOrders } from '../../lib/expertStore';
@@ -70,7 +69,6 @@ export function MeUpgrade({ head = true }) {
   useExpertOrders();
   const toast = useToast();
   const nav = useNavigate();
-  const { setAddon } = useFlow();
   const [pay, setPay] = useState(null);
   const pm = usePayMode();
   const off = pm?.mode === 'off'; // no Razorpay keys yet: every pay button says so, nothing opens a checkout
@@ -111,7 +109,7 @@ export function MeUpgrade({ head = true }) {
                     : o ? <span className="xs faint">Included in your plan</span>
                     : p.id === 'diy' ? <Link to="/me/builder" className="btn btn-outline">Open the builder</Link>
                     : off ? soon
-                    : <button type="button" className="btn btn-signal" onClick={() => { setAddon(p.id === 'launch'); nav('/checkout'); }}>Get {p.name} · {inr(p.price)}</button>}
+                    : <button type="button" className="btn btn-signal" onClick={() => nav('/checkout')}>Get {p.name} · {inr(p.price)}</button>}
               </span>
             </section>
           );
@@ -154,7 +152,7 @@ function PackCard() {
       <span className="mcard-ic blue" aria-hidden="true">in</span>
       <span className="stack g4" style={{ flex: '1 1 240px', minWidth: 0 }}>
         <strong className="mserif acc-pack-t">LinkedIn pack{pricesShown() ? ` · ${inr(st.price)}` : ''}</strong>
-        <span className="small muted">Headlines, About in 3 styles, experience, skills, a banner and URL ideas, from your own details.{pricesShown() ? ' Included in Career Launch.' : ' Free for now.'}</span>
+        <span className="small muted">Headlines, About in 3 styles, experience, skills, a banner and URL ideas, from your own details.{pricesShown() ? '' : ' Free for now.'}</span>
       </span>
       {st.owned ? <Link to="/linkedin#pack" className="btn btn-signal">Open my LinkedIn pack</Link>
         : st.onSale ? <button type="button" className="btn btn-signal" onClick={buy} disabled={busy}>{busy ? 'Waiting for your payment…' : `Buy ${inr(st.price)}`}</button>

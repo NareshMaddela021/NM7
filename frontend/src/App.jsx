@@ -140,7 +140,6 @@ const MeHire = lazy(() => import('./pages/me/MeHire'));
 const MeSkillChecks = lazy(() => import('./pages/me/MeSkillChecks'));
 const MeInterviews = lazy(() => import('./pages/me/MeInterviews'));
 const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetting V4: the Nm7 human check
-const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
 const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
 const MeCourses = lazy(() => import('./pages/me/courses/CoursesHome')); // nm7 Courses: animated lessons
@@ -192,9 +191,6 @@ const MeContestSprint = lazy(() => import('./pages/me/practice/ContestSprint'));
 const MeContestSql = lazy(() => import('./pages/me/practice/ContestSql')); // C2: the SQL Challenge (Problem page, SQL mode)
 const MeMockReport = lazy(() => import('./pages/me/practice/MockReport'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
-const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
-const MePrograms = lazy(() => import('./pages/me/MePrograms'));
-const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
 const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
@@ -205,7 +201,6 @@ const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); /
 const RecruiterHome = lazy(() => import('./pages/recruit/RecruiterHome')); // /recruiter, /recruiter/drives: recruiter accounts
 const CompanyDrive = lazy(() => import('./pages/recruit/CompanyDrive')); // /recruiter/drive/<token>: a college's hiring drive (PR H)
 const ShareRoute = lazy(() => import('./pages/recruit/Recruiter')); // /r/<name> resume links and /r/<token> recruiter links
-const MeLaunch = lazy(() => import('./pages/me/MeLaunch'));
 const meMoney = () => import('./pages/me/MeMoney');
 const MeMoneyPage = named(meMoney, 'MeMoneyPage'); // PR D1: Payments & orders, one page with tabs (/me/orders?tab=)
 const groups = () => import('./pages/org/Groups');
@@ -277,7 +272,7 @@ const MeSettings = named(meSettings, 'MeSettings');
 const MeHelp = named(meSettings, 'MeHelp');
 
 // Admin console: real data on the live site; the sample console only in the preview build.
-const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), programs: () => import('./pages/admin/live/ProgramPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport'), integrations: () => import('./pages/admin/live/IntegrationsAdmin'), runner: () => import('./pages/admin/live/RunnerPage'), hiringReports: () => import('./pages/admin/live/HiringReports'), seo: () => import('./pages/admin/live/SeoPage'), coding: () => import('./pages/admin/live/CodingTestsAdmin'), dashMenu: () => import('./pages/admin/live/DashboardMenuPage'), contests: () => import('./pages/admin/live/ContestsAdmin'), lessons: () => import('./pages/admin/live/LessonsAdmin'), prepPacks: () => import('./pages/admin/live/PrepPacksAdmin'), users: () => import('./pages/admin/live/UserPages') };
+const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), partners: () => import('./pages/admin/live/PartnerPages'), orgs: () => import('./pages/admin/live/OrgPages'), common: () => import('./pages/admin/live/common'), ops: () => import('./pages/admin/live/OpsPages'), people: () => import('./pages/admin/live/PeoplePages'), setup: () => import('./pages/admin/live/SetupPages'), codes: () => import('./pages/admin/live/CodePages'), courses: () => import('./pages/admin/live/CoursePages'), campuses: () => import('./pages/admin/live/CollegeGroups'), stories: () => import('./pages/admin/live/StoryPages'), jobs: () => import('./pages/admin/live/JobPages'), companies: () => import('./pages/admin/live/CompanyPages'), autoapply: () => import('./pages/admin/live/AutoApplyPages'), skilltests: () => import('./pages/admin/live/SkillTestPages'), learn: () => import('./pages/admin/live/LearnPathPages'), joining: () => import('./pages/admin/live/JoiningPages'), daily: () => import('./pages/admin/live/DailyReport'), integrations: () => import('./pages/admin/live/IntegrationsAdmin'), runner: () => import('./pages/admin/live/RunnerPage'), hiringReports: () => import('./pages/admin/live/HiringReports'), seo: () => import('./pages/admin/live/SeoPage'), coding: () => import('./pages/admin/live/CodingTestsAdmin'), dashMenu: () => import('./pages/admin/live/DashboardMenuPage'), contests: () => import('./pages/admin/live/ContestsAdmin'), lessons: () => import('./pages/admin/live/LessonsAdmin'), prepPacks: () => import('./pages/admin/live/PrepPacksAdmin'), users: () => import('./pages/admin/live/UserPages') };
 // D3: Admin -> Demo college and its demo script (live API only, in both builds)
 const AdminDemoCollege = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoCollege })));
 const AdminDemoScript = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoScript })));
@@ -289,7 +284,7 @@ const ADMIN = LIVE ? {
   Settings: named(liveAdmin.setup, 'LiveSettings'), Automation: named(liveAdmin.setup, 'LiveAutomation'), Team: named(liveAdmin.setup, 'LiveTeam'),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'),
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
-  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Integrations: named(liveAdmin.integrations, 'LiveIntegrations'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodeRunner: named(liveAdmin.runner, 'LiveCodeRunner'), HiringReports: named(liveAdmin.hiringReports, 'LiveHiringReports'), Seo: named(liveAdmin.seo, 'LiveSeo'), CodingTests: named(liveAdmin.coding, 'LiveCodingTests'), DashboardMenu: named(liveAdmin.dashMenu, 'LiveDashboardMenu'), Contests: named(liveAdmin.contests, 'LiveContests'), Lessons: named(liveAdmin.lessons, 'LiveLessons'), PrepPacks: named(liveAdmin.prepPacks, 'LivePrepPacks'),
+  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Integrations: named(liveAdmin.integrations, 'LiveIntegrations'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodeRunner: named(liveAdmin.runner, 'LiveCodeRunner'), HiringReports: named(liveAdmin.hiringReports, 'LiveHiringReports'), Seo: named(liveAdmin.seo, 'LiveSeo'), CodingTests: named(liveAdmin.coding, 'LiveCodingTests'), DashboardMenu: named(liveAdmin.dashMenu, 'LiveDashboardMenu'), Contests: named(liveAdmin.contests, 'LiveContests'), Lessons: named(liveAdmin.lessons, 'LiveLessons'), PrepPacks: named(liveAdmin.prepPacks, 'LivePrepPacks'),
   Users: named(liveAdmin.users, 'LiveUsers'), UserPage: named(liveAdmin.users, 'LiveUserPage'), OldCustomers: named(liveAdmin.users, 'OldCustomersRedirect'),
 } : {
   Layout: lazy(() => import('./pages/admin/AdminLayout')), Dashboard: lazy(() => import('./pages/admin/Dashboard')), Orders: lazy(() => import('./pages/admin/Orders')),
@@ -298,7 +293,7 @@ const ADMIN = LIVE ? {
   Settings: lazy(() => import('./pages/admin/Settings')), Automation: lazy(() => import('./pages/admin/Automation')), Team: lazy(() => import('./pages/admin/Team')),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'), // live API only
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
-  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Integrations: named(liveAdmin.integrations, 'LiveIntegrations'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), Programs: named(liveAdmin.programs, 'LivePrograms'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodeRunner: named(liveAdmin.runner, 'LiveCodeRunner'), HiringReports: named(liveAdmin.hiringReports, 'LiveHiringReports'), Seo: named(liveAdmin.seo, 'LiveSeo'), CodingTests: named(liveAdmin.coding, 'LiveCodingTests'), DashboardMenu: named(liveAdmin.dashMenu, 'LiveDashboardMenu'), Contests: named(liveAdmin.contests, 'LiveContests'), Lessons: named(liveAdmin.lessons, 'LiveLessons'), PrepPacks: named(liveAdmin.prepPacks, 'LivePrepPacks'), // live API only
+  Codes: named(liveAdmin.codes, 'LiveCodes'), Courses: named(liveAdmin.courses, 'LiveCourses'), CollegeGroups: named(liveAdmin.campuses, 'LiveCollegeGroups'), Stories: named(liveAdmin.stories, 'LiveStories'), Jobs: named(liveAdmin.jobs, 'LiveJobs'), Integrations: named(liveAdmin.integrations, 'LiveIntegrations'), Companies: named(liveAdmin.companies, 'LiveCompanies'), AutoApply: named(liveAdmin.autoapply, 'LiveAutoApply'), SkillTests: named(liveAdmin.skilltests, 'LiveSkillTests'), LearnPaths: named(liveAdmin.learn, 'LiveLearnPaths'), JoiningReports: named(liveAdmin.joining, 'LiveJoiningReports'), DailyReport: lazy(liveAdmin.daily), CodeRunner: named(liveAdmin.runner, 'LiveCodeRunner'), HiringReports: named(liveAdmin.hiringReports, 'LiveHiringReports'), Seo: named(liveAdmin.seo, 'LiveSeo'), CodingTests: named(liveAdmin.coding, 'LiveCodingTests'), DashboardMenu: named(liveAdmin.dashMenu, 'LiveDashboardMenu'), Contests: named(liveAdmin.contests, 'LiveContests'), Lessons: named(liveAdmin.lessons, 'LiveLessons'), PrepPacks: named(liveAdmin.prepPacks, 'LivePrepPacks'), // live API only
   Users: lazy(() => import('./pages/admin/Customers')), UserPage: named(liveAdmin.users, 'LiveUserPage'), OldCustomers: named(liveAdmin.users, 'OldCustomersRedirect'), // the user page: live API only
 };
 
@@ -385,7 +380,7 @@ function ToNewHome() {
 const SCREENS = [
   ['/', 'Home · free scan'], ['/scan', 'Scan report'], ['/checkout', 'Checkout'], 
   ['/login', 'Sign in'], ['/signup', 'Sign up'], ['/admin/login', 'Admin login (two-step)'], ['/orders/RS-1117/intake', 'Intake questions'], ['/orders/RS-1117/refund', 'Refund request'], ['/editor', 'Editor'],
-  ['/builder', 'Resume builder'], ['/me', 'Customer · dashboard'], ['/me/orders/RS-1117', 'Customer · order'], ['/me/resumes', 'Customer · my resumes'], ['/me/profile', 'Customer · Job Profile'], ['/me/jobs', 'Customer · applications'], ['/me/ats', 'Customer · ATS & job match'], ['/me/launch', 'Customer · Career Launch'], ['/r/sai-varsha', 'Public resume link'], ['/expert', 'Expert home'], ['/expert/orders', 'Expert orders'], ['/expert/orders/RS-1117', 'Expert workspace · builder'], ['/orders/RS-1117/review', 'Customer · review draft'], ['/expert/earnings', 'Expert earnings'], ['/expert/profile', 'Expert profile · join'], ['/admin', 'Admin · dashboard'], ['/admin/orders', 'Admin · orders'], ['/admin/experts?tab=applications', 'Admin · expert applications'], ['/admin/payments?tab=payouts', 'Admin · payouts'], ['/expert/test', 'Expert · test task (sign in as Ravi)'], ['/terms', 'Terms'], ['/privacy', 'Privacy policy'], ['/refund-policy', 'Refund policy'], ['/expert-terms', 'Expert terms'], ['/company-terms', 'Terms for companies and colleges'], ['/contact', 'Contact us'],
+  ['/builder', 'Resume builder'], ['/me', 'Customer · dashboard'], ['/me/orders/RS-1117', 'Customer · order'], ['/me/resumes', 'Customer · my resumes'], ['/me/profile', 'Customer · Job Profile'], ['/me/jobs', 'Customer · applications'], ['/me/ats', 'Customer · ATS & job match'], ['/r/sai-varsha', 'Public resume link'], ['/expert', 'Expert home'], ['/expert/orders', 'Expert orders'], ['/expert/orders/RS-1117', 'Expert workspace · builder'], ['/orders/RS-1117/review', 'Customer · review draft'], ['/expert/earnings', 'Expert earnings'], ['/expert/profile', 'Expert profile · join'], ['/admin', 'Admin · dashboard'], ['/admin/orders', 'Admin · orders'], ['/admin/experts?tab=applications', 'Admin · expert applications'], ['/admin/payments?tab=payouts', 'Admin · payouts'], ['/expert/test', 'Expert · test task (sign in as Ravi)'], ['/terms', 'Terms'], ['/privacy', 'Privacy policy'], ['/refund-policy', 'Refund policy'], ['/expert-terms', 'Expert terms'], ['/company-terms', 'Terms for companies and colleges'], ['/contact', 'Contact us'],
 ];
 
 /** Shown only in the shareable preview build: says it's sample data and lets you jump to any screen. */
@@ -611,7 +606,7 @@ export default function App() {
           <Route path="skill-tests" element={<ADMIN.SkillTests />} />
           <Route path="coding-tests" element={<ADMIN.CodingTests />} />
           <Route path="learn-paths" element={<ADMIN.LearnPaths />} />
-          <Route path="programs" element={<ADMIN.Programs />} />
+          <Route path="programs" element={<Navigate to="/admin" replace />} />{/* Internships & projects left (23 Dec 2026) */}
           <Route path="joining-reports" element={<ADMIN.JoiningReports />} />
           <Route path="hiring-reports" element={<ADMIN.HiringReports />} />
           <Route path="code-runner" element={<ADMIN.CodeRunner />} />
@@ -667,7 +662,7 @@ export default function App() {
           <Route path="interviews" element={<MeInterviews />} />
           <Route path="interviews/:id" element={<MeInterviews />} />
           <Route path="verification" element={<MeVerification />} />
-          <Route path="roles" element={<MeRoles />} />
+          <Route path="roles" element={<Navigate to="/me/learn" replace />} />{/* dropped from the dashboard (23 Dec 2026): old links land on the nearest page */}
           <Route path="courses" element={<MeCourses />} />
           {/* PR CM1: the SQL course in course mode (its own sidebar, one item per screen); the other courses as before */}
           {['courses/sql', 'courses/sql/exam', 'courses/sql/start/:item', 'courses/sql/topic/:chapter', 'courses/sql/grand/:chapter', 'courses/sql/quiz/:chapter', 'courses/sql/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse />} />)}
@@ -725,13 +720,13 @@ export default function App() {
           <Route path="practice/contests/:id/sql" element={<MeContestSql />} />
           <Route path="playground/*" element={<Playground />} /> {/* the code playground inside the dashboard (pages/playground/pgBase.js) */}
           <Route path="offer-check" element={<MeOfferCheck />} />
-          <Route path="feedback" element={<MeFeedback />} />
-          <Route path="programs" element={<MePrograms />} />
-          <Route path="guidance" element={<MeGuidance />} />
+          <Route path="feedback" element={<Navigate to="/me/interviews" replace />} />
+          <Route path="programs" element={<Navigate to="/me/find-jobs?jobType=internship" replace />} />
+          <Route path="guidance" element={<Navigate to="/me" replace />} />
           <Route path="progress" element={<MeProgress />} />
           <Route path="share" element={<MeShare />} />
           <Route path="groups" element={<MeGroups />} />
-          <Route path="launch" element={<MeLaunch />} />
+          <Route path="launch" element={<Navigate to="/me/orders" replace />} />
           <Route path="payments" element={<Moved to={MOVED['/me/payments']} />} />
           <Route path="upgrade" element={<Moved to={MOVED['/me/upgrade']} />} />
           <Route path="settings" element={<MeSettings />} />

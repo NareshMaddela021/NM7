@@ -91,10 +91,8 @@ export function Terms() {
       `Free resume scan and the resume builder.`,
       ...(shown ? [
         `${PLANS.diy.name} — ${inr(PLANS.diy.price)}: ${PLANS.diy.blurb}.`,
-        `${PLANS.expert.name} — ${inr(PLANS.expert.price)}: ${PLANS.expert.blurb}.`,
-        `${PLANS.launch.name} — ${inr(PLANS.launch.price)}: ${PLANS.launch.blurb}.`,
         `Add-ons: ${Object.values(ADDONS).map((a) => `${a.name} (${inr(a.price)})`).join(', ')}.`,
-      ] : [FREE_SERVICES, 'Expert rewrites and Career Launch are paused for new orders.']),
+      ] : [FREE_SERVICES, 'Expert rewrites are not offered for new orders.']),
     ], 'What each plan includes is shown on the page where you buy it. That description is part of these terms. Auto Apply 2.0 is live for everyone; some skill-check and vetting features are still being tested and may not be on for your account yet.', <>Companies and colleges also follow our {companyTermsLink}.</>]],
     ['Prices and payment', shown ? [`Prices are in Indian rupees and include GST. You pay through ${PROMISES.paymentProvider} by UPI, card, netbanking or wallet; we never see your card, UPI or bank details.`, 'A GST invoice is emailed to you after each payment and stays in My orders. Upgrades charge only the difference between plans.'] : [NOTHING_SOLD, 'If you paid before, your GST invoice stays in My orders.']],
     ['How expert orders work', [[
@@ -411,7 +409,7 @@ export function CompanyTerms() {
 export function DeliveryPolicy() {
   return <Page title="Delivery Policy" intro="Nm7 sells digital services. Nothing is shipped to a physical address." sections={[
     ['How you receive your order', ['Everything is delivered digitally: in your dashboard on Nm7, with an email when something is ready. Final resumes download as PDF and Word and stay in My resumes.']],
-    ['Timelines', [[`${PLANS.diy.name}, packs and the annual pass: unlocked as soon as the payment is confirmed.`, `${PLANS.expert.name} and ${PLANS.launch.name}: first draft within ${PROMISES.delivery} of completing the intake questions; revisions usually within 24 hours of your comments.`, `${ADDONS.express.name}: first draft within 24 hours of buying it.`, `Mentor calls (${PLANS.launch.name}): booked at a time you pick from three your expert offers.`]]],
+    ['Timelines', [[`${PLANS.diy.name}, packs and the annual pass: unlocked as soon as the payment is confirmed.`, `Earlier expert orders: first draft within ${PROMISES.delivery} of completing the intake questions; revisions usually within 24 hours of your comments.`]]],
     ['If we are late', [<>You get a full refund automatically — see our <Link key="r" to="/refund-policy">Refund &amp; Cancellation Policy</Link>.</>]],
     ['Contact', [join(' · ', L.email, L.hours)]],
   ]} />;

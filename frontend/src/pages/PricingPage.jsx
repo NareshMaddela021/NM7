@@ -9,7 +9,6 @@ import Header from '../components/Header';
 import SiteFooter from '../components/SiteFooter';
 import PageHero from '../components/PageHero';
 import { headerLabels, useLang } from '../lib/i18n';
-import { useFlow } from '../lib/flow';
 import { OrgPlans, Pricing, ScanBox } from './home/HomeMore';
 import { pricingPageFor } from '../content/featurePages';
 import { pricesShown } from '../lib/pricing';
@@ -21,11 +20,10 @@ export default function PricingPage() {
   const [t, lang] = useLang();
   const nav = useNavigate();
   const { hash, state } = useLocation();
-  const { setAddon } = useFlow();
   const live = useLiveAbout().data?.live || null;
   const shown = pricesShown();
   const page = pricingPageFor(shown);
-  const goPlan = (k) => { if (k === 'diy') nav('/builder'); else { setAddon(k === 'launch'); nav('/checkout'); } };
+  const goPlan = (k) => nav(k === 'diy' ? '/builder' : '/checkout');
   useEffect(() => {
     if (!hash) return;
     const el = document.getElementById(hash.slice(1));

@@ -112,7 +112,7 @@ async def test_prices_change_checkout_and_are_logged(client, outbox, razorpay, d
     assert created["amount"] == 89900
     assert order["deadlineAt"] and order["paidAt"]
     r = await client.post("/api/orders", json={"planId": "launch", "addons": []})
-    assert err(r) == "unknown_plan"
+    assert err(r) == "plan_retired"  # Career Launch is not sold any more (23 Dec 2026)
     entry = await db[AUDIT_LOG].find_one({"action": "settings.changed"})
     assert entry["data"]["plans.expert"]["from"]["amount"] == 99900 and entry["data"]["delivery_hours"]["to"] == 72
     assert (await owner.put("/api/admin/settings", json={"plans": {"expert": {"amount": 5}}})).status_code == 422

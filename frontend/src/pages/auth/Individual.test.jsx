@@ -70,17 +70,12 @@ describe('the role picker and the switcher (preview accounts)', () => {
     expect(u.rolesPending).toBe(true);
     expect(homeFor(u)).toBe('/welcome');
 
+    // Expert rewrite is not sold any more (23 Dec 2026): no expert role to pick, prices on or off, even from a link
     const picker = at('/welcome?role=expert', <Welcome />);
     expect(picker).toContain('What would you like to do?');
-    for (const t of ['Find a job', 'I’m a student', 'Work as an expert']) expect(text(picker)).toContain(t);
-    expect(picker).toMatch(/data-role="expert"[^>]*><input type="checkbox"[^>]*checked=""/); // preselected from the link
-    expect(picker).not.toMatch(/data-role="jobseeker"[^>]*><input type="checkbox"[^>]*checked=""/);
-    expect(text(picker)).toContain('I agree to the Expert Terms');
-    PRICING.visible = false; // free for now (prices hidden): no expert role to pick
-    const free = text(at('/welcome?role=expert', <Welcome />));
-    expect(free).toContain('Find a job');
-    expect(free).not.toContain('Work as an expert');
-    PRICING.visible = true;
+    for (const t of ['Find a job', 'I’m a student']) expect(text(picker)).toContain(t);
+    expect(text(picker)).not.toContain('Work as an expert');
+    expect(text(picker)).not.toContain('I agree to the Expert Terms');
 
     await expect(addRoles({ add: ['jobseeker', 'expert'] })).rejects.toMatchObject({ code: 'expert_terms' });
     const v = await addRoles({ add: ['jobseeker', 'expert'], active: 'jobseeker', expertTerms: true });

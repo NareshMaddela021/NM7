@@ -328,7 +328,7 @@ function ProfilePage() {
             <div className="mcard stack g16">
               <SecHead id="services" title="Services & capacity" />
               <div className="stack g8">
-                {[['expert', PLANS.expert], ['launch', PLANS.launch]].map(([k, pl]) => (
+                {[['expert', PLANS.expert]].map(([k, pl]) => (
                   <label key={k} className="option" data-on={p.services.plans.includes(k)}>
                     <input type="checkbox" checked={p.services.plans.includes(k)} onChange={(e) => set('services.plans', e.target.checked ? [...p.services.plans, k] : p.services.plans.filter((x) => x !== k))} />
                     <span className="stack g4"><strong className="small">{pl.name} · {inr(pl.price)}</strong><span className="xs muted">You receive about {inr(net(pl.price))} per order after the platform fee, GST and transaction charges.</span></span>

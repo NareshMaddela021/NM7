@@ -137,7 +137,6 @@ function PreviewEarnings() {
               <strong className="mcard-title">How earnings work</strong>
               <span>• Platform fee: {FEES.platformPct}% of the order price, plus {FEES.gstPct}% GST on that fee. Transaction charges ({FEES.txPct}%) are also deducted.</span>
               <span>• On a {inr(PLANS.expert.price)} rewrite: {inr(PLANS.expert.price)} − {inr(ex.platform)} fee − {inr(ex.gst)} GST − {inr(ex.tx)} charges = <strong style={{ color: 'var(--text)' }}>{inr(ex.net)}</strong> to you.</span>
-              <span>• On Career Launch ({inr(PLANS.launch.price)}), you get <strong style={{ color: 'var(--text)' }}>{inr(expertPayout(PLANS.launch.price).net)}</strong>.</span>
               <span>• Earnings become available once the customer approves, or automatically {PROMISES.autoApproveDays} after delivery.</span>
               <span>• Orders refunded because they were late or not fulfilled aren’t paid.</span>
             </section>
