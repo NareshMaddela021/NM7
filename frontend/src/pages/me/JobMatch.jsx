@@ -41,7 +41,7 @@ export function PackOffer({ kind, acc, onBought, why }) {
   return (
     <div className="well stack g8" data-testid={`pack-${kind}`}>
       <strong className="small">{pack.name}{list ? ` · ${inr(list)}` : ''}</strong>
-      <span className="xs muted">{why ? `${why} ` : ''}{pack.what}{kind === 'tailor' ? ` Included in the ${inr(acc?.prices?.diy ?? 99)} plan.` : ' Included in Career Launch.'}</span>
+      <span className="xs muted">{why ? `${why} ` : ''}{pack.what}{kind === 'tailor' ? ` Included in the ${inr(acc?.prices?.diy ?? 99)} plan.` : ''}</span>
       {onSale ? (
         <button type="button" className="btn btn-ink" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={buy}>
           {busy && <Spinner />}{busy ? 'Waiting for your payment…' : `Buy ${inrExact(price)}`}

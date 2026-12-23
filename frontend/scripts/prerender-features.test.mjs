@@ -118,8 +118,8 @@ describe('live features (launch switches)', () => {
 
   it('prices come only from the live API (inactive items left out), else a pointer to the live page', () => {
     const rows = priceRows(PRICES);
-    expect(rows.map((r) => r[0])).toEqual(['Fix it yourself', 'Expert rewrite', 'Annual student pass', 'Express delivery (24h)']);
-    expect(pricingMarkdown(CTX)).toContain('- Expert rewrite: ₹999.');
+    expect(rows.map((r) => r[0])).toEqual(['Fix it yourself', 'Annual student pass']); // no Expert rewrite or Career Launch (not sold any more)
+    expect(pricingMarkdown(CTX)).not.toContain('Expert rewrite');
     expect(pricingMarkdown({})).toContain('The prices could not be read when this file was made');
     expect(pricingMarkdown({})).not.toMatch(/₹\d/);
     expect(pricingMarkdown({ ...CTX, payMode: 'off' })).toContain('Payments coming soon');
@@ -131,7 +131,7 @@ describe('live features (launch switches)', () => {
     expect(md).not.toMatch(/₹\d/);
     expect(md).toContain('# Pricing');
     expect(md).toContain('Everything for job seekers on Nm7 is free for now.');
-    expect(md).toContain('Expert rewrites and Career Launch are paused.');
+    expect(md).not.toContain('Expert rewrite'); // not sold any more
     expect(md).toContain('### Is there a limit?');
     expect(llmsFull(ctx)).toContain('Everything for job seekers on Nm7 is free for now.');
     expect(pageHtml(PAGES.pricing, ctx)).not.toMatch(/₹\d/);

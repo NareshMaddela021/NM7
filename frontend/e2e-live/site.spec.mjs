@@ -48,12 +48,10 @@ test('home: no unbacked stats; closing the file picker asks for a file; labelled
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 });
 
-test('checkout names the plan and has no "Back to your report" without a scan', async ({ page }) => {
+test('checkout says Expert rewrite is not offered any more (23 Dec 2026)', async ({ page }) => {
   await page.goto('/checkout');
-  await expect(page.getByRole('heading', { level: 1, name: 'Expert rewrite' })).toBeVisible();
-  await expect(page.getByText('Back to your report')).toHaveCount(0);
-  await page.getByRole('checkbox', { name: /Upgrade to Career Launch/ }).check();
-  await expect(page.getByRole('heading', { level: 1, name: 'Career Launch' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Not offered' })).toBeVisible();
+  await expect(page.getByText('Upgrade to Career Launch')).toHaveCount(0);
 });
 
 test('each page has its own title and description', async ({ page }) => {
@@ -63,16 +61,14 @@ test('each page has its own title and description', async ({ page }) => {
   await page.goto('/login');
   await expect(page).toHaveTitle('Sign in · Nm7');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-  await page.goto('/expert-terms');
-  await expect(page).toHaveTitle('Expert terms · Nm7');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/);
-  await expect(page.locator('main')).not.toContainText('[brackets]');
+  await page.goto('/expert-terms'); // Expert terms left (23 Dec 2026): the old link opens the Terms
+  await page.waitForURL('**/terms');
   await page.goto('/no-such-page');
   await expect(page).toHaveTitle('Page not found · Nm7');
 });
 
 test('legal and contact pages show no [placeholders]', async ({ page }) => {
-  for (const path of ['/contact', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms']) {
+  for (const path of ['/contact', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/company-terms']) {
     await page.goto(path);
     const text = await page.locator('main').innerText();
     expect(text, path).not.toMatch(/\[[A-Za-z][^\]]*\]/);

@@ -5,7 +5,7 @@ import pytest
 
 from app.core.config import get_settings
 from app.core.db import LINKEDIN_PACKS, ORDERS, SETTINGS
-from tests.conftest import buy, payment_event, send_webhook, signup
+from tests.conftest import buy, buy_old_launch, payment_event, send_webhook, signup
 
 QUALITY = {"reason": "quality", "details": "I changed my mind about the LinkedIn pack."}
 
@@ -152,8 +152,8 @@ async def test_a_refunded_order_never_counts_even_if_the_record_stays(customer, 
     assert (await status(customer))["owned"] is False
 
 
-async def test_career_launch_includes_the_pack(customer, razorpay):
-    _, order = await buy(customer, plan="launch", role="Data Analyst")
+async def test_career_launch_includes_the_pack(customer, razorpay, db):
+    _, order = await buy_old_launch(customer, db)  # an earlier Career Launch order still counts
     s = await status(customer)
     assert s["owned"] is True and s["source"] == "launch" and s["orderId"] == order["id"]
 

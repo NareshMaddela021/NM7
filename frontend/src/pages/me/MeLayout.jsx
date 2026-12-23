@@ -81,6 +81,10 @@ export const ME_NAV = [
 /** Pages that keep their ME_NAV entry (the tab title) but have no menu link: they are tabs or cards of another page
  * now (lib/meMenu.js PAGE_OF) or open from My progress, and still open from a direct link. */
 export const OFF_MENU = ['roles', ...D1_GONE];
+/** Pages dropped from the dashboard (23 Dec 2026): Find my role, Career Launch, Guidance, Interview feedback, Internships
+ * & projects. Their addresses only redirect now (App.jsx) and nothing links to them; the keys stay in ME_NAV and on the
+ * server (backend/app/simple/me_menu.py KEYS) so menus saved earlier, which may still name them, keep saving. */
+export const DROPPED = ['roles', 'launch', 'guidance', 'feedback', 'programs'];
 const MORE_KEYS = ['progress', 'orders', 'settings', 'help', 'groups'];
 export const MORE_GROUP = 'More';
 export const MANUAL_GROUP = 'Manual apply';

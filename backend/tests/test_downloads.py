@@ -4,7 +4,7 @@ import pytest
 
 from app.core.config import get_settings
 from app.core.db import ORDERS, SETTINGS
-from tests.conftest import buy, signup
+from tests.conftest import buy, buy_old_launch, signup
 
 PDF = {"format": "pdf", "what": "resume", "name": "Sai_Varsha_Resume.pdf"}
 
@@ -61,9 +61,12 @@ async def test_an_unpaid_order_unlocks_nothing(customer, razorpay):
 
 
 @pytest.mark.parametrize(("plan", "reason"), [("diy", "paid"), ("expert", "plan"), ("launch", "plan")])
-async def test_any_paid_plan_unlocks_downloads_for_good(customer, razorpay, plan, reason):
+async def test_any_paid_plan_unlocks_downloads_for_good(customer, razorpay, db, plan, reason):
     assert (await customer.post("/api/me/exports", json=PDF)).status_code == 402
-    await buy(customer, plan=plan, role=None if plan == "diy" else "Data Analyst")
+    if plan == "launch":  # an earlier Career Launch order (it is not sold any more)
+        await buy_old_launch(customer, db)
+    else:
+        await buy(customer, plan=plan, role=None if plan == "diy" else "Data Analyst")
     e = (await customer.get("/api/me/entitlements")).json()
     assert e["canDownload"] is True and e["reason"] == reason
     r = await customer.post("/api/me/exports", json={"format": "docx"})
