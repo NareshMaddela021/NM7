@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BRAND } from '../lib/brand';
-import { useAuth, LIVE } from '../lib/auth';
+import { useAuth } from '../lib/auth';
 import { track } from '../lib/track';
 import { useProfilePhoto } from '../lib/profilePhoto';
 import { Icon } from './ui';
@@ -175,33 +175,6 @@ export default function Header({ variant = 'public', left, right, labels, lang, 
               </li>
             ))}
           </ol>
-        )}
-
-        {variant === 'expert' && user?.role === 'expert' && user.expertStatus !== 'approved' && (
-          <nav className="nav" aria-label="Expert">
-            <NavLink to="/expert/profile">Profile</NavLink>
-            {['test', 'testReview'].includes(user.expertStatus) && <NavLink to="/expert/test">Test task</NavLink>}
-            <NavLink to="/expert/help">Help</NavLink>
-          </nav>
-        )}
-
-        {variant === 'expert' && !(user?.role === 'expert' && user.expertStatus !== 'approved') && (
-          <nav className="nav" aria-label="Expert">
-            <NavLink to="/expert" end>Home</NavLink>
-            <NavLink to="/expert/orders">Orders</NavLink>
-            <NavLink to="/expert/snippets">Snippets</NavLink>
-            <NavLink to="/expert/earnings">Earnings</NavLink>
-            <NavLink to="/expert/performance">Performance</NavLink>
-            <NavLink to="/expert/profile">Profile</NavLink>
-            <NavLink to="/expert/help">Help</NavLink>
-          </nav>
-        )}
-
-        {/* the sample console can hop to the sample expert view; on the live site an admin isn't an expert */}
-        {variant === 'admin' && !LIVE && (
-          <nav className="nav" aria-label="Admin">
-            <NavLink to="/expert" end>Expert view</NavLink>
-          </nav>
         )}
 
         <div className="row g8 hdr-right">

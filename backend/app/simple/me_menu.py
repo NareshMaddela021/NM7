@@ -110,7 +110,7 @@ MENU_ICONS = frozenset(
 # Where a shortcut may open inside nm7: real routes only (lib/meMenu.js TARGETS; tests compare the two lists)
 TARGETS = frozenset(
     {
-        "/me", "/me/orders", "/me/messages", "/me/resumes", "/me/templates", "/me/profile", "/me/roles", "/me/courses",
+        "/me", "/me/orders", "/me/messages", "/me/resumes", "/me/templates", "/me/profile", "/me/courses",
         "/me/learn",
         "/me/learn/data-analyst", "/me/learn/full-stack-developer", "/me/learn/software-tester",
         "/me/learn/ai-engineer", "/me/learn/cloud-engineer", "/me/learn/accountant", "/me/practice",
@@ -119,13 +119,13 @@ TARGETS = frozenset(
         "/me/practice/leaderboard",
         "/me/practice/contests", "/me/practice/prompts", "/me/practice/prompts?tab=challenges", "/me/prep",
         "/me/playground", "/me/offer-check",
-        "/me/feedback", "/me/programs", "/me/guidance", "/me/progress", "/me/ats", "/me/covers",
+        "/me/progress", "/me/ats", "/me/covers",
         "/me/progress?tab=certificates", "/me/interviews",
         "/me/find-jobs", "/me/find-jobs?experience=fresher", "/me/find-jobs?jobType=internship",
         "/me/find-jobs?workType=remote", "/me/find-jobs?experience=fresher&workType=remote",
         "/me/find-jobs?sort=match", "/me/find-jobs?saved=1", "/me/jobs", "/me/jobs?by=me", "/me/jobs?by=auto",
         "/me/auto-apply/v2", "/me/integrations", "/me/settings#job-alerts", "/me/hire",
-        "/me/skill-checks", "/me/share", "/me/groups", "/me/launch", "/me/orders?tab=payments",
+        "/me/skill-checks", "/me/share", "/me/groups", "/me/orders?tab=payments",
         "/me/orders?tab=upgrade", "/me/settings",
         "/me/help",
     }

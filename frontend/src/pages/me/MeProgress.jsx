@@ -172,15 +172,11 @@ function Joined({ j: start }) {
 
 const ReadinessCard = lazy(() => import('./ReadinessCard')); // Placement readiness in full, its own chunk
 
-/** Pages that are no longer menu items but still part of the job search: [key, to, name, line]. */
+/** Pages that are no longer menu items but still part of the job search: [key, to, name, line]. Find my role,
+ * Career Launch, Guidance, Interview feedback and Internships & projects left the dashboard (23 Dec 2026). */
 export const MORE_TOOLS = [
   ['skills', '/me/skill-checks', 'Skill checks', 'A short test and a real-work task: pass both for a Skill verified badge.'],
-  ['programs', '/me/programs', 'Internships & projects', 'Programs that give you real work to show.'],
-  ['launch', '/me/launch', 'Career Launch', 'Your step-by-step plan from resume to offer.'],
-  ['guidance', '/me/guidance', 'Guidance', 'Ask a mentor about your next step.'],
   ['offercheck', '/me/offer-check', 'Offer checker', 'Check an offer letter before you sign.'],
-  ['feedback', '/me/feedback', 'Interview feedback', 'What companies said after your interviews.'],
-  ['roles', '/me/roles', 'Find my role', 'Roles that fit your degree and skills.'],
 ];
 
 /** Links to the pages that left the menu (PR D1), without the ones Admin switched Off. */
