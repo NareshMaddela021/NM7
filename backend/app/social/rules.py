@@ -352,6 +352,7 @@ COURSE_TITLES = {
     "py": "Python, step by step",
     "js": "JavaScript, step by step",
     "pe": "Prompt engineering, step by step",
+    "pm": "AI product management, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import FILE from '../../../../../content/pecourse/lessons/pe-2-1.json';
-import { PromptResult, scoreNow } from './PeWorkspace';
+import { PromptResult, scoreNow, wordCount, wordingOf } from './PeWorkspace';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const Q = FILE.questions[0];
@@ -34,5 +34,23 @@ describe('a prompt challenge', () => {
   it('an empty box asks for a prompt first', () => {
     const el = draw(<PromptResult res={{ status: 'empty' }} q={Q} />);
     expect(el.querySelector('[data-testid="pe-res-blank"]')).toBeTruthy();
+  });
+});
+
+describe('a written task (the AI product management course: "answerKind": "written")', () => {
+  const W = { ...Q, answerKind: 'written' };
+  it('reads "your answer" and "the model answer" in place of the prompt', async () => {
+    expect(wordingOf(W).Noun).toBe('Answer');
+    expect(wordingOf(Q).Noun).toBe('Prompt');
+    const r = await scoreNow(W, 'Write a canteen notice.');
+    const el = draw(<PromptResult res={{ status: 'ok', ...r }} q={W} />);
+    expect(el.querySelector('[data-testid="pe-tokens"]').textContent).toContain(`your answer is ${r.tokens} tokens; the model answer is ${W.refTokens}`);
+    expect(el.textContent).not.toMatch(/prompt/i);
+  });
+  it('an empty box asks for an answer, and the footer counts words', () => {
+    const el = draw(<PromptResult res={{ status: 'empty' }} q={W} />);
+    expect(el.querySelector('[data-testid="pe-res-blank"]').textContent).toBe('Write your answer first. The box is empty.');
+    expect(wordCount('  Users  wait 2 days\nfor a reply. ')).toBe(7);
+    expect(wordCount('')).toBe(0);
   });
 });

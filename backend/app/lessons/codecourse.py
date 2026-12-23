@@ -1,14 +1,15 @@
 """Code courses in course mode (PLAN DSA-BEGINNER, PLAN PY): the shared server side of the DSA course
 (app/lessons/dsacourse.py, /api/me/dsacourse), the Python course (app/lessons/pycourse.py, /api/me/pycourse), the
-JavaScript course (app/lessons/jscourse.py, /api/me/jscourse) and the Prompt engineering course
-(app/lessons/pecourse.py, /api/me/pecourse):
+JavaScript course (app/lessons/jscourse.py, /api/me/jscourse), the Prompt engineering course
+(app/lessons/pecourse.py, /api/me/pecourse) and the AI product management course (app/lessons/pmcourse.py,
+/api/me/pmcourse):
 coding problems, grand assignments and the Start here quick check. See dsacourse.py for the API and the records.
 
 One CodeCourse per course holds its settings (the course id, the languages that run in the browser, the quick check
 record and the chapter a passed check skips) and makes the course's router. A course with no quick check (Prompt
-engineering) has skip_chapter None: no quick check record, nothing skipped, /start answers no check. A course may
-also mark a result itself instead of trusting the browser's `passed` (`mark`: the Prompt engineering course scores a
-prompt again on the server).
+engineering, AI product management) has skip_chapter None: no quick check record, nothing skipped, /start answers no
+check. A course may also mark a result itself instead of trusting the browser's `passed` (`mark`: the Prompt
+engineering and AI product management courses score a prompt or a written answer again on the server).
 """
 
 from collections.abc import Callable
@@ -263,7 +264,7 @@ class CodeCourse:
 
 
 def course_module(course: str):
-    """The module of a code course (dsacourse, pycourse, jscourse or pecourse), or None for another course."""
+    """The module of a code course (dsacourse, pycourse, jscourse, pecourse or pmcourse), or None for another course."""
     if course == "dsa":
         from app.lessons import dsacourse
 
@@ -280,4 +281,8 @@ def course_module(course: str):
         from app.lessons import pecourse
 
         return pecourse
+    if course == "pm":
+        from app.lessons import pmcourse
+
+        return pmcourse
     return None

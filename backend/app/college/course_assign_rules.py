@@ -46,6 +46,7 @@ COURSE_NAMES = {
     "py": "Python",
     "js": "JavaScript",
     "pe": "Prompt engineering",
+    "pm": "AI product management",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",

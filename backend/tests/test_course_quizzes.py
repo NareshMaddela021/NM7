@@ -47,7 +47,7 @@ def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
         complete = len(C.LESSONS[course]) == C.PLANNED[course]
         # PLAN DSA-BEGINNER, PLAN PY, JavaScript and Prompt engineering: a chapter names its quiz only once the quiz
         # file is written
-        building = course in ("dsa", "py", "js", "pe")
+        building = course in ("dsa", "py", "js", "pe", "pm")
         listed = {ch["id"]: ch.get("quiz") for ch in plan["chapters"] if ch.get("quiz") or (complete and not building)}
         assert listed == quizzes
         assert plan["certificate"]
