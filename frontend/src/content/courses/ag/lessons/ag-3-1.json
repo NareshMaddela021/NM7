@@ -1,0 +1,578 @@
+{
+ "id": "ag-3-1",
+ "course": "ag",
+ "chapter": 3,
+ "n": 1,
+ "title": "The agent loop",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student writes the agent loop: ask the LLM with the goal, tools and history, run the tool it asks for, send the observation back, and stop on a final answer or the step limit.",
+ "words": [
+  {
+   "te": "మళ్లీ మళ్లీ తిరిగే ఏజెంట్ చక్రం",
+   "en": "agent loop",
+   "meaning": "Ask the LLM, run the tool it picks, give back the result, and repeat until it gives a final answer."
+  },
+  {
+   "te": "ఇప్పటివరకు జరిగిన దాని జాబితా",
+   "en": "history",
+   "meaning": "The list of the LLM's replies and the tools' results so far, sent with every call."
+  },
+  {
+   "te": "టూల్ ఇచ్చిన ఫలితం",
+   "en": "observation",
+   "meaning": "What a tool gave back, or its error message, as text that goes back to the LLM."
+  },
+  {
+   "te": "తుది జవాబు",
+   "en": "final answer",
+   "meaning": "A reply like {\"final\": \"...\"}: the goal is done and the loop stops."
+  },
+  {
+   "te": "అడుగుల గరిష్ఠ పరిమితి",
+   "en": "step limit",
+   "meaning": "The most times the loop may ask the LLM (MAX_STEPS), so a stuck agent always stops."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A senior who checks before answering",
+   "text": "Asha asks a senior: what is my first class on Monday, and when is its exam? The senior does not guess. She opens the timetable, sees Maths, then opens the exam list, then answers. Each look-up is picked after seeing the last result. An agent works the same way. Your program gives the LLM three things: the goal, the tool list (TOOLS) and the history, empty at the start. The LLM does not run anything. It replies with JSON: here, a tool call.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"What is my first class on Monday, and when is its exam?\"",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "print(reply)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"What is my first class on Monday, and when is its exam?\"",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "print(reply)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Act, then observe: the result goes back",
+   "text": "Your program does what the reply asks. First it adds the reply to history (role assistant). Then it runs the tool: FUNCTIONS[name] is the Python function, and **args passes the arguments by name. What the tool gives back is the observation. It goes into history too (role tool), and the program asks the LLM again with the longer history. Now the LLM has seen Monday's classes, so it asks for the next tool: the Maths exam date.",
+   "program": true,
+   "prompt": [
+    "# goal, history and reply are from the last step",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "action = json.loads(reply)",
+    "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "history.append({\"role\": \"tool\", \"content\": observation})",
+    "print(\"Observation:\", observation)",
+    "print(ask_llm(goal, TOOLS, history))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# goal, history and reply are from the last step",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "action = json.loads(reply)",
+        "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "history.append({\"role\": \"tool\", \"content\": observation})",
+        "print(\"Observation:\", observation)",
+        "print(ask_llm(goal, TOOLS, history))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Put it in a loop",
+   "text": "Ask, act, observe, again and again: that is a loop. Each step calls the LLM once. If the reply has final, that is the answer and break ends the loop. Otherwise the program runs the tool, prints the step and adds the observation. Here the LLM needed two tools, then answered. MAX_STEPS = 5 is the step limit: the for loop can never run more than 5 times.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 5",
+    "goal = \"What is my first class on Monday, and when is its exam?\"",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    observation = FUNCTIONS[name](**args)",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Answer: Your first Monday class is Maths at 9:00. Its exam is on 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = \"What is my first class on Monday, and when is its exam?\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    observation = FUNCTIONS[name](**args)",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Answer: Your first Monday class is Maths at 9:00. Its exam is on 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "An LLM that never stops",
+   "text": "Sometimes an LLM gets stuck: here it asks for search_notices again and again and never gives a final answer. MAX_STEPS is 3. Read the code and guess what happens.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 3",
+    "goal = \"Find the exam notice\"",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    observation = FUNCTIONS[name](**args)",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Step 1: search_notices {\"query\": \"exam\"}",
+    "Observation: Mid exams start on 10 March",
+    "Step 2: search_notices {\"query\": \"exam\"}",
+    "Observation: Mid exams start on 10 March",
+    "Step 3: search_notices {\"query\": \"exam\"}",
+    "Observation: Mid exams start on 10 March",
+    "Stopped: no answer after 3 steps"
+   ],
+   "guess": {
+    "question": "The LLM keeps asking for search_notices. What does the program do?",
+    "options": [
+     "It runs forever",
+     "3 steps, then Stopped: no answer after 3 steps",
+     "It crashes after step 3"
+    ],
+    "answer": 1,
+    "explain": "range(1, MAX_STEPS + 1) gives only 1, 2 and 3. After 3 steps the loop ends with answer still None, so the program prints Stopped. Without a step limit, this agent would run, and cost money, forever."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 3",
+        "goal = \"Find the exam notice\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    observation = FUNCTIONS[name](**args)",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 3",
+        "goal = \"Find the exam notice\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    observation = FUNCTIONS[name](**args)",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: search_notices {\"query\": \"exam\"}",
+        "Observation: Mid exams start on 10 March",
+        "Step 2: search_notices {\"query\": \"exam\"}",
+        "Observation: Mid exams start on 10 March",
+        "Step 3: search_notices {\"query\": \"exam\"}",
+        "Observation: Mid exams start on 10 March",
+        "Stopped: no answer after 3 steps"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one tool error ends the agent",
+   "text": "Ravi asks about Sunday. get_timetable raises ValueError: Sunday is a holiday. This loop runs the tool with no try, so the whole program stops at that line, and Ravi gets no answer at all. The fix: run the tool inside try, and in except make the observation Error: and the message. The error goes back to the LLM like any other result, and the LLM can explain it or try another tool.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 5",
+    "goal = \"Do I have classes on Sunday?\"",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    observation = FUNCTIONS[name](**args)",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 16,
+   "answer": [
+    "Line 17: ValueError: Sunday is a holiday: no classes"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = \"Do I have classes on Sunday?\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    observation = FUNCTIONS[name](**args)",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 17: ValueError: Sunday is a holiday: no classes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The agent loop",
+   "text": "This is the agent loop. The LLM gets the goal, the tools and the history, and replies with a tool call or a final answer. Your program runs the tool, adds the observation to the history and loops. A tool error becomes an observation, not a crash. A final answer ends the loop, and the step limit stops a runaway agent. Frameworks like LangGraph (Chapter 5) run this same loop for you; now you know what is inside.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 5",
+    "goal = input()",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 16,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Sunday\"}",
+    "Observation: Error: Sunday is a holiday: no classes",
+    "Answer: Sunday is a holiday, so you have no classes. Enjoy the day!"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = input()",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Sunday\"}",
+        "Observation: Error: Sunday is a holiday: no classes",
+        "Answer: Sunday is a holiday, so you have no classes. Enjoy the day!"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Each step the LLM gets the goal, the tool list and the history, and replies with a tool call or a final answer.",
+  "The LLM never runs anything: your program runs FUNCTIONS[name](**args).",
+  "Add the reply (role assistant) and then the observation (role tool) to history, so the LLM sees what happened.",
+  "A tool error becomes an observation (Error: and the message), never a crash.",
+  "Stop on a final answer, or when MAX_STEPS steps are used up."
+ ],
+ "recap": [
+  "Think, act, observe, repeat: the LLM thinks and picks, your code acts, the observation goes back.",
+  "A for loop over range(1, MAX_STEPS + 1) with break on final always ends.",
+  "When an agent misbehaves, print each step and observation: the history tells you what it saw."
+ ]
+}

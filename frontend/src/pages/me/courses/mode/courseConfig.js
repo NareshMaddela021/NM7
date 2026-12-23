@@ -54,6 +54,12 @@ const loadGe = () => {
   if (!geOrder) geOrder = import('../../../../lib/gecourse/load').then((m) => m.GE_LOAD.loadOrder()).then(dsaOrderOf, () => { geOrder = null; return null; });
   return geOrder;
 };
+// the Agentic AI course's order the same way (content/agcourse/order.json)
+let agOrder = null;
+const loadAg = () => {
+  if (!agOrder) agOrder = import('../../../../lib/agcourse/load').then((m) => m.AG_LOAD.loadOrder()).then(dsaOrderOf, () => { agOrder = null; return null; });
+  return agOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -91,7 +97,13 @@ export const COURSE_MODES = {
     sideKey: 'nm7-gecourse-side', narrowKey: 'nm7-gecourse-side-narrow', rowsKey: 'nm7-gecourse-rows', loadOrder: loadGe,
     noGrand: true,
   },
+  // the Agentic AI course: the same as GenAI engineering (Python practice with a scripted practice LLM and stub tools)
+  ag: {
+    id: 'ag', base: '/me/courses/ag', brand: 'Agentic AI, step by step', topics: false, startLabel: 'Start here · What an AI agent is',
+    sideKey: 'nm7-agcourse-side', narrowKey: 'nm7-agcourse-side-narrow', rowsKey: 'nm7-agcourse-rows', loadOrder: loadAg,
+    noGrand: true,
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

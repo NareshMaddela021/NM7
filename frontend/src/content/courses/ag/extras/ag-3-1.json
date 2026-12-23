@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-3-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Agent loop = ask the LLM (goal, tools, history), act on its reply, observe, repeat.",
+   "Reply shapes: {\"tool\": name, \"args\": {...}} or {\"final\": text}; json.loads the reply, then check for final first.",
+   "History order: the reply (role assistant), then its observation (role tool), every step.",
+   "Run tools inside try; an error becomes the observation Error: and the message.",
+   "Always have a step limit, and a clear message when it is reached."
+  ],
+  "syntax": [
+   {
+    "code": "action = json.loads('{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}')\nif \"final\" in action:\n    print(\"Done:\", action[\"final\"])\nelse:\n    result = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "note": "Read a reply: final means stop; otherwise look the tool up by name and pass the args by name with **."
+   },
+   {
+    "code": "for step in range(1, MAX_STEPS + 1):\n    reply = ask_llm(goal, TOOLS, history)\n    history.append({\"role\": \"assistant\", \"content\": reply})\n    # final? keep it and break\n    # else: run the tool, then\n    history.append({\"role\": \"tool\", \"content\": observation})",
+    "note": "The shape of every agent loop. The for loop is the step limit; break ends it early on a final answer."
+   },
+   {
+    "code": "try:\n    observation = FUNCTIONS[name](**args)\nexcept Exception as e:\n    observation = f\"Error: {e}\"",
+    "note": "A tool error is information for the LLM, not the end of the program."
+   },
+   {
+    "code": "# The same loop with a function-calling API (GenAI engineering 3.3), read only (not run here)\nwhile True:\n    msg = client.chat.completions.create(model=MODEL, messages=messages, tools=tools).choices[0].message\n    if not msg.tool_calls:\n        break\n    messages.append(msg)\n    for call in msg.tool_calls:\n        out = FUNCTIONS[call.function.name](**json.loads(call.function.arguments))\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(out)})",
+    "note": "Real APIs send tool calls in their own fields, but the loop is the same: ask, run, send the result back. Add a step limit to this one too."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "while True with no step limit.",
+    "fix": "for step in range(1, MAX_STEPS + 1), and print a Stopped message when it runs out."
+   },
+   {
+    "mistake": "Running the tool with no try, so one error ends the agent.",
+    "fix": "Catch the error and send Error: and the message back as the observation."
+   },
+   {
+    "mistake": "Adding only the observation to history, not the reply before it.",
+    "fix": "Append the reply (role assistant) first, then the observation (role tool)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the agent loop, who runs the tool?",
+   "options": [
+    "The LLM runs it on its own server",
+    "Your program, using the name and args from the LLM's reply",
+    "The tool runs itself when the LLM names it"
+   ],
+   "answer": 1,
+   "explain": "The LLM only writes text: which tool and which arguments. Your program looks the tool up and runs it."
+  },
+  {
+   "q": "The reply is {\"final\": \"Your Maths exam is on 10 March.\"}. What should the loop do?",
+   "options": [
+    "Run the final tool",
+    "Ask the LLM again to be sure",
+    "Add it to history and call ask_llm once more",
+    "Keep the answer and stop the loop"
+   ],
+   "answer": 3,
+   "explain": "A final answer means the goal is done. The loop breaks and the program shows the answer."
+  },
+  {
+   "q": "exam_date raises ValueError: no exam found for Biology. What should the agent do?",
+   "options": [
+    "Send Error: no exam found for Biology back to the LLM as the observation",
+    "Stop the whole program",
+    "Skip the step and say nothing to the LLM"
+   ],
+   "answer": 0,
+   "explain": "The error is an observation. The LLM can then explain it, fix the arguments or try another tool."
+  },
+  {
+   "q": "Why does every agent loop need a step limit like MAX_STEPS = 5?",
+   "options": [
+    "The LLM can only read 5 messages",
+    "Python loops must have a number",
+    "A stuck LLM could ask for tools forever, costing time and money"
+   ],
+   "answer": 2,
+   "explain": "The limit makes sure the loop always ends, even when the LLM never gives a final answer."
+  },
+  {
+   "q": "After a tool runs, what goes into history, in order?",
+   "options": [
+    "Only the tool's result",
+    "The LLM's reply (role assistant), then the tool's result (role tool)",
+    "The goal again, then the result",
+    "Nothing: the LLM remembers by itself"
+   ],
+   "answer": 1,
+   "explain": "The LLM remembers nothing between calls. History must show its own tool call and then what the tool gave back."
+  }
+ ]
+}

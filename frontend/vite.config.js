@@ -146,8 +146,9 @@ for (const key of LESSON_FILES) {
 // sends only after a pass: app/lessons/dsacourse.py).
 // PLAN PY: and the Python course (its lessons' MCQ and its quick check, app/lessons/pycourse.py), and the JavaScript
 // course the same way (app/lessons/jscourse.py), and the Prompt engineering course's lessons (app/lessons/pecourse.py;
-// it has no quick check), and the GenAI engineering course's (app/lessons/gecourse.py; no quick check either).
-export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa|py|js|pe|ge)\/extras|(dsa|py|js)course\/start)\/[^/]+\.json$/;
+// it has no quick check), and the GenAI engineering course's (app/lessons/gecourse.py; no quick check either), and the
+// Agentic AI course's (app/lessons/agcourse.py).
+export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa|py|js|pe|ge|ag)\/extras|(dsa|py|js)course\/start)\/[^/]+\.json$/;
 export function withoutQuizKey(code) {
   const x = JSON.parse(code);
   if (!Array.isArray(x?.quiz)) return code;
