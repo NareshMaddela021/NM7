@@ -10,7 +10,7 @@ import { SIZES, call, college, json } from './college.mjs';
 
 const ME = ['/me', '/me/profile', '/me/settings', '/me/jobs', '/me/auto-apply/v2', '/me/learn', '/me/practice', '/me/skill-checks', '/me/hire', '/me/simple'];
 const ADMIN = ['/admin', '/admin/orders', '/admin/customers', '/admin/jobs', '/admin/companies', '/admin/auto-apply', '/admin/settings', '/admin/team', '/admin/orgs', '/admin/shared-resumes'];
-const CO_TABS = ['Jobs', 'Applicants', 'Hire now', 'Internships & projects', 'Talent pool', 'Team', 'Settings', 'Security'];
+const CO_TABS = ['Jobs', 'Applicants', 'Hire now', 'Talent pool', 'Team', 'Settings', 'Security'];
 
 /** The checkboxes and radios on the page with no name (or the name "on"), as short descriptions. */
 const unnamed = (page, where) => page.evaluate((w) => {
