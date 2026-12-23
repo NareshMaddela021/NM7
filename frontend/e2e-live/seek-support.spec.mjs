@@ -1,7 +1,7 @@
 // Phase 6 S9 special filters and guidance, on a desktop and a 390 px phone, against the real API: a Verified company
 // declares an inclusive policy on its page; /jobs "Support: inclusive employer" shows its job and the job page shows
 // the policy as the company's own words; a candidate marks "returning after a break" and lists an employer to hide
-// from; /me/guidance lists private roles for exams, suggests honest gap wording, and flags wording that hides a gap.
+// from (Guidance left the dashboard on 23 Dec 2026).
 // No browser dialogs, no sideways scrolling.
 import { expect, test } from '@playwright/test';
 import { API, PASSWORD, email, lastCode, login, ownNetwork, seed } from './helpers.mjs';
@@ -11,7 +11,7 @@ for (const [label, opts] of SIZES) {
   test.describe(label, () => {
     test.use(opts);
 
-    test('inclusive filter + policy text; Ready to join extras; honest guidance', async ({ page, request, browser }) => {
+    test('inclusive filter + policy text; Ready to join extras', async ({ page, request, browser }) => {
       test.setTimeout(150_000);
       const tag = `${label}s${Date.now().toString(36)}`;
       const site = `sp${tag}.example`;
@@ -47,7 +47,7 @@ for (const [label, opts] of SIZES) {
       await expect(page.getByTestId('job-policies')).toContainText("company's own words");
       expect(await noSideScroll(page)).toBe(true);
 
-      // the candidate: Ready to join extras, then guidance
+      // the candidate: Ready to join extras
       const smail = email(`sp-${label}`);
       seed('customer', smail, 'Lata Devi', PASSWORD);
       await login(page, smail);
@@ -56,20 +56,6 @@ for (const [label, opts] of SIZES) {
       await page.getByTestId('hj-returner').check();
       await page.getByTestId('hj-hide').fill('Old Employer Pvt Ltd, oldemployer.in');
       expect(await noSideScroll(page)).toBe(true);
-      await page.goto('/me/guidance');
-      await expect(page.getByTestId('gd-exam')).toHaveCount(4);
-      await expect(page.getByTestId('gd-exams')).toContainText('Railways');
-      await page.getByTestId('gd-from').fill('2023-06');
-      await page.getByTestId('gd-to').fill('2024-05');
-      await page.getByTestId('gd-reason').selectOption('exam_prep');
-      await page.getByTestId('gd-suggest').click();
-      await expect(page.getByTestId('gd-suggestions')).toContainText('Career break (Jun 2023 – May 2024): preparing for competitive exams.');
-      await page.getByTestId('gd-mine').fill('Worked continuously from 2021 to 2024.');
-      await page.getByTestId('gd-check').click();
-      await expect(page.getByTestId('gd-check-bad')).toContainText('no gap');
-      await page.getByTestId('gd-mine').fill('Career break (Jun 2023 – May 2024) preparing for exams.');
-      await page.getByTestId('gd-check').click();
-      await expect(page.getByTestId('gd-check-ok')).toBeVisible();
       expect(await noSideScroll(page)).toBe(true);
     });
   });

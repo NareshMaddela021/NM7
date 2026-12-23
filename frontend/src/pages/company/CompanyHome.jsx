@@ -10,7 +10,6 @@ import { TEAM_ROLES, keepDraft, readDraft, rq } from '../../lib/company';
 import CompanyJobs from './CompanyJobs';
 import CompanyApplicants, { TalentPool } from './CompanyApplicants';
 import CompanyHire from './CompanyHire';
-import CompanyPrograms from './CompanyPrograms';
 import { useAutoInfo } from './AutoApplyBits';
 import VerifyBusiness from './VerifyBusiness'; // Vetting Trust T4 (renders nothing unless the Trust switch allows)
 import { headerLabels, useLang } from '../../lib/i18n';
@@ -21,7 +20,7 @@ import { Chip, Empty, FieldGroup, MeCard, Skel, Stat, StickyBar } from '../me/ki
 import '../../styles/me-kit.css';
 import '../../styles/company.css';
 import '../../styles/company-home.css';
-import { IcBolt, IcBriefcase, IcBuilding, IcCap, IcCheck, IcClock, IcExternal, IcFile, IcGlobe, IcGrid, IcHome, IcLock, IcMail, IcPhone, IcPlay, IcSettings, IcShield, IcStar, IcSwap, IcUser, IcUsers } from '../../components/icons';
+import { IcBolt, IcBriefcase, IcBuilding, IcCheck, IcClock, IcExternal, IcFile, IcGlobe, IcGrid, IcHome, IcLock, IcMail, IcPhone, IcPlay, IcSettings, IcShield, IcStar, IcSwap, IcUser, IcUsers } from '../../components/icons';
 import { actionWords } from '../../lib/activityWords';
 
 export default function CompanyHome() {
@@ -121,9 +120,10 @@ function Companies({ t, onSignedOut }) {
 
 /** Round P, Phase 3: the side menu in two groups (hiring, then the company itself), each tab with a symbol and the
  * small blue dotted shape shown beside its title on a desktop. */
-const GROUPS = [['overview', 'jobs', 'applicants', 'hire', 'programs', 'pool'], ['team', 'page', 'settings', 'security', 'activity']];
+// Internships & projects left (23 Dec 2026): students no longer see projects, so companies don't post them
+const GROUPS = [['overview', 'jobs', 'applicants', 'hire', 'pool'], ['team', 'page', 'settings', 'security', 'activity']];
 const TAB_META = {
-  overview: [<IcHome key="i" />, 'stopwatch'], jobs: [<IcBriefcase key="i" />, 'briefcase'], applicants: [<IcUsers key="i" />, 'magnifier'], hire: [<IcBolt key="i" />, 'stopwatch'], programs: [<IcCap key="i" />, 'cap'],
+  overview: [<IcHome key="i" />, 'stopwatch'], jobs: [<IcBriefcase key="i" />, 'briefcase'], applicants: [<IcUsers key="i" />, 'magnifier'], hire: [<IcBolt key="i" />, 'stopwatch'],
   pool: [<IcStar key="i" />, 'magnifier'], team: [<IcUser key="i" />, 'handshake'], page: [<IcGlobe key="i" />, 'badge'], settings: [<IcSettings key="i" />, 'sphere'], security: [<IcShield key="i" />, 'badge'], activity: [<IcClock key="i" />, 'resume'], connect: [<IcSwap key="i" />, 'handshake'],
 };
 // Auto Apply 2.0 (A4): the hiring-system page, only for companies the 2.0 switch lets in (English only while tested)
@@ -176,7 +176,6 @@ function Dashboard({ t, c, onChanged, onSignedOut }) {
         {tab === 'jobs' && <CompanyJobs t={t} c={c} />}
         {tab === 'applicants' && <CompanyApplicants t={t} c={c} />}
         {tab === 'hire' && <CompanyHire t={t} c={c} />}
-        {tab === 'programs' && <CompanyPrograms t={t} c={c} />}
         {tab === 'pool' && <TalentPool t={t} c={c} />}
         {tab === 'team' && <Team t={t} c={c} manage={manage} onChanged={onChanged} />}
         {tab === 'page' && <PageEditor t={t} c={c} manage={manage} onChanged={onChanged} />}

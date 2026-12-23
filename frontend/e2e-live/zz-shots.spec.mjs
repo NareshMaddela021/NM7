@@ -17,9 +17,9 @@ const PEOPLE = [
     ['help', '/me/help'], ['messages', '/me/messages'], ['groups', '/me/groups'], ['builder', '/builder'],
   ]],
   ['meera', '/api/admin/seek/demo', { who: 'meera' }, [
-    ['roles', '/me/roles'], ['learn', '/me/learn'], ['practice', '/me/practice'], ['skill-checks', '/me/skill-checks'],
-    ['programs', '/me/programs'], ['launch', '/me/launch'], ['guidance', '/me/guidance'], ['offer-check', '/me/offer-check'],
-    ['feedback', '/me/feedback'], ['certificates', '/me/certificates'],
+    ['learn', '/me/learn'], ['practice', '/me/practice'], ['skill-checks', '/me/skill-checks'],
+    ['offer-check', '/me/offer-check'],
+    ['certificates', '/me/certificates'],
     // screens behind a click: the Compare offers tab, and a skill check being taken (last: it starts a timed test)
     ['offer-compare', '/me/offer-check', (pg) => pg.getByTestId('oc-tab-compare').click()],
     ['skill-test', '/me/skill-checks', async (pg) => {

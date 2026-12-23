@@ -20,7 +20,8 @@ export function AccountRoles({ user, onDone }) {
   const mine = rolesOf(user);
   const active = activeRoleOf(user);
   // the other dashboard, only when the person really has it (job seeker and student share one dashboard)
-  const target = active === 'expert' ? mine.find((r) => r !== 'expert') : mine.includes('expert') ? 'expert' : null;
+  // no way into the expert dashboard any more (23 Dec 2026): only an expert-role session is offered its way out
+  const target = active === 'expert' ? mine.find((r) => r !== 'expert') : null;
   const go = async (r) => {
     setBusy(r); setErr('');
     try {
@@ -44,14 +45,13 @@ export function AccountRoles({ user, onDone }) {
 
 export default function AccountPanel({ user, onClose }) {
   const nav = useNavigate();
-  const homeLabel = { customer: 'My dashboard', expert: 'Expert home', admin: 'Admin console' }[user.role];
+  const homeLabel = { customer: 'My dashboard', expert: 'My dashboard', admin: 'Admin console' }[user.role];
   return (
     <div role="menu" className="card stack g4" style={{ position: 'absolute', right: 0, top: 48, width: 230, zIndex: 30, padding: 8, boxShadow: 'var(--shadow)' }}>
       <span className="xs muted" style={{ padding: '4px 8px' }}>{user.email}</span>
       {/* My dashboard opens its Home (/me) for every customer, students too (homeFor is where sign-in lands) */}
       <Link role="menuitem" to={user.role === 'customer' && !user.rolesPending ? '/me' : homeFor(user)} className="admin-link">{homeLabel}</Link>
       {user.role === 'customer' && <Link role="menuitem" to="/me/settings" className="admin-link">Profile & settings</Link>}
-      {user.role === 'expert' && <Link role="menuitem" to="/expert/profile" className="admin-link">Expert profile</Link>}
       {LIVE && (user.view || user.role === 'admin') && <Suspense fallback={null}><AdminViewItems view={user.view} /></Suspense>}
       {user.role !== 'admin' && !user.view && <AccountRoles user={user} onDone={onClose} />}
       {!user.view && <button role="menuitem" type="button" className="admin-link" style={ITEM} onClick={async () => { const to = user.role === 'admin' ? '/admin/login' : '/'; await signOut(); nav(to); }}>Sign out</button>}
