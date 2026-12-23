@@ -299,7 +299,8 @@ async def buy_old_launch(client, db, role="Data Analyst"):
 
     created, _ = await buy(client, plan="expert", role=role, pay=False)
     await db[ORDERS].update_one(
-        {"_id": created["orderId"]}, {"$set": {"plan": "launch", "items.0.code": "launch", "items.0.name": "Career Launch"}}
+        {"_id": created["orderId"]},
+        {"$set": {"plan": "launch", "items.0.code": "launch", "items.0.name": "Career Launch"}},
     )
     pid = f"pay_{created['orderId'].replace('-', '')}"
     r = await client.post(
