@@ -1,0 +1,825 @@
+{
+ "lesson": "py-14-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A row of numbered boxes holding numbers, with a finger moving along them once, left to right, while a note on the side keeps the best value seen so far."
+  },
+  "example": "A cricket scorer writes each over's runs in a row, and at the end is asked: what was the best over, which overs beat all the ones after them, and which block of overs scored the most.",
+  "name": "List problems",
+  "definition": "Coding-round questions that give a list of numbers in an exact input format and ask for one answer from it, usually in one pass.",
+  "usedIn": "Almost every campus online test has one: second largest, rotate, remove duplicates, pairs with a sum, leaders."
+ },
+ "questions": [
+  {
+   "id": "py-14-4-q1",
+   "display": "14.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count even and odd",
+   "prompt": "Count how many numbers in a list are even and how many are odd. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: two lines, Even: and the count, then Odd: and the count. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9. Zero is even.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n1 2 3 4 5\n",
+     "out": "Even: 2\nOdd: 3"
+    },
+    {
+     "in": "4\n2 4 6 8\n",
+     "out": "Even: 4\nOdd: 0"
+    },
+    {
+     "in": "3\n-3 0 7\n",
+     "out": "Even: 1\nOdd: 2"
+    },
+    {
+     "in": "1\n0\n",
+     "out": "Even: 1\nOdd: 0"
+    },
+    {
+     "in": "1\n-7\n",
+     "out": "Even: 0\nOdd: 1"
+    },
+    {
+     "in": "6\n10 15 20 25 30 35\n",
+     "out": "Even: 3\nOdd: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 and 4 are even; 1, 3 and 5 are odd."
+    },
+    {
+     "test": 1,
+     "why": "Every number is even, so Odd: 0 is still printed."
+    },
+    {
+     "test": 2,
+     "why": "0 is even. -3 % 2 is 1 in Python, so -3 is odd, like 7."
+    }
+   ],
+   "hints": {
+    "idea": "Each number is either even or odd, so you only need to count one kind.",
+    "approach": "A list from the second line, a for loop, and x % 2 == 0.",
+    "outline": "Read n and the list. Count the numbers where x % 2 is 0. Print that count, then n minus it."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then turn the second line into a list of whole numbers.",
+     "Go through the list once and add 1 to even when x % 2 == 0.",
+     "The odd count is n - even: no second loop is needed.",
+     "Print both lines even when a count is 0."
+    ],
+    "why": "Every number is looked at once. O(n) time and O(n) memory for the list."
+   },
+   "mistake": {
+    "text": "Printing only the counts, like 2 and 3",
+    "why": "The output must match the format exactly: Even: 2 and Odd: 3, each on its own line."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\neven = 0\nfor x in nums:\n    if x % 2 == 0:\n        even = even + 1\nprint(\"Even:\", even)\nprint(\"Odd:\", n - even)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print Even: count, then Odd: count\n"
+   }
+  },
+  {
+   "id": "py-14-4-q2",
+   "display": "14.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Second largest",
+   "prompt": "Print the second largest different value in a list. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the second largest value, or -1 if there is none (n is 1, or all the numbers are the same). Constraints: 1 <= n <= 10^5, 1 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n12 35 1 10 34\n",
+     "out": "34"
+    },
+    {
+     "in": "4\n10 10 9 8\n",
+     "out": "9"
+    },
+    {
+     "in": "3\n5 5 5\n",
+     "out": "-1"
+    },
+    {
+     "in": "1\n7\n",
+     "out": "-1"
+    },
+    {
+     "in": "2\n8 3\n",
+     "out": "3"
+    },
+    {
+     "in": "6\n1000000000 1 1000000000 999999999 2 1\n",
+     "out": "999999999"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "35 is the largest and 34 comes next."
+    },
+    {
+     "test": 1,
+     "why": "10 is the largest even though it appears twice; the next different value is 9."
+    },
+    {
+     "test": 2,
+     "why": "Only one different value, 5, so there is no second largest: -1."
+    }
+   ],
+   "hints": {
+    "idea": "Repeated values count once: in 10 10 9, the second largest is 9, not 10.",
+    "approach": "set() keeps each value once and sorted() puts them in order.",
+    "outline": "Read the list. Make a sorted list of the different values. If it has fewer than 2, print -1; else print the one before the last."
+   },
+   "tutorial": {
+    "steps": [
+     "set(nums) drops repeats, so 10 10 9 8 becomes 10, 9, 8 in some order.",
+     "sorted gives them small to large; values[-1] is the largest and values[-2] the second largest.",
+     "With fewer than 2 different values (n = 1 or all equal) print -1."
+    ],
+    "why": "Sorting the different values takes O(n log n) time and O(n) memory. One pass that keeps the top two values is O(n) time, also fine here."
+   },
+   "mistake": {
+    "text": "Sorting the whole list and printing nums[-2]",
+    "why": "With 10 10 9 8 that prints 10 again. Remove the repeats first."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\nvalues = sorted(set(nums))\nif len(values) < 2:\n    print(-1)\nelse:\n    print(values[-2])\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print the second largest different value, or -1\n"
+   }
+  },
+  {
+   "id": "py-14-4-q3",
+   "display": "14.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Remove duplicates, keep the order",
+   "prompt": "Remove repeated values from a list, keeping only the first time each value appears, in the same order. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the remaining values on one line, separated by single spaces. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n4 2 4 5 2 7 4\n",
+     "out": "4 2 5 7"
+    },
+    {
+     "in": "3\n1 2 3\n",
+     "out": "1 2 3"
+    },
+    {
+     "in": "5\n9 9 9 9 9\n",
+     "out": "9"
+    },
+    {
+     "in": "1\n42\n",
+     "out": "42"
+    },
+    {
+     "in": "6\n-1 0 -1 0 3 3\n",
+     "out": "-1 0 3"
+    },
+    {
+     "in": "8\n5 4 3 2 1 2 3 4\n",
+     "out": "5 4 3 2 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 and 2 come back later and are dropped; 5 and 7 are new."
+    },
+    {
+     "test": 1,
+     "why": "Nothing repeats, so the list stays as it is."
+    },
+    {
+     "test": 2,
+     "why": "Only the first 9 is kept."
+    }
+   ],
+   "hints": {
+    "idea": "You must remember which values you have already printed, and keep the order of the list.",
+    "approach": "A set for the values seen so far, and a result list.",
+    "outline": "For each value: if it is not in seen, add it to seen and to the result. Print the result with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "seen starts empty; result starts empty.",
+     "Go through the list from left to right.",
+     "A value not in seen is new: add it to both. A value already in seen is skipped.",
+     "print(*result) prints the values with one space between them."
+    ],
+    "why": "Each check in a set is quick, so one pass is enough. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Using sorted(set(nums))",
+    "why": "That removes repeats but changes the order: 4 2 5 7 would print as 2 4 5 7."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\nseen = set()\nresult = []\nfor x in nums:\n    if x not in seen:\n        seen.add(x)\n        result.append(x)\nprint(*result)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print each value once, in the order it first appears\n"
+   }
+  },
+  {
+   "id": "py-14-4-q4",
+   "display": "14.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Rotate left by one",
+   "prompt": "Move every value one place to the left; the first value goes to the end. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the new list on one line, separated by single spaces. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n1 2 3 4 5\n",
+     "out": "2 3 4 5 1"
+    },
+    {
+     "in": "3\n10 20 30\n",
+     "out": "20 30 10"
+    },
+    {
+     "in": "2\n7 8\n",
+     "out": "8 7"
+    },
+    {
+     "in": "1\n5\n",
+     "out": "5"
+    },
+    {
+     "in": "4\n-1 -1 2 -1\n",
+     "out": "-1 2 -1 -1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 leaves the front and goes to the end."
+    },
+    {
+     "test": 1,
+     "why": "10 moves to the end: 20 30 10."
+    },
+    {
+     "test": 2,
+     "why": "With two values, rotating swaps them."
+    }
+   ],
+   "hints": {
+    "idea": "The new list is everything after the first value, then the first value.",
+    "approach": "Slicing: nums[1:] and nums[:1].",
+    "outline": "Read the list. Join nums[1:] and nums[:1] with +. Print it with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "nums[1:] is the list without its first value.",
+     "nums[:1] is a list holding only the first value.",
+     "Adding the two lists puts the first value at the end.",
+     "With one value, nums[1:] is empty and the list stays the same."
+    ],
+    "why": "Slicing copies the list once. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Writing nums[1:] + nums[0]",
+    "why": "nums[0] is a number, not a list, and a list plus a number is a TypeError. nums[:1] is a list."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\nresult = nums[1:] + nums[:1]\nprint(*result)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print the list rotated left by one\n"
+   }
+  },
+  {
+   "id": "py-14-4-q5",
+   "display": "14.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Rotate right by k",
+   "prompt": "Rotate a list to the right k times: each time, the last value moves to the front. Input: the first line has n and k. The second line has n whole numbers separated by spaces. Output: the rotated list on one line, separated by single spaces. Constraints: 1 <= n <= 10^5, 0 <= k <= 10^9, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5 2\n1 2 3 4 5\n",
+     "out": "4 5 1 2 3"
+    },
+    {
+     "in": "4 0\n7 8 9 10\n",
+     "out": "7 8 9 10"
+    },
+    {
+     "in": "3 4\n10 20 30\n",
+     "out": "30 10 20"
+    },
+    {
+     "in": "1 100\n9\n",
+     "out": "9"
+    },
+    {
+     "in": "6 6\n1 2 3 4 5 6\n",
+     "out": "1 2 3 4 5 6"
+    },
+    {
+     "in": "5 1000000000\n1 2 3 4 5\n",
+     "out": "1 2 3 4 5"
+    },
+    {
+     "in": "4 3\n1 2 3 4\n",
+     "out": "2 3 4 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The last two values, 4 and 5, move to the front."
+    },
+    {
+     "test": 1,
+     "why": "k is 0, so nothing moves."
+    },
+    {
+     "test": 2,
+     "why": "Rotating 3 values 3 times brings them back, so 4 times is the same as once: 30 10 20."
+    }
+   ],
+   "hints": {
+    "idea": "k can be far bigger than n. Rotating n times gives the same list back.",
+    "approach": "k % n, then two slices.",
+    "outline": "Read n, k and the list. Set k to k % n. Print nums[n - k:] followed by nums[:n - k]."
+   },
+   "tutorial": {
+    "steps": [
+     "Every n rotations bring the list back, so only k % n rotations matter.",
+     "After k % n, the last k values come to the front: nums[n - k:].",
+     "The rest follow: nums[:n - k].",
+     "When k % n is 0, nums[n:] is empty and the list stays the same."
+    ],
+    "why": "Two slices, whatever the size of k. O(n) time and O(n) memory. Moving one value k times would take up to 10^9 steps and miss the time limit."
+   },
+   "mistake": {
+    "text": "Rotating one step at a time in a loop k times",
+    "why": "k can be 10^9, so that loop runs far too long. Use k % n and slices."
+   },
+   "solution": {
+    "python": "n, k = [int(x) for x in input().split()]\nnums = [int(x) for x in input().split()]\nk = k % n\nresult = nums[n - k:] + nums[:n - k]\nprint(*result)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n and k. Line 2: n numbers.\n# Print the list rotated right k times\n"
+   }
+  },
+  {
+   "id": "py-14-4-q6",
+   "display": "14.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pairs with a given sum",
+   "prompt": "Count the pairs of positions i < j where the two values add up to a target. Input: the first line has n and the target. The second line has n whole numbers separated by spaces. Output: the number of pairs. Constraints: 1 <= n <= 10^5, -10^9 <= target, each number <= 10^9. The answer can be large; Python handles big whole numbers.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5 6\n1 5 7 -1 5\n",
+     "out": "3"
+    },
+    {
+     "in": "4 2\n1 1 1 1\n",
+     "out": "6"
+    },
+    {
+     "in": "3 100\n1 2 3\n",
+     "out": "0"
+    },
+    {
+     "in": "1 10\n5\n",
+     "out": "0"
+    },
+    {
+     "in": "2 10\n5 5\n",
+     "out": "1"
+    },
+    {
+     "in": "6 0\n-2 2 0 0 3 -3\n",
+     "out": "3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 5, 1 + 5 (the second 5) and 7 + -1 make 6: 3 pairs."
+    },
+    {
+     "test": 1,
+     "why": "Any two of the four 1s make 2, and 4 values give 6 pairs."
+    },
+    {
+     "test": 2,
+     "why": "No two values add up to 100."
+    }
+   ],
+   "hints": {
+    "idea": "For each value x, the partner it needs is target - x. Count how many such partners came before it.",
+    "approach": "A dictionary from each value to how many times it has appeared so far.",
+    "outline": "pairs starts at 0. For each x: add the count of target - x seen so far, then add x to the dictionary. Print pairs."
+   },
+   "tutorial": {
+    "steps": [
+     "A pair is counted when its second value is reached, so each pair is counted once.",
+     "seen.get(target - x, 0) is how many earlier values pair with x.",
+     "Then x itself is added to seen, so later values can pair with it.",
+     "Two loops, one inside the other, also give the answer but need about n * n / 2 steps: too slow for n = 10^5."
+    ],
+    "why": "One pass with a dictionary. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Adding x to seen before looking up target - x",
+    "why": "Then a value pairs with itself: with target 10, one 5 would count as a pair."
+   },
+   "solution": {
+    "python": "n, target = [int(x) for x in input().split()]\nnums = [int(x) for x in input().split()]\nseen = {}\npairs = 0\nfor x in nums:\n    pairs = pairs + seen.get(target - x, 0)\n    seen[x] = seen.get(x, 0) + 1\nprint(pairs)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n and target. Line 2: n numbers.\n# Print how many pairs add up to target\n"
+   }
+  },
+  {
+   "id": "py-14-4-q7",
+   "display": "14.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Leaders in a list",
+   "prompt": "A value is a leader if it is greater than every value to its right. The last value is always a leader. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the leaders in the order they appear in the list, separated by single spaces. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\n16 17 4 3 5 2\n",
+     "out": "17 5 2"
+    },
+    {
+     "in": "4\n1 2 3 4\n",
+     "out": "4"
+    },
+    {
+     "in": "4\n9 7 5 3\n",
+     "out": "9 7 5 3"
+    },
+    {
+     "in": "1\n8\n",
+     "out": "8"
+    },
+    {
+     "in": "5\n5 5 5 5 5\n",
+     "out": "5"
+    },
+    {
+     "in": "5\n-3 -1 -4 -2 -5\n",
+     "out": "-1 -2 -5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "17 is bigger than everything after it, 5 is bigger than 2, and 2 is last."
+    },
+    {
+     "test": 1,
+     "why": "Each value has a bigger one to its right, except 4."
+    },
+    {
+     "test": 2,
+     "why": "Every value is bigger than all that follow, so all four are leaders."
+    }
+   ],
+   "hints": {
+    "idea": "Walk from the right end. Keep the largest value seen so far.",
+    "approach": "A for loop with range going backwards, and a list.",
+    "outline": "The last value is a leader; best is it. Go from the second last to the first: a value greater than best is a leader and becomes best. Reverse the list of leaders and print it."
+   },
+   "tutorial": {
+    "steps": [
+     "From the right, best is the largest value to the right of the current one.",
+     "A value greater than best is greater than everything to its right: a leader.",
+     "Equal is not greater, so in 5 5 5 5 5 only the last 5 is a leader.",
+     "The leaders are found right to left, so reverse them before printing."
+    ],
+    "why": "One pass from the right instead of checking every value against all the rest. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Checking each value against every value to its right with a second loop",
+    "why": "Right answer, but about n * n / 2 steps: too slow for n = 10^5. One pass from the right is enough."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\nleaders = []\nbest = nums[-1]\nleaders.append(best)\nfor i in range(n - 2, -1, -1):\n    if nums[i] > best:\n        best = nums[i]\n        leaders.append(best)\nleaders.reverse()\nprint(*leaders)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print the leaders, in list order\n"
+   }
+  },
+  {
+   "id": "py-14-4-q8",
+   "display": "14.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Move the zeros to the end",
+   "prompt": "Move every 0 to the end of the list, keeping the other values in their order. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the new list on one line, separated by single spaces. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\n0 1 0 3 12 0\n",
+     "out": "1 3 12 0 0 0"
+    },
+    {
+     "in": "3\n1 2 3\n",
+     "out": "1 2 3"
+    },
+    {
+     "in": "3\n0 0 0\n",
+     "out": "0 0 0"
+    },
+    {
+     "in": "1\n0\n",
+     "out": "0"
+    },
+    {
+     "in": "5\n-1 0 0 -2 5\n",
+     "out": "-1 -2 5 0 0"
+    },
+    {
+     "in": "4\n0 0 0 7\n",
+     "out": "7 0 0 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 3 and 12 keep their order; the three zeros go to the end."
+    },
+    {
+     "test": 1,
+     "why": "No zeros: the list is the same."
+    },
+    {
+     "test": 2,
+     "why": "Only zeros: the list is the same."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the non-zero values in order, then add as many zeros as were removed.",
+    "approach": "A result list, append, and [0] * count.",
+    "outline": "Collect the non-zero values. The number of zeros is n minus their count. Add that many zeros and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Go through the list once and keep every value that is not 0.",
+     "n - len(result) is how many zeros there were.",
+     "[0] * zeros is a list of that many zeros; add it to the end.",
+     "Negative numbers are not zero, so they stay in place."
+    ],
+    "why": "One pass and one join. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Sorting the list",
+    "why": "Sorting changes the order of the other values, and puts negatives before 0."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\nresult = []\nfor x in nums:\n    if x != 0:\n        result.append(x)\nzeros = n - len(result)\nresult = result + [0] * zeros\nprint(*result)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print the list with all zeros moved to the end\n"
+   }
+  },
+  {
+   "id": "py-14-4-q9",
+   "display": "14.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Largest sum of a block",
+   "prompt": "A block is one or more values next to each other in the list. Find the largest sum any block can have. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the largest block sum. Constraints: 1 <= n <= 10^5, -10^4 <= each number <= 10^4.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+     "out": "6"
+    },
+    {
+     "in": "5\n1 2 3 4 5\n",
+     "out": "15"
+    },
+    {
+     "in": "4\n-8 -3 -6 -2\n",
+     "out": "-2"
+    },
+    {
+     "in": "1\n-5\n",
+     "out": "-5"
+    },
+    {
+     "in": "1\n7\n",
+     "out": "7"
+    },
+    {
+     "in": "6\n5 -9 6 -2 3 -1\n",
+     "out": "7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The block 4 -1 2 1 adds up to 6; no block does better."
+    },
+    {
+     "test": 1,
+     "why": "All values are positive, so the whole list is best: 15."
+    },
+    {
+     "test": 2,
+     "why": "Every value is negative, so the best block is the single value -2."
+    }
+   ],
+   "hints": {
+    "idea": "At each value, the best block that ends here either starts here or continues the best block that ended just before.",
+    "approach": "Two running values, current and best, and max().",
+    "outline": "current and best start at the first value. For each next x: current is the bigger of x and current + x; best is the bigger of best and current. Print best."
+   },
+   "tutorial": {
+    "steps": [
+     "current is the best sum of a block that ends at the value you are on.",
+     "If current + x is smaller than x alone, the old block only drags x down, so start again at x.",
+     "best remembers the largest current ever seen.",
+     "Starting both at nums[0], not 0, keeps the answer right when every value is negative."
+    ],
+    "why": "Trying every block needs about n * n / 2 sums. This one pass, known as Kadane's method, is O(n) time and O(n) memory for the list (O(1) extra)."
+   },
+   "mistake": {
+    "text": "Starting best at 0",
+    "why": "Then a list of only negative numbers prints 0, a sum no block has. Start at the first value."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\ncurrent = nums[0]\nbest = nums[0]\nfor x in nums[1:]:\n    current = max(x, current + x)\n    best = max(best, current)\nprint(best)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print the largest sum of a block of neighbours\n"
+   }
+  },
+  {
+   "id": "py-14-4-q10",
+   "display": "14.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Balance point",
+   "prompt": "Find the first position (counting from 0) where the sum of the values to its left equals the sum of the values to its right. With nothing on a side, that side's sum is 0. Input: the first line has n. The second line has n whole numbers separated by spaces. Output: the position, or -1 if there is none. Constraints: 1 <= n <= 10^5, -10^4 <= each number <= 10^4.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n-7 1 5 2 -4 3 0\n",
+     "out": "3"
+    },
+    {
+     "in": "5\n1 3 5 2 2\n",
+     "out": "2"
+    },
+    {
+     "in": "3\n1 2 3\n",
+     "out": "-1"
+    },
+    {
+     "in": "1\n5\n",
+     "out": "0"
+    },
+    {
+     "in": "3\n0 0 0\n",
+     "out": "0"
+    },
+    {
+     "in": "4\n1 -1 1 -1\n",
+     "out": "-1"
+    },
+    {
+     "in": "2\n0 9\n",
+     "out": "1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At position 3 the left is -7 + 1 + 5 = -1 and the right is -4 + 3 + 0 = -1."
+    },
+    {
+     "test": 1,
+     "why": "At position 2 both sides add up to 4."
+    },
+    {
+     "test": 2,
+     "why": "No position works, so -1."
+    }
+   ],
+   "hints": {
+    "idea": "The right sum is the total minus the left sum minus the value itself.",
+    "approach": "sum() once for the total, then one loop that grows the left sum.",
+    "outline": "total is the sum of the list; left starts at 0. For each position: right = total - left - value; if left equals right, print the position and stop. Then add the value to left. Print -1 if no position worked."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the total once.",
+     "Walk from left to right with left, the sum before the current position.",
+     "right is total - left - nums[i], with no second loop.",
+     "With one value both sides are empty, so the answer is 0."
+    ],
+    "why": "Adding up both sides again at every position would take about n * n steps. Keeping a running left sum makes it O(n) time and O(n) memory for the list."
+   },
+   "mistake": {
+    "text": "Starting the positions at 1",
+    "why": "The question counts positions from 0, as Python does. Read the counting rule in the question."
+   },
+   "solution": {
+    "python": "n = int(input())\nnums = [int(x) for x in input().split()]\ntotal = sum(nums)\nleft = 0\nanswer = -1\nfor i in range(n):\n    right = total - left - nums[i]\n    if left == right:\n        answer = i\n        break\n    left = left + nums[i]\nprint(answer)\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n numbers.\n# Print the first balance position, or -1\n"
+   }
+  },
+  {
+   "id": "py-14-4-q11",
+   "display": "Assignment 14.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Best day to buy and sell",
+   "prompt": "Asha follows the price of one share for n days. She can buy once and sell once on a later day. Input: the first line has n. The second line has the n prices separated by spaces. Output: Profit: and the largest profit; then Buy day: d1, Sell day: d2 (days counted from 1). If no sale makes a profit, print Profit: 0 and then No trade. If several pairs give the same best profit, choose the earliest sell day, and for it the earliest buy day. Constraints: 1 <= n <= 10^5, 1 <= each price <= 10^5.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\n7 1 5 3 6 4\n",
+     "out": "Profit: 5\nBuy day: 2, Sell day: 5"
+    },
+    {
+     "in": "5\n7 6 4 3 1\n",
+     "out": "Profit: 0\nNo trade"
+    },
+    {
+     "in": "4\n3 3 5 5\n",
+     "out": "Profit: 2\nBuy day: 1, Sell day: 3"
+    },
+    {
+     "in": "1\n100\n",
+     "out": "Profit: 0\nNo trade"
+    },
+    {
+     "in": "5\n2 4 1 3 1\n",
+     "out": "Profit: 2\nBuy day: 1, Sell day: 2"
+    },
+    {
+     "in": "3\n5 5 5\n",
+     "out": "Profit: 0\nNo trade"
+    },
+    {
+     "in": "6\n9 2 8 1 7 3\n",
+     "out": "Profit: 6\nBuy day: 2, Sell day: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Buy on day 2 at 1 and sell on day 5 at 6: profit 5."
+    },
+    {
+     "test": 1,
+     "why": "Prices only fall, so every sale loses: No trade."
+    },
+    {
+     "test": 2,
+     "why": "Buy at 3 on day 1 and sell at 5 on day 3. Day 4 gives the same profit but a later sell day."
+    }
+   ],
+   "hints": {
+    "idea": "For each sell day, the best buy day is the cheapest day before it.",
+    "approach": "One pass, keeping the day of the lowest price so far and the best profit so far.",
+    "outline": "low_day starts at day 0. For each later day: work out the profit against low_day; if it is bigger than best, remember it with its days. Then if this price is lower, it becomes low_day. Print the result in the exact format."
+   },
+   "tutorial": {
+    "steps": [
+     "low_day is the cheapest day seen before the current day.",
+     "Selling today after buying on low_day gives the best profit for today.",
+     "Only a strictly bigger profit replaces best, so the earliest sell day wins a tie; only a strictly lower price moves low_day, so the earliest buy day wins.",
+     "Days are stored from 0, so add 1 when printing."
+    ],
+    "why": "Checking every buy and sell pair takes about n * n / 2 steps. One pass is O(n) time and O(n) memory for the list."
+   },
+   "mistake": {
+    "text": "Buying at the lowest price of all days",
+    "why": "The lowest price can come after the highest one. You must buy before you sell."
+   },
+   "solution": {
+    "python": "n = int(input())\nprices = [int(x) for x in input().split()]\nlow_day = 0\nbest = 0\nbuy = 0\nsell = 0\nfor day in range(1, n):\n    profit = prices[day] - prices[low_day]\n    if profit > best:\n        best = profit\n        buy = low_day\n        sell = day\n    if prices[day] < prices[low_day]:\n        low_day = day\nprint(\"Profit:\", best)\nif best == 0:\n    print(\"No trade\")\nelse:\n    print(f\"Buy day: {buy + 1}, Sell day: {sell + 1}\")\n"
+   },
+   "starter": {
+    "python": "# Line 1: n. Line 2: n prices.\n# Print Profit: ..., then the days or No trade\n"
+   }
+  }
+ ]
+}

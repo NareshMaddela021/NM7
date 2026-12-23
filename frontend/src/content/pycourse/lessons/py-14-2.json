@@ -1,0 +1,840 @@
+{
+ "lesson": "py-14-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The number 472 in three boxes; % 10 lifts the 2 off the right end and // 10 leaves 47 behind."
+  },
+  "example": "A shopkeeper counting coins takes them off the pile one at a time from the top. A program takes a number apart the same way, one digit at a time from the right.",
+  "name": "Number problems",
+  "definition": "Coding round problems about the digits and divisors of numbers: digit sum, reverse, prime, Armstrong, GCD, palindrome.",
+  "usedIn": "The first questions of most campus coding rounds, and checks like card numbers and ID check digits."
+ },
+ "questions": [
+  {
+   "id": "py-14-2-q1",
+   "display": "14.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Sum of digits",
+   "prompt": "Print the sum of the digits of a number. For a negative number, use its digits without the minus sign.\nInput format: one line with an integer N.\nOutput format: one line with the sum of the digits of N.\nConstraints: -10^9 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "472\n",
+     "out": "13"
+    },
+    {
+     "in": "9\n",
+     "out": "9"
+    },
+    {
+     "in": "-305\n",
+     "out": "8"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "1"
+    },
+    {
+     "in": "999999999\n",
+     "out": "81"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 + 7 + 2 is 13."
+    },
+    {
+     "test": 1,
+     "why": "A one-digit number: the sum is the digit itself."
+    },
+    {
+     "test": 2,
+     "why": "The minus sign is not a digit: 3 + 0 + 5 is 8."
+    }
+   ],
+   "hints": {
+    "idea": "Take the number apart from the right, one digit per round.",
+    "approach": "abs() to drop the sign, then a while loop with % 10 and // 10.",
+    "outline": "Read N and make it positive with abs. Start total at 0. While N is more than 0, add N % 10 to total and set N to N // 10. Print total."
+   },
+   "tutorial": {
+    "steps": [
+     "abs(-305) is 305, so negatives work like positives.",
+     "Each round adds the last digit and removes it.",
+     "For 0 the loop never runs, and total stays 0, which is right."
+    ],
+    "why": "One round per digit, at most 10 here. O(d) time for d digits and O(1) memory."
+   },
+   "mistake": {
+    "text": "Forgetting abs() for negative numbers.",
+    "why": "For -305 the condition n > 0 is false at once, so the program prints 0."
+   },
+   "solution": {
+    "python": "n = abs(int(input()))\ntotal = 0\nwhile n > 0:\n    total = total + n % 10\n    n = n // 10\nprint(total)\n"
+   },
+   "starter": {
+    "python": "# Read N and print the sum of its digits\n"
+   }
+  },
+  {
+   "id": "py-14-2-q2",
+   "display": "14.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the digits",
+   "prompt": "Print how many digits a number has. The minus sign of a negative number is not a digit.\nInput format: one line with an integer N.\nOutput format: one line with the number of digits of N.\nConstraints: -10^18 <= N <= 10^18.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "12345\n",
+     "out": "5"
+    },
+    {
+     "in": "7\n",
+     "out": "1"
+    },
+    {
+     "in": "-800\n",
+     "out": "3"
+    },
+    {
+     "in": "0\n",
+     "out": "1"
+    },
+    {
+     "in": "1000000000000000000\n",
+     "out": "19"
+    },
+    {
+     "in": "-1000000000000000000\n",
+     "out": "19"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 2, 3, 4, 5: five digits."
+    },
+    {
+     "test": 1,
+     "why": "A one-digit number."
+    },
+    {
+     "test": 2,
+     "why": "The minus sign does not count: 8, 0, 0 are three digits."
+    }
+   ],
+   "hints": {
+    "idea": "Remove digits from the right and count how many you can remove.",
+    "approach": "abs(), then a while loop with // 10 and a counter.",
+    "outline": "Make N positive. Start count at 1, because every number has at least one digit. While N is 10 or more, remove a digit and add 1 to count. Print count."
+   },
+   "tutorial": {
+    "steps": [
+     "abs drops the sign.",
+     "count starts at 1, so 0 correctly has 1 digit.",
+     "Each // 10 removes one digit until one digit is left."
+    ],
+    "why": "One round per digit. O(d) time for d digits and O(1) memory."
+   },
+   "mistake": {
+    "text": "Using while n > 0 with count starting at 0.",
+    "why": "That gives 0 digits for the number 0, but 0 has one digit."
+   },
+   "solution": {
+    "python": "n = abs(int(input()))\ncount = 1\nwhile n >= 10:\n    n = n // 10\n    count = count + 1\nprint(count)\n"
+   },
+   "starter": {
+    "python": "# Read N and print how many digits it has\n"
+   }
+  },
+  {
+   "id": "py-14-2-q3",
+   "display": "14.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Reverse a number",
+   "prompt": "Reverse the digits of a number. Keep the minus sign of a negative number in front, and drop zeros that end up in front (1200 becomes 21).\nInput format: one line with an integer N.\nOutput format: one line with the reversed number.\nConstraints: -10^9 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1234\n",
+     "out": "4321"
+    },
+    {
+     "in": "1200\n",
+     "out": "21"
+    },
+    {
+     "in": "-56\n",
+     "out": "-65"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "5\n",
+     "out": "5"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "1"
+    },
+    {
+     "in": "-1000000000\n",
+     "out": "-1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The digits 1 2 3 4 read backwards are 4321."
+    },
+    {
+     "test": 1,
+     "why": "Backwards it is 0021, and as a number that is 21."
+    },
+    {
+     "test": 2,
+     "why": "Reverse 56 to 65 and keep the minus sign: -65."
+    }
+   ],
+   "hints": {
+    "idea": "Build the reverse digit by digit: each new digit goes on the right of what you have.",
+    "approach": "rev = rev * 10 + n % 10 inside a while loop; remember the sign first.",
+    "outline": "Read N. If it is negative, remember sign -1 and make N positive. Start rev at 0. While N is more than 0, set rev to rev * 10 + N % 10 and remove N's last digit. Print sign * rev."
+   },
+   "tutorial": {
+    "steps": [
+     "rev * 10 makes room on the right; + n % 10 puts the next digit there.",
+     "For 1234, rev goes 4, 43, 432, 4321.",
+     "Leading zeros vanish by themselves, because 0 * 10 + 0 is still 0.",
+     "The sign is kept apart and put back at the end."
+    ],
+    "why": "One round per digit. O(d) time for d digits and O(1) memory."
+   },
+   "solution": {
+    "python": "n = int(input())\nsign = 1\nif n < 0:\n    sign = -1\n    n = -n\nrev = 0\nwhile n > 0:\n    rev = rev * 10 + n % 10\n    n = n // 10\nprint(sign * rev)\n"
+   },
+   "starter": {
+    "python": "# Read N and print it with its digits reversed\n"
+   }
+  },
+  {
+   "id": "py-14-2-q4",
+   "display": "14.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Factorial",
+   "prompt": "Print N factorial, written N!, which is 1 * 2 * 3 * ... * N. By rule, 0! is 1.\nInput format: one line with an integer N.\nOutput format: one line with N!.\nConstraints: 0 <= N <= 20.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n",
+     "out": "120"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "10\n",
+     "out": "3628800"
+    },
+    {
+     "in": "0\n",
+     "out": "1"
+    },
+    {
+     "in": "20\n",
+     "out": "2432902008176640000"
+    },
+    {
+     "in": "2\n",
+     "out": "2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 * 2 * 3 * 4 * 5 is 120."
+    },
+    {
+     "test": 1,
+     "why": "1! is 1."
+    },
+    {
+     "test": 2,
+     "why": "The numbers 1 to 10 multiplied give 3628800."
+    }
+   ],
+   "hints": {
+    "idea": "Multiply all the numbers from 1 up to N.",
+    "approach": "A for loop with range(2, n + 1) and a product that starts at 1.",
+    "outline": "Read N. Start fact at 1. For each i from 2 to N, multiply fact by i. Print fact."
+   },
+   "tutorial": {
+    "steps": [
+     "A product starts at 1, not 0, because multiplying by 0 would wipe it out.",
+     "For N = 0 or 1 the loop does not run and fact stays 1, which is right.",
+     "Python handles 20!, a 19-digit number, without trouble."
+    ],
+    "why": "N - 1 multiplications. O(N) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Starting fact at 0.",
+    "why": "Anything times 0 is 0, so every answer would be 0."
+   },
+   "solution": {
+    "python": "n = int(input())\nfact = 1\nfor i in range(2, n + 1):\n    fact = fact * i\nprint(fact)\n"
+   },
+   "starter": {
+    "python": "# Read N and print N factorial\n"
+   }
+  },
+  {
+   "id": "py-14-2-q5",
+   "display": "14.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Prime check",
+   "prompt": "Say whether a number is prime. A prime is a whole number above 1 that only 1 and itself divide.\nInput format: one line with an integer N.\nOutput format: Yes if N is prime, otherwise No.\nConstraints: -10^9 <= N <= 10^9. Time limit: 1 second.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n",
+     "out": "Yes"
+    },
+    {
+     "in": "15\n",
+     "out": "No"
+    },
+    {
+     "in": "2\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1\n",
+     "out": "No"
+    },
+    {
+     "in": "0\n",
+     "out": "No"
+    },
+    {
+     "in": "-7\n",
+     "out": "No"
+    },
+    {
+     "in": "49\n",
+     "out": "No"
+    },
+    {
+     "in": "999999937\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only 1 and 7 divide 7."
+    },
+    {
+     "test": 1,
+     "why": "3 and 5 divide 15."
+    },
+    {
+     "test": 2,
+     "why": "2 is the smallest prime."
+    }
+   ],
+   "hints": {
+    "idea": "Look for a divisor between 2 and the square root of N. If there is none, N is prime.",
+    "approach": "A while loop with d * d <= n, %, and break when a divisor is found.",
+    "outline": "Read N. prime starts as True only if N is 2 or more. Try d = 2, 3, 4, ... while d * d <= N; if d divides N, set prime to False and stop. Print Yes or No."
+   },
+   "tutorial": {
+    "steps": [
+     "Numbers below 2 (1, 0 and negatives) are not prime, so prime starts False for them.",
+     "If N = a * b, one of a and b is at most the square root of N, so d * d <= n finds it.",
+     "For N near 10^9 that is about 31623 tries, fast; trying every d up to N would take far too long.",
+     "49 = 7 * 7 is caught when d is 7, because 7 * 7 <= 49."
+    ],
+    "why": "At most about the square root of N tries. O(sqrt N) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Using while d * d < n (less than, not less than or equal).",
+    "why": "Then 49 = 7 * 7 is never tested with 7 and is called prime."
+   },
+   "solution": {
+    "python": "n = int(input())\nprime = n >= 2\nd = 2\nwhile d * d <= n:\n    if n % d == 0:\n        prime = False\n        break\n    d = d + 1\nif prime:\n    print(\"Yes\")\nelse:\n    print(\"No\")\n"
+   },
+   "starter": {
+    "python": "# Read N and print Yes if it is prime, else No\n"
+   }
+  },
+  {
+   "id": "py-14-2-q6",
+   "display": "14.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Armstrong number",
+   "prompt": "Say whether a number is an Armstrong number: equal to the sum of its digits, each raised to the power of the number of digits. For example 153 has 3 digits and 1^3 + 5^3 + 3^3 = 153.\nInput format: one line with an integer N.\nOutput format: Yes if N is an Armstrong number, otherwise No.\nConstraints: 0 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "153\n",
+     "out": "Yes"
+    },
+    {
+     "in": "9474\n",
+     "out": "Yes"
+    },
+    {
+     "in": "100\n",
+     "out": "No"
+    },
+    {
+     "in": "0\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1\n",
+     "out": "Yes"
+    },
+    {
+     "in": "10\n",
+     "out": "No"
+    },
+    {
+     "in": "370\n",
+     "out": "Yes"
+    },
+    {
+     "in": "9475\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 125 + 27 is 153."
+    },
+    {
+     "test": 1,
+     "why": "4 digits: 6561 + 256 + 2401 + 256 is 9474."
+    },
+    {
+     "test": 2,
+     "why": "1 + 0 + 0 is 1, not 100."
+    }
+   ],
+   "hints": {
+    "idea": "First count the digits, then add each digit raised to that power.",
+    "approach": "len(str(n)) for the number of digits, then the digit loop with ** k.",
+    "outline": "Read N. k is the number of digits. Copy N to m. While m is more than 0, add (m % 10) ** k to total and remove the last digit. Print Yes if total equals N."
+   },
+   "tutorial": {
+    "steps": [
+     "str(n) turns the number into text, and len counts its characters.",
+     "Work on a copy m, because the loop makes it 0 and you still need N to compare.",
+     "Every one-digit number, 0 included, is an Armstrong number: d^1 is d."
+    ],
+    "why": "One round per digit. O(d) time for d digits and O(1) memory."
+   },
+   "mistake": {
+    "text": "Always using the power 3.",
+    "why": "That only works for 3-digit numbers: 9474 needs the power 4."
+   },
+   "solution": {
+    "python": "n = int(input())\nk = len(str(n))\ntotal = 0\nm = n\nwhile m > 0:\n    total = total + (m % 10) ** k\n    m = m // 10\nif total == n:\n    print(\"Yes\")\nelse:\n    print(\"No\")\n"
+   },
+   "starter": {
+    "python": "# Read N and print Yes if it is an Armstrong number, else No\n"
+   }
+  },
+  {
+   "id": "py-14-2-q7",
+   "display": "14.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "GCD and LCM",
+   "prompt": "Print the GCD (greatest common divisor) and the LCM (least common multiple) of two numbers.\nInput format: one line with two integers A and B separated by a space.\nOutput format: one line with the GCD, a space, then the LCM.\nConstraints: 1 <= A, B <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "12 18\n",
+     "out": "6 36"
+    },
+    {
+     "in": "7 5\n",
+     "out": "1 35"
+    },
+    {
+     "in": "20 20\n",
+     "out": "20 20"
+    },
+    {
+     "in": "1 1\n",
+     "out": "1 1"
+    },
+    {
+     "in": "1000000000 999999999\n",
+     "out": "1 999999999000000000"
+    },
+    {
+     "in": "6 1000000000\n",
+     "out": "2 3000000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 is the biggest number dividing both; 36 is the smallest number both divide."
+    },
+    {
+     "test": 1,
+     "why": "7 and 5 share no divisor but 1, so the LCM is 7 * 5 = 35."
+    },
+    {
+     "test": 2,
+     "why": "Equal numbers: both answers are 20."
+    }
+   ],
+   "hints": {
+    "idea": "Euclid's idea: the GCD of a and b is the same as the GCD of b and a % b, and the numbers shrink fast.",
+    "approach": "A while loop that sets x, y to y, x % y until y is 0; then LCM = a * b // GCD.",
+    "outline": "Read A and B. Copy them to x and y. While y is not 0, set x, y to y, x % y. Now x is the GCD. Print x and A * B // x."
+   },
+   "tutorial": {
+    "steps": [
+     "For 12 and 18: (12, 18), (18, 12), (12, 6), (6, 0), so the GCD is 6.",
+     "Keep A and B unchanged; work on copies x and y.",
+     "A * B equals GCD * LCM, so LCM is A * B // GCD."
+    ],
+    "why": "Euclid takes only a few dozen rounds even for 10^9. O(log N) time for N the smaller number, and O(1) memory."
+   },
+   "mistake": {
+    "text": "Trying every number from 1 to A to find the GCD.",
+    "why": "Right answers, but about 10^9 tries at the limit: far over the time limit."
+   },
+   "solution": {
+    "python": "parts = input().split()\na = int(parts[0])\nb = int(parts[1])\nx = a\ny = b\nwhile y != 0:\n    x, y = y, x % y\nprint(x, a * b // x)\n"
+   },
+   "starter": {
+    "python": "# Read A and B and print: GCD LCM\n"
+   }
+  },
+  {
+   "id": "py-14-2-q8",
+   "display": "14.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Palindrome number",
+   "prompt": "Say whether a number reads the same backwards. A negative number is never a palindrome here, because of its minus sign.\nInput format: one line with an integer N.\nOutput format: Yes if N is a palindrome, otherwise No.\nConstraints: -10^9 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "121\n",
+     "out": "Yes"
+    },
+    {
+     "in": "123\n",
+     "out": "No"
+    },
+    {
+     "in": "-121\n",
+     "out": "No"
+    },
+    {
+     "in": "0\n",
+     "out": "Yes"
+    },
+    {
+     "in": "7\n",
+     "out": "Yes"
+    },
+    {
+     "in": "10\n",
+     "out": "No"
+    },
+    {
+     "in": "999999999\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "121 backwards is 121."
+    },
+    {
+     "test": 1,
+     "why": "123 backwards is 321, not the same."
+    },
+    {
+     "test": 2,
+     "why": "Backwards it would be 121-, which is not the same."
+    }
+   ],
+   "hints": {
+    "idea": "Reverse the number and compare it with the original.",
+    "approach": "The reverse loop rev = rev * 10 + m % 10 on a copy m; an if for negatives.",
+    "outline": "Read N. If it is negative print No. Otherwise build the reverse of a copy and print Yes if it equals N, else No."
+   },
+   "tutorial": {
+    "steps": [
+     "Negatives are handled first, as the problem says.",
+     "The reverse is built on a copy, so N is still there to compare.",
+     "10 reversed is 1, not 10, so No."
+    ],
+    "why": "One round per digit. O(d) time for d digits and O(1) memory."
+   },
+   "solution": {
+    "python": "n = int(input())\nif n < 0:\n    print(\"No\")\nelse:\n    rev = 0\n    m = n\n    while m > 0:\n        rev = rev * 10 + m % 10\n        m = m // 10\n    if rev == n:\n        print(\"Yes\")\n    else:\n        print(\"No\")\n"
+   },
+   "starter": {
+    "python": "# Read N and print Yes if it is a palindrome number, else No\n"
+   }
+  },
+  {
+   "id": "py-14-2-q9",
+   "display": "14.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Strong numbers in a range",
+   "prompt": "A strong number equals the sum of the factorials of its digits: 145 = 1! + 4! + 5! = 1 + 24 + 120. Print all strong numbers from A to B.\nInput format: one line with two integers A and B separated by a space.\nOutput format: the strong numbers from A to B (both included), in increasing order, separated by single spaces. If there are none, print -1.\nConstraints: 1 <= A <= B <= 10^5.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1 200\n",
+     "out": "1 2 145"
+    },
+    {
+     "in": "100 200\n",
+     "out": "145"
+    },
+    {
+     "in": "3 100\n",
+     "out": "-1"
+    },
+    {
+     "in": "1 1\n",
+     "out": "1"
+    },
+    {
+     "in": "1 100000\n",
+     "out": "1 2 145 40585"
+    },
+    {
+     "in": "40585 40585\n",
+     "out": "40585"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 = 1!, 2 = 2! and 145 = 1! + 4! + 5!."
+    },
+    {
+     "test": 1,
+     "why": "Only 145 lies between 100 and 200."
+    },
+    {
+     "test": 2,
+     "why": "No number from 3 to 100 is strong."
+    }
+   ],
+   "hints": {
+    "idea": "Digits are only 0 to 9, so work out their ten factorials once and reuse them.",
+    "approach": "A list fact with fact[d] = d!; a for loop over the range with the digit loop inside.",
+    "outline": "Build fact for 0 to 9. For each n from A to B, add fact of each digit and keep n (as text) if the sum equals n. Print -1 if none, else join them with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "fact = [1, 1, 2, 6, 24, ...]: fact[d] is d!, computed once.",
+     "For each n, the digit loop adds fact[m % 10] for every digit.",
+     "Note 0! is 1, so a digit 0 adds 1, not 0.",
+     "Keeping the factorials in a list saves recomputing them 10^5 times."
+    ],
+    "why": "Each of the up to 10^5 numbers has at most 6 digits. O(R * d) time for R = B - A + 1 numbers of d digits, and O(1) memory besides the answer list."
+   },
+   "solution": {
+    "python": "fact = [1]\nfor i in range(1, 10):\n    fact.append(fact[-1] * i)\n\nparts = input().split()\na = int(parts[0])\nb = int(parts[1])\nfound = []\nfor n in range(a, b + 1):\n    total = 0\n    m = n\n    while m > 0:\n        total = total + fact[m % 10]\n        m = m // 10\n    if total == n:\n        found.append(str(n))\nif len(found) == 0:\n    print(-1)\nelse:\n    print(\" \".join(found))\n"
+   },
+   "starter": {
+    "python": "# Read A and B and print the strong numbers between them, or -1\n"
+   }
+  },
+  {
+   "id": "py-14-2-q10",
+   "display": "14.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Next prime",
+   "prompt": "Print the smallest prime number that is strictly greater than N.\nInput format: one line with an integer N.\nOutput format: one line with the smallest prime greater than N.\nConstraints: 0 <= N <= 10^9. Time limit: 1 second.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "10\n",
+     "out": "11"
+    },
+    {
+     "in": "13\n",
+     "out": "17"
+    },
+    {
+     "in": "24\n",
+     "out": "29"
+    },
+    {
+     "in": "0\n",
+     "out": "2"
+    },
+    {
+     "in": "1\n",
+     "out": "2"
+    },
+    {
+     "in": "2\n",
+     "out": "3"
+    },
+    {
+     "in": "999999929\n",
+     "out": "999999937"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "1000000007"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "11 is the first prime after 10."
+    },
+    {
+     "test": 1,
+     "why": "Strictly greater: 13 itself does not count, and 14, 15, 16 are not prime, so 17."
+    },
+    {
+     "test": 2,
+     "why": "25, 26, 27 and 28 are not prime; 29 is."
+    }
+   ],
+   "hints": {
+    "idea": "Try N + 1, N + 2, ... and stop at the first prime. Primes are close together, so only a few numbers are tried.",
+    "approach": "A function is_prime(n) with the d * d <= n loop, and a while loop that moves up until is_prime says True.",
+    "outline": "Define is_prime: below 2 False; try d while d * d <= n and return False on a divisor; else True. Read N, start m at N + 1 and add 1 while m is not prime. Print m."
+   },
+   "tutorial": {
+    "steps": [
+     "A function keeps the prime check apart and easy to test.",
+     "return False ends the check at the first divisor.",
+     "For N near 10^9 each check takes about 31623 steps, and only a few numbers are checked: well within 1 second.",
+     "For N = 0 or 1 the next prime is 2."
+    ],
+    "why": "Each check takes about the square root of N steps, and the gap to the next prime is small. O(g * sqrt N) time for a gap of g numbers and O(1) memory."
+   },
+   "mistake": {
+    "text": "Starting at m = N.",
+    "why": "If N is prime the answer would be N itself, but the problem asks for a prime strictly greater than N."
+   },
+   "solution": {
+    "python": "def is_prime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d = d + 1\n    return True\n\nn = int(input())\nm = n + 1\nwhile not is_prime(m):\n    m = m + 1\nprint(m)\n"
+   },
+   "starter": {
+    "python": "# Read N and print the smallest prime greater than N\n"
+   }
+  },
+  {
+   "id": "py-14-2-q11",
+   "display": "Assignment 14.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Number card",
+   "prompt": "Write a function for each check and print a card about a number.\nInput format: one line with an integer N.\nOutput format: six lines.\nDigits: then the number of digits\nDigit sum: then the sum of the digits\nReverse: then the digits reversed (as a number)\nPalindrome: then Yes or No\nArmstrong: then Yes or No\nPrime: then Yes or No\nConstraints: 0 <= N <= 10^6.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "153\n",
+     "out": "Digits: 3\nDigit sum: 9\nReverse: 351\nPalindrome: No\nArmstrong: Yes\nPrime: No"
+    },
+    {
+     "in": "121\n",
+     "out": "Digits: 3\nDigit sum: 4\nReverse: 121\nPalindrome: Yes\nArmstrong: No\nPrime: No"
+    },
+    {
+     "in": "7\n",
+     "out": "Digits: 1\nDigit sum: 7\nReverse: 7\nPalindrome: Yes\nArmstrong: Yes\nPrime: Yes"
+    },
+    {
+     "in": "0\n",
+     "out": "Digits: 1\nDigit sum: 0\nReverse: 0\nPalindrome: Yes\nArmstrong: Yes\nPrime: No"
+    },
+    {
+     "in": "1000000\n",
+     "out": "Digits: 7\nDigit sum: 1\nReverse: 1\nPalindrome: No\nArmstrong: No\nPrime: No"
+    },
+    {
+     "in": "1\n",
+     "out": "Digits: 1\nDigit sum: 1\nReverse: 1\nPalindrome: Yes\nArmstrong: Yes\nPrime: No"
+    },
+    {
+     "in": "997\n",
+     "out": "Digits: 3\nDigit sum: 25\nReverse: 799\nPalindrome: No\nArmstrong: No\nPrime: Yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 digits adding to 9; 351 reversed; not a palindrome; 1 + 125 + 27 = 153, so Armstrong; 153 = 9 * 17, not prime."
+    },
+    {
+     "test": 1,
+     "why": "121 reads the same backwards; 1 + 8 + 1 is 10, not 121; 121 = 11 * 11."
+    },
+    {
+     "test": 2,
+     "why": "A single digit is a palindrome and an Armstrong number, and 7 is prime."
+    }
+   ],
+   "hints": {
+    "idea": "Each line is a small problem you have already solved; give each one its own function.",
+    "approach": "def with return for digits, digit_sum, reverse, armstrong and is_prime; one helper that turns True or False into Yes or No.",
+    "outline": "Write the five functions and yes_no. Read N. Print the six lines, each calling the right function."
+   },
+   "tutorial": {
+    "steps": [
+     "Each function does one job and returns its answer.",
+     "Palindrome needs no new function: compare reverse(n) with n.",
+     "For 0, digits gives 1 because len(str(0)) is 1, and the loops give 0.",
+     "yes_no keeps the Yes and No printing in one place."
+    ],
+    "why": "Each check walks the digits or tries divisors up to the square root. O(sqrt N) time and O(1) memory."
+   },
+   "solution": {
+    "python": "def digits(n):\n    return len(str(n))\n\ndef digit_sum(n):\n    total = 0\n    while n > 0:\n        total = total + n % 10\n        n = n // 10\n    return total\n\ndef reverse(n):\n    rev = 0\n    while n > 0:\n        rev = rev * 10 + n % 10\n        n = n // 10\n    return rev\n\ndef armstrong(n):\n    k = digits(n)\n    total = 0\n    m = n\n    while m > 0:\n        total = total + (m % 10) ** k\n        m = m // 10\n    return total == n\n\ndef is_prime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d = d + 1\n    return True\n\ndef yes_no(ok):\n    if ok:\n        return \"Yes\"\n    return \"No\"\n\nn = int(input())\nprint(\"Digits:\", digits(n))\nprint(\"Digit sum:\", digit_sum(n))\nprint(\"Reverse:\", reverse(n))\nprint(\"Palindrome:\", yes_no(reverse(n) == n))\nprint(\"Armstrong:\", yes_no(armstrong(n)))\nprint(\"Prime:\", yes_no(is_prime(n)))\n"
+   },
+   "starter": {
+    "python": "# Write one function per check, then print the six lines for N\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "chapter": "py-ch12",
+ "finished": true,
+ "problem": {
+  "id": "py-ch12-grand",
+  "display": "Grand assignment 12",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "College results board",
+  "prompt": "Build the results board of a class. Student(name, marks) has total(), max_marks() (100 for each subject), percent(), grade() (by percent: 90 or more A+, 75 or more A, 60 or more B, 40 or more C, else F) and a __str__ like Asha: 215/300, 71.67%, grade B. LabStudent(Student) also has a lab mark out of 50: it calls super().__init__, and overrides total() and max_marks() using super(). Read n, then n lines: theory Asha 70 65 80, or lab Ravi 60 70 25 (the last number of a lab line is the lab mark). Print every student from the highest percent to the lowest (equal percents: names A to Z), then Class average: and the mean percent with 2 decimal places and %, then Lab students: and how many. If n is 0, print only No students.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "3\ntheory Asha 70 65 80\nlab Ravi 60 70 25\ntheory Priya 95 92 90\n",
+    "out": "Priya: 277/300, 92.33%, grade A+\nAsha: 215/300, 71.67%, grade B\nRavi: 155/250, 62.00%, grade B\nClass average: 75.33%\nLab students: 1"
+   },
+   {
+    "in": "2\nlab Kiran 100 50\ntheory Sai 100\n",
+    "out": "Kiran: 150/150, 100.00%, grade A+\nSai: 100/100, 100.00%, grade A+\nClass average: 100.00%\nLab students: 1"
+   },
+   {
+    "in": "3\ntheory Meena 50 50\ntheory Anil 50 50\nlab Zoya 30 10\n",
+    "out": "Anil: 100/200, 50.00%, grade C\nMeena: 100/200, 50.00%, grade C\nZoya: 40/150, 26.67%, grade F\nClass average: 42.22%\nLab students: 1"
+   },
+   {
+    "in": "0\n",
+    "out": "No students"
+   },
+   {
+    "in": "1\nlab K 0 0\n",
+    "out": "K: 0/150, 0.00%, grade F\nClass average: 0.00%\nLab students: 1"
+   },
+   {
+    "in": "4\ntheory D 40\ntheory C 39\nlab B 80 40\ntheory A 75\n",
+    "out": "B: 120/150, 80.00%, grade A\nA: 75/100, 75.00%, grade A\nD: 40/100, 40.00%, grade C\nC: 39/100, 39.00%, grade F\nClass average: 58.50%\nLab students: 1"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Priya has 92.33 percent. Ravi has 155 out of 250 (the lab adds 50 to the most marks), 62 percent. Asha 71.67."
+   },
+   {
+    "test": 1,
+    "why": "Both are at 100 percent, so they are in name order: Kiran before Sai."
+   },
+   {
+    "test": 2,
+    "why": "Meena and Anil both have 50 percent, so Anil comes first. Zoya has 40 out of 150, 26.67 percent: grade F."
+   }
+  ],
+  "hints": {
+   "idea": "Each student describes itself; the child changes only how total and the most marks are worked out.",
+   "approach": "super().total() and super().max_marks() inside LabStudent; a list of (minus percent, name, position) tuples to sort.",
+   "outline": "Write Student with total, max_marks, percent, grade and __str__. Write LabStudent that adds the lab mark to both. Read the lines into a list of objects and count the lab students. If n is 0 print No students. Else sort the tuples, print each student, add up the percents, and print the average and the lab count."
+  },
+  "tutorial": {
+   "steps": [
+    "percent in the parent calls self.total() and self.max_marks(), so a lab student gets its own versions without writing percent again.",
+    "For a lab line, marks[:-1] are the subjects and marks[-1] is the lab mark.",
+    "Sorting tuples puts the smallest first: minus the percent makes the highest percent first, and the name breaks ties A to Z.",
+    "print(s) uses __str__, which shows 2 decimal places with :.2f."
+   ],
+   "why": "Sorting n students is O(n log n) time; the lists take O(n) memory."
+  },
+  "solution": {
+   "python": "class Student:\n    def __init__(self, name, marks):\n        self.name = name\n        self.marks = marks\n\n    def total(self):\n        return sum(self.marks)\n\n    def max_marks(self):\n        return 100 * len(self.marks)\n\n    def percent(self):\n        return self.total() * 100 / self.max_marks()\n\n    def grade(self):\n        p = self.percent()\n        if p >= 90:\n            return \"A+\"\n        elif p >= 75:\n            return \"A\"\n        elif p >= 60:\n            return \"B\"\n        elif p >= 40:\n            return \"C\"\n        return \"F\"\n\n    def __str__(self):\n        return f\"{self.name}: {self.total()}/{self.max_marks()}, {self.percent():.2f}%, grade {self.grade()}\"\n\n\nclass LabStudent(Student):\n    def __init__(self, name, marks, lab):\n        super().__init__(name, marks)\n        self.lab = lab\n\n    def total(self):\n        return super().total() + self.lab\n\n    def max_marks(self):\n        return super().max_marks() + 50\n\n\nn = int(input())\nstudents = []\nlabs = 0\nfor i in range(n):\n    parts = input().split()\n    marks = []\n    for x in parts[2:]:\n        marks.append(int(x))\n    if parts[0] == \"lab\":\n        s = LabStudent(parts[1], marks[:-1], marks[-1])\n        labs = labs + 1\n    else:\n        s = Student(parts[1], marks)\n    students.append(s)\nif n == 0:\n    print(\"No students\")\nelse:\n    rows = []\n    for i in range(n):\n        rows.append((-students[i].percent(), students[i].name, i))\n    total = 0\n    for row in sorted(rows):\n        s = students[row[2]]\n        print(s)\n        total = total + s.percent()\n    print(f\"Class average: {total / n:.2f}%\")\n    print(\"Lab students:\", labs)\n"
+  },
+  "starter": {
+   "python": "# Write class Student and class LabStudent(Student)\n# Read the class, print the board, the average and the lab count\n"
+  }
+ }
+}

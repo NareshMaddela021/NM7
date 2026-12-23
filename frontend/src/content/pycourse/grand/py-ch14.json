@@ -1,0 +1,78 @@
+{
+ "chapter": "py-ch14",
+ "finished": true,
+ "problem": {
+  "id": "py-ch14-grand",
+  "display": "Grand assignment 14",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Placement drive shortlist",
+  "prompt": "A company visits the campus. Input: the first line has n and k. Each of the next n lines has a student: name, branch, CGPA (like 8.5), number of backlogs, and online test score (0 to 100), separated by spaces. A student is eligible with CGPA at least 7.0 and no backlogs. Output: Eligible: e of n. If e is 0, print No one shortlisted and stop. Otherwise print Shortlist: and then the top k eligible students (all of them if fewer than k), one per line as rank. name (branch) score, ranked by score high to low, then CGPA high to low, then name A to Z. Then print Branches: and, for each branch in the shortlist (A to Z), branch: count. Constraints: 1 <= n <= 10^4, 1 <= k <= n.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "6 3\nAsha CSE 8.5 0 92\nRavi ECE 6.8 0 95\nPriya CSE 9.1 0 88\nKiran MECH 7.4 1 90\nMeena EEE 7.0 0 92\nArun ECE 8.0 0 75\n",
+    "out": "Eligible: 4 of 6\nShortlist:\n1. Asha (CSE) 92\n2. Meena (EEE) 92\n3. Priya (CSE) 88\nBranches:\nCSE: 2\nEEE: 1"
+   },
+   {
+    "in": "3 5\nSai CIVIL 7.5 0 60\nDev CSE 8.2 0 70\nLata IT 7.9 0 70\n",
+    "out": "Eligible: 3 of 3\nShortlist:\n1. Dev (CSE) 70\n2. Lata (IT) 70\n3. Sai (CIVIL) 60\nBranches:\nCIVIL: 1\nCSE: 1\nIT: 1"
+   },
+   {
+    "in": "2 2\nRahul CSE 6.9 0 99\nNeha IT 9.5 2 98\n",
+    "out": "Eligible: 0 of 2\nNo one shortlisted"
+   },
+   {
+    "in": "1 1\nAnu CSE 7.0 0 0\n",
+    "out": "Eligible: 1 of 1\nShortlist:\n1. Anu (CSE) 0\nBranches:\nCSE: 1"
+   },
+   {
+    "in": "4 2\nZoya CSE 8.0 0 80\nAmit CSE 8.0 0 80\nBhanu IT 8.0 0 80\nCharan ECE 9.0 0 80\n",
+    "out": "Eligible: 4 of 4\nShortlist:\n1. Charan (ECE) 80\n2. Amit (CSE) 80\nBranches:\nCSE: 1\nECE: 1"
+   },
+   {
+    "in": "5 1\nGopi EEE 7.2 0 85\nHari CSE 6.0 0 100\nIndu ECE 7.1 0 85\nJaya IT 8.8 3 100\nKavya CSE 7.6 0 84\n",
+    "out": "Eligible: 3 of 5\nShortlist:\n1. Gopi (EEE) 85\nBranches:\nEEE: 1"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Ravi (CGPA 6.8) and Kiran (1 backlog) are out. Asha and Meena both scored 92; Asha has the higher CGPA. Priya is third with 88; Arun (75) is left out by k = 3."
+   },
+   {
+    "test": 1,
+    "why": "k is 5 but only 3 are eligible, so all 3 are listed. Dev and Lata both have 70; Dev has the higher CGPA."
+   },
+   {
+    "test": 2,
+    "why": "Rahul is below 7.0 and Neha has backlogs: nobody is eligible."
+   }
+  ],
+  "hints": {
+   "idea": "Three jobs: filter the eligible, sort them with the right tie rules, then count branches.",
+   "approach": "A function for the eligibility rule, a list of tuples, sort with key=lambda, enumerate, and a dictionary.",
+   "outline": "Read n and k. For each student, keep (name, branch, cgpa, score) if eligible. Print the eligible line; stop with No one shortlisted if none. Sort by (-score, -cgpa, name), take the first k, print them with ranks. Count branches in a dictionary and print them A to Z."
+  },
+  "tutorial": {
+   "steps": [
+    "eligible(cgpa, backlogs) holds the rule in one place: cgpa >= 7.0 and backlogs == 0.",
+    "key=lambda p: (-p[3], -p[2], p[0]) sorts score high to low, then CGPA high to low, then name A to Z.",
+    "people[:k] takes the top k, or all of them when there are fewer.",
+    "enumerate(chosen, start=1) gives the rank numbers 1, 2, 3.",
+    "A dictionary counts the shortlisted students per branch; sorted(branches) prints the branches A to Z."
+   ],
+   "why": "One pass to read and filter, one sort of the e eligible students, one pass over the k chosen. O(n + e log e) time and O(n) memory."
+  },
+  "mistake": {
+   "text": "Sorting with reverse=True on (score, cgpa, name)",
+   "why": "That puts equal scores and CGPAs in Z to A name order. Use -score and -cgpa with the name as it is."
+  },
+  "solution": {
+   "python": "def eligible(cgpa, backlogs):\n    return cgpa >= 7.0 and backlogs == 0\n\n\nn, k = [int(x) for x in input().split()]\npeople = []\nfor i in range(n):\n    name, branch, cgpa, backlogs, score = input().split()\n    if eligible(float(cgpa), int(backlogs)):\n        people.append((name, branch, float(cgpa), int(score)))\nprint(f\"Eligible: {len(people)} of {n}\")\nif len(people) == 0:\n    print(\"No one shortlisted\")\nelse:\n    people.sort(key=lambda p: (-p[3], -p[2], p[0]))\n    chosen = people[:k]\n    print(\"Shortlist:\")\n    for rank, p in enumerate(chosen, start=1):\n        print(f\"{rank}. {p[0]} ({p[1]}) {p[3]}\")\n    branches = {}\n    for p in chosen:\n        branches[p[1]] = branches.get(p[1], 0) + 1\n    print(\"Branches:\")\n    for b in sorted(branches):\n        print(f\"{b}: {branches[b]}\")\n"
+  },
+  "starter": {
+   "python": "# Line 1: n and k. Then n lines: name branch cgpa backlogs score.\n# Print Eligible, the Shortlist and the Branches\n"
+  }
+ }
+}
