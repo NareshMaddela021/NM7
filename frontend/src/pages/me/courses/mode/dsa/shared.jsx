@@ -4,8 +4,9 @@
 import { COURSE_LANGS, useCourseLang } from '../../../../../lib/dsacourse/lang';
 
 /** The languages a chapter's code is shown in: Python only in a Python chapter (DSA chapter 1, the Python course),
- *  JavaScript only in a JavaScript chapter (the JavaScript course), else all four. */
-const ONE_LANG = ['python', 'javascript'];
+ *  JavaScript only in a JavaScript chapter (the JavaScript course), prompts only in a prompt chapter (the Prompt
+ *  engineering course), else all four. */
+const ONE_LANG = ['python', 'javascript', 'prompt'];
 export const chapterLangs = (order, n) => {
   const lang = order?.chapters?.find((c) => c.n === n)?.lang;
   return ONE_LANG.includes(lang) ? [lang] : COURSE_LANGS.map((l) => l.id);

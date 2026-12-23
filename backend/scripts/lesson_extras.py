@@ -21,6 +21,7 @@ COURSE_QUESTIONS = ROOT / "frontend" / "src" / "content" / "sqlcourse" / "questi
 DSA_COURSE = ROOT / "frontend" / "src" / "content" / "dsacourse" / "lessons"  # PLAN DSA-BEGINNER course files
 PY_COURSE = ROOT / "frontend" / "src" / "content" / "pycourse" / "lessons"  # PLAN PY: the Python course's files
 JS_COURSE = ROOT / "frontend" / "src" / "content" / "jscourse" / "lessons"  # the JavaScript course's files
+PE_COURSE = ROOT / "frontend" / "src" / "content" / "pecourse" / "lessons"  # the Prompt engineering course's files
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
 TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
 TESTS_NOTE = (
@@ -29,7 +30,7 @@ TESTS_NOTE = (
 )
 # Plan SQL-COURSE-FIX (E16): the courses whose lesson MCQ answers and explanations reach the browser only from the
 # server (app/lessons/steps.py reveal; the build leaves them out of the extras files, frontend vite.config.js)
-REVEALED_BY_SERVER = ("sql", "dsa", "py", "js")
+REVEALED_BY_SERVER = ("sql", "dsa", "py", "js", "pe")
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
@@ -71,8 +72,9 @@ def build() -> dict:
     # PLAN DSA-BEGINNER: a finished DSA course lesson's assignment is its last course question (marked by
     # app/lessons/dsacourse.py), and its intro card is a reading step like SQL's
     # (PLAN PY: the Python course's files the same way; a Chapter 0 lesson has exercises and no assignment)
-    # (and the JavaScript course's, built like the Python course)
-    for f in [*sorted(DSA_COURSE.glob("*.json")), *sorted(PY_COURSE.glob("*.json")), *sorted(JS_COURSE.glob("*.json"))]:
+    # (and the JavaScript and Prompt engineering courses', built like the Python course)
+    code_courses = (DSA_COURSE, PY_COURSE, JS_COURSE, PE_COURSE)
+    for f in [x for d in code_courses for x in sorted(d.glob("*.json"))]:
         x = json.loads(f.read_text(encoding="utf-8"))
         if x.get("finished"):
             out = lessons.setdefault(x["lesson"], {})

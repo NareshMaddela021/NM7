@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -265,6 +265,22 @@ describe('Upload many', () => {
     expect(m.get('14.6').id).toBe('js-14-6');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.1 What JavaScript is.mp4'), fakeFile('video/mp4', 50 * MB, '10.3 reduce.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['js-start-what', 'js-10-3']);
+  });
+
+  it('Prompt engineering: 41 video slots, Start here 0.1 and 0.2, then Chapters 1 to 10, every lesson for Upload many', () => {
+    const rows = peRows();
+    expect(rows).toHaveLength(41);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(41);
+    expect(m.get('0.1').id).toBe('pe-start-what');
+    expect(m.get('0.2').id).toBe('pe-start-how');
+    expect(m.get('1.1').id).toBe('pe-1-1');
+    expect(m.get('2.4').id).toBe('pe-2-4');
+    expect(m.get('7.3').id).toBe('pe-7-3');
+    expect(m.get('9.5').id).toBe('pe-9-5');
+    expect(m.get('10.1').id).toBe('pe-10-1');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.1 What AI, LLMs and chatbots are.mp4'), fakeFile('video/mp4', 50 * MB, '6.4 Prompt injection.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['pe-start-what', 'pe-6-4']);
   });
 
   it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {

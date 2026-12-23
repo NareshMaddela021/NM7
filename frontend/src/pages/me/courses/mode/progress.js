@@ -48,7 +48,7 @@ function loadExamSummary(courseId = COURSE_ID) {
   return examCache.get(courseId);
 }
 function loadSkip(courseId) {
-  if (!CODE.includes(courseId)) return Promise.resolve(false);
+  if (!CODE.includes(courseId) || !SKIPS[courseId]) return Promise.resolve(false); // a course with no quick check skips nothing
   if (!startCache.has(courseId)) startCache.set(courseId, import('../../../../lib/dsacourse/kits').then((m) => m.kitOf(courseId).api.loadStart()).then((r) => !!r?.check?.passed, () => { startCache.delete(courseId); return false; }));
   return startCache.get(courseId);
 }
@@ -56,8 +56,8 @@ function loadSkip(courseId) {
 export const SKIPPED_CHAPTER = 1;
 /** PLAN PY: the code courses (a Start here quick check, a course file per lesson): the chapter each check skips and
  *  the check's id (lib/dsacourse/kits.js says the same; this file stays free of the course files). */
-const CODE = ['dsa', 'py', 'js'];
-const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' }, js: { chapter: 0, check: 'js-start-check' } };
+const CODE = ['dsa', 'py', 'js', 'pe'];
+const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' }, js: { chapter: 0, check: 'js-start-check' } }; // (Prompt engineering: no quick check, nothing skipped)
 /** For tests: forget what was loaded. */
 export const _resetProgress = () => { grandCache.clear(); examCache.clear(); startCache.clear(); questionKinds.clear(); };
 

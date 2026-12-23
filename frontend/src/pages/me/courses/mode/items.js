@@ -72,7 +72,7 @@ function videoTime(vids, id, guess) {
  *  Introduction (topics; SQL yes, DSA no) and its chapter id prefix. Left out: the SQL course.
  *  PLAN PY: cfg.noCode lists the chapters with no code (the Python course's Chapter 0, Before you code): their lessons
  *  have no Assignment, their Practise is named Exercises (picture exercises, or typing tasks in the editor) and the
- *  chapter has no Grand Assignment. */
+ *  chapter has no Grand Assignment. cfg.noGrand: no chapter has one; cfg.practiseName: the Practise item's name. */
 export function buildItems(order, course, vids = {}, cfg = {}) {
   const BASE = cfg.base || SQL_BASE;
   const topics = cfg.topics !== false;
@@ -95,12 +95,13 @@ export function buildItems(order, course, vids = {}, cfg = {}) {
       for (const part of parts) {
         items.push({
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
-          title: lessonItemTitle(part, l, noCode ? 'Exercises' : undefined),
+          title: lessonItemTitle(part, l, noCode ? 'Exercises' : cfg.practiseName), // (practiseName: the Prompt engineering course's Prompt challenges)
           ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : { minutes: itemMinutes(part, l.id) }), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
         });
       }
     }
-    if (!noCode) items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: itemMinutes('grand', ch.n), icon: ICON.grand, path: `${BASE}/grand/${chId}` });
+    // cfg.noGrand: a course with no grand assignments at all (the Prompt engineering course)
+    if (!noCode && !cfg.noGrand) items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: itemMinutes('grand', ch.n), icon: ICON.grand, path: `${BASE}/grand/${chId}` });
     items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: itemMinutes('chquiz', ch.n), icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
   }
   items.push({ key: 'exam', group: 'exam', kind: 'exam', part: 'exam', screen: SCREEN.exam, title: PART_NAME.exam, minutes: ITEM_MINUTES.exam, icon: ICON.exam, path: `${BASE}/exam` });

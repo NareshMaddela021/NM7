@@ -1,12 +1,17 @@
 """Code courses in course mode (PLAN DSA-BEGINNER, PLAN PY): the shared server side of the DSA course
-(app/lessons/dsacourse.py, /api/me/dsacourse), the Python course (app/lessons/pycourse.py, /api/me/pycourse) and the
-JavaScript course (app/lessons/jscourse.py, /api/me/jscourse):
+(app/lessons/dsacourse.py, /api/me/dsacourse), the Python course (app/lessons/pycourse.py, /api/me/pycourse), the
+JavaScript course (app/lessons/jscourse.py, /api/me/jscourse) and the Prompt engineering course
+(app/lessons/pecourse.py, /api/me/pecourse):
 coding problems, grand assignments and the Start here quick check. See dsacourse.py for the API and the records.
 
 One CodeCourse per course holds its settings (the course id, the languages that run in the browser, the quick check
-record and the chapter a passed check skips) and makes the course's router.
+record and the chapter a passed check skips) and makes the course's router. A course with no quick check (Prompt
+engineering) has skip_chapter None: no quick check record, nothing skipped, /start answers no check. A course may
+also mark a result itself instead of trusting the browser's `passed` (`mark`: the Prompt engineering course scores a
+prompt again on the server).
 """
 
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
@@ -49,6 +54,14 @@ class ResultIn(CamelModel):
     passed: bool
     passed_tests: int = Field(0, ge=0, le=500)
     total_tests: int = Field(0, ge=0, le=500)
+    # a prompt challenge (the Prompt engineering course): the prompt text and the browser's token count, scored again on
+    # the server; the other courses never send them
+    prompt: str | None = Field(None, max_length=4000)
+    tokens: int | None = Field(None, ge=0, le=20000)
+
+
+# a course's own marking of a result: (question keys, body) -> (passed, extra fields for the answer)
+Mark = Callable[[dict[str, Any], ResultIn], tuple[bool, dict[str, Any]]]
 
 
 class CheckIn(CamelModel):
@@ -56,12 +69,15 @@ class CheckIn(CamelModel):
 
 
 class CodeCourse:
-    def __init__(self, course: str, run_langs: tuple[str, ...], skip_chapter: str, runs_later: str) -> None:
+    def __init__(self, course: str, run_langs: tuple[str, ...], skip_chapter: str | None, runs_later: str,
+                 mark: Mark | None = None) -> None:  # fmt: skip
         self.course = course
         self.run_langs = run_langs
-        self.quick_check = f"{course}-start-check"
+        # the quick check's record id, None in a course with no quick check (skip_chapter None)
+        self.quick_check = f"{course}-start-check" if skip_chapter else None
         self.skip_chapter = skip_chapter  # the chapter a passed quick check counts as done
         self.runs_later = runs_later  # the message for a language that does not run yet
+        self.mark = mark  # the course's own marking of a result (None: the browser's `passed`)
         self.rate = "dsacourse" if course == "dsa" else f"{course}course"
         self.me = APIRouter(prefix=f"/api/me/{self.rate}", tags=["job seekers"])
         self._routes()
@@ -80,7 +96,9 @@ class CodeCourse:
         return self.keys()["grand"].get(chapter)
 
     def skipped_lessons(self) -> tuple[str, ...]:
-        """The lessons a passed quick check counts as finished."""
+        """The lessons a passed quick check counts as finished (none without a quick check)."""
+        if not self.skip_chapter:
+            return ()
         return C.CODE_CHAPTERS[self.course].get(self.skip_chapter, ())
 
     def lesson_view(self, doc: dict[str, Any] | None, lesson: str) -> dict[str, Any]:
@@ -115,14 +133,16 @@ class CodeCourse:
 
     def check_view(self, doc: dict[str, Any] | None) -> dict[str, Any] | None:
         c = (doc or {}).get("check")
-        if not c:
+        k = self.keys().get("quickCheck")
+        if not c or not k:
             return None
-        k = self.keys()["quickCheck"]
         return {"passed": bool(c.get("passed")), "best": int(c.get("best") or 0), "tries": int(c.get("tries") or 0),
                 "total": len(k["key"]), "pass": int(k["pass"]), "passedAt": ms(c.get("passed_at"))}  # fmt: skip
 
     def mark_check(self, answers: list[int]) -> dict[str, Any]:
-        k = self.keys()["quickCheck"]
+        k = self.keys().get("quickCheck")
+        if not self.quick_check or not k:
+            raise ApiError(404, "not_found", "This course has no quick check.")
         key = list(k["key"])
         if len(answers) != len(key):
             raise ApiError(422, "bad_answers", f"Send an answer for each of the {len(key)} questions.")
@@ -148,6 +168,7 @@ class CodeCourse:
             lesson = q["lesson"]
             await cc._live_lesson(db, lesson)
             cc._runs_here(body.lang)
+            passed, extra = cc.mark(q, body) if cc.mark else (body.passed, {})
             uid, t = auth.user.id, now()
             await cc._limit(db, uid)
             _id = f"{uid}:{lesson}"
@@ -158,7 +179,7 @@ class CodeCourse:
                 "$inc": {f"{p}.tries": 1},
             }
             before = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
-            first = body.passed and not ((before.get("course_questions") or {}).get(qid) or {}).get("solved")
+            first = passed and not ((before.get("course_questions") or {}).get(qid) or {}).get("solved")
             if first:
                 upd["$set"].update({f"{p}.solved": True, f"{p}.solved_at": t})
             await db[LESSON_STEPS].update_one({"_id": _id}, upd, upsert=True)
@@ -175,7 +196,8 @@ class CodeCourse:
                 await db[LESSON_STEPS].update_one({"_id": _id}, {"$set": newly})
                 doc = await db[LESSON_STEPS].find_one({"_id": _id}) or {}
             solved = bool(((doc.get("course_questions") or {}).get(qid) or {}).get("solved"))
-            return {"questionId": qid, "solved": solved, "first": bool(first), "progress": cc.lesson_view(doc, lesson)}
+            return {"questionId": qid, "solved": solved, "first": bool(first), "progress": cc.lesson_view(doc, lesson),
+                    **extra}  # fmt: skip
 
         @me.post("/grand/{chapter}/result")
         async def grand_result(chapter: str, body: ResultIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
@@ -202,11 +224,15 @@ class CodeCourse:
 
         @me.get("/start")
         async def my_start(auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            if not cc.quick_check:
+                return {"check": None, "skips": []}  # a course with no quick check
             doc = await db[LESSON_STEPS].find_one({"_id": f"{auth.user.id}:{cc.quick_check}"})
             return {"check": cc.check_view(doc), "skips": list(cc.skipped_lessons())}
 
         @me.post("/start/check")
         async def take_check(body: CheckIn, auth: CustomerAuth, db: DB) -> dict[str, Any]:
+            if not cc.quick_check:
+                raise ApiError(404, "not_found", "This course has no quick check.")
             uid, t = auth.user.id, now()
             key = f"{cc.rate}-check:{uid}"
             await rate_limit.check(db, key, CHECK_RULES, "Too many tries. Please wait a few minutes.")
@@ -237,7 +263,7 @@ class CodeCourse:
 
 
 def course_module(course: str):
-    """The module of a code course (dsacourse, pycourse or jscourse), or None for another course."""
+    """The module of a code course (dsacourse, pycourse, jscourse or pecourse), or None for another course."""
     if course == "dsa":
         from app.lessons import dsacourse
 
@@ -250,4 +276,8 @@ def course_module(course: str):
         from app.lessons import jscourse
 
         return jscourse
+    if course == "pe":
+        from app.lessons import pecourse
+
+        return pecourse
     return None

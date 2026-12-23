@@ -73,6 +73,7 @@ START: dict[str, tuple[str, ...]] = {
     "dsa": ("dsa-start-what", "dsa-start-how"),
     "py": ("py-start-what", "py-start-how"),
     "js": ("js-start-what", "js-start-how"),  # the JavaScript course's 0.1 and 0.2
+    "pe": ("pe-start-what", "pe-start-how"),  # the Prompt engineering course's 0.1 and 0.2
 }
 
 

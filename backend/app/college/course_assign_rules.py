@@ -45,6 +45,7 @@ COURSE_NAMES = {
     "python": "Python basics",
     "py": "Python",
     "js": "JavaScript",
+    "pe": "Prompt engineering",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",
