@@ -1,0 +1,94 @@
+{
+ "lesson": "py-12-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "class Child(Parent): the child gets all of the parent's methods.",
+   "Add new data in the child's __init__ after super().__init__(...).",
+   "Write a method with the same name in the child to override it.",
+   "super().method() runs the parent's version from inside the child.",
+   "A parent method that calls self.something() uses the child's version for a child object."
+  ],
+  "syntax": [
+   {
+    "code": "class Vehicle:\n    def __init__(self, reg):\n        self.reg = reg\n\n    def wheels(self):\n        return 4\n\n\nclass Auto(Vehicle):\n    def wheels(self):\n        return 3\n\n\nv = Auto(\"AP29\")\nprint(v.reg, v.wheels())",
+    "note": "Shows AP29 3. Auto has no __init__ of its own, so Vehicle's runs and sets reg; Auto overrides wheels."
+   },
+   {
+    "code": "class Phone:\n    def __init__(self, brand):\n        self.brand = brand\n\n\nclass SmartPhone(Phone):\n    def __init__(self, brand, apps):\n        super().__init__(brand)\n        self.apps = apps\n\n\np = SmartPhone(\"Lava\", 12)\nprint(p.brand, p.apps)",
+    "note": "Shows Lava 12. super().__init__(brand) sets brand; the child then adds apps."
+   },
+   {
+    "code": "class Fan:\n    def speed(self):\n        return 3\n\n\nclass TableFan(Fan):\n    def speed(self):\n        return super().speed() + 1\n\n\nprint(TableFan().speed())",
+    "note": "Shows 4. super().speed() gives the parent's 3, and the child adds 1."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A child __init__ without super().__init__(...)",
+    "fix": "The parent's __init__ then never runs and its data is missing (AttributeError later). Call super().__init__ first."
+   },
+   {
+    "mistake": "class Auto(): when you meant class Auto(Vehicle):",
+    "fix": "Without the parent's name in the brackets, Auto gets nothing from Vehicle."
+   },
+   {
+    "mistake": "super.__init__(brand) without the brackets after super",
+    "fix": "Write super().__init__(brand): super is called first, then its __init__."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which line makes Bus a child class of Vehicle?",
+   "options": [
+    "class Vehicle(Bus):",
+    "class Bus(Vehicle):",
+    "class Bus = Vehicle",
+    "class Bus: Vehicle"
+   ],
+   "answer": 1,
+   "explain": "The new class comes first and the parent goes in its round brackets."
+  },
+  {
+   "q": "Vehicle has a method wheels() that gives back 4. Bus is a child of Vehicle and writes no wheels method. What does Bus(\"TS07\").wheels() give?",
+   "options": [
+    "4",
+    "An error: Bus has no wheels",
+    "0"
+   ],
+   "answer": 0,
+   "explain": "A child gets every method of its parent, so Vehicle's wheels runs."
+  },
+  {
+   "q": "Vehicle's wheels() gives 4. Bike is a child of Vehicle and writes its own wheels() that gives 2. What does Bike(\"TS08\").wheels() give?",
+   "options": [
+    "4",
+    "6",
+    "An error: wheels is written twice",
+    "2"
+   ],
+   "answer": 3,
+   "explain": "The child's own method overrides the parent's, so Bike's version runs."
+  },
+  {
+   "q": "In a child's __init__, what does super().__init__(name) do?",
+   "options": [
+    "It makes a second object",
+    "It deletes the parent class",
+    "It runs the parent's __init__ so the parent's part (name) is set up"
+   ],
+   "answer": 2,
+   "explain": "super() reaches the parent, and its __init__ sets the data the parent keeps."
+  },
+  {
+   "q": "A child writes its own __init__ but never calls super().__init__. The parent's __init__ sets self.fare. What happens when a method later uses self.fare?",
+   "options": [
+    "AttributeError: the object has no fare",
+    "fare is 0",
+    "Python calls the parent's __init__ by itself"
+   ],
+   "answer": 0,
+   "explain": "The child's __init__ replaced the parent's, so self.fare was never set."
+  }
+ ]
+}

@@ -1,0 +1,724 @@
+{
+ "lesson": "py-12-6",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A shopping cart drawn as a box holding three smaller item boxes, each with a name, a price and a quantity, and a total at the bottom."
+  },
+  "example": "Before building a house, an engineer draws a plan: which rooms there are, what each is for, and which ones hold the others.",
+  "name": "A small project with classes",
+  "definition": "A whole program planned as a few classes, each with one job, where some objects keep lists of others.",
+  "usedIn": "Shopping apps, library systems, railway booking and college portals: all built from objects like these."
+ },
+ "questions": [
+  {
+   "id": "py-12-6-q1",
+   "display": "12.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Marks register",
+   "prompt": "Write a class Register with an empty list of marks in __init__, add(mark), count() and total(). Read n, then n lines, each with a student's name and mark. Add each mark to one Register. Print Students: and the count, then Total marks: and the total.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nAsha 82\nRavi 67\nPriya 70\n",
+     "out": "Students: 3\nTotal marks: 219"
+    },
+    {
+     "in": "1\nKiran 100\n",
+     "out": "Students: 1\nTotal marks: 100"
+    },
+    {
+     "in": "4\nA 10\nB 20\nC 30\nD 40\n",
+     "out": "Students: 4\nTotal marks: 100"
+    },
+    {
+     "in": "0\n",
+     "out": "Students: 0\nTotal marks: 0"
+    },
+    {
+     "in": "2\nSai 0\nMeena 0\n",
+     "out": "Students: 2\nTotal marks: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 students; 82 + 67 + 70 is 219."
+    },
+    {
+     "test": 1,
+     "why": "One student: the total is that mark."
+    },
+    {
+     "test": 2,
+     "why": "Four marks that add up to 100."
+    }
+   ],
+   "hints": {
+    "idea": "The register keeps the marks; your program only reads and hands them over.",
+    "approach": "self.marks = [] in __init__; add appends; count uses len; total uses sum.",
+    "outline": "Write the class. Make one Register. Read n lines, split each, add int of the mark. Print the two lines."
+   },
+   "tutorial": {
+    "steps": [
+     "self.marks starts empty and grows with each add.",
+     "count returns len(self.marks); total returns sum(self.marks).",
+     "With no students both are 0."
+    ],
+    "why": "One add per student. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Register:\n    def __init__(self):\n        self.marks = []\n\n    def add(self, mark):\n        self.marks.append(mark)\n\n    def count(self):\n        return len(self.marks)\n\n    def total(self):\n        return sum(self.marks)\n\n\nreg = Register()\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    reg.add(int(parts[1]))\nprint(\"Students:\", reg.count())\nprint(\"Total marks:\", reg.total())\n"
+   },
+   "starter": {
+    "python": "# Write class Register with add, count and total\n"
+   }
+  },
+  {
+   "id": "py-12-6-q2",
+   "display": "12.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "One library book",
+   "prompt": "Write a class Book(title) that starts in the library, with borrow() returning Borrowed (or Already out when it is out), give_back() returning Returned (or Not borrowed when it is in), and a __str__ like Gitanjali: in or Gitanjali: out. Read the title, then one line of actions (borrow or return, separated by spaces). Print what each action returns, then print the book.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Gitanjali\nborrow return borrow\n",
+     "out": "Borrowed\nReturned\nBorrowed\nGitanjali: out"
+    },
+    {
+     "in": "Godaan\nborrow borrow\n",
+     "out": "Borrowed\nAlready out\nGodaan: out"
+    },
+    {
+     "in": "Malgudi\nreturn\n",
+     "out": "Not borrowed\nMalgudi: in"
+    },
+    {
+     "in": "Wings\nborrow\n",
+     "out": "Borrowed\nWings: out"
+    },
+    {
+     "in": "Ignited\nborrow return return borrow return\n",
+     "out": "Borrowed\nReturned\nNot borrowed\nBorrowed\nReturned\nIgnited: in"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Out, back in, out again; so it ends out."
+    },
+    {
+     "test": 1,
+     "why": "A book that is out cannot be borrowed again."
+    },
+    {
+     "test": 2,
+     "why": "A book that is in cannot be returned."
+    }
+   ],
+   "hints": {
+    "idea": "The book remembers one thing: is it in or out?",
+    "approach": "A True/False field and two methods that check it first.",
+    "outline": "Write Book with self.inside = True. borrow: if inside, make it False and return Borrowed, else Already out. give_back the other way. Read the title and the actions; for each call the right method and print what it returns. Print the book."
+   },
+   "tutorial": {
+    "steps": [
+     "self.inside keeps the state between calls.",
+     "Each method checks the state before changing it.",
+     "__str__ shows in or out from the same field."
+    ],
+    "why": "One step per action. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Book:\n    def __init__(self, title):\n        self.title = title\n        self.inside = True\n\n    def borrow(self):\n        if self.inside:\n            self.inside = False\n            return \"Borrowed\"\n        return \"Already out\"\n\n    def give_back(self):\n        if self.inside:\n            return \"Not borrowed\"\n        self.inside = True\n        return \"Returned\"\n\n    def __str__(self):\n        if self.inside:\n            return self.title + \": in\"\n        return self.title + \": out\"\n\n\nbook = Book(input())\nfor action in input().split():\n    if action == \"borrow\":\n        print(book.borrow())\n    else:\n        print(book.give_back())\nprint(book)\n"
+   },
+   "starter": {
+    "python": "# Write class Book with borrow, give_back and __str__\n"
+   }
+  },
+  {
+   "id": "py-12-6-q3",
+   "display": "12.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bus seats",
+   "prompt": "Write a class Bus(seats) that keeps how many seats are free, with board(k): when k seats are free, take them and return k boarded, then the free seats and free, like 5 boarded, 35 free; else return Only 3 seats free (with the number) and take none. Read the number of seats, then one line of group sizes. Print what board returns for each group.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "40\n5 30 10\n",
+     "out": "5 boarded, 35 free\n30 boarded, 5 free\nOnly 5 seats free"
+    },
+    {
+     "in": "10\n10 1\n",
+     "out": "10 boarded, 0 free\nOnly 0 seats free"
+    },
+    {
+     "in": "3\n4 2 1 1\n",
+     "out": "Only 3 seats free\n2 boarded, 1 free\n1 boarded, 0 free\nOnly 0 seats free"
+    },
+    {
+     "in": "0\n1\n",
+     "out": "Only 0 seats free"
+    },
+    {
+     "in": "50\n0\n",
+     "out": "0 boarded, 50 free"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 and then 30 fit, leaving 5; a group of 10 does not."
+    },
+    {
+     "test": 1,
+     "why": "A group that fills the bus exactly is fine; then none are free."
+    },
+    {
+     "test": 2,
+     "why": "A group that does not fit takes nothing, so the later small groups still get seats."
+    }
+   ],
+   "hints": {
+    "idea": "The bus remembers its free seats between groups.",
+    "approach": "One field, one method that checks and changes it.",
+    "outline": "Write Bus with self.free. board: if k <= self.free, subtract and return the boarded text, else the Only text. Read the seats and the groups; print board(int(g)) for each group."
+   },
+   "tutorial": {
+    "steps": [
+     "self.free starts at the number of seats.",
+     "board checks k <= self.free before taking any.",
+     "It returns the text; the main program prints it."
+    ],
+    "why": "One call per group. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Bus:\n    def __init__(self, seats):\n        self.free = seats\n\n    def board(self, k):\n        if k <= self.free:\n            self.free = self.free - k\n            return str(k) + \" boarded, \" + str(self.free) + \" free\"\n        return \"Only \" + str(self.free) + \" seats free\"\n\n\nbus = Bus(int(input()))\nfor g in input().split():\n    print(bus.board(int(g)))\n"
+   },
+   "starter": {
+    "python": "# Write class Bus with board(k)\n"
+   }
+  },
+  {
+   "id": "py-12-6-q4",
+   "display": "12.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Water tank",
+   "prompt": "Write a class Tank(capacity) that starts empty, with fill(litres) (never above the capacity), use(litres) (never below 0) and a __str__ like Tank: 300/500 litres. Read the capacity, then n lines like fill 200 or use 50. Print the tank after each line.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "500\n3\nfill 300\nuse 50\nfill 400\n",
+     "out": "Tank: 300/500 litres\nTank: 250/500 litres\nTank: 500/500 litres"
+    },
+    {
+     "in": "100\n2\nuse 10\nfill 100\n",
+     "out": "Tank: 0/100 litres\nTank: 100/100 litres"
+    },
+    {
+     "in": "1000\n2\nfill 1000\nuse 1000\n",
+     "out": "Tank: 1000/1000 litres\nTank: 0/1000 litres"
+    },
+    {
+     "in": "10\n0\n",
+     "out": ""
+    },
+    {
+     "in": "200\n3\nfill 0\nuse 0\nfill 1\n",
+     "out": "Tank: 0/200 litres\nTank: 0/200 litres\nTank: 1/200 litres"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "300 in, 50 out leaves 250; 400 more would be 650, so it stops at 500."
+    },
+    {
+     "test": 1,
+     "why": "Using from an empty tank leaves it at 0."
+    },
+    {
+     "test": 2,
+     "why": "Fill it to the top, then empty it."
+    }
+   ],
+   "hints": {
+    "idea": "The tank keeps its level; the methods keep it between 0 and the capacity.",
+    "approach": "Two methods with a check each, and __str__.",
+    "outline": "Write Tank with capacity and level 0. fill adds and cuts back to capacity; use subtracts and cuts up to 0. Read the lines and call the right method, then print the tank."
+   },
+   "tutorial": {
+    "steps": [
+     "fill: level + litres, but at most the capacity.",
+     "use: level - litres, but at least 0.",
+     "__str__ shows level/capacity."
+    ],
+    "why": "One step per line. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Tank:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.level = 0\n\n    def fill(self, litres):\n        self.level = self.level + litres\n        if self.level > self.capacity:\n            self.level = self.capacity\n\n    def use(self, litres):\n        self.level = self.level - litres\n        if self.level < 0:\n            self.level = 0\n\n    def __str__(self):\n        return \"Tank: \" + str(self.level) + \"/\" + str(self.capacity) + \" litres\"\n\n\ntank = Tank(int(input()))\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"fill\":\n        tank.fill(int(parts[1]))\n    else:\n        tank.use(int(parts[1]))\n    print(tank)\n"
+   },
+   "starter": {
+    "python": "# Write class Tank with fill, use and __str__\n"
+   }
+  },
+  {
+   "id": "py-12-6-q5",
+   "display": "12.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Cart with remove",
+   "prompt": "Write Item(name, price, qty) with cost(), and Cart with a list of items, add(item), remove(name) (takes out the first item with that name and returns True, or returns False) and total(). Read n commands: add Pen 10 3, remove Pen, or total. For remove print Removed Pen or Pen is not in the cart; for total print Total: Rs and the total.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nadd Pen 10 3\nadd Bag 500 1\nremove Pen\ntotal\n",
+     "out": "Removed Pen\nTotal: Rs 500"
+    },
+    {
+     "in": "2\nremove Pen\ntotal\n",
+     "out": "Pen is not in the cart\nTotal: Rs 0"
+    },
+    {
+     "in": "5\nadd Pen 10 1\nadd Pen 10 2\nremove Pen\ntotal\nremove Pen\n",
+     "out": "Removed Pen\nTotal: Rs 20\nRemoved Pen"
+    },
+    {
+     "in": "1\ntotal\n",
+     "out": "Total: Rs 0"
+    },
+    {
+     "in": "3\nadd Book 250 2\ntotal\nremove book\n",
+     "out": "Total: Rs 500\nbook is not in the cart"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The pen is removed, so only the bag is left: 500."
+    },
+    {
+     "test": 1,
+     "why": "An empty cart has nothing to remove and a total of 0."
+    },
+    {
+     "test": 2,
+     "why": "Two Pen items: remove takes out the first (cost 10), so the other one (20) stays until the second remove."
+    }
+   ],
+   "hints": {
+    "idea": "The cart keeps item objects; removing means finding the right one in the list.",
+    "approach": "A loop with a found flag (or a position) inside remove; the list method remove for that object.",
+    "outline": "Write both classes. remove loops over self.items; at the first item with that name it removes that object and returns True; after the loop it returns False. Read each command and call the right method."
+   },
+   "tutorial": {
+    "steps": [
+     "add appends an Item object made from the command.",
+     "remove returns inside the loop at the first match, so only one item goes.",
+     "self.items.remove(item) takes out that exact object.",
+     "Names must match exactly: book is not Book."
+    ],
+    "why": "Each remove looks through the cart. O(n times m) time in the worst case and O(m) memory for m items."
+   },
+   "solution": {
+    "python": "class Item:\n    def __init__(self, name, price, qty):\n        self.name = name\n        self.price = price\n        self.qty = qty\n\n    def cost(self):\n        return self.price * self.qty\n\n\nclass Cart:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def remove(self, name):\n        for item in self.items:\n            if item.name == name:\n                self.items.remove(item)\n                return True\n        return False\n\n    def total(self):\n        s = 0\n        for item in self.items:\n            s = s + item.cost()\n        return s\n\n\ncart = Cart()\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"add\":\n        cart.add(Item(parts[1], int(parts[2]), int(parts[3])))\n    elif parts[0] == \"remove\":\n        if cart.remove(parts[1]):\n            print(\"Removed \" + parts[1])\n        else:\n            print(parts[1] + \" is not in the cart\")\n    else:\n        print(\"Total: Rs\", cart.total())\n"
+   },
+   "starter": {
+    "python": "# Write class Item and class Cart with add, remove and total\n"
+   }
+  },
+  {
+   "id": "py-12-6-q6",
+   "display": "12.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Register: average and topper",
+   "prompt": "Write Student(name, mark) and Register with a list of students, add(student), average() and topper() (the first student with the highest mark). Read n, then n lines of name and mark. Print Average: with 2 decimal places, then Topper: with the topper's name and mark. If n is 0 print only No students.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nAsha 82\nRavi 95\nPriya 70\n",
+     "out": "Average: 82.33\nTopper: Ravi 95"
+    },
+    {
+     "in": "1\nKiran 40\n",
+     "out": "Average: 40.00\nTopper: Kiran 40"
+    },
+    {
+     "in": "4\nSai 88\nMeena 88\nA 1\nB 2\n",
+     "out": "Average: 44.75\nTopper: Sai 88"
+    },
+    {
+     "in": "0\n",
+     "out": "No students"
+    },
+    {
+     "in": "2\nX 0\nY 0\n",
+     "out": "Average: 0.00\nTopper: X 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "82 + 95 + 70 is 247, and 247 / 3 is 82.33. Ravi has the highest mark."
+    },
+    {
+     "test": 1,
+     "why": "One student is the topper and the average."
+    },
+    {
+     "test": 2,
+     "why": "Sai and Meena both have 88; Sai came first."
+    }
+   ],
+   "hints": {
+    "idea": "The register knows all the students, so it can answer both questions.",
+    "approach": "Loops over self.students inside average and topper.",
+    "outline": "Write both classes. average adds the marks and divides by the count. topper keeps the best student and changes it only on a bigger mark. Read the students, then print the two lines, or No students."
+   },
+   "tutorial": {
+    "steps": [
+     "average returns the sum of marks divided by len(self.students).",
+     "topper returns a Student object; print its name and mark.",
+     "Check for 0 students first: dividing by 0 is an error.",
+     "f\"{avg:.2f}\" shows two decimal places."
+    ],
+    "why": "Each method makes one pass. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Student:\n    def __init__(self, name, mark):\n        self.name = name\n        self.mark = mark\n\n\nclass Register:\n    def __init__(self):\n        self.students = []\n\n    def add(self, student):\n        self.students.append(student)\n\n    def average(self):\n        s = 0\n        for st in self.students:\n            s = s + st.mark\n        return s / len(self.students)\n\n    def topper(self):\n        best = self.students[0]\n        for st in self.students:\n            if st.mark > best.mark:\n                best = st\n        return best\n\n\nreg = Register()\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    reg.add(Student(parts[0], int(parts[1])))\nif n == 0:\n    print(\"No students\")\nelse:\n    print(f\"Average: {reg.average():.2f}\")\n    top = reg.topper()\n    print(\"Topper:\", top.name, top.mark)\n"
+   },
+   "starter": {
+    "python": "# Write class Student and class Register with average and topper\n"
+   }
+  },
+  {
+   "id": "py-12-6-q7",
+   "display": "12.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Library catalogue",
+   "prompt": "Write Book(title) with an inside field, and Library with a dictionary of books by title and add(title), borrow(title) and give_back(title), each returning a message. Read n commands: add Gitanjali, borrow Gitanjali or return Gitanjali (one-word titles). Messages: Added T; Borrowed T or T is out; Returned T or T was not borrowed; and No book T for a title not in the library (for borrow and return). Then print Available: and how many books are in, of and the number of books.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\nadd Gitanjali\nadd Godaan\nborrow Gitanjali\nborrow Gitanjali\nreturn Godaan\n",
+     "out": "Added Gitanjali\nAdded Godaan\nBorrowed Gitanjali\nGitanjali is out\nGodaan was not borrowed\nAvailable: 1 of 2"
+    },
+    {
+     "in": "2\nborrow Malgudi\nadd Malgudi\n",
+     "out": "No book Malgudi\nAdded Malgudi\nAvailable: 1 of 1"
+    },
+    {
+     "in": "4\nadd A\nborrow A\nreturn A\nborrow A\n",
+     "out": "Added A\nBorrowed A\nReturned A\nBorrowed A\nAvailable: 0 of 1"
+    },
+    {
+     "in": "0\n",
+     "out": "Available: 0 of 0"
+    },
+    {
+     "in": "3\nadd X\nadd Y\nreturn Z\n",
+     "out": "Added X\nAdded Y\nNo book Z\nAvailable: 2 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Gitanjali goes out once, so the second borrow fails; Godaan was never out. One of two books is in."
+    },
+    {
+     "test": 1,
+     "why": "You cannot borrow a book the library does not have yet."
+    },
+    {
+     "test": 2,
+     "why": "A book can go out again after it comes back."
+    }
+   ],
+   "hints": {
+    "idea": "The library finds a book by its title, then asks or changes that book.",
+    "approach": "A dictionary from title to Book object inside Library.",
+    "outline": "Write Book with inside True. Library keeps self.books = {}. Each method first checks the title is in self.books, then checks inside. available counts books with inside True. Read the commands and print what each method returns, then the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "add makes a Book and stores it under its title.",
+     "borrow and give_back look the book up with self.books[title].",
+     "available loops over the values of the dictionary."
+    ],
+    "why": "One dictionary look-up per command. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Book:\n    def __init__(self, title):\n        self.title = title\n        self.inside = True\n\n\nclass Library:\n    def __init__(self):\n        self.books = {}\n\n    def add(self, title):\n        self.books[title] = Book(title)\n        return \"Added \" + title\n\n    def borrow(self, title):\n        if title not in self.books:\n            return \"No book \" + title\n        book = self.books[title]\n        if not book.inside:\n            return title + \" is out\"\n        book.inside = False\n        return \"Borrowed \" + title\n\n    def give_back(self, title):\n        if title not in self.books:\n            return \"No book \" + title\n        book = self.books[title]\n        if book.inside:\n            return title + \" was not borrowed\"\n        book.inside = True\n        return \"Returned \" + title\n\n    def available(self):\n        count = 0\n        for book in self.books.values():\n            if book.inside:\n                count = count + 1\n        return count\n\n\nlib = Library()\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"add\":\n        print(lib.add(parts[1]))\n    elif parts[0] == \"borrow\":\n        print(lib.borrow(parts[1]))\n    else:\n        print(lib.give_back(parts[1]))\nprint(\"Available:\", lib.available(), \"of\", len(lib.books))\n"
+   },
+   "starter": {
+    "python": "# Write class Book and class Library\n"
+   }
+  },
+  {
+   "id": "py-12-6-q8",
+   "display": "12.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Train reservation",
+   "prompt": "Write a class Train(name, seats) with a list of confirmed passengers and a waiting list, and book(passenger): while seats are left, the passenger is confirmed and it returns like Asha: seat 1; after that it returns like Kiran: waiting 1. Read the train name and seats on one line, then n passenger names. Print what book returns for each, then the train name and Confirmed: with the confirmed names separated by commas and a space (or none), and Waiting: the same way.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Godavari 2\n3\nAsha\nRavi\nKiran\n",
+     "out": "Asha: seat 1\nRavi: seat 2\nKiran: waiting 1\nGodavari\nConfirmed: Asha, Ravi\nWaiting: Kiran"
+    },
+    {
+     "in": "Rajdhani 0\n2\nPriya\nSai\n",
+     "out": "Priya: waiting 1\nSai: waiting 2\nRajdhani\nConfirmed: none\nWaiting: Priya, Sai"
+    },
+    {
+     "in": "Duronto 3\n2\nMeena\nAnil\n",
+     "out": "Meena: seat 1\nAnil: seat 2\nDuronto\nConfirmed: Meena, Anil\nWaiting: none"
+    },
+    {
+     "in": "Local 1\n0\n",
+     "out": "Local\nConfirmed: none\nWaiting: none"
+    },
+    {
+     "in": "Express 1\n4\nA\nB\nC\nD\n",
+     "out": "A: seat 1\nB: waiting 1\nC: waiting 2\nD: waiting 3\nExpress\nConfirmed: A\nWaiting: B, C, D"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two seats go to Asha and Ravi; Kiran is first on the waiting list."
+    },
+    {
+     "test": 1,
+     "why": "No seats at all: everyone waits."
+    },
+    {
+     "test": 2,
+     "why": "Seats are left over, so the waiting list is empty."
+    }
+   ],
+   "hints": {
+    "idea": "The train keeps two lists and the number of seats.",
+    "approach": "book compares len(self.confirmed) with self.seats.",
+    "outline": "Write Train with confirmed = [] and waiting = []. book appends to confirmed while there is room and returns the seat number (the new length), else appends to waiting and returns the waiting number. After the loop print the name and the two lists with \", \".join, or none for an empty list."
+   },
+   "tutorial": {
+    "steps": [
+     "The seat number is the length of confirmed after adding.",
+     "The waiting number is the length of waiting after adding.",
+     "A small method can turn a list into text: none when it is empty."
+    ],
+    "why": "One step per passenger. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Train:\n    def __init__(self, name, seats):\n        self.name = name\n        self.seats = seats\n        self.confirmed = []\n        self.waiting = []\n\n    def book(self, passenger):\n        if len(self.confirmed) < self.seats:\n            self.confirmed.append(passenger)\n            return passenger + \": seat \" + str(len(self.confirmed))\n        self.waiting.append(passenger)\n        return passenger + \": waiting \" + str(len(self.waiting))\n\n\ndef names(people):\n    if len(people) == 0:\n        return \"none\"\n    return \", \".join(people)\n\n\nparts = input().split()\ntrain = Train(parts[0], int(parts[1]))\nn = int(input())\nfor i in range(n):\n    print(train.book(input()))\nprint(train.name)\nprint(\"Confirmed:\", names(train.confirmed))\nprint(\"Waiting:\", names(train.waiting))\n"
+   },
+   "starter": {
+    "python": "# Write class Train with book(passenger)\n"
+   }
+  },
+  {
+   "id": "py-12-6-q9",
+   "display": "12.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Shop stock",
+   "prompt": "Write a class Shop with dictionaries of prices and stock, add(name, price, qty), sell(name, qty) and low_stock(). sell returns Sold 2 Pen for Rs 20 and takes the stock, or No item Pen, or Only 1 Pen left (and sells nothing). Read n items (name price qty), then m sales (name qty). Print what each sale returns, then Sales: Rs and the total sold, then Low stock: and the names with less than 5 left in the order they were added, separated by commas and a space, or none.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\nPen 10 20\nBag 500 3\n3\nPen 2\nBag 1\nBag 5\n",
+     "out": "Sold 2 Pen for Rs 20\nSold 1 Bag for Rs 500\nOnly 2 Bag left\nSales: Rs 520\nLow stock: Bag"
+    },
+    {
+     "in": "1\nRice 60 10\n2\nRice 6\nDal 1\n",
+     "out": "Sold 6 Rice for Rs 360\nNo item Dal\nSales: Rs 360\nLow stock: Rice"
+    },
+    {
+     "in": "2\nA 1 5\nB 2 5\n2\nA 1\nB 5\n",
+     "out": "Sold 1 A for Rs 1\nSold 5 B for Rs 10\nSales: Rs 11\nLow stock: A, B"
+    },
+    {
+     "in": "0\n0\n",
+     "out": "Sales: Rs 0\nLow stock: none"
+    },
+    {
+     "in": "1\nX 100 0\n1\nX 1\n",
+     "out": "Only 0 X left\nSales: Rs 0\nLow stock: X"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen and one Bag sell; 5 bags is more than the 2 left. Bag ends below 5."
+    },
+    {
+     "test": 1,
+     "why": "Rice goes from 10 to 4, which is low. Dal is not sold here."
+    },
+    {
+     "test": 2,
+     "why": "A drops to 4 and B to 0: both are low, in the order they were added."
+    }
+   ],
+   "hints": {
+    "idea": "The shop is one object with all the data; each sale is a method call.",
+    "approach": "Two dictionaries by name, a list of names for the order, and a running sales total.",
+    "outline": "Write Shop with prices = {}, stock = {}, names = [] and sales = 0. sell checks the name, then the stock, then takes the stock and adds to sales. low_stock loops over names. Read the items and sales and print the results."
+   },
+   "tutorial": {
+    "steps": [
+     "add fills both dictionaries and remembers the name's order in a list.",
+     "sell checks in this order: is the item there, is there enough.",
+     "self.sales adds up the money from each sale.",
+     "low_stock builds a list of names with stock below 5."
+    ],
+    "why": "Each sale is a dictionary look-up. O(n + m) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Shop:\n    def __init__(self):\n        self.prices = {}\n        self.stock = {}\n        self.names = []\n        self.sales = 0\n\n    def add(self, name, price, qty):\n        self.prices[name] = price\n        self.stock[name] = qty\n        self.names.append(name)\n\n    def sell(self, name, qty):\n        if name not in self.stock:\n            return \"No item \" + name\n        if qty > self.stock[name]:\n            return \"Only \" + str(self.stock[name]) + \" \" + name + \" left\"\n        self.stock[name] = self.stock[name] - qty\n        money = qty * self.prices[name]\n        self.sales = self.sales + money\n        return \"Sold \" + str(qty) + \" \" + name + \" for Rs \" + str(money)\n\n    def low_stock(self):\n        low = []\n        for name in self.names:\n            if self.stock[name] < 5:\n                low.append(name)\n        return low\n\n\nshop = Shop()\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    shop.add(parts[0], int(parts[1]), int(parts[2]))\nm = int(input())\nfor i in range(m):\n    parts = input().split()\n    print(shop.sell(parts[0], int(parts[1])))\nprint(\"Sales: Rs\", shop.sales)\nlow = shop.low_stock()\nif len(low) == 0:\n    print(\"Low stock: none\")\nelse:\n    print(\"Low stock: \" + \", \".join(low))\n"
+   },
+   "starter": {
+    "python": "# Write class Shop with add, sell and low_stock\n"
+   }
+  },
+  {
+   "id": "py-12-6-q10",
+   "display": "12.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Bank with transfers",
+   "prompt": "Write Account(owner, balance) with a __str__ like Asha: Rs 500, and Bank with a dictionary of accounts and a list of owners in opening order. Read n commands: open Asha 500, deposit Asha 100, withdraw Asha 50, transfer Asha Ravi 200. Print OK after a command that works, No account and the name for an unknown owner (the first unknown one in a transfer), and Not enough money when a withdraw or transfer is more than the balance. After all commands print each account in opening order.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\nopen Asha 500\nopen Ravi 100\ntransfer Asha Ravi 200\nwithdraw Ravi 400\ndeposit Ravi 5\n",
+     "out": "OK\nOK\nOK\nNot enough money\nOK\nAsha: Rs 300\nRavi: Rs 305"
+    },
+    {
+     "in": "3\nopen Kiran 0\ndeposit Priya 10\ntransfer Kiran Priya 0\n",
+     "out": "OK\nNo account Priya\nNo account Priya\nKiran: Rs 0"
+    },
+    {
+     "in": "4\nopen A 10\nopen B 20\nwithdraw A 10\ntransfer B A 21\n",
+     "out": "OK\nOK\nOK\nNot enough money\nA: Rs 0\nB: Rs 20"
+    },
+    {
+     "in": "0\n",
+     "out": ""
+    },
+    {
+     "in": "2\nopen Sai 1000\ntransfer Sai Sai 1000\n",
+     "out": "OK\nOK\nSai: Rs 1000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha sends 200 to Ravi, so Ravi has 300 and cannot take out 400; then he deposits 5."
+    },
+    {
+     "test": 1,
+     "why": "Priya never opened an account, so both commands with her fail."
+    },
+    {
+     "test": 2,
+     "why": "A can take out everything; B has only 20, so 21 is too much."
+    }
+   ],
+   "hints": {
+    "idea": "The bank finds accounts by name; each account knows its balance and how to show itself.",
+    "approach": "A dictionary of Account objects, a list for the order, and checks before each change.",
+    "outline": "Write Account with __str__. Write Bank with accounts = {} and order = []. Each command method returns a message: check the names, then the balance, then change the balances. Read the commands, print each message, then print every account in order."
+   },
+   "tutorial": {
+    "steps": [
+     "open makes an Account and stores it under its owner.",
+     "transfer checks both names first, then the sender's balance.",
+     "A transfer to yourself takes the money out and puts it back.",
+     "print(account) uses __str__ for the final list."
+    ],
+    "why": "One dictionary look-up per command. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\n    def __str__(self):\n        return self.owner + \": Rs \" + str(self.balance)\n\n\nclass Bank:\n    def __init__(self):\n        self.accounts = {}\n        self.order = []\n\n    def open_account(self, owner, amount):\n        self.accounts[owner] = Account(owner, amount)\n        self.order.append(owner)\n        return \"OK\"\n\n    def deposit(self, owner, amount):\n        if owner not in self.accounts:\n            return \"No account \" + owner\n        self.accounts[owner].balance = self.accounts[owner].balance + amount\n        return \"OK\"\n\n    def withdraw(self, owner, amount):\n        if owner not in self.accounts:\n            return \"No account \" + owner\n        acc = self.accounts[owner]\n        if amount > acc.balance:\n            return \"Not enough money\"\n        acc.balance = acc.balance - amount\n        return \"OK\"\n\n    def transfer(self, sender, to, amount):\n        if sender not in self.accounts:\n            return \"No account \" + sender\n        if to not in self.accounts:\n            return \"No account \" + to\n        result = self.withdraw(sender, amount)\n        if result != \"OK\":\n            return result\n        return self.deposit(to, amount)\n\n\nbank = Bank()\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"open\":\n        print(bank.open_account(parts[1], int(parts[2])))\n    elif parts[0] == \"deposit\":\n        print(bank.deposit(parts[1], int(parts[2])))\n    elif parts[0] == \"withdraw\":\n        print(bank.withdraw(parts[1], int(parts[2])))\n    else:\n        print(bank.transfer(parts[1], parts[2], int(parts[3])))\nfor owner in bank.order:\n    print(bank.accounts[owner])\n"
+   },
+   "starter": {
+    "python": "# Write class Account and class Bank\n"
+   }
+  },
+  {
+   "id": "py-12-6-q11",
+   "display": "Assignment 12.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Library project",
+   "prompt": "Build a small library. Member(name) may hold 2 books (limit() returns 2); Staff(Member) overrides limit() to return 4. Each member keeps a list of the books they hold, and __str__ gives like Asha: 1 books. The Library keeps the members, and which titles are out. Read n members (student Asha or staff Ravi), then k titles on one line, then m commands: borrow Asha Gitanjali or return Asha Gitanjali. Messages: No such book; Gitanjali is out; Asha has reached the limit; Asha borrowed Gitanjali; Asha returned Gitanjali; Asha does not have Gitanjali. At the end print each member, then Books in: and the number of titles not out.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\nstudent Asha\nstaff Ravi\n3\nGitanjali Godaan Malgudi\n5\nborrow Asha Gitanjali\nborrow Ravi Gitanjali\nborrow Asha Godaan\nborrow Asha Malgudi\nreturn Asha Gitanjali\n",
+     "out": "Asha borrowed Gitanjali\nGitanjali is out\nAsha borrowed Godaan\nAsha has reached the limit\nAsha returned Gitanjali\nAsha: 1 books\nRavi: 0 books\nBooks in: 2"
+    },
+    {
+     "in": "1\nstaff Priya\n2\nA B\n4\nborrow Priya A\nborrow Priya B\nborrow Priya C\nreturn Priya C\n",
+     "out": "Priya borrowed A\nPriya borrowed B\nNo such book\nNo such book\nPriya: 2 books\nBooks in: 0"
+    },
+    {
+     "in": "2\nstudent Sai\nstudent Meena\n1\nWings\n4\nreturn Sai Wings\nborrow Meena Wings\nreturn Sai Wings\nreturn Meena Wings\n",
+     "out": "Sai does not have Wings\nMeena borrowed Wings\nSai does not have Wings\nMeena returned Wings\nSai: 0 books\nMeena: 0 books\nBooks in: 1"
+    },
+    {
+     "in": "1\nstudent K\n1\nX\n0\n",
+     "out": "K: 0 books\nBooks in: 1"
+    },
+    {
+     "in": "1\nstaff Anil\n5\nB1 B2 B3 B4 B5\n6\nborrow Anil B1\nborrow Anil B2\nborrow Anil B3\nborrow Anil B4\nborrow Anil B5\nreturn Anil B2\n",
+     "out": "Anil borrowed B1\nAnil borrowed B2\nAnil borrowed B3\nAnil borrowed B4\nAnil has reached the limit\nAnil returned B2\nAnil: 3 books\nBooks in: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Gitanjali is out when Ravi asks. Asha reaches her limit of 2, then returns one."
+    },
+    {
+     "test": 1,
+     "why": "C is not in the library, for borrowing or returning."
+    },
+    {
+     "test": 2,
+     "why": "Sai never had Wings; Meena borrows it and gives it back."
+    }
+   ],
+   "hints": {
+    "idea": "Members know their books and their limit; the library knows which titles exist and which are out.",
+    "approach": "Member and Staff(Member) with limit(); Library with a dictionary of members, a list of titles, and a list of titles that are out.",
+    "outline": "Write Member (books = [], limit, __str__) and Staff. Write Library with borrow and give_back that check, in order: the book exists, it is not out, the member is under the limit. Read members, titles and commands; print each message; print each member and Books in."
+   },
+   "tutorial": {
+    "steps": [
+     "Staff overrides only limit, so every other method is shared.",
+     "borrow checks the title, then whether it is out, then len(member.books) < member.limit().",
+     "give_back checks that the member really holds the title.",
+     "Books in is the number of titles minus the number out."
+    ],
+    "why": "Each command looks through short lists. O(m times k) time in the worst case and O(n + k) memory."
+   },
+   "solution": {
+    "python": "class Member:\n    def __init__(self, name):\n        self.name = name\n        self.books = []\n\n    def limit(self):\n        return 2\n\n    def __str__(self):\n        return self.name + \": \" + str(len(self.books)) + \" books\"\n\n\nclass Staff(Member):\n    def limit(self):\n        return 4\n\n\nclass Library:\n    def __init__(self, titles):\n        self.titles = titles\n        self.out = []\n        self.members = {}\n        self.order = []\n\n    def add_member(self, member):\n        self.members[member.name] = member\n        self.order.append(member.name)\n\n    def borrow(self, name, title):\n        member = self.members[name]\n        if title not in self.titles:\n            return \"No such book\"\n        if title in self.out:\n            return title + \" is out\"\n        if len(member.books) >= member.limit():\n            return name + \" has reached the limit\"\n        member.books.append(title)\n        self.out.append(title)\n        return name + \" borrowed \" + title\n\n    def give_back(self, name, title):\n        member = self.members[name]\n        if title not in self.titles:\n            return \"No such book\"\n        if title not in member.books:\n            return name + \" does not have \" + title\n        member.books.remove(title)\n        self.out.remove(title)\n        return name + \" returned \" + title\n\n\nn = int(input())\npeople = []\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"staff\":\n        people.append(Staff(parts[1]))\n    else:\n        people.append(Member(parts[1]))\nk = int(input())\nlib = Library(input().split())\nfor p in people:\n    lib.add_member(p)\nm = int(input())\nfor i in range(m):\n    parts = input().split()\n    if parts[0] == \"borrow\":\n        print(lib.borrow(parts[1], parts[2]))\n    else:\n        print(lib.give_back(parts[1], parts[2]))\nfor name in lib.order:\n    print(lib.members[name])\nprint(\"Books in:\", len(lib.titles) - len(lib.out))\n"
+   },
+   "starter": {
+    "python": "# Write class Member, class Staff(Member) and class Library\n"
+   }
+  }
+ ]
+}

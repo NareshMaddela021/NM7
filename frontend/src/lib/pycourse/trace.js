@@ -34,11 +34,28 @@ def value(v):
         mode = str(getattr(v, "mode", "r"))
         how = "adding to" if "a" in mode else "writing" if "w" in mode else "reading"
         return "file " + str(getattr(v, "name", "")) + " (open for " + how + ")"
+    if hasattr(v, "__dict__") and not isinstance(v, (types.ModuleType, types.FunctionType, type, BaseException)):
+        # an object of the student's own class (Chapter 12): its class and fields, never <... object at 0x7f...>
+        cls = type(v)
+        if cls.__str__ is not object.__str__:
+            return str(v)
+        fields = ", ".join(k + "=" + repr(x) for k, x in vars(v).items() if not k.startswith("_"))
+        return cls.__name__ + "(" + fields + ")"
     return repr(v)
 
 def names(f):
-    return [[k, value(v)] for k, v in f.f_locals.items()
-            if not k.startswith("__") and not isinstance(v, (types.ModuleType, types.FunctionType, type))]
+    seen = f.f_locals
+    top = getattr(getattr(f, "f_code", None), "co_name", "<module>") == "<module>" and hasattr(f, "f_globals")
+    if top:
+        # the program's own variables (f_globals, the same in every Python), then a list comprehension's loop name while
+        # it runs (Python 3.12 and 3.13 differ in what f_locals gives inside one, so it never decides alone)
+        seen = dict(f.f_globals)
+        for k, v in f.f_locals.items():
+            if k not in seen:
+                seen[k] = v
+    return [[k, value(v)] for k, v in seen.items()
+            if not k.startswith("__") and not isinstance(v, (types.ModuleType, types.FunctionType, type))
+            and not (top and k in ("input",))]
 
 def screen():
     text = out.getvalue()
