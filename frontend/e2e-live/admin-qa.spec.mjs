@@ -67,7 +67,7 @@ test('search failures, audit log filter and details, settings validation', async
 
   // settings: a bad value is explained under the field; the server still checks
   await page.goto('/admin/settings');
-  const price = page.getByLabel('Fix it yourself price in rupees') // Expert rewrite's price is hidden (not sold any more);
+  const price = page.getByLabel('Fix it yourself price in rupees'); // Expert rewrite's price is hidden (not sold any more)
   await expect(price).toHaveAttribute('inputmode', 'numeric');
   await price.fill('');
   await expect(page.getByText('Enter a whole number of rupees')).toBeVisible();
