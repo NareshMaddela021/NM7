@@ -25,6 +25,19 @@ describe.skipIf(!python)('the recorder', () => {
     const { frames } = run('print("a")\nprnt("b")\n');
     expect(frames.at(-1).views[0].error).toBe("Line 2: NameError: name 'prnt' is not defined");
   });
+  it('keeps every variable in view while a list comprehension runs, the same in Python 3.12 and 3.13', () => {
+    const { frames } = run('prices = [40, 15]\nfor p in prices:\n    x = p\nq = [p + 5 for p in prices]\nprint(q)\n');
+    expect(frames.filter((f) => f.line === 'L2').map((f) => f.vars.find(([k]) => k === 'p')?.[1])).toEqual([40, 15, 15]);
+    for (const f of frames.filter((x) => x.line === 'L4')) expect(f.vars.map(([k]) => k)).toEqual(expect.arrayContaining(['prices', 'x', 'p']));
+    expect(frames.at(-1).vars).toContainEqual(['q', [45, 20]]);
+  });
+  it('shows an object of a class by its fields or its own __str__, never a memory address', () => {
+    const { frames } = run('class S:\n    def __init__(self, n):\n        self.n = n\n\ns = S(3)\nprint(s.n)\n');
+    expect(frames.at(-1).vars).toContainEqual(['s', 'S(n=3)']);
+    const opened = run('f = open("m.txt")\nf.close()\n', '', { 'm.txt': '1\n' }).frames;
+    expect(opened[0].vars).toContainEqual(['f', 'file m.txt (open for reading)']);
+    expect(opened.at(-1).vars).toContainEqual(['f', 'file m.txt (closed)']);
+  });
   it('finds the one wrong line of a trap program', () => {
     expect(bugOf('a = 1\nprint(a)', 'a = 1\nprint("a")')).toEqual({ key: 'L2', text: { python: 'print("a")' } });
     expect(() => bugOf('a = 1', 'a = 2\nb = 3')).toThrow();

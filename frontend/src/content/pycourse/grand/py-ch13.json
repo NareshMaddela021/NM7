@@ -1,0 +1,70 @@
+{
+ "chapter": "py-ch13",
+ "finished": true,
+ "problem": {
+  "id": "py-ch13-grand",
+  "display": "Grand assignment 13",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Placement shortlist",
+  "prompt": "A company visits the college. Line 1 has student names, line 2 their CGPA (like 8.4) and line 3 their number of backlogs, in the same order. Line 4 has the lowest CGPA the company accepts. A student is shortlisted when the CGPA is at least that and there are no backlogs. Print the shortlist, numbered from 1, like 1. Priya 9.1, from the highest CGPA to the lowest (equal CGPA: names A to Z), with the CGPA to 1 decimal place. Then print Shortlisted: 3 of 5 (how many of how many). Then print Initials: and, from a dictionary comprehension, how many shortlisted names start with each letter, like A=1 P=2, letters A to Z. If no one is shortlisted, print No one shortlisted and then Shortlisted: 0 of n, and no Initials line.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "Asha Ravi Priya Kiran Meena\n8.4 7.2 9.1 8.9 9.1\n0 0 0 1 0\n7.5\n",
+    "out": "1. Meena 9.1\n2. Priya 9.1\n3. Asha 8.4\nShortlisted: 3 of 5\nInitials: A=1 M=1 P=1"
+   },
+   {
+    "in": "Sai Om\n6.5 7.0\n0 2\n7.0\n",
+    "out": "No one shortlisted\nShortlisted: 0 of 2"
+   },
+   {
+    "in": "Anu Arjun Bala\n8 8 9.5\n0 0 0\n8\n",
+    "out": "1. Bala 9.5\n2. Anu 8.0\n3. Arjun 8.0\nShortlisted: 3 of 3\nInitials: A=2 B=1"
+   },
+   {
+    "in": "Lalit\n10\n0\n10\n",
+    "out": "1. Lalit 10.0\nShortlisted: 1 of 1\nInitials: L=1"
+   },
+   {
+    "in": "Pavan Priya Pooja Ravi\n7.5 7.5 9.0 6.0\n0 0 0 0\n6.0\n",
+    "out": "1. Pooja 9.0\n2. Pavan 7.5\n3. Priya 7.5\n4. Ravi 6.0\nShortlisted: 4 of 4\nInitials: P=3 R=1"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Kiran has a backlog and Ravi is below 7.5. Meena and Priya both have 9.1, so Meena (M before P) comes first. Then Asha 8.4."
+   },
+   {
+    "test": 1,
+    "why": "Sai is below 7.0, and Om has 2 backlogs, so no one is shortlisted."
+   },
+   {
+    "test": 2,
+    "why": "Anu and Arjun both have 8.0 and are in A to Z order. Two names start with A and one with B."
+   }
+  ],
+  "hints": {
+   "idea": "Four jobs: pair up the columns, keep the eligible students, sort them, then number and count them.",
+   "approach": "zip the three lists; filter with a lambda; sorted with key=lambda s: (-s[1], s[0]); enumerate with start=1; a dictionary comprehension for the letters.",
+   "outline": "Read the names, the CGPAs with map(float, ...) and the backlogs with map(int, ...), then the cut-off. students is list(zip(...)). ok is the filter of students with cgpa >= cut and backlogs == 0. Sort ok. If it is empty print the message; else print each with enumerate, then the count line and the letter counts."
+  },
+  "tutorial": {
+   "steps": [
+    "list(zip(names, cgpas, backlogs)) makes one (name, cgpa, backlogs) group per student.",
+    "filter with lambda s: s[1] >= cut and s[2] == 0 keeps the eligible ones.",
+    "sorted with key=lambda s: (-s[1], s[0]) puts the best CGPA first and equal ones A to Z.",
+    "enumerate(..., start=1) numbers the shortlist; f\"{cgpa:.1f}\" shows one decimal place.",
+    "The set of first letters, sorted, gives the keys of the comprehension {c: count for c in letters}."
+   ],
+   "why": "A filter and a sort of n students, then a count per letter. O(n log n) time and O(n) memory."
+  },
+  "solution": {
+   "python": "names = input().split()\ncgpas = list(map(float, input().split()))\nbacklogs = list(map(int, input().split()))\ncut = float(input())\nstudents = list(zip(names, cgpas, backlogs))\nok = list(filter(lambda s: s[1] >= cut and s[2] == 0, students))\nok = sorted(ok, key=lambda s: (-s[1], s[0]))\nif len(ok) == 0:\n    print(\"No one shortlisted\")\nelse:\n    for rank, s in enumerate(ok, start=1):\n        print(f\"{rank}. {s[0]} {s[1]:.1f}\")\nprint(f\"Shortlisted: {len(ok)} of {len(students)}\")\nif len(ok) > 0:\n    firsts = [s[0][0] for s in ok]\n    counts = {c: firsts.count(c) for c in sorted(set(firsts))}\n    print(\"Initials:\", \" \".join([f\"{c}={n}\" for c, n in counts.items()]))\n"
+  },
+  "starter": {
+   "python": "# Read the names, CGPAs, backlogs and the cut-off\n# Print the shortlist, the count and the letter counts\n"
+  }
+ }
+}
