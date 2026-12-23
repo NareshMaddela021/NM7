@@ -9,7 +9,7 @@ import { adminLogin, seed } from './helpers.mjs';
 import { SIZES, call, json } from './college.mjs';
 
 const OUT = process.env.SHOTS_DIR || 'shots';
-const TABS = [['overview', 'Overview'], ['jobs', 'Jobs'], ['applicants', 'Applicants'], ['hire', 'Hire now'], ['programs', 'Internships & projects'],
+const TABS = [['overview', 'Overview'], ['jobs', 'Jobs'], ['applicants', 'Applicants'], ['hire', 'Hire now'],
   ['pool', 'Talent pool'], ['team', 'Team'], ['page', 'Company page'], ['settings', 'Settings'], ['security', 'Security'], ['activity', 'Activity']];
 
 test.skip(!process.env.SHOTS, 'screenshots only in the shots workflow');

@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { PRICING } from '../../lib/pricing';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { CompanyTerms, Contact, DeliveryPolicy, ExpertTerms, Privacy, RefundPolicy, Terms } from './Legal';
+import { CompanyTerms, Contact, DeliveryPolicy, Privacy, RefundPolicy, Terms } from './Legal';
 import SiteFooter from '../../components/SiteFooter';
 import { LEGAL, LEGAL_UPDATED, missingLegal } from '../../lib/legal';
 
 const html = (C) => renderToStaticMarkup(<MemoryRouter><C /></MemoryRouter>);
-const PAGES = { Terms, Privacy, RefundPolicy, DeliveryPolicy, ExpertTerms, CompanyTerms, Contact };
+const PAGES = { Terms, Privacy, RefundPolicy, DeliveryPolicy, CompanyTerms, Contact }; // Expert terms left (23 Dec 2026)
 
 describe('legal pages', () => {
   it.each(Object.entries(PAGES))('%s shows no [placeholder] brackets and no empty separators', (_, C) => {
@@ -41,7 +41,7 @@ describe('legal pages', () => {
     const terms = html(Terms);
     expect(terms).not.toMatch(/₹\d/);
     expect(terms).toContain('Nm7 is not selling anything right now');
-    expect(terms).toContain('Expert rewrites and Career Launch are paused for new orders.');
+    expect(terms).not.toMatch(/[Ee]xpert/); // no expert orders any more (23 Dec 2026)
     const refund = html(RefundPolicy);
     expect(refund).not.toMatch(/₹\d/);
     expect(refund).toContain('The rules below cover orders already paid');
@@ -65,9 +65,9 @@ describe('legal pages', () => {
     expect(contact).not.toMatch(/Phone/);
   });
 
-  it('Terms, Privacy, Refunds and Company terms share one "Last updated" date; Delivery and Expert terms keep theirs', () => {
+  it('Terms, Privacy, Refunds and Company terms share one "Last updated" date; Delivery keeps its own', () => {
     for (const C of [Terms, Privacy, RefundPolicy, CompanyTerms]) expect(html(C)).toContain(`Last updated · ${LEGAL_UPDATED}`);
-    for (const C of [DeliveryPolicy, ExpertTerms]) expect(html(C)).toContain(`Last updated · ${LEGAL.updated}`);
+    expect(html(DeliveryPolicy)).toContain(`Last updated · ${LEGAL.updated}`);
   });
   it('the registered office, the named Grievance Officer and Bengaluru courts are on Terms, Privacy and Company terms', () => {
     for (const C of [Terms, Privacy, CompanyTerms]) {
@@ -98,9 +98,10 @@ describe('legal pages', () => {
     expect(out).toContain('Terms for companies and colleges');
     for (const p of ['Posting jobs', 'Never ask candidates for money', 'Candidate data: only for hiring', 'Never sell, rent or give candidate data', 'Drive days and colleges', 'Demo accounts', 'Job removal', 'Plans and payments']) expect(out).toContain(p);
   });
-  it('the footer links Company terms right after Expert terms', () => {
+  it('the footer links Company terms right after Delivery; no Expert terms (Expert rewrite left, 23 Dec 2026)', () => {
     const out = renderToStaticMarkup(<MemoryRouter><SiteFooter /></MemoryRouter>);
-    expect(out).toMatch(/<a href="\/expert-terms"[^>]*>Expert terms<\/a><a href="\/company-terms"[^>]*>Company terms<\/a>/);
+    expect(out).toMatch(/<a href="\/delivery-policy"[^>]*>Delivery<\/a><a href="\/company-terms"[^>]*>Company terms<\/a>/);
+    expect(out).not.toContain('Expert terms');
   });
   it('Refunds: company features are free and organization plans have their own rules', () => {
     const out = html(RefundPolicy);

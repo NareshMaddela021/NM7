@@ -1,4 +1,5 @@
-// Legal pages: Terms, Privacy, Refunds & cancellation, Delivery, Expert terms, Terms for companies and colleges, Contact.
+// Legal pages: Terms, Privacy, Refunds & cancellation, Delivery, Terms for companies and colleges, Contact. (Expert
+// terms left with Expert rewrite, 23 Dec 2026; /expert-terms opens the Terms.)
 // Plain wording; a lawyer may still review it. Business details come from src/lib/legal.js; a sentence whose detail
 // is still empty is left out. Lines starting "?? " are business decisions to confirm (tagged in the preview only).
 import { PageArt } from '../../components/PageHero';
@@ -9,7 +10,7 @@ import Header from '../../components/Header';
 import SiteFooter from '../../components/SiteFooter';
 import { LEGAL as L, LEGAL_UPDATED, join, missingLegal } from '../../lib/legal';
 import { LIVE } from '../../services/http';
-import { PLANS, ADDONS, PROMISES, FEES, inr, pricesShown } from '../../lib/pricing';
+import { PLANS, PROMISES, inr, pricesShown } from '../../lib/pricing';
 import { showPhone } from '../../lib/phone';
 
 const PREVIEW = !LIVE && import.meta.env.VITE_PREVIEW === '1';
@@ -78,12 +79,11 @@ const helperLink = <Link key="ph" to="/privacy#extension">Privacy Policy, sectio
 // While Admin > Settings > Pricing visible is off nothing is sold: the pages say so instead of listing prices.
 const FREE_SERVICES = 'PDF and Word downloads, every template, AI line fixes, the live ATS score, cover letters, share links, and the Tailor, Interview and LinkedIn packs: free for now, with a fair daily limit on AI use per person.';
 const NOTHING_SOLD = 'Nm7 is not selling anything right now. If we start charging again, we will show the price and its refund rules before you pay.';
-const priceTag = (p) => (pricesShown() ? ` (${inr(p)})` : '');
 
 export function Terms() {
   const shown = pricesShown();
   return <Page updated={LEGAL_UPDATED} title="Terms of Service" intro={`These terms are an agreement between you and ${L.company}, which runs Nm7 at ${L.site}. By creating an account or buying a service you accept them.`} sections={[
-    ['Who we are', [`${L.company} runs ${L.brands}. Nm7 is a job site: it helps job seekers find jobs, apply, prove their skills and improve their resumes with free tools, paid tools and verified human experts, and it helps companies and colleges hire and place people.${L.address ? ` Registered office: ${L.address}.` : ''}`]],
+    ['Who we are', [`${L.company} runs ${L.brands}. Nm7 is a job site: it helps job seekers find jobs, apply, prove their skills and improve their resumes with free and paid tools, and it helps companies and colleges hire and place people.${L.address ? ` Registered office: ${L.address}.` : ''}`]],
     ['Who can use Nm7', ['You must be 18 or older. If you are younger, a parent or guardian must agree to these terms and to our Privacy Policy for you.', 'Give true details when you sign up, keep your password private and tell us at once if someone else uses your account. One person, one account.']],
     ['Our services', [[
       'The job board, Ready to join, skill checks and the Nm7 Apply helper (free).',
@@ -91,18 +91,9 @@ export function Terms() {
       `Free resume scan and the resume builder.`,
       ...(shown ? [
         `${PLANS.diy.name} — ${inr(PLANS.diy.price)}: ${PLANS.diy.blurb}.`,
-        `${PLANS.expert.name} — ${inr(PLANS.expert.price)}: ${PLANS.expert.blurb}.`,
-        `${PLANS.launch.name} — ${inr(PLANS.launch.price)}: ${PLANS.launch.blurb}.`,
-        `Add-ons: ${Object.values(ADDONS).map((a) => `${a.name} (${inr(a.price)})`).join(', ')}.`,
-      ] : [FREE_SERVICES, 'Expert rewrites and Career Launch are paused for new orders.']),
+      ] : [FREE_SERVICES]),
     ], 'What each plan includes is shown on the page where you buy it. That description is part of these terms. Auto Apply 2.0 is live for everyone; some skill-check and vetting features are still being tested and may not be on for your account yet.', <>Companies and colleges also follow our {companyTermsLink}.</>]],
-    ['Prices and payment', shown ? [`Prices are in Indian rupees and include GST. You pay through ${PROMISES.paymentProvider} by UPI, card, netbanking or wallet; we never see your card, UPI or bank details.`, 'A GST invoice is emailed to you after each payment and stays in My orders. Upgrades charge only the difference between plans.'] : [NOTHING_SOLD, 'If you paid before, your GST invoice stays in My orders.']],
-    ['How expert orders work', [[
-      `After payment, a verified expert in your field accepts the order and you answer a few intake questions.`,
-      `Your first draft arrives within ${PROMISES.delivery} of completing the intake questions.`,
-      'You comment on the draft; the expert revises it. When you are happy, you approve the final.',
-      `If you don’t respond, a delivered final is approved automatically after ${PROMISES.autoApproveDays}.`,
-    ]]],
+    ['Prices and payment', shown ? [`Prices are in Indian rupees and include GST. You pay through ${PROMISES.paymentProvider} by UPI, card, netbanking or wallet; we never see your card, UPI or bank details.`, 'A GST invoice is emailed to you after each payment and stays in My orders.'] : [NOTHING_SOLD, 'If you paid before, your GST invoice stays in My orders.']],
     ['The job board', ['Jobs on Nm7 are posted by companies on Nm7 or come from companies’ own careers pages. We check new jobs for scam signs and unfair wording, but we cannot promise that every job is real or still open. The hiring decision is always the company’s.', 'You never have to pay anyone to apply for a job on Nm7. If a company asks you for money, do not pay: report the job from its page or write to us.']],
     ['Auto Apply', [
       'Auto Apply is off until you turn it on, set your rules (roles, cities, salary, job types and a daily limit) and agree that Nm7 may apply for you and share your profile with those companies.',
@@ -127,13 +118,12 @@ export function Terms() {
     ['Ready to join and company invites', ['When you turn on Ready to join, verified companies hiring now can see your profile and invite you. Your phone number and email are shown to a company only after you accept its invite. You can pause it or turn it off at any time.']],
     ['Nm7 Apply helper', [<>The Nm7 Apply helper is our free Chrome extension. It fills a company’s application form from your Nm7 apply kit, only when you tap Fill. It never presses Submit or Next: you check the form and send it yourself, and you are responsible for what you send, including any answer it drafted that you chose to use. It does nothing on job boards. What it does with your data is in our {helperLink}.</>]],
     ['Students and colleges', ['If you join your college’s (or another organization’s) group on Nm7 with its join code, you share the resume you choose and the details the group asks for with that organization, for printing and placement support. You can change the shared resume, or leave the group, at any time.', <>Colleges and organizations must follow our {companyTermsLink}.</>]],
-    ['What we promise — and what we don’t', ['We promise a resume written to the standard described for your plan, on time. We do not promise interviews, job offers or any particular result from employers or their tracking systems; those decisions are theirs.', 'ATS scores, match scores and keyword matches on Nm7 are our own guidance, not a score any employer uses.']],
-    ['Your content', ['You own your resume and everything you upload. You let us store, process and show it only to provide the service — for example, to your assigned expert, to companies you apply to or that you let see you, to your college if you join its group, to the share link you turn on, and to our tools that check and format it.', 'Only give us information that is true and that you are allowed to share. Do not ask an expert to invent degrees, jobs or skills; experts will refuse.']],
-    ['Experts', ['Experts are independent professionals we verify through a profile review and a test task. They are not our employees. They must keep your resume confidential and may not contact you outside Nm7.']],
+    ['What we promise — and what we don’t', ['We promise the tools described for what you buy. We do not promise interviews, job offers or any particular result from employers or their tracking systems; those decisions are theirs.', 'ATS scores, match scores and keyword matches on Nm7 are our own guidance, not a score any employer uses.']],
+    ['Your content', ['You own your resume and everything you upload. You let us store, process and show it only to provide the service — for example, to companies you apply to or that you let see you, to your college if you join its group, to the share link you turn on, and to our tools that check and format it.', 'Only give us information that is true and that you are allowed to share.']],
     ['AI features', ['Some tools suggest wording, tailor your resume, grade answers or read replies automatically. Suggestions can be wrong — read them before you use them. You are responsible for what your resume says. An AI grade can be checked again by a person if you ask.']],
     ['Share links', ['If you turn on a share link, anyone with the link can view and download that resume until you turn it off. You can hide your phone number on the link.']],
     ['Refunds', [<>Refunds follow our <Link key="r" to="/refund-policy">Refund &amp; Cancellation Policy</Link>.</>]],
-    ['Things you must not do', [['Break the law, or upload content that is false, abusive or belongs to someone else.', 'Cheat on a skill check or another check, or help someone else cheat.', 'Try to get around payments, scrape the site or access other people’s accounts.', 'Pay an expert outside Nm7 for an order that started here.']]],
+    ['Things you must not do', [['Break the law, or upload content that is false, abusive or belongs to someone else.', 'Cheat on a skill check or another check, or help someone else cheat.', 'Try to get around payments, scrape the site or access other people’s accounts.']]],
     ['Ending your account', ['You can delete your account any time from Profile & settings. We may suspend accounts that break these terms; we will tell you why unless the law stops us.']],
     ['Liability', ['To the extent the law allows, our total liability for any claim about a service is limited to the amount you paid for that service. We are not liable for indirect losses such as lost job opportunities.']],
     ['Changes to these terms', ['If we change these terms in a way that matters, we tell you by email or in your dashboard at least 7 days before the change applies.']],
@@ -149,20 +139,20 @@ export function Privacy() {
       'Account details: name, email, mobile number, password (stored encrypted).',
       'If you sign in with Google: your Google account ID, email, name and picture link. Never your Google password.',
       'Resume content you add or upload — this can include education, work history, photo, date of birth, family names and address if you choose to add them.',
-      'Ready resumes: if you answer “Your weakness and how you are improving it”, we keep that answer with that resume only for your mock interview practice. It is never printed on the resume or its PDF or Word file, and never shown on your share link or to a company, college or expert.',
+      'Ready resumes: if you answer “Your weakness and how you are improving it”, we keep that answer with that resume only for your mock interview practice. It is never printed on the resume or its PDF or Word file, and never shown on your share link or to a company or college.',
       'Ready resumes without an account: if you are not signed in, we store nothing. Your answers stay only in that page, and the PDF or Word file is made in your browser; none of it is sent to us. Your browser keeps only today’s date and how many ready resumes it downloaded (at most 10 a day). If you choose “Save it free”, your answers wait in that browser tab while you sign up or sign in, are saved once to your new account’s My resumes, and are then removed from the tab.',
       'Job search details: your job profile, saved jobs, applications, the answers you give to companies’ questions, your Auto Apply rules, and the job search exclusions you save as your default (staffing agencies, companies you hide).',
       'Ready to join details, if you turn it on: when you can join, cities, expected salary, notice period and job types.',
       'Skill checks and vetting, if you take them: your answers, scores and what is watched during a check (see “Skill checks and vetting” below).',
       'Your date of birth, once, before skill checks or AI interviews (only to check your age).',
       'Code you choose to save in the code playground (see “Code playground” below).',
-      'Proof you add to hands-on tasks in Learning paths: GitHub or other links, short written answers, and photos or PDFs of your work (JPG, PNG or PDF up to 5 MB). We use them to show your progress, and on your Job Profile only for a task you finish and tick “Show on my Job Profile”. We remove camera and location details from photos. Files are never at a public link: only you can open them, and your expert only while you share your Job Profile and show that task.',
-      'Order details: plan, intake answers, messages with your expert, drafts and ratings.',
+      'Proof you add to hands-on tasks in Learning paths: GitHub or other links, short written answers, and photos or PDFs of your work (JPG, PNG or PDF up to 5 MB). We use them to show your progress, and on your Job Profile only for a task you finish and tick “Show on my Job Profile”. We remove camera and location details from photos. Files are never at a public link: only you can open them.',
+      'Order details: what you bought, when and the invoice.',
       `Payment records: amount, date, ${PROMISES.paymentProvider} payment ID and GST invoice. ${PROMISES.paymentProvider} processes payments; Nm7 never sees your card, UPI or bank details.`,
       'Usage data: pages visited, device and browser type, and error logs, to keep the site working. Some taps are counted without cookies or any ID.',
       'Visits from AI assistants: if you arrive from an AI assistant such as ChatGPT or Perplexity and are not signed in on this browser, we count the visit by the assistant’s site name (for example chatgpt.com) and the public page you land on. We never keep the full link you came from, your IP address or any ID, only daily totals.',
     ]]],
-    ['Why we use it', [['To provide what you ask for: the job board, applications, Auto Apply, scans, the builder, expert orders, downloads and share links.', 'To order your job search: when you are signed in, jobs in your own city come first, then remote jobs, and your target role decides what a word with two meanings means (warehouse jobs, not data warehouse jobs). This uses what is already in your profile and stores nothing new.', 'To show your profile to companies when you apply or turn on Ready to join, and to your college when you join its group.', 'To run skill checks and vetting, and to keep their results honest.', 'To match you with an expert and let them work on your order.', 'To take payments, send invoices and process refunds.', 'To send order and job updates by email (order emails stay on because they carry invoices), and on WhatsApp or SMS if you turn them on in Settings.', 'To prevent fraud and keep accounts secure, and to meet legal and tax duties.'], 'We use your data for these purposes because you consent to them when you sign up, turn a feature on or place an order, or because the law requires it. You can withdraw consent any time — some services may then stop working.']],
+    ['Why we use it', [['To provide what you ask for: the job board, applications, Auto Apply, scans, the builder, downloads and share links.', 'To order your job search: when you are signed in, jobs in your own city come first, then remote jobs, and your target role decides what a word with two meanings means (warehouse jobs, not data warehouse jobs). This uses what is already in your profile and stores nothing new.', 'To show your profile to companies when you apply or turn on Ready to join, and to your college when you join its group.', 'To run skill checks and vetting, and to keep their results honest.', 'To take payments, send invoices and process refunds.', 'To send order and job updates by email (order emails stay on because they carry invoices), and on WhatsApp or SMS if you turn them on in Settings.', 'To prevent fraud and keep accounts secure, and to meet legal and tax duties.'], 'We use your data for these purposes because you consent to them when you sign up, turn a feature on or place an order, or because the law requires it. You can withdraw consent any time — some services may then stop working.']],
     ['Auto Apply', [
       'When you turn on Auto Apply (Auto Apply and Auto Apply 2.0), we send your resume, the answers you saved and a short cover note to the companies whose jobs you approve or that match your rules. We may reorder and rephrase your resume for each job, using only your own facts.',
       ['On Nm7: the company sees your application in its Nm7 dashboard.', 'By email, sent through Resend: in Auto Apply 2.0 from your own apply address (for example firstname.x7k2@apply.nm7.si), only to an address the company published itself, with your tailored resume and a link to your Nm7 profile; in the first Auto Apply from Nm7’s address, with your own email as the reply address.', 'Through the company’s own hiring system, when the company has connected it to Nm7 (Zoho Recruit, Greenhouse or Lever).', 'Through a simple application form on the company’s own website, without any login.'],
@@ -180,7 +170,7 @@ export function Privacy() {
       'Change it or delete it at any time in Integrations, after you confirm it is you again; deleting it (or taking the consent back in Privacy & consent) removes it and the sites list at once. If you don’t use it for a year we delete it, and it is deleted with your account. Download my data shows that one is set, which email it goes with, when, and the sites list, never the password itself.',
     ]],
     ['Always ask me answers (Job Profile)', [
-      'Only if you fill them in, in your Job Profile: your total experience, current CTC, expected CTC, notice period, whether you are willing to relocate and your work authorisation. Company forms ask these often; Nm7 never guesses them and always shows them to you to confirm before a form gets them. They are kept apart from the rest of your Job Profile: never on a share link, never shown to an expert and never in a resume.',
+      'Only if you fill them in, in your Job Profile: your total experience, current CTC, expected CTC, notice period, whether you are willing to relocate and your work authorisation. Company forms ask these often; Nm7 never guesses them and always shows them to you to confirm before a form gets them. They are kept apart from the rest of your Job Profile: never on a share link and never in a resume.',
       'We record when you change them (which answers, never the amounts). They are in Download my data; clear them at any time in your Job Profile; they are deleted two years after you last changed them, and with your account.',
     ]],
     ['Job platforms (Integrations)', [
@@ -279,7 +269,6 @@ export function Privacy() {
     ['Who we share it with', [[
       'Companies you apply to, that you let see you, or whose jobs Auto Apply sends you to — as described above.',
       'Your college or organization, if you join its group.',
-      'Your assigned expert — only for the order they work on.',
       'AI: Anthropic (Claude models) reads resume text, job posts, skill-check and interview answers and company replies to suggest wording, tailor resumes, grade answers, sort replies and draft replies you choose to send.',
       'Sign-in: Google, if you choose “Continue with Google”.',
       `Payments: ${PROMISES.paymentProvider}, to take payments and refunds.`,
@@ -293,7 +282,6 @@ export function Privacy() {
       'Authorities, when the law requires it.',
     ], 'Some of these providers process data outside India. We do not sell your personal data and we do not share it for advertising.']],
     ['How long we keep it', [[
-      `Files your expert creates: ${PROMISES.retentionDays} days after delivery, then deleted.`,
       'Your own resumes (with a ready resume’s weakness answer for mock interviews), cover letters, applications, Auto Apply history and the company replies to your apply address: until you delete them or your account.',
       'Mail to your Nm7 application address (Integrations): 180 days, or until you turn the address off or delete your account.',
       'Your saved password for company job sites (Integrations) and its sites list: until you delete it, a year after it was last used, or until you delete your account.',
@@ -352,13 +340,9 @@ export function Privacy() {
 
 export function RefundPolicy() {
   const shown = pricesShown();
-  return <Page updated={LEGAL_UPDATED} title="Refund & Cancellation Policy" intro="Our promise is simple: if we don’t deliver what you paid for, you get your money back." sections={[
+  return <Page updated={LEGAL_UPDATED} title="Refund & Cancellation Policy" intro="Our promise is simple: if what you paid for doesn’t work and we can’t fix it, you get your money back." sections={[
     ...(shown ? [] : [['Right now', [`${NOTHING_SOLD} The rules below cover orders already paid, and will apply again when paid plans come back.`]]]),
-    ['Late delivery — automatic full refund', [`If your first draft from an expert doesn’t arrive within ${PROMISES.delivery} of completing the intake questions, you get a full refund automatically. You don’t need to ask.`]],
-    ['Not happy with the quality — re-do first', ['Tell us what is wrong from your order page. Your expert re-works it free, using your comments.', 'If the re-do still doesn’t meet the standard described for your plan, ask for a refund from the order page. Our team reviews it within 24 hours and replies by email.']],
-    ['Cancelling an order', ['Before an expert accepts your order: cancel from your order page for a full refund.', 'After an expert has started: please use the re-do and refund steps above.']],
-    [`${PLANS.diy.name}${priceTag(PLANS.diy.price)}`, [`The DIY plan unlocks tools straight away, so it is refunded only if a problem on our side stops you using them and we can’t fix it${L.diyFixTime ? ` within ${L.diyFixTime}` : ''}.`]],
-    ['Add-ons and upgrades', [`Express delivery${priceTag(ADDONS.express.price)}: refunded if your first draft misses the 24-hour promise.`, 'Upgrades and other add-ons follow the same rules as the order they were added to.']],
+    [`${PLANS.diy.name}, packs and the annual pass`, [`These unlock straight away, so they are refunded only if a problem on our side stops you using them and we can’t fix it${L.diyFixTime ? ` within ${L.diyFixTime}` : ''}.`]],
     ['How and when you get the money', [`Refunds go back to your original payment method (the UPI app, card, bank account or wallet you paid with) through ${PROMISES.paymentProvider}. They usually reach you in ${PROMISES.refundDays} after approval.`, 'You can see the refund status in My orders.']],
     ['Plans for colleges and organizations', [
       'The Free plan costs nothing. The Drive, Campus and Custom plans are paid once for a fixed period, at the price shown when you buy (GST is added when it applies). They do not renew by themselves: we email the Owner before a plan ends, and after a 7-day grace period the Free limits apply. Nothing is deleted.',
@@ -410,24 +394,13 @@ export function CompanyTerms() {
 
 export function DeliveryPolicy() {
   return <Page title="Delivery Policy" intro="Nm7 sells digital services. Nothing is shipped to a physical address." sections={[
-    ['How you receive your order', ['Everything is delivered digitally: in your dashboard on Nm7, with an email when something is ready. Final resumes download as PDF and Word and stay in My resumes.']],
-    ['Timelines', [[`${PLANS.diy.name}, packs and the annual pass: unlocked as soon as the payment is confirmed.`, `${PLANS.expert.name} and ${PLANS.launch.name}: first draft within ${PROMISES.delivery} of completing the intake questions; revisions usually within 24 hours of your comments.`, `${ADDONS.express.name}: first draft within 24 hours of buying it.`, `Mentor calls (${PLANS.launch.name}): booked at a time you pick from three your expert offers.`]]],
-    ['If we are late', [<>You get a full refund automatically — see our <Link key="r" to="/refund-policy">Refund &amp; Cancellation Policy</Link>.</>]],
+    ['How you receive your order', ['Everything is delivered digitally in your dashboard on Nm7. Resumes download as PDF and Word and stay in My resumes.']],
+    ['Timelines', [[`${PLANS.diy.name}, packs and the annual pass: unlocked as soon as the payment is confirmed.`]]],
+    ['If something doesn’t unlock', [<>Write to us and we fix it or refund it — see our <Link key="r" to="/refund-policy">Refund &amp; Cancellation Policy</Link>.</>]],
     ['Contact', [join(' · ', L.email, L.hours)]],
   ]} />;
 }
 
-export function ExpertTerms() {
-  return <Page title="Expert Terms" intro={`These terms apply to resume experts working on ${L.site}, in addition to the Terms of Service.`} sections={[
-    ['Joining', ['You apply with a profile, go through a review and complete a short test task. We approve experts who meet our quality bar; we may decline without giving detailed reasons.', 'You are an independent professional, not an employee of ' + L.company + '.']],
-    ['Taking orders', [['Offers must be accepted within 30 minutes or they go to another expert.', `Deliver the first draft within ${PROMISES.delivery} of the customer completing the intake. Late delivery means an automatic full refund to the customer and no payout for that order.`, 'If a customer raises a quality complaint, you do one free re-do within 24 hours.', 'Set your weekly capacity, working days and hours, and use holiday mode when you are away.']]],
-    ['Quality and honesty', [['Use only facts the customer gives you. Never invent degrees, jobs, numbers or skills — if a fact is missing, mark the gap clearly and ask the customer.', 'Keep layouts ATS-safe and follow the 5-point checklist in the workspace before sending.']]],
-    ['Confidentiality', ['Customer resumes and messages are confidential. Do not copy, keep, share or reuse them, and do not contact customers outside Nm7.']],
-    ['Fees and payouts', [[`For each order, ${L.company} keeps a platform fee of ${FEES.platformPct}% of the order price, plus GST (${FEES.gstPct}%) on that fee, plus payment transaction charges (about ${FEES.txPct}%).`, `TDS is deducted where Indian tax law requires it${L.tdsRate ? ` (${L.tdsRate})` : ''}.`, `Your earning becomes available when the customer approves the order, or automatically ${PROMISES.autoApproveDays} after delivery.`, `You can withdraw any time; money reaches your bank or UPI in ${PROMISES.withdrawalDays}.`, 'If an order is refunded because of late delivery or a quality failure on your side, you are not paid for it.']]],
-    ['Ratings and removal', ['Customers rate every order. We may pause or remove experts with repeated late deliveries, low ratings or any breach of these terms.']],
-    ['Contact', [L.email]],
-  ]} />;
-}
 
 export function Contact() {
   const [params] = useSearchParams();

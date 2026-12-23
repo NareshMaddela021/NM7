@@ -1,4 +1,5 @@
-// Live admin: dashboard, orders (with expert assignment), refunds, payments & invoices.
+// Live admin: dashboard, orders, refunds, payments & invoices. (No expert work any more: Expert rewrite and Career
+// Launch are not sold, 23 Dec 2026.)
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Dialog, useToast } from '../../../components/ui';
@@ -61,17 +62,14 @@ export function LiveDashboard() {
             <Tile label="Revenue (after refunds)" value={rupees(s.revenue)} sub={`${rupees(s.moneyIn)} in · ${rupees(s.refunded)} refunded`} />
             <Tile label="Paid orders" value={s.ordersPaid} sub={Object.entries(s.ordersByPlan).map(([k, n]) => `${PLANS[k]?.name || k}: ${n}`).join(' · ') || 'none yet'} />
             <Tile label="Verified customers" value={s.customers} sub={`all time, email confirmed · ${s.newCustomers} sign-up(s) in this period`} />
-            <Tile label="Experts approved" value={s.experts} sub={`${s.applicationsWaiting} application(s) waiting`} />
           </div>
           <section className="ops-attn" aria-label="Needs attention">
             <strong className="ops-attn-h">Needs attention</strong>
             <ul className="ops-attn-list">{[
               [s.lateOrders, 'order(s) past the deadline', '/admin/orders?late=1', 'var(--danger)'],
-              [s.unassigned, 'paid order(s) without an expert', '/admin/orders?status=offer', 'var(--warning)'],
               [s.openOrders, 'open order(s) in progress', '/admin/orders'],
               [s.refundsInReview, 'refund request(s) to review', '/admin/refunds'],
               [s.ticketsOpen, 'open support ticket(s)', '/admin/users?tab=tickets'],
-              [s.applicationsWaiting, 'expert application(s) to review', '/admin/experts?tab=applications'],
             ].map(([n, text, to, color]) => (
               <li key={text}><Link to={to} className={`ops-attn-item ${!n ? 'quiet' : color === 'var(--danger)' ? 'hot' : color ? 'warm' : ''}`}><strong>{n}</strong> {text}</Link></li>
             ))}</ul>
@@ -125,7 +123,7 @@ function AiUsage() {
 }
 
 /* ---------- orders ---------- */
-const ORDER_FILTERS = [['', 'All'], ['offer', 'Finding expert'], ['in_progress', 'Writing'], ['waiting', 'With customer'], ['revision', 'Changes'], ['delivered', 'Delivered'], ['refunded', 'Refunded']];
+const ORDER_FILTERS = [['', 'All'], ['refunded', 'Refunded']]; // the expert-work stages left with Expert rewrite
 
 // a search the hosting edge refuses (e.g. text that looks like SQL) never reaches the API: say so plainly
 const SEARCH_FAIL = 'Search couldn’t run — try different words.';
@@ -162,7 +160,7 @@ export function LiveOrders() {
             </div>
           )}</Loading>
         </div>
-        {open && <OrderPanel id={open} onClose={() => setOpen(null)} onChanged={st.reload} />}
+        {open && <OrderPanel id={open} onClose={() => setOpen(null)} />}
       </div>
     </>
   );
@@ -188,17 +186,11 @@ function OrdersTable({ items, open, setOpen }) {
   );
 }
 
-function OrderPanel({ id, onClose, onChanged }) {
-  const toast = useToast();
+function OrderPanel({ id, onClose }) {
   const st = useApi(`/api/admin/orders/${encodeURIComponent(id)}`);
-  const experts = useApi('/api/admin/experts?status=approved');
-  const [busy, run] = useAction(toast);
-  const [pick, setPick] = useState('');
   return (
     <Panel title={`Order ${id}`} onClose={onClose}>
       <Loading st={st}>{(o) => {
-        const w = o.work;
-        const canAssign = ['offer', 'in_progress'].includes(o.status) && o.plan !== 'diy';
         return (
           <div className="stack g12">
             <span className="small">{o.customer.name} · {o.customer.email}{o.customer.phone ? ` · ${showPhone(o.customer.phone)}` : ''}</span>
@@ -210,27 +202,6 @@ function OrderPanel({ id, onClose, onChanged }) {
             <span className="xs muted">Paid {when(o.paidAt)} · invoice {o.invoiceNo || '—'} · deadline {when(o.deadlineAt)}{o.deliveredAt ? ` · delivered ${when(o.deliveredAt)}` : ''}</span>
             {o.items.length > 1 && <span className="xs muted">Add-ons: {o.items.filter((i) => i.kind === 'addon').map((i) => i.name).join(', ')}</span>}
             {o.refunds.length > 0 && <span className="xs">Refunds: {o.refunds.map((r) => `${r.id} ${r.status} ${rupees(r.amount)}`).join(' · ')}</span>}
-            {w && (
-              <div className="ops-work">
-                <strong>Expert work</strong>
-                <span>Expert: {w.expertName || 'not assigned'}{w.expertId && !w.accepted ? ` · offer until ${when(w.offerExpires)}` : w.accepted ? ` · accepted ${when(w.accepted)}` : ''}</span>
-                <span>Intake: {w.intake?.target ? `done — ${w.intake.target}` : 'not filled in yet'}</span>
-                <span>Drafts sent: {w.versions.filter((v) => v.sent).length} · messages: {w.messages.length}{w.rating ? ` · rated ${w.rating}/5` : ''}</span>
-              </div>
-            )}
-            {canAssign && (
-              <form className="ops-assign" onSubmit={(e) => { e.preventDefault(); run(async () => { await http(`/api/admin/orders/${encodeURIComponent(id)}/assign`, { method: 'POST', body: { expertId: pick || null } }); st.reload(); onChanged(); }, pick ? 'Offered to the expert' : 'Taken back from the expert'); }}>
-                <label htmlFor="as-x" className="label">{w?.expertId ? 'Reassign to' : 'Offer to an expert'}</label>
-                {experts.error ? <span className="xs muted">Your role can’t list experts.</span> : (
-                  <select id="as-x" className="input" style={{ height: 42 }} value={pick} onChange={(e) => setPick(e.target.value)}>
-                    <option value="">{w?.expertId ? 'Nobody (take it back)' : 'Choose…'}</option>
-                    {(experts.data || []).filter((x) => !x.paused).map((x) => <option key={x.id} value={x.id}>{x.name} · {x.domains.join(', ') || 'no domains'} · {x.orders} active</option>)}
-                  </select>
-                )}
-                {!experts.loading && !experts.error && !(experts.data || []).length && <span className="xs muted">No approved experts yet — approve one under Experts.</span>}
-                <button type="submit" className="btn btn-signal" style={{ alignSelf: 'flex-start' }} disabled={busy || (!pick && !w?.expertId)}>{pick ? 'Offer order' : 'Take back'}</button>
-              </form>
-            )}
           </div>
         );
       }}</Loading>
@@ -290,7 +261,7 @@ export function LivePayments() {
   return (
     <>
       <PageHead title="Payments & invoices" sub="Every payment (Razorpay, payment links, offline and old WhatsApp ones), its fee and refunds, and every GST invoice number." />
-      <div className="ad-toolbar ops-toolbar"><Tabs label="View" tabs={[['payments', 'Payments'], ['invoices', 'Invoices'], ['old', 'Old WhatsApp orders'], ['check', 'Daily check'], ['payouts', 'Expert payouts']]} value={tab} onChange={(v) => setParams({ tab: v })} /></div>
+      <div className="ad-toolbar ops-toolbar"><Tabs label="View" tabs={[['payments', 'Payments'], ['invoices', 'Invoices'], ['old', 'Old WhatsApp orders'], ['check', 'Daily check']]} value={tab} onChange={(v) => setParams({ tab: v })} /></div>
       {tab === 'payments' && (
         <Loading st={pays} empty={emptyIf((d) => !d.items.length, 'No payments yet. Payments stay off until the Razorpay keys are added.')}>{(d) => (
           <div className="card table-wrap ops-table" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns">
@@ -311,7 +282,6 @@ export function LivePayments() {
       )}
       {tab === 'old' && <OldWaOrders />}
       {tab === 'check' && <DailyCheck />}
-      {tab === 'payouts' && <div className="well small muted" style={{ padding: 24 }}>No expert payouts yet. Payouts are paid by bank/UPI transfer after delivered orders are approved; they will be listed here once experts start completing orders.</div>}
     </>
   );
 }

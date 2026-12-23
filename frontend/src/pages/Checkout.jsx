@@ -36,7 +36,7 @@ const billingOf = (f) => (f.companyName.trim() || f.gstin.trim() ? { companyName
 
 export default function Checkout() {
   const nav = useNavigate();
-  const { role, addon, setAddon, setOrderId, report } = useFlow();
+  const { role, setOrderId, report } = useFlow();
   const { user } = useAuth();
   const [paying, setPaying] = useState(false);
   const [err, setErr] = useState(''); // the payment didn't finish (shown with Try again)
@@ -44,7 +44,7 @@ export default function Checkout() {
   const [gst, setGst] = useState({ open: false, companyName: '', gstin: '', stateCode: '' });
   const [quote, setQuote] = useState(null); // a discount code applied (for this plan)
 
-  const listTotal = addon ? PLANS.launch.price : PLANS.expert.price;
+  const listTotal = PLANS.expert.price; // Career Launch is not sold any more: Expert rewrite only
   const total = quote ? quote.final / 100 : listTotal;
   const code = quote?.code;
   const pm = usePayMode();
@@ -58,7 +58,7 @@ export default function Checkout() {
     if (gstLocal) { setGst({ ...gst, open: true }); return; }
     setPaying(true); // the button stays disabled until the window closes: one order per press
     setErr(''); setGstErr('');
-    const plan = addon ? 'launch' : 'expert';
+    const plan = 'expert';
     const billing = billingOf(gst);
     try {
       // the server sets the price; an order made earlier for the same plan and code (window closed) is reused
@@ -78,8 +78,8 @@ export default function Checkout() {
       <>
         <Header variant="flow" />
         <main id="main" className="container stack g16 rise" style={{ maxWidth: 640, padding: '48px 24px 96px' }} data-testid="checkout-paused">
-          <h1 className="h2" style={{ margin: 0 }}>Paused for now</h1>
-          <p className="muted" style={{ margin: 0 }}>Expert rewrite and Career Launch are paused for now. Everything else for job seekers is free: build your resume, download it, tailor it for jobs and practise interviews.</p>
+          <h1 className="h2" style={{ margin: 0 }}>Not offered</h1>
+          <p className="muted" style={{ margin: 0 }}>Expert rewrite is not offered any more. Everything else for job seekers is free: build your resume, download it, tailor it for jobs and practise interviews.</p>
           <span><Link to="/builder" className="btn btn-ink">Build your resume</Link></span>
         </main>
       </>
@@ -91,14 +91,9 @@ export default function Checkout() {
       <main className="container split rise" style={{ maxWidth: 1040, padding: '48px 24px 96px' }}>
         <section className="main stack g20" aria-label="Your order">
           {report && <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={() => nav('/scan')}>Back to your report</button>}
-          <h1 className="display" style={{ fontSize: 36 }}>{PLANS[addon ? 'launch' : 'expert'].name}</h1>
+          <h1 className="display" style={{ fontSize: 36 }}>{PLANS.expert.name}</h1>
           <div className="card stack g16">
             <div className="row between"><span>Expert rewrite · {role || 'your target role'}</span><strong>{inr(PLANS.expert.price)}</strong></div>
-            <label className="option" data-on={addon}>
-              <input type="checkbox" checked={addon} onChange={() => { setAddon(!addon); setQuote(null); }} style={{ borderRadius: 4 }} disabled={!!quote} />
-              <span className="stack g4" style={{ flex: 1 }}><strong>Upgrade to Career Launch</strong><span className="small muted">Adds LinkedIn makeover, cover letters and a 1:1 mentor call.</span></span>
-              <strong>+{inr(PLANS.launch.price - PLANS.expert.price)}</strong>
-            </label>
             <hr className="divider" />
             {quote && <div className="row between small"><span>Code {quote.code}</span><span>−{inrExact(quote.discount / 100)}</span></div>}
             <div className="row between" style={{ fontSize: 18 }}><strong>Total</strong><strong>{inrExact(total)}</strong></div>
@@ -122,7 +117,7 @@ export default function Checkout() {
               <p className="small muted" style={{ margin: 0 }}>When you press Pay, {PROMISES.paymentProvider}’s secure window opens. Choose GPay, PhonePe, Paytm or any UPI app, a Visa / RuPay / Mastercard card, netbanking or a wallet there. We never see your card or UPI details.</p>
             </div>
           )}
-          {user?.role === 'customer' && mode && <CodeBox key={addon ? 'launch' : 'expert'} item={addon ? 'launch' : 'expert'} onApplied={setQuote} disabled={paying}
+          {user?.role === 'customer' && mode && <CodeBox key="expert" item="expert" onApplied={setQuote} disabled={paying}
             onUnlocked={(r) => { setOrderId(r.orderId); nav(`/me/orders/${r.orderId}`, { state: { justPaid: true } }); }} />}
           {user?.role === 'customer' && mode === 'razorpay' && <GstFields f={gst} setF={(v) => { setGst(v); setGstErr(''); }} disabled={paying} error={gstErr} />}
           <PayRetry error={err} busy={paying} onRetry={() => submit()} />

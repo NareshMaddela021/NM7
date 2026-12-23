@@ -57,7 +57,8 @@ test('page counter: never "2 pages" while a 1-page resume and its fonts load; no
   expect(again.some((t) => /\d+ pages/.test(t)), `counter showed: ${again.join(' → ')}`).toBe(false);
 });
 
-test('"Become an expert" while signed in as a job seeker: add the role to the same account', async ({ page }) => {
+// skipped: no "Become an expert" since Expert rewrite is not sold any more (23 Dec 2026)
+test.skip('"Become an expert" while signed in as a job seeker: add the role to the same account', async ({ page }) => {
   const mail = email('title');
   seed('customer', mail, 'Isha Kapoor', PASSWORD);
   await login(page, mail);

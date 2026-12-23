@@ -33,7 +33,7 @@ export const STATIC_PAGES = [
   ['/about', 'monthly', '0.7'], ['/auto-apply', 'monthly', '0.7'], ['/chrome-helper', 'monthly', '0.6'], ['/skill-checks', 'monthly', '0.6'], ['/playground', 'monthly', '0.6'],
   // public pages that had no file of their own (their first HTML had the home page's title and canonical)
   ['/ready-resumes', 'monthly', '0.6'], ['/accessibility', 'yearly', '0.3'], ['/grievance', 'yearly', '0.3'],
-  ['/terms', 'yearly', '0.3'], ['/privacy', 'yearly', '0.3'], ['/refund-policy', 'yearly', '0.3'], ['/delivery-policy', 'yearly', '0.3'], ['/expert-terms', 'yearly', '0.3'], ['/company-terms', 'yearly', '0.3'],
+  ['/terms', 'yearly', '0.3'], ['/privacy', 'yearly', '0.3'], ['/refund-policy', 'yearly', '0.3'], ['/delivery-policy', 'yearly', '0.3'], ['/company-terms', 'yearly', '0.3'],
 ];
 
 // the head tags + content injector is shared with the bot-ready job, company and salary pages (api/page.js)
