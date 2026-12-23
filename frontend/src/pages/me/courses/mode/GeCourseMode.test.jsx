@@ -89,7 +89,7 @@ describe('the GenAI engineering course in the course mode', () => {
   });
 
   it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/ge/ge-1-1?part=practise', 'cm-soon');
+    await show('/me/courses/ge/ge-4-1?part=practise', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
     await show('/me/courses/ge/ge-11-1?part=assignment', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');

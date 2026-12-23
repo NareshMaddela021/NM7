@@ -1,0 +1,866 @@
+{
+ "lesson": "ge-1-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The sentence Ravi put the book in the bag because it was heavy, with lines from it to every word; the thickest line goes to book."
+  },
+  "example": "When a teacher says it in class, you look back at what she was just talking about to know what it means. You give more attention to some words than others.",
+  "name": "Attention",
+  "definition": "A step in a language model where each word gives a weight to every word it can see (weights add to 1) and takes in a mix of their meanings.",
+  "usedIn": "Every modern LLM and embedding model: chatbots, translators, summarisers and search models all use many layers of attention."
+ },
+ "questions": [
+  {
+   "id": "ge-1-2-q1",
+   "display": "1.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Scores into weights",
+   "prompt": "An attention row says how much one word looks at each word. The first input line has the words, the second the scores (numbers 0 or more), one per word.\nTurn the scores into weights that add to 1: weight = score / sum of all scores. Print each word and its weight rounded to 2 places, like book: 0.6, then Biggest: and the word with the biggest weight (the earlier one on a tie).\nIf all scores are 0, print only All scores are 0.",
+   "tests": [
+    {
+     "in": "Ravi book bag\n1 6 3",
+     "out": "Ravi: 0.1\nbook: 0.6\nbag: 0.3\nBiggest: book"
+    },
+    {
+     "in": "the mess dinner\n0 2 2",
+     "out": "the: 0.0\nmess: 0.5\ndinner: 0.5\nBiggest: mess"
+    },
+    {
+     "in": "it was\n0 0",
+     "out": "All scores are 0"
+    },
+    {
+     "in": "hostel gate closes late\n1 1 1 1",
+     "out": "hostel: 0.25\ngate: 0.25\ncloses: 0.25\nlate: 0.25\nBiggest: hostel"
+    },
+    {
+     "in": "Priya paid the exam fee\n2 4 0 1 5",
+     "out": "Priya: 0.17\npaid: 0.33\nthe: 0.0\nexam: 0.08\nfee: 0.42\nBiggest: fee"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 out of 10 is 0.6: it looks most at book."
+    },
+    {
+     "test": 1,
+     "why": "A tie: mess comes first, so it is the biggest."
+    },
+    {
+     "test": 2,
+     "why": "Nothing to share out: dividing by 0 would crash, so say so."
+    }
+   ],
+   "hints": {
+    "idea": "Dividing each score by the total makes the weights add to 1, and keeps their order.",
+    "approach": "total = sum(scores). Use max(range(len(words)), key=lambda i: weights[i]) for the first biggest.",
+    "outline": "read words and float scores; if total == 0: print and stop; for each word print round(score / total, 2); print Biggest:."
+   },
+   "tutorial": {
+    "steps": [
+     "words = input().split(); scores = [float(x) for x in input().split()].",
+     "total = sum(scores); if it is 0, print All scores are 0.",
+     "Print each word with round(score / total, 2).",
+     "Find the first word with the biggest weight and print it."
+    ],
+    "why": "Attention always shares out exactly 1 between the words: each word's weight is the part of its focus it gives to that word."
+   },
+   "solution": {
+    "python": "words = input().split()\nscores = [float(x) for x in input().split()]\ntotal = sum(scores)\nif total == 0:\n    print(\"All scores are 0\")\nelse:\n    weights = [s / total for s in scores]\n    for word, w in zip(words, weights):\n        print(f\"{word}: {round(w, 2)}\")\n    best = max(range(len(words)), key=lambda i: weights[i])\n    print(\"Biggest:\", words[best])\n"
+   },
+   "starter": {
+    "python": "words = input().split()\nscores = [float(x) for x in input().split()]\nfor word, s in zip(words, scores):\n    print(f\"{word}: {s}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the scores as they are.",
+    "why": "Scores like 1, 6, 3 do not add to 1, so they are not weights; a row of bigger scores would look like more attention."
+   }
+  },
+  {
+   "id": "ge-1-2-q2",
+   "display": "1.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Softmax by hand",
+   "prompt": "Real attention scores can be negative, so models use softmax to make weights: take math.exp of each score, then divide each by the sum of those exps. The input is one line of scores.\nPrint Weights: and the list of weights rounded to 3 places, then Sum: and their sum rounded to 2 places, then Top: and the position (from 1) of the biggest weight (the earlier on a tie).",
+   "tests": [
+    {
+     "in": "1 2 3",
+     "out": "Weights: [0.09, 0.245, 0.665]\nSum: 1.0\nTop: 3"
+    },
+    {
+     "in": "0 0",
+     "out": "Weights: [0.5, 0.5]\nSum: 1.0\nTop: 1"
+    },
+    {
+     "in": "-1 4 0.5",
+     "out": "Weights: [0.006, 0.964, 0.029]\nSum: 1.0\nTop: 2"
+    },
+    {
+     "in": "2",
+     "out": "Weights: [1.0]\nSum: 1.0\nTop: 1"
+    },
+    {
+     "in": "5 5 1 -2",
+     "out": "Weights: [0.495, 0.495, 0.009, 0.0]\nSum: 1.0\nTop: 1"
+    },
+    {
+     "in": "0.1 0.2 0.15",
+     "out": "Weights: [0.317, 0.35, 0.333]\nSum: 1.0\nTop: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exp(3) is much bigger than exp(1), so position 3 gets 0.665 of the attention."
+    },
+    {
+     "test": 1,
+     "why": "Equal scores give equal weights; position 1 wins the tie."
+    },
+    {
+     "test": 2,
+     "why": "A negative score still gets a small weight, more than 0."
+    }
+   ],
+   "hints": {
+    "idea": "math.exp turns every score into a positive number; bigger scores become much bigger.",
+    "approach": "exps = [math.exp(s) for s in scores]; total = sum(exps); weights = [e / total for e in exps].",
+    "outline": "read floats; exps; weights; print [round(w, 3) for w in weights]; print round(sum(weights), 2); top = weights.index(max(weights)) + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the scores as floats.",
+     "exps = [math.exp(s) for s in scores].",
+     "Divide each by sum(exps).",
+     "Print the rounded list, the rounded sum, and the position of the max plus 1."
+    ],
+    "why": "Softmax is the step that makes attention weights: all positive, adding to 1, and the biggest score gets most of the weight. You will see it again in 1.3 for next-word probabilities."
+   },
+   "solution": {
+    "python": "import math\n\nscores = [float(x) for x in input().split()]\nexps = [math.exp(s) for s in scores]\ntotal = sum(exps)\nweights = [e / total for e in exps]\nprint(\"Weights:\", [round(w, 3) for w in weights])\nprint(\"Sum:\", round(sum(weights), 2))\nprint(\"Top:\", weights.index(max(weights)) + 1)\n"
+   },
+   "starter": {
+    "python": "scores = [float(x) for x in input().split()]\ntotal = sum(scores)\nweights = [s / total for s in scores]\nprint(\"Weights:\", [round(w, 3) for w in weights])\nprint(\"Sum:\", round(sum(weights), 2))\nprint(\"Top:\", weights.index(max(weights)) + 1)\n"
+   },
+   "mistake": {
+    "text": "Dividing the scores by their sum, with no exp.",
+    "why": "With a negative score you get a negative weight, and scores like 0 0 crash with a division by zero."
+   }
+  },
+  {
+   "id": "ge-1-2-q3",
+   "display": "1.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look back only",
+   "prompt": "In a model that writes text (like a chatbot), each word may look only at itself and the words before it: the future is not written yet. The first input line is a sentence, the second a position k (from 1).\nPrint Word: and the k-th word, then Can see: and the words it may look at (word 1 to word k) joined by spaces, then Cannot see: and the words after it, or Cannot see: - when there are none.",
+   "tests": [
+    {
+     "in": "the mess serves biryani tonight\n3",
+     "out": "Word: serves\nCan see: the mess serves\nCannot see: biryani tonight"
+    },
+    {
+     "in": "Ravi read the book\n1",
+     "out": "Word: Ravi\nCan see: Ravi\nCannot see: read the book"
+    },
+    {
+     "in": "Ravi read the book\n4",
+     "out": "Word: book\nCan see: Ravi read the book\nCannot see: -"
+    },
+    {
+     "in": "exam fee is due on Friday\n5",
+     "out": "Word: on\nCan see: exam fee is due on\nCannot see: Friday"
+    },
+    {
+     "in": "hello\n1",
+     "out": "Word: hello\nCan see: hello\nCannot see: -"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "serves may look at the, mess and itself; biryani and tonight are in its future."
+    },
+    {
+     "test": 1,
+     "why": "The first word can see only itself."
+    },
+    {
+     "test": 2,
+     "why": "The last word can see everything, so nothing is hidden."
+    }
+   ],
+   "hints": {
+    "idea": "Word k is item k - 1 of the list, because lists count from 0.",
+    "approach": "words[:k] is what it can see, words[k:] what it cannot.",
+    "outline": "words = input().split(); k = int(input()); print the three lines; use \"-\" when words[k:] is empty."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the sentence; read k.",
+     "Print words[k - 1].",
+     "Print \" \".join(words[:k]).",
+     "Print the rest, or - if it is empty."
+    ],
+    "why": "This look-back-only rule (a causal mask) is why a chatbot writes one word at a time: each new word is made from the words before it (1.3)."
+   },
+   "solution": {
+    "python": "words = input().split()\nk = int(input())\nprint(\"Word:\", words[k - 1])\nprint(\"Can see:\", \" \".join(words[:k]))\nlater = words[k:]\nprint(\"Cannot see:\", \" \".join(later) if later else \"-\")\n"
+   },
+   "starter": {
+    "python": "words = input().split()\nk = int(input())\nprint(\"Word:\", words[k])\nprint(\"Can see:\", \" \".join(words[:k]))\nprint(\"Cannot see:\", \" \".join(words[k:]))\n"
+   },
+   "mistake": {
+    "text": "Using words[k] for the k-th word.",
+    "why": "Lists count from 0, so words[k] is the word after it, and for the last word it crashes with IndexError."
+   }
+  },
+  {
+   "id": "ge-1-2-q4",
+   "display": "1.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Is this a real attention row?",
+   "prompt": "A teammate sends you attention weights to check. The first input line is the word that is looking; then lines word weight, until a line end.\nThe weights must add to 1 (allow a gap of 0.01). If they do, print Valid row, then it looks most at book (the word looking, then the word with the biggest weight, the earlier on a tie). If not, print Not valid: adds to and the sum rounded to 2 places.",
+   "tests": [
+    {
+     "in": "it\nRavi 0.1\nbook 0.7\nbag 0.2\nend",
+     "out": "Valid row\nit looks most at book"
+    },
+    {
+     "in": "it\nRavi 0.5\nbook 0.5\nbag 0.5\nend",
+     "out": "Not valid: adds to 1.5"
+    },
+    {
+     "in": "dinner\nmess 0.45\nnight 0.45\nat 0.1\nend",
+     "out": "Valid row\ndinner looks most at mess"
+    },
+    {
+     "in": "she\nPriya 0.333\nbook 0.333\nread 0.333\nend",
+     "out": "Valid row\nshe looks most at Priya"
+    },
+    {
+     "in": "fee\nexam 0.6\npaid 0.3\nend",
+     "out": "Not valid: adds to 0.9"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.1 + 0.7 + 0.2 = 1, and book has the most."
+    },
+    {
+     "test": 1,
+     "why": "1.5 is not 1: this row cannot be attention weights."
+    },
+    {
+     "test": 2,
+     "why": "A tie: mess comes first."
+    }
+   ],
+   "hints": {
+    "idea": "Add the weights and compare the sum with 1, allowing small rounding gaps.",
+    "approach": "abs(total - 1) <= 0.01 is the check. Keep the rows in a list to find the biggest.",
+    "outline": "read the focus word; loop reading word, weight until end; total = sum; valid: print and max; else print Not valid."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the focus word.",
+     "Read word weight lines into a list until end.",
+     "total = sum of the weights.",
+     "Valid when abs(total - 1) <= 0.01; then find the first biggest weight.",
+     "Else print Not valid: adds to round(total, 2)."
+    ],
+    "why": "Weights that add to 1 are what attention is. Checking a row is a quick test you will use when you print attention from a real model."
+   },
+   "solution": {
+    "python": "focus = input()\nrows = []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    word, weight = line.split()\n    rows.append((word, float(weight)))\ntotal = sum(w for _, w in rows)\nif abs(total - 1) <= 0.01:\n    print(\"Valid row\")\n    best = max(rows, key=lambda r: r[1])\n    print(f\"{focus} looks most at {best[0]}\")\nelse:\n    print(\"Not valid: adds to\", round(total, 2))\n"
+   },
+   "starter": {
+    "python": "focus = input()\nrows = []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    word, weight = line.split()\n    rows.append((word, float(weight)))\ntotal = sum(w for _, w in rows)\nif total == 1:\n    print(\"Valid row\")\n    best = max(rows, key=lambda r: r[1])\n    print(f\"{focus} looks most at {best[0]}\")\nelse:\n    print(\"Not valid: adds to\", round(total, 2))\n"
+   },
+   "mistake": {
+    "text": "Checking total == 1 exactly.",
+    "why": "0.333 three times is 0.999, and float sums are rarely exact. Allow a small gap."
+   }
+  },
+  {
+   "id": "ge-1-2-q5",
+   "display": "1.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mix the vectors",
+   "prompt": "After attention, a word's new vector is a mix: the weighted average of the vectors of the words it looks at. vectors.txt has a word and 3 numbers per line. The first input line has words (all in the file), the second their weights.\nIf the weights do not add to 1 (allow 0.01), print only Weights must add to 1. Else compute new = the sum of weight x vector, number by number. Print New vector: and it rounded to 2 places, then Closest word: and the word in vectors.txt nearest to it (math.dist, as in 1.1; the earlier one on a tie).",
+   "files": {
+    "vectors.txt": "ravi 0.1 0.0 0.1\nhis 0.1 0.0 0.1\nbat 0.5 0.5 0.2\nball 1.0 0.0 0.0\nhit 0.8 0.1 0.0\ncricket 1.0 0.0 0.1\ncave 0.0 0.6 0.9\nflew 0.0 0.9 0.3\nnight 0.0 0.2 1.0\nout 0.1 0.2 0.2\n"
+   },
+   "tests": [
+    {
+     "in": "bat ball hit\n0.2 0.5 0.3",
+     "out": "New vector: [0.84, 0.13, 0.04]\nClosest word: hit"
+    },
+    {
+     "in": "bat cave night\n0.2 0.5 0.3",
+     "out": "New vector: [0.1, 0.46, 0.79]\nClosest word: cave"
+    },
+    {
+     "in": "bat ball\n0.5 0.6",
+     "out": "Weights must add to 1"
+    },
+    {
+     "in": "bat\n1",
+     "out": "New vector: [0.5, 0.5, 0.2]\nClosest word: bat"
+    },
+    {
+     "in": "bank river\n0.3 0.7",
+     "out": "New vector: [0.15, 0.85, 0.07]\nClosest word: river",
+     "files": {
+      "vectors.txt": "asha 0.1 0.1 0.0\npaid 0.8 0.0 0.1\nfee 0.9 0.0 0.2\nbank 0.5 0.5 0.0\nriver 0.0 1.0 0.1\nsat 0.1 0.3 0.0\nher 0.1 0.1 0.0\n"
+     }
+    },
+    {
+     "in": "bank fee paid\n0.4 0.4 0.2",
+     "out": "New vector: [0.72, 0.2, 0.1]\nClosest word: paid",
+     "files": {
+      "vectors.txt": "asha 0.1 0.1 0.0\npaid 0.8 0.0 0.1\nfee 0.9 0.0 0.2\nbank 0.5 0.5 0.0\nriver 0.0 1.0 0.1\nsat 0.1 0.3 0.0\nher 0.1 0.1 0.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mostly ball and hit: the new vector of bat moves to the sport side and lands next to hit."
+    },
+    {
+     "test": 1,
+     "why": "The same bat, mixed with cave and night, moves to the animal-at-night side."
+    },
+    {
+     "test": 2,
+     "why": "1.1 is not 1, so these are not attention weights."
+    }
+   ],
+   "hints": {
+    "idea": "Each number of the new vector is a weighted sum over the words.",
+    "approach": "new = [sum(w * vecs[word][i] for word, w in zip(words, weights)) for i in range(3)].",
+    "outline": "load vecs; check the sum; compute new; print the rounded list; find the nearest word with min(vecs, key=lambda x: math.dist(vecs[x], new))."
+   },
+   "tutorial": {
+    "steps": [
+     "Load vectors.txt into a dict of float lists.",
+     "Read the words and the weights; check they add to 1.",
+     "Build the mixed vector, position by position.",
+     "Print it rounded, then the nearest word."
+    ],
+    "why": "This is the whole point of attention: bat gets a new vector that depends on its neighbours, so a cricket bat and an animal bat end up in different places."
+   },
+   "solution": {
+    "python": "import math\n\nvecs = {}\nwith open(\"vectors.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nwords = input().split()\nweights = [float(x) for x in input().split()]\nif abs(sum(weights) - 1) > 0.01:\n    print(\"Weights must add to 1\")\nelse:\n    new = [sum(w * vecs[word][i] for word, w in zip(words, weights)) for i in range(3)]\n    print(\"New vector:\", [round(x, 2) for x in new])\n    print(\"Closest word:\", min(vecs, key=lambda x: math.dist(vecs[x], new)))\n"
+   },
+   "starter": {
+    "python": "import math\n\nvecs = {}\nwith open(\"vectors.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nwords = input().split()\nweights = [float(x) for x in input().split()]\nnew = [sum(vecs[word][i] for word in words) / len(words) for i in range(3)]\nprint(\"New vector:\", [round(x, 2) for x in new])\nprint(\"Closest word:\", min(vecs, key=lambda x: math.dist(vecs[x], new)))\n"
+   },
+   "mistake": {
+    "text": "Taking a plain average and ignoring the weights.",
+    "why": "Then every word counts the same, and bat with cave and night is no different from bat with ball and hit at the same mix."
+   }
+  },
+  {
+   "id": "ge-1-2-q6",
+   "display": "1.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Scores from shared tags",
+   "prompt": "Where do scores come from? In our practice model, from tags: attn.py has tags(word), a set of tags. The score of word a looking at word b is the number of tags they share.\nThe first input line is a sentence, the second a word in it (the word that looks). It looks at the OTHER words only (skip its own position). Score each other word, then softmax (math.exp of each score, divided by the sum).\nPrint each other word, in order, with its weight rounded to 2 places, like book 0.42, then Top: and the word with the biggest weight (the earlier on a tie).",
+   "files": {
+    "attn.py": "# Practice attention helper. Each word has a set of tags; words with shared tags are related.\nTAGS = {\n    \"ravi\": {\"person\"}, \"priya\": {\"person\"}, \"he\": {\"person\"}, \"she\": {\"person\"},\n    \"book\": {\"thing\", \"heavy\", \"read\"}, \"bag\": {\"thing\", \"carry\"}, \"it\": {\"thing\"},\n    \"heavy\": {\"heavy\"}, \"read\": {\"read\"}, \"carried\": {\"carry\", \"action\"}, \"put\": {\"action\"},\n    \"mess\": {\"food\", \"place\"}, \"dinner\": {\"food\", \"time\"}, \"night\": {\"time\"},\n}\n\n\ndef tags(word):\n    \"\"\"The tags of a word (lowercase); an empty set for a word it does not know.\"\"\"\n    return TAGS.get(word.lower(), set())\n"
+   },
+   "tests": [
+    {
+     "in": "Ravi put the book in the bag because it was heavy\nit",
+     "out": "Ravi 0.07\nput 0.07\nthe 0.07\nbook 0.2\nin 0.07\nthe 0.07\nbag 0.2\nbecause 0.07\nwas 0.07\nheavy 0.07\nTop: book"
+    },
+    {
+     "in": "Priya read the book at night\nbook",
+     "out": "Priya 0.15\nread 0.4\nthe 0.15\nat 0.15\nnight 0.15\nTop: read"
+    },
+    {
+     "in": "mess dinner at night\ndinner",
+     "out": "mess 0.42\nat 0.16\nnight 0.42\nTop: mess"
+    },
+    {
+     "in": "Ravi carried the bag\nRavi",
+     "out": "carried 0.33\nthe 0.33\nbag 0.33\nTop: carried"
+    },
+    {
+     "in": "Kiran was late at the station and the train was late\ntrain",
+     "out": "Kiran 0.09\nwas 0.09\nlate 0.09\nat 0.09\nthe 0.09\nstation 0.23\nand 0.09\nthe 0.09\nwas 0.09\nlate 0.09\nTop: station",
+     "files": {
+      "attn.py": "# Practice attention helper. Each word has a set of tags; words with shared tags are related.\nTAGS = {\n    \"kiran\": {\"person\"}, \"train\": {\"travel\", \"thing\"}, \"late\": {\"time\"}, \"ticket\": {\"travel\", \"paper\"},\n    \"station\": {\"travel\", \"place\"}, \"it\": {\"thing\"}, \"was\": set(), \"at\": set(), \"the\": set(),\n}\n\n\ndef tags(word):\n    \"\"\"The tags of a word (lowercase); an empty set for a word it does not know.\"\"\"\n    return TAGS.get(word.lower(), set())\n"
+     }
+    },
+    {
+     "in": "the ticket\nticket",
+     "out": "the 1.0\nTop: the",
+     "files": {
+      "attn.py": "# Practice attention helper. Each word has a set of tags; words with shared tags are related.\nTAGS = {\n    \"kiran\": {\"person\"}, \"train\": {\"travel\", \"thing\"}, \"late\": {\"time\"}, \"ticket\": {\"travel\", \"paper\"},\n    \"station\": {\"travel\", \"place\"}, \"it\": {\"thing\"}, \"was\": set(), \"at\": set(), \"the\": set(),\n}\n\n\ndef tags(word):\n    \"\"\"The tags of a word (lowercase); an empty set for a word it does not know.\"\"\"\n    return TAGS.get(word.lower(), set())\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "it shares the thing tag with book and bag: those two get the most weight; book is first, so Top: book."
+    },
+    {
+     "test": 1,
+     "why": "book shares read with read; the other words share nothing and get small but equal weights."
+    },
+    {
+     "test": 2,
+     "why": "dinner shares food with mess and time with night: a tie, mess comes first."
+    }
+   ],
+   "hints": {
+    "idea": "Score = len(tags(a) & tags(b)): & keeps the tags both sets have.",
+    "approach": "Find the focus position with words.index(focus). Build the list of the other words and their scores, then softmax.",
+    "outline": "i = words.index(focus); others = [w for j, w in enumerate(words) if j != i]; scores = [len(tags(focus) & tags(w)) for w in others]; softmax; print; Top."
+   },
+   "tutorial": {
+    "steps": [
+     "from attn import tags; read the sentence and the focus word.",
+     "Skip the focus word's own position (words.index gives it).",
+     "Score every other word by shared tags.",
+     "Softmax the scores; print each word with round(weight, 2).",
+     "Print the first word with the biggest weight."
+    ],
+    "why": "A real model learns its own way to score (query and key vectors), but the idea is the same: related words score high, and softmax turns scores into weights."
+   },
+   "solution": {
+    "python": "import math\nfrom attn import tags\n\nwords = input().split()\nfocus = input()\ni = words.index(focus)\nothers = [w for j, w in enumerate(words) if j != i]\nscores = [len(tags(focus) & tags(w)) for w in others]\nexps = [math.exp(s) for s in scores]\nweights = [e / sum(exps) for e in exps]\nfor w, wt in zip(others, weights):\n    print(w, round(wt, 2))\nprint(\"Top:\", others[weights.index(max(weights))])\n"
+   },
+   "starter": {
+    "python": "import math\nfrom attn import tags\n\nwords = input().split()\nfocus = input()\nscores = [len(tags(focus) & tags(w)) for w in words]\nexps = [math.exp(s) for s in scores]\nweights = [e / sum(exps) for e in exps]\nfor w, wt in zip(words, weights):\n    print(w, round(wt, 2))\nprint(\"Top:\", words[weights.index(max(weights))])\n"
+   },
+   "mistake": {
+    "text": "Letting the word score itself.",
+    "why": "A word shares all its tags with itself, so it always wins and Top: is the word you started with."
+   }
+  },
+  {
+   "id": "ge-1-2-q7",
+   "display": "1.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Who looks at whom",
+   "prompt": "Make the attention for a whole sentence. attn.py has score(a, b). The input is a sentence. For each word, in order: score it against EVERY word of the sentence (itself too), and softmax the scores (math.exp, divide by the sum).\nThen print the word, looks at, and the OTHER word with the biggest weight (not itself; the earlier on a tie) with that weight rounded to 2 places, like hit looks at bat (0.35).",
+   "files": {
+    "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"ravi\": {\"person\"}, \"priya\": {\"person\"}, \"his\": {\"person\"}, \"her\": {\"person\"},\n    \"bat\": {\"sport\", \"animal\", \"object\"}, \"ball\": {\"sport\", \"object\"}, \"hit\": {\"sport\", \"action\"},\n    \"cricket\": {\"sport\"}, \"cave\": {\"animal\", \"place\", \"night\"}, \"flew\": {\"animal\", \"action\"},\n    \"night\": {\"night\"}, \"out\": {\"place\"}, \"with\": set(), \"the\": set(), \"of\": set(), \"at\": set(),\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n"
+   },
+   "tests": [
+    {
+     "in": "Ravi hit the ball with his bat",
+     "out": "Ravi looks at his (0.26)\nhit looks at ball (0.16)\nthe looks at Ravi (0.14)\nball looks at bat (0.34)\nwith looks at Ravi (0.14)\nhis looks at Ravi (0.26)\nbat looks at ball (0.22)"
+    },
+    {
+     "in": "the bat flew out of the cave at night",
+     "out": "the looks at bat (0.11)\nbat looks at flew (0.09)\nflew looks at bat (0.14)\nout looks at cave (0.22)\nof looks at the (0.11)\nthe looks at the (0.11)\ncave looks at bat (0.08)\nat looks at the (0.11)\nnight looks at cave (0.22)"
+    },
+    {
+     "in": "cricket bat",
+     "out": "cricket looks at bat (0.5)\nbat looks at cricket (0.12)"
+    },
+    {
+     "in": "Asha paid the exam fee at the bank",
+     "out": "Asha looks at paid (0.1)\npaid looks at fee (0.15)\nthe looks at Asha (0.12)\nexam looks at fee (0.24)\nfee looks at paid (0.14)\nat looks at Asha (0.12)\nthe looks at Asha (0.12)\nbank looks at paid (0.15)",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n"
+     }
+    },
+    {
+     "in": "she sat on the river bank",
+     "out": "she looks at sat (0.13)\nsat looks at she (0.13)\non looks at she (0.17)\nthe looks at she (0.17)\nriver looks at bank (0.19)\nbank looks at river (0.19)",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi and his share the person tag, so they look at each other; hit, ball and bat look at sport words."
+    },
+    {
+     "test": 1,
+     "why": "Here bat looks at cave and flew: the animal side."
+    },
+    {
+     "test": 2,
+     "why": "Two words: each one's only other word is the other."
+    }
+   ],
+   "hints": {
+    "idea": "One softmax row per word; the row includes the word itself, but the answer skips it.",
+    "approach": "For row i: scores = [score(words[i], b) for b in words]; weights by softmax; best j = max over j != i of weights[j].",
+    "outline": "for i, a in enumerate(words): weights = softmax(...); j = max((j for j in range(n) if j != i), key=lambda j: weights[j]); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write softmax(scores) as a function.",
+     "Loop over every word i.",
+     "Row i: the scores of words[i] against all words, then softmax.",
+     "Pick the biggest weight among the other positions (max with a key keeps the first on a tie).",
+     "Print a looks at b (weight)."
+    ],
+    "why": "This table is what a real attention layer makes: one row of weights for every word, all at once. Real models print these rows as heat maps."
+   },
+   "solution": {
+    "python": "import math\nfrom attn import score\n\n\ndef softmax(scores):\n    exps = [math.exp(s) for s in scores]\n    total = sum(exps)\n    return [e / total for e in exps]\n\n\nwords = input().split()\nfor i, a in enumerate(words):\n    weights = softmax([score(a, b) for b in words])\n    j = max((j for j in range(len(words)) if j != i), key=lambda j: weights[j])\n    print(f\"{a} looks at {words[j]} ({round(weights[j], 2)})\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom attn import score\n\n\ndef softmax(scores):\n    exps = [math.exp(s) for s in scores]\n    total = sum(exps)\n    return [e / total for e in exps]\n\n\nwords = input().split()\nfor i, a in enumerate(words):\n    weights = softmax([score(a, b) for b in words if b != a])\n    j = weights.index(max(weights))\n    print(f\"{a} looks at {words[j]} ({round(weights[j], 2)})\")\n"
+   },
+   "mistake": {
+    "text": "Leaving the word out of the row before softmax.",
+    "why": "The task's row includes the word itself, so the weights change; and the positions no longer match the words list."
+   }
+  },
+  {
+   "id": "ge-1-2-q8",
+   "display": "1.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A look-back-only attention row",
+   "prompt": "In a chatbot model, word k may look only at words 1 to k (1.2.3). attn.py has score(a, b). The first input line is a sentence, the second a position k (from 1).\nScore word k against words 1 to k (itself too) and softmax those scores only. Words after k get weight 0.\nPrint every word of the sentence with its weight rounded to 2 places, like ball 0.47 (0.0 for the hidden words), then Sum: and the sum of the weights rounded to 2 places.",
+   "files": {
+    "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"ravi\": {\"person\"}, \"priya\": {\"person\"}, \"his\": {\"person\"}, \"her\": {\"person\"},\n    \"bat\": {\"sport\", \"animal\", \"object\"}, \"ball\": {\"sport\", \"object\"}, \"hit\": {\"sport\", \"action\"},\n    \"cricket\": {\"sport\"}, \"cave\": {\"animal\", \"place\", \"night\"}, \"flew\": {\"animal\", \"action\"},\n    \"night\": {\"night\"}, \"out\": {\"place\"}, \"with\": set(), \"the\": set(), \"of\": set(), \"at\": set(),\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n"
+   },
+   "tests": [
+    {
+     "in": "Ravi hit the ball with his bat\n4",
+     "out": "Ravi 0.08\nhit 0.22\nthe 0.08\nball 0.61\nwith 0.0\nhis 0.0\nbat 0.0\nSum: 1.0"
+    },
+    {
+     "in": "Ravi hit the ball with his bat\n7",
+     "out": "Ravi 0.03\nhit 0.08\nthe 0.03\nball 0.22\nwith 0.03\nhis 0.03\nbat 0.59\nSum: 1.0"
+    },
+    {
+     "in": "the bat flew out of the cave\n1",
+     "out": "the 1.0\nbat 0.0\nflew 0.0\nout 0.0\nof 0.0\nthe 0.0\ncave 0.0\nSum: 1.0"
+    },
+    {
+     "in": "cricket bat hit ball\n2",
+     "out": "cricket 0.12\nbat 0.88\nhit 0.0\nball 0.0\nSum: 1.0"
+    },
+    {
+     "in": "Asha paid the fee at the bank\n4",
+     "out": "Asha 0.08\npaid 0.22\nthe 0.08\nfee 0.61\nat 0.0\nthe 0.0\nbank 0.0\nSum: 1.0",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ball looks back at Ravi, hit, the and itself; with his bat are in its future and get 0.0."
+    },
+    {
+     "test": 1,
+     "why": "The last word sees everything."
+    },
+    {
+     "test": 2,
+     "why": "The first word sees only itself: weight 1.0."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax only the visible scores; the hidden words are not part of the sum.",
+    "approach": "visible = words[:k]; weights = softmax of [score(words[k - 1], b) for b in visible] + [0.0] * (len(words) - k).",
+    "outline": "read; focus = words[k - 1]; scores over words[:k]; softmax; pad with zeros; print each word and weight; print Sum:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sentence and k; the focus is words[k - 1].",
+     "Score the focus against words[:k] only.",
+     "Softmax those; add 0.0 for each later word.",
+     "Print every word with its weight, then the sum."
+    ],
+    "why": "Real models do this with a mask: future scores become minus infinity, and exp of minus infinity is 0. The weights still add to 1, just over the past."
+   },
+   "solution": {
+    "python": "import math\nfrom attn import score\n\nwords = input().split()\nk = int(input())\nfocus = words[k - 1]\nexps = [math.exp(score(focus, b)) for b in words[:k]]\nweights = [e / sum(exps) for e in exps] + [0.0] * (len(words) - k)\nfor w, wt in zip(words, weights):\n    print(w, round(wt, 2))\nprint(\"Sum:\", round(sum(weights), 2))\n"
+   },
+   "starter": {
+    "python": "import math\nfrom attn import score\n\nwords = input().split()\nk = int(input())\nfocus = words[k - 1]\nexps = [math.exp(score(focus, b)) for b in words]\nweights = [e / sum(exps) for e in exps]\nfor w, wt in zip(words, weights):\n    print(w, round(wt, 2))\nprint(\"Sum:\", round(sum(weights), 2))\n"
+   },
+   "mistake": {
+    "text": "Softmax over the whole row and then setting the future to 0.",
+    "why": "Then the past weights add to less than 1. Hide the future first, then softmax."
+   }
+  },
+  {
+   "id": "ge-1-2-q9",
+   "display": "1.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken attention step",
+   "prompt": "Kiran wrote one attention step for a chatbot model, but its numbers are wrong. Fix it.\nWhat it must do: attn.py has score(a, b); vectors.txt has a word and 3 numbers per line (every word of the input is in it). The first input line is a sentence, the second a position k (from 1). Word k looks at words 1 to k only. Softmax those scores (math.exp, divide by the sum of the exps). Print Weights: and the list of those k weights rounded to 2 places, then New vector: and the weighted sum of their vectors (number by number) rounded to 2 places.",
+   "files": {
+    "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"ravi\": {\"person\"}, \"priya\": {\"person\"}, \"his\": {\"person\"}, \"her\": {\"person\"},\n    \"bat\": {\"sport\", \"animal\", \"object\"}, \"ball\": {\"sport\", \"object\"}, \"hit\": {\"sport\", \"action\"},\n    \"cricket\": {\"sport\"}, \"cave\": {\"animal\", \"place\", \"night\"}, \"flew\": {\"animal\", \"action\"},\n    \"night\": {\"night\"}, \"out\": {\"place\"}, \"with\": set(), \"the\": set(), \"of\": set(), \"at\": set(),\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n",
+    "vectors.txt": "ravi 0.1 0.0 0.1\nhis 0.1 0.0 0.1\nbat 0.5 0.5 0.2\nball 1.0 0.0 0.0\nhit 0.8 0.1 0.0\ncricket 1.0 0.0 0.1\ncave 0.0 0.6 0.9\nflew 0.0 0.9 0.3\nnight 0.0 0.2 1.0\nout 0.1 0.2 0.2\n"
+   },
+   "tests": [
+    {
+     "in": "ravi hit ball his bat\n5",
+     "out": "Weights: [0.03, 0.08, 0.23, 0.03, 0.62]\nNew vector: [0.62, 0.32, 0.13]"
+    },
+    {
+     "in": "cave night bat\n3",
+     "out": "Weights: [0.11, 0.04, 0.84]\nNew vector: [0.42, 0.5, 0.31]"
+    },
+    {
+     "in": "ball hit\n1",
+     "out": "Weights: [1.0]\nNew vector: [1.0, 0.0, 0.0]"
+    },
+    {
+     "in": "ball bat cave\n2",
+     "out": "Weights: [0.27, 0.73]\nNew vector: [0.63, 0.37, 0.15]"
+    },
+    {
+     "in": "asha paid fee bank\n4",
+     "out": "Weights: [0.07, 0.2, 0.2, 0.53]\nNew vector: [0.61, 0.27, 0.06]",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n",
+      "vectors.txt": "asha 0.1 0.1 0.0\npaid 0.8 0.0 0.1\nfee 0.9 0.0 0.2\nbank 0.5 0.5 0.0\nriver 0.0 1.0 0.1\nsat 0.1 0.3 0.0\nher 0.1 0.1 0.0\n"
+     }
+    },
+    {
+     "in": "river sat bank\n3",
+     "out": "Weights: [0.24, 0.09, 0.67]\nNew vector: [0.34, 0.6, 0.02]",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n",
+      "vectors.txt": "asha 0.1 0.1 0.0\npaid 0.8 0.0 0.1\nfee 0.9 0.0 0.2\nbank 0.5 0.5 0.0\nriver 0.0 1.0 0.1\nsat 0.1 0.3 0.0\nher 0.1 0.1 0.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "bat is word 5, so it looks at all 5 words: itself and ball get the most weight, and the new vector leans to sport."
+    },
+    {
+     "test": 1,
+     "why": "The same bat after cave and night moves to the animal side."
+    },
+    {
+     "test": 2,
+     "why": "Word 1 sees only itself: weight 1.0, and its vector is unchanged."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: which word is word k, which words it may see, and what softmax divides by.",
+    "approach": "Word k is words[k - 1]; it sees words[:k]; softmax divides each exp by the sum of the exps, not of the scores.",
+    "outline": "focus = words[k - 1]; seen = words[:k]; exps = [math.exp(score(focus, b)) for b in seen]; weights = [e / sum(exps) for e in exps]; new = weighted sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Run the starter on the first example: it crashes or prints wrong weights.",
+     "Use words[k - 1] for the word that looks.",
+     "Use words[:k] (not words[:k + 1]) for what it may see.",
+     "Divide each exp by the sum of the exps.",
+     "Mix the vectors of the seen words with the weights."
+    ],
+    "why": "Attention bugs rarely crash: the program prints numbers that look fine. Two checks catch most bugs: the weights add to 1, and word 1 gets weight 1.0 on itself."
+   },
+   "solution": {
+    "python": "import math\nfrom attn import score\n\nvecs = {}\nwith open(\"vectors.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nwords = input().split()\nk = int(input())\nfocus = words[k - 1]\nseen = words[:k]\nscores = [score(focus, b) for b in seen]\nexps = [math.exp(s) for s in scores]\nweights = [e / sum(exps) for e in exps]\nnew = [sum(w * vecs[b][i] for w, b in zip(weights, seen)) for i in range(3)]\nprint(\"Weights:\", [round(w, 2) for w in weights])\nprint(\"New vector:\", [round(x, 2) for x in new])\n"
+   },
+   "starter": {
+    "python": "import math\nfrom attn import score\n\nvecs = {}\nwith open(\"vectors.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nwords = input().split()\nk = int(input())\nfocus = words[k]\nseen = words[:k + 1]\nscores = [score(focus, b) for b in seen]\nexps = [math.exp(s) for s in scores]\nweights = [e / sum(scores) for e in exps]\nnew = [sum(w * vecs[b][i] for w, b in zip(weights, seen)) for i in range(3)]\nprint(\"Weights:\", [round(w, 2) for w in weights])\nprint(\"New vector:\", [round(x, 2) for x in new])\n"
+   },
+   "mistake": {
+    "text": "Fixing the index but keeping words[:k + 1].",
+    "why": "Then the word can see one word of the future, and the last word crashes or sees nothing new."
+   }
+  },
+  {
+   "id": "ge-1-2-q10",
+   "display": "1.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two heads look for different things",
+   "prompt": "A real attention layer has many heads; each one looks for something different. heads.py has head1(a, b) (grammar: who does what) and head2(a, b) (meaning). The input is a sentence (lowercase).\nFor each word: in each head, score it against the OTHER words only and softmax (math.exp, divide by the sum). Print the word, then the top word and weight of each head, like ball: head 1 kicked (0.5), head 2 football (0.49) (weights rounded to 2 places; the earlier word on a tie).\nAt the end print Heads agree on and how many words had the same top word in both heads, like Heads agree on 2 of 5 words.",
+   "files": {
+    "heads.py": "# Practice two-head attention scorer. Head 1 follows grammar (who does what), head 2 follows meaning.\nGRAMMAR = {\"ravi\": {\"subject\"}, \"priya\": {\"subject\"}, \"he\": {\"subject\"}, \"she\": {\"subject\"},\n           \"kicked\": {\"subject\", \"object\"}, \"read\": {\"subject\", \"object\"}, \"ball\": {\"object\"}, \"book\": {\"object\"},\n           \"football\": {\"object\"}, \"library\": {\"place\"}, \"in\": {\"place\"}, \"ground\": {\"place\"}}\nMEANING = {\"ravi\": {\"person\"}, \"priya\": {\"person\"}, \"he\": {\"person\"}, \"she\": {\"person\"},\n           \"kicked\": {\"sport\"}, \"football\": {\"sport\", \"ball\"}, \"ball\": {\"ball\", \"sport\"}, \"ground\": {\"sport\", \"place\"},\n           \"read\": {\"study\"}, \"book\": {\"study\"}, \"library\": {\"study\", \"place\"}, \"in\": {\"place\"}}\n\n\ndef head1(a, b):\n    \"\"\"Grammar head score: 2 points per shared grammar tag.\"\"\"\n    return 2 * len(GRAMMAR.get(a, set()) & GRAMMAR.get(b, set()))\n\n\ndef head2(a, b):\n    \"\"\"Meaning head score: 2 points per shared meaning tag.\"\"\"\n    return 2 * len(MEANING.get(a, set()) & MEANING.get(b, set()))\n"
+   },
+   "tests": [
+    {
+     "in": "ravi kicked the ball in the ground",
+     "out": "ravi: head 1 kicked (0.6), head 2 kicked (0.17)\nkicked: head 1 ravi (0.39), head 2 ball (0.39)\nthe: head 1 ravi (0.17), head 2 ravi (0.17)\nball: head 1 kicked (0.6), head 2 kicked (0.39)\nin: head 1 ground (0.6), head 2 ground (0.6)\nthe: head 1 ravi (0.17), head 2 ravi (0.17)\nground: head 1 in (0.6), head 2 kicked (0.29)\nHeads agree on 5 of 7 words"
+    },
+    {
+     "in": "priya read the book in the library",
+     "out": "priya: head 1 read (0.6), head 2 read (0.17)\nread: head 1 priya (0.39), head 2 book (0.39)\nthe: head 1 priya (0.17), head 2 priya (0.17)\nbook: head 1 read (0.6), head 2 read (0.39)\nin: head 1 library (0.6), head 2 library (0.6)\nthe: head 1 priya (0.17), head 2 priya (0.17)\nlibrary: head 1 in (0.6), head 2 read (0.29)\nHeads agree on 5 of 7 words"
+    },
+    {
+     "in": "ravi kicked football",
+     "out": "ravi: head 1 kicked (0.88), head 2 kicked (0.5)\nkicked: head 1 ravi (0.5), head 2 football (0.88)\nfootball: head 1 kicked (0.88), head 2 kicked (0.88)\nHeads agree on 2 of 3 words"
+    },
+    {
+     "in": "he read",
+     "out": "he: head 1 read (1.0), head 2 read (1.0)\nread: head 1 he (1.0), head 2 he (1.0)\nHeads agree on 2 of 2 words"
+    },
+    {
+     "in": "kiran booked the train ticket online",
+     "out": "kiran: head 1 booked (0.65), head 2 booked (0.2)\nbooked: head 1 kiran (0.31), head 2 train (0.42)\nthe: head 1 kiran (0.2), head 2 kiran (0.2)\ntrain: head 1 booked (0.42), head 2 booked (0.42)\nticket: head 1 booked (0.42), head 2 booked (0.42)\nonline: head 1 kiran (0.2), head 2 kiran (0.2)\nHeads agree on 5 of 6 words",
+     "files": {
+      "heads.py": "# Practice two-head attention scorer. Head 1 follows grammar (who does what), head 2 follows meaning.\nGRAMMAR = {\"kiran\": {\"subject\"}, \"booked\": {\"subject\", \"object\"}, \"ticket\": {\"object\"}, \"train\": {\"object\"}, \"online\": {\"how\"}}\nMEANING = {\"kiran\": {\"person\"}, \"booked\": {\"travel\"}, \"ticket\": {\"travel\", \"paper\"}, \"train\": {\"travel\"}, \"online\": {\"web\"}}\n\n\ndef head1(a, b):\n    \"\"\"Grammar head score: 2 points per shared grammar tag.\"\"\"\n    return 2 * len(GRAMMAR.get(a, set()) & GRAMMAR.get(b, set()))\n\n\ndef head2(a, b):\n    \"\"\"Meaning head score: 2 points per shared meaning tag.\"\"\"\n    return 2 * len(MEANING.get(a, set()) & MEANING.get(b, set()))\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "kicked looks at ravi in the grammar head (who kicked) but at ball in the meaning head (what is kicked, a sport word)."
+    },
+    {
+     "test": 1,
+     "why": "Two heads can agree: both link book to read."
+    },
+    {
+     "test": 2,
+     "why": "With 3 words, each word has 2 others to choose from in each head."
+    }
+   ],
+   "hints": {
+    "idea": "Do exactly the same row twice, once with head1 and once with head2, and compare the top words.",
+    "approach": "Write top(word_index, head) that returns (word, weight): scores over the other positions, softmax, the first max.",
+    "outline": "def top(i, head): others = [j for j in range(n) if j != i]; weights = softmax([head(words[i], words[j]) for j in others]); m = max(range(len(others)), key=...); return words[others[m]], weights[m]."
+   },
+   "tutorial": {
+    "steps": [
+     "from heads import head1, head2; write softmax.",
+     "Write top(i, head) for one head's row of word i (other words only).",
+     "For each word, call top with head1 and with head2 and print both.",
+     "Count the words whose two top words are the same; print the count at the end."
+    ],
+    "why": "Many heads let a model follow grammar, meaning, and position at the same time. Their outputs are joined, so one word's new vector carries several kinds of context."
+   },
+   "solution": {
+    "python": "import math\nfrom heads import head1, head2\n\n\ndef softmax(scores):\n    exps = [math.exp(s) for s in scores]\n    total = sum(exps)\n    return [e / total for e in exps]\n\n\nwords = input().split()\nn = len(words)\n\n\ndef top(i, head):\n    others = [j for j in range(n) if j != i]\n    weights = softmax([head(words[i], words[j]) for j in others])\n    m = max(range(len(others)), key=lambda x: weights[x])\n    return words[others[m]], weights[m]\n\n\nagree = 0\nfor i, word in enumerate(words):\n    w1, s1 = top(i, head1)\n    w2, s2 = top(i, head2)\n    print(f\"{word}: head 1 {w1} ({round(s1, 2)}), head 2 {w2} ({round(s2, 2)})\")\n    if w1 == w2:\n        agree += 1\nprint(f\"Heads agree on {agree} of {n} words\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Comparing weights in place of words to decide if the heads agree.",
+    "why": "Two heads can give the same weight to different words; agreement means the same top word."
+   }
+  },
+  {
+   "id": "ge-1-2-q11",
+   "display": "Assignment 1.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which bat? Attention picks the meaning",
+   "prompt": "Join 1.1 and 1.2. attn.py has score(a, b); vectors.txt has word vectors (3 numbers); senses.txt has each meaning of a word with its vector, like cricket_bat 1.0 0.0 0.1. The first input line is the word to explain, like bat; then sentences until bye (any case).\nFor each sentence (numbered from 1): lowercase it, split it, and leave out words not in vectors.txt. If the word is not left, print Sentence 1: bat is not here. Else make its attention row over all the kept words (itself too), softmax (math.exp, divide by the sum), and mix their vectors with the weights. Print Sentence 1: cricket_bat (top word: ball): the sense in senses.txt nearest to the mixed vector (math.dist), and the OTHER kept word with the biggest weight (the earlier on a tie; - if there is none).\nAt the end print each sense and how many sentences got it, in the order of senses.txt, like cricket_bat: 2.",
+   "files": {
+    "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"ravi\": {\"person\"}, \"priya\": {\"person\"}, \"his\": {\"person\"}, \"her\": {\"person\"},\n    \"bat\": {\"sport\", \"animal\", \"object\"}, \"ball\": {\"sport\", \"object\"}, \"hit\": {\"sport\", \"action\"},\n    \"cricket\": {\"sport\"}, \"cave\": {\"animal\", \"place\", \"night\"}, \"flew\": {\"animal\", \"action\"},\n    \"night\": {\"night\"}, \"out\": {\"place\"}, \"with\": set(), \"the\": set(), \"of\": set(), \"at\": set(),\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n",
+    "vectors.txt": "ravi 0.1 0.0 0.1\nhis 0.1 0.0 0.1\nbat 0.5 0.5 0.2\nball 1.0 0.0 0.0\nhit 0.8 0.1 0.0\ncricket 1.0 0.0 0.1\ncave 0.0 0.6 0.9\nflew 0.0 0.9 0.3\nnight 0.0 0.2 1.0\nout 0.1 0.2 0.2\n",
+    "senses.txt": "cricket_bat 1.0 0.0 0.1\nanimal_bat 0.0 0.8 0.6\n"
+   },
+   "tests": [
+    {
+     "in": "bat\nRavi hit the ball with his bat\nThe bat flew out of the cave at night\nbye",
+     "out": "Sentence 1: cricket_bat (top word: ball)\nSentence 2: animal_bat (top word: flew)\ncricket_bat: 1\nanimal_bat: 1"
+    },
+    {
+     "in": "bat\ncricket bat\nbat at night\nthe cave\nBYE",
+     "out": "Sentence 1: cricket_bat (top word: cricket)\nSentence 2: animal_bat (top word: night)\nSentence 3: bat is not here\ncricket_bat: 1\nanimal_bat: 1"
+    },
+    {
+     "in": "bat\nbye",
+     "out": "cricket_bat: 0\nanimal_bat: 0"
+    },
+    {
+     "in": "bat\nHis bat hit the ball out of the ground\nAt night the bat flew out\nRavi hit his bat\nbye",
+     "out": "Sentence 1: cricket_bat (top word: ball)\nSentence 2: animal_bat (top word: flew)\nSentence 3: cricket_bat (top word: hit)\ncricket_bat: 2\nanimal_bat: 1"
+    },
+    {
+     "in": "bank\nAsha paid the fee at the bank\nShe sat on the river bank\nbye",
+     "out": "Sentence 1: money_bank (top word: paid)\nSentence 2: river_bank (top word: river)\nmoney_bank: 1\nriver_bank: 1",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n",
+      "vectors.txt": "asha 0.1 0.1 0.0\npaid 0.8 0.0 0.1\nfee 0.9 0.0 0.2\nbank 0.5 0.5 0.0\nriver 0.0 1.0 0.1\nsat 0.1 0.3 0.0\nher 0.1 0.1 0.0\n",
+      "senses.txt": "money_bank 0.9 0.1 0.1\nriver_bank 0.1 0.9 0.1\n"
+     }
+    },
+    {
+     "in": "bank\nthe bank\nbye",
+     "out": "Sentence 1: money_bank (top word: -)\nmoney_bank: 1\nriver_bank: 0",
+     "files": {
+      "attn.py": "# Practice attention scorer (in place of a trained model's query and key vectors).\nTAGS = {\n    \"asha\": {\"person\"}, \"she\": {\"person\"}, \"paid\": {\"money\", \"action\"}, \"fee\": {\"money\", \"study\"},\n    \"exam\": {\"study\"}, \"the\": set(), \"for\": set(), \"bank\": {\"money\", \"place\"}, \"river\": {\"water\", \"place\"},\n    \"sat\": {\"action\"}, \"on\": set(), \"her\": {\"person\"},\n}\n\n\ndef score(a, b):\n    \"\"\"How much word a wants to look at word b: 1 point per shared tag.\"\"\"\n    return len(TAGS.get(a.lower(), set()) & TAGS.get(b.lower(), set()))\n",
+      "vectors.txt": "asha 0.1 0.1 0.0\npaid 0.8 0.0 0.1\nfee 0.9 0.0 0.2\nbank 0.5 0.5 0.0\nriver 0.0 1.0 0.1\nsat 0.1 0.3 0.0\nher 0.1 0.1 0.0\n",
+      "senses.txt": "money_bank 0.9 0.1 0.1\nriver_bank 0.1 0.9 0.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same word, two sentences: attention mixes bat with ball and hit in one and with cave and flew in the other, so the meanings come out different."
+    },
+    {
+     "test": 1,
+     "why": "the cave has no bat: say so and do not count it."
+    },
+    {
+     "test": 2,
+     "why": "No sentences: every sense count is 0."
+    }
+   ],
+   "hints": {
+    "idea": "1.2 gives the mixed vector of the word in this sentence; 1.1 finds the nearest sense vector.",
+    "approach": "Keep kept = [w for w in words if w in vecs]. i = kept.index(word). Softmax over kept; new = weighted sum; sense = min(senses, key=lambda s: math.dist(senses[s], new)).",
+    "outline": "load vectors and senses (dicts keep file order); counts = {s: 0 for s in senses}; loop sentences; skip when the word is missing; row, mix, nearest sense, top other word; print; count; at the end print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Load vectors.txt and senses.txt into dicts; counts start at 0 per sense.",
+     "Read the word, then loop over sentences until bye in any case, numbering them.",
+     "Clean and keep only known words; handle the word not being there.",
+     "Row of the word over the kept words, softmax, mix the vectors.",
+     "Nearest sense by math.dist; top other word by weight; print and count.",
+     "After bye, print every sense and its count."
+    ],
+    "why": "This is why attention matters: the same word gets a different vector in each sentence, so a search or a chatbot can tell a cricket bat from an animal bat. Old word embeddings (1.1 alone) give bat one vector everywhere."
+   },
+   "solution": {
+    "python": "import math\nfrom attn import score\n\n\ndef load(name):\n    out = {}\n    with open(name) as f:\n        for line in f:\n            parts = line.split()\n            out[parts[0]] = [float(x) for x in parts[1:]]\n    return out\n\n\nvecs = load(\"vectors.txt\")\nsenses = load(\"senses.txt\")\ncounts = {s: 0 for s in senses}\ntarget = input().lower()\nnumber = 0\nwhile True:\n    line = input()\n    if line.lower() == \"bye\":\n        break\n    number += 1\n    kept = [w for w in line.lower().split() if w in vecs]\n    if target not in kept:\n        print(f\"Sentence {number}: {target} is not here\")\n        continue\n    i = kept.index(target)\n    exps = [math.exp(score(target, b)) for b in kept]\n    weights = [e / sum(exps) for e in exps]\n    new = [sum(w * vecs[b][d] for w, b in zip(weights, kept)) for d in range(3)]\n    sense = min(senses, key=lambda s: math.dist(senses[s], new))\n    others = [j for j in range(len(kept)) if j != i]\n    top = max(others, key=lambda j: weights[j]) if others else None\n    counts[sense] += 1\n    print(f\"Sentence {number}: {sense} (top word: {kept[top] if top is not None else '-'})\")\nfor s, c in counts.items():\n    print(f\"{s}: {c}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Using the stored vector of bat with no attention.",
+    "why": "bat has one stored vector, the same in every sentence, so every sentence gets the same meaning."
+   }
+  }
+ ]
+}

@@ -1,0 +1,478 @@
+{
+ "id": "ge-2-4",
+ "course": "ge",
+ "chapter": 2,
+ "n": 4,
+ "title": "Errors, limits and retries",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student catches API errors by kind, retries rate limits and timeouts with exponential backoff and a cap on tries, and never retries a bad request.",
+ "words": [
+  {
+   "te": "వేగ పరిమితి",
+   "en": "rate limit",
+   "meaning": "The most requests an API takes in a time window; more gives error 429."
+  },
+  {
+   "te": "సమయం మించిపోవడం",
+   "en": "timeout",
+   "meaning": "When no answer comes within the time allowed."
+  },
+  {
+   "te": "తప్పు అభ్యర్థన",
+   "en": "bad request",
+   "meaning": "Error 400: the request itself is wrong, so sending it again does not help."
+  },
+  {
+   "te": "మళ్ళీ ప్రయత్నించడం",
+   "en": "retry",
+   "meaning": "Sending the same request again after an error that time can fix."
+  },
+  {
+   "te": "రెట్టింపు అయ్యే నిరీక్షణ",
+   "en": "exponential backoff",
+   "meaning": "Waiting longer after each failure: 1 s, 2 s, 4 s, up to a cap."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Calls can fail",
+   "text": "A real API call goes over the internet to a busy server, so sometimes it fails. Three errors matter most. RateLimitError (code 429): you sent too many requests; wait and try again. APITimeoutError: no answer in time; try again. BadRequestError (code 400): the request itself is wrong, like an empty message. In practice, plan.json says which calls fail, and Client() needs no key. Here the first call gets a 429 and the program crashes.",
+   "program": true,
+   "prompt": [
+    "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Line 5: llm.RateLimitError: Error code: 429 - rate limit reached, try again in 2 s"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 5: llm.RateLimitError: Error code: 429 - rate limit reached, try again in 2 s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Catch the error",
+   "text": "We put the call in try and catch RateLimitError. Now the user sees a polite line instead of a crash. The error has e.retry_after: the seconds the server asks us to wait.",
+   "program": true,
+   "prompt": [
+    "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "try:",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    print(response.choices[0].message.content)",
+    "except RateLimitError as e:",
+    "    print(f\"Busy. Try again in {e.retry_after} s.\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Busy. Try again in 2 s."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "try:",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    print(response.choices[0].message.content)",
+        "except RateLimitError as e:",
+        "    print(f\"Busy. Try again in {e.retry_after} s.\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Busy. Try again in 2 s."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Retry with growing waits",
+   "text": "Busy spells pass, so we try again: at most 3 tries, and the wait doubles after each failure (1 s, 2 s, 4 s). This is exponential backoff. Here try 1 hits a rate limit, try 2 a timeout, and try 3 works. A real program calls time.sleep(wait); in practice we only print the wait. The for ... else prints Gave up only when no try worked.",
+   "program": true,
+   "prompt": [
+    "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "wait = 1",
+    "for attempt in range(1, 4):",
+    "    try:",
+    "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "        print(\"Bot:\", response.choices[0].message.content)",
+    "        break",
+    "    except (RateLimitError, APITimeoutError) as e:",
+    "        print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+    "        wait = wait * 2",
+    "else:",
+    "    print(\"Gave up after 3 tries\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Try 1 failed: RateLimitError. Waiting 1 s",
+    "Try 2 failed: APITimeoutError. Waiting 2 s",
+    "Bot: Dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "wait = 1",
+        "for attempt in range(1, 4):",
+        "    try:",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "        print(\"Bot:\", response.choices[0].message.content)",
+        "        break",
+        "    except (RateLimitError, APITimeoutError) as e:",
+        "        print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+        "        wait = wait * 2",
+        "else:",
+        "    print(\"Gave up after 3 tries\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Try 1 failed: RateLimitError. Waiting 1 s",
+        "Try 2 failed: APITimeoutError. Waiting 2 s",
+        "Bot: Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "When every try fails",
+   "text": "Same program, but now the server times out on the first four calls. Read the loop and guess the output.",
+   "program": true,
+   "prompt": [
+    "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "wait = 1",
+    "for attempt in range(1, 4):",
+    "    try:",
+    "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "        print(\"Bot:\", response.choices[0].message.content)",
+    "        break",
+    "    except (RateLimitError, APITimeoutError) as e:",
+    "        print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+    "        wait = wait * 2",
+    "else:",
+    "    print(\"Gave up after 3 tries\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Try 1 failed: APITimeoutError. Waiting 1 s",
+    "Try 2 failed: APITimeoutError. Waiting 2 s",
+    "Try 3 failed: APITimeoutError. Waiting 4 s",
+    "Gave up after 3 tries"
+   ],
+   "guess": {
+    "question": "Calls 1 to 4 all time out, and the loop allows 3 tries. What is the last line?",
+    "options": [
+     "Bot: Dinner is from 7 pm to 9 pm.",
+     "Try 4 failed: APITimeoutError. Waiting 8 s",
+     "Gave up after 3 tries"
+    ],
+    "answer": 2,
+    "explain": "The loop stops after try 3 without a break, so the else part runs. The 4th call never happens: the cap on tries keeps the program from waiting forever."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "wait = 1",
+        "for attempt in range(1, 4):",
+        "    try:",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "        print(\"Bot:\", response.choices[0].message.content)",
+        "        break",
+        "    except (RateLimitError, APITimeoutError) as e:",
+        "        print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+        "        wait = wait * 2",
+        "else:",
+        "    print(\"Gave up after 3 tries\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "wait = 1",
+        "for attempt in range(1, 4):",
+        "    try:",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "        print(\"Bot:\", response.choices[0].message.content)",
+        "        break",
+        "    except (RateLimitError, APITimeoutError) as e:",
+        "        print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+        "        wait = wait * 2",
+        "else:",
+        "    print(\"Gave up after 3 tries\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Try 1 failed: APITimeoutError. Waiting 1 s",
+        "Try 2 failed: APITimeoutError. Waiting 2 s",
+        "Try 3 failed: APITimeoutError. Waiting 4 s",
+        "Gave up after 3 tries"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: retrying a bad request",
+   "text": "Ravi catches every Exception and retries. But his message is empty, which is a bad request. The same request fails the same way every time: three calls, three identical 400 errors, and the wait was for nothing. Catch BadRequestError on its own, and fix the request instead.",
+   "program": true,
+   "prompt": [
+    "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"\"}]",
+    "for attempt in range(1, 4):",
+    "    try:",
+    "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "        print(\"Bot:\", response.choices[0].message.content)",
+    "        break",
+    "    except Exception as e:",
+    "        print(f\"Try {attempt} failed: {e}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Try 1 failed: Error code: 400 - messages[0].content must be non-empty text",
+    "Try 2 failed: Error code: 400 - messages[0].content must be non-empty text",
+    "Try 3 failed: Error code: 400 - messages[0].content must be non-empty text"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"\"}]",
+        "for attempt in range(1, 4):",
+        "    try:",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "        print(\"Bot:\", response.choices[0].message.content)",
+        "        break",
+        "    except Exception as e:",
+        "        print(f\"Try {attempt} failed: {e}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Try 1 failed: Error code: 400 - messages[0].content must be non-empty text",
+        "Try 2 failed: Error code: 400 - messages[0].content must be non-empty text",
+        "Try 3 failed: Error code: 400 - messages[0].content must be non-empty text"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Errors, limits and retries",
+   "text": "This is error handling with retries. Catch errors by kind. Retry rate limits and timeouts, a few times, with exponential backoff (and at least e.retry_after). Never retry a bad request. Real client libraries have the same error classes and a built-in max_retries; a small helper function can add backoff to every call. Your own app also needs limits, like a few calls per student per day.",
+   "program": true,
+   "prompt": [
+    "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+    "",
+    "client = Client()",
+    "",
+    "def ask(messages, tries=3, wait=1):",
+    "    for attempt in range(1, tries + 1):",
+    "        try:",
+    "            response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "            return response.choices[0].message.content",
+    "        except BadRequestError as e:",
+    "            print(\"Not retrying:\", e)",
+    "            return None",
+    "        except (RateLimitError, APITimeoutError) as e:",
+    "            print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+    "            wait = wait * 2",
+    "    return None",
+    "",
+    "print(ask([{\"role\": \"user\", \"content\": \"What time is dinner?\"}]))"
+   ],
+   "newLine": null,
+   "answer": [
+    "Try 1 failed: APITimeoutError. Waiting 1 s",
+    "Dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client, RateLimitError, APITimeoutError, BadRequestError",
+        "",
+        "client = Client()",
+        "",
+        "def ask(messages, tries=3, wait=1):",
+        "    for attempt in range(1, tries + 1):",
+        "        try:",
+        "            response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "            return response.choices[0].message.content",
+        "        except BadRequestError as e:",
+        "            print(\"Not retrying:\", e)",
+        "            return None",
+        "        except (RateLimitError, APITimeoutError) as e:",
+        "            print(f\"Try {attempt} failed: {type(e).__name__}. Waiting {wait} s\")",
+        "            wait = wait * 2",
+        "    return None",
+        "",
+        "print(ask([{\"role\": \"user\", \"content\": \"What time is dinner?\"}]))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Try 1 failed: APITimeoutError. Waiting 1 s",
+        "Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "API calls fail: RateLimitError (429), APITimeoutError and BadRequestError (400) are the common ones.",
+  "Catch each kind on its own; never let the app crash on a busy server.",
+  "Retry rate limits and timeouts, a few times, waiting 1, 2, 4 s (and at least e.retry_after).",
+  "Never retry a bad request: fix it (for example, cut a too-long text) or tell the user.",
+  "Your app needs its own limits too, like a number of calls per student per day."
+ ],
+ "recap": [
+  "Busy or slow: wait longer each time and try again, a limited number of times.",
+  "Wrong request: same error every time, so do not send it again.",
+  "Count calls: every retry is a call you may pay for."
+ ]
+}

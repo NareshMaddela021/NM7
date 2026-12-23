@@ -1,0 +1,937 @@
+{
+ "lesson": "ge-1-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A table of models with three columns: rupees per 1000 tokens, tokens per second and a quality score. No row wins all three."
+  },
+  "example": "Booking a trip from Vijayawada to Hyderabad: the flight is fastest but dearest, the bus is cheapest but slowest, the train is in between. You pick by your budget and how soon you must arrive.",
+  "name": "Picking a model: cost, speed, quality",
+  "definition": "Choosing an LLM by its price per 1000 tokens, its speed in tokens per second and its quality score, within the project's budget and wait time.",
+  "usedIn": "Every LLM app: a cheap fast model for a hostel FAQ bot, a strong slow one for grading essays, and the monthly bill planned before launch."
+ },
+ "questions": [
+  {
+   "id": "ge-1-5-q1",
+   "display": "1.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The cost of one answer",
+   "prompt": "LLM APIs charge per token (1.3), and a price list gives the price per 1000 tokens. The input has two lines: the price per 1000 tokens in rupees (a decimal), and the number of tokens an answer uses (a whole number).\nThe cost is price x tokens / 1000. Print Cost: Rs and the cost with 4 decimals, then 1000 answers: Rs and 1000 times the cost with 2 decimals.",
+   "tests": [
+    {
+     "in": "0.2\n150",
+     "out": "Cost: Rs 0.0300\n1000 answers: Rs 30.00"
+    },
+    {
+     "in": "4.0\n800",
+     "out": "Cost: Rs 3.2000\n1000 answers: Rs 3200.00"
+    },
+    {
+     "in": "0.08\n2000",
+     "out": "Cost: Rs 0.1600\n1000 answers: Rs 160.00"
+    },
+    {
+     "in": "1.2\n1000",
+     "out": "Cost: Rs 1.2000\n1000 answers: Rs 1200.00"
+    },
+    {
+     "in": "0.05\n37",
+     "out": "Cost: Rs 0.0019\n1000 answers: Rs 1.85"
+    },
+    {
+     "in": "12\n4500",
+     "out": "Cost: Rs 54.0000\n1000 answers: Rs 54000.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "150 tokens at Rs 0.2 per 1000 is Rs 0.03: tiny for one answer, Rs 30 for a thousand."
+    },
+    {
+     "test": 1,
+     "why": "A dearer model and a longer answer: Rs 3.20 each, Rs 3200 per thousand answers."
+    },
+    {
+     "test": 2,
+     "why": "A cheap model: 2000 tokens cost only 16 paise."
+    }
+   ],
+   "hints": {
+    "idea": "The price is for 1000 tokens, so one token costs price / 1000.",
+    "approach": "Read price with float() and tokens with int(). f\"{cost:.4f}\" shows 4 decimals.",
+    "outline": "cost = price * tokens / 1000; print(f\"Cost: Rs {cost:.4f}\"); print(f\"1000 answers: Rs {cost * 1000:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "price = float(input()); tokens = int(input()).",
+     "cost = price * tokens / 1000.",
+     "Print the cost with :.4f (paise matter for one answer).",
+     "Print 1000 x the cost with :.2f."
+    ],
+    "why": "One answer costs a few paise, so it is easy to ignore. A college app answering 1000 questions a day pays 1000 times that every day. Always look at the cost of many answers."
+   },
+   "solution": {
+    "python": "price = float(input())\ntokens = int(input())\ncost = price * tokens / 1000\nprint(f\"Cost: Rs {cost:.4f}\")\nprint(f\"1000 answers: Rs {cost * 1000:.2f}\")\n"
+   },
+   "starter": {
+    "python": "price = float(input())\ntokens = int(input())\ncost = price * tokens\nprint(f\"Cost: Rs {cost:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying the price by the tokens and forgetting / 1000.",
+    "why": "The price is per 1000 tokens, so the cost comes out 1000 times too big."
+   }
+  },
+  {
+   "id": "ge-1-5-q2",
+   "display": "1.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How long will the answer take?",
+   "prompt": "Speed is how many tokens a model writes per second. The input has two lines: the speed in tokens per second, and the number of tokens in the answer (both whole numbers).\nPrint Time: and tokens / speed with 1 decimal, then seconds, like Time: 2.5 seconds. Then print a label: Feels instant when the time is 2 seconds or less, OK for chat when it is 8 seconds or less, else Too slow for chat.",
+   "tests": [
+    {
+     "in": "120\n300",
+     "out": "Time: 2.5 seconds\nOK for chat"
+    },
+    {
+     "in": "35\n400",
+     "out": "Time: 11.4 seconds\nToo slow for chat"
+    },
+    {
+     "in": "150\n300",
+     "out": "Time: 2.0 seconds\nFeels instant"
+    },
+    {
+     "in": "40\n320",
+     "out": "Time: 8.0 seconds\nOK for chat"
+    },
+    {
+     "in": "20\n900",
+     "out": "Time: 45.0 seconds\nToo slow for chat"
+    },
+    {
+     "in": "200\n100",
+     "out": "Time: 0.5 seconds\nFeels instant"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "300 tokens at 120 per second takes 2.5 seconds: fine for chat."
+    },
+    {
+     "test": 1,
+     "why": "A slow model and a long answer: over 11 seconds, too long to wait in a chat."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 2 seconds still feels instant (2 or less)."
+    }
+   ],
+   "hints": {
+    "idea": "Time = tokens / speed.",
+    "approach": "Check the smallest limit first: if time <= 2, elif time <= 8, else.",
+    "outline": "t = tokens / speed; print(f\"Time: {t:.1f} seconds\"); then if, elif, else for the label."
+   },
+   "tutorial": {
+    "steps": [
+     "speed = int(input()); tokens = int(input()).",
+     "t = tokens / speed.",
+     "print(f\"Time: {t:.1f} seconds\").",
+     "if t <= 2: Feels instant; elif t <= 8: OK for chat; else: Too slow for chat."
+    ],
+    "why": "A user waits for the whole answer. A model with great quality that takes 15 seconds feels broken in a chat app, so speed is part of picking a model."
+   },
+   "solution": {
+    "python": "speed = int(input())\ntokens = int(input())\nt = tokens / speed\nprint(f\"Time: {t:.1f} seconds\")\nif t <= 2:\n    print(\"Feels instant\")\nelif t <= 8:\n    print(\"OK for chat\")\nelse:\n    print(\"Too slow for chat\")\n"
+   },
+   "starter": {
+    "python": "speed = int(input())\ntokens = int(input())\nt = speed / tokens\nprint(f\"Time: {t:.1f} seconds\")\n"
+   },
+   "mistake": {
+    "text": "Checking t <= 8 before t <= 2.",
+    "why": "Every time under 2 seconds is also under 8, so the first check catches it and Feels instant is never printed."
+   }
+  },
+  {
+   "id": "ge-1-5-q3",
+   "display": "1.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Best, fastest and cheapest",
+   "prompt": "models.csv has one row per model with the columns name, price_in and price_out (rupees per 1000 input and output tokens), speed (tokens per second) and quality (a test score out of 100). There is no input.\nPrint three lines, each with the first model in file order on a tie:\nBest quality: Sutra-Pro (92)\nFastest: Hamsa-Fast (150 tokens per second)\nCheapest: Nila-Mini (Rs 0.08 per 1000 output tokens), the lowest price_out.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Best quality: Sutra-Pro (92)\nFastest: Hamsa-Fast (150 tokens per second)\nCheapest: Nila-Mini (Rs 0.08 per 1000 output tokens)"
+    },
+    {
+     "in": "",
+     "out": "Best quality: Swara-Max (90)\nFastest: Hima-Lite (200 tokens per second)\nCheapest: Hima-Lite (Rs 0.04 per 1000 output tokens)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best quality: Ravi-XL (100)\nFastest: Pavan-S (90 tokens per second)\nCheapest: Pavan-S (Rs 2.0 per 1000 output tokens)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best quality: Ruchi-A (80)\nFastest: Ira-Tiny (300 tokens per second)\nCheapest: Ira-Tiny (Rs 0.02 per 1000 output tokens)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best quality: Solo-1 (84)\nFastest: Solo-1 (60 tokens per second)\nCheapest: Solo-1 (Rs 1.2 per 1000 output tokens)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nSolo-1,0.3,1.2,60,84\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sutra-Pro scores highest, Hamsa-Fast writes fastest and Nila-Mini has the lowest output price: three different winners."
+    },
+    {
+     "test": 1,
+     "why": "Another price list, other winners: nothing is fixed in the program."
+    },
+    {
+     "test": 2,
+     "why": "Ravi-XL has quality 100: compare numbers, not text, or 95 looks bigger than 100."
+    }
+   ],
+   "hints": {
+    "idea": "max() and min() take a key: max(models, key=lambda row: int(row[\"quality\"])).",
+    "approach": "CSV values are text: use int() for quality and speed and float() for prices inside the key.",
+    "outline": "best = max(..., key=quality); fast = max(..., key=speed); cheap = min(..., key=price_out); print three f-strings."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows with csv.DictReader.",
+     "best = max(models, key=lambda row: int(row[\"quality\"])).",
+     "fast with int(row[\"speed\"]); cheap = min with float(row[\"price_out\"]).",
+     "Print the three lines; max and min keep the first row on a tie."
+    ],
+    "why": "No model wins everything. The best one is the slowest and dearest; the cheapest is the weakest. That is the trade-off this lesson is about."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nbest = max(models, key=lambda row: int(row[\"quality\"]))\nfast = max(models, key=lambda row: int(row[\"speed\"]))\ncheap = min(models, key=lambda row: float(row[\"price_out\"]))\nprint(f\"Best quality: {best['name']} ({best['quality']})\")\nprint(f\"Fastest: {fast['name']} ({fast['speed']} tokens per second)\")\nprint(f\"Cheapest: {cheap['name']} (Rs {cheap['price_out']} per 1000 output tokens)\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nbest = max(models, key=lambda row: row[\"quality\"])\nprint(f\"Best quality: {best['name']} ({best['quality']})\")\n"
+   },
+   "mistake": {
+    "text": "Using max(models, key=lambda row: row[\"quality\"]) without int().",
+    "why": "Text compares letter by letter, so \"95\" is bigger than \"100\" and the wrong model wins."
+   }
+  },
+  {
+   "id": "ge-1-5-q4",
+   "display": "1.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Good enough, then cheapest",
+   "prompt": "Do not pay for more quality than you need. Read models.csv (name, price_in, price_out, speed, quality). The input is the lowest quality score you accept (a whole number).\nAmong the models with quality at least that, pick the cheapest: the lowest price_in + price_out (the cost of 1000 input and 1000 output tokens). On a tie, the first in file order. Print Pick: Vani-Chat (quality 84, Rs 1.50). with the sum to 2 decimals. If no model is good enough, print No model reaches quality 95.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "80",
+     "out": "Pick: Vani-Chat (quality 84, Rs 1.50)."
+    },
+    {
+     "in": "70",
+     "out": "Pick: Kavya-8B (quality 71, Rs 0.25)."
+    },
+    {
+     "in": "95",
+     "out": "No model reaches quality 95."
+    },
+    {
+     "in": "60",
+     "out": "Pick: Nila-Mini (quality 62, Rs 0.10)."
+    },
+    {
+     "in": "85",
+     "out": "Pick: Ganga-Plus (quality 88, Rs 1.25).",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "96",
+     "out": "Pick: Ravi-XL (quality 100, Rs 50.00).",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    },
+    {
+     "in": "75",
+     "out": "Pick: Ruchi-A (quality 80, Rs 1.00).",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tara-Old and Vani-Chat both reach 80; Vani-Chat is cheaper, so the newer model wins on both."
+    },
+    {
+     "test": 1,
+     "why": "Kavya-8B is the cheapest model with 70 or more."
+    },
+    {
+     "test": 2,
+     "why": "No model scores 95, so there is nothing to pick."
+    }
+   ],
+   "hints": {
+    "idea": "First filter by quality, then take the min by price.",
+    "approach": "good = [row for row in models if int(row[\"quality\"]) >= bar]; price = float(price_in) + float(price_out).",
+    "outline": "if not good: print the none line; else: pick = min(good, key=price); print the Pick line."
+   },
+   "tutorial": {
+    "steps": [
+     "bar = int(input()).",
+     "good = the rows with int(quality) >= bar.",
+     "Write price(row) = float(row[\"price_in\"]) + float(row[\"price_out\"]).",
+     "pick = min(good, key=price) (min keeps the first on a tie) and print with :.2f."
+    ],
+    "why": "A hostel FAQ bot does not need the best model in the list. Setting a quality bar and then saving money is how most teams pick."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nbar = int(input())\n\n\ndef price(row):\n    return float(row[\"price_in\"]) + float(row[\"price_out\"])\n\n\ngood = [row for row in models if int(row[\"quality\"]) >= bar]\nif not good:\n    print(f\"No model reaches quality {bar}.\")\nelse:\n    pick = min(good, key=price)\n    print(f\"Pick: {pick['name']} (quality {pick['quality']}, Rs {price(pick):.2f}).\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nbar = int(input())\ngood = [row for row in models if int(row[\"quality\"]) >= bar]\npick = good[0]\nprint(f\"Pick: {pick['name']} (quality {pick['quality']}, Rs {float(pick['price_in']) + float(pick['price_out']):.2f}).\")\n"
+   },
+   "mistake": {
+    "text": "Picking the best quality model that passes the bar.",
+    "why": "Any model above the bar is good enough; the extra quality costs money the project does not need to spend."
+   }
+  },
+  {
+   "id": "ge-1-5-q5",
+   "display": "1.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One request on every model",
+   "prompt": "Input tokens (the prompt) and output tokens (the answer) have different prices; output is usually dearer. Read models.csv (name, price_in, price_out, speed, quality). The input has two lines: input tokens and output tokens of one request.\nThe cost on a model is input / 1000 x price_in + output / 1000 x price_out. Print every model as Nila-Mini: Rs 0.0260 (4 decimals), cheapest first; on a tie keep file order.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "500\n200",
+     "out": "Nila-Mini: Rs 0.0260\nKavya-8B: Rs 0.0650\nHamsa-Fast: Rs 0.1300\nVani-Chat: Rs 0.3900\nTara-Old: Rs 0.5200\nSutra-Pro: Rs 1.3000"
+    },
+    {
+     "in": "3000\n100",
+     "out": "Nila-Mini: Rs 0.0680\nKavya-8B: Rs 0.1700\nHamsa-Fast: Rs 0.3400\nVani-Chat: Rs 1.0200\nTara-Old: Rs 1.3600\nSutra-Pro: Rs 3.4000"
+    },
+    {
+     "in": "50\n800",
+     "out": "Nila-Mini: Rs 0.0650\nKavya-8B: Rs 0.1625\nHamsa-Fast: Rs 0.3250\nVani-Chat: Rs 0.9750\nTara-Old: Rs 1.3000\nSutra-Pro: Rs 3.2500"
+    },
+    {
+     "in": "1000\n1000",
+     "out": "Hima-Lite: Rs 0.0500\nDeepa-7B: Rs 0.2000\nKiran-Old: Rs 0.3000\nGanga-Plus: Rs 1.2500\nSwara-Max: Rs 4.0000",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "500\n200",
+     "out": "Ira-Tiny: Rs 0.0065\nRuchi-A: Rs 0.2600\nRuchi-B: Rs 0.2600",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    },
+    {
+     "in": "0\n0",
+     "out": "Pavan-S: Rs 0.0000\nRavi-XL: Rs 0.0000\nOrbit-Mid: Rs 0.0000",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A usual chat request: 500 tokens in, 200 out. Sutra-Pro costs 50 times Nila-Mini."
+    },
+    {
+     "test": 1,
+     "why": "A long prompt (a page of notes) with a short answer: the input price matters most."
+    },
+    {
+     "test": 2,
+     "why": "A short question with a long answer: the output price matters most."
+    }
+   ],
+   "hints": {
+    "idea": "Work out a (name, cost) pair for each model, then sort the pairs by cost.",
+    "approach": "sort(key=lambda item: item[1]) is stable: models with the same cost keep their file order.",
+    "outline": "pairs = [(row[\"name\"], cost(row)) for row in models]; pairs.sort(key=...); for name, c in pairs: print(f\"{name}: Rs {c:.4f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "tokens_in = int(input()); tokens_out = int(input()).",
+     "Write cost(row): both parts, each divided by 1000 and times its price.",
+     "Make (name, cost) pairs and sort them by cost.",
+     "Print each with :.4f."
+    ],
+    "why": "Price lists show two numbers for a reason. A RAG bot sends long prompts (many chunks) and gets short answers, while a story writer sends short prompts and gets long answers. The cheapest model depends on that mix."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ndef cost(row, tokens_in, tokens_out):\n    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])\n\ntokens_in = int(input())\ntokens_out = int(input())\npairs = [(row[\"name\"], cost(row, tokens_in, tokens_out)) for row in models]\npairs.sort(key=lambda item: item[1])\nfor name, c in pairs:\n    print(f\"{name}: Rs {c:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ntokens_in = int(input())\ntokens_out = int(input())\nfor row in models:\n    c = (tokens_in + tokens_out) / 1000 * float(row[\"price_in\"])\n    print(f\"{row['name']}: Rs {c:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding the tokens and using one price.",
+    "why": "Output tokens often cost four times input tokens, so one price makes long answers look much cheaper than they are."
+   }
+  },
+  {
+   "id": "ge-1-5-q6",
+   "display": "1.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The monthly bill and the budget",
+   "prompt": "Read models.csv. The input has five lines: a model name (exactly as in the file), requests per day, input tokens and output tokens per request, and the monthly budget in rupees (all whole numbers after the name).\nA month is 30 days. The monthly cost is requests per day x 30 x the cost of one request (as in 1.5.5). Print Monthly cost: Rs and the cost with 2 decimals. Then Within budget: Rs 650.00 left when the cost is no more than the budget, else Over budget by Rs 350.00. If the model is not in the file, print only the name and is not in the list.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "Vani-Chat\n500\n400\n150\n7000",
+     "out": "Monthly cost: Rs 4500.00\nWithin budget: Rs 2500.00 left"
+    },
+    {
+     "in": "Sutra-Pro\n500\n400\n150\n7000",
+     "out": "Monthly cost: Rs 15000.00\nOver budget by Rs 8000.00"
+    },
+    {
+     "in": "Kavya-8B\n2000\n800\n300\n6000",
+     "out": "Monthly cost: Rs 6000.00\nWithin budget: Rs 0.00 left"
+    },
+    {
+     "in": "Lata-X\n100\n100\n100\n100",
+     "out": "Lata-X is not in the list."
+    },
+    {
+     "in": "Deepa-7B\n1000\n1000\n250\n2400",
+     "out": "Monthly cost: Rs 2400.00\nWithin budget: Rs 0.00 left",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "Orbit-Mid\n50\n200\n100\n3000",
+     "out": "Monthly cost: Rs 2250.00\nWithin budget: Rs 750.00 left",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Vani-Chat for 500 requests a day costs Rs 4500 a month, Rs 2500 under the budget."
+    },
+    {
+     "test": 1,
+     "why": "The same use on Sutra-Pro costs Rs 15000: over the budget by Rs 8000."
+    },
+    {
+     "test": 2,
+     "why": "Many requests on a cheap model: Rs 2280 a month."
+    }
+   ],
+   "hints": {
+    "idea": "Find the model's row with a dict from name to row; then cost per request x requests per day x 30.",
+    "approach": "rows = {row[\"name\"]: row for row in models}; if name not in rows: print the not-in-list line.",
+    "outline": "monthly = per_day * 30 * cost(row, tin, tout); print it; left = budget - monthly; within if left >= 0 else over by -left."
+   },
+   "tutorial": {
+    "steps": [
+     "Make rows = {name: row}; read the name and stop with the not-in-list line if it is missing.",
+     "Read per_day, tokens in, tokens out and the budget.",
+     "monthly = per_day * 30 * cost of one request.",
+     "Print the cost, then Within budget or Over budget with :.2f."
+    ],
+    "why": "Teams have a monthly budget, not a budget per request. Turning a price per 1000 tokens into a monthly bill before you build stops nasty surprises."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ndef cost(row, tokens_in, tokens_out):\n    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])\n\nrows = {row[\"name\"]: row for row in models}\nname = input()\nif name not in rows:\n    print(f\"{name} is not in the list.\")\nelse:\n    per_day = int(input())\n    tokens_in = int(input())\n    tokens_out = int(input())\n    budget = int(input())\n    monthly = per_day * 30 * cost(rows[name], tokens_in, tokens_out)\n    print(f\"Monthly cost: Rs {monthly:.2f}\")\n    if monthly <= budget:\n        print(f\"Within budget: Rs {budget - monthly:.2f} left\")\n    else:\n        print(f\"Over budget by Rs {monthly - budget:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ndef cost(row, tokens_in, tokens_out):\n    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])\n\nrows = {row[\"name\"]: row for row in models}\nname = input()\nper_day = int(input())\ntokens_in = int(input())\ntokens_out = int(input())\nbudget = int(input())\nmonthly = per_day * cost(rows[name], tokens_in, tokens_out)\nprint(f\"Monthly cost: Rs {monthly:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the 30 days.",
+    "why": "The cost of one day looks tiny next to a monthly budget, and the project runs out of money in the first week."
+   }
+  },
+  {
+   "id": "ge-1-5-q7",
+   "display": "1.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fast enough, within budget, best quality",
+   "prompt": "Read models.csv. The input has five lines: requests per month, input tokens and output tokens per request, the monthly budget in rupees, and the most seconds a user will wait (all whole numbers).\nA model passes when its monthly cost (requests x the cost of one request, as in 1.5.5) is no more than the budget and its time (output tokens / speed) is no more than the wait.\nPrint Passes: and the passing models in file order, each with its quality in brackets, joined by a comma and a space, like Passes: Kavya-8B (71), Hamsa-Fast (74). Then Pick: and the passing model with the highest quality (on a tie, the first). If none passes, print No model passes. Raise the budget or allow slower answers.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "20000\n500\n200\n3000\n3",
+     "out": "Passes: Nila-Mini (62), Kavya-8B (71), Hamsa-Fast (74)\nPick: Hamsa-Fast"
+    },
+    {
+     "in": "20000\n500\n200\n10000\n5",
+     "out": "Passes: Nila-Mini (62), Kavya-8B (71), Hamsa-Fast (74), Vani-Chat (84)\nPick: Vani-Chat"
+    },
+    {
+     "in": "20000\n500\n200\n100000\n10",
+     "out": "Passes: Nila-Mini (62), Kavya-8B (71), Hamsa-Fast (74), Tara-Old (80), Vani-Chat (84), Sutra-Pro (92)\nPick: Sutra-Pro"
+    },
+    {
+     "in": "20000\n500\n200\n100\n1",
+     "out": "No model passes. Raise the budget or allow slower answers."
+    },
+    {
+     "in": "5000\n800\n400\n20000\n10",
+     "out": "Passes: Hima-Lite (55), Swara-Max (90), Deepa-7B (70), Kiran-Old (65), Ganga-Plus (88)\nPick: Swara-Max",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "1000\n500\n300\n5000\n6",
+     "out": "Passes: Pavan-S (78), Orbit-Mid (95)\nPick: Orbit-Mid",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    },
+    {
+     "in": "1000\n500\n200\n500\n3",
+     "out": "Passes: Ruchi-A (80), Ruchi-B (80), Ira-Tiny (40)\nPick: Ruchi-A",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rs 3000 a month and 3 seconds: three cheap, quick models pass, and Hamsa-Fast scores best of them."
+    },
+    {
+     "test": 1,
+     "why": "More budget: Vani-Chat now passes too (Rs 7800, 3.3 seconds is under 5), and it scores 84."
+    },
+    {
+     "test": 2,
+     "why": "With a big budget and a 10 second wait, Sutra-Pro passes and wins on quality."
+    }
+   ],
+   "hints": {
+    "idea": "Two checks per model: money (monthly cost <= budget) and time (output tokens / speed <= wait).",
+    "approach": "Collect the passing rows; max(passing, key=lambda row: int(row[\"quality\"])) keeps the first on a tie.",
+    "outline": "passing = [row for row in models if monthly(row) <= budget and tout / int(row[\"speed\"]) <= wait]; print Passes and Pick, or the none line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five numbers.",
+     "monthly(row) = requests * cost(row, tokens_in, tokens_out).",
+     "Keep rows within the budget and the wait.",
+     "Print Passes: with name (quality) parts joined, then Pick: by max quality."
+    ],
+    "why": "This is how a model is really picked: hard limits first (budget, wait time), then the best quality among what is left. Changing one limit can change the answer, so print what passes, not only the pick."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ndef cost(row, tokens_in, tokens_out):\n    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])\n\nrequests = int(input())\ntokens_in = int(input())\ntokens_out = int(input())\nbudget = int(input())\nwait = int(input())\npassing = [row for row in models\n           if requests * cost(row, tokens_in, tokens_out) <= budget and tokens_out / int(row[\"speed\"]) <= wait]\nif not passing:\n    print(\"No model passes. Raise the budget or allow slower answers.\")\nelse:\n    print(\"Passes: \" + \", \".join(f\"{row['name']} ({row['quality']})\" for row in passing))\n    best = max(passing, key=lambda row: int(row[\"quality\"]))\n    print(f\"Pick: {best['name']}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ndef cost(row, tokens_in, tokens_out):\n    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])\n\nrequests = int(input())\ntokens_in = int(input())\ntokens_out = int(input())\nbudget = int(input())\nwait = int(input())\npassing = [row for row in models if requests * cost(row, tokens_in, tokens_out) <= budget]\nprint(\"Passes: \" + \", \".join(f\"{row['name']} ({row['quality']})\" for row in passing))\n"
+   },
+   "mistake": {
+    "text": "Picking the cheapest passing model.",
+    "why": "Once a model is within the budget and fast enough, spending less does not help users; quality does. The limits already guard the money."
+   }
+  },
+  {
+   "id": "ge-1-5-q8",
+   "display": "1.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A trade-off table, sorted your way",
+   "prompt": "Read models.csv. A typical answer uses 500 input and 200 output tokens. For each model work out: the cost of 1000 typical answers (1000 x the cost of one, as in 1.5.5), the seconds for one answer (200 / speed) and the quality.\nThe input is how to sort: cost (cheapest first), speed (fewest seconds first) or quality (highest first). Ties keep file order. Print a header and one row per model with these f-string widths:\nf\"{'Model':<12}{'Rs/1000':>10}{'Seconds':>9}{'Quality':>9}\"\nf\"{name:<12}{cost:>10.2f}{seconds:>9.1f}{quality:>9}\"\nFor any other input print Sort by cost, speed or quality.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "cost",
+     "out": "Model          Rs/1000  Seconds  Quality\nNila-Mini        26.00      1.7       62\nKavya-8B         65.00      2.2       71\nHamsa-Fast      130.00      1.3       74\nVani-Chat       390.00      3.3       84\nTara-Old        520.00      4.0       80\nSutra-Pro      1300.00      5.7       92"
+    },
+    {
+     "in": "speed",
+     "out": "Model          Rs/1000  Seconds  Quality\nHamsa-Fast      130.00      1.3       74\nNila-Mini        26.00      1.7       62\nKavya-8B         65.00      2.2       71\nVani-Chat       390.00      3.3       84\nTara-Old        520.00      4.0       80\nSutra-Pro      1300.00      5.7       92"
+    },
+    {
+     "in": "quality",
+     "out": "Model          Rs/1000  Seconds  Quality\nSutra-Pro      1300.00      5.7       92\nVani-Chat       390.00      3.3       84\nTara-Old        520.00      4.0       80\nHamsa-Fast      130.00      1.3       74\nKavya-8B         65.00      2.2       71\nNila-Mini        26.00      1.7       62"
+    },
+    {
+     "in": "price",
+     "out": "Sort by cost, speed or quality."
+    },
+    {
+     "in": "quality",
+     "out": "Model          Rs/1000  Seconds  Quality\nSwara-Max      1040.00      5.0       90\nGanga-Plus      325.00      2.9       88\nDeepa-7B         52.00      2.5       70\nKiran-Old        78.00      3.3       65\nHima-Lite        13.00      1.0       55",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "cost",
+     "out": "Model          Rs/1000  Seconds  Quality\nIra-Tiny          6.50      0.7       40\nRuchi-A         260.00      2.0       80\nRuchi-B         260.00      2.0       80",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted by cost: Nila-Mini first, Sutra-Pro last."
+    },
+    {
+     "test": 1,
+     "why": "Sorted by speed: Hamsa-Fast answers in 1.3 seconds."
+    },
+    {
+     "test": 2,
+     "why": "Sorted by quality: the order is almost the cost order turned round."
+    }
+   ],
+   "hints": {
+    "idea": "Make one tuple per model (name, cost, seconds, quality), then sort the list with a key that depends on the input.",
+    "approach": "keys = {\"cost\": lambda r: r[1], \"speed\": lambda r: r[2], \"quality\": lambda r: -r[3]}. A minus sign sorts the highest first and keeps ties in file order.",
+    "outline": "rows = [...]; if the input is not in keys: print the help line; else rows.sort(key=keys[by]); print the header and each row."
+   },
+   "tutorial": {
+    "steps": [
+     "For each model: cost = 1000 * (500 / 1000 * price_in + 200 / 1000 * price_out), seconds = 200 / speed, quality = int(...).",
+     "Keep (name, cost, seconds, quality) tuples.",
+     "Pick the sort key from a dict of small lambda functions; quality sorts by minus the score.",
+     "Print the header and rows with the given widths."
+    ],
+    "why": "A table puts the trade-off in front of the team: you can see that the best quality costs 50 times more and takes 4 times longer. Sorting by each column answers a different question."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ntable = []\nfor row in models:\n    c = 1000 * (500 / 1000 * float(row[\"price_in\"]) + 200 / 1000 * float(row[\"price_out\"]))\n    table.append((row[\"name\"], c, 200 / int(row[\"speed\"]), int(row[\"quality\"])))\nkeys = {\"cost\": lambda r: r[1], \"speed\": lambda r: r[2], \"quality\": lambda r: -r[3]}\nby = input()\nif by not in keys:\n    print(\"Sort by cost, speed or quality.\")\nelse:\n    table.sort(key=keys[by])\n    print(f\"{'Model':<12}{'Rs/1000':>10}{'Seconds':>9}{'Quality':>9}\")\n    for name, c, seconds, quality in table:\n        print(f\"{name:<12}{c:>10.2f}{seconds:>9.1f}{quality:>9}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nby = input()\nprint(f\"{'Model':<12}{'Rs/1000':>10}{'Seconds':>9}{'Quality':>9}\")\nfor row in models:\n    print(f\"{row['name']:<12}\")\n"
+   },
+   "mistake": {
+    "text": "Sorting quality with reverse=True.",
+    "why": "It works, but reverse also flips the order of ties, so two equal models swap places. A minus sign in the key keeps file order."
+   }
+  },
+  {
+   "id": "ge-1-5-q9",
+   "display": "1.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the model picker",
+   "prompt": "Fix this broken program. It reads models.csv and four lines: requests per month, input tokens and output tokens per request, and the monthly budget. The monthly cost of a model is requests x (input / 1000 x price_in + output / 1000 x price_out). A model is within budget when its cost is no more than the budget.\nIt should print Models within budget: 3, then Pick: with the highest quality model within budget (on equal quality, the cheaper one; then the first), like Pick: Vani-Chat (quality 84, Rs 7800.00 per month). If none is within budget: No model fits the budget.\nThe starter runs, but it picks the wrong model on some price lists. There are three bugs.",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "20000\n500\n200\n10000",
+     "out": "Models within budget: 4\nPick: Vani-Chat (quality 84, Rs 7800.00 per month)"
+    },
+    {
+     "in": "1000\n500\n300\n20000",
+     "out": "Models within budget: 3\nPick: Ravi-XL (quality 100, Rs 17000.00 per month)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    },
+    {
+     "in": "10000\n500\n500\n500",
+     "out": "Models within budget: 1\nPick: Nila-Mini (quality 62, Rs 500.00 per month)"
+    },
+    {
+     "in": "20000\n500\n200\n200",
+     "out": "Models within budget: 0\nNo model fits the budget."
+    },
+    {
+     "in": "1000\n500\n200\n200",
+     "out": "Models within budget: 1\nPick: Ira-Tiny (quality 40, Rs 6.50 per month)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    },
+    {
+     "in": "20000\n500\n200\n100",
+     "out": "Models within budget: 0\nNo model fits the budget.",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "1000\n500\n200\n1000",
+     "out": "Models within budget: 2\nPick: Ira-B (quality 80, Rs 260.00 per month)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nIra-A,0.4,1.6,50,80\nIra-B,0.2,0.8,100,80\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four models are within Rs 10000 and Vani-Chat scores highest. The broken program prices output tokens with price_in, so Tara-Old looks cheap enough."
+    },
+    {
+     "test": 1,
+     "why": "Ravi-XL scores 100. As text, \"100\" is less than \"78\", so the broken program never picks it."
+    },
+    {
+     "test": 2,
+     "why": "Nila-Mini costs exactly Rs 500: no more than the budget, so it counts."
+    }
+   ],
+   "hints": {
+    "idea": "Check each part with one test: the cost formula, the budget check, the quality compare.",
+    "approach": "Look at which price the output tokens use, at < against <=, and at comparing quality read from a CSV (text) without int().",
+    "outline": "Use price_out for output tokens; use monthly <= budget; compare int(row[\"quality\"]) and on equal quality keep the cheaper."
+   },
+   "tutorial": {
+    "steps": [
+     "Run the first test: Sutra-Pro is counted because output tokens are priced with price_in. Use price_out.",
+     "A model that costs exactly the budget fits: use <=.",
+     "Quality is text in the CSV; \"100\" > \"78\" is False. Compare int() values.",
+     "On equal quality, keep the cheaper model: add or (q == bq and monthly < cost)."
+    ],
+    "why": "Each bug alone gives a believable answer, so nobody notices until the bill comes. Tests at the edges (a cost exactly on the budget, a score of 100, two equal models) are what find them."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nrequests = int(input())\ntokens_in = int(input())\ntokens_out = int(input())\nbudget = int(input())\n\nwithin = []\nfor row in models:\n    monthly = requests * (tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"]))\n    if monthly <= budget:\n        within.append((row, monthly))\nprint(f\"Models within budget: {len(within)}\")\nif not within:\n    print(\"No model fits the budget.\")\nelse:\n    best, cost = within[0]\n    for row, monthly in within:\n        q, bq = int(row[\"quality\"]), int(best[\"quality\"])\n        if q > bq or (q == bq and monthly < cost):\n            best, cost = row, monthly\n    print(f\"Pick: {best['name']} (quality {best['quality']}, Rs {cost:.2f} per month)\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nrequests = int(input())\ntokens_in = int(input())\ntokens_out = int(input())\nbudget = int(input())\n\nwithin = []\nfor row in models:\n    monthly = requests * (tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_in\"]))\n    if monthly < budget:\n        within.append((row, monthly))\nprint(f\"Models within budget: {len(within)}\")\nif not within:\n    print(\"No model fits the budget.\")\nelse:\n    best, cost = within[0]\n    for row, monthly in within:\n        if row[\"quality\"] > best[\"quality\"]:\n            best, cost = row, monthly\n    print(f\"Pick: {best['name']} (quality {best['quality']}, Rs {cost:.2f} per month)\")\n"
+   },
+   "mistake": {
+    "text": "Comparing row[\"quality\"] > best[\"quality\"] straight from the CSV.",
+    "why": "Both are text, so they compare letter by letter: \"9\" beats \"1\", and a model scoring 100 loses to one scoring 78."
+   }
+  },
+  {
+   "id": "ge-1-5-q10",
+   "display": "1.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Drop the models that another model beats",
+   "prompt": "Read models.csv. A typical answer uses 500 input and 200 output tokens: its cost is 500 / 1000 x price_in + 200 / 1000 x price_out and its time is 200 / speed seconds. There is no input.\nModel A beats model B when A is no worse on all three (cost no more, time no more, quality no less) and better on at least one. A model that some other model beats is never worth choosing.\nFor each model in file order print either Drop: Tara-Old (beaten by Vani-Chat), naming the first model in the file that beats it, or Keep: Nila-Mini (Rs 0.0260, 1.7 s, quality 62).",
+   "files": {
+    "models.csv": "name,price_in,price_out,speed,quality\nNila-Mini,0.02,0.08,120,62\nKavya-8B,0.05,0.2,90,71\nHamsa-Fast,0.1,0.4,150,74\nTara-Old,0.4,1.6,50,80\nVani-Chat,0.3,1.2,60,84\nSutra-Pro,1.0,4.0,35,92\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Keep: Nila-Mini (Rs 0.0260, 1.7 s, quality 62)\nKeep: Kavya-8B (Rs 0.0650, 2.2 s, quality 71)\nKeep: Hamsa-Fast (Rs 0.1300, 1.3 s, quality 74)\nDrop: Tara-Old (beaten by Vani-Chat)\nKeep: Vani-Chat (Rs 0.3900, 3.3 s, quality 84)\nKeep: Sutra-Pro (Rs 1.3000, 5.7 s, quality 92)"
+    },
+    {
+     "in": "",
+     "out": "Keep: Hima-Lite (Rs 0.0130, 1.0 s, quality 55)\nKeep: Swara-Max (Rs 1.0400, 5.0 s, quality 90)\nKeep: Deepa-7B (Rs 0.0520, 2.5 s, quality 70)\nDrop: Kiran-Old (beaten by Deepa-7B)\nKeep: Ganga-Plus (Rs 0.3250, 2.9 s, quality 88)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nHima-Lite,0.01,0.04,200,55\nSwara-Max,0.8,3.2,40,90\nDeepa-7B,0.04,0.16,80,70\nKiran-Old,0.06,0.24,60,65\nGanga-Plus,0.25,1.0,70,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Keep: Pavan-S (Rs 0.6500, 2.2 s, quality 78)\nKeep: Ravi-XL (Rs 13.0000, 10.0 s, quality 100)\nKeep: Orbit-Mid (Rs 3.2500, 4.0 s, quality 95)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nPavan-S,0.5,2.0,90,78\nRavi-XL,10.0,40.0,20,100\nOrbit-Mid,2.5,10.0,50,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Keep: Ruchi-A (Rs 0.2600, 2.0 s, quality 80)\nKeep: Ruchi-B (Rs 0.2600, 2.0 s, quality 80)\nKeep: Ira-Tiny (Rs 0.0065, 0.7 s, quality 40)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nRuchi-A,0.2,0.8,100,80\nRuchi-B,0.2,0.8,100,80\nIra-Tiny,0.005,0.02,300,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Drop: Asha-1 (beaten by Asha-2)\nDrop: Asha-2 (beaten by Asha-3)\nDrop: Asha-3 (beaten by Asha-4)\nKeep: Asha-4 (Rs 0.1050, 1.7 s, quality 75)",
+     "files": {
+      "models.csv": "name,price_in,price_out,speed,quality\nAsha-1,0.1,0.4,100,70\nAsha-2,0.1,0.4,100,75\nAsha-3,0.1,0.4,120,75\nAsha-4,0.05,0.4,120,75\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tara-Old costs more, is slower and scores less than Vani-Chat: drop it. No other model is beaten."
+    },
+    {
+     "test": 1,
+     "why": "Kiran-Old loses to Deepa-7B on all three; Hima-Lite is weak but cheapest and fastest, so it stays."
+    },
+    {
+     "test": 2,
+     "why": "Ravi-XL is the dearest and slowest, but nobody matches its quality of 100, so it stays."
+    }
+   ],
+   "hints": {
+    "idea": "Write numbers(row) giving (cost, seconds, quality), and beats(a, b) giving True or False.",
+    "approach": "beats: no worse on all three (<=, <=, >=) and better on one (<, <, >). Two equal models do not beat each other.",
+    "outline": "for row in models: winner = the first other model with beats(other, row); print Drop with its name, or Keep with the numbers."
+   },
+   "tutorial": {
+    "steps": [
+     "numbers(row) returns cost, seconds and quality as numbers.",
+     "beats(a, b): all three no worse and at least one strictly better.",
+     "For each model, look through the file in order for the first model that beats it (next() with a default of None works well).",
+     "Print Drop: ... (beaten by ...) or Keep: ... with :.4f and :.1f."
+    ],
+    "why": "A long list of models gets short fast: any model that is dearer, slower and weaker than another one is never the right choice. What is left are the real trade-offs, and the team only argues about those."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ndef numbers(row):\n    cost = 500 / 1000 * float(row[\"price_in\"]) + 200 / 1000 * float(row[\"price_out\"])\n    return cost, 200 / int(row[\"speed\"]), int(row[\"quality\"])\n\n\ndef beats(a, b):\n    ca, sa, qa = numbers(a)\n    cb, sb, qb = numbers(b)\n    no_worse = ca <= cb and sa <= sb and qa >= qb\n    better = ca < cb or sa < sb or qa > qb\n    return no_worse and better\n\n\nfor row in models:\n    winner = next((other for other in models if beats(other, row)), None)\n    if winner:\n        print(f\"Drop: {row['name']} (beaten by {winner['name']})\")\n    else:\n        cost, seconds, quality = numbers(row)\n        print(f\"Keep: {row['name']} (Rs {cost:.4f}, {seconds:.1f} s, quality {quality})\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nfor row in models:\n    print(f\"Keep: {row['name']}\")\n"
+   },
+   "mistake": {
+    "text": "Saying A beats B when A is no worse on all three, without asking for one strictly better.",
+    "why": "Then two identical models beat each other and both are dropped, leaving nothing to choose."
+   }
+  },
+  {
+   "id": "ge-1-5-q11",
+   "display": "Assignment 1.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick a model for the hostel FAQ bot",
+   "prompt": "Join 1.3 (tokens), 1.4 (open and closed) and 1.5. samples.txt has sample chats, one per line: question || answer. Count tokens with count_tokens(text) from tokens.py. Each request also sends 300 tokens of hostel notes, so input tokens = 300 + the average question tokens; output tokens = the average answer tokens. Print Average tokens: in 307.0, out 17.5 (1 decimal).\nmodels.csv has name, kind, price_in, price_out, speed, quality and rent. Monthly cost: an open model costs its rent (our server); a closed one costs requests x (avg in / 1000 x price_in + avg out / 1000 x price_out). Time = avg out / speed.\nThe input has five lines: requests per month, budget, lowest quality, longest wait in seconds, private data (yes or no).\nFor each model in file order print the first failed need as Sutra-Pro: no, private data / no, quality 62 is below 80 / no, too slow (4.2 s) / no, over budget (Rs 12000.00), checked in that order; or Vani-Chat: OK (Rs 450.00 per month, 1.2 s, quality 84).\nLast print Choose: and the OK model with the highest quality (cheaper on a tie), or No model meets every need.",
+   "files": {
+    "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+    "models.csv": "name,kind,price_in,price_out,speed,quality,rent\nNila-Mini,open,0,0,120,62,6000\nKavya-8B,open,0,0,90,71,12000\nHamsa-Fast,closed,0.1,0.4,150,74,0\nVani-Chat,closed,0.3,1.2,60,84,0\nSutra-Pro,closed,1.0,4.0,35,92,0\nGanga-34B,open,0,0,8,86,30000\n",
+    "samples.txt": "When does the main gate close? || The main gate closes at 9 pm. Sign the late register if you come after that.\nWhat is the mess fee? || The mess fee is 3500 rupees per month, paid before the 5th.\nCan visitors come on Sunday? || Yes, visitors can meet students in the common room from 4 pm to 6 pm on Sundays.\nIs cooking allowed in rooms? || No, cooking is not allowed in rooms.\n"
+   },
+   "tests": [
+    {
+     "in": "30000\n10000\n70\n2\nno",
+     "out": "Average tokens: in 307.0, out 17.5\nNila-Mini: no, quality 62 is below 70\nKavya-8B: no, over budget (Rs 12000.00)\nHamsa-Fast: OK (Rs 1131.00 per month, 0.1 s, quality 74)\nVani-Chat: OK (Rs 3393.00 per month, 0.3 s, quality 84)\nSutra-Pro: no, over budget (Rs 11310.00)\nGanga-34B: no, too slow (2.2 s)\nChoose: Vani-Chat"
+    },
+    {
+     "in": "30000\n30000\n70\n3\nyes",
+     "out": "Average tokens: in 307.0, out 17.5\nNila-Mini: no, quality 62 is below 70\nKavya-8B: OK (Rs 12000.00 per month, 0.2 s, quality 71)\nHamsa-Fast: no, private data\nVani-Chat: no, private data\nSutra-Pro: no, private data\nGanga-34B: OK (Rs 30000.00 per month, 2.2 s, quality 86)\nChoose: Ganga-34B"
+    },
+    {
+     "in": "300000\n40000\n80\n3\nno",
+     "out": "Average tokens: in 307.0, out 17.5\nNila-Mini: no, quality 62 is below 80\nKavya-8B: no, quality 71 is below 80\nHamsa-Fast: no, quality 74 is below 80\nVani-Chat: OK (Rs 33930.00 per month, 0.3 s, quality 84)\nSutra-Pro: no, over budget (Rs 113100.00)\nGanga-34B: OK (Rs 30000.00 per month, 2.2 s, quality 86)\nChoose: Ganga-34B"
+    },
+    {
+     "in": "1000\n5000\n90\n1\nyes",
+     "out": "Average tokens: in 307.0, out 17.5\nNila-Mini: no, quality 62 is below 90\nKavya-8B: no, quality 71 is below 90\nHamsa-Fast: no, private data\nVani-Chat: no, private data\nSutra-Pro: no, private data\nGanga-34B: no, quality 86 is below 90\nNo model meets every need."
+    },
+    {
+     "in": "5000\n10000\n75\n1\nno",
+     "out": "Average tokens: in 306.5, out 18.5\nHima-Lite: no, quality 55 is below 75\nDeepa-7B: no, quality 70 is below 75\nSwara-Max: OK (Rs 1522.00 per month, 0.5 s, quality 90)\nRuchi-13B: no, over budget (Rs 15000.00)\nChoose: Swara-Max",
+     "files": {
+      "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+      "models.csv": "name,kind,price_in,price_out,speed,quality,rent\nHima-Lite,closed,0.01,0.04,200,55,0\nDeepa-7B,open,0,0,80,70,9000\nSwara-Max,closed,0.8,3.2,40,90,0\nRuchi-13B,open,0,0,50,80,15000\n",
+      "samples.txt": "How many books can I borrow? || You can borrow 3 books at a time for 14 days.\nWhat is the late fine? || The fine for a late book is 2 rupees per day, counted from the due date until the book comes back.\n"
+     }
+    },
+    {
+     "in": "5000\n20000\n60\n1\nyes",
+     "out": "Average tokens: in 306.5, out 18.5\nHima-Lite: no, private data\nDeepa-7B: OK (Rs 9000.00 per month, 0.2 s, quality 70)\nSwara-Max: no, private data\nRuchi-13B: OK (Rs 15000.00 per month, 0.4 s, quality 80)\nChoose: Ruchi-13B",
+     "files": {
+      "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+      "models.csv": "name,kind,price_in,price_out,speed,quality,rent\nHima-Lite,closed,0.01,0.04,200,55,0\nDeepa-7B,open,0,0,80,70,9000\nSwara-Max,closed,0.8,3.2,40,90,0\nRuchi-13B,open,0,0,50,80,15000\n",
+      "samples.txt": "How many books can I borrow? || You can borrow 3 books at a time for 14 days.\nWhat is the late fine? || The fine for a late book is 2 rupees per day, counted from the due date until the book comes back.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No private data: Vani-Chat scores 84 for about Rs 3400 a month. Sutra-Pro is over the budget and Ganga-34B is too slow."
+    },
+    {
+     "test": 1,
+     "why": "With private data every closed model is out; Kavya-8B and Ganga-34B run on our server, and Ganga-34B scores higher."
+    },
+    {
+     "test": 2,
+     "why": "At 300000 requests Vani-Chat costs about Rs 34000 and Sutra-Pro far more, while Ganga-34B's rent stays Rs 30000: the open model wins."
+    }
+   ],
+   "hints": {
+    "idea": "Three parts: token averages from the samples, one cost and time per model, then the checks in a fixed order.",
+    "approach": "Split each line on \" || \". For each model, work out monthly and seconds, then use if / elif to find the first failed need.",
+    "outline": "avg_in, avg_out; for row: seconds, monthly (rent or API), why = first failed need or None; print; keep OK ones; sort by (-quality, cost); Choose."
+   },
+   "tutorial": {
+    "steps": [
+     "Read samples.txt, split each line into question and answer, and average count_tokens over each side.",
+     "For each model: seconds = avg_out / speed; monthly = rent for open, the API formula for closed.",
+     "Check private data, then quality, then time, then budget; the first failure is the reason.",
+     "Print the no line or the OK line; keep OK models with their cost and quality.",
+     "Sort the OK models by (-quality, cost) and print Choose:, or the none line."
+    ],
+    "why": "This is the full picking job a GenAI engineer does before writing the bot: measure real token counts (1.3), respect privacy (1.4) and then trade off cost, speed and quality (1.5). The answer changes with the traffic and the data, so it is worth writing as a program."
+   },
+   "solution": {
+    "python": "import csv\nfrom tokens import count_tokens\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\nwith open(\"samples.txt\", encoding=\"utf-8\") as f:\n    pairs = [line.split(\" || \") for line in f.read().splitlines() if line.strip()]\n\nrequests = int(input())\nbudget = int(input())\nbar = int(input())\nwait = int(input())\nprivate = input() == \"yes\"\n\navg_in = 300 + sum(count_tokens(q) for q, a in pairs) / len(pairs)\navg_out = sum(count_tokens(a) for q, a in pairs) / len(pairs)\nprint(f\"Average tokens: in {avg_in:.1f}, out {avg_out:.1f}\")\n\ngood = []\nfor row in models:\n    seconds = avg_out / int(row[\"speed\"])\n    if row[\"kind\"] == \"open\":\n        monthly = float(row[\"rent\"])\n    else:\n        monthly = requests * (avg_in / 1000 * float(row[\"price_in\"]) + avg_out / 1000 * float(row[\"price_out\"]))\n    quality = int(row[\"quality\"])\n    if private and row[\"kind\"] == \"closed\":\n        why = \"private data\"\n    elif quality < bar:\n        why = f\"quality {quality} is below {bar}\"\n    elif seconds > wait:\n        why = f\"too slow ({seconds:.1f} s)\"\n    elif monthly > budget:\n        why = f\"over budget (Rs {monthly:.2f})\"\n    else:\n        why = None\n    if why:\n        print(f\"{row['name']}: no, {why}\")\n    else:\n        print(f\"{row['name']}: OK (Rs {monthly:.2f} per month, {seconds:.1f} s, quality {quality})\")\n        good.append((row[\"name\"], monthly, quality))\n\nif good:\n    good.sort(key=lambda item: (-item[2], item[1]))\n    print(f\"Choose: {good[0][0]}\")\nelse:\n    print(\"No model meets every need.\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Pricing open models per token like closed ones.",
+    "why": "An open model on our own server has no per-token bill; it costs the server rent each month, however many requests come."
+   }
+  }
+ ]
+}

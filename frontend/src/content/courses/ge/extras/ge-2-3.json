@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "client.chat.completions.create(..., stream=True) gives an iterator of chunks, not one response.",
+   "The text of a chunk is chunk.choices[0].delta.content; the last chunk has None and finish_reason stop.",
+   "print(piece, end=\"\", flush=True) shows pieces on one line as they arrive.",
+   "Keep reply += piece so the full answer can go into the history (2.2).",
+   "A marker or a word can be cut across two pieces: check the joined text, not single pieces."
+  ],
+  "syntax": [
+   {
+    "code": "# Real OpenAI-style SDK, read only (not run here)\nstream = client.chat.completions.create(\n    model=\"a-model-name\",\n    messages=messages,\n    stream=True,\n)\nfor chunk in stream:\n    text = chunk.choices[0].delta.content\n    if text:\n        print(text, end=\"\", flush=True)",
+    "note": "The real SDK streams with the same shape: choices[0].delta.content in each chunk. The practice client.chat.completions.create(..., stream=True) gives the same chunks."
+   },
+   {
+    "code": "def pieces(stream):\n    for chunk in stream:\n        text = chunk.choices[0].delta.content\n        if text is not None:\n            yield text",
+    "note": "A small generator hides the None check. Then for piece in pieces(stream): ... gives only text."
+   },
+   {
+    "code": "reply = \"\".join(pieces(stream))  # the whole answer\nmessages.append({\"role\": \"assistant\", \"content\": reply})",
+    "note": "Join the pieces to keep the full answer: the chat history (2.2) needs it as an assistant message."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "print(piece) for each piece.",
+    "fix": "print(piece, end=\"\") and one print() after the loop."
+   },
+   {
+    "mistake": "Not skipping the last chunk, whose content is None.",
+    "fix": "if piece is None: continue (or if piece:) before using it."
+   },
+   {
+    "mistake": "Showing the stream but not saving it, so the next question loses its context.",
+    "fix": "Join the pieces into reply and append it as an assistant message."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "With stream=True, where is the new text of each chunk?",
+   "options": [
+    "chunk.choices[0].message.content",
+    "chunk.choices[0].delta.content",
+    "chunk.text",
+    "chunk.usage"
+   ],
+   "answer": 1,
+   "explain": "A streamed chunk has a delta, the new part. message.content is the shape of a normal, non-streamed response."
+  },
+  {
+   "q": "What does the last chunk of a stream usually have?",
+   "options": [
+    "The full answer again",
+    "The first piece again",
+    "content None and finish_reason stop"
+   ],
+   "answer": 2,
+   "explain": "The last chunk only says the answer is finished. Its content is None, so skip it."
+  },
+  {
+   "q": "Why does streaming make a chat app feel faster even when the full answer takes the same time?",
+   "options": [
+    "The first words show almost at once instead of after the whole answer",
+    "The model writes fewer words",
+    "Streaming uses a smaller model"
+   ],
+   "answer": 0,
+   "explain": "Users feel the time to the first piece. The total time is about the same."
+  },
+  {
+   "q": "The pieces are 'Dinne', 'r ', 'is ', 'at ', '7 ', 'pm.'. Which code gives the full answer?",
+   "options": [
+    "\" \".join(pieces)",
+    "\"\".join(pieces)",
+    "pieces[-1]",
+    "\"\\n\".join(pieces)"
+   ],
+   "answer": 1,
+   "explain": "The pieces already carry their spaces, and Dinne and r are halves of one word. Join with an empty string."
+  },
+  {
+   "q": "A program must hide everything after ### in a streamed answer. Why is checking each piece for ### not enough?",
+   "options": [
+    "The marker can be cut across two pieces, like 'pm.##' and '#NOTE'",
+    "Pieces cannot contain #",
+    "### only appears in the last chunk"
+   ],
+   "answer": 0,
+   "explain": "Pieces do not follow words or markers. Check the joined text, and hold back the last characters until you know they are not part of the marker."
+  }
+ ]
+}

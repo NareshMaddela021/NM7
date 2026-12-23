@@ -1,0 +1,436 @@
+{
+ "id": "ge-2-2",
+ "course": "ge",
+ "chapter": 2,
+ "n": 2,
+ "title": "Messages and roles",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds the messages list with system, user and assistant roles, and sends the whole conversation so the model can answer follow-up questions.",
+ "words": [
+  {
+   "te": "సందేశం",
+   "en": "message",
+   "meaning": "One dict in the list sent to a chat API: a role and the content (the text)."
+  },
+  {
+   "te": "పాత్ర",
+   "en": "role",
+   "meaning": "Who is talking in a message: system, user or assistant."
+  },
+  {
+   "te": "నియమాల సందేశం",
+   "en": "system message",
+   "meaning": "The first message, with the app's rules: who the bot is and how it must answer."
+  },
+  {
+   "te": "మోడల్ జవాబు సందేశం",
+   "en": "assistant message",
+   "meaning": "A message with the model's own earlier answer, added back to the list."
+  },
+  {
+   "te": "సంభాషణ",
+   "en": "conversation",
+   "meaning": "The whole list of messages so far, sent again on every call."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A chat is a list of messages",
+   "text": "In 2.1 we sent one question. A real chat API takes a list of messages. Each message is a dict with two keys: role (who is talking) and content (what they said). There are three roles. system holds the rules of the app, written once by you. user is the person. assistant is the model. Here the list has the hostel's rules and Asha's question.",
+   "program": true,
+   "prompt": [
+    "messages = [",
+    "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+    "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+    "]",
+    "for m in messages:",
+    "    print(f\"{m['role']}: {m['content']}\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "system: You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.",
+    "user: What time is dinner?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "messages = [",
+        "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+        "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+        "]",
+        "for m in messages:",
+        "    print(f\"{m['role']}: {m['content']}\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "system: You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.",
+        "user: What time is dinner?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The system message sets the rules",
+   "text": "We send the list with client.chat.completions.create, as in 2.1. From here on the practice Client() needs no key: 2.1 showed where a real key lives. The system message says who the bot is and how to answer: Krishna Hostel, one short line. The student never sees it, but the answer follows it. Without it, the answer would be long and general, about hostels anywhere.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [",
+    "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+    "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+    "]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [",
+        "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+        "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+        "]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The bot's answer goes back into the list",
+   "text": "Asha now asks And breakfast? These two words only make sense after the dinner question. So we add the bot's answer as an assistant message, then the new question as a user message, and send the whole list again: 4 messages. Now the model knows that she means the breakfast time in this hostel.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [",
+    "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+    "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+    "]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "reply = response.choices[0].message.content",
+    "messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "messages.append({\"role\": \"user\", \"content\": \"And breakfast?\"})",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "print(len(messages), \"messages sent\")",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "4 messages sent",
+    "Breakfast is from 7 am to 9 am."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [",
+        "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+        "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+        "]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "reply = response.choices[0].message.content",
+        "messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "messages.append({\"role\": \"user\", \"content\": \"And breakfast?\"})",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(len(messages), \"messages sent\")",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "4 messages sent",
+        "Breakfast is from 7 am to 9 am."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Only the new question",
+   "text": "Ravi's program sends only the system message and And breakfast? in a new list. The dinner question and its answer were in an earlier call. Read the code and guess the reply.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [",
+    "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+    "    {\"role\": \"user\", \"content\": \"And breakfast?\"},",
+    "]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Breakfast where? Please tell me what you are asking about."
+   ],
+   "guess": {
+    "question": "The model saw the dinner question in the call before. What does it reply now?",
+    "options": [
+     "Breakfast is from 7 am to 9 am.",
+     "Breakfast where? Please tell me what you are asking about.",
+     "An error: the model has no memory"
+    ],
+    "answer": 1,
+    "explain": "The model remembers nothing between calls. All it sees is this list, and And breakfast? alone has no meaning. The memory of a chat is the list you send."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [",
+        "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+        "    {\"role\": \"user\", \"content\": \"And breakfast?\"},",
+        "]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [",
+        "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+        "    {\"role\": \"user\", \"content\": \"And breakfast?\"},",
+        "]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Breakfast where? Please tell me what you are asking about."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a role that does not exist",
+   "text": "Kiran wanted a greeting from the bot and wrote role bot. The API knows only system, user and assistant, so the call fails before any answer comes: a bad request (error 400). The fix is role assistant. The error names the message, messages[1], so read it.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [",
+    "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+    "    {\"role\": \"bot\", \"content\": \"Hello\"},",
+    "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+    "]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Line 9: llm.BadRequestError: Error code: 400 - messages[1].role must be system, user or assistant, not bot"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [",
+        "    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},",
+        "    {\"role\": \"bot\", \"content\": \"Hello\"},",
+        "    {\"role\": \"user\", \"content\": \"What time is dinner?\"},",
+        "]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 9: llm.BadRequestError: Error code: 400 - messages[1].role must be system, user or assistant, not bot"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Messages and roles",
+   "text": "This is messages and roles. The system message holds your rules, once, at the start. Each question is a user message; each answer is added back as an assistant message; and the whole list is sent on every call. OpenAI-style APIs, Ollama (2.5) and LangChain (4.1) all use this same list. Chapter 5 shows how to keep it short when a chat gets long.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}]",
+    "while True:",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    reply = response.choices[0].message.content",
+    "    print(\"Bot:\", reply)",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})"
+   ],
+   "newLine": null,
+   "answer": [
+    "Bot: Dinner is from 7 pm to 9 pm.",
+    "Bot: Breakfast is from 7 am to 9 am."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}]",
+        "while True:",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    print(\"Bot:\", reply)",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is from 7 pm to 9 pm.",
+        "Bot: Breakfast is from 7 am to 9 am."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A chat API takes a list of messages; each is a dict with role and content.",
+  "system holds the app's rules, user is the person, assistant is the model.",
+  "The model has no memory between calls: the list you send is its memory.",
+  "Add each reply back as an assistant message before the next question.",
+  "Any other role, or empty content, is a bad request: the call fails with error 400."
+ ],
+ "recap": [
+  "Rules once in the system message; then user and assistant take turns.",
+  "Send the whole list every time, so follow-up questions make sense.",
+  "Longer chats send more tokens, so they cost more per call."
+ ]
+}

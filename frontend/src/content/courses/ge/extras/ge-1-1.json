@@ -1,0 +1,90 @@
+{
+ "lesson": "ge-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Embedding = text as a vector (a list of numbers), the same size for every text from one model.",
+   "Close vectors = similar meaning; far vectors = different meaning.",
+   "math.dist(a, b) is the straight-line distance; 0 means the same point.",
+   "Nearest neighbour: compare a question's vector with every stored vector and keep the closest.",
+   "Changing the embedding model means embedding every stored text again."
+  ],
+  "syntax": [
+   {
+    "code": "import math\n\na = [0, 2, 1]\nb = [1, 2, 0]\nprint(math.dist(a, b))  # 1.414...",
+    "note": "math.dist works for any size, as long as both vectors have the same number of numbers."
+   },
+   {
+    "code": "vecs = {\"biryani\": [8, 2], \"dosa\": [7, 2], \"cricket\": [1, 8]}\nq = [8, 1]\nnearest = min(vecs, key=lambda w: math.dist(vecs[w], q))",
+    "note": "min with a key finds the nearest word; on a tie it keeps the first one."
+   },
+   {
+    "code": "# A toy embedding: count topic words (a real model learns hundreds of numbers)\nTOPICS = {\"food\": [\"biryani\", \"dosa\", \"mess\"], \"sport\": [\"cricket\", \"bat\", \"ball\"]}\n\ndef embed(text):\n    words = text.lower().split()\n    return [sum(w in words for w in TOPICS[t]) for t in TOPICS]",
+    "note": "A real embedding model does the same job, text in and a list of numbers out, with hundreds of learned numbers. You will make embeddings in code in 6.1."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Comparing vectors made by two different models (or with topics in a different order).",
+    "fix": "Embed the documents and the questions with the same model; re-embed everything after a model change."
+   },
+   {
+    "mistake": "Thinking a nearest match is always a good match.",
+    "fix": "Every question has a nearest text; also check the distance is small enough before you use it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does an embedding model give for the sentence When is mess dinner?",
+   "options": [
+    "A shorter sentence",
+    "A list of numbers",
+    "The answer to the question",
+    "A list of keywords"
+   ],
+   "answer": 1,
+   "explain": "An embedding is a vector: a list of numbers that stands for the meaning of the text."
+  },
+  {
+   "q": "Two questions, What time is dinner? and When is the mess meal?, share almost no words. What do good embeddings of them look like?",
+   "options": [
+    "Close together, because the meaning is similar",
+    "Far apart, because the words differ",
+    "Exactly equal to the vector of the word dinner"
+   ],
+   "answer": 0,
+   "explain": "Embeddings capture meaning, not exact words; that is why they beat keyword search."
+  },
+  {
+   "q": "One model gives 384 numbers per text. How many dimensions does each vector have?",
+   "options": [
+    "1",
+    "3",
+    "384",
+    "It depends on the length of the text"
+   ],
+   "answer": 2,
+   "explain": "The size is fixed by the model, the same for a short and a long text."
+  },
+  {
+   "q": "Ravi switches to a new embedding model but keeps the old stored vectors of his notes. What goes wrong?",
+   "options": [
+    "Nothing, numbers are numbers",
+    "Only the speed changes",
+    "Searches give nonsense or fail, because old and new vectors do not mean the same thing"
+   ],
+   "answer": 2,
+   "explain": "Each model has its own space. Re-embed all stored texts with the new model."
+  },
+  {
+   "q": "The nearest notice to Who is the principal? is a mess notice, at a big distance. What should a search do?",
+   "options": [
+    "Show the mess notice anyway",
+    "Treat it as no match, because the distance is too big",
+    "Pick a random notice"
+   ],
+   "answer": 1,
+   "explain": "There is always a nearest vector. A distance limit stops the search from giving confident wrong answers."
+  }
+ ]
+}

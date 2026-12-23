@@ -1,0 +1,859 @@
+{
+ "lesson": "ge-3-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The user asks; the model replies with a tool call (a name and arguments); the program runs the function and sends the result back; the model writes the answer from it."
+  },
+  "example": "At the railway enquiry counter, the clerk does not guess when your train comes. She types the train number into the system, reads the screen and tells you. The model is the clerk; your function is the system.",
+  "name": "Function calling",
+  "definition": "Giving a model tool schemas so it can ask your program to run a function with arguments, then answering from the result.",
+  "usedIn": "Assistants that check train status, book slots, look up marks or fees, query a database (8.4) or call other APIs, and agents that take several steps."
+ },
+ "questions": [
+  {
+   "id": "ge-3-3-q1",
+   "display": "3.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Write a tool schema",
+   "prompt": "To let a model call a function, you describe it as a tool schema. The input: the function name, a description, then one line per parameter as NAME:TYPE:DESCRIPTION (TYPE is a JSON type like string or integer), then end. Every parameter is required.\nBuild this dict and print it with json.dumps(tool, indent=2):\n{\"type\": \"function\", \"function\": {\"name\": NAME, \"description\": DESC, \"parameters\": {\"type\": \"object\", \"properties\": {PARAM: {\"type\": TYPE, \"description\": PDESC}, ...}, \"required\": [PARAMS in order]}}}",
+   "tests": [
+    {
+     "in": "get_train_status\nGet the running status of a train.\ntrain_no:string:The 5-digit train number\nend",
+     "out": "{\n  \"type\": \"function\",\n  \"function\": {\n    \"name\": \"get_train_status\",\n    \"description\": \"Get the running status of a train.\",\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"train_no\": {\n          \"type\": \"string\",\n          \"description\": \"The 5-digit train number\"\n        }\n      },\n      \"required\": [\n        \"train_no\"\n      ]\n    }\n  }\n}"
+    },
+    {
+     "in": "get_fare\nFare for one seat.\nfrom_station:string:Start station\nto_station:string:End station\ntravel_class:string:sleeper, 3A or 2A\nend",
+     "out": "{\n  \"type\": \"function\",\n  \"function\": {\n    \"name\": \"get_fare\",\n    \"description\": \"Fare for one seat.\",\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"from_station\": {\n          \"type\": \"string\",\n          \"description\": \"Start station\"\n        },\n        \"to_station\": {\n          \"type\": \"string\",\n          \"description\": \"End station\"\n        },\n        \"travel_class\": {\n          \"type\": \"string\",\n          \"description\": \"sleeper, 3A or 2A\"\n        }\n      },\n      \"required\": [\n        \"from_station\",\n        \"to_station\",\n        \"travel_class\"\n      ]\n    }\n  }\n}"
+    },
+    {
+     "in": "get_marks\nMarks of a student in a subject.\nroll:string:10-character roll number\nsemester:integer:1 to 8\nend",
+     "out": "{\n  \"type\": \"function\",\n  \"function\": {\n    \"name\": \"get_marks\",\n    \"description\": \"Marks of a student in a subject.\",\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"roll\": {\n          \"type\": \"string\",\n          \"description\": \"10-character roll number\"\n        },\n        \"semester\": {\n          \"type\": \"integer\",\n          \"description\": \"1 to 8\"\n        }\n      },\n      \"required\": [\n        \"roll\",\n        \"semester\"\n      ]\n    }\n  }\n}"
+    },
+    {
+     "in": "college_holidays\nAll holidays this year.\nend",
+     "out": "{\n  \"type\": \"function\",\n  \"function\": {\n    \"name\": \"college_holidays\",\n    \"description\": \"All holidays this year.\",\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {},\n      \"required\": []\n    }\n  }\n}"
+    },
+    {
+     "in": "book_room\nBook a seminar room.\nroom:integer:Room number\nhours:number:How long, like 1.5\nprojector:boolean:Need a projector\nend",
+     "out": "{\n  \"type\": \"function\",\n  \"function\": {\n    \"name\": \"book_room\",\n    \"description\": \"Book a seminar room.\",\n    \"parameters\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"room\": {\n          \"type\": \"integer\",\n          \"description\": \"Room number\"\n        },\n        \"hours\": {\n          \"type\": \"number\",\n          \"description\": \"How long, like 1.5\"\n        },\n        \"projector\": {\n          \"type\": \"boolean\",\n          \"description\": \"Need a projector\"\n        }\n      },\n      \"required\": [\n        \"room\",\n        \"hours\",\n        \"projector\"\n      ]\n    }\n  }\n}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One parameter: the properties have train_no, and required lists it."
+    },
+    {
+     "test": 1,
+     "why": "Three parameters, kept in the order given."
+    },
+    {
+     "test": 2,
+     "why": "A tool can have no parameters: properties is empty and required is an empty list."
+    }
+   ],
+   "hints": {
+    "idea": "Build the dict from the inside out: properties and required first, then wrap them.",
+    "approach": "line.split(\":\", 2) splits into three parts even when the description has a colon.",
+    "outline": "name = input(); desc = input(); properties, required = {}, []; loop until end: p, t, d = line.split(\":\", 2); properties[p] = {\"type\": t, \"description\": d}; required.append(p); then build tool and print"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name and the description.",
+     "Read parameter lines until end; split each into name, type and description.",
+     "Add each to properties and to required.",
+     "Wrap them: parameters, then function, then the tool.",
+     "print(json.dumps(tool, indent=2))."
+    ],
+    "why": "The model never sees your Python function. It sees only this schema: the name, what the tool does and what arguments it takes. A clear description is how the model knows when to call it. parameters is a JSON schema, like the one you built from a model in 3.1."
+   },
+   "solution": {
+    "python": "import json\n\nname = input()\ndesc = input()\nproperties, required = {}, []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    param, kind, about = line.split(\":\", 2)\n    properties[param] = {\"type\": kind, \"description\": about}\n    required.append(param)\ntool = {\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": name,\n        \"description\": desc,\n        \"parameters\": {\"type\": \"object\", \"properties\": properties, \"required\": required},\n    },\n}\nprint(json.dumps(tool, indent=2))\n"
+   },
+   "starter": {
+    "python": "import json\n\nname = input()\ndesc = input()\nproperties = {}\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    param, kind, about = line.split(\":\", 2)\n    properties[param] = kind\ntool = {\"name\": name, \"description\": desc, \"parameters\": properties}\nprint(json.dumps(tool, indent=2))\n"
+   },
+   "mistake": {
+    "text": "Leaving out required.",
+    "why": "Then the model may call get_fare with no travel_class at all, and your function fails. required lists what must always be sent."
+   }
+  },
+  {
+   "id": "ge-3-3-q2",
+   "display": "3.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read the tool call",
+   "prompt": "The input is a question. Load the tools from tools.json (json.load). Ask the model: client = Client() from llm, then client.chat.completions.create(model=\"mini-chat\", messages=[one user message], tools=tools).\nThe reply asks for a tool: call = response.choices[0].message.tool_calls[0]. Print Tool: and call.function.name. call.function.arguments is JSON text: json.loads it and print each argument as   KEY = VALUE (two spaces in front), in order.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['12727'], 'rounds': [[['get_train_status', {'train_no': '12727'}]]], 'final': 'Train {0}.'},\n {'when': ['krishna express'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Krishna Express update: {0}.'},\n {'when': ['17406'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Here is the latest: {0}.'},\n {'when': ['fare', 'vijayawada', 'hyderabad', '3a'],\n  'rounds': [[['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': 'One 3A seat from Vijayawada to Hyderabad costs Rs {0}.'},\n {'when': ['fare', 'guntur', 'tirupati'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}]]],\n  'final': 'A sleeper seat from Guntur to Tirupati costs Rs {0}.'},\n {'when': ['fare', 'warangal'],\n  'rounds': [[['get_fare', {'from_station': 'Warangal', 'to_station': 'Vijayawada', 'travel_class': '2A'}]]],\n  'final': 'Warangal to Vijayawada in 2A is Rs {0} a seat.'},\n {'when': ['12604'], 'rounds': [[['get_train_status', {'train_no': '12604'}]]], 'final': 'Status: {0}.'},\n {'when': ['hello'], 'say': 'Hello! Ask me about a train or a fare.'},\n {'when': ['tatkal'], 'say': 'Tatkal booking opens one day before the journey, at 10 am for AC classes.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time?",
+     "out": "Tool: get_train_status\n  train_no = 12727"
+    },
+    {
+     "in": "What is the fare from Vijayawada to Hyderabad in 3A?",
+     "out": "Tool: get_fare\n  from_station = Vijayawada\n  to_station = Hyderabad\n  travel_class = 3A"
+    },
+    {
+     "in": "Where is the Krishna Express now?",
+     "out": "Tool: get_train_status\n  train_no = 17406"
+    },
+    {
+     "in": "Fare from Guntur to Tirupati please",
+     "out": "Tool: get_fare\n  from_station = Guntur\n  to_station = Tirupati\n  travel_class = sleeper"
+    },
+    {
+     "in": "Fare from Warangal in 2A?",
+     "out": "Tool: get_fare\n  from_station = Warangal\n  to_station = Vijayawada\n  travel_class = 2A"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model does not answer; it asks the program to run get_train_status with train_no 12727."
+    },
+    {
+     "test": 1,
+     "why": "Three arguments come in one JSON text."
+    },
+    {
+     "test": 2,
+     "why": "The model found the train number from the train's name."
+    }
+   ],
+   "hints": {
+    "idea": "The tool call has a name and arguments; the arguments are text, not a dict yet.",
+    "approach": "args = json.loads(call.function.arguments), then for key, value in args.items().",
+    "outline": "tools = json.load(open(\"tools.json\")); response = client.chat.completions.create(...); call = response.choices[0].message.tool_calls[0]; print(\"Tool:\", call.function.name); for k, v in json.loads(call.function.arguments).items(): print(f\"  {k} = {v}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Load tools.json.",
+     "Make the client and send one user message with tools=tools.",
+     "call = response.choices[0].message.tool_calls[0].",
+     "Print the name; json.loads the arguments and print each one."
+    ],
+    "why": "With tools, the model's reply can be a request: run this function with these arguments. It never runs anything itself. Your program reads the request; the next steps run it and send the result back."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\n\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nquestion = input()\nresponse = client.chat.completions.create(\n    model=\"mini-chat\",\n    messages=[{\"role\": \"user\", \"content\": question}],\n    tools=tools,\n)\ncall = response.choices[0].message.tool_calls[0]\nprint(\"Tool:\", call.function.name)\nfor key, value in json.loads(call.function.arguments).items():\n    print(f\"  {key} = {value}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\n\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nquestion = input()\nresponse = client.chat.completions.create(\n    model=\"mini-chat\",\n    messages=[{\"role\": \"user\", \"content\": question}],\n    tools=tools,\n)\nprint(response.choices[0].message.content)\n"
+   },
+   "mistake": {
+    "text": "Printing message.content when the model asked for a tool.",
+    "why": "A tool-call reply has content None. The request is in message.tool_calls."
+   }
+  },
+  {
+   "id": "ge-3-3-q3",
+   "display": "3.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Run the function the model chose",
+   "prompt": "railway.py has two functions: get_train_status(train_no) and get_fare(from_station, to_station, travel_class). The input has two lines: a tool name and its arguments as JSON text, exactly as a model sends them.\nKeep a dict TOOLS from each tool name to its function. If the name is in TOOLS, call the function with the arguments (json.loads, then **) and print Result: and what it returns. If not, print Unknown tool: and the name.",
+   "files": {
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "get_train_status\n{\"train_no\": \"12727\"}",
+     "out": "Result: 12727 Godavari Express is on time, platform 2"
+    },
+    {
+     "in": "get_fare\n{\"from_station\": \"Vijayawada\", \"to_station\": \"Hyderabad\", \"travel_class\": \"3A\"}",
+     "out": "Result: 429"
+    },
+    {
+     "in": "book_ticket\n{\"train_no\": \"12727\", \"seats\": 2}",
+     "out": "Unknown tool: book_ticket"
+    },
+    {
+     "in": "get_fare\n{\"travel_class\": \"sleeper\", \"to_station\": \"guntur\", \"from_station\": \"TIRUPATI\"}",
+     "out": "Result: 228"
+    },
+    {
+     "in": "get_train_status\n{\"train_no\": \"12734\"}",
+     "out": "Result: 12734 Narayanadri Express is late by 10 minutes, platform 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The name picks get_train_status; ** passes train_no as a keyword argument."
+    },
+    {
+     "test": 1,
+     "why": "Three arguments, passed by name."
+    },
+    {
+     "test": 2,
+     "why": "book_ticket is not a tool this program has."
+    }
+   ],
+   "hints": {
+    "idea": "A dict maps a name (text) to a function. TOOLS[name] is the function itself.",
+    "approach": "args = json.loads(line); TOOLS[name](**args) calls it with each key as a keyword argument, in any order.",
+    "outline": "from railway import get_train_status, get_fare; TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}; if name in TOOLS: print(\"Result:\", TOOLS[name](**json.loads(args))) else: print unknown"
+   },
+   "tutorial": {
+    "steps": [
+     "Import the two functions.",
+     "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}.",
+     "Read the name and the JSON text.",
+     "If the name is known: args = json.loads(text); print(\"Result:\", TOOLS[name](**args)).",
+     "Else print Unknown tool: and the name."
+    ],
+    "why": "The model gives only a name and arguments. A dict from names to functions is the safe way to turn that into a call: only the functions you put in the dict can ever run."
+   },
+   "solution": {
+    "python": "import json\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nname = input()\nargs = json.loads(input())\nif name in TOOLS:\n    print(\"Result:\", TOOLS[name](**args))\nelse:\n    print(\"Unknown tool:\", name)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom railway import get_train_status, get_fare\n\nname = input()\nargs = input()\nif name == \"get_train_status\":\n    print(\"Result:\", get_train_status(args))\nelse:\n    print(\"Unknown tool:\", name)\n"
+   },
+   "mistake": {
+    "text": "Passing the JSON text to the function.",
+    "why": "get_train_status('{\"train_no\": \"12727\"}') looks for a train with that whole text as its number. json.loads first, then **args."
+   }
+  },
+  {
+   "id": "ge-3-3-q4",
+   "display": "3.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Tool call or plain answer",
+   "prompt": "Even with tools, a model may answer directly. The input is a question. Load tools.json and ask the model as in 3.3.2 (Client() from llm, model mini-chat, one user message, tools=tools).\nmessage = response.choices[0].message. If message.tool_calls is not None, print Tool: NAME ARGS for each call (ARGS is call.function.arguments as it is). Else print Answer: and message.content.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['12727'], 'rounds': [[['get_train_status', {'train_no': '12727'}]]], 'final': 'Train {0}.'},\n {'when': ['krishna express'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Krishna Express update: {0}.'},\n {'when': ['17406'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Here is the latest: {0}.'},\n {'when': ['fare', 'vijayawada', 'hyderabad', '3a'],\n  'rounds': [[['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': 'One 3A seat from Vijayawada to Hyderabad costs Rs {0}.'},\n {'when': ['fare', 'guntur', 'tirupati'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}]]],\n  'final': 'A sleeper seat from Guntur to Tirupati costs Rs {0}.'},\n {'when': ['fare', 'warangal'],\n  'rounds': [[['get_fare', {'from_station': 'Warangal', 'to_station': 'Vijayawada', 'travel_class': '2A'}]]],\n  'final': 'Warangal to Vijayawada in 2A is Rs {0} a seat.'},\n {'when': ['12604'], 'rounds': [[['get_train_status', {'train_no': '12604'}]]], 'final': 'Status: {0}.'},\n {'when': ['hello'], 'say': 'Hello! Ask me about a train or a fare.'},\n {'when': ['tatkal'], 'say': 'Tatkal booking opens one day before the journey, at 10 am for AC classes.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time?",
+     "out": "Tool: get_train_status {\"train_no\": \"12727\"}"
+    },
+    {
+     "in": "When does tatkal booking open?",
+     "out": "Answer: Tatkal booking opens one day before the journey, at 10 am for AC classes."
+    },
+    {
+     "in": "hello",
+     "out": "Answer: Hello! Ask me about a train or a fare."
+    },
+    {
+     "in": "Tell me about the 12604 train",
+     "out": "Tool: get_train_status {\"train_no\": \"12604\"}"
+    },
+    {
+     "in": "What is the weather today?",
+     "out": "Answer: Sorry, I can only help with trains, fares and the hostel."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A live train status needs the tool."
+    },
+    {
+     "test": 1,
+     "why": "The model knows the tatkal rule and answers in text: tool_calls is None."
+    },
+    {
+     "test": 2,
+     "why": "A greeting needs no tool."
+    }
+   ],
+   "hints": {
+    "idea": "Check message.tool_calls first; content is None when there are tool calls.",
+    "approach": "for call in message.tool_calls: print(\"Tool:\", call.function.name, call.function.arguments).",
+    "outline": "message = response.choices[0].message; if message.tool_calls: loop and print / else: print(\"Answer:\", message.content)"
+   },
+   "tutorial": {
+    "steps": [
+     "Ask the model with the tools.",
+     "message = response.choices[0].message.",
+     "If message.tool_calls: print a Tool line for each.",
+     "Else print Answer: and message.content."
+    ],
+    "why": "The model decides whether a tool is needed. Your program must handle both kinds of reply, every time."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\n\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nresponse = client.chat.completions.create(\n    model=\"mini-chat\",\n    messages=[{\"role\": \"user\", \"content\": input()}],\n    tools=tools,\n)\nmessage = response.choices[0].message\nif message.tool_calls:\n    for call in message.tool_calls:\n        print(\"Tool:\", call.function.name, call.function.arguments)\nelse:\n    print(\"Answer:\", message.content)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\n\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nresponse = client.chat.completions.create(\n    model=\"mini-chat\",\n    messages=[{\"role\": \"user\", \"content\": input()}],\n    tools=tools,\n)\ncall = response.choices[0].message.tool_calls[0]\nprint(\"Tool:\", call.function.name, call.function.arguments)\n"
+   },
+   "mistake": {
+    "text": "Always reading tool_calls[0].",
+    "why": "For a plain answer tool_calls is None, and None[0] stops the program with TypeError."
+   }
+  },
+  {
+   "id": "ge-3-3-q5",
+   "display": "3.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Send the result back",
+   "prompt": "The full round of function calling. The input is a question. messages starts with the user message. Ask the model with tools.json (as in 3.3.2). If it answers in text, print Bot: and the answer.\nIf it asks for tools: add the assistant message (response.choices[0].message) to messages. For each call, print Calling NAME with ARGS (the arguments text), run the function from railway.py, and add {\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)}. Then ask the model again with the same tools and print Bot: and its answer.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['12727'], 'rounds': [[['get_train_status', {'train_no': '12727'}]]], 'final': 'Train {0}.'},\n {'when': ['krishna express'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Krishna Express update: {0}.'},\n {'when': ['17406'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Here is the latest: {0}.'},\n {'when': ['fare', 'vijayawada', 'hyderabad', '3a'],\n  'rounds': [[['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': 'One 3A seat from Vijayawada to Hyderabad costs Rs {0}.'},\n {'when': ['fare', 'guntur', 'tirupati'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}]]],\n  'final': 'A sleeper seat from Guntur to Tirupati costs Rs {0}.'},\n {'when': ['fare', 'warangal'],\n  'rounds': [[['get_fare', {'from_station': 'Warangal', 'to_station': 'Vijayawada', 'travel_class': '2A'}]]],\n  'final': 'Warangal to Vijayawada in 2A is Rs {0} a seat.'},\n {'when': ['12604'], 'rounds': [[['get_train_status', {'train_no': '12604'}]]], 'final': 'Status: {0}.'},\n {'when': ['hello'], 'say': 'Hello! Ask me about a train or a fare.'},\n {'when': ['tatkal'], 'say': 'Tatkal booking opens one day before the journey, at 10 am for AC classes.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time?",
+     "out": "Calling get_train_status with {\"train_no\": \"12727\"}\nBot: Train 12727 Godavari Express is on time, platform 2."
+    },
+    {
+     "in": "What is the fare from Vijayawada to Hyderabad in 3A?",
+     "out": "Calling get_fare with {\"from_station\": \"Vijayawada\", \"to_station\": \"Hyderabad\", \"travel_class\": \"3A\"}\nBot: One 3A seat from Vijayawada to Hyderabad costs Rs 429."
+    },
+    {
+     "in": "When does tatkal booking open?",
+     "out": "Bot: Tatkal booking opens one day before the journey, at 10 am for AC classes."
+    },
+    {
+     "in": "Where is the Krishna Express now?",
+     "out": "Calling get_train_status with {\"train_no\": \"17406\"}\nBot: Krishna Express update: 17406 Krishna Express is late by 25 minutes, platform 5."
+    },
+    {
+     "in": "What is the fare from Warangal to Vijayawada?",
+     "out": "Calling get_fare with {\"from_station\": \"Warangal\", \"to_station\": \"Vijayawada\", \"travel_class\": \"2A\"}\nBot: Warangal to Vijayawada in 2A is Rs 466 a seat."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The tool result goes back, and the model turns it into a sentence."
+    },
+    {
+     "test": 1,
+     "why": "The fare comes from get_fare, not from the model's memory."
+    },
+    {
+     "test": 2,
+     "why": "No tool needed: one call and a direct answer."
+    }
+   ],
+   "hints": {
+    "idea": "Order matters: the assistant message with tool_calls, then one tool message per call, then the second request.",
+    "approach": "messages.append(message) works with the message object. The tool message needs call.id so the model knows which call it answers.",
+    "outline": "first = ask(); if not first.tool_calls: print; else: messages.append(first); for call: print, result = TOOLS[name](**json.loads(args)), append tool message; second = ask(); print(\"Bot:\", second.content)"
+   },
+   "tutorial": {
+    "steps": [
+     "Load tools; make TOOLS; messages = [the user message].",
+     "Ask; message = response.choices[0].message.",
+     "No tool calls: print Bot: and stop.",
+     "Else append message, run each call, append a tool message with call.id and str(result).",
+     "Ask again with the longer messages and print Bot: and the answer."
+    ],
+    "why": "This is function calling: the model picks the tool and the arguments, your code runs it, and the model writes the answer from the real result. The model's words, your program's facts."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif not message.tool_calls:\n    print(\"Bot:\", message.content)\nelse:\n    messages.append(message)\n    for call in message.tool_calls:\n        print(\"Calling\", call.function.name, \"with\", call.function.arguments)\n        result = TOOLS[call.function.name](**json.loads(call.function.arguments))\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})\n    final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    print(\"Bot:\", final.content)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nfor call in message.tool_calls:\n    result = TOOLS[call.function.name](**json.loads(call.function.arguments))\n    print(\"Bot:\", result)\n"
+   },
+   "mistake": {
+    "text": "Printing the raw tool result as the answer.",
+    "why": "It works for one tool, but the user gets 275 instead of a sentence, and with two tools nothing joins the results. Let the model write the answer."
+   }
+  },
+  {
+   "id": "ge-3-3-q6",
+   "display": "3.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check the arguments first",
+   "prompt": "Models sometimes send wrong arguments. Before running a tool, check them against its schema in tools.json (parameters: properties and required). The input is a question; ask as in 3.3.5 and take the first tool call.\nErrors, in this order: for each required name missing, missing NAME; then for each argument given, in order, NAME should be TYPE when its JSON type does not match (string: str; integer: int; number: int or float; boolean: bool; a bool is never an integer or a number). Print Tool: NAME. If there are no errors print Checked: OK, run it and send str(result) back. Else print Checked: and the errors joined by ; , do not run it, and send back Error: and the same text. Then ask again and print Bot: and the answer.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['12727'],\n  'rounds': [[['get_train_status', {'train_no': 12727}]]],\n  'final': 'Something went wrong: {0}. Please give the details again.'},\n {'when': ['fare', 'guntur'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati'}]]],\n  'final': 'Something went wrong: {0}. Please give the details again.'},\n {'when': ['fare', 'vijayawada'],\n  'rounds': [[['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': 'One 3A seat costs Rs {0}.'},\n {'when': ['12734'], 'rounds': [[['get_train_status', {'train_no': '12734'}]]], 'final': 'Status: {0}.'},\n {'when': ['fare', 'warangal'],\n  'rounds': [[['get_fare', {'from_station': 'Warangal', 'to_station': 9, 'travel_class': True}]]],\n  'final': 'Something went wrong: {0}. Please give the details again.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time?",
+     "out": "Tool: get_train_status\nChecked: train_no should be string\nBot: Something went wrong: Error: train_no should be string. Please give the details again."
+    },
+    {
+     "in": "Fare from Guntur please",
+     "out": "Tool: get_fare\nChecked: missing travel_class\nBot: Something went wrong: Error: missing travel_class. Please give the details again."
+    },
+    {
+     "in": "What is the fare from Vijayawada to Hyderabad in 3A?",
+     "out": "Tool: get_fare\nChecked: OK\nBot: One 3A seat costs Rs 429."
+    },
+    {
+     "in": "Is 12734 running late?",
+     "out": "Tool: get_train_status\nChecked: OK\nBot: Status: 12734 Narayanadri Express is late by 10 minutes, platform 3."
+    },
+    {
+     "in": "Fare from Warangal?",
+     "out": "Tool: get_fare\nChecked: to_station should be string; travel_class should be string\nBot: Something went wrong: Error: to_station should be string; travel_class should be string. Please give the details again."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "train_no should be text, but the model sent the number 12727: the tool is not run and the error goes back."
+    },
+    {
+     "test": 1,
+     "why": "travel_class is missing."
+    },
+    {
+     "test": 2,
+     "why": "Good arguments: the tool runs and the model answers."
+    }
+   ],
+   "hints": {
+    "idea": "The schema already says what is required and what type each argument is; just compare.",
+    "approach": "Find the tool's schema with a dict from name to t[\"function\"][\"parameters\"]. For the type check write ok(value, kind) with isinstance, and test bool first.",
+    "outline": "schema = SCHEMAS[call.function.name]; errors = [f\"missing {n}\" for n in schema[\"required\"] if n not in args] + [f\"{n} should be {kind}\" for n, v in args.items() if not ok(v, kind)]; then run or send the error; ask again"
+   },
+   "tutorial": {
+    "steps": [
+     "Load tools.json; SCHEMAS = {t[\"function\"][\"name\"]: t[\"function\"][\"parameters\"] for t in tools}.",
+     "Ask and take the first tool call; args = json.loads(...).",
+     "Collect missing and wrong-type errors.",
+     "Run the tool only when there are none; otherwise the content is Error: ...",
+     "Append the assistant message and the tool message, ask again, print Bot:."
+    ],
+    "why": "A tool is code with real effects: a booking, a payment, a database query. Never run it on arguments you did not check. Sending the error back lets the model explain or ask the user."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nSCHEMAS = {t[\"function\"][\"name\"]: t[\"function\"][\"parameters\"] for t in tools}\n\n\ndef ok(value, kind):\n    if isinstance(value, bool):\n        return kind == \"boolean\"\n    return {\"string\": isinstance(value, str), \"integer\": isinstance(value, int),\n            \"number\": isinstance(value, (int, float)), \"boolean\": False}[kind]\n\n\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\ncall = message.tool_calls[0]\nargs = json.loads(call.function.arguments)\nschema = SCHEMAS[call.function.name]\nerrors = [f\"missing {name}\" for name in schema[\"required\"] if name not in args]\nerrors += [f\"{name} should be {schema['properties'][name]['type']}\" for name, value in args.items()\n           if name in schema[\"properties\"] and not ok(value, schema[\"properties\"][name][\"type\"])]\nprint(\"Tool:\", call.function.name)\nif errors:\n    text = \"; \".join(errors)\n    print(\"Checked:\", text)\n    content = \"Error: \" + text\nelse:\n    print(\"Checked: OK\")\n    content = str(TOOLS[call.function.name](**args))\nmessages.append(message)\nmessages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": content})\nfinal = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nprint(\"Bot:\", final.content)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\ncall = message.tool_calls[0]\nprint(\"Tool:\", call.function.name)\nprint(\"Checked: OK\")\nresult = TOOLS[call.function.name](**json.loads(call.function.arguments))\nmessages.append(message)\nmessages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})\nfinal = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nprint(\"Bot:\", final.content)\n"
+   },
+   "mistake": {
+    "text": "Running the tool on whatever arguments come.",
+    "why": "A missing argument crashes the program with TypeError, and a wrong type gives a wrong result, like no train found for the number 12727."
+   }
+  },
+  {
+   "id": "ge-3-3-q7",
+   "display": "3.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A tool must never crash the program",
+   "prompt": "Things go wrong: the model may ask for a tool you do not have, or the function may raise an error (railway.py raises ValueError for an unknown train, route or class). The input is a question; ask as in 3.3.5.\nFor each tool call: if the name is not in TOOLS, the result is Error: unknown tool NAME; if the function raises an exception e, the result is Error: and str(e); else the result is str of what it returns. Print NAME -> RESULT for each call and send the result back as the tool message. Then ask again and print Bot: and the answer. If the first reply has no tool calls, print Bot: and its text.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['book'],\n  'rounds': [[['book_ticket', {'train_no': '12727', 'seats': 2}]]],\n  'final': 'I could not book it: {0}. I can only check status and fares.',\n  'force': True},\n {'when': ['12727'], 'rounds': [[['get_train_status', {'train_no': '12727'}]]], 'final': 'Train {0}.'},\n {'when': ['99999'],\n  'rounds': [[['get_train_status', {'train_no': '99999'}]]],\n  'final': 'I checked: {0}. Please check the train number.'},\n {'when': ['fare', 'ooty'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Ooty', 'travel_class': 'sleeper'}]]],\n  'final': 'Sorry: {0}.'},\n {'when': ['fare', 'guntur'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': '1A'}]]],\n  'final': 'That did not work: {0}.'},\n {'when': ['fare', 'vijayawada'],\n  'rounds': [[['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': 'One 3A seat costs Rs {0}.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time?",
+     "out": "get_train_status -> 12727 Godavari Express is on time, platform 2\nBot: Train 12727 Godavari Express is on time, platform 2."
+    },
+    {
+     "in": "Where is train 99999?",
+     "out": "get_train_status -> Error: no train with number 99999\nBot: I checked: Error: no train with number 99999. Please check the train number."
+    },
+    {
+     "in": "Please book 2 seats on 12727",
+     "out": "book_ticket -> Error: unknown tool book_ticket\nBot: I could not book it: Error: unknown tool book_ticket. I can only check status and fares."
+    },
+    {
+     "in": "Fare from Guntur to Ooty?",
+     "out": "get_fare -> Error: no route from Guntur to Ooty\nBot: Sorry: Error: no route from Guntur to Ooty."
+    },
+    {
+     "in": "Fare from Guntur in 1A?",
+     "out": "get_fare -> Error: no class 1A; use sleeper, 3A or 2A\nBot: That did not work: Error: no class 1A; use sleeper, 3A or 2A."
+    },
+    {
+     "in": "What is the fare from Vijayawada?",
+     "out": "get_fare -> 429\nBot: One 3A seat costs Rs 429."
+    },
+    {
+     "in": "hello",
+     "out": "Bot: Sorry, I can only help with trains, fares and the hostel."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A normal call: the tool works."
+    },
+    {
+     "test": 1,
+     "why": "The function raises ValueError for an unknown train; the program sends the error back instead of crashing."
+    },
+    {
+     "test": 2,
+     "why": "The model asks for book_ticket, which the program never had."
+    }
+   ],
+   "hints": {
+    "idea": "Every tool call must end in a tool message, even when it fails: the error text is the result.",
+    "approach": "try: result = str(TOOLS[name](**args)) except Exception as e: result = f\"Error: {e}\". Check the name before that.",
+    "outline": "def run(call): if name not in TOOLS: return f\"Error: unknown tool {name}\"; try: return str(...) / except Exception as e: return f\"Error: {e}\"; then the round of 3.3.5"
+   },
+   "tutorial": {
+    "steps": [
+     "Write run(call) that always gives back text.",
+     "Unknown name: Error: unknown tool NAME.",
+     "try the function; on an exception give Error: and the message.",
+     "Print NAME -> RESULT and append the tool message.",
+     "Ask again; print Bot: and the answer."
+    ],
+    "why": "A crash ends the chat, and the user never learns why. An error result goes back to the model, which can explain it, ask for a correct train number, or try another tool."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\n\n\ndef run(call):\n    name = call.function.name\n    if name not in TOOLS:\n        return f\"Error: unknown tool {name}\"\n    try:\n        return str(TOOLS[name](**json.loads(call.function.arguments)))\n    except Exception as e:\n        return f\"Error: {e}\"\n\n\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif not message.tool_calls:\n    print(\"Bot:\", message.content)\nelse:\n    messages.append(message)\n    for call in message.tool_calls:\n        result = run(call)\n        print(call.function.name, \"->\", result)\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": result})\n    final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    print(\"Bot:\", final.content)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif not message.tool_calls:\n    print(\"Bot:\", message.content)\nelse:\n    messages.append(message)\n    for call in message.tool_calls:\n        result = str(TOOLS[call.function.name](**json.loads(call.function.arguments)))\n        print(call.function.name, \"->\", result)\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": result})\n    final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    print(\"Bot:\", final.content)\n"
+   },
+   "mistake": {
+    "text": "Catching the error and sending no tool message.",
+    "why": "The API needs one tool message for every tool_call_id. Without it the next request is rejected with a 400 error."
+   }
+  },
+  {
+   "id": "ge-3-3-q8",
+   "display": "3.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Several tool calls in one reply",
+   "prompt": "A model may ask for several tools at once (parallel tool calls). The input is a question; ask as in 3.3.5. When the reply has tool calls, print Tool calls: N. Then, for each call in order, run it from railway.py, print ID: NAME -> RESULT (ID is call.id) and add one tool message with that call's id. Ask again and print Bot: and the answer. If the first reply has no tool calls, print Bot: and its text.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['compare', 'vijayawada', 'hyderabad'],\n  'rounds': [[['get_fare',\n               {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': 'sleeper'}],\n              ['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}],\n              ['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '2A'}]]],\n  'final': 'Vijayawada to Hyderabad: sleeper Rs {0}, 3A Rs {1}, 2A Rs {2}.'},\n {'when': ['12727', '17406'],\n  'rounds': [[['get_train_status', {'train_no': '12727'}], ['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Both trains: {0}; {1}.'},\n {'when': ['compare', 'guntur'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}],\n              ['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': '2A'}]]],\n  'final': 'Guntur to Tirupati: sleeper Rs {0}, 2A Rs {1}.'},\n {'when': ['12604'], 'rounds': [[['get_train_status', {'train_no': '12604'}]]], 'final': 'Status: {0}.'},\n {'when': ['all', 'trains'],\n  'rounds': [[['get_train_status', {'train_no': '12727'}],\n              ['get_train_status', {'train_no': '17406'}],\n              ['get_train_status', {'train_no': '12604'}],\n              ['get_train_status', {'train_no': '12734'}]]],\n  'final': 'Now: {0}. {1}. {2}. {3}.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Compare fares from Vijayawada to Hyderabad in all classes",
+     "out": "Tool calls: 3\ncall_1: get_fare -> 165\ncall_2: get_fare -> 429\ncall_3: get_fare -> 610\nBot: Vijayawada to Hyderabad: sleeper Rs 165, 3A Rs 429, 2A Rs 610."
+    },
+    {
+     "in": "Are 12727 and 17406 on time?",
+     "out": "Tool calls: 2\ncall_1: get_train_status -> 12727 Godavari Express is on time, platform 2\ncall_2: get_train_status -> 17406 Krishna Express is late by 25 minutes, platform 5\nBot: Both trains: 12727 Godavari Express is on time, platform 2; 17406 Krishna Express is late by 25 minutes, platform 5."
+    },
+    {
+     "in": "Compare fares from Guntur to Tirupati",
+     "out": "Tool calls: 2\ncall_1: get_fare -> 228\ncall_2: get_fare -> 844\nBot: Guntur to Tirupati: sleeper Rs 228, 2A Rs 844."
+    },
+    {
+     "in": "Is 12604 on time?",
+     "out": "Tool calls: 1\ncall_1: get_train_status -> 12604 Hyderabad Express is on time, platform 1\nBot: Status: 12604 Hyderabad Express is on time, platform 1."
+    },
+    {
+     "in": "Status of all trains please",
+     "out": "Tool calls: 4\ncall_1: get_train_status -> 12727 Godavari Express is on time, platform 2\ncall_2: get_train_status -> 17406 Krishna Express is late by 25 minutes, platform 5\ncall_3: get_train_status -> 12604 Hyderabad Express is on time, platform 1\ncall_4: get_train_status -> 12734 Narayanadri Express is late by 10 minutes, platform 3\nBot: Now: 12727 Godavari Express is on time, platform 2. 17406 Krishna Express is late by 25 minutes, platform 5. 12604 Hyderabad Express is on time, platform 1. 12734 Narayanadri Express is late by 10 minutes, platform 3."
+    },
+    {
+     "in": "hello",
+     "out": "Bot: Sorry, I can only help with trains, fares and the hostel."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three get_fare calls in one reply, one per class: each gets its own tool message."
+    },
+    {
+     "test": 1,
+     "why": "Two status calls; the ids tell the model which result is which."
+    },
+    {
+     "test": 2,
+     "why": "Two calls, for sleeper and 2A only."
+    }
+   ],
+   "hints": {
+    "idea": "One tool message per call, each with its own call.id. The order of the messages follows the calls.",
+    "approach": "len(message.tool_calls) is N. The ids look like call_1, call_2 ...",
+    "outline": "if message.tool_calls: print(\"Tool calls:\", len(...)); messages.append(message); for call in ...: result = ...; print(f\"{call.id}: {name} -> {result}\"); append tool message; then ask again"
+   },
+   "tutorial": {
+    "steps": [
+     "Ask with the tools; read the message.",
+     "No tool calls: print Bot: and stop.",
+     "Print the number of calls and append the assistant message.",
+     "For each call: run, print with its id, append a tool message with that id.",
+     "Ask again and print Bot:."
+    ],
+    "why": "Comparing three classes needs three fares. A model that asks for them together saves two rounds of waiting. The tool_call_id is how each result finds its call."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif not message.tool_calls:\n    print(\"Bot:\", message.content)\nelse:\n    print(\"Tool calls:\", len(message.tool_calls))\n    messages.append(message)\n    for call in message.tool_calls:\n        result = str(TOOLS[call.function.name](**json.loads(call.function.arguments)))\n        print(f\"{call.id}: {call.function.name} -> {result}\")\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": result})\n    final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    print(\"Bot:\", final.content)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif not message.tool_calls:\n    print(\"Bot:\", message.content)\nelse:\n    print(\"Tool calls:\", len(message.tool_calls))\n    messages.append(message)\n    call = message.tool_calls[0]\n    result = str(TOOLS[call.function.name](**json.loads(call.function.arguments)))\n    print(f\"{call.id}: {call.function.name} -> {result}\")\n    messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": result})\n    final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    print(\"Bot:\", final.content)\n"
+   },
+   "mistake": {
+    "text": "Running only tool_calls[0].",
+    "why": "The other calls get no tool message, and the API rejects the next request: every tool_call_id needs an answer."
+   }
+  },
+  {
+   "id": "ge-3-3-q9",
+   "display": "3.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the tool round",
+   "prompt": "This program should do one full round of function calling, like 3.3.5, but it has bugs. The input is a question. Ask with tools.json; if the reply has no tool calls print Bot: and the text. Else print Calling NAME with ARGS for each call, run it from railway.py, send each result back as a tool message (the call's id, content str(result)) after the assistant message, ask again and print Bot: and the answer. Fix the starter.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['compare', 'vijayawada', 'hyderabad'],\n  'rounds': [[['get_fare',\n               {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': 'sleeper'}],\n              ['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}],\n              ['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '2A'}]]],\n  'final': 'Vijayawada to Hyderabad: sleeper Rs {0}, 3A Rs {1}, 2A Rs {2}.'},\n {'when': ['12727', '17406'],\n  'rounds': [[['get_train_status', {'train_no': '12727'}], ['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Both trains: {0}; {1}.'},\n {'when': ['compare', 'guntur'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}],\n              ['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': '2A'}]]],\n  'final': 'Guntur to Tirupati: sleeper Rs {0}, 2A Rs {1}.'},\n {'when': ['12604'], 'rounds': [[['get_train_status', {'train_no': '12604'}]]], 'final': 'Status: {0}.'},\n {'when': ['all', 'trains'],\n  'rounds': [[['get_train_status', {'train_no': '12727'}],\n              ['get_train_status', {'train_no': '17406'}],\n              ['get_train_status', {'train_no': '12604'}],\n              ['get_train_status', {'train_no': '12734'}]]],\n  'final': 'Now: {0}. {1}. {2}. {3}.'},\n {'when': ['12727'], 'rounds': [[['get_train_status', {'train_no': '12727'}]]], 'final': 'Train {0}.'},\n {'when': ['krishna express'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Krishna Express update: {0}.'},\n {'when': ['17406'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Here is the latest: {0}.'},\n {'when': ['fare', 'vijayawada', 'hyderabad', '3a'],\n  'rounds': [[['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': 'One 3A seat from Vijayawada to Hyderabad costs Rs {0}.'},\n {'when': ['fare', 'guntur', 'tirupati'],\n  'rounds': [[['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}]]],\n  'final': 'A sleeper seat from Guntur to Tirupati costs Rs {0}.'},\n {'when': ['fare', 'warangal'],\n  'rounds': [[['get_fare', {'from_station': 'Warangal', 'to_station': 'Vijayawada', 'travel_class': '2A'}]]],\n  'final': 'Warangal to Vijayawada in 2A is Rs {0} a seat.'},\n {'when': ['12604'], 'rounds': [[['get_train_status', {'train_no': '12604'}]]], 'final': 'Status: {0}.'},\n {'when': ['hello'], 'say': 'Hello! Ask me about a train or a fare.'},\n {'when': ['tatkal'], 'say': 'Tatkal booking opens one day before the journey, at 10 am for AC classes.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time?",
+     "out": "Calling get_train_status with {\"train_no\": \"12727\"}\nBot: Train 12727 Godavari Express is on time, platform 2."
+    },
+    {
+     "in": "What is the fare from Vijayawada to Hyderabad in 3A?",
+     "out": "Calling get_fare with {\"from_station\": \"Vijayawada\", \"to_station\": \"Hyderabad\", \"travel_class\": \"3A\"}\nBot: One 3A seat from Vijayawada to Hyderabad costs Rs 429."
+    },
+    {
+     "in": "Are 12727 and 17406 on time?",
+     "out": "Calling get_train_status with {\"train_no\": \"12727\"}\nCalling get_train_status with {\"train_no\": \"17406\"}\nBot: Both trains: 12727 Godavari Express is on time, platform 2; 17406 Krishna Express is late by 25 minutes, platform 5."
+    },
+    {
+     "in": "When does tatkal booking open?",
+     "out": "Bot: Tatkal booking opens one day before the journey, at 10 am for AC classes."
+    },
+    {
+     "in": "Fare from Guntur to Tirupati please",
+     "out": "Calling get_fare with {\"from_station\": \"Guntur\", \"to_station\": \"Tirupati\", \"travel_class\": \"sleeper\"}\nBot: A sleeper seat from Guntur to Tirupati costs Rs 228."
+    },
+    {
+     "in": "Status of all trains please",
+     "out": "Calling get_train_status with {\"train_no\": \"12727\"}\nCalling get_train_status with {\"train_no\": \"17406\"}\nCalling get_train_status with {\"train_no\": \"12604\"}\nCalling get_train_status with {\"train_no\": \"12734\"}\nBot: Now: 12727 Godavari Express is on time, platform 2. 17406 Krishna Express is late by 25 minutes, platform 5. 12604 Hyderabad Express is on time, platform 1. 12734 Narayanadri Express is late by 10 minutes, platform 3."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One call: the starter passes the arguments as text and never sends the assistant message."
+    },
+    {
+     "test": 1,
+     "why": "Three arguments must go in as keywords."
+    },
+    {
+     "test": 2,
+     "why": "Two calls: each tool message needs its own call.id, not the first one's."
+    }
+   ],
+   "hints": {
+    "idea": "Four bugs: no check for a plain answer, the arguments are not parsed, the assistant message is missing, and every tool message uses the first call's id.",
+    "approach": "Read the BadRequestError messages: they say what the API expects. Use **json.loads(call.function.arguments) and call.id inside the loop.",
+    "outline": "if not message.tool_calls: print; else: messages.append(message); for call in message.tool_calls: ...; tool message with call.id; ask again"
+   },
+   "tutorial": {
+    "steps": [
+     "Run the starter on the first example and read the error.",
+     "Parse the arguments with json.loads and pass them with **.",
+     "Append the assistant message before the tool messages.",
+     "Use call.id of each call in its tool message.",
+     "Handle the plain-answer reply first.",
+     "Run all the examples."
+    ],
+    "why": "Every tool round has the same rules: assistant message first, one tool message per call id, results as text. Most function-calling bugs break one of them, and the API's error message tells you which."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif not message.tool_calls:\n    print(\"Bot:\", message.content)\nelse:\n    messages.append(message)\n    for call in message.tool_calls:\n        print(\"Calling\", call.function.name, \"with\", call.function.arguments)\n        result = TOOLS[call.function.name](**json.loads(call.function.arguments))\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})\n    final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    print(\"Bot:\", final.content)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nfirst_id = message.tool_calls[0].id\nfor call in message.tool_calls:\n    print(\"Calling\", call.function.name, \"with\", call.function.arguments)\n    result = TOOLS[call.function.name](call.function.arguments)\n    messages.append({\"role\": \"tool\", \"tool_call_id\": first_id, \"content\": result})\nfinal = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nprint(\"Bot:\", final.content)\n"
+   },
+   "mistake": {
+    "text": "Sending the tool messages without the assistant message before them.",
+    "why": "A tool message must answer a tool call the model made in the message just before. Without it the API says the tool_call_id answers nothing."
+   }
+  },
+  {
+   "id": "ge-3-3-q10",
+   "display": "3.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The tool loop with a limit",
+   "prompt": "Some questions need tools one after another: the model asks for one tool, reads the result, then asks for another. The input is a question. Keep asking the model in a loop (tools from tools.json, functions from railway.py):\n- if the reply has tool calls, print Round R: and the tool names joined by , (R counts from 1), append the assistant message, run every call and append its tool message, and ask again;\n- if it is text, print Bot: and the text and stop.\nAllow at most 4 rounds of tool calls. If the model asks for a 5th round, do not run it: print Stopped after 4 rounds. At the end print Model calls: and how many times you called the model.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['12727', 'fare'],\n  'rounds': [[['get_train_status', {'train_no': '12727'}]],\n             [['get_fare', {'from_station': 'Vijayawada', 'to_station': 'Hyderabad', 'travel_class': '3A'}]]],\n  'final': '{0}, and a 3A seat to Hyderabad costs Rs {1}.'},\n {'when': ['12727'], 'rounds': [[['get_train_status', {'train_no': '12727'}]]], 'final': 'Train {0}.'},\n {'when': ['late', 'trains'],\n  'rounds': [[['get_train_status', {'train_no': '17406'}]],\n             [['get_train_status', {'train_no': '12734'}]],\n             [['get_fare', {'from_station': 'Guntur', 'to_station': 'Tirupati', 'travel_class': 'sleeper'}]]],\n  'final': 'Late now: {0}; {1}. A sleeper ticket on the other route is Rs {2}.'},\n {'when': ['everything'],\n  'rounds': [[['get_train_status', {'train_no': '12727'}]],\n             [['get_train_status', {'train_no': '17406'}]],\n             [['get_train_status', {'train_no': '12604'}]],\n             [['get_train_status', {'train_no': '12734'}]],\n             [['get_train_status', {'train_no': '12727'}]],\n             [['get_train_status', {'train_no': '17406'}]]],\n  'final': 'Done: {0}'},\n {'when': ['tatkal'], 'say': 'Tatkal booking opens one day before the journey, at 10 am for AC classes.'},\n {'when': ['fare', 'warangal'],\n  'rounds': [[['get_fare', {'from_station': 'Warangal', 'to_station': 'Vijayawada', 'travel_class': '2A'}]],\n             [['get_fare',\n               {'from_station': 'Warangal', 'to_station': 'Vijayawada', 'travel_class': 'sleeper'}]]],\n  'final': '2A is Rs {0} and sleeper is Rs {1}.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_train_status\",\n   \"description\": \"Get the running status and platform of a train.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"train_no\": {\n      \"type\": \"string\",\n      \"description\": \"The 5-digit train number\"\n     }\n    },\n    \"required\": [\n     \"train_no\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_fare\",\n   \"description\": \"Get the fare in rupees for one seat between two stations.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"from_station\": {\n      \"type\": \"string\"\n     },\n     \"to_station\": {\n      \"type\": \"string\"\n     },\n     \"travel_class\": {\n      \"type\": \"string\",\n      \"description\": \"sleeper, 3A or 2A\"\n     }\n    },\n    \"required\": [\n     \"from_station\",\n     \"to_station\",\n     \"travel_class\"\n    ]\n   }\n  }\n }\n]",
+    "railway.py": "# Practice railway functions: the tools the program can run. Made-up trains and fares.\nTRAINS = {\n    \"12727\": {\"name\": \"Godavari Express\", \"status\": \"on time\", \"platform\": 2},\n    \"17406\": {\"name\": \"Krishna Express\", \"status\": \"late by 25 minutes\", \"platform\": 5},\n    \"12604\": {\"name\": \"Hyderabad Express\", \"status\": \"on time\", \"platform\": 1},\n    \"12734\": {\"name\": \"Narayanadri Express\", \"status\": \"late by 10 minutes\", \"platform\": 3},\n}\nFARES = {\"sleeper\": 1, \"3a\": 2.6, \"2a\": 3.7}\nDISTANCE = {(\"vijayawada\", \"hyderabad\"): 275, (\"guntur\", \"tirupati\"): 380, (\"warangal\", \"vijayawada\"): 210,\n            (\"hyderabad\", \"visakhapatnam\"): 620}\n\n\ndef get_train_status(train_no):\n    \"\"\"Where a train is now. Raises ValueError for an unknown train number.\"\"\"\n    if train_no not in TRAINS:\n        raise ValueError(f\"no train with number {train_no}\")\n    t = TRAINS[train_no]\n    return f\"{train_no} {t['name']} is {t['status']}, platform {t['platform']}\"\n\n\ndef get_fare(from_station, to_station, travel_class):\n    \"\"\"The fare in rupees for one seat. Raises ValueError for an unknown route or class.\"\"\"\n    key = (from_station.lower(), to_station.lower())\n    km = DISTANCE.get(key) or DISTANCE.get(key[::-1])\n    if km is None:\n        raise ValueError(f\"no route from {from_station} to {to_station}\")\n    if travel_class.lower() not in FARES:\n        raise ValueError(f\"no class {travel_class}; use sleeper, 3A or 2A\")\n    return round(km * 0.6 * FARES[travel_class.lower()])\n"
+   },
+   "tests": [
+    {
+     "in": "Is 12727 on time, and what is the fare to Hyderabad?",
+     "out": "Round 1: get_train_status\nRound 2: get_fare\nBot: 12727 Godavari Express is on time, platform 2, and a 3A seat to Hyderabad costs Rs 429.\nModel calls: 3"
+    },
+    {
+     "in": "Which trains are late now?",
+     "out": "Round 1: get_train_status\nRound 2: get_train_status\nRound 3: get_fare\nBot: Late now: 17406 Krishna Express is late by 25 minutes, platform 5; 12734 Narayanadri Express is late by 10 minutes, platform 3. A sleeper ticket on the other route is Rs 228.\nModel calls: 4"
+    },
+    {
+     "in": "Tell me everything about all trains",
+     "out": "Round 1: get_train_status\nRound 2: get_train_status\nRound 3: get_train_status\nRound 4: get_train_status\nStopped after 4 rounds\nModel calls: 5"
+    },
+    {
+     "in": "When does tatkal booking open?",
+     "out": "Bot: Tatkal booking opens one day before the journey, at 10 am for AC classes.\nModel calls: 1"
+    },
+    {
+     "in": "Is 12727 on time?",
+     "out": "Round 1: get_train_status\nBot: Train 12727 Godavari Express is on time, platform 2.\nModel calls: 2"
+    },
+    {
+     "in": "Fare from Warangal: 2A or sleeper?",
+     "out": "Round 1: get_fare\nRound 2: get_fare\nBot: 2A is Rs 466 and sleeper is Rs 126.\nModel calls: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two rounds: first the status, then the fare; the third call gives the answer."
+    },
+    {
+     "test": 1,
+     "why": "Three rounds, one tool each, then the answer."
+    },
+    {
+     "test": 2,
+     "why": "The model keeps asking; the loop stops after 4 rounds and 5 model calls."
+    }
+   ],
+   "hints": {
+    "idea": "A while loop around the model call; a counter for rounds and one for model calls.",
+    "approach": "Call the model at the top of the loop. If it gives text, print and break. If rounds == 4 already, print Stopped and break before running anything.",
+    "outline": "rounds = calls = 0; while True: message = ask(); calls += 1; if not message.tool_calls: print Bot; break; if rounds == 4: print Stopped; break; rounds += 1; print Round; append; run all; then print Model calls"
+   },
+   "tutorial": {
+    "steps": [
+     "Set rounds = 0 and calls = 0; messages = [the user message].",
+     "Loop: ask the model, add 1 to calls.",
+     "Text: print Bot: and break.",
+     "Tool calls: if rounds is 4, print Stopped after 4 rounds and break.",
+     "Else add 1 to rounds, print the round line, append and run every call.",
+     "After the loop print Model calls."
+    ],
+    "why": "This loop is the core of an agent: the model decides the next step from what it has seen. A limit is a must; without it a confused model can call tools forever and run up the bill."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nrounds, calls = 0, 0\nwhile True:\n    message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n    calls += 1\n    if not message.tool_calls:\n        print(\"Bot:\", message.content)\n        break\n    if rounds == 4:\n        print(\"Stopped after 4 rounds\")\n        break\n    rounds += 1\n    print(f\"Round {rounds}:\", \", \".join(call.function.name for call in message.tool_calls))\n    messages.append(message)\n    for call in message.tool_calls:\n        result = TOOLS[call.function.name](**json.loads(call.function.arguments))\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})\nprint(\"Model calls:\", calls)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\nfrom railway import get_train_status, get_fare\n\nTOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = [{\"role\": \"user\", \"content\": input()}]\nmessage = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nif message.tool_calls:\n    messages.append(message)\n    for call in message.tool_calls:\n        result = TOOLS[call.function.name](**json.loads(call.function.arguments))\n        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})\n    message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\nprint(\"Bot:\", message.content)\n"
+   },
+   "mistake": {
+    "text": "A while True loop with no limit.",
+    "why": "If the model keeps asking for tools, the program never ends and every round is a paid call. Count the rounds and stop."
+   }
+  },
+  {
+   "id": "ge-3-3-q11",
+   "display": "Assignment 3.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel helpdesk with checked tools",
+   "prompt": "Build a hostel helpdesk that chats (2.2), calls tools (3.3) and checks tool arguments with models (3.1). Tools: tools.json; functions get_room(roll) and book_laundry(roll, day, kg) in hostel.py. Write RoomArgs (roll: str = Field(min_length=10, max_length=10)) and LaundryArgs (the same roll, day: Literal[\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"], kg: float = Field(gt=0, le=5)).\nRead questions until bye; keep one messages list for the whole chat. For each question run the tool loop (3.3.10) with at most 3 rounds. For each call, check json.loads(arguments) with the tool's model. If it fails, the result is Error: FIELD: MSG (first error). Else run it; a ValueError gives Error: and its text. Print Tool: NAME ARGS -> RESULT (ARGS as sent) and send RESULT back. Print Bot: and each text answer, or Bot: Sorry, I could not finish that. when a 4th round is asked for. At the end print Tool calls: N, Errors: E.",
+   "files": {
+    "llm.py": "# Practice LLM client with tools (in place of an OpenAI-style client library). No AI, no key, no network.\n# client.chat.completions.create(model=\"mini-chat\", messages=[...], tools=[...]) answers like a real model:\n# either text (message.content), or message.tool_calls: which function to run, with its arguments as JSON text.\n# response.usage counts the tokens (one word = one token here), as in 2.1. No key is needed.\nimport json\n\n# How the practice model behaves. For the last user message it uses the first rule whose \"when\" words are all in it:\n#   \"say\":    a plain answer, no tool\n#   \"rounds\": the tool calls it asks for, round by round: [[[\"tool_name\", {arguments}], ...], ...]\n#   \"final\":  the answer once every round is done; {0}, {1} ... are the tool results sent back, in order\n#   \"context\": (if there) words that must also be somewhere in the earlier user messages\nRULES = [{'when': ['forever'],\n  'rounds': [[['get_room', {'roll': '22A91A0501'}]],\n             [['get_room', {'roll': '22A91A0501'}]],\n             [['get_room', {'roll': '22A91A0501'}]],\n             [['get_room', {'roll': '22A91A0501'}]],\n             [['get_room', {'roll': '22A91A0501'}]]],\n  'final': '{0}',\n  'context': ['22a91a0501']},\n {'when': ['room', 'and'],\n  'rounds': [[['get_room', {'roll': '22A91A0503'}]],\n             [['book_laundry', {'roll': '22A91A0503', 'day': 'Fri', 'kg': 4}]]],\n  'final': 'Your room is {0}; {1}.',\n  'context': ['22a91a0503']},\n {'when': ['laundry', '8 kg'],\n  'rounds': [[['book_laundry', {'roll': '22A91A0501', 'day': 'Mon', 'kg': 8}]],\n             [['book_laundry', {'roll': '22A91A0501', 'day': 'Mon', 'kg': 5}]]],\n  'final': 'Only 5 kg is allowed at a time, so I booked 5 kg: {1}.',\n  'context': ['22a91a0501']},\n {'when': ['laundry', 'sunday'],\n  'rounds': [[['book_laundry', {'roll': '22A91A0502', 'day': 'Sun', 'kg': 3}]],\n             [['book_laundry', {'roll': '22A91A0502', 'day': 'Sat', 'kg': 3}]]],\n  'final': 'There is no laundry on Sunday, so I booked Saturday: {1}.',\n  'context': ['22a91a0502']},\n {'when': ['laundry'],\n  'rounds': [[['book_laundry', {'roll': '22A91A0503', 'day': 'Wed', 'kg': 2.5}]]],\n  'final': 'Done: {0}.',\n  'context': ['22a91a0503']},\n {'when': ['laundry'],\n  'rounds': [[['book_laundry', {'roll': 'unknown', 'day': 'Mon', 'kg': 2}]]],\n  'final': 'Please tell me your roll number first. ({0})'},\n {'when': ['room'],\n  'rounds': [[['get_room', {'roll': '22A91A0501'}]]],\n  'final': 'You are in {0}.',\n  'context': ['22a91a0501']},\n {'when': ['room'],\n  'rounds': [[['get_room', {'roll': '22A91A0502'}]]],\n  'final': 'You are in {0}.',\n  'context': ['22a91a0502']},\n {'when': ['room'],\n  'rounds': [[['get_room', {'roll': '22A91A0599'}]]],\n  'final': 'I could not find you: {0}.',\n  'context': ['22a91a0599']},\n {'when': ['room'],\n  'rounds': [[['get_room', {'roll': '22A91A0503'}]]],\n  'final': 'You are in {0}.',\n  'context': ['22a91a0503']},\n {'when': ['my roll'], 'say': 'Thanks, I will remember your roll number.'}]\n\nNOT_FOUND = \"Sorry, I can only help with trains, fares and the hostel.\"\nNO_TOOL = \"I cannot look that up: no tool for it was given to me.\"\n_count = 0\n\n\nclass BadRequestError(Exception):\n    \"\"\"400: the request itself is wrong (like a tool message that answers no tool call). Sending it again fails again.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return type(self).__name__ + \"(\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \")\"\n\n\nclass Function(_Obj):\n    pass\n\n\nclass ToolCall(_Obj):\n    pass\n\n\nclass Message(_Obj):\n    pass\n\n\nclass Choice(_Obj):\n    pass\n\n\nclass Response(_Obj):\n    pass\n\n\nclass Usage(_Obj):\n    pass\n\n\ndef _get(m, key):\n    return m.get(key) if isinstance(m, dict) else getattr(m, key, None)\n\n\ndef _ids(calls):\n    return [_get(c, \"id\") for c in calls or []]\n\n\ndef _check(messages, tools):\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"messages must be a non-empty list\")\n    names = []\n    for t in tools or []:\n        f = t.get(\"function\") if isinstance(t, dict) else None\n        if t.get(\"type\") != \"function\" or not isinstance(f, dict) or \"name\" not in f or \"parameters\" not in f:\n            raise BadRequestError('each tool is {\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}')\n        names.append(f[\"name\"])\n    waiting = []\n    for k, m in enumerate(messages):\n        role = _get(m, \"role\")\n        if role not in (\"system\", \"user\", \"assistant\", \"tool\"):\n            raise BadRequestError(f\"messages[{k}]: unknown role {role!r}\")\n        if role == \"tool\":\n            if _get(m, \"tool_call_id\") not in waiting:\n                raise BadRequestError(f\"messages[{k}]: a 'tool' message must answer a tool_call_id of the assistant message just before it\")\n            if not isinstance(_get(m, \"content\"), str):\n                raise BadRequestError(f\"messages[{k}]: the content of a tool message must be text (use json.dumps or str)\")\n            waiting.remove(_get(m, \"tool_call_id\"))\n            continue\n        if waiting:\n            raise BadRequestError(f\"messages[{k}]: an assistant message with tool_calls must be followed by one tool message for each tool_call_id\")\n        if role == \"assistant\" and _get(m, \"tool_calls\"):\n            waiting = _ids(_get(m, \"tool_calls\"))\n    if waiting:\n        raise BadRequestError(\"the last assistant message has tool_calls with no tool messages after it\")\n    return names\n\n\ndef _answer(text):\n    msg = Message(role=\"assistant\", content=text, tool_calls=None)\n    return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"stop\")])\n\n\ndef _create(model, messages, tools=None):\n    global _count\n    names = _check(messages, tools)\n    users = [k for k, m in enumerate(messages) if _get(m, \"role\") == \"user\"]\n    if not users:\n        raise BadRequestError(\"messages need a user message\")\n    last = users[-1]\n    question = str(_get(messages[last], \"content\")).lower()\n    after = messages[last + 1:]\n    done = sum(1 for m in after if _get(m, \"role\") == \"assistant\" and _get(m, \"tool_calls\"))\n    results = [_get(m, \"content\") for m in after if _get(m, \"role\") == \"tool\"]\n    everything = \" \".join(str(_get(m, \"content\")) for m in messages if _get(m, \"role\") == \"user\").lower()\n    rule = next((r for r in RULES if all(w in question for w in r[\"when\"])\n                 and all(w in everything for w in r.get(\"context\", []))), None)\n    if rule is None:\n        return _answer(NOT_FOUND)\n    if \"say\" in rule:\n        return _answer(rule[\"say\"])\n    rounds = rule[\"rounds\"]\n    if done < len(rounds):\n        calls = rounds[done]\n        if not rule.get(\"force\") and any(name not in names for name, _ in calls):\n            return _answer(NO_TOOL)\n        tool_calls = []\n        for name, args in calls:\n            _count += 1\n            tool_calls.append(ToolCall(id=f\"call_{_count}\", type=\"function\",\n                                       function=Function(name=name, arguments=json.dumps(args))))\n        msg = Message(role=\"assistant\", content=None, tool_calls=tool_calls)\n        return Response(model=\"mini-chat\", choices=[Choice(index=0, message=msg, finish_reason=\"tool_calls\")])\n    return _answer(rule[\"final\"].format(*results))\n\n\nclass _Completions:\n    def create(self, model, messages, tools=None):\n        \"\"\"Sends the messages (and the tools the model may call) and gives back a Response.\"\"\"\n        response = _create(model, messages, tools)\n        used = sum(len(str(_get(m, \"content\") or \"\").split()) for m in messages)\n        out = len(str(response.choices[0].message.content or \"\").split())\n        response.usage = Usage(prompt_tokens=used, completion_tokens=out, total_tokens=used + out)\n        return response\n\n\nclass _Chat:\n    def __init__(self):\n        self.completions = _Completions()\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.chat = _Chat()\n",
+    "tools.json": "[\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"get_room\",\n   \"description\": \"Find the hostel room of a student.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"roll\": {\n      \"type\": \"string\",\n      \"description\": \"10-character roll number\"\n     }\n    },\n    \"required\": [\n     \"roll\"\n    ]\n   }\n  }\n },\n {\n  \"type\": \"function\",\n  \"function\": {\n   \"name\": \"book_laundry\",\n   \"description\": \"Book a laundry slot.\",\n   \"parameters\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"roll\": {\n      \"type\": \"string\"\n     },\n     \"day\": {\n      \"type\": \"string\",\n      \"description\": \"Mon to Sat\"\n     },\n     \"kg\": {\n      \"type\": \"number\",\n      \"description\": \"Up to 5 kg\"\n     }\n    },\n    \"required\": [\n     \"roll\",\n     \"day\",\n     \"kg\"\n    ]\n   }\n  }\n }\n]",
+    "hostel.py": "# Practice hostel functions: the tools the helpdesk can run. Made-up rooms.\nROOMS = {\"22A91A0501\": \"Room 204, Block B\", \"22A91A0502\": \"Room 118, Block A\", \"22A91A0503\": \"Room 310, Block C\"}\n_slots = {}\n\n\ndef get_room(roll):\n    \"\"\"The room of a student. Raises ValueError for an unknown roll number.\"\"\"\n    if roll not in ROOMS:\n        raise ValueError(f\"no student with roll {roll}\")\n    return ROOMS[roll]\n\n\ndef book_laundry(roll, day, kg):\n    \"\"\"Book a laundry slot; gives the booking text.\"\"\"\n    _slots[day] = _slots.get(day, 0) + 1\n    return f\"Laundry booked for {roll} on {day}, {kg} kg, slot {_slots[day]}\"\n",
+    "minipydantic.py": "# Practice Pydantic (in place of the pydantic library, which is not installed here). The same ideas, much smaller:\n#   class Student(BaseModel):\n#       name: str\n#       marks: int = Field(ge=0, le=100)\n# Student(name=\"Asha\", marks=\"85\") checks every field and turns \"85\" into 85; bad data raises ValidationError.\nimport copy\nimport json\nimport typing\n\n_MISSING = object()\n_UnionType = type(int | None)\n\n\nclass ValidationError(ValueError):\n    \"\"\"Raised when data does not fit a model. e.errors() is a list of {\"loc\", \"msg\", \"type\"} dicts.\"\"\"\n\n    def __init__(self, title, errors):\n        self.title = title\n        self._errors = errors\n        super().__init__(self.__str__())\n\n    def errors(self):\n        return [dict(e) for e in self._errors]\n\n    def error_count(self):\n        return len(self._errors)\n\n    def __str__(self):\n        n = len(self._errors)\n        lines = [f\"{n} validation error{'' if n == 1 else 's'} for {self.title}\"]\n        for e in self._errors:\n            if e[\"loc\"]:\n                lines.append(\".\".join(str(p) for p in e[\"loc\"]))\n            lines.append(\"  \" + e[\"msg\"])\n        return \"\\n\".join(lines)\n\n\nclass FieldInfo:\n    \"\"\"What the model knows about one field: its type (annotation), default and limits.\"\"\"\n\n    def __init__(self, default=_MISSING, ge=None, le=None, gt=None, lt=None, min_length=None, max_length=None, description=None):\n        self.default = _MISSING if default is ... else default\n        self.ge, self.le, self.gt, self.lt = ge, le, gt, lt\n        self.min_length, self.max_length = min_length, max_length\n        self.description = description\n        self.annotation = None\n\n    def is_required(self):\n        return self.default is _MISSING\n\n    def __repr__(self):\n        d = \"required\" if self.is_required() else f\"default={self.default!r}\"\n        return f\"FieldInfo(annotation={getattr(self.annotation, '__name__', self.annotation)}, {d})\"\n\n\ndef Field(default=_MISSING, *, ge=None, le=None, gt=None, lt=None, min_length=None, max_length=None, description=None):\n    \"\"\"A default and limits for a field: marks: int = Field(ge=0, le=100). Field(...) or no default: required.\"\"\"\n    return FieldInfo(default, ge=ge, le=le, gt=gt, lt=lt, min_length=min_length, max_length=max_length, description=description)\n\n\ndef _err(loc, msg, kind):\n    return {\"loc\": tuple(loc), \"msg\": msg, \"type\": kind}\n\n\ndef _check(t, v, loc):\n    \"\"\"(value, errors): v made to fit type t, or the errors.\"\"\"\n    origin = typing.get_origin(t)\n    args = typing.get_args(t)\n    if t is typing.Any:\n        return v, []\n    if origin is typing.Union or origin is _UnionType:\n        if v is None and type(None) in args:\n            return None, []\n        first = None\n        for a in args:\n            if a is type(None):\n                continue\n            value, errs = _check(a, v, loc)\n            if not errs:\n                return value, []\n            first = first or errs\n        return v, first\n    if origin is typing.Literal:\n        if v in args:\n            return v, []\n        names = [repr(a) for a in args]\n        allowed = names[0] if len(names) == 1 else \", \".join(names[:-1]) + \" or \" + names[-1]\n        return v, [_err(loc, f\"Input should be {allowed}\", \"literal_error\")]\n    if t is str:\n        if isinstance(v, str):\n            return v, []\n        return v, [_err(loc, \"Input should be a valid string\", \"string_type\")]\n    if t is bool:\n        if isinstance(v, bool):\n            return v, []\n        if isinstance(v, int) and v in (0, 1):\n            return bool(v), []\n        if isinstance(v, str) and v.strip().lower() in (\"true\", \"false\", \"yes\", \"no\", \"1\", \"0\", \"on\", \"off\"):\n            return v.strip().lower() in (\"true\", \"yes\", \"1\", \"on\"), []\n        return v, [_err(loc, \"Input should be a valid boolean\", \"bool_type\")]\n    if t is int:\n        if isinstance(v, bool) or isinstance(v, int):\n            return int(v), []\n        if isinstance(v, float):\n            if v.is_integer():\n                return int(v), []\n            return v, [_err(loc, \"Input should be a valid integer, got a number with a fractional part\", \"int_from_float\")]\n        if isinstance(v, str):\n            try:\n                return int(v.strip()), []\n            except ValueError:\n                return v, [_err(loc, \"Input should be a valid integer, unable to parse string as an integer\", \"int_parsing\")]\n        return v, [_err(loc, \"Input should be a valid integer\", \"int_type\")]\n    if t is float:\n        if isinstance(v, (int, float)) and not isinstance(v, bool):\n            return float(v), []\n        if isinstance(v, str):\n            try:\n                return float(v.strip()), []\n            except ValueError:\n                return v, [_err(loc, \"Input should be a valid number, unable to parse string as a number\", \"float_parsing\")]\n        return v, [_err(loc, \"Input should be a valid number\", \"float_type\")]\n    if t is list or origin is list:\n        if not isinstance(v, (list, tuple)):\n            return v, [_err(loc, \"Input should be a valid list\", \"list_type\")]\n        if not args:\n            return list(v), []\n        out, errs = [], []\n        for k, item in enumerate(v):\n            value, e = _check(args[0], item, loc + [k])\n            out.append(value)\n            errs += e\n        return out, errs\n    if t is dict or origin is dict:\n        if isinstance(v, dict):\n            return dict(v), []\n        return v, [_err(loc, \"Input should be a valid dictionary\", \"dict_type\")]\n    if isinstance(t, type) and issubclass(t, BaseModel):\n        if isinstance(v, t):\n            return v, []\n        if isinstance(v, dict):\n            obj, errs = t._build(v, loc)\n            return obj, errs\n        return v, [_err(loc, f\"Input should be a valid dictionary or instance of {t.__name__}\", \"model_type\")]\n    return v, []\n\n\ndef _limits(info, v, loc):\n    errs = []\n    if isinstance(v, (int, float)) and not isinstance(v, bool):\n        if info.ge is not None and not v >= info.ge:\n            errs.append(_err(loc, f\"Input should be greater than or equal to {info.ge}\", \"greater_than_equal\"))\n        if info.gt is not None and not v > info.gt:\n            errs.append(_err(loc, f\"Input should be greater than {info.gt}\", \"greater_than\"))\n        if info.le is not None and not v <= info.le:\n            errs.append(_err(loc, f\"Input should be less than or equal to {info.le}\", \"less_than_equal\"))\n        if info.lt is not None and not v < info.lt:\n            errs.append(_err(loc, f\"Input should be less than {info.lt}\", \"less_than\"))\n    if isinstance(v, (str, list)):\n        what, unit = (\"String\", \"character\") if isinstance(v, str) else (\"List\", \"item\")\n        if info.min_length is not None and len(v) < info.min_length:\n            s = \"\" if info.min_length == 1 else \"s\"\n            errs.append(_err(loc, f\"{what} should have at least {info.min_length} {unit}{s}\", \"too_short\"))\n        if info.max_length is not None and len(v) > info.max_length:\n            s = \"\" if info.max_length == 1 else \"s\"\n            errs.append(_err(loc, f\"{what} should have at most {info.max_length} {unit}{s}\", \"too_long\"))\n    return errs\n\n\ndef _dump(v):\n    if isinstance(v, BaseModel):\n        return v.model_dump()\n    if isinstance(v, list):\n        return [_dump(x) for x in v]\n    if isinstance(v, dict):\n        return {k: _dump(x) for k, x in v.items()}\n    return v\n\n\nclass BaseModel:\n    \"\"\"Write a class with typed fields; making an object checks the data (Student(name=\"Asha\", marks=85)).\"\"\"\n\n    model_fields = {}\n\n    def __init_subclass__(cls, **kw):\n        super().__init_subclass__(**kw)\n        fields = {}\n        for name, t in typing.get_type_hints(cls).items():\n            if name.startswith(\"_\") or name == \"model_fields\":\n                continue\n            given = getattr(cls, name, _MISSING)\n            info = copy.copy(given) if isinstance(given, FieldInfo) else FieldInfo(given)\n            info.annotation = t\n            fields[name] = info\n        cls.model_fields = fields\n\n    @classmethod\n    def _build(cls, data, loc):\n        values, errs = {}, []\n        for name, info in cls.model_fields.items():\n            if name not in data:\n                if info.is_required():\n                    errs.append(_err(loc + [name], \"Field required\", \"missing\"))\n                else:\n                    values[name] = copy.deepcopy(info.default)\n                continue\n            value, e = _check(info.annotation, data[name], loc + [name])\n            if not e:\n                e = _limits(info, value, loc + [name])\n            errs += e\n            values[name] = value\n        if errs:\n            return None, errs\n        obj = cls.__new__(cls)\n        for name, value in values.items():\n            object.__setattr__(obj, name, value)\n        return obj, []\n\n    def __init__(self, **data):\n        obj, errs = type(self)._build(data, [])\n        if errs:\n            raise ValidationError(type(self).__name__, errs)\n        self.__dict__.update(obj.__dict__)\n\n    @classmethod\n    def model_validate(cls, obj):\n        \"\"\"Check a dict (for example from json.loads) and make the model from it.\"\"\"\n        if isinstance(obj, cls):\n            return obj\n        if not isinstance(obj, dict):\n            raise ValidationError(cls.__name__, [_err([], f\"Input should be a valid dictionary or instance of {cls.__name__}\", \"model_type\")])\n        return cls(**obj)\n\n    @classmethod\n    def model_validate_json(cls, text):\n        \"\"\"Read JSON text and check it: bad JSON and bad fields both raise ValidationError.\"\"\"\n        try:\n            data = json.loads(text)\n        except json.JSONDecodeError as e:\n            raise ValidationError(cls.__name__, [_err([], f\"Invalid JSON: {e.msg}\", \"json_invalid\")]) from None\n        return cls.model_validate(data)\n\n    def model_dump(self):\n        \"\"\"The fields as a plain dict (nested models become dicts too).\"\"\"\n        return {name: _dump(getattr(self, name)) for name in type(self).model_fields}\n\n    def model_dump_json(self, indent=None):\n        \"\"\"The fields as JSON text (no spaces, unless indent is given).\"\"\"\n        if indent is None:\n            return json.dumps(self.model_dump(), ensure_ascii=False, separators=(\",\", \":\"))\n        return json.dumps(self.model_dump(), ensure_ascii=False, indent=indent)\n\n    def __eq__(self, other):\n        return type(self) is type(other) and self.model_dump() == other.model_dump()\n\n    def __repr__(self):\n        inner = \", \".join(f\"{n}={getattr(self, n)!r}\" for n in type(self).model_fields)\n        return f\"{type(self).__name__}({inner})\"\n\n    def __str__(self):\n        return \" \".join(f\"{n}={getattr(self, n)!r}\" for n in type(self).model_fields)\n"
+   },
+   "tests": [
+    {
+     "in": "My roll is 22A91A0501\nWhich room am I in?\nBook laundry for 8 kg on Monday\nbye",
+     "out": "Bot: Thanks, I will remember your roll number.\nTool: get_room {\"roll\": \"22A91A0501\"} -> Room 204, Block B\nBot: You are in Room 204, Block B.\nTool: book_laundry {\"roll\": \"22A91A0501\", \"day\": \"Mon\", \"kg\": 8} -> Error: kg: Input should be less than or equal to 5\nTool: book_laundry {\"roll\": \"22A91A0501\", \"day\": \"Mon\", \"kg\": 5} -> Laundry booked for 22A91A0501 on Mon, 5.0 kg, slot 1\nBot: Only 5 kg is allowed at a time, so I booked 5 kg: Laundry booked for 22A91A0501 on Mon, 5.0 kg, slot 1.\nTool calls: 3, Errors: 1"
+    },
+    {
+     "in": "My roll is 22A91A0502\nBook laundry for Sunday\nWhat is my room?\nbye",
+     "out": "Bot: Thanks, I will remember your roll number.\nTool: book_laundry {\"roll\": \"22A91A0502\", \"day\": \"Sun\", \"kg\": 3} -> Error: day: Input should be 'Mon', 'Tue', 'Wed', 'Thu', 'Fri' or 'Sat'\nTool: book_laundry {\"roll\": \"22A91A0502\", \"day\": \"Sat\", \"kg\": 3} -> Laundry booked for 22A91A0502 on Sat, 3.0 kg, slot 1\nBot: There is no laundry on Sunday, so I booked Saturday: Laundry booked for 22A91A0502 on Sat, 3.0 kg, slot 1.\nTool: get_room {\"roll\": \"22A91A0502\"} -> Room 118, Block A\nBot: You are in Room 118, Block A.\nTool calls: 3, Errors: 1"
+    },
+    {
+     "in": "My roll is 22A91A0503\nTell me my room and book laundry for Friday\nBook laundry, 2.5 kg\nbye",
+     "out": "Bot: Thanks, I will remember your roll number.\nTool: get_room {\"roll\": \"22A91A0503\"} -> Room 310, Block C\nTool: book_laundry {\"roll\": \"22A91A0503\", \"day\": \"Fri\", \"kg\": 4} -> Laundry booked for 22A91A0503 on Fri, 4.0 kg, slot 1\nBot: Your room is Room 310, Block C; Laundry booked for 22A91A0503 on Fri, 4.0 kg, slot 1.\nTool: book_laundry {\"roll\": \"22A91A0503\", \"day\": \"Wed\", \"kg\": 2.5} -> Laundry booked for 22A91A0503 on Wed, 2.5 kg, slot 1\nBot: Done: Laundry booked for 22A91A0503 on Wed, 2.5 kg, slot 1.\nTool calls: 3, Errors: 0"
+    },
+    {
+     "in": "Book laundry please\nMy roll is 22A91A0599\nWhich room?\nbye",
+     "out": "Tool: book_laundry {\"roll\": \"unknown\", \"day\": \"Mon\", \"kg\": 2} -> Error: roll: String should have at least 10 characters\nBot: Please tell me your roll number first. (Error: roll: String should have at least 10 characters)\nBot: Thanks, I will remember your roll number.\nTool: get_room {\"roll\": \"22A91A0599\"} -> Error: no student with roll 22A91A0599\nBot: I could not find you: Error: no student with roll 22A91A0599.\nTool calls: 2, Errors: 2"
+    },
+    {
+     "in": "My roll is 22A91A0501\nAsk for my room forever\nbye",
+     "out": "Bot: Thanks, I will remember your roll number.\nTool: get_room {\"roll\": \"22A91A0501\"} -> Room 204, Block B\nTool: get_room {\"roll\": \"22A91A0501\"} -> Room 204, Block B\nTool: get_room {\"roll\": \"22A91A0501\"} -> Room 204, Block B\nBot: Sorry, I could not finish that.\nTool calls: 3, Errors: 0"
+    },
+    {
+     "in": "bye",
+     "out": "Tool calls: 0, Errors: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 kg breaks le=5: the error goes back and the model books 5 kg in a second round."
+    },
+    {
+     "test": 1,
+     "why": "Sun is not an allowed day; the model fixes it to Saturday. The roll from the first message is still in the chat."
+    },
+    {
+     "test": 2,
+     "why": "Two rounds for one question: the room, then the laundry booking."
+    }
+   ],
+   "hints": {
+    "idea": "Three loops inside each other: the chat (questions), the tool rounds (at most 3), and the calls of one round.",
+    "approach": "ARGS = {\"get_room\": RoomArgs, \"book_laundry\": LaundryArgs}. Validate with ARGS[name].model_validate(json.loads(arguments)), then run FUNCS[name](**checked.model_dump()).",
+    "outline": "messages = []; loop questions: append user; rounds = 0; while True: ask; text: print Bot, append the message, break; rounds == 3: print sorry, break; rounds += 1; append; for each call: result = run(call); print; append tool message"
+   },
+   "tutorial": {
+    "steps": [
+     "Write RoomArgs and LaundryArgs, and the dicts ARGS and FUNCS.",
+     "Write run(call): validate (Error: FIELD: MSG on failure), run (Error: text on ValueError), count calls and errors.",
+     "Chat loop: read until bye, append each question to messages.",
+     "Tool loop per question: ask; on text print Bot: and append the answer; on tool calls run them all, at most 3 rounds.",
+     "When a 4th round is asked, print the sorry line and go to the next question.",
+     "Print the two counts."
+    ],
+    "why": "Real assistants work like this: they keep the conversation, call tools in rounds, and never run a tool on unchecked arguments. Sending the validation error back lets the model fix its own call, as in 3.2."
+   },
+   "solution": {
+    "python": "import json\nfrom typing import Literal\nfrom llm import Client\nfrom hostel import get_room, book_laundry\nfrom minipydantic import BaseModel, Field, ValidationError\n\n\nclass RoomArgs(BaseModel):\n    roll: str = Field(min_length=10, max_length=10)\n\n\nclass LaundryArgs(BaseModel):\n    roll: str = Field(min_length=10, max_length=10)\n    day: Literal[\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"]\n    kg: float = Field(gt=0, le=5)\n\n\nARGS = {\"get_room\": RoomArgs, \"book_laundry\": LaundryArgs}\nFUNCS = {\"get_room\": get_room, \"book_laundry\": book_laundry}\ncounts = {\"calls\": 0, \"errors\": 0}\n\n\ndef run(call):\n    counts[\"calls\"] += 1\n    name = call.function.name\n    try:\n        checked = ARGS[name].model_validate(json.loads(call.function.arguments))\n        return str(FUNCS[name](**checked.model_dump()))\n    except ValidationError as e:\n        first = e.errors()[0]\n        counts[\"errors\"] += 1\n        return \"Error: \" + \".\".join(str(p) for p in first[\"loc\"]) + \": \" + first[\"msg\"]\n    except ValueError as e:\n        counts[\"errors\"] += 1\n        return f\"Error: {e}\"\n\n\nwith open(\"tools.json\", encoding=\"utf-8\") as f:\n    tools = json.load(f)\nclient = Client()\nmessages = []\nwhile True:\n    question = input()\n    if question == \"bye\":\n        break\n    messages.append({\"role\": \"user\", \"content\": question})\n    rounds = 0\n    while True:\n        message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message\n        if not message.tool_calls:\n            print(\"Bot:\", message.content)\n            messages.append({\"role\": \"assistant\", \"content\": message.content})\n            break\n        if rounds == 3:\n            print(\"Bot: Sorry, I could not finish that.\")\n            messages.append({\"role\": \"assistant\", \"content\": \"Sorry, I could not finish that.\"})\n            break\n        rounds += 1\n        messages.append(message)\n        for call in message.tool_calls:\n            result = run(call)\n            print(\"Tool:\", call.function.name, call.function.arguments, \"->\", result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": result})\nprint(f\"Tool calls: {counts['calls']}, Errors: {counts['errors']}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Running book_laundry on the model's arguments without the model check.",
+    "why": "8 kg or Sunday would be booked, and the laundry room is overloaded or closed. The check turns these into errors the model can fix."
+   }
+  }
+ ]
+}

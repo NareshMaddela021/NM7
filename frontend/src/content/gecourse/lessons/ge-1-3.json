@@ -1,0 +1,858 @@
+{
+ "lesson": "ge-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A pipe: text goes in, is cut into tokens, each token becomes a vector, many attention layers mix them, and out comes a probability for every possible next token."
+  },
+  "example": "Phone keyboards suggest the next word as you type: after Happy it offers birthday. An LLM is a much bigger version: it predicts the next token again and again.",
+  "name": "Transformer",
+  "definition": "The model inside every modern LLM: tokens become vectors, layers of attention mix them, and the end gives a probability for each possible next token.",
+  "usedIn": "Chatbots, code helpers, translators, summarisers and embedding models; every LLM API you call in Chapter 2 runs a transformer."
+ },
+ "questions": [
+  {
+   "id": "ge-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Text into token ids",
+   "prompt": "A model does not read words; it reads token ids. vocab.txt has a token and its id per line, like exam 2. Token <unk> is for anything not in the list. The input is a sentence.\nLowercase it and split it into tokens (our toy tokenizer: one word = one token). Print Tokens: and how many, then Ids: and the list of ids, then Unknown: and how many tokens got the <unk> id.",
+   "files": {
+    "vocab.txt": "<unk> 0\nthe 1\nexam 2\nis 3\non 4\nmonday 5\nmess 6\ndinner 7\nat 8\n8 9\npm 10\nfee 11\nbus 12\n"
+   },
+   "tests": [
+    {
+     "in": "The exam is on Monday",
+     "out": "Tokens: 5\nIds: [1, 2, 3, 4, 5]\nUnknown: 0"
+    },
+    {
+     "in": "Mess dinner at 8 pm",
+     "out": "Tokens: 5\nIds: [6, 7, 8, 9, 10]\nUnknown: 0"
+    },
+    {
+     "in": "The hostel bus is late",
+     "out": "Tokens: 5\nIds: [1, 0, 12, 3, 0]\nUnknown: 2"
+    },
+    {
+     "in": "hello",
+     "out": "Tokens: 1\nIds: [0]\nUnknown: 1"
+    },
+    {
+     "in": "Kiran booked a train ticket to Vijayawada",
+     "out": "Tokens: 7\nIds: [1, 2, 3, 4, 5, 6, 7]\nUnknown: 0",
+     "files": {
+      "vocab.txt": "<unk> 0\nkiran 1\nbooked 2\na 3\ntrain 4\nticket 5\nto 6\nvijayawada 7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every word is in the vocabulary: 5 tokens, 5 ids."
+    },
+    {
+     "test": 1,
+     "why": "8 is a token too; numbers are text for a tokenizer."
+    },
+    {
+     "test": 2,
+     "why": "hostel and late are not in the list, so they get <unk>, id 0."
+    }
+   ],
+   "hints": {
+    "idea": "A vocabulary is a dict from token to id; a missing token uses the id of <unk>.",
+    "approach": "vocab.get(token, vocab[\"<unk>\"]) gives the id or the unknown id.",
+    "outline": "load vocab.txt into a dict (int ids); tokens = input().lower().split(); ids = [vocab.get(t, vocab[\"<unk>\"]) for t in tokens]; count the unknown ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Load vocab.txt: token, id = line.split(); vocab[token] = int(id).",
+     "Lowercase and split the input.",
+     "Map every token to its id with get and the <unk> id.",
+     "Print the three lines; unknown = tokens not in vocab."
+    ],
+    "why": "Tokenizing is step 1 of every LLM call. Real tokenizers split words into pieces, so even a new word becomes known pieces; you pay and you hit limits in tokens, not words."
+   },
+   "solution": {
+    "python": "vocab = {}\nwith open(\"vocab.txt\") as f:\n    for line in f:\n        token, number = line.split()\n        vocab[token] = int(number)\n\ntokens = input().lower().split()\nids = [vocab.get(t, vocab[\"<unk>\"]) for t in tokens]\nprint(\"Tokens:\", len(tokens))\nprint(\"Ids:\", ids)\nprint(\"Unknown:\", sum(1 for t in tokens if t not in vocab))\n"
+   },
+   "starter": {
+    "python": "vocab = {}\nwith open(\"vocab.txt\") as f:\n    for line in f:\n        token, number = line.split()\n        vocab[token] = int(number)\n\ntokens = input().split()\nids = [vocab.get(t, 0) for t in tokens]\nprint(\"Tokens:\", len(tokens))\nprint(\"Ids:\", ids)\n"
+   },
+   "mistake": {
+    "text": "Forgetting lower().",
+    "why": "The and Monday are not in the vocabulary (it has the and monday), so they all become <unk>."
+   }
+  },
+  {
+   "id": "ge-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Join the word pieces",
+   "prompt": "Real tokenizers cut rare words into pieces. Here a piece that starts with ## joins the piece before it, like hyder ##abad = hyderabad. The input is one line of tokens with spaces.\nPrint Text: and the words joined by single spaces, then Tokens: and how many tokens, then Words: and how many words.",
+   "tests": [
+    {
+     "in": "hyder ##abad is hot",
+     "out": "Text: hyderabad is hot\nTokens: 4\nWords: 3"
+    },
+    {
+     "in": "the exam ##s start on mon ##day",
+     "out": "Text: the exams start on monday\nTokens: 7\nWords: 5"
+    },
+    {
+     "in": "vi ##jay ##awa ##da",
+     "out": "Text: vijayawada\nTokens: 4\nWords: 1"
+    },
+    {
+     "in": "hello",
+     "out": "Text: hello\nTokens: 1\nWords: 1"
+    },
+    {
+     "in": "kiran booked a train",
+     "out": "Text: kiran booked a train\nTokens: 4\nWords: 4"
+    },
+    {
+     "in": "un ##know ##n words cost more token ##s",
+     "out": "Text: unknown words cost more tokens\nTokens: 8\nWords: 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hyder and ##abad become one word: 4 tokens, 3 words."
+    },
+    {
+     "test": 1,
+     "why": "exams and monday each took 2 tokens."
+    },
+    {
+     "test": 2,
+     "why": "A long rare name can take many tokens for one word."
+    }
+   ],
+   "hints": {
+    "idea": "Start a new word for a normal token; for a ## token, add it (without ##) to the last word.",
+    "approach": "Keep a list words. token.startswith(\"##\") tells the two cases apart; token[2:] drops the ##.",
+    "outline": "words = []; for t in tokens: if t.startswith(\"##\"): words[-1] += t[2:]; else: words.append(t); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "tokens = input().split().",
+     "Loop: a ## token joins words[-1]; other tokens start a new word.",
+     "Print the joined text and both counts."
+    ],
+    "why": "This is why token counts are bigger than word counts (about 4 tokens for every 3 English words, more for Telugu). Prices and limits are in tokens."
+   },
+   "solution": {
+    "python": "tokens = input().split()\nwords = []\nfor t in tokens:\n    if t.startswith(\"##\") and words:\n        words[-1] += t[2:]\n    else:\n        words.append(t)\nprint(\"Text:\", \" \".join(words))\nprint(\"Tokens:\", len(tokens))\nprint(\"Words:\", len(words))\n"
+   },
+   "starter": {
+    "python": "tokens = input().split()\nprint(\"Text:\", \" \".join(t.replace(\"##\", \"\") for t in tokens))\nprint(\"Tokens:\", len(tokens))\nprint(\"Words:\", len(tokens))\n"
+   },
+   "mistake": {
+    "text": "Just removing ## and joining with spaces.",
+    "why": "hyder abad stays two words; the piece must be glued to the word before it."
+   }
+  },
+  {
+   "id": "ge-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Next-token probabilities",
+   "prompt": "At the end of a transformer, the model gives a score for every token that could come next. Softmax (1.2) turns the scores into probabilities. The input is lines token score, until a line end.\nPrint the top 3 tokens (fewer if there are fewer), most likely first (the earlier line on a tie), each as exam 0.62 with the probability rounded to 2 places.",
+   "tests": [
+    {
+     "in": "exam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "exam 0.57\nmess 0.35\nbus 0.08"
+    },
+    {
+     "in": "on 2.5\nat 2.0\nlate 1.0\ntomorrow 1.0\nend",
+     "out": "on 0.49\nat 0.3\nlate 0.11"
+    },
+    {
+     "in": "<end> 1.0\nend",
+     "out": "<end> 1.0"
+    },
+    {
+     "in": "a 1\nb 1\nc 3\nd 1\nend",
+     "out": "c 0.71\na 0.1\nb 0.1"
+    },
+    {
+     "in": "pm -1\nam 2\nnoon 0\nend",
+     "out": "am 0.84\nnoon 0.11\npm 0.04"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exam has the biggest score and gets 0.57 of the probability."
+    },
+    {
+     "test": 1,
+     "why": "late and tomorrow tie: late came first, so it is third."
+    },
+    {
+     "test": 2,
+     "why": "Only one token: probability 1.0."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax gives the probabilities; then sort by probability, biggest first.",
+    "approach": "sorted(range(n), key=lambda i: -probs[i]) keeps the input order on ties.",
+    "outline": "read rows; exps = [math.exp(s) ...]; probs = [e / sum(exps) ...]; order = sorted(...); print the first 3."
+   },
+   "tutorial": {
+    "steps": [
+     "Read token score lines until end.",
+     "Softmax the scores.",
+     "Sort the positions by probability, biggest first.",
+     "Print the first 3 tokens with round(p, 2)."
+    ],
+    "why": "Every word a chatbot writes starts as this list: a probability for each token in its vocabulary (often 50,000 or more)."
+   },
+   "solution": {
+    "python": "import math\n\ntokens, scores = [], []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, s = line.split()\n    tokens.append(token)\n    scores.append(float(s))\nexps = [math.exp(s) for s in scores]\nprobs = [e / sum(exps) for e in exps]\norder = sorted(range(len(tokens)), key=lambda i: -probs[i])\nfor i in order[:3]:\n    print(tokens[i], round(probs[i], 2))\n"
+   },
+   "starter": {
+    "python": "tokens, scores = [], []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, s = line.split()\n    tokens.append(token)\n    scores.append(float(s))\nfor i in range(min(3, len(tokens))):\n    print(tokens[i], scores[i])\n"
+   },
+   "mistake": {
+    "text": "Printing the scores as if they were probabilities.",
+    "why": "Scores can be negative or above 1; only after softmax do they add to 1."
+   }
+  },
+  {
+   "id": "ge-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Greedy: pick the most likely",
+   "prompt": "model.py is a practice language model: next_scores(tokens) takes the tokens so far (a list) and gives a dict of next token to score. The input is the text so far.\nLowercase and split it into tokens, ask for the next scores, and softmax them. Print Next: and the most likely token (the first in the dict on a tie) and its probability rounded to 2 places, like Next: monday (0.69). Then print Options: and how many tokens the model offered.",
+   "files": {
+    "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0},\n    \"exam\": {\"is\": 3.0, \"fee\": 2.0, \"<end>\": 0.5},\n    \"is\": {\"on\": 2.5, \"at\": 2.0, \"late\": 1.0},\n    \"on\": {\"monday\": 3.0, \"friday\": 2.2},\n    \"monday\": {\"<end>\": 3.0, \"morning\": 1.5},\n    \"friday\": {\"<end>\": 3.0},\n    \"morning\": {\"<end>\": 2.0},\n    \"mess\": {\"dinner\": 3.0, \"is\": 1.5},\n    \"dinner\": {\"is\": 2.5, \"<end>\": 1.0},\n    \"at\": {\"8\": 2.0, \"9\": 1.5},\n    \"8\": {\"pm\": 3.0},\n    \"9\": {\"pm\": 3.0},\n    \"pm\": {\"<end>\": 3.0},\n    \"fee\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"bus\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"late\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+   },
+   "tests": [
+    {
+     "in": "The exam is on",
+     "out": "Next: monday (0.69)\nOptions: 2"
+    },
+    {
+     "in": "the mess",
+     "out": "Next: dinner (0.82)\nOptions: 2"
+    },
+    {
+     "in": "Dinner is at",
+     "out": "Next: 8 (0.62)\nOptions: 2"
+    },
+    {
+     "in": "hello there",
+     "out": "Next: <end> (1.0)\nOptions: 1"
+    },
+    {
+     "in": "Kiran booked a",
+     "out": "Next: train (0.52)\nOptions: 2",
+     "files": {
+      "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"kiran\": {\"booked\": 3.0, \"missed\": 2.0},\n    \"booked\": {\"a\": 3.0, \"the\": 1.0},\n    \"missed\": {\"the\": 3.0},\n    \"a\": {\"train\": 2.5, \"bus\": 2.4},\n    \"the\": {\"train\": 3.0},\n    \"train\": {\"ticket\": 2.0, \"<end>\": 1.5},\n    \"bus\": {\"ticket\": 2.0, \"<end>\": 1.0},\n    \"ticket\": {\"<end>\": 3.0, \"to\": 2.0},\n    \"to\": {\"vijayawada\": 3.0, \"guntur\": 2.0},\n    \"vijayawada\": {\"<end>\": 3.0},\n    \"guntur\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+     }
+    },
+    {
+     "in": "Kiran",
+     "out": "Next: booked (0.73)\nOptions: 2",
+     "files": {
+      "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"kiran\": {\"booked\": 3.0, \"missed\": 2.0},\n    \"booked\": {\"a\": 3.0, \"the\": 1.0},\n    \"missed\": {\"the\": 3.0},\n    \"a\": {\"train\": 2.5, \"bus\": 2.4},\n    \"the\": {\"train\": 3.0},\n    \"train\": {\"ticket\": 2.0, \"<end>\": 1.5},\n    \"bus\": {\"ticket\": 2.0, \"<end>\": 1.0},\n    \"ticket\": {\"<end>\": 3.0, \"to\": 2.0},\n    \"to\": {\"vijayawada\": 3.0, \"guntur\": 2.0},\n    \"vijayawada\": {\"<end>\": 3.0},\n    \"guntur\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After on, monday scores 3.0 and friday 2.2: monday wins."
+    },
+    {
+     "test": 1,
+     "why": "After mess, dinner is most likely."
+    },
+    {
+     "test": 2,
+     "why": "at offers two numbers; 8 has the bigger score."
+    }
+   ],
+   "hints": {
+    "idea": "next_scores gives scores; softmax gives probabilities; greedy takes the biggest.",
+    "approach": "max(probs, key=probs.get) returns the first key with the biggest value.",
+    "outline": "tokens = input().lower().split(); scores = next_scores(tokens); probs = {t: math.exp(s) / total ...}; best = max(...); print."
+   },
+   "tutorial": {
+    "steps": [
+     "from model import next_scores.",
+     "Tokens: lowercase and split.",
+     "Softmax the dict of scores into a dict of probabilities.",
+     "Print the best token with its probability, then len(scores)."
+    ],
+    "why": "Always picking the top token is greedy decoding: fast and repeatable, but it can sound flat. Sampling (1.3.6) adds variety."
+   },
+   "solution": {
+    "python": "import math\nfrom model import next_scores\n\ntokens = input().lower().split()\nscores = next_scores(tokens)\ntotal = sum(math.exp(s) for s in scores.values())\nprobs = {t: math.exp(s) / total for t, s in scores.items()}\nbest = max(probs, key=probs.get)\nprint(f\"Next: {best} ({round(probs[best], 2)})\")\nprint(\"Options:\", len(scores))\n"
+   },
+   "starter": {
+    "python": "from model import next_scores\n\ntokens = input().split()\nscores = next_scores(tokens)\nbest = max(scores, key=scores.get)\nprint(f\"Next: {best} ({scores[best]})\")\nprint(\"Options:\", len(scores))\n"
+   },
+   "mistake": {
+    "text": "Printing the score in place of the probability.",
+    "why": "3.0 is a score, not a chance. After softmax, monday has 0.69."
+   }
+  },
+  {
+   "id": "ge-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Turn the temperature up and down",
+   "prompt": "Temperature changes how sure the model is. The first input line is a temperature T; then lines token score until end.\nIf T is 0, print Greedy: and the token with the biggest score (the earlier on a tie), and nothing else. Else divide every score by T, softmax, and print each token in input order with its probability rounded to 2 places, like monday 0.69. Then print Top: and the biggest probability rounded to 2 places.",
+   "tests": [
+    {
+     "in": "1\nmonday 3.0\nfriday 2.2\nend",
+     "out": "monday 0.69\nfriday 0.31\nTop: 0.69"
+    },
+    {
+     "in": "0.5\nmonday 3.0\nfriday 2.2\nend",
+     "out": "monday 0.83\nfriday 0.17\nTop: 0.83"
+    },
+    {
+     "in": "2\nmonday 3.0\nfriday 2.2\nend",
+     "out": "monday 0.6\nfriday 0.4\nTop: 0.6"
+    },
+    {
+     "in": "0\nexam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "Greedy: exam"
+    },
+    {
+     "in": "0.1\nexam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "exam 0.99\nmess 0.01\nbus 0.0\nTop: 0.99"
+    },
+    {
+     "in": "5\nexam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "exam 0.39\nmess 0.35\nbus 0.26\nTop: 0.39"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "T = 1 is plain softmax: monday 0.69."
+    },
+    {
+     "test": 1,
+     "why": "Low T (0.5) makes the top token surer: 0.83."
+    },
+    {
+     "test": 2,
+     "why": "High T (2) flattens the probabilities: 0.6, more variety."
+    }
+   ],
+   "hints": {
+    "idea": "Dividing by a small T stretches the gaps between scores; a big T shrinks them.",
+    "approach": "Handle T == 0 first (dividing by 0 crashes): it means always the top token.",
+    "outline": "T = float(input()); read rows; if T == 0: print Greedy: max; else: exps = [math.exp(s / T) ...]; probs; print each; print Top:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read T and the token score rows.",
+     "T == 0: greedy pick, print and stop.",
+     "Else exps of score / T, then divide by their sum.",
+     "Print every token with its rounded probability, then the top one."
+    ],
+    "why": "APIs have a temperature setting. Low (0 to 0.3) for facts, code and JSON; higher (0.7 to 1) for stories and ideas."
+   },
+   "solution": {
+    "python": "import math\n\nT = float(input())\ntokens, scores = [], []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, s = line.split()\n    tokens.append(token)\n    scores.append(float(s))\nif T == 0:\n    print(\"Greedy:\", tokens[scores.index(max(scores))])\nelse:\n    exps = [math.exp(s / T) for s in scores]\n    probs = [e / sum(exps) for e in exps]\n    for t, p in zip(tokens, probs):\n        print(t, round(p, 2))\n    print(\"Top:\", round(max(probs), 2))\n"
+   },
+   "starter": {
+    "python": "import math\n\nT = float(input())\ntokens, scores = [], []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, s = line.split()\n    tokens.append(token)\n    scores.append(float(s))\nexps = [math.exp(s * T) for s in scores]\nprobs = [e / sum(exps) for e in exps]\nfor t, p in zip(tokens, probs):\n    print(t, round(p, 2))\nprint(\"Top:\", round(max(probs), 2))\n"
+   },
+   "mistake": {
+    "text": "Multiplying by T in place of dividing.",
+    "why": "Then a low temperature makes the model less sure, the opposite of what temperature means."
+   }
+  },
+  {
+   "id": "ge-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Sampling with a dice roll",
+   "prompt": "Sampling picks a token at random, by its probability. We give the random number so the result can be checked. The first input line is r (0 or more, below 1); then lines token probability until end (they add to 1).\nGo down the tokens adding their probabilities; pick the first token where the running total is more than r. Print each token with its running total rounded to 2 places, like friday 0.9, stopping after the picked one, then Picked: and the token.",
+   "tests": [
+    {
+     "in": "0.5\nmonday 0.7\nfriday 0.3\nend",
+     "out": "monday 0.7\nPicked: monday"
+    },
+    {
+     "in": "0.75\nmonday 0.7\nfriday 0.3\nend",
+     "out": "monday 0.7\nfriday 1.0\nPicked: friday"
+    },
+    {
+     "in": "0\nexam 0.55\nmess 0.33\nbus 0.12\nend",
+     "out": "exam 0.55\nPicked: exam"
+    },
+    {
+     "in": "0.95\nexam 0.55\nmess 0.33\nbus 0.12\nend",
+     "out": "exam 0.55\nmess 0.88\nbus 1.0\nPicked: bus"
+    },
+    {
+     "in": "0.6\nexam 0.55\nmess 0.33\nbus 0.12\nend",
+     "out": "exam 0.55\nmess 0.88\nPicked: mess"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.5 is below monday's 0.7, so monday is picked straight away."
+    },
+    {
+     "test": 1,
+     "why": "0.75 is past 0.7, so it goes on: friday brings the total to 1.0."
+    },
+    {
+     "test": 2,
+     "why": "r = 0 always picks the first token."
+    }
+   ],
+   "hints": {
+    "idea": "Picture a line from 0 to 1 cut into parts, one per token, as long as its probability. r lands in one part.",
+    "approach": "total += p for each token; the first time total > r, that token is picked; break.",
+    "outline": "r = float(input()); rows; total = 0; for t, p in rows: total += p; print(t, round(total, 2)); if total > r: print Picked: t; break."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r and the rows.",
+     "Add each probability to a running total and print it.",
+     "Stop at the first total above r and print Picked:."
+    ],
+    "why": "This is how an LLM makes different answers to the same prompt: each step rolls a fresh random number. With random.random() in place of r, likely tokens win most often, rare ones sometimes."
+   },
+   "solution": {
+    "python": "r = float(input())\nrows = []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, p = line.split()\n    rows.append((token, float(p)))\ntotal = 0\nfor token, p in rows:\n    total += p\n    print(token, round(total, 2))\n    if total > r:\n        print(\"Picked:\", token)\n        break\n"
+   },
+   "starter": {
+    "python": "r = float(input())\nrows = []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, p = line.split()\n    rows.append((token, float(p)))\nbest = max(rows, key=lambda row: row[1])\nprint(\"Picked:\", best[0])\n"
+   },
+   "mistake": {
+    "text": "Picking the most likely token whatever r is.",
+    "why": "That is greedy decoding, not sampling: friday would never be chosen, even with r = 0.75."
+   }
+  },
+  {
+   "id": "ge-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Write until the end token",
+   "prompt": "An LLM writes one token at a time: predict, pick, add it, repeat. model.py has next_scores(tokens). The first input line is a start text, the second a limit n.\nLowercase and split the start text into tokens. Repeat: get the next scores and pick the token with the biggest score (greedy; the first in the dict on a tie). If it is <end>, stop. Else add it to the tokens. Stop also after n new tokens.\nPrint Text: and all tokens joined by spaces, then New tokens: and how many were added, then Stopped by: end or limit.",
+   "files": {
+    "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0},\n    \"exam\": {\"is\": 3.0, \"fee\": 2.0, \"<end>\": 0.5},\n    \"is\": {\"on\": 2.5, \"at\": 2.0, \"late\": 1.0},\n    \"on\": {\"monday\": 3.0, \"friday\": 2.2},\n    \"monday\": {\"<end>\": 3.0, \"morning\": 1.5},\n    \"friday\": {\"<end>\": 3.0},\n    \"morning\": {\"<end>\": 2.0},\n    \"mess\": {\"dinner\": 3.0, \"is\": 1.5},\n    \"dinner\": {\"is\": 2.5, \"<end>\": 1.0},\n    \"at\": {\"8\": 2.0, \"9\": 1.5},\n    \"8\": {\"pm\": 3.0},\n    \"9\": {\"pm\": 3.0},\n    \"pm\": {\"<end>\": 3.0},\n    \"fee\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"bus\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"late\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+   },
+   "tests": [
+    {
+     "in": "the\n10",
+     "out": "Text: the exam is on monday\nNew tokens: 4\nStopped by: end"
+    },
+    {
+     "in": "The mess\n10",
+     "out": "Text: the mess dinner is on monday\nNew tokens: 4\nStopped by: end"
+    },
+    {
+     "in": "the\n2",
+     "out": "Text: the exam is\nNew tokens: 2\nStopped by: limit"
+    },
+    {
+     "in": "Dinner is\n10",
+     "out": "Text: dinner is on monday\nNew tokens: 2\nStopped by: end"
+    },
+    {
+     "in": "hello\n5",
+     "out": "Text: hello\nNew tokens: 0\nStopped by: end"
+    },
+    {
+     "in": "Kiran\n10",
+     "out": "Text: kiran booked a train ticket\nNew tokens: 4\nStopped by: end",
+     "files": {
+      "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"kiran\": {\"booked\": 3.0, \"missed\": 2.0},\n    \"booked\": {\"a\": 3.0, \"the\": 1.0},\n    \"missed\": {\"the\": 3.0},\n    \"a\": {\"train\": 2.5, \"bus\": 2.4},\n    \"the\": {\"train\": 3.0},\n    \"train\": {\"ticket\": 2.0, \"<end>\": 1.5},\n    \"bus\": {\"ticket\": 2.0, \"<end>\": 1.0},\n    \"ticket\": {\"<end>\": 3.0, \"to\": 2.0},\n    \"to\": {\"vijayawada\": 3.0, \"guntur\": 2.0},\n    \"vijayawada\": {\"<end>\": 3.0},\n    \"guntur\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "the exam is on monday, then <end>: 4 new tokens, stopped by the end token."
+    },
+    {
+     "test": 1,
+     "why": "Another start, another sentence: the model always looks at the last token."
+    },
+    {
+     "test": 2,
+     "why": "The limit 2 stops it in the middle of the sentence."
+    }
+   ],
+   "hints": {
+    "idea": "A loop that asks for one token each time; the model's own output becomes its next input.",
+    "approach": "for _ in range(n): pick; if pick == \"<end>\": stopped = \"end\"; break; tokens.append(pick). Start with stopped = \"limit\".",
+    "outline": "tokens = start.lower().split(); added = 0; stopped = \"limit\"; loop n times; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the start tokens and n.",
+     "Loop at most n times: scores = next_scores(tokens); pick = max(scores, key=scores.get).",
+     "On <end>: set stopped to end and break; else append and count.",
+     "Print the text, the count and why it stopped."
+    ],
+    "why": "This loop is why answers stream in token by token (2.3), why long answers cost more (you pay per output token), and why APIs have a max tokens setting: the limit."
+   },
+   "solution": {
+    "python": "from model import next_scores\n\ntokens = input().lower().split()\nn = int(input())\nadded = 0\nstopped = \"limit\"\nfor _ in range(n):\n    scores = next_scores(tokens)\n    pick = max(scores, key=scores.get)\n    if pick == \"<end>\":\n        stopped = \"end\"\n        break\n    tokens.append(pick)\n    added += 1\nprint(\"Text:\", \" \".join(tokens))\nprint(\"New tokens:\", added)\nprint(\"Stopped by:\", stopped)\n"
+   },
+   "starter": {
+    "python": "from model import next_scores\n\ntokens = input().lower().split()\nn = int(input())\nfor _ in range(n):\n    scores = next_scores(tokens)\n    pick = max(scores, key=scores.get)\n    tokens.append(pick)\nprint(\"Text:\", \" \".join(tokens))\n"
+   },
+   "mistake": {
+    "text": "Not stopping at <end>.",
+    "why": "The model keeps going after it has said the sentence is over, and <end> shows up in the text."
+   }
+  },
+  {
+   "id": "ge-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top-k sampling",
+   "prompt": "Top-k sampling keeps only the k most likely tokens, so a very unlikely token can never be picked. The first input line is k, the second r (0 or more, below 1); then lines token score until end.\nSoftmax all scores. Keep the k most likely (the earlier line on a tie), most likely first, and divide their probabilities by their sum so they add to 1 again. Print each kept token with its new probability rounded to 2 places. Then sample as in 1.3.6 (running total, first one above r) over the kept tokens in that order, and print Picked: and the token.",
+   "tests": [
+    {
+     "in": "2\n0.9\nexam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "exam 0.62\nmess 0.38\nPicked: mess"
+    },
+    {
+     "in": "1\n0.99\nexam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "exam 1.0\nPicked: exam"
+    },
+    {
+     "in": "3\n0.95\nexam 3.0\nmess 2.5\nbus 1.0\nend",
+     "out": "exam 0.57\nmess 0.35\nbus 0.08\nPicked: bus"
+    },
+    {
+     "in": "2\n0.3\non 2.5\nat 2.0\nlate 1.0\nend",
+     "out": "on 0.62\nat 0.38\nPicked: on"
+    },
+    {
+     "in": "5\n0.5\nmonday 3.0\nfriday 2.2\nend",
+     "out": "monday 0.69\nfriday 0.31\nPicked: monday"
+    },
+    {
+     "in": "2\n0.7\nbus 1.0\ntrain 3.0\nauto 2.0\nend",
+     "out": "train 0.73\nauto 0.27\nPicked: train"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only exam and mess are kept; their probabilities become 0.62 and 0.38; 0.9 lands on mess."
+    },
+    {
+     "test": 1,
+     "why": "k = 1 is the same as greedy: whatever r is, exam is picked."
+    },
+    {
+     "test": 2,
+     "why": "With all 3 kept, a high r can pick the rare bus."
+    }
+   ],
+   "hints": {
+    "idea": "First cut the list to the k best, then rescale, then sample.",
+    "approach": "order = sorted(range(n), key=lambda i: -probs[i])[:k]; kept_sum = sum(probs[i] for i in order).",
+    "outline": "softmax; order; new = [probs[i] / kept_sum for i in order]; print each; running total until above r; print Picked:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, r and the rows; softmax.",
+     "Sort positions by probability and keep the first k.",
+     "Rescale the kept probabilities to add to 1; print them.",
+     "Sample over the kept tokens with the running total."
+    ],
+    "why": "APIs and open models offer top-k and top-p settings with temperature. They keep answers varied but stop the model from picking nonsense tokens with tiny probabilities."
+   },
+   "solution": {
+    "python": "import math\n\nk = int(input())\nr = float(input())\ntokens, scores = [], []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, s = line.split()\n    tokens.append(token)\n    scores.append(float(s))\nexps = [math.exp(s) for s in scores]\nprobs = [e / sum(exps) for e in exps]\norder = sorted(range(len(tokens)), key=lambda i: -probs[i])[:k]\nkept_sum = sum(probs[i] for i in order)\nnew = [probs[i] / kept_sum for i in order]\nfor i, p in zip(order, new):\n    print(tokens[i], round(p, 2))\ntotal = 0\nfor i, p in zip(order, new):\n    total += p\n    if total > r:\n        print(\"Picked:\", tokens[i])\n        break\n"
+   },
+   "starter": {
+    "python": "import math\n\nk = int(input())\nr = float(input())\ntokens, scores = [], []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    token, s = line.split()\n    tokens.append(token)\n    scores.append(float(s))\nexps = [math.exp(s) for s in scores]\nprobs = [e / sum(exps) for e in exps]\norder = sorted(range(len(tokens)), key=lambda i: -probs[i])[:k]\nfor i in order:\n    print(tokens[i], round(probs[i], 2))\ntotal = 0\nfor i in order:\n    total += probs[i]\n    if total > r:\n        print(\"Picked:\", tokens[i])\n        break\n"
+   },
+   "mistake": {
+    "text": "Not rescaling the kept probabilities.",
+    "why": "They add to less than 1, so a big r may pass them all and nothing is picked."
+   }
+  },
+  {
+   "id": "ge-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken writer",
+   "prompt": "Priya wrote a writer that uses temperature and sampling, but it writes wrong text. Fix it.\nWhat it must do: model.py has next_scores(tokens). The first input line is a temperature T (more than 0), the second a start text (lowercase it, split it), the third some random numbers r with spaces, one per step. Each step: get the scores, divide each by T, softmax, and sample with the step's r (in the dict's order, the first token whose running total is more than r). Stop on <end> or when the numbers run out.\nPrint each step as Step 1: exam (0.55) (the token and its probability rounded to 2 places), then Text: and all tokens joined by spaces.",
+   "files": {
+    "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0},\n    \"exam\": {\"is\": 3.0, \"fee\": 2.0, \"<end>\": 0.5},\n    \"is\": {\"on\": 2.5, \"at\": 2.0, \"late\": 1.0},\n    \"on\": {\"monday\": 3.0, \"friday\": 2.2},\n    \"monday\": {\"<end>\": 3.0, \"morning\": 1.5},\n    \"friday\": {\"<end>\": 3.0},\n    \"morning\": {\"<end>\": 2.0},\n    \"mess\": {\"dinner\": 3.0, \"is\": 1.5},\n    \"dinner\": {\"is\": 2.5, \"<end>\": 1.0},\n    \"at\": {\"8\": 2.0, \"9\": 1.5},\n    \"8\": {\"pm\": 3.0},\n    \"9\": {\"pm\": 3.0},\n    \"pm\": {\"<end>\": 3.0},\n    \"fee\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"bus\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"late\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+   },
+   "tests": [
+    {
+     "in": "1\nthe\n0.2 0.5 0.1 0.3 0.4",
+     "out": "Step 1: exam (0.57)\nStep 2: is (0.69)\nStep 3: on (0.55)\nStep 4: monday (0.69)\nStep 5: <end> (0.82)\nText: the exam is on monday"
+    },
+    {
+     "in": "1\nthe\n0.9 0.95 0.1",
+     "out": "Step 1: mess (0.35)\nStep 2: is (0.18)\nStep 3: on (0.55)\nText: the mess is on"
+    },
+    {
+     "in": "0.5\nThe mess\n0.5 0.5 0.5 0.5",
+     "out": "Step 1: dinner (0.95)\nStep 2: is (0.95)\nStep 3: on (0.71)\nStep 4: monday (0.83)\nText: the mess dinner is on monday"
+    },
+    {
+     "in": "2\nthe\n0.6",
+     "out": "Step 1: mess (0.36)\nText: the mess"
+    },
+    {
+     "in": "1\nkiran\n0.1 0.6 0.3 0.9 0.2",
+     "out": "Step 1: booked (0.73)\nStep 2: a (0.88)\nStep 3: train (0.52)\nStep 4: <end> (0.38)\nText: kiran booked a train",
+     "files": {
+      "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"kiran\": {\"booked\": 3.0, \"missed\": 2.0},\n    \"booked\": {\"a\": 3.0, \"the\": 1.0},\n    \"missed\": {\"the\": 3.0},\n    \"a\": {\"train\": 2.5, \"bus\": 2.4},\n    \"the\": {\"train\": 3.0},\n    \"train\": {\"ticket\": 2.0, \"<end>\": 1.5},\n    \"bus\": {\"ticket\": 2.0, \"<end>\": 1.0},\n    \"ticket\": {\"<end>\": 3.0, \"to\": 2.0},\n    \"to\": {\"vijayawada\": 3.0, \"guntur\": 2.0},\n    \"vijayawada\": {\"<end>\": 3.0},\n    \"guntur\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n"
+     }
+    },
+    {
+     "in": "1\nthe exam\n0.99 0.1",
+     "out": "Step 1: <end> (0.06)\nText: the exam"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Small r values pick the likely tokens: the exam is on monday, then <end> stops it."
+    },
+    {
+     "test": 1,
+     "why": "A big r (0.9) picks the less likely mess, then 0.95 picks is; the text stops when the numbers run out."
+    },
+    {
+     "test": 2,
+     "why": "T = 0.5 makes each pick surer; The mess is lowercased first."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: what the scores are divided by, how the running total is compared, and what happens on <end>.",
+    "approach": "Divide by T (not multiply). Pick when total > r. On <end>, print the step and stop without adding <end> to the text.",
+    "outline": "for r in numbers: scores = next_scores(tokens); exps = {t: math.exp(s / T)}; probs; running total; print Step; if pick == \"<end>\": break; tokens.append(pick)."
+   },
+   "tutorial": {
+    "steps": [
+     "Run the starter on the first example and compare it with the expected output.",
+     "Fix the temperature: s / T.",
+     "Fix the sampling test: the first token whose total is more than r.",
+     "On <end>: print the step, then stop; never add <end> to the text."
+    ],
+    "why": "With sampling, a bug can hide: the text still looks like a sentence. Fixed random numbers (like a seed) make every run the same, so you can test it."
+   },
+   "solution": {
+    "python": "import math\nfrom model import next_scores\n\nT = float(input())\ntokens = input().lower().split()\nnumbers = [float(x) for x in input().split()]\nfor step, r in enumerate(numbers, start=1):\n    scores = next_scores(tokens)\n    exps = {t: math.exp(s / T) for t, s in scores.items()}\n    total = sum(exps.values())\n    probs = {t: e / total for t, e in exps.items()}\n    running = 0\n    for t, p in probs.items():\n        running += p\n        if running > r:\n            pick = t\n            break\n    print(f\"Step {step}: {pick} ({round(probs[pick], 2)})\")\n    if pick == \"<end>\":\n        break\n    tokens.append(pick)\nprint(\"Text:\", \" \".join(tokens))\n"
+   },
+   "starter": {
+    "python": "import math\nfrom model import next_scores\n\nT = float(input())\ntokens = input().lower().split()\nnumbers = [float(x) for x in input().split()]\nfor step, r in enumerate(numbers, start=1):\n    scores = next_scores(tokens)\n    exps = {t: math.exp(s * T) for t, s in scores.items()}\n    total = sum(exps.values())\n    probs = {t: e / total for t, e in exps.items()}\n    running = 0\n    for t, p in probs.items():\n        running += p\n        pick = t\n        if running < r:\n            break\n    print(f\"Step {step}: {pick} ({round(probs[pick], 2)})\")\n    tokens.append(pick)\nprint(\"Text:\", \" \".join(tokens))\n"
+   },
+   "mistake": {
+    "text": "Adding <end> to the text and going on.",
+    "why": "<end> is a signal, not a word. After it, the model has nothing sensible to say."
+   }
+  },
+  {
+   "id": "ge-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train a tiny next-word model",
+   "prompt": "Training an LLM is, at heart, learning what comes next. corpus.txt has sentences, one per line. Count, for every word, which words come after it; the end of a line counts as <end> after its last word.\nThe probability of b after a = count of a then b / count of all words after a. The first input line is a start word, the second a limit n. Write greedily (the most likely next word; on a tie, the one seen first in the corpus) until <end> or n new words.\nPrint Text: and the words joined by spaces, then Chance: and the product of the probabilities of every pick (the <end> pick too, if it stopped there) rounded to 3 places. If the start word never appears with a next word, print only Unknown start word.",
+   "files": {
+    "corpus.txt": "the exam is on monday\nthe exam is on monday morning\nthe exam fee is due\nthe mess is open\nthe mess dinner is at 8 pm\n"
+   },
+   "tests": [
+    {
+     "in": "the\n10",
+     "out": "Text: the exam is on monday\nChance: 0.08"
+    },
+    {
+     "in": "exam\n10",
+     "out": "Text: exam is on monday\nChance: 0.133"
+    },
+    {
+     "in": "mess\n10",
+     "out": "Text: mess is on monday\nChance: 0.1"
+    },
+    {
+     "in": "the\n1",
+     "out": "Text: the exam\nChance: 0.6"
+    },
+    {
+     "in": "hostel\n5",
+     "out": "Unknown start word"
+    },
+    {
+     "in": "kiran\n10",
+     "out": "Text: kiran booked a train ticket\nChance: 0.296",
+     "files": {
+      "corpus.txt": "kiran booked a train ticket\nkiran booked a bus ticket\nkiran missed the train\npriya booked a train ticket\n"
+     }
+    },
+    {
+     "in": "booked\n2",
+     "out": "Text: booked a train\nChance: 0.667",
+     "files": {
+      "corpus.txt": "kiran booked a train ticket\nkiran booked a bus ticket\nkiran missed the train\npriya booked a train ticket\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the, exam comes 3 times out of 5 (0.6); the writer follows the most common path and multiplies the chances."
+    },
+    {
+     "test": 1,
+     "why": "Starting in the middle works too."
+    },
+    {
+     "test": 2,
+     "why": "mess is followed by is once and dinner once: a tie, and is was seen first."
+    }
+   ],
+   "hints": {
+    "idea": "A dict of dicts: counts[a][b] = how many times b came right after a.",
+    "approach": "For each line: words = line.split() + [\"<end>\"]; for a, b in zip(words, words[1:]): count. Plain dicts keep the first-seen order, so max(counts[a], key=counts[a].get) breaks ties by first seen.",
+    "outline": "build counts; check the start word; loop n times: nxt = counts[last]; pick = max; chance *= nxt[pick] / sum(nxt.values()); stop on <end>; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read corpus.txt and count next words with a dict of dicts (add <end> at each line end).",
+     "If the start word has no counts, print Unknown start word.",
+     "Loop: take the counts after the last word, pick the most common, multiply the chance by its share.",
+     "Stop on <end> (counted in the chance) or after n new words.",
+     "Print the text and round(chance, 3)."
+    ],
+    "why": "A real LLM learns the same thing from trillions of tokens, but with a transformer that looks at the whole context through attention, not only the last word. Our counting model is the simplest language model there is."
+   },
+   "solution": {
+    "python": "counts = {}\nwith open(\"corpus.txt\") as f:\n    for line in f:\n        words = line.split() + [\"<end>\"]\n        if len(words) == 1:\n            continue\n        for a, b in zip(words, words[1:]):\n            counts.setdefault(a, {})\n            counts[a][b] = counts[a].get(b, 0) + 1\n\nstart = input().strip()\nn = int(input())\nif start not in counts:\n    print(\"Unknown start word\")\nelse:\n    words = [start]\n    chance = 1.0\n    for _ in range(n):\n        nxt = counts.get(words[-1], {\"<end>\": 1})\n        pick = max(nxt, key=nxt.get)\n        chance *= nxt[pick] / sum(nxt.values())\n        if pick == \"<end>\":\n            break\n        words.append(pick)\n    print(\"Text:\", \" \".join(words))\n    print(\"Chance:\", round(chance, 3))\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Forgetting the <end> after each line.",
+    "why": "The model never learns where sentences stop, so it runs on until the limit."
+   }
+  },
+  {
+   "id": "ge-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A tiny transformer writer, end to end",
+   "prompt": "Put 1.1 to 1.3 together into one writer. vocab.txt has token ids (1.3.1); model.py has next_scores(tokens). The first input line is a temperature T (0 means greedy), the second the start text, the third random numbers r with spaces (one per step; with T = 0 they are not used but still set the number of steps).\nPrint Ids: and the id list of the start tokens (lowercase, split; <unk> id for unknown). Then each step: scores, then if T is 0 pick the biggest score (the first on a tie), else divide by T, softmax and sample with r (dict order, first running total above r). Print Step 1: monday (0.69) with the pick's probability (softmax of score / T; for T = 0 use plain softmax) rounded to 2 places. Stop after <end> or when the numbers run out.\nThen print Text: and the tokens without <end>, and Output tokens: and the number of steps (the <end> step counts: you pay for it).",
+   "files": {
+    "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0},\n    \"exam\": {\"is\": 3.0, \"fee\": 2.0, \"<end>\": 0.5},\n    \"is\": {\"on\": 2.5, \"at\": 2.0, \"late\": 1.0},\n    \"on\": {\"monday\": 3.0, \"friday\": 2.2},\n    \"monday\": {\"<end>\": 3.0, \"morning\": 1.5},\n    \"friday\": {\"<end>\": 3.0},\n    \"morning\": {\"<end>\": 2.0},\n    \"mess\": {\"dinner\": 3.0, \"is\": 1.5},\n    \"dinner\": {\"is\": 2.5, \"<end>\": 1.0},\n    \"at\": {\"8\": 2.0, \"9\": 1.5},\n    \"8\": {\"pm\": 3.0},\n    \"9\": {\"pm\": 3.0},\n    \"pm\": {\"<end>\": 3.0},\n    \"fee\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"bus\": {\"is\": 2.0, \"<end>\": 1.0},\n    \"late\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n",
+    "vocab.txt": "<unk> 0\nthe 1\nexam 2\nis 3\non 4\nmonday 5\nmess 6\ndinner 7\nat 8\n8 9\npm 10\nfee 11\nbus 12\n"
+   },
+   "tests": [
+    {
+     "in": "0\nThe exam is\n0.5 0.5 0.5 0.5",
+     "out": "Ids: [1, 2, 3]\nStep 1: on (0.55)\nStep 2: monday (0.69)\nStep 3: <end> (0.82)\nText: the exam is on monday\nOutput tokens: 3"
+    },
+    {
+     "in": "1\nthe\n0.7 0.9 0.2 0.8",
+     "out": "Ids: [1]\nStep 1: mess (0.35)\nStep 2: is (0.18)\nStep 3: on (0.55)\nStep 4: friday (0.31)\nText: the mess is on friday\nOutput tokens: 4"
+    },
+    {
+     "in": "0.5\nthe hostel\n0.3 0.3",
+     "out": "Ids: [1, 0]\nStep 1: <end> (1.0)\nText: the hostel\nOutput tokens: 1"
+    },
+    {
+     "in": "1.5\nthe mess\n0.1 0.95 0.6 0.4 0.2",
+     "out": "Ids: [1, 6]\nStep 1: dinner (0.73)\nStep 2: <end> (0.27)\nText: the mess dinner\nOutput tokens: 2"
+    },
+    {
+     "in": "0\nkiran\n0.1 0.1 0.1 0.1 0.1 0.1",
+     "out": "Ids: [1]\nStep 1: booked (0.73)\nStep 2: a (0.88)\nStep 3: train (0.52)\nStep 4: ticket (0.62)\nStep 5: <end> (0.73)\nText: kiran booked a train ticket\nOutput tokens: 5",
+     "files": {
+      "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"kiran\": {\"booked\": 3.0, \"missed\": 2.0},\n    \"booked\": {\"a\": 3.0, \"the\": 1.0},\n    \"missed\": {\"the\": 3.0},\n    \"a\": {\"train\": 2.5, \"bus\": 2.4},\n    \"the\": {\"train\": 3.0},\n    \"train\": {\"ticket\": 2.0, \"<end>\": 1.5},\n    \"bus\": {\"ticket\": 2.0, \"<end>\": 1.0},\n    \"ticket\": {\"<end>\": 3.0, \"to\": 2.0},\n    \"to\": {\"vijayawada\": 3.0, \"guntur\": 2.0},\n    \"vijayawada\": {\"<end>\": 3.0},\n    \"guntur\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n",
+      "vocab.txt": "<unk> 0\nkiran 1\nbooked 2\na 3\ntrain 4\nticket 5\nto 6\nvijayawada 7\n"
+     }
+    },
+    {
+     "in": "1\nkiran booked\n0.9 0.6 0.95 0.1 0.5",
+     "out": "Ids: [1, 2]\nStep 1: the (0.12)\nStep 2: train (1.0)\nStep 3: <end> (0.38)\nText: kiran booked the train\nOutput tokens: 3",
+     "files": {
+      "model.py": "# Practice language model (in place of a real transformer). It looks only at the last token,\n# and gives a score for each token that may come next. Bigger score = more likely.\nNEXT = {\n    \"kiran\": {\"booked\": 3.0, \"missed\": 2.0},\n    \"booked\": {\"a\": 3.0, \"the\": 1.0},\n    \"missed\": {\"the\": 3.0},\n    \"a\": {\"train\": 2.5, \"bus\": 2.4},\n    \"the\": {\"train\": 3.0},\n    \"train\": {\"ticket\": 2.0, \"<end>\": 1.5},\n    \"bus\": {\"ticket\": 2.0, \"<end>\": 1.0},\n    \"ticket\": {\"<end>\": 3.0, \"to\": 2.0},\n    \"to\": {\"vijayawada\": 3.0, \"guntur\": 2.0},\n    \"vijayawada\": {\"<end>\": 3.0},\n    \"guntur\": {\"<end>\": 3.0},\n}\n\n\ndef next_scores(tokens):\n    \"\"\"Scores for the next token, given the tokens so far (a list of strings).\"\"\"\n    return dict(NEXT.get(tokens[-1], {\"<end>\": 1.0}))\n",
+      "vocab.txt": "<unk> 0\nkiran 1\nbooked 2\na 3\ntrain 4\nticket 5\nto 6\nvijayawada 7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Greedy: on, monday, then <end>. 3 output tokens, the <end> step included."
+    },
+    {
+     "test": 1,
+     "why": "T = 1 with large r values picks less likely tokens: the mess is on friday. The numbers run out before <end>."
+    },
+    {
+     "test": 2,
+     "why": "hostel is unknown (id 0); the model only looks at the last token, which it does not know, so it ends at once."
+    }
+   ],
+   "hints": {
+    "idea": "Three parts in order: tokenize (ids), a generation loop (scores, temperature, pick), and a count of output tokens.",
+    "approach": "Write pick(scores, T, r) that returns (token, probability). For T == 0, use the biggest score and plain softmax for the probability.",
+    "outline": "ids; tokens; steps = 0; for r in numbers: scores; token, p = pick(...); steps += 1; print Step; if token == \"<end>\": break; tokens.append(token); print Text and Output tokens."
+   },
+   "tutorial": {
+    "steps": [
+     "Load vocab.txt; print the ids of the start tokens.",
+     "Write softmax(scores_dict, T) returning a dict of probabilities.",
+     "Write pick: greedy when T == 0, else the running-total sample with r.",
+     "Loop over the random numbers: pick, count the step, print it, stop on <end>.",
+     "Print the text and the output token count."
+    ],
+    "why": "This is the full path of an LLM call in small: text to token ids, the model's scores for the next token, temperature, a pick, repeat. You pay for input tokens (the ids) and output tokens (the steps), which 1.5 turns into rupees."
+   },
+   "solution": {
+    "python": "import math\nfrom model import next_scores\n\nvocab = {}\nwith open(\"vocab.txt\") as f:\n    for line in f:\n        token, number = line.split()\n        vocab[token] = int(number)\n\n\ndef softmax(scores, T):\n    exps = {t: math.exp(s / T) for t, s in scores.items()}\n    total = sum(exps.values())\n    return {t: e / total for t, e in exps.items()}\n\n\ndef pick(scores, T, r):\n    if T == 0:\n        best = max(scores, key=scores.get)\n        return best, softmax(scores, 1)[best]\n    probs = softmax(scores, T)\n    running = 0\n    for t, p in probs.items():\n        running += p\n        if running > r:\n            return t, p\n    return t, p\n\n\nT = float(input())\ntokens = input().lower().split()\nnumbers = [float(x) for x in input().split()]\nprint(\"Ids:\", [vocab.get(t, vocab[\"<unk>\"]) for t in tokens])\nsteps = 0\nfor r in numbers:\n    token, p = pick(next_scores(tokens), T, r)\n    steps += 1\n    print(f\"Step {steps}: {token} ({round(p, 2)})\")\n    if token == \"<end>\":\n        break\n    tokens.append(token)\nprint(\"Text:\", \" \".join(tokens))\nprint(\"Output tokens:\", steps)\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Not counting the <end> step as an output token.",
+    "why": "The model produced it, so the API bills it. Cost counts every token the model writes."
+   }
+  }
+ ]
+}
