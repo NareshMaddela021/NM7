@@ -1,0 +1,330 @@
+{
+ "id": "pe-8-4",
+ "course": "pe",
+ "chapter": 8,
+ "n": 4,
+ "title": "Fewer tokens, lower cost",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student works out what a prompt costs, and cuts prompt and answer tokens: no filler, each rule once, only the data needed, a limit on the answer, while it still passes its tests.",
+ "words": [
+  {
+   "te": "టోకెన్ ఖర్చు",
+   "en": "token cost",
+   "meaning": "What one call costs: the prompt tokens and the answer tokens, at a price per 1000 tokens."
+  },
+  {
+   "te": "అనవసర మాటలు",
+   "en": "filler words",
+   "meaning": "Words that carry no fact or instruction: hello, please kindly, thank you so much."
+  },
+  {
+   "te": "జవాబు టోకెన్లు",
+   "en": "answer tokens",
+   "meaning": "The tokens of the AI's answer. They are paid for too, often at a higher price."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every token is on the bill",
+   "text": "An auto meter charges for every kilometre, even a detour. An AI is paid for the same way: by tokens (1.1). You pay for the prompt you send and for the answer you get. Say a made-up price is 0.10 rupees per 1000 tokens, and each call uses 200 prompt tokens and 100 answer tokens. For 1000 students that is 300,000 tokens, or 30 rupees. Run it every day, and it adds up.",
+   "prompt": [
+    "Hello! I hope you are well. Could you please kindly write a short notice",
+    "for the students about the library? The library will be closed on Saturday.",
+    "Please tell the students that the library is closed on Saturday.",
+    "Please keep it short. Thank you so much!"
+   ],
+   "newLine": null,
+   "answer": [
+    "Dear students, we would like to inform you that the library",
+    "will remain closed on Saturday. We request all of you to plan",
+    "your visits accordingly. Thank you for your cooperation."
+   ],
+   "tokens": 54,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 54 tokens",
+       "lines": [
+        "Hello! I hope you are well. Could you please kindly write a short notice",
+        "for the students about the library? The library will be closed on Saturday.",
+        "Please tell the students that the library is closed on Saturday.",
+        "Please keep it short. Thank you so much!"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Dear students, we would like to inform you that the library",
+        "will remain closed on Saturday. We request all of you to plan",
+        "your visits accordingly. Thank you for your cooperation."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "concept",
+   "title": "Cut the filler and the repeats",
+   "text": "Look at the long prompt again. Hello, I hope you are well, please kindly, thank you so much: none of these change the answer. The fact closed on Saturday is said twice. Cut them all, and say each thing once. The prompt shrinks to one line, and the facts are all still there.",
+   "prompt": [
+    "Write a notice for students: the library is closed on Saturday."
+   ],
+   "newLine": 0,
+   "answer": [
+    "Dear students, please note that the library will be closed on",
+    "Saturday. We request you to plan your visits accordingly.",
+    "Thank you for your cooperation. - Librarian"
+   ],
+   "tokens": 13,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 13 tokens",
+       "lines": [
+        "Write a notice for students: the library is closed on Saturday."
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Dear students, please note that the library will be closed on",
+        "Saturday. We request you to plan your visits accordingly.",
+        "Thank you for your cooperation. - Librarian"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "result",
+   "title": "Send only the data that is needed",
+   "text": "The biggest cut is often the data. To answer a question about Saturday, the AI does not need the whole 12-page library rule book (1.3), only the one rule about Saturday. Sending one line instead of 12 pages cuts thousands of tokens from every call, and the answer is the same.",
+   "prompt": [
+    "Answer the student's question using only the rule inside the <rule> tags.",
+    "<rule>",
+    "The library is closed on Saturday for stock checking.",
+    "</rule>",
+    "Question: Can I return a book on Saturday?"
+   ],
+   "newLine": 2,
+   "answer": [
+    "No, the library is closed on Saturday for stock checking."
+   ],
+   "tokens": 42,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 42 tokens",
+       "lines": [
+        "Answer the student's question using only the rule inside the <rule> tags.",
+        "<rule>",
+        "The library is closed on Saturday for stock checking.",
+        "</rule>",
+        "Question: Can I return a book on Saturday?"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "No, the library is closed on Saturday for stock checking."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "guess",
+   "title": "Add a limit. What gets cheaper?",
+   "text": "Back to the notice. We add one line: Under 20 words, no greeting. The prompt gets a few tokens longer. Before you look at the answer, decide what happens to the cost.",
+   "prompt": [
+    "Write a notice for students: the library is closed on Saturday.",
+    "Under 20 words, no greeting."
+   ],
+   "newLine": 1,
+   "answer": [
+    "The library is closed on Saturday. Please plan your visit for another day."
+   ],
+   "guess": {
+    "question": "The prompt grew by a few tokens. What happens to the total cost?",
+    "options": [
+     "It goes up, because the prompt is longer",
+     "It goes down, because the answer is much shorter",
+     "It stays the same"
+    ],
+    "answer": 1,
+    "explain": "The prompt grew by 8 tokens, but the answer shrank from about 35 tokens to about 15. You pay for both, so the total goes down. A limit on the answer is often the biggest saving."
+   },
+   "tokens": 21,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 21 tokens",
+       "lines": [
+        "Write a notice for students: the library is closed on Saturday.",
+        "Under 20 words, no greeting."
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 21 tokens",
+       "lines": [
+        "Write a notice for students: the library is closed on Saturday.",
+        "Under 20 words, no greeting."
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "The library is closed on Saturday. Please plan your visit for another day."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "prompt",
+   "label": "mistake",
+   "title": "A common mistake: cutting too much",
+   "text": "Here a student cut the prompt down to two words. It is very cheap, and wrong: the AI does not know it is a closing notice, or which day. Shorter is only better if the prompt still does the job. After every cut, run your test cases again (8.1) and compare with the old prompt (8.3).",
+   "prompt": [
+    "Library notice."
+   ],
+   "newLine": null,
+   "answer": [
+    "The library is open from 8 am to 8 pm, Monday to Saturday.",
+    "Students must carry their ID cards. Silence is expected."
+   ],
+   "tokens": 3,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 3 tokens",
+       "lines": [
+        "Library notice."
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "The library is open from 8 am to 8 pm, Monday to Saturday.",
+        "Students must carry their ID cards. Silence is expected."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fewer tokens, lower cost",
+   "text": "Token cost is the prompt tokens plus the answer tokens, divided by 1000, times the price per 1000 tokens, on every call. To lower it: cut filler words, say each rule once, send only the data that is needed, and limit the answer. Then check the short prompt still passes its tests. Good and short beats long, and short and wrong is worth nothing.",
+   "prompt": [
+    "Write a notice for students: the library is closed on Saturday.",
+    "Under 20 words, no greeting."
+   ],
+   "newLine": null,
+   "answer": [
+    "The library is closed on Saturday. Please plan your visit for another day."
+   ],
+   "tokens": 21,
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your prompt, 21 tokens",
+       "lines": [
+        "Write a notice for students: the library is closed on Saturday.",
+        "Under 20 words, no greeting."
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "AI answer (a sample)",
+       "lines": [
+        "The library is closed on Saturday. Please plan your visit for another day."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Cost = (prompt tokens + answer tokens) / 1000 x price per 1000 tokens, on every call.",
+  "Cut filler words: hello, please kindly, thank you. They change nothing.",
+  "Say each rule once. Repeating it does not make the AI obey it more.",
+  "Send only the data that is needed, not the whole document.",
+  "Limit the answer: a word limit, a number of bullets, or only the label.",
+  "After every cut, run the test cases again: short and wrong is not a saving."
+ ],
+ "recap": [
+  "You pay for the prompt and for the answer, on every call.",
+  "Cut filler, repeats and data you do not need; limit the answer.",
+  "Shorter is better only if it still passes its tests."
+ ]
+}

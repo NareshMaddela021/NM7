@@ -117,6 +117,60 @@ export function introProblems(x) {
   return bad;
 }
 
+/**
+ * Chapter 7: a small Python program that calls ask_ai(prompt), a stub with canned replies (harnessStdio.js): no AI,
+ * no key, no network. Students have never coded, so the Python stays tiny and grows by lesson: 7.1 variables, print and
+ * ask_ai; 7.2 adds input() and f-strings (a template with variables); 7.3 adds a for loop over rows (and if).
+ * No def, class, import, lambda, try, while or with anywhere. solutions.test.js runs every solution and starter.
+ */
+export const PY_HINTS = ['idea', 'approach', 'outline'];
+const PY_NEVER = /\b(def|class|import|lambda|try|while|with|global)\b/;
+const PY_LATER = [
+  { lesson: 'pe-7-2', what: 'input() and f-strings', re: /\binput\s*\(|\bf["']/ },
+  { lesson: 'pe-7-3', what: 'a for loop or if', re: /\b(for|if)\b/ },
+];
+/** The code only: text inside quotes and comments emptied (a prompt may say "class teacher" or "with"). */
+export const codeOnly = (code) => String(code || '').split('\n').map((l) => l.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '$1$1').replace(/#.*$/, '')).join('\n');
+const okAi = (ai) => Array.isArray(ai) && ai.length > 0 && ai.every((r) => Array.isArray(r?.when) && r.when.length > 0 && r.when.every((w) => typeof w === 'string' && w.trim()) && typeof r?.say === 'string');
+export function programProblems(q, ctx) {
+  const bad = [];
+  const at = (m) => bad.push(`${q?.id || '?'}: ${m}`);
+  if (!q || typeof q !== 'object') return ['not an object'];
+  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'ai', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
+  for (const k of Object.keys(q)) if (!known.includes(k)) at(`unknown key ${k}`);
+  if (q.kind !== ctx.kind) at(`kind must be ${ctx.kind}`);
+  if (ctx.kind === 'practice' && q.level !== LEVELS[ctx.k - 1]) at(`level: problem ${ctx.k} is ${LEVELS[ctx.k - 1]}`);
+  if (ctx.kind === 'assignment' && !['Medium', 'Hard'].includes(q.level)) at('level: the assignment is Medium or Hard');
+  if (q.type !== 'program') at('type: "program"');
+  if (!text(q.title, 80)) at('title: up to 80 characters');
+  if (!text(q.prompt, 900)) at('prompt: up to 900 characters');
+  if (NO_LINKS.test(JSON.stringify(q))) at('no links');
+  if (q.ai !== undefined && !okAi(q.ai)) at('ai: [{ when: ["word", ...], say: "the canned reply" }]');
+  const tests = Array.isArray(q.tests) ? q.tests : [];
+  if (tests.length < 5 || !tests.every((t) => typeof t?.in === 'string' && typeof t?.out === 'string')) at('tests: at least 5 { in, out } (3 examples and hidden ones)');
+  if (!tests.every((t) => (t?.ai === undefined ? q.ai !== undefined : okAi(t.ai)))) at('tests: each has ai replies (its own, or the problem\'s)');
+  if (new Set(tests.map((t) => JSON.stringify([t?.in, t?.ai || null]))).size !== tests.length) at('tests: no two the same');
+  if (!Array.isArray(q.examples) || q.examples.length !== 3) at('examples: exactly 3');
+  else {
+    const idx = q.examples.map((e) => e?.test);
+    if (!idx.every((i) => Number.isInteger(i) && i >= 0 && i < tests.length) || new Set(idx).size !== 3) at('examples: { test: index of a test, why }, 3 different tests');
+    if (!q.examples.every((e) => text(e?.why, 300))) at('examples: each has why');
+  }
+  if (!q.hints || Object.keys(q.hints).length !== 3 || !PY_HINTS.every((h) => text(q.hints[h], 400))) at('hints: { idea, approach, outline }');
+  if (!q.tutorial || !Array.isArray(q.tutorial.steps) || q.tutorial.steps.length < 2 || q.tutorial.steps.length > 6 || !q.tutorial.steps.every((x) => text(x, 400)) || !text(q.tutorial.why, 600)) at('tutorial: { steps: 2 to 6, why }');
+  if (q.mistake !== undefined && !(text(q.mistake?.text, 300) && text(q.mistake?.why, 300))) at('mistake: { text, why }');
+  if (!text(q.solution?.python, 3000) || Object.keys(q.solution || {}).some((l) => l !== 'python')) at('solution: { python }');
+  if (typeof q.starter?.python !== 'string') at('starter.python');
+  for (const [where, code] of [['solution', q.solution?.python], ['starter', q.starter?.python]]) {
+    if (typeof code !== 'string') continue;
+    const bare = codeOnly(code);
+    if (PY_NEVER.test(bare)) at(`${where}: no def, class, import, lambda, try, while or with in this course`);
+    for (const r of PY_LATER) if (before(ctx.lessonId, r.lesson) && r.re.test(bare)) at(`${where}: ${r.what} come in ${r.lesson.replace(/^pe-(\d+)-(\d+)$/, '$1.$2')}`);
+    if (!/\bask_ai\s*\(/.test(code) && where === 'solution') at('solution: calls ask_ai()');
+  }
+  return bad;
+}
+
 /** A finished lesson's course file: { lesson, finished, intro, questions } with 10 challenges and 1 assignment. */
 export function courseFileProblems(file, lessonId) {
   const bad = [];
@@ -125,7 +179,7 @@ export function courseFileProblems(file, lessonId) {
   if (file?.lesson !== lessonId) bad.push(`lesson must be "${lessonId}"`);
   for (const k of Object.keys(file || {})) if (!['_note', 'lesson', 'finished', 'intro', 'questions'].includes(k)) bad.push(`unknown key ${k}`);
   bad.push(...introProblems(file?.intro));
-  if (entry.chapter === PYTHON_CHAPTER) return [...bad, 'Chapter 7 (Python with ask_ai) is checked by its own rules, added with that chapter'];
+  const check = entry.chapter === PYTHON_CHAPTER ? programProblems : challengeProblems;
   const qs = Array.isArray(file?.questions) ? file.questions : [];
   const practice = qs.filter((q) => q?.kind === 'practice');
   const assignment = qs.filter((q) => q?.kind === 'assignment');
@@ -136,12 +190,12 @@ export function courseFileProblems(file, lessonId) {
   practice.forEach((q, i) => {
     if (!idRe.test(q?.id || '')) bad.push(`${q?.id}: the id is ${lessonId}-q<n>`);
     if (q?.display !== `${entry.display}.${i + 1}`) bad.push(`${q?.id}: display is ${entry.display}.${i + 1}`);
-    bad.push(...challengeProblems(q, { lessonId, k: i + 1, kind: 'practice' }));
+    bad.push(...check(q, { lessonId, k: i + 1, kind: 'practice' }));
   });
   assignment.forEach((q) => {
     if (!idRe.test(q?.id || '')) bad.push(`${q?.id}: the id is ${lessonId}-q<n>`);
     if (q?.display !== `Assignment ${entry.display}`) bad.push(`${q?.id}: display is "Assignment ${entry.display}"`);
-    bad.push(...challengeProblems(q, { lessonId, k: 99, kind: 'assignment' }));
+    bad.push(...check(q, { lessonId, k: 99, kind: 'assignment' }));
   });
   const prompts = qs.map((q) => String(q?.prompt || '').trim().toLowerCase());
   if (new Set(prompts).size !== prompts.length) bad.push('questions: no two with the same task');
@@ -175,6 +229,14 @@ export function stepsProblems(lesson, lessonId) {
     }
     const want = framesOf(s);
     if (JSON.stringify(s.frames) !== JSON.stringify(want.frames) || JSON.stringify(s.revealFrames) !== JSON.stringify(want.revealFrames)) bad.push(`steps[${k}]: frames are not what the prompt and answer give (run node scripts/pe-steps.mjs)`);
+  }
+  if (steps.some((s) => s.program !== undefined && s.program !== true)) bad.push('steps: program is true or left out');
+  if (entry?.chapter !== PYTHON_CHAPTER && steps.some((s) => s.program)) bad.push('steps: a Python program step is for Chapter 7 only');
+  for (const [k, s] of steps.entries()) {
+    if (!s.program) continue;
+    const code = codeOnly((s.prompt || []).join('\n'));
+    if (PY_NEVER.test(code)) bad.push(`steps[${k}]: no def, class, import, lambda, try, while or with in this course`);
+    for (const r of PY_LATER) if (before(lessonId, r.lesson) && r.re.test(code)) bad.push(`steps[${k}]: ${r.what} come in ${r.lesson.replace(/^pe-(\d+)-(\d+)$/, '$1.$2')}`);
   }
   if (steps.filter((s) => s.label === 'guess').length !== 1) bad.push('steps: exactly one guess');
   if (steps.filter((s) => s.label === 'mistake').length !== 1) bad.push('steps: exactly one common mistake');
