@@ -4,7 +4,8 @@ import { LEGAL } from './legal';
 
 export const PLANS = {
   diy: { id: 'diy', name: 'Fix it yourself', price: 99, blurb: 'AI rewrites, ATS-safe templates, PDF & DOCX export' },
-  expert: { id: 'expert', name: 'Expert rewrite', price: 999, blurb: 'A verified expert from your field rewrites it' },
+  // Expert rewrite: no longer sold (Naresh, 23 Dec 2026). Kept only so earlier orders still show their plan's name.
+  expert: { id: 'expert', name: 'Expert rewrite', price: 999, blurb: 'A verified expert from your field rewrites it', retired: true },
   // Career Launch: no longer sold (Naresh, 23 Dec 2026). Kept only so earlier orders still show their plan's name.
   launch: { id: 'launch', name: 'Career Launch', price: 2999, blurb: 'Expert rewrite + LinkedIn makeover, cover letters and a 1:1 mentor call', retired: true },
   // self-serve, unlocked at once (not an expert plan)
@@ -20,10 +21,10 @@ export const PLANS = {
  * Set from /api/public/prices at start-up (syncPrices); false until then, so a price never flashes. */
 export const PRICING = { visible: false };
 export const pricesShown = () => PRICING.visible;
-/** Expert rewrite and Career Launch (they need real experts): hidden while prices are hidden. */
-export const expertPlansShown = () => PRICING.visible;
+/** Expert rewrite and Career Launch are not sold any more (23 Dec 2026): never shown, prices on or off. */
+export const expertPlansShown = () => false;
 /** The resume plans (expert / DIY), without the LinkedIn pack. */
-export const RESUME_PLANS = ['diy', 'expert']; // Career Launch is not sold any more
+export const RESUME_PLANS = ['diy']; // Expert rewrite and Career Launch are not sold any more
 /** Plans that can be bought (Career Launch left on 23 Dec 2026). */
 export const onSale = (id) => !!PLANS[id] && !PLANS[id].retired;
 

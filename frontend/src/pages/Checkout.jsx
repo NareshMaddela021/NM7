@@ -78,8 +78,8 @@ export default function Checkout() {
       <>
         <Header variant="flow" />
         <main id="main" className="container stack g16 rise" style={{ maxWidth: 640, padding: '48px 24px 96px' }} data-testid="checkout-paused">
-          <h1 className="h2" style={{ margin: 0 }}>Paused for now</h1>
-          <p className="muted" style={{ margin: 0 }}>Expert rewrite is paused for now. Everything else for job seekers is free: build your resume, download it, tailor it for jobs and practise interviews.</p>
+          <h1 className="h2" style={{ margin: 0 }}>Not offered</h1>
+          <p className="muted" style={{ margin: 0 }}>Expert rewrite is not offered any more. Everything else for job seekers is free: build your resume, download it, tailor it for jobs and practise interviews.</p>
           <span><Link to="/builder" className="btn btn-ink">Build your resume</Link></span>
         </main>
       </>

@@ -48,11 +48,10 @@ test('home: no unbacked stats; closing the file picker asks for a file; labelled
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 });
 
-test('checkout names the plan and has no "Back to your report" without a scan', async ({ page }) => {
+test('checkout says Expert rewrite is not offered any more (23 Dec 2026)', async ({ page }) => {
   await page.goto('/checkout');
-  await expect(page.getByRole('heading', { level: 1, name: 'Expert rewrite' })).toBeVisible();
-  await expect(page.getByText('Back to your report')).toHaveCount(0);
-  await expect(page.getByText('Upgrade to Career Launch')).toHaveCount(0); // Career Launch is not sold any more
+  await expect(page.getByRole('heading', { level: 1, name: 'Not offered' })).toBeVisible();
+  await expect(page.getByText('Upgrade to Career Launch')).toHaveCount(0);
 });
 
 test('each page has its own title and description', async ({ page }) => {

@@ -91,7 +91,7 @@ export const PAGES = {
     ],
     facts: [],
     faq: [
-      ['Is Nm7 free?', 'Yes, to start. Building a resume, the ATS scan, the job board and applying for jobs are free. Expert rewrites and some extras are paid once, with a GST invoice. See nm7.si/pricing.'],
+      ['Is Nm7 free?', 'Yes, to start. Building a resume, the ATS scan, the job board and applying for jobs are free. Some extras are paid once, with a GST invoice. See nm7.si/pricing.'],
       ['Who runs Nm7?', `${COMPANY_SENTENCE} The founder and CEO is ${COMPANY.grievance.name}.`],
       ['Does Nm7 apply to jobs without asking me?', 'Not by default. Approve before apply is the default: Auto Apply prepares each application and waits for your approval. Nm7 never signs in to other websites and never presses Submit on a company’s form.'],
       ['Is Nm7 only for freshers?', 'No. The job board has internships, fresher jobs and experienced roles. The experience range on this page is read from the open jobs right now.'],
@@ -240,7 +240,7 @@ export const PAGES = {
 };
 
 /** /pricing while Admin > Settings > Pricing visible is off (the default for now): nothing is sold, the paid features
- * are free with a daily AI limit, Expert rewrite is paused and colleges talk to us. */
+ * are free with a daily AI limit, colleges talk to us. */
 export const PRICING_FREE = {
   ...PAGES.pricing,
   metaTitle: 'Pricing — free for now',
@@ -258,7 +258,6 @@ export const PRICING_FREE = {
   faq: [
     ['Is Nm7 free?', 'Yes. Everything for job seekers is free for now, including downloads, every template and the Tailor, Interview and LinkedIn packs.'],
     ['Is there a limit?', 'AI features have a fair daily limit per person, so they can stay free for everyone. The limit resets every day.'],
-    ['Can I get an expert to rewrite my resume?', 'Expert rewrites are paused for now. You can fix your resume yourself with the free AI tools.'],
     ['Do colleges and organizations pay?', 'There is a free plan for one group. For bigger resume and placement drives, talk to us.'],
     ['Is Auto Apply 2.0 paid?', `As of ${UPDATED}, Auto Apply 2.0 is free.`],
   ],

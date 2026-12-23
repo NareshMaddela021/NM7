@@ -10,11 +10,10 @@ import { Icon } from '../../components/ui';
 import { lazyRetry } from '../../lib/chunks';
 import { rich, translate } from '../../lib/i18n';
 import { ROLE_MAX, useFlow } from '../../lib/flow';
-import { ADDONS, PLANS, PROMISES, inr, pricesShown } from '../../lib/pricing';
+import { PLANS, PROMISES, inr, pricesShown } from '../../lib/pricing';
 import { track } from '../../lib/track';
 import { PAY_SOON, usePayMode } from '../../lib/payState';
 import { PlansSkeleton, PlansTable, orgFaq, useOrgPlans } from '../org/OrgPlans';
-import { EXPERT_DEMO } from './expertDemo';
 import { EXAMPLES, bulletScore, improveBullet } from './lineFixer';
 import { TEMPLATES, TEMPLATE_COUNT } from './templateMeta';
 import { IcShield } from '../../components/icons';
@@ -258,47 +257,10 @@ export function ScanBox({ scanError, t }) {
   );
 }
 
-function Expert({ goExpert, t }) {
-  const [view, setView] = useState('before');
-  const off = usePayMode()?.mode === 'off'; // no Razorpay keys yet: no checkout
-  const score = EXPERT_DEMO[view];
-  return (
-    <div className="hx-tool stack g12">
-      <span className="h-eyebrow">{t('home.more.expert.eyebrow')}</span>
-      <strong className="hx-tool-title">{t('home.more.expert.title')}</strong>
-      <div className="segmented" role="group" aria-label={t('home.more.expert.toggle')} style={{ alignSelf: 'flex-start' }}>
-        {['before', 'after'].map((k) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}>{t(`home.more.expert.${k}`)}</button>)}
-      </div>
-      <div className="hx-ba">
-        <img src={`/home/expert-${view}.webp`} width="300" height="424" loading="lazy" decoding="async" alt={`Sample resume ${view === 'before' ? 'before' : 'after'} an expert rewrite, ATS score ${score}`} />
-        <span className="hx-ba-score" data-good={view === 'after'}>ATS {score}</span>
-      </div>
-      <span className="xs muted">{t('home.more.expert.note', { a: EXPERT_DEMO.before, b: EXPERT_DEMO.after })}</span>
-      <ul className="stack g4 small" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {[t('home.more.expert.p1'), t('home.more.expert.p2', { h: HOURS }), t('home.more.expert.p3'), t('home.more.expert.p4')].map((x) => <li key={x} className="row g8" style={{ flexWrap: 'nowrap' }}><Check />{x}</li>)}
-      </ul>
-      {off ? <span className="btn btn-outline" aria-disabled="true" data-testid="pay-soon" lang="en" style={{ opacity: 0.7, cursor: 'not-allowed' }}>{PAY_SOON}</span>
-        : <button type="button" className="btn btn-ink" onClick={goExpert}>{t('home.more.expert.cta', { price: inr(PLANS.expert.price) })}</button>}
-    </div>
-  );
-}
 
 /* ---------- 7 · pricing for job seekers ---------- */
-// rows of "Compare all features": pricing.f.<n>, then Fix it yourself / Expert rewrite (Career Launch is not sold any
-// more, 23 Dec 2026; its mentor-call row went with it)
-// (true = included, false = not, 'addon' / 'extra' / 'self' = a word from pricing.*)
-const FEATURES = [
-  [1, true, true],
-  [2, true, true],
-  [3, true, true],
-  [4, false, true],
-  [5, false, true],
-  [6, false, true],
-  [7, false, 'addon'],
-  [8, 'extra', 'extra'],
-  [9, 'self', 'self'],
-];
-const PLAN_NAMES = { diy: 'Fix it yourself', expert: 'Expert rewrite' }; // product names: not translated
+// Expert rewrite and Career Launch are not sold any more (23 Dec 2026): one plan, no compare table.
+const PLAN_NAMES = { diy: 'Fix it yourself' }; // product names: not translated
 /** Free for now (Admin -> Settings -> Pricing visible off): what is free, no prices, no expert plans. English only:
  * Telugu and Hindi are hidden on the live site. */
 export const FREE_NOW = [
@@ -338,15 +300,11 @@ export function Pricing({ goPlan, t }) {
 }
 
 function PaidPricing({ goPlan, t }) {
-  const [table, setTable] = useState(false);
   const off = usePayMode()?.mode === 'off'; // no Razorpay keys yet: paid plans say "Payments coming soon", no checkout
   const soon = (style) => <span className="btn btn-lg btn-outline" aria-disabled="true" data-testid="pay-soon" lang="en" style={{ ...style, opacity: 0.7, cursor: 'not-allowed' }}>{PAY_SOON}</span>;
   const plans = [
     ['diy', ['pricing.diy.1', 'pricing.diy.2', 'pricing.diy.3']],
-    ['expert', ['home.more.expert.p1', 'pricing.expert.2', 'pricing.expert.3', 'pricing.expert.4']],
   ];
-  const extra = t('pricing.extra', { price: inr(PLANS.linkedin_pack.price) });
-  const cell = (x) => (x === 'addon' ? t('pricing.addon') : x === 'extra' ? extra : x === 'self' ? t('pricing.self') : x);
   return (
     <>
       <div className="stack g12" style={{ maxWidth: 680 }}>
@@ -387,15 +345,7 @@ function PaidPricing({ goPlan, t }) {
           <IcShield size={26} style={{ flex: 'none', color: 'var(--success)' }} />
           <span className="small"><strong>{t('pricing.promise.label')}</strong> {t('pricing.promise.text')} <Link to="/refund-policy" hrefLang="en">{t('pricing.refundLink')}</Link></span>
         </div>
-        <button type="button" className="btn btn-ghost" aria-expanded={table} onClick={() => setTable(!table)}>{table ? t('pricing.hide') : t('pricing.compare')}</button>
       </div>
-      {table && (
-        <div className="card table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns" style={{ padding: 0 }}>
-          <table className="table"><thead><tr><th>{t('pricing.feature')}</th>{Object.values(PLAN_NAMES).map((n) => <th key={n} lang="en">{n}</th>)}</tr></thead>
-            <tbody>{FEATURES.map(([f, ...v]) => <tr key={f}><td className="small">{t(`pricing.f.${f}`, { n: TEMPLATE_COUNT, h: HOURS })}</td>{v.map((x, i) => <td key={i} className="small">{x === true ? <span aria-label={t('pricing.included')}><Check /></span> : x === false ? <span className="faint" aria-label={t('pricing.notIncluded')}>—</span> : cell(x)}</td>)}</tr>)}</tbody></table>
-          <p className="xs muted" style={{ padding: '0 16px 14px', margin: 0 }}>{t('pricing.addons')} <span lang="en">{Object.values(ADDONS).map((a) => `${a.name} ${inr(a.price)}`).join(' · ')}</span></p>
-        </div>
-      )}
     </>
   );
 }
@@ -458,7 +408,7 @@ export function OrgPlans({ t }) {
 const SEEKER_VARS = { 1: { n: TEMPLATE_COUNT }, 6: { h: HOURS }, 7: { n: PROMISES.retentionDays }, 8: { p: PROMISES.paymentProvider } };
 const FREE_FAQ_1 = 'Yes. The builder, every template, the ATS score, downloads, cover letters and the Tailor, Interview and LinkedIn packs are free for now. You need a free account to download.';
 /** Free for now: no answers about paid experts, delivery or payment methods, and question 1 says what is free. */
-export const seekerFaq = (tr, shown = pricesShown()) => (shown ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 7])
+export const seekerFaq = (tr, shown = pricesShown()) => (shown ? [1, 2, 3, 4, 7, 8] : [1, 2, 3, 4, 7]) // 5 and 6 were about Expert rewrite, not sold any more
   .map((i) => [tr(`faq.seeker.${i}.q`), !shown && i === 1 ? FREE_FAQ_1 : tr(`faq.seeker.${i}.a`, SEEKER_VARS[i])]);
 export const SEEKER_FAQ = seekerFaq((k, v) => translate('en', k, v)); // English: Google's FAQ rich results
 function Faq({ t }) {
@@ -516,7 +466,7 @@ export default function HomeMore({ t, lang, scanError }) {
             <span className="h-eyebrow">{t('home.more.stronger.eyebrow')}</span>
             <h2 id="stronger-h" className="h-sec-title">{t('home.more.stronger.title')}</h2>
           </div>
-          <div className="hx-stronger"><LineFixer t={t} /><ScanBox scanError={scanError} t={t} />{pricesShown() && <Expert goExpert={() => goPlan('expert')} t={t} />}</div>
+          <div className="hx-stronger"><LineFixer t={t} /><ScanBox scanError={scanError} t={t} /></div>
         </div>
       </section>
       {/* 7 */}

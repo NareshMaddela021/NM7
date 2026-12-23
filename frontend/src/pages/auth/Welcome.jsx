@@ -36,21 +36,23 @@ export default function Welcome() {
   if (!ready) return <main className="container row g8" style={{ padding: 40 }} aria-busy="true"><Spinner /><span className="muted">Loading…</span></main>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(`/welcome${adding ? '?add=1' : ''}`)}`} replace />;
   if (user.role === 'admin') return <Navigate to="/admin" replace />;
-  // free for now: "Work as an expert" only while expert plans are sold (people who are experts already keep it)
+  // "Work as an expert" only while expert plans are sold (never now: Expert rewrite is not sold any more, 23 Dec 2026);
+  // people who are experts already keep it
   const roles = ROLES.filter((r) => r !== 'expert' || expertPlansShown() || have.includes('expert'));
   const open = roles.filter((r) => !have.includes(r));
-  const needTerms = picked.includes('expert') && !have.includes('expert');
+  const chosen = picked.filter((r) => roles.includes(r)); // a ?role= link for a role that isn't offered picks nothing
+  const needTerms = chosen.includes('expert') && !have.includes('expert');
   const needAgree = !!user.rolesPending && user.hasPassword === false; // made with Google: never saw the form
   const toggle = (r) => { setErr(''); setPicked((p) => (p.includes(r) ? p.filter((x) => x !== r) : [...p, r])); };
   const submit = async (e) => {
     e.preventDefault();
-    if (!picked.length) { setErr(adding ? 'Pick the role to add.' : 'Pick at least one.'); return; }
+    if (!chosen.length) { setErr(adding ? 'Pick the role to add.' : 'Pick at least one.'); return; }
     if (needAgree && !agree) { setErr('Please tick the box to agree to the Terms and Privacy Policy.'); return; }
     if (needTerms && !terms) { setErr('Please agree to the Expert Terms to work as an expert.'); return; }
     const active = picked.includes(linked) ? linked : ROLES.find((r) => picked.includes(r));
     setBusy(true); setErr('');
     try {
-      const u = await addRoles({ add: picked, active, expertTerms: terms, termsAccepted: agree });
+      const u = await addRoles({ add: chosen, active, expertTerms: terms, termsAccepted: agree });
       nav(adding ? next || SETUP[active] : afterPick(u, next), { replace: true });
     } catch (x) { setErr(x.message || 'Please try again.'); setBusy(false); }
   };

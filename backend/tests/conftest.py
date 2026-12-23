@@ -292,6 +292,14 @@ async def buy(client, plan="expert", role="Data Analyst", addons=None, pay=True)
     return created, r.json()
 
 
+@pytest.fixture(autouse=True)
+def _expert_orders_for_tests(monkeypatch):
+    """Expert rewrite is not sold any more (app/orders/pricing.py RETIRED), but earlier expert orders still run their
+    whole flow (drafts, refunds, payouts). Tests make such orders the normal way, so here only Career Launch is
+    retired; test_retired_plans.py checks the real list."""
+    monkeypatch.setattr("app.orders.pricing.RETIRED", ("launch",))
+
+
 async def buy_old_launch(client, db, role="Data Analyst"):
     """A paid Career Launch order from before it left sale (23 Dec 2026): Career Launch can't be ordered any more, so
     an Expert rewrite order is turned into one before it is paid. Returns (create_response_json, order_json)."""

@@ -329,7 +329,7 @@ async def expert_plans_open(db: AsyncDatabase, plan: str) -> None:
     from app.pricing_switch import EXPERT_PLANS, pricing_visible
 
     if plan in RETIRED:
-        raise ApiError(409, "plan_retired", "Career Launch is not sold any more.")
+        raise ApiError(409, "plan_retired", "Expert rewrite and Career Launch are not sold any more.")
     if plan in EXPERT_PLANS and not await pricing_visible(db):
         raise ApiError(409, "plan_paused", "Expert rewrite and Career Launch are paused for now.")
 

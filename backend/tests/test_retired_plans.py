@@ -1,0 +1,28 @@
+"""Expert rewrite and Career Launch are not sold any more (owner, 23 Dec 2026): a new order, an upgrade or a code for
+either is refused, whatever the prices switch says."""
+
+import pytest
+
+from app.orders import pricing
+
+
+@pytest.fixture
+def retired(monkeypatch):
+    monkeypatch.setattr("app.orders.pricing.RETIRED", ("launch", "expert"))
+
+
+def test_the_real_list():
+    import ast
+    import inspect
+
+    src = inspect.getsource(pricing)
+    line = next(x for x in src.splitlines() if x.startswith("RETIRED = "))
+    assert set(ast.literal_eval(line.split("=", 1)[1].strip())) == {"launch", "expert"}
+
+
+async def test_new_orders_for_retired_plans_are_refused(retired, customer, razorpay):
+    for plan in ("expert", "launch"):
+        r = await customer.post("/api/orders", json={"planId": plan, "role": "Data Analyst", "addons": []})
+        assert r.status_code == 409 and r.json()["error"]["code"] == "plan_retired", r.text
+    r = await customer.post("/api/orders", json={"planId": "diy", "addons": []})
+    assert r.status_code == 201, r.text

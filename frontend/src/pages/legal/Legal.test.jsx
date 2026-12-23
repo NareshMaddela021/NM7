@@ -41,7 +41,7 @@ describe('legal pages', () => {
     const terms = html(Terms);
     expect(terms).not.toMatch(/₹\d/);
     expect(terms).toContain('Nm7 is not selling anything right now');
-    expect(terms).toContain('Expert rewrites are paused for new orders.');
+    expect(terms).toContain('Expert rewrites are not offered for new orders.');
     const refund = html(RefundPolicy);
     expect(refund).not.toMatch(/₹\d/);
     expect(refund).toContain('The rules below cover orders already paid');

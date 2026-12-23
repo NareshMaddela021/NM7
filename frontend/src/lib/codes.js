@@ -4,10 +4,10 @@ import { fileName } from './fileName';
 
 export const ITEMS = [
   ['resume', 'Resume download'], ['tailor_pack', 'Tailor pack'], ['interview_pack', 'Interview pack'], ['annual_pass', 'Annual pass'],
-  ['expert', 'Expert rewrite'], ['linkedin_pack', 'LinkedIn pack'],
+  ['linkedin_pack', 'LinkedIn pack'],
   ['drive', 'Drive plan'], ['campus', 'Campus plan'],
 ];
-export const ITEM_NAME = Object.fromEntries([...ITEMS, ['launch', 'Career Launch']]); // old codes keep their name (Career Launch is not sold any more)
+export const ITEM_NAME = Object.fromEntries([...ITEMS, ['expert', 'Expert rewrite'], ['launch', 'Career Launch']]); // old codes keep their name (Expert rewrite and Career Launch are not sold any more)
 export const TYPES = [['free', 'Free unlock'], ['percent', 'Percent off'], ['flat', 'Flat Rs off']];
 export const STATUS = {
   active: ['Active', 'b-success'], paused: ['Paused', 'b-neutral'], expired: ['Expired', 'b-neutral'],
