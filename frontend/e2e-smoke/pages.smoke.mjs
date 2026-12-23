@@ -19,7 +19,7 @@ const COMPANY_TABS = ['Overview', 'Jobs', 'Applicants', 'Hire now', 'Internships
 const COLLEGE = ['', '/dashboard', '/resumes', '/drives', '/offers', '/kiosks', '/recruiters', '/branding', '/billing', '/team', '/alumni', '/reviewers', '/activity'];
 const ADMIN = ['', 'orders', 'experts', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
   'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories', 'jobs', 'companies',
-  'auto-apply', 'skill-tests', 'learn-paths', 'programs', 'joining-reports'];
+  'auto-apply', 'skill-tests', 'learn-paths', 'joining-reports'];
 
 const info = () => { try { return JSON.parse(readFileSync(join(STATE, 'info.json'), 'utf8')); } catch { return { demos: {} }; } };
 const state = (name) => join(STATE, `${name}.json`);

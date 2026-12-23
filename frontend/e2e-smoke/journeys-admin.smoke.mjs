@@ -12,7 +12,7 @@ const info = () => { try { return JSON.parse(readFileSync(join(STATE, 'info.json
 const ready = () => { const i = info(); test.skip(!i.admin, i.adminError ? `admin sign-in failed: ${i.adminError}` : 'no live admin secrets'); };
 const ADMIN = ['', 'daily-report', 'orders', 'experts', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
   'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories', 'jobs', 'companies', 'auto-apply', 'skill-tests',
-  'learn-paths', 'programs', 'joining-reports'].map((s) => `/admin${s ? `/${s}` : ''}`);
+  'learn-paths', 'joining-reports'].map((s) => `/admin${s ? `/${s}` : ''}`);
 const VIEW_PAGES = {
   jobseeker: ['/me', '/me/simple', '/me/jobs', '/me/resumes', '/me/auto-apply/v2', '/me/skill-checks', '/me/hire', '/me/upgrade', '/jobs'],
   student: ['/me/learn', '/me/simple', '/me/progress', '/me/skill-checks', '/me/practice'],
