@@ -1,0 +1,755 @@
+{
+ "lesson": "js-7-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A board with tally marks: Asha three marks, Ravi one, Priya one. Each new slip adds one mark next to a name."
+  },
+  "example": "After a class election, the teacher reads every slip and adds a mark next to the name on the board. At the end she counts the marks.",
+  "name": "counting with an object",
+  "definition": "Keeping a count for every different thing in one object: the thing is the key, its count is the value.",
+  "usedIn": "Election results, word counts, the most sold item in a shop, grade summaries and spotting repeats."
+ },
+ "questions": [
+  {
+   "id": "js-7-3-q1",
+   "display": "7.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the letters",
+   "prompt": "Read a word made of letters only. Print each different letter with how many times it appears, as letter count, one per line, in the order each letter first appears. Capital and small letters are different.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "banana\n",
+     "out": "b 1\na 3\nn 2"
+    },
+    {
+     "in": "Asha\n",
+     "out": "A 1\ns 1\nh 1\na 1"
+    },
+    {
+     "in": "level\n",
+     "out": "l 2\ne 2\nv 1"
+    },
+    {
+     "in": "a\n",
+     "out": "a 1"
+    },
+    {
+     "in": "aaaa\n",
+     "out": "a 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "b first, then a (3 times), then n (2 times)."
+    },
+    {
+     "test": 1,
+     "why": "A and a are different letters, so each has its own count."
+    },
+    {
+     "test": 2,
+     "why": "l and e appear twice, v once."
+    }
+   ],
+   "hints": {
+    "idea": "Count every letter in an object, then print the object's keys and counts.",
+    "approach": "counts[ch] = (counts[ch] || 0) + 1 in a for..of loop, then for..in.",
+    "outline": "Make an empty object. For each letter add 1 to its count. Then loop over the keys and print each letter with its count."
+   },
+   "tutorial": {
+    "steps": [
+     "Start with counts = {}.",
+     "For a new letter counts[ch] is undefined, and undefined || 0 is 0, so it becomes 1.",
+     "For a letter seen before, its count goes up by 1.",
+     "for..in gives the letters in the order they first came."
+    ],
+    "why": "One pass over the word and one over the letters. O(n) time and O(k) memory for k different letters."
+   },
+   "mistake": {
+    "text": "counts[ch] = counts[ch] + 1 gives NaN.",
+    "why": "A new letter's count is undefined, and undefined + 1 is NaN. Use (counts[ch] || 0) + 1."
+   },
+   "solution": {
+    "javascript": "const word = prompt();\nconst counts = {};\nfor (const ch of word) {\n  counts[ch] = (counts[ch] || 0) + 1;\n}\nfor (const ch in counts) {\n  console.log(ch + \" \" + counts[ch]);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Count each letter in an object\n// Print each letter and its count\n"
+   }
+  },
+  {
+   "id": "js-7-3-q2",
+   "display": "7.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Class election",
+   "prompt": "Read one line of names separated by spaces: the votes of a class election. Print each name with its number of votes as name: votes, in the order each name first appears.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Ravi Asha Priya Asha\n",
+     "out": "Asha: 3\nRavi: 1\nPriya: 1"
+    },
+    {
+     "in": "Ravi Ravi\n",
+     "out": "Ravi: 2"
+    },
+    {
+     "in": "Kiran Priya Ravi Priya\n",
+     "out": "Kiran: 1\nPriya: 2\nRavi: 1"
+    },
+    {
+     "in": "Asha\n",
+     "out": "Asha: 1"
+    },
+    {
+     "in": "Ravi asha Ravi Asha\n",
+     "out": "Ravi: 2\nasha: 1\nAsha: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha has 3 votes, Ravi 1 and Priya 1."
+    },
+    {
+     "test": 1,
+     "why": "Both votes are for Ravi."
+    },
+    {
+     "test": 2,
+     "why": "Priya has 2; Kiran and Ravi have 1 each, and Kiran came first."
+    }
+   ],
+   "hints": {
+    "idea": "Each name is a key; its count is the value.",
+    "approach": "split, the counting line, and for..in to print.",
+    "outline": "Split the line into names. Count each name in an object. Loop over the object and print name: votes."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line at spaces.",
+     "counts[v] = (counts[v] || 0) + 1; counts one more vote.",
+     "Loop with for..in and print each name, a colon and the count."
+    ],
+    "why": "One pass to count, one to print. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const votes = prompt().split(\" \");\nconst counts = {};\nfor (const v of votes) {\n  counts[v] = (counts[v] || 0) + 1;\n}\nfor (const name in counts) {\n  console.log(name + \": \" + counts[name]);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Split the votes and count each name\n// Print each name and its votes\n"
+   }
+  },
+  {
+   "id": "js-7-3-q3",
+   "display": "7.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "How many times",
+   "prompt": "Read a line of words separated by spaces, then on the next line one word w. Count every word of the first line in an object, then print how many times w appears (0 if it never does). Capitals matter.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "the cat and the dog\nthe\n",
+     "out": "2"
+    },
+    {
+     "in": "one two three\nfour\n",
+     "out": "0"
+    },
+    {
+     "in": "go go go\ngo\n",
+     "out": "3"
+    },
+    {
+     "in": "Ram ram\nram\n",
+     "out": "1"
+    },
+    {
+     "in": "a\na\n",
+     "out": "1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "the appears twice."
+    },
+    {
+     "test": 1,
+     "why": "four is not in the line: counts[w] is undefined, so || 0 gives 0."
+    },
+    {
+     "test": 2,
+     "why": "go appears three times."
+    }
+   ],
+   "hints": {
+    "idea": "Count all the words, then ask for one.",
+    "approach": "The counting line, then counts[w] || 0.",
+    "outline": "Split the line. Count every word in an object. Print the count of w, or 0 if it is missing."
+   },
+   "tutorial": {
+    "steps": [
+     "Count each word with (counts[word] || 0) + 1.",
+     "counts[w] is undefined when w never came.",
+     "counts[w] || 0 turns that undefined into 0."
+    ],
+    "why": "One pass to count. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "console.log(counts[w]) prints undefined for a word that never came.",
+    "why": "Add || 0 so it prints 0."
+   },
+   "solution": {
+    "javascript": "const words = prompt().split(\" \");\nconst w = prompt();\nconst counts = {};\nfor (const word of words) {\n  counts[word] = (counts[word] || 0) + 1;\n}\nconsole.log(counts[w] || 0);\n"
+   },
+   "starter": {
+    "javascript": "// Count the words of the first line\n// Print the count of w, or 0\n"
+   }
+  },
+  {
+   "id": "js-7-3-q4",
+   "display": "7.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Grade count",
+   "prompt": "Read one line of grades, each A, B, C or D, separated by spaces. Print the count of each grade as A: count, B: count, C: count and D: count, always in that order and always all four, even when a count is 0.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "A B A C B A\n",
+     "out": "A: 3\nB: 2\nC: 1\nD: 0"
+    },
+    {
+     "in": "D C B A\n",
+     "out": "A: 1\nB: 1\nC: 1\nD: 1"
+    },
+    {
+     "in": "C C C\n",
+     "out": "A: 0\nB: 0\nC: 3\nD: 0"
+    },
+    {
+     "in": "B\n",
+     "out": "A: 0\nB: 1\nC: 0\nD: 0"
+    },
+    {
+     "in": "D D A D\n",
+     "out": "A: 1\nB: 0\nC: 0\nD: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three A, two B, one C and no D."
+    },
+    {
+     "test": 1,
+     "why": "One of each, printed in the fixed order A, B, C, D, not the order they came."
+    },
+    {
+     "test": 2,
+     "why": "Only C appears; the others are 0."
+    }
+   ],
+   "hints": {
+    "idea": "The order of the output is fixed, so do not take it from the object.",
+    "approach": "Count with an object, then loop over your own array [\"A\", \"B\", \"C\", \"D\"].",
+    "outline": "Split the line and count each grade. Then for each of A, B, C and D print the grade and its count, or 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Count each grade with the counting line.",
+     "Loop over [\"A\", \"B\", \"C\", \"D\"], not over the object: the object only has the grades that came, in the order they came.",
+     "counts[g] || 0 gives 0 for a grade that never came."
+    ],
+    "why": "One pass to count and four lines to print. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Looping over the object with for..in misses grades with 0 and prints them in the order they came.",
+    "why": "Loop over the four grades in a fixed array."
+   },
+   "solution": {
+    "javascript": "const grades = prompt().split(\" \");\nconst counts = {};\nfor (const g of grades) {\n  counts[g] = (counts[g] || 0) + 1;\n}\nfor (const g of [\"A\", \"B\", \"C\", \"D\"]) {\n  console.log(g + \": \" + (counts[g] || 0));\n}\n"
+   },
+   "starter": {
+    "javascript": "// Count each grade\n// Print A, B, C and D with their counts\n"
+   }
+  },
+  {
+   "id": "js-7-3-q5",
+   "display": "7.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Most common word",
+   "prompt": "Read a line of words separated by spaces (made of letters). Print the word that appears most and its count, like the 2. If two words have the same count, print the one that appears first in the line.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "the cat and the dog\n",
+     "out": "the 2"
+    },
+    {
+     "in": "red blue blue red\n",
+     "out": "red 2"
+    },
+    {
+     "in": "go\n",
+     "out": "go 1"
+    },
+    {
+     "in": "a b c\n",
+     "out": "a 1"
+    },
+    {
+     "in": "tea coffee coffee tea tea\n",
+     "out": "tea 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "the appears twice; every other word once."
+    },
+    {
+     "test": 1,
+     "why": "red and blue both appear twice; red comes first."
+    },
+    {
+     "test": 2,
+     "why": "Only one word."
+    }
+   ],
+   "hints": {
+    "idea": "Count first, then find the biggest count.",
+    "approach": "The counting line, then for..in with a best-so-far word.",
+    "outline": "Count every word. Start best at the first word. Loop over the counted words; if a count is bigger than best's, change best. Print best and its count."
+   },
+   "tutorial": {
+    "steps": [
+     "Count all the words in an object.",
+     "for..in visits the words in the order they first came.",
+     "Change best only when the count is strictly bigger, so a tie keeps the earlier word."
+    ],
+    "why": "One pass to count and one over the different words. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const words = prompt().split(\" \");\nconst counts = {};\nfor (const w of words) {\n  counts[w] = (counts[w] || 0) + 1;\n}\nlet best = words[0];\nfor (const w in counts) {\n  if (counts[w] > counts[best]) {\n    best = w;\n  }\n}\nconsole.log(best + \" \" + counts[best]);\n"
+   },
+   "starter": {
+    "javascript": "// Count the words\n// Find the word with the biggest count\n"
+   }
+  },
+  {
+   "id": "js-7-3-q6",
+   "display": "7.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Repeated numbers",
+   "prompt": "Read a line of whole numbers separated by spaces. Print, on one line separated by spaces, the numbers that appear more than once, each only once, in the order they first appear. If no number repeats, print None.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5 3 5 1 3\n",
+     "out": "5 3"
+    },
+    {
+     "in": "1 2 3\n",
+     "out": "None"
+    },
+    {
+     "in": "7 7 7 2\n",
+     "out": "7"
+    },
+    {
+     "in": "4\n",
+     "out": "None"
+    },
+    {
+     "in": "30 4 30 4 12 12\n",
+     "out": "30 4 12"
+    },
+    {
+     "in": "-1 2 -1\n",
+     "out": "-1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 and 3 both come twice; 5 came first."
+    },
+    {
+     "test": 1,
+     "why": "Every number comes once."
+    },
+    {
+     "test": 2,
+     "why": "7 comes three times but is printed once."
+    }
+   ],
+   "hints": {
+    "idea": "Count first. Then walk the line again in its own order.",
+    "approach": "The counting line, then a second for..of over the numbers, and push.",
+    "outline": "Count every number. Go over the numbers again; when a count is more than 1, add the number to the answer and set its count to 0 so it is not added again. Print the answer or None."
+   },
+   "tutorial": {
+    "steps": [
+     "Keys like 30 and 4 look like whole numbers, so for..in would give them smallest first: 4 30, not 30 4.",
+     "So take the order from the line itself, with for..of over nums.",
+     "After adding a number, set counts[x] = 0 so the next time it is skipped."
+    ],
+    "why": "Two passes over the numbers. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing with for..in over counts gives the numbers smallest first.",
+    "why": "Number-like keys are sorted; follow the line's order instead."
+   },
+   "solution": {
+    "javascript": "const nums = prompt().split(\" \");\nconst counts = {};\nfor (const x of nums) {\n  counts[x] = (counts[x] || 0) + 1;\n}\nconst repeated = [];\nfor (const x of nums) {\n  if (counts[x] > 1) {\n    repeated.push(x);\n    counts[x] = 0;\n  }\n}\nconsole.log(repeated.length === 0 ? \"None\" : repeated.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Count every number\n// Walk the line again and collect the repeated ones\n"
+   }
+  },
+  {
+   "id": "js-7-3-q7",
+   "display": "7.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Same letters",
+   "prompt": "Read two words, one per line. Print Yes if they have exactly the same letters the same number of times, ignoring capitals (like Listen and silent), else No.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Listen\nsilent\n",
+     "out": "Yes"
+    },
+    {
+     "in": "apple\npaple\n",
+     "out": "Yes"
+    },
+    {
+     "in": "rat\ncar\n",
+     "out": "No"
+    },
+    {
+     "in": "a\nA\n",
+     "out": "Yes"
+    },
+    {
+     "in": "aab\nabb\n",
+     "out": "No"
+    },
+    {
+     "in": "abc\nabcd\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both have e, i, l, n, s and t once each."
+    },
+    {
+     "test": 1,
+     "why": "Both have a once, p twice, l and e once."
+    },
+    {
+     "test": 2,
+     "why": "rat has t, car has c."
+    }
+   ],
+   "hints": {
+    "idea": "Count the letters of the first word, then take away the letters of the second.",
+    "approach": "toLowerCase, the counting line, and a check for a count below 0.",
+    "outline": "Make both words small letters. Count the first word. If the lengths differ the answer is No. For each letter of the second, take 1 away; if a count goes below 0 the answer is No. Else Yes."
+   },
+   "tutorial": {
+    "steps": [
+     "Same length and no count below 0 means every count ended at 0.",
+     "(counts[ch] || 0) - 1 works for a letter the first word never had: it becomes -1.",
+     "Start same as true only when the lengths are equal."
+    ],
+    "why": "One pass over each word. O(n) time and O(k) memory for k different letters."
+   },
+   "mistake": {
+    "text": "Checking only that every letter of b is in a says Yes for aab and abb.",
+    "why": "Counts matter: a has two a's, b has one."
+   },
+   "solution": {
+    "javascript": "const a = prompt().toLowerCase();\nconst b = prompt().toLowerCase();\nconst counts = {};\nfor (const ch of a) {\n  counts[ch] = (counts[ch] || 0) + 1;\n}\nlet same = a.length === b.length;\nfor (const ch of b) {\n  counts[ch] = (counts[ch] || 0) - 1;\n  if (counts[ch] < 0) {\n    same = false;\n  }\n}\nconsole.log(same ? \"Yes\" : \"No\");\n"
+   },
+   "starter": {
+    "javascript": "// Count the letters of the first word\n// Take away the letters of the second and decide\n"
+   }
+  },
+  {
+   "id": "js-7-3-q8",
+   "display": "7.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "First unique character",
+   "prompt": "Read a word. Print the first character that appears only once in it. If every character repeats, print None. Capitals matter.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "swiss\n",
+     "out": "w"
+    },
+    {
+     "in": "aabb\n",
+     "out": "None"
+    },
+    {
+     "in": "Kiran\n",
+     "out": "K"
+    },
+    {
+     "in": "x\n",
+     "out": "x"
+    },
+    {
+     "in": "aAa\n",
+     "out": "A"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "s comes three times, w once and i once; w is first."
+    },
+    {
+     "test": 1,
+     "why": "a and b both repeat."
+    },
+    {
+     "test": 2,
+     "why": "Every letter of Kiran comes once, so K is the first."
+    }
+   ],
+   "hints": {
+    "idea": "Count first, then go over the word again in its order.",
+    "approach": "The counting line, a second for..of and break.",
+    "outline": "Count every character. Go over the word again; the first character whose count is 1 is the answer. Print it, or None."
+   },
+   "tutorial": {
+    "steps": [
+     "Count all the characters.",
+     "Walk the word from the start and stop (break) at the first count of 1.",
+     "If the loop never stops early, the answer stays None."
+    ],
+    "why": "Two passes over the word. O(n) time and O(k) memory."
+   },
+   "solution": {
+    "javascript": "const word = prompt();\nconst counts = {};\nfor (const ch of word) {\n  counts[ch] = (counts[ch] || 0) + 1;\n}\nlet answer = \"None\";\nfor (const ch of word) {\n  if (counts[ch] === 1) {\n    answer = ch;\n    break;\n  }\n}\nconsole.log(answer);\n"
+   },
+   "starter": {
+    "javascript": "// Count every character\n// Find the first one that comes once\n"
+   }
+  },
+  {
+   "id": "js-7-3-q9",
+   "display": "7.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Word count report",
+   "prompt": "Read a sentence. Ignore capitals and remove the marks . , ! and ? (they always touch a word, and words are separated by single spaces and made of letters). Print each different word with how many times it appears, as word count, one per line, in the order each word first appears.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "The cat saw the dog.\n",
+     "out": "the 2\ncat 1\nsaw 1\ndog 1"
+    },
+    {
+     "in": "Hi, hi! HI?\n",
+     "out": "hi 3"
+    },
+    {
+     "in": "Rain, rain, go away.\n",
+     "out": "rain 2\ngo 1\naway 1"
+    },
+    {
+     "in": "Yes\n",
+     "out": "yes 1"
+    },
+    {
+     "in": "is it? it is.\n",
+     "out": "is 2\nit 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The and the are the same word once capitals are ignored: the 2."
+    },
+    {
+     "test": 1,
+     "why": "Hi, hi! and HI? all become hi."
+    },
+    {
+     "test": 2,
+     "why": "rain comes twice; go and away once."
+    }
+   ],
+   "hints": {
+    "idea": "Clean the sentence first, then count the words.",
+    "approach": "toLowerCase, replaceAll, split, the counting line and for..in.",
+    "outline": "Make the sentence small letters. Remove the four marks. Split at spaces. Count each word. Print each word and its count."
+   },
+   "tutorial": {
+    "steps": [
+     "toLowerCase makes The and the the same.",
+     "replaceAll removes every . , ! and ?.",
+     "Then split at spaces and count.",
+     "for..in prints the words in the order they first came."
+    ],
+    "why": "A few passes over the sentence. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Counting before removing the marks makes dog. and dog two different words.",
+    "why": "Clean the sentence first, then split."
+   },
+   "solution": {
+    "javascript": "let line = prompt().toLowerCase();\nline = line.replaceAll(\".\", \"\").replaceAll(\",\", \"\").replaceAll(\"!\", \"\").replaceAll(\"?\", \"\");\nconst counts = {};\nfor (const w of line.split(\" \")) {\n  counts[w] = (counts[w] || 0) + 1;\n}\nfor (const w in counts) {\n  console.log(w + \" \" + counts[w]);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Clean the sentence: small letters, no marks\n// Count each word and print the counts\n"
+   }
+  },
+  {
+   "id": "js-7-3-q10",
+   "display": "7.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Make the note",
+   "prompt": "Ravi wants to make a note by cutting letters out of a newspaper line. Read the note, then the newspaper line. Spaces in the note are free. Print Yes if every other character of the note can be cut from the line (each character of the line can be used only once; capitals matter), else No.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "meet at six\nsix men at the temple\n",
+     "out": "Yes"
+    },
+    {
+     "in": "hello\nhelo world\n",
+     "out": "Yes"
+    },
+    {
+     "in": "Asha\nasha\n",
+     "out": "No"
+    },
+    {
+     "in": "a b\nab\n",
+     "out": "Yes"
+    },
+    {
+     "in": "pay 50\n500 apples, yes\n",
+     "out": "Yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every letter of the note is in the line often enough."
+    },
+    {
+     "test": 1,
+     "why": "The note needs two l's, and helo world has l in helo and in world: two. Yes."
+    },
+    {
+     "test": 2,
+     "why": "The note needs a capital A, and the line has only small a's."
+    }
+   ],
+   "hints": {
+    "idea": "Count what the newspaper has, then spend it on the note.",
+    "approach": "The counting line on the newspaper, then take away for the note; continue skips spaces.",
+    "outline": "Count every character of the line. For each character of the note that is not a space, take 1 away. If any count goes below 0, print No; else Yes."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the newspaper line first.",
+     "For each character of the note, skip a space with continue.",
+     "Take 1 away from its count; a character the line never had becomes -1.",
+     "Any count below 0 means No."
+    ],
+    "why": "One pass over each line. O(n + m) time and O(k) memory for k different characters."
+   },
+   "solution": {
+    "javascript": "const note = prompt();\nconst paper = prompt();\nconst counts = {};\nfor (const ch of paper) {\n  counts[ch] = (counts[ch] || 0) + 1;\n}\nlet ok = true;\nfor (const ch of note) {\n  if (ch === \" \") {\n    continue;\n  }\n  counts[ch] = (counts[ch] || 0) - 1;\n  if (counts[ch] < 0) {\n    ok = false;\n  }\n}\nconsole.log(ok ? \"Yes\" : \"No\");\n"
+   },
+   "starter": {
+    "javascript": "// Count the characters of the newspaper line\n// Spend them on the note and decide\n"
+   }
+  },
+  {
+   "id": "js-7-3-q11",
+   "display": "Assignment 7.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Election result",
+   "prompt": "The first line is n, then n lines each hold one vote, a name. Print each name with its votes as name: votes, in A to Z order (sort the names; capitals come before small letters). Then print Winner: and the name with the most votes; on a tie, the one that comes first in A to Z order.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\nRavi\nAsha\nRavi\nPriya\nAsha\n",
+     "out": "Asha: 2\nPriya: 1\nRavi: 2\nWinner: Asha"
+    },
+    {
+     "in": "3\nKiran\nKiran\nAsha\n",
+     "out": "Asha: 1\nKiran: 2\nWinner: Kiran"
+    },
+    {
+     "in": "1\nPriya\n",
+     "out": "Priya: 1\nWinner: Priya"
+    },
+    {
+     "in": "4\nravi\nRavi\nravi\nAsha\n",
+     "out": "Asha: 1\nRavi: 1\nravi: 2\nWinner: ravi"
+    },
+    {
+     "in": "6\nZoya\nAmit\nZoya\nAmit\nZoya\nAmit\n",
+     "out": "Amit: 3\nZoya: 3\nWinner: Amit"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha and Ravi have 2 each; Asha comes first from A to Z, so she wins the tie."
+    },
+    {
+     "test": 1,
+     "why": "Kiran has 2 votes, Asha 1."
+    },
+    {
+     "test": 2,
+     "why": "One vote, one winner."
+    }
+   ],
+   "hints": {
+    "idea": "Count the votes, then sort the names to print them.",
+    "approach": "The counting line, Object.keys(...).sort() and a best-so-far winner.",
+    "outline": "Read the n votes and count them. Get the names with Object.keys and sort them. Print each name: votes, and keep the one with the most votes (strictly more wins). Print the winner."
+   },
+   "tutorial": {
+    "steps": [
+     "Count each vote with (counts[name] || 0) + 1.",
+     "Object.keys(counts).sort() puts the names in A to Z order.",
+     "Going in that order with a strict > keeps the earlier name on a tie.",
+     "Print Winner: last."
+    ],
+    "why": "Counting is O(n); sorting k names is O(k log k). O(n + k log k) time and O(k) memory."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst counts = {};\nfor (let i = 0; i < n; i++) {\n  const name = prompt();\n  counts[name] = (counts[name] || 0) + 1;\n}\nconst names = Object.keys(counts).sort();\nlet winner = names[0];\nfor (const name of names) {\n  console.log(name + \": \" + counts[name]);\n  if (counts[name] > counts[winner]) {\n    winner = name;\n  }\n}\nconsole.log(\"Winner: \" + winner);\n"
+   },
+   "starter": {
+    "javascript": "// Read and count the votes\n// Print the names A to Z, then the winner\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,813 @@
+{
+ "lesson": "js-7-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two boxes. A Map with name tags pointing to amounts: Asha to 450, Ravi to 300. A Set bag that holds Pune and Goa once each, with a second Pune bouncing off."
+  },
+  "example": "A hostel warden keeps a register of each room and the student in it, and finds a student by the room. The gate guard notes the buses that came today; a bus that comes twice is still one bus.",
+  "name": "Map and Set",
+  "definition": "A Map keeps key and value pairs and finds a value by its key. A Set keeps each value only once.",
+  "usedIn": "Phone books, price lists, counting votes, removing repeated entries, checking who has already logged in."
+ },
+ "questions": [
+  {
+   "id": "js-7-4-q1",
+   "display": "7.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "How many cities",
+   "prompt": "Read one line of city names separated by spaces. A city may come more than once. Print how many different cities there are.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Pune Delhi Pune Goa\n",
+     "out": "3"
+    },
+    {
+     "in": "Hyderabad Hyderabad Hyderabad\n",
+     "out": "1"
+    },
+    {
+     "in": "Vizag Chennai Mumbai Kochi\n",
+     "out": "4"
+    },
+    {
+     "in": "Pune\n",
+     "out": "1"
+    },
+    {
+     "in": "Goa goa GOA\n",
+     "out": "3"
+    },
+    {
+     "in": "A B A B A B C\n",
+     "out": "3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pune comes twice but counts once: Pune, Delhi and Goa make 3."
+    },
+    {
+     "test": 1,
+     "why": "Every name is the same city, so there is 1."
+    },
+    {
+     "test": 2,
+     "why": "No city repeats, so all 4 count."
+    }
+   ],
+   "hints": {
+    "idea": "Repeats must count only once. Which box keeps each value only once?",
+    "approach": "split(\" \") and new Set, then size.",
+    "outline": "Split the line into an array. Make a Set from it. Print the Set's size."
+   },
+   "tutorial": {
+    "steps": [
+     "const cities = prompt().split(\" \"); gives an array of names.",
+     "new Set(cities) keeps each name once.",
+     "Print its size."
+    ],
+    "why": "The Set looks at each name once. O(n) time and O(n) memory for the Set."
+   },
+   "mistake": {
+    "text": "Printing cities.length.",
+    "why": "That counts every name, repeats too. The Set's size counts each city once."
+   },
+   "solution": {
+    "javascript": "const cities = prompt().split(\" \");\nconst different = new Set(cities);\nconsole.log(different.size);\n"
+   },
+   "starter": {
+    "javascript": "// Read the line and split it into cities\n// Print how many different cities there are\n"
+   }
+  },
+  {
+   "id": "js-7-4-q2",
+   "display": "7.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Remove the repeats",
+   "prompt": "Read one line of words separated by spaces. Print the words with every repeat removed, in the order they first appear, separated by one space.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "tea coffee tea milk coffee\n",
+     "out": "tea coffee milk"
+    },
+    {
+     "in": "red red red\n",
+     "out": "red"
+    },
+    {
+     "in": "1 2 3 2 1\n",
+     "out": "1 2 3"
+    },
+    {
+     "in": "solo\n",
+     "out": "solo"
+    },
+    {
+     "in": "a b c\n",
+     "out": "a b c"
+    },
+    {
+     "in": "Asha asha Asha\n",
+     "out": "Asha asha"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second tea and the second coffee are dropped; the rest keep their order."
+    },
+    {
+     "test": 1,
+     "why": "Only one red is left."
+    },
+    {
+     "test": 2,
+     "why": "2 and 1 come again at the end and are dropped."
+    }
+   ],
+   "hints": {
+    "idea": "A Set drops repeats and keeps the order in which values first came.",
+    "approach": "new Set, for..of over the Set, push and join.",
+    "outline": "Split the line. Make a Set from the words. Visit the Set's values, push each into an array, and print the array joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "const seen = new Set(prompt().split(\" \"));",
+     "for (const w of seen) visits each word once, in first-come order.",
+     "Push each word into an array out.",
+     "Print out.join(\" \")."
+    ],
+    "why": "One pass to build the Set and one to read it. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "console.log(seen) prints the Set itself, like Set(3) { ... }.",
+    "why": "The task wants only the words with spaces. Build an array and join it."
+   },
+   "solution": {
+    "javascript": "const words = prompt().split(\" \");\nconst seen = new Set(words);\nconst out = [];\nfor (const w of seen) {\n  out.push(w);\n}\nconsole.log(out.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Read the words\n// Keep each word once and print them with spaces between\n"
+   }
+  },
+  {
+   "id": "js-7-4-q3",
+   "display": "7.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Price list",
+   "prompt": "The first line is a number n. Then n lines follow, each an item and its price separated by a space. If an item comes again, its new price replaces the old one. The last line is one item. Print its price, or Not in the list if it is not there.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\npen 10\nbook 45\nbag 300\nbook\n",
+     "out": "45"
+    },
+    {
+     "in": "2\ntea 15\ncoffee 20\nmilk\n",
+     "out": "Not in the list"
+    },
+    {
+     "in": "3\nrice 60\ndal 90\nrice 55\nrice\n",
+     "out": "55"
+    },
+    {
+     "in": "1\nsoap 35\nsoap\n",
+     "out": "35"
+    },
+    {
+     "in": "0\npen\n",
+     "out": "Not in the list"
+    },
+    {
+     "in": "2\nPen 10\npen 12\nPEN\n",
+     "out": "Not in the list"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "book was set to 45."
+    },
+    {
+     "test": 1,
+     "why": "milk was never added, so it is not in the list."
+    },
+    {
+     "test": 2,
+     "why": "rice came twice; the later price 55 replaced 60."
+    }
+   ],
+   "hints": {
+    "idea": "Look a price up by the item's name, not by its position.",
+    "approach": "A Map: set for each line, then has and get.",
+    "outline": "Read n. For each of the n lines, split it and set the item to Number(price). Read the item to find. If the Map has it, print get, else print Not in the list."
+   },
+   "tutorial": {
+    "steps": [
+     "const prices = new Map();",
+     "In a for loop of n rounds: const parts = prompt().split(\" \"); prices.set(parts[0], Number(parts[1]));",
+     "Read the last line into item.",
+     "if (prices.has(item)) print prices.get(item), else Not in the list."
+    ],
+    "why": "Each line is one set; finding is one get. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing prices.get(item) without asking has first.",
+    "why": "For a missing item it prints undefined, not Not in the list."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst prices = new Map();\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  prices.set(parts[0], Number(parts[1]));\n}\nconst item = prompt();\nif (prices.has(item)) {\n  console.log(prices.get(item));\n} else {\n  console.log(\"Not in the list\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read n, then n lines of item and price into a Map\n// Read the item and print its price or Not in the list\n"
+   }
+  },
+  {
+   "id": "js-7-4-q4",
+   "display": "7.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Any repeats",
+   "prompt": "Read one line of roll numbers separated by spaces. Print All different if no roll number comes twice, else print Repeats.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "101 102 103\n",
+     "out": "All different"
+    },
+    {
+     "in": "101 102 101\n",
+     "out": "Repeats"
+    },
+    {
+     "in": "7 7\n",
+     "out": "Repeats"
+    },
+    {
+     "in": "55\n",
+     "out": "All different"
+    },
+    {
+     "in": "1 2 3 4 5 6 7 8 9 1\n",
+     "out": "Repeats"
+    },
+    {
+     "in": "10 01 1\n",
+     "out": "All different"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three different roll numbers."
+    },
+    {
+     "test": 1,
+     "why": "101 comes twice."
+    },
+    {
+     "test": 2,
+     "why": "Two rolls, both 7."
+    }
+   ],
+   "hints": {
+    "idea": "If there are repeats, keeping each roll once makes the group smaller.",
+    "approach": "new Set and compare its size with the array's length.",
+    "outline": "Split the line into an array. Make a Set from it. If the sizes are the same, print All different, else Repeats."
+   },
+   "tutorial": {
+    "steps": [
+     "const rolls = prompt().split(\" \");",
+     "const unique = new Set(rolls);",
+     "unique.size === rolls.length means nothing was dropped."
+    ],
+    "why": "Building the Set looks at each roll once. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Comparing unique.length with rolls.length.",
+    "why": "A Set has no length; unique.length is undefined. Use unique.size."
+   },
+   "solution": {
+    "javascript": "const rolls = prompt().split(\" \");\nconst unique = new Set(rolls);\nif (unique.size === rolls.length) {\n  console.log(\"All different\");\n} else {\n  console.log(\"Repeats\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the roll numbers\n// Print All different or Repeats\n"
+   }
+  },
+  {
+   "id": "js-7-4-q5",
+   "display": "7.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Count each word",
+   "prompt": "Read one line of words separated by spaces. For each different word, in the order it first appears, print the word and how many times it comes, with a space between, like tea 2.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "tea coffee tea milk\n",
+     "out": "tea 2\ncoffee 1\nmilk 1"
+    },
+    {
+     "in": "yes no yes yes\n",
+     "out": "yes 3\nno 1"
+    },
+    {
+     "in": "a b c\n",
+     "out": "a 1\nb 1\nc 1"
+    },
+    {
+     "in": "one\n",
+     "out": "one 1"
+    },
+    {
+     "in": "x x x x x\n",
+     "out": "x 5"
+    },
+    {
+     "in": "Ram ram Ram\n",
+     "out": "Ram 2\nram 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "tea comes twice, coffee and milk once each; tea came first."
+    },
+    {
+     "test": 1,
+     "why": "yes 3 times, no once."
+    },
+    {
+     "test": 2,
+     "why": "Each word comes once."
+    }
+   ],
+   "hints": {
+    "idea": "Keep a count for each word, and find it by the word.",
+    "approach": "A Map from word to count, then for..of over its pairs.",
+    "outline": "For each word: if the Map has it, set it to its count plus 1, else set it to 1. Then visit the pairs and print the key and the value."
+   },
+   "tutorial": {
+    "steps": [
+     "const counts = new Map();",
+     "for (const w of words): if counts.has(w), counts.set(w, counts.get(w) + 1); else counts.set(w, 1).",
+     "for (const pair of counts) print pair[0] + \" \" + pair[1].",
+     "A Map keeps the order in which keys first came, so tea is printed first."
+    ],
+    "why": "One step per word and one per different word. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "counts.set(w, counts.get(w) + 1) for a new word.",
+    "why": "get gives undefined for a new word, and undefined + 1 is NaN. Start a new word at 1."
+   },
+   "solution": {
+    "javascript": "const words = prompt().split(\" \");\nconst counts = new Map();\nfor (const w of words) {\n  if (counts.has(w)) {\n    counts.set(w, counts.get(w) + 1);\n  } else {\n    counts.set(w, 1);\n  }\n}\nfor (const pair of counts) {\n  console.log(pair[0] + \" \" + pair[1]);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the words\n// Count each word in a Map\n// Print each word and its count\n"
+   }
+  },
+  {
+   "id": "js-7-4-q6",
+   "display": "7.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "In both clubs",
+   "prompt": "Line one has the members of the music club and line two the members of the dance club, names separated by spaces. Print the dance club names that are also in the music club, in line two's order, each name once, separated by spaces. If there are none, print None.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Ravi Priya\nKiran Priya Asha\n",
+     "out": "Priya Asha"
+    },
+    {
+     "in": "Ravi Kiran\nAsha Priya\n",
+     "out": "None"
+    },
+    {
+     "in": "Asha Asha Ravi\nRavi Ravi Asha\n",
+     "out": "Ravi Asha"
+    },
+    {
+     "in": "Sai\nSai\n",
+     "out": "Sai"
+    },
+    {
+     "in": "Asha\nasha\n",
+     "out": "None"
+    },
+    {
+     "in": "A B C D\nD C B A\n",
+     "out": "D C B A"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Priya and Asha are in both, in line two's order."
+    },
+    {
+     "test": 1,
+     "why": "Nobody is in both clubs."
+    },
+    {
+     "test": 2,
+     "why": "Ravi comes twice on line two but is printed once."
+    }
+   ],
+   "hints": {
+    "idea": "Asking whether a name is in the music club should be quick.",
+    "approach": "A Set of the music club, has, and a second Set for names already printed.",
+    "outline": "Make a Set of line one. Walk line two: if the music Set has the name and it is not printed yet, push it to the answer and add it to the printed Set. Print the answer joined with spaces, or None."
+   },
+   "tutorial": {
+    "steps": [
+     "const music = new Set(prompt().split(\" \"));",
+     "const dance = prompt().split(\" \"); const printed = new Set(); const out = [];",
+     "For each name of dance: if music.has(name) && !printed.has(name), push it and printed.add(name).",
+     "If out.length === 0 print None, else out.join(\" \")."
+    ],
+    "why": "has on a Set is one quick step, so one pass over each line. O(n + m) time and O(n + m) memory."
+   },
+   "mistake": {
+    "text": "Forgetting the printed Set.",
+    "why": "A name that comes twice on line two would be printed twice."
+   },
+   "solution": {
+    "javascript": "const music = new Set(prompt().split(\" \"));\nconst dance = prompt().split(\" \");\nconst printed = new Set();\nconst out = [];\nfor (const name of dance) {\n  if (music.has(name) && !printed.has(name)) {\n    out.push(name);\n    printed.add(name);\n  }\n}\nif (out.length === 0) {\n  console.log(\"None\");\n} else {\n  console.log(out.join(\" \"));\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the music club into a Set and the dance club as an array\n// Print the names in both, once each, or None\n"
+   }
+  },
+  {
+   "id": "js-7-4-q7",
+   "display": "7.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Latest marks",
+   "prompt": "The first line is a number n. Then n lines follow, each a name and a mark. A student may write a retest: a later line with the same name replaces the earlier mark. Print each name and its last mark in the order the names first appear, then Students: and the number of different students.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nAsha 70\nRavi 55\nAsha 82\nPriya 90\n",
+     "out": "Asha 82\nRavi 55\nPriya 90\nStudents: 3"
+    },
+    {
+     "in": "2\nKiran 40\nKiran 65\n",
+     "out": "Kiran 65\nStudents: 1"
+    },
+    {
+     "in": "3\nSai 30\nRam 45\nLeela 60\n",
+     "out": "Sai 30\nRam 45\nLeela 60\nStudents: 3"
+    },
+    {
+     "in": "1\nAsha 100\n",
+     "out": "Asha 100\nStudents: 1"
+    },
+    {
+     "in": "0\n",
+     "out": "Students: 0"
+    },
+    {
+     "in": "5\nA 1\nB 2\nA 3\nB 4\nA 5\n",
+     "out": "A 5\nB 4\nStudents: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's retest 82 replaces 70, but Asha keeps her first place. 3 students."
+    },
+    {
+     "test": 1,
+     "why": "Kiran wrote twice; 65 is kept. 1 student."
+    },
+    {
+     "test": 2,
+     "why": "No repeats: three students in order."
+    }
+   ],
+   "hints": {
+    "idea": "Setting a key again in a Map replaces its value and keeps its place.",
+    "approach": "A Map, a for..of loop over its pairs, and size.",
+    "outline": "Read n lines and set each name to its mark. Visit the pairs and print name and mark. Print Students: and the size."
+   },
+   "tutorial": {
+    "steps": [
+     "const marks = new Map();",
+     "For each line: const parts = prompt().split(\" \"); marks.set(parts[0], Number(parts[1]));",
+     "for (const pair of marks) print pair[0] + \" \" + pair[1].",
+     "Print \"Students: \" + marks.size."
+    ],
+    "why": "One set per line and one print per student. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing n as the number of students.",
+    "why": "n counts the lines, retests too. The Map's size counts each student once."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst marks = new Map();\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  marks.set(parts[0], Number(parts[1]));\n}\nfor (const pair of marks) {\n  console.log(pair[0] + \" \" + pair[1]);\n}\nconsole.log(\"Students: \" + marks.size);\n"
+   },
+   "starter": {
+    "javascript": "// Read n lines of name and mark into a Map\n// Print each name and its last mark, then Students:\n"
+   }
+  },
+  {
+   "id": "js-7-4-q8",
+   "display": "7.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "The first repeat",
+   "prompt": "Read one line of words separated by spaces. Going from left to right, print the first word that comes for the second time. If no word repeats, print No repeat.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "pen book bag book pen\n",
+     "out": "book"
+    },
+    {
+     "in": "a b c\n",
+     "out": "No repeat"
+    },
+    {
+     "in": "go go\n",
+     "out": "go"
+    },
+    {
+     "in": "one\n",
+     "out": "No repeat"
+    },
+    {
+     "in": "x y z y x\n",
+     "out": "y"
+    },
+    {
+     "in": "abc ab abc\n",
+     "out": "abc"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "book comes again at the fourth word, before pen comes again at the fifth."
+    },
+    {
+     "test": 1,
+     "why": "Every word is different."
+    },
+    {
+     "test": 2,
+     "why": "The second word is go again."
+    }
+   ],
+   "hints": {
+    "idea": "Remember the words you have already met. The first word you meet again is the answer.",
+    "approach": "An empty Set, has and add, and break.",
+    "outline": "Walk the words. If the Set has the word, it is the answer: stop. Else add it. Print the answer, which starts as No repeat."
+   },
+   "tutorial": {
+    "steps": [
+     "const seen = new Set(); let answer = \"No repeat\";",
+     "For each word: if seen.has(w), answer = w and break.",
+     "Else seen.add(w).",
+     "Print answer after the loop."
+    ],
+    "why": "Each word is looked at once at most. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Adding the word to the Set before asking has.",
+    "why": "Then has is always true and the first word is always printed."
+   },
+   "solution": {
+    "javascript": "const words = prompt().split(\" \");\nconst seen = new Set();\nlet answer = \"No repeat\";\nfor (const w of words) {\n  if (seen.has(w)) {\n    answer = w;\n    break;\n  }\n  seen.add(w);\n}\nconsole.log(answer);\n"
+   },
+   "starter": {
+    "javascript": "// Read the words\n// Find the first word that comes a second time\n"
+   }
+  },
+  {
+   "id": "js-7-4-q9",
+   "display": "7.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Spending by city",
+   "prompt": "The first line is a number n (at least 1). Then n lines follow, each a city and an amount in rupees (0 or more). Print each city and its total in the order the cities first appear, then Top: and the city with the largest total. If two cities tie, the one that came first wins.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nPune 200\nGoa 500\nPune 400\nDelhi 100\n",
+     "out": "Pune 600\nGoa 500\nDelhi 100\nTop: Pune"
+    },
+    {
+     "in": "3\nGoa 100\nPune 100\nGoa 0\n",
+     "out": "Goa 100\nPune 100\nTop: Goa"
+    },
+    {
+     "in": "2\nVizag 50\nVizag 70\n",
+     "out": "Vizag 120\nTop: Vizag"
+    },
+    {
+     "in": "1\nKochi 0\n",
+     "out": "Kochi 0\nTop: Kochi"
+    },
+    {
+     "in": "5\nA 1\nB 5\nC 3\nA 6\nB 1\n",
+     "out": "A 7\nB 6\nC 3\nTop: A"
+    },
+    {
+     "in": "3\nX 999999\nY 1000000\nX 2\n",
+     "out": "X 1000001\nY 1000000\nTop: X"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pune 200 + 400 = 600 is the largest."
+    },
+    {
+     "test": 1,
+     "why": "Goa and Pune both have 100; Goa came first, so Goa is Top."
+    },
+    {
+     "test": 2,
+     "why": "One city, 50 + 70 = 120."
+    }
+   ],
+   "hints": {
+    "idea": "Add each amount to its city's total, then find the largest total.",
+    "approach": "A Map from city to total; a for..of loop that prints and keeps the best.",
+    "outline": "For each line, set the city to its old total plus the amount (or just the amount if new). Then visit the pairs: print each, and if its total is more than the best so far, keep it."
+   },
+   "tutorial": {
+    "steps": [
+     "const totals = new Map();",
+     "If totals.has(city), set it to totals.get(city) + amount, else to amount.",
+     "let top = \"\"; let best = -1; so even a total of 0 beats it.",
+     "In the for..of loop, use > (not >=) so a tie keeps the city that came first."
+    ],
+    "why": "One step per line and one per city. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Keeping the amounts as text.",
+    "why": "Then \"200\" + \"400\" joins to 200400. Use Number() on the amount."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst totals = new Map();\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const city = parts[0];\n  const amount = Number(parts[1]);\n  if (totals.has(city)) {\n    totals.set(city, totals.get(city) + amount);\n  } else {\n    totals.set(city, amount);\n  }\n}\nlet top = \"\";\nlet best = -1;\nfor (const pair of totals) {\n  console.log(pair[0] + \" \" + pair[1]);\n  if (pair[1] > best) {\n    best = pair[1];\n    top = pair[0];\n  }\n}\nconsole.log(\"Top: \" + top);\n"
+   },
+   "starter": {
+    "javascript": "// Read n lines of city and amount; add each amount to its city in a Map\n// Print each city and total, then Top:\n"
+   }
+  },
+  {
+   "id": "js-7-4-q10",
+   "display": "7.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Two that add up",
+   "prompt": "Line one has whole numbers separated by spaces and line two a target number. Go from left to right. At each number, if an earlier number and this one add up to the target, print earlier + this = target, like 2 + 7 = 9, and stop. If no such pair is found, print No pair. A number cannot pair with itself.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2 7 11 15\n9\n",
+     "out": "2 + 7 = 9"
+    },
+    {
+     "in": "3 1 4 1 5\n6\n",
+     "out": "1 + 5 = 6"
+    },
+    {
+     "in": "5 5\n10\n",
+     "out": "5 + 5 = 10"
+    },
+    {
+     "in": "5\n10\n",
+     "out": "No pair"
+    },
+    {
+     "in": "-3 8 4\n5\n",
+     "out": "-3 + 8 = 5"
+    },
+    {
+     "in": "1 2 3\n100\n",
+     "out": "No pair"
+    },
+    {
+     "in": "0 0\n0\n",
+     "out": "0 + 0 = 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At 7, the earlier 2 makes 9."
+    },
+    {
+     "test": 1,
+     "why": "At 5, the earlier 1 makes 6. No pair finished earlier."
+    },
+    {
+     "test": 2,
+     "why": "Two different 5s add up to 10."
+    }
+   ],
+   "hints": {
+    "idea": "At each number x, the partner you need is target - x. Was it already seen?",
+    "approach": "A Set of numbers seen so far, has and add, and break.",
+    "outline": "For each number: if the Set has target - x, print the pair and stop. Else add x. If the loop ends without a pair, print No pair."
+   },
+   "tutorial": {
+    "steps": [
+     "Turn each item into a number with Number().",
+     "const need = target - x; if (seen.has(need)) the pair is need and x.",
+     "Ask before you add x, so a number cannot pair with itself.",
+     "Keep the answer in a let that starts as No pair."
+    ],
+    "why": "Each number is one has and one add. O(n) time and O(n) memory, instead of trying every pair."
+   },
+   "mistake": {
+    "text": "Adding the text items to the Set.",
+    "why": "Then the Set holds texts like \"4\", while need is the number 4, so has never finds it. Use Number() first."
+   },
+   "solution": {
+    "javascript": "const parts = prompt().split(\" \");\nconst target = Number(prompt());\nconst seen = new Set();\nlet found = \"No pair\";\nfor (const p of parts) {\n  const x = Number(p);\n  const need = target - x;\n  if (seen.has(need)) {\n    found = need + \" + \" + x + \" = \" + target;\n    break;\n  }\n  seen.add(x);\n}\nconsole.log(found);\n"
+   },
+   "starter": {
+    "javascript": "// Read the numbers and the target\n// Find the first pair that adds up to the target, or print No pair\n"
+   }
+  },
+  {
+   "id": "js-7-4-q11",
+   "display": "Assignment 7.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Class register",
+   "prompt": "Line one has the roll numbers of a class (no repeats). Line two has the roll numbers swiped at the gate, in order; a student may swipe more than once, and visitors from other classes may swipe too. Print four lines:\nPresent: how many class students swiped at least once\nAbsent: the class rolls that never swiped, in class order, separated by spaces, or none\nVisitors: the swiped rolls not in the class, each once, in the order first swiped, or none\nExtra swipes: the number of swipes minus the number of different rolls swiped",
+   "type": "program",
+   "tests": [
+    {
+     "in": "101 102 103 104\n102 101 102 205 101\n",
+     "out": "Present: 2\nAbsent: 103 104\nVisitors: 205\nExtra swipes: 2"
+    },
+    {
+     "in": "11 12\n11 12\n",
+     "out": "Present: 2\nAbsent: none\nVisitors: none\nExtra swipes: 0"
+    },
+    {
+     "in": "1 2 3\n9 9 8\n",
+     "out": "Present: 0\nAbsent: 1 2 3\nVisitors: 9 8\nExtra swipes: 1"
+    },
+    {
+     "in": "7\n7 7 7\n",
+     "out": "Present: 1\nAbsent: none\nVisitors: none\nExtra swipes: 2"
+    },
+    {
+     "in": "A1 B2 C3\nC3 X9 A1 X9 C3\n",
+     "out": "Present: 2\nAbsent: B2\nVisitors: X9\nExtra swipes: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "101 and 102 came; 103 and 104 did not; 205 is a visitor. 5 swipes by 3 different rolls: 2 extra."
+    },
+    {
+     "test": 1,
+     "why": "Everyone came once: nobody absent, no visitors, no extra swipes."
+    },
+    {
+     "test": 2,
+     "why": "Nobody from the class came; 9 and 8 are visitors, and 9 swiped twice."
+    }
+   ],
+   "hints": {
+    "idea": "Two questions keep coming: did this roll swipe, and is this roll in the class? A Set answers each quickly.",
+    "approach": "Two Sets (from 5.2's split and 7.4), for..of loops, push and join (6.1, 6.3), ? : (3.6).",
+    "outline": "Make a Set of the swipes and a Set of the class. Walk the class: count the ones the swipe Set has, push the others to absent. Walk the swipe Set: push the rolls the class Set does not have to visitors. Print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "const swiped = new Set(swipes); const inClass = new Set(classList);",
+     "Walk classList: if swiped.has(roll), present++, else absent.push(roll).",
+     "Walk swiped (each roll once, in first-swiped order): if !inClass.has(roll), visitors.push(roll).",
+     "Extra swipes is swipes.length - swiped.size.",
+     "Print none when a list is empty: absent.length === 0 ? \"none\" : absent.join(\" \")."
+    ],
+    "why": "Each roll and each swipe is one step with quick has checks. O(n + m) time and O(n + m) memory."
+   },
+   "solution": {
+    "javascript": "const classList = prompt().split(\" \");\nconst swipes = prompt().split(\" \");\nconst swiped = new Set(swipes);\nconst inClass = new Set(classList);\nlet present = 0;\nconst absent = [];\nfor (const roll of classList) {\n  if (swiped.has(roll)) {\n    present++;\n  } else {\n    absent.push(roll);\n  }\n}\nconst visitors = [];\nfor (const roll of swiped) {\n  if (!inClass.has(roll)) {\n    visitors.push(roll);\n  }\n}\nconsole.log(\"Present: \" + present);\nconsole.log(\"Absent: \" + (absent.length === 0 ? \"none\" : absent.join(\" \")));\nconsole.log(\"Visitors: \" + (visitors.length === 0 ? \"none\" : visitors.join(\" \")));\nconsole.log(\"Extra swipes: \" + (swipes.length - swiped.size));\n"
+   },
+   "starter": {
+    "javascript": "// Read the class list and the swipes\n// Use Sets to find who is present, who is absent and who is a visitor\n// Print the four lines\n"
+   }
+  }
+ ]
+}

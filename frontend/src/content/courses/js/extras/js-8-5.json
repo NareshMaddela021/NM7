@@ -1,0 +1,96 @@
+{
+ "lesson": "js-8-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Scope is where a name can be used. Braces { } of an if, a loop or a function each make a block.",
+   "let and const made inside a block are gone after its closing brace. Using them outside is a ReferenceError.",
+   "Need a value after a block? Make it with let before the block and change it inside.",
+   "A function can read and change a global let; its own parameters and names are local.",
+   "Shadowing: an inner name with the same name hides the outer one; the outer one is not changed."
+  ],
+  "syntax": [
+   {
+    "code": "const age = 20;\nif (age >= 18) {\n  const note = \"Can vote\";\n  console.log(note);\n}\n// console.log(note) here is a ReferenceError",
+    "note": "Shows Can vote. note lives only inside the braces of the if."
+   },
+   {
+    "code": "const city = \"Warangal\";\nconst label = (pin) => {\n  const line = city + \" - \" + pin;\n  return line;\n};\nconsole.log(label(\"506001\"));",
+    "note": "Shows Warangal - 506001. pin and line are local; city is global, so the function can read it."
+   },
+   {
+    "code": "const train = \"Express\";\nif (train !== \"\") {\n  const train = \"Local\";\n  console.log(train);\n}\nconsole.log(train);",
+    "note": "Shows Local, then Express. The inner train hides the outer one only inside the braces."
+   },
+   {
+    "code": "let visits = 0;\nconst visit = () => {\n  visits++;\n};\nvisit();\nvisit();\nconsole.log(visits);",
+    "note": "Shows 2. () means no inputs. The function changes the global let visits."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Making a const inside an if and printing it after the if.",
+    "fix": "Make it with let before the if, then change it inside the if."
+   },
+   {
+    "mistake": "Writing let total = 0; again inside a function or loop that should add to an outer total.",
+    "fix": "The new let makes a second, inner total that hides the outer one. Write total += x; with no let."
+   },
+   {
+    "mistake": "Expecting a function to change the caller's value by changing its parameter.",
+    "fix": "A parameter is a local copy of the value. Return the new value and keep it: n = double(n);"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "if (true) { const x = 5; } console.log(x); What happens?",
+   "options": [
+    "ReferenceError: x is not defined",
+    "It shows 5",
+    "It shows undefined"
+   ],
+   "answer": 0,
+   "explain": "x was made inside the braces of the if, so it does not exist after the closing brace."
+  },
+  {
+   "q": "const rate = 10; const cost = (n) => n * rate; What does console.log(cost(3)) show?",
+   "options": [
+    "An error",
+    "30",
+    "3"
+   ],
+   "answer": 1,
+   "explain": "rate is global, so the function can read it: 3 * 10 = 30."
+  },
+  {
+   "q": "let count = 0; const up = () => { count++; }; up(); up(); What does console.log(count) show?",
+   "options": [
+    "0",
+    "1",
+    "2"
+   ],
+   "answer": 2,
+   "explain": "count is a global let. Each call of up adds 1 to it, so after two calls it is 2."
+  },
+  {
+   "q": "const name = \"Asha\"; if (true) { const name = \"Ravi\"; } What does console.log(name) show after the if?",
+   "options": [
+    "Ravi",
+    "Asha",
+    "An error"
+   ],
+   "answer": 1,
+   "explain": "The inner name only hides the outer one inside the braces. Outside, name is still Asha."
+  },
+  {
+   "q": "const half = (n) => { const h = n / 2; return h; }; half(10); console.log(h); What happens?",
+   "options": [
+    "It shows 5",
+    "It shows 10",
+    "ReferenceError: h is not defined"
+   ],
+   "answer": 2,
+   "explain": "h is local to half: it exists only while the call runs. Outside the function there is no h."
+  }
+ ]
+}

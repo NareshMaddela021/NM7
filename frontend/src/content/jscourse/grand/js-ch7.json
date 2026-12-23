@@ -1,0 +1,78 @@
+{
+ "chapter": "js-ch7",
+ "finished": true,
+ "problem": {
+  "id": "js-ch7-grand",
+  "display": "Grand assignment 7",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Shop orders",
+  "prompt": "A college shop saves each order as one line of JSON. The first line is a number n (at least 1). Then n lines follow, each an order like {\"customer\":\"Asha\",\"item\":\"pen\",\"qty\":2,\"price\":10}. An order costs qty times price. Print:\none line per customer, in the order they first appear: the name, a colon and a space, and the total they spent\nItems: the different items, in the order first ordered, joined with a comma and a space\nMost sold: the item with the largest total qty (on a tie, the one ordered first)\nand last a JSON line with the keys orders (n), customers (the number of different customers) and revenue (the total of all orders).",
+  "type": "program",
+  "tests": [
+   {
+    "in": "4\n{\"customer\":\"Asha\",\"item\":\"pen\",\"qty\":2,\"price\":10}\n{\"customer\":\"Ravi\",\"item\":\"book\",\"qty\":1,\"price\":45}\n{\"customer\":\"Asha\",\"item\":\"book\",\"qty\":2,\"price\":45}\n{\"customer\":\"Priya\",\"item\":\"pen\",\"qty\":1,\"price\":10}\n",
+    "out": "Asha: 110\nRavi: 45\nPriya: 10\nItems: pen, book\nMost sold: pen\n{\"orders\":4,\"customers\":3,\"revenue\":165}"
+   },
+   {
+    "in": "1\n{\"customer\":\"Kiran\",\"item\":\"bag\",\"qty\":1,\"price\":500}\n",
+    "out": "Kiran: 500\nItems: bag\nMost sold: bag\n{\"orders\":1,\"customers\":1,\"revenue\":500}"
+   },
+   {
+    "in": "3\n{\"customer\":\"Sai\",\"item\":\"tea\",\"qty\":2,\"price\":15}\n{\"customer\":\"Sai\",\"item\":\"coffee\",\"qty\":2,\"price\":20}\n{\"customer\":\"Sai\",\"item\":\"tea\",\"qty\":1,\"price\":15}\n",
+    "out": "Sai: 85\nItems: tea, coffee\nMost sold: tea\n{\"orders\":3,\"customers\":1,\"revenue\":85}"
+   },
+   {
+    "in": "2\n{\"customer\":\"Ravi\",\"item\":\"chalk\",\"qty\":0,\"price\":5}\n{\"customer\":\"Asha\",\"item\":\"duster\",\"qty\":0,\"price\":30}\n",
+    "out": "Ravi: 0\nAsha: 0\nItems: chalk, duster\nMost sold: chalk\n{\"orders\":2,\"customers\":2,\"revenue\":0}"
+   },
+   {
+    "in": "5\n{\"customer\":\"Asha\",\"item\":\"idli\",\"qty\":4,\"price\":10}\n{\"customer\":\"Ravi\",\"item\":\"dosa\",\"qty\":2,\"price\":40}\n{\"customer\":\"Asha\",\"item\":\"vada\",\"qty\":3,\"price\":15}\n{\"customer\":\"Kiran\",\"item\":\"dosa\",\"qty\":2,\"price\":40}\n{\"customer\":\"Ravi\",\"item\":\"idli\",\"qty\":1,\"price\":10}\n",
+    "out": "Asha: 85\nRavi: 90\nKiran: 80\nItems: idli, dosa, vada\nMost sold: idli\n{\"orders\":5,\"customers\":3,\"revenue\":255}"
+   },
+   {
+    "in": "3\n{\"customer\":\"A\",\"item\":\"x\",\"qty\":1000,\"price\":1000}\n{\"customer\":\"B\",\"item\":\"y\",\"qty\":999,\"price\":1000}\n{\"customer\":\"A\",\"item\":\"y\",\"qty\":2,\"price\":1000}\n",
+    "out": "A: 1002000\nB: 999000\nItems: x, y\nMost sold: y\n{\"orders\":3,\"customers\":2,\"revenue\":2001000}"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Asha spent 20 + 90 = 110, Ravi 45, Priya 10. pen and book each sold 3; pen came first, so it wins the tie. 4 orders, 3 customers, 165 rupees."
+   },
+   {
+    "test": 1,
+    "why": "One order: Kiran spent 500 on one bag."
+   },
+   {
+    "test": 2,
+    "why": "Sai ordered three times: 30 + 40 + 15 = 85. tea sold 3, coffee 2."
+   }
+  ],
+  "hints": {
+   "idea": "Each part of the answer needs its own box: a total per customer, the different items, and a count per item.",
+   "approach": "JSON.parse for each line, a Map for the spending (7.4), a Set for the items (7.4), an object for counting (7.3) looped with for..in (7.2), and JSON.stringify (7.5).",
+   "outline": "Read n. For each order: parse it, add its cost to the revenue and to its customer in the Map, add the item to the Set, and add the qty to the item's count in the object. Print the Map's pairs, the Set joined, the item with the largest count, and the summary object as JSON."
+  },
+  "tutorial": {
+   "steps": [
+    "const order = JSON.parse(prompt()); const cost = order.qty * order.price;",
+    "spend.set(order.customer, (spend.get(order.customer) || 0) + cost); starts a new customer at 0.",
+    "items.add(order.item); and sold[order.item] = (sold[order.item] || 0) + order.qty;",
+    "For Most sold, walk sold with for..in and keep an item only if its count is larger (>, not >=), so a tie keeps the first.",
+    "const summary = { orders: n, customers: spend.size, revenue: revenue }; then JSON.stringify(summary)."
+   ],
+   "why": "One parse and a few quick steps per order, then one pass over the customers and items. O(n) time and O(n) memory."
+  },
+  "mistake": {
+   "text": "Using >= when looking for the most sold item.",
+   "why": "On a tie, a later item would replace the first one. Use > so the item ordered first stays."
+  },
+  "solution": {
+   "javascript": "const n = Number(prompt());\nconst spend = new Map();\nconst items = new Set();\nconst sold = {};\nlet revenue = 0;\nfor (let i = 0; i < n; i++) {\n  const order = JSON.parse(prompt());\n  const cost = order.qty * order.price;\n  revenue += cost;\n  spend.set(order.customer, (spend.get(order.customer) || 0) + cost);\n  items.add(order.item);\n  sold[order.item] = (sold[order.item] || 0) + order.qty;\n}\nfor (const pair of spend) {\n  console.log(pair[0] + \": \" + pair[1]);\n}\nconst names = [];\nfor (const item of items) {\n  names.push(item);\n}\nconsole.log(\"Items: \" + names.join(\", \"));\nlet best = \"\";\nfor (const item in sold) {\n  if (best === \"\" || sold[item] > sold[best]) {\n    best = item;\n  }\n}\nconsole.log(\"Most sold: \" + best);\nconst summary = { orders: n, customers: spend.size, revenue: revenue };\nconsole.log(JSON.stringify(summary));\n"
+  },
+  "starter": {
+   "javascript": "// Read n, then parse each order\n// Keep totals per customer in a Map, the items in a Set, and qty per item in an object\n// Print the customers, Items:, Most sold: and the JSON summary\n"
+  }
+ }
+}

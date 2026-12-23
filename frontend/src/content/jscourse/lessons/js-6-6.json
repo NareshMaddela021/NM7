@@ -1,0 +1,757 @@
+{
+ "lesson": "js-6-6",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A marks register with three lines of two marks each. A finger first picks a line, then a mark in that line, and a total is written at the end of every line."
+  },
+  "example": "A cinema seat map, a class timetable or a marks register: rows going across and columns going down, and you find a box by its row and its column.",
+  "name": "arrays inside arrays",
+  "definition": "An array whose items are arrays: each inner array is one row of a table, and grid[r][c] is the value in row r, column c.",
+  "usedIn": "Seat maps, marks registers, game boards like tic-tac-toe, and the pixels of a picture."
+ },
+ "questions": [
+  {
+   "id": "js-6-6-q1",
+   "display": "6.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Total of each student",
+   "prompt": "A teacher keeps marks in a table: one row per student, one number per subject. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the total of each row, one per line.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n70 80 90\n60 50 40\n100 0 25\n",
+     "out": "240\n150\n125"
+    },
+    {
+     "in": "1\n55\n",
+     "out": "55"
+    },
+    {
+     "in": "2\n10 20\n30 40\n",
+     "out": "30\n70"
+    },
+    {
+     "in": "2\n0 0 0\n1 2 3\n",
+     "out": "0\n6"
+    },
+    {
+     "in": "4\n35 35\n90 95\n12 8\n50 50\n",
+     "out": "70\n185\n20\n100"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "70 + 80 + 90 is 240, 60 + 50 + 40 is 150, 100 + 0 + 25 is 125."
+    },
+    {
+     "test": 1,
+     "why": "One row with one mark: 55."
+    },
+    {
+     "test": 2,
+     "why": "Each row is added on its own: 30 and 70."
+    }
+   ],
+   "hints": {
+    "idea": "Each row gets its own total, so the total starts again at 0 for every row.",
+    "approach": "Read the table into a nested array. A for..of loop over the rows, and inside it a loop over the marks.",
+    "outline": "Read the table. For each row: set total to 0, add every mark of the row, print total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "for (const row of grid): let total = 0;",
+     "Inner loop: for (const m of row), total = total + m;",
+     "Print total after the inner loop, still inside the outer one."
+    ],
+    "why": "Every value is added once. O(r * c) time and O(r * c) memory for the table of r rows and c columns."
+   },
+   "mistake": {
+    "text": "Putting let total = 0; before the outer loop.",
+    "why": "Then the second row's total also has the first row's marks in it."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nfor (const row of grid) {\n  let total = 0;\n  for (const m of row) {\n    total = total + m;\n  }\n  console.log(total);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Print the total of each row\n"
+   }
+  },
+  {
+   "id": "js-6-6-q2",
+   "display": "6.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Read one cell",
+   "prompt": "The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. The last line has a row number and a column number, separated by a space, both counting from 1. Print the value in that row and column.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n4 5 6\n7 8 9\n2 3\n",
+     "out": "9"
+    },
+    {
+     "in": "1\n42\n1 1\n",
+     "out": "42"
+    },
+    {
+     "in": "3\n1 2\n3 4\n5 6\n3 1\n",
+     "out": "5"
+    },
+    {
+     "in": "2\n10 20 30\n40 50 60\n1 3\n",
+     "out": "30"
+    },
+    {
+     "in": "2\n-1 -2\n-3 -4\n2 2\n",
+     "out": "-4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row 2 is 7 8 9; its third value is 9."
+    },
+    {
+     "test": 1,
+     "why": "The only value."
+    },
+    {
+     "test": 2,
+     "why": "Row 3 is 5 6; its first value is 5."
+    }
+   ],
+   "hints": {
+    "idea": "Places in arrays count from 0, but these numbers count from 1.",
+    "approach": "grid[r - 1][c - 1].",
+    "outline": "Read the table. Read the last line and split it into r and c as numbers. Print the value at row r - 1, column c - 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "const rc = prompt().split(\" \"); then r = Number(rc[0]) and c = Number(rc[1]).",
+     "Print grid[r - 1][c - 1]."
+    ],
+    "why": "Reading one value by its places is one step; reading the table is O(r * c). O(r * c) time and O(r * c) memory."
+   },
+   "mistake": {
+    "text": "Printing grid[r][c].",
+    "why": "That is one row and one column too far: row 2 counting from 1 is place 1."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nconst rc = prompt().split(\" \");\nconst r = Number(rc[0]);\nconst c = Number(rc[1]);\nconsole.log(grid[r - 1][c - 1]);\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Read the row and column (from 1) and print that value\n"
+   }
+  },
+  {
+   "id": "js-6-6-q3",
+   "display": "6.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Total sales",
+   "prompt": "A shop writes its daily sales in rupees in a table: one row per week. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the total of all the sales.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n100 200 300\n50 50 50\n",
+     "out": "750"
+    },
+    {
+     "in": "1\n999\n",
+     "out": "999"
+    },
+    {
+     "in": "3\n1 1\n1 1\n1 1\n",
+     "out": "6"
+    },
+    {
+     "in": "2\n0 0\n0 0\n",
+     "out": "0"
+    },
+    {
+     "in": "2\n1200 3400 560 780 90 1000 2500\n300 0 4500 120 60 700 1800\n",
+     "out": "17010"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "600 in the first week and 150 in the second: 750."
+    },
+    {
+     "test": 1,
+     "why": "One sale of 999."
+    },
+    {
+     "test": 2,
+     "why": "Six values of 1: 6."
+    }
+   ],
+   "hints": {
+    "idea": "One total for the whole table, so it starts at 0 once, before all the loops.",
+    "approach": "A loop over the rows with a loop over the values inside it.",
+    "outline": "Read the table. Start total at 0. Add every value of every row. Print total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "let total = 0; before the loops.",
+     "for each row, for each value: total = total + value.",
+     "Print total after both loops."
+    ],
+    "why": "Every value is added once. O(r * c) time and O(r * c) memory."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nlet total = 0;\nfor (const row of grid) {\n  for (const x of row) {\n    total = total + x;\n  }\n}\nconsole.log(total);\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Print the total of every value\n"
+   }
+  },
+  {
+   "id": "js-6-6-q4",
+   "display": "6.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Hottest of each day",
+   "prompt": "A table has the temperatures of some cities: one row per day, one number per city. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the highest temperature of each day, one per line.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n31 35 29\n28 27 33\n",
+     "out": "35\n33"
+    },
+    {
+     "in": "1\n-5\n",
+     "out": "-5"
+    },
+    {
+     "in": "3\n10 10\n-2 -8\n40 41\n",
+     "out": "10\n-2\n41"
+    },
+    {
+     "in": "2\n0\n7\n",
+     "out": "0\n7"
+    },
+    {
+     "in": "1\n12 45 33 45 8\n",
+     "out": "45"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "35 is the highest on day 1, 33 on day 2."
+    },
+    {
+     "test": 1,
+     "why": "One city, one day: -5."
+    },
+    {
+     "test": 2,
+     "why": "Each row on its own: 10, then -2, then 41."
+    }
+   ],
+   "hints": {
+    "idea": "For each row, find its biggest value.",
+    "approach": "Start best at the row's first value, row[0], and use Math.max in the inner loop.",
+    "outline": "Read the table. For each row: set best to row[0], then for each value best = Math.max(best, value). Print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "for (const row of grid): let best = row[0];",
+     "Inner loop: best = Math.max(best, t);",
+     "Print best for each row."
+    ],
+    "why": "Every value is looked at once. O(r * c) time and O(r * c) memory."
+   },
+   "mistake": {
+    "text": "Starting best at 0.",
+    "why": "A day where every city is below zero would show 0, which no city had."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nfor (const row of grid) {\n  let best = row[0];\n  for (const t of row) {\n    best = Math.max(best, t);\n  }\n  console.log(best);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Print the highest value of each row\n"
+   }
+  },
+  {
+   "id": "js-6-6-q5",
+   "display": "6.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Subject totals",
+   "prompt": "Marks are in a table: one row per student and one column per subject, and every row has the same number of marks. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the total of each column (each subject), on one line separated by spaces.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n70 80\n60 90\n50 100\n",
+     "out": "180 270"
+    },
+    {
+     "in": "1\n10 20 30\n",
+     "out": "10 20 30"
+    },
+    {
+     "in": "2\n5\n6\n",
+     "out": "11"
+    },
+    {
+     "in": "2\n0 0 0\n0 0 1\n",
+     "out": "0 0 1"
+    },
+    {
+     "in": "4\n1 2 3\n4 5 6\n7 8 9\n10 11 12\n",
+     "out": "22 26 30"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "70 + 60 + 50 is 180 and 80 + 90 + 100 is 270."
+    },
+    {
+     "test": 1,
+     "why": "One student: each column total is that mark."
+    },
+    {
+     "test": 2,
+     "why": "One subject: 5 + 6 is 11."
+    }
+   ],
+   "hints": {
+    "idea": "A column is the same place c in every row.",
+    "approach": "The outer loop goes over the columns c, the inner loop over the rows r, adding grid[r][c].",
+    "outline": "Read the table. For each column c from 0 to grid[0].length - 1: add grid[r][c] for every row r, and push the total into an array. Print the array joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "const totals = [];",
+     "for (let c = 0; c < grid[0].length; c++): let t = 0; for each r, t = t + grid[r][c]; then totals.push(t);",
+     "Print totals.join(\" \")."
+    ],
+    "why": "Every value is added once. O(r * c) time and O(r * c) memory."
+   },
+   "mistake": {
+    "text": "Looping over rows outside and columns inside, and printing inside.",
+    "why": "That gives row totals. For a column total, the column must stay the same while r changes."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nconst totals = [];\nfor (let c = 0; c < grid[0].length; c++) {\n  let t = 0;\n  for (let r = 0; r < grid.length; r++) {\n    t = t + grid[r][c];\n  }\n  totals.push(t);\n}\nconsole.log(totals.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Print the total of each column\n"
+   }
+  },
+  {
+   "id": "js-6-6-q6",
+   "display": "6.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Diagonal sum",
+   "prompt": "Read a square table: it has as many columns as rows. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the sum of the values on the diagonal from the top left to the bottom right.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n1 2 3\n4 5 6\n7 8 9\n",
+     "out": "15"
+    },
+    {
+     "in": "1\n8\n",
+     "out": "8"
+    },
+    {
+     "in": "2\n10 0\n0 20\n",
+     "out": "30"
+    },
+    {
+     "in": "2\n-1 5\n5 -1\n",
+     "out": "-2"
+    },
+    {
+     "in": "4\n1 0 0 0\n0 2 0 0\n0 0 3 0\n0 0 0 4\n",
+     "out": "10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The diagonal is 1, 5 and 9: 15."
+    },
+    {
+     "test": 1,
+     "why": "One value is its own diagonal."
+    },
+    {
+     "test": 2,
+     "why": "10 + 20 is 30."
+    }
+   ],
+   "hints": {
+    "idea": "On the diagonal the row and the column are the same number.",
+    "approach": "One loop is enough: i from 0, adding grid[i][i].",
+    "outline": "Read the table. Start sum at 0. For each i, add grid[i][i]. Print sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "let sum = 0;",
+     "for (let i = 0; i < grid.length; i++), sum = sum + grid[i][i];",
+     "Print sum."
+    ],
+    "why": "Reading the table is O(n * n); the sum is n steps. O(n * n) time and O(n * n) memory."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nlet sum = 0;\nfor (let i = 0; i < grid.length; i++) {\n  sum = sum + grid[i][i];\n}\nconsole.log(sum);\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Print the sum of the diagonal values\n"
+   }
+  },
+  {
+   "id": "js-6-6-q7",
+   "display": "6.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Free seats",
+   "prompt": "A bus has rows of seats; 0 is a free seat and 1 is booked. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print Row, its number from 1, a colon, and how many seats in it are free, like Row 1: 2 free, one line per row. Then print Total free: and the free seats in the whole bus.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n1 0 0 1\n0 0 0 0\n",
+     "out": "Row 1: 2 free\nRow 2: 4 free\nTotal free: 6"
+    },
+    {
+     "in": "1\n1\n",
+     "out": "Row 1: 0 free\nTotal free: 0"
+    },
+    {
+     "in": "3\n1 1\n0 1\n1 0\n",
+     "out": "Row 1: 0 free\nRow 2: 1 free\nRow 3: 1 free\nTotal free: 2"
+    },
+    {
+     "in": "1\n0 0 0\n",
+     "out": "Row 1: 3 free\nTotal free: 3"
+    },
+    {
+     "in": "2\n1 1 1\n1 1 1\n",
+     "out": "Row 1: 0 free\nRow 2: 0 free\nTotal free: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row 1 has two 0s and row 2 has four: 6 in all."
+    },
+    {
+     "test": 1,
+     "why": "The only seat is booked."
+    },
+    {
+     "test": 2,
+     "why": "Each of rows 2 and 3 has one free seat."
+    }
+   ],
+   "hints": {
+    "idea": "Count the 0s of each row, and also keep a count for the whole bus.",
+    "approach": "Two counters: one that starts at 0 for each row, and one that starts at 0 once.",
+    "outline": "Read the table. Start all at 0. For each row r: count its 0s, print Row r + 1, add the count to all. Print Total free."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "let all = 0; before the outer loop.",
+     "For each r: let free = 0; count the 0s of grid[r]; print \"Row \" + (r + 1) + \": \" + free + \" free\"; all = all + free;",
+     "Print \"Total free: \" + all."
+    ],
+    "why": "Every seat is checked once. O(r * c) time and O(r * c) memory."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nlet all = 0;\nfor (let r = 0; r < grid.length; r++) {\n  let free = 0;\n  for (const s of grid[r]) {\n    if (s === 0) {\n      free++;\n    }\n  }\n  console.log(\"Row \" + (r + 1) + \": \" + free + \" free\");\n  all = all + free;\n}\nconsole.log(\"Total free: \" + all);\n"
+   },
+   "starter": {
+    "javascript": "// Read the seats into an array of rows\n// Print the free seats of each row, then the total\n"
+   }
+  },
+  {
+   "id": "js-6-6-q8",
+   "display": "6.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Turn the table",
+   "prompt": "Read a table where every row has the same number of numbers. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the table turned on its side: the first column becomes the first row, the second column the second row, and so on. Print each new row on its own line, with its numbers separated by spaces.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n1 2 3\n4 5 6\n",
+     "out": "1 4\n2 5\n3 6"
+    },
+    {
+     "in": "1\n7 8 9\n",
+     "out": "7\n8\n9"
+    },
+    {
+     "in": "3\n1\n2\n3\n",
+     "out": "1 2 3"
+    },
+    {
+     "in": "2\n5 6\n7 8\n",
+     "out": "5 7\n6 8"
+    },
+    {
+     "in": "1\n42\n",
+     "out": "42"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Column 1 is 1 4, column 2 is 2 5, column 3 is 3 6."
+    },
+    {
+     "test": 1,
+     "why": "One row of three becomes three rows of one."
+    },
+    {
+     "test": 2,
+     "why": "One column of three becomes one row: 1 2 3."
+    }
+   ],
+   "hints": {
+    "idea": "Each new row is one old column: the same place c in every old row.",
+    "approach": "An outer loop over the columns c, an inner loop over the rows r, pushing grid[r][c] into a new row.",
+    "outline": "Read the table. For each c from 0 to the number of columns minus 1: make a new array of grid[r][c] for every r, and print it joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "for (let c = 0; c < grid[0].length; c++): const line = [];",
+     "for each r: line.push(grid[r][c]);",
+     "Print line.join(\" \")."
+    ],
+    "why": "Every value is copied once. O(r * c) time and O(r * c) memory."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nfor (let c = 0; c < grid[0].length; c++) {\n  const line = [];\n  for (let r = 0; r < grid.length; r++) {\n    line.push(grid[r][c]);\n  }\n  console.log(line.join(\" \"));\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the table into an array of rows\n// Print each column as a row\n"
+   }
+  },
+  {
+   "id": "js-6-6-q9",
+   "display": "6.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Mirror table",
+   "prompt": "Read a square table: it has as many columns as rows. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. A table is a mirror when the value in row r, column c is always the same as the value in row c, column r. Print Yes if it is a mirror, else No.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n1 2 3\n2 5 6\n3 6 9\n",
+     "out": "Yes"
+    },
+    {
+     "in": "2\n1 2\n3 1\n",
+     "out": "No"
+    },
+    {
+     "in": "1\n7\n",
+     "out": "Yes"
+    },
+    {
+     "in": "2\n0 0\n0 0\n",
+     "out": "Yes"
+    },
+    {
+     "in": "3\n1 4 5\n4 2 6\n5 7 3\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row 1 column 2 and row 2 column 1 are both 2, and so on for every pair."
+    },
+    {
+     "test": 1,
+     "why": "Row 1 column 2 is 2 but row 2 column 1 is 3."
+    },
+    {
+     "test": 2,
+     "why": "One value is always a mirror of itself."
+    }
+   ],
+   "hints": {
+    "idea": "Compare grid[r][c] with grid[c][r] for every r and c. One pair that differs is enough for No.",
+    "approach": "A loop inside a loop over r and c, and a box ok that starts as true.",
+    "outline": "Read the table. Set ok to true. For every r and c, if grid[r][c] !== grid[c][r], set ok to false. Print Yes or No."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "let ok = true;",
+     "for r, for c: if (grid[r][c] !== grid[c][r]) ok = false;",
+     "Print Yes if ok, else No."
+    ],
+    "why": "Every pair of places is checked. O(n * n) time and O(n * n) memory for the table."
+   },
+   "mistake": {
+    "text": "Comparing grid[r][c] with grid[r][c].",
+    "why": "That is the same value with itself, so it always says Yes. Swap the places: grid[c][r]."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nlet ok = true;\nfor (let r = 0; r < grid.length; r++) {\n  for (let c = 0; c < grid.length; c++) {\n    if (grid[r][c] !== grid[c][r]) {\n      ok = false;\n    }\n  }\n}\nif (ok) {\n  console.log(\"Yes\");\n} else {\n  console.log(\"No\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the square table into an array of rows\n// Print Yes if it is a mirror, else No\n"
+   }
+  },
+  {
+   "id": "js-6-6-q10",
+   "display": "6.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Best 2 by 2 block",
+   "prompt": "A farm is shown as a table of the kilos of rice grown on each plot. It has at least 2 rows and 2 columns, and every row has the same number of numbers. The first line has the number of rows (at least 1). Each next line is one row, with its numbers separated by spaces. Print the biggest total of any 2 by 2 block of plots next to each other.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n1 2 3\n4 5 6\n7 8 9\n",
+     "out": "28"
+    },
+    {
+     "in": "2\n1 1\n1 1\n",
+     "out": "4"
+    },
+    {
+     "in": "2\n10 0 0\n0 0 50\n",
+     "out": "50"
+    },
+    {
+     "in": "3\n0 0\n9 9\n9 9\n",
+     "out": "36"
+    },
+    {
+     "in": "2\n-1 -2 -3\n-4 -5 -6\n",
+     "out": "-12"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The bottom right block is 5 + 6 + 8 + 9 = 28, the biggest."
+    },
+    {
+     "test": 1,
+     "why": "Only one block: 4."
+    },
+    {
+     "test": 2,
+     "why": "The left block is 10 and the right block is 50."
+    }
+   ],
+   "hints": {
+    "idea": "A block is fixed by its top left plot, at row r and column c. It also has r, c + 1, r + 1, c and r + 1, c + 1.",
+    "approach": "Loops over r up to the second last row and c up to the second last column. Start best at the first block's total.",
+    "outline": "Read the table. Set best to the total of the block at 0, 0. For every r and c where a block fits, add its four values and keep the biggest with Math.max. Print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows. For each row, split the line, turn the pieces into numbers with a loop, and push the row into grid.",
+     "let best = grid[0][0] + grid[0][1] + grid[1][0] + grid[1][1];",
+     "for r from 0 while r < grid.length - 1, for c from 0 while c < grid[0].length - 1: the block total is grid[r][c] + grid[r][c + 1] + grid[r + 1][c] + grid[r + 1][c + 1].",
+     "best = Math.max(best, total); print best."
+    ],
+    "why": "Each block takes 4 additions, and there are about r * c blocks. O(r * c) time and O(r * c) memory."
+   },
+   "mistake": {
+    "text": "Letting r go up to the last row.",
+    "why": "Then grid[r + 1] does not exist and the program stops with a TypeError. A block needs a row below it."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst grid = [];\nfor (let r = 0; r < rows; r++) {\n  const parts = prompt().split(\" \");\n  const row = [];\n  for (const p of parts) {\n    row.push(Number(p));\n  }\n  grid.push(row);\n}\nlet best = grid[0][0] + grid[0][1] + grid[1][0] + grid[1][1];\nfor (let r = 0; r < grid.length - 1; r++) {\n  for (let c = 0; c < grid[0].length - 1; c++) {\n    const total = grid[r][c] + grid[r][c + 1] + grid[r + 1][c] + grid[r + 1][c + 1];\n    best = Math.max(best, total);\n  }\n}\nconsole.log(best);\n"
+   },
+   "starter": {
+    "javascript": "// Read the farm into an array of rows\n// Print the biggest total of a 2 by 2 block\n"
+   }
+  },
+  {
+   "id": "js-6-6-q11",
+   "display": "Assignment 6.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Cinema booking",
+   "prompt": "A small cinema hall is shown row by row: . is a free seat and X is booked. The first line has the number of rows, and each next line is one row of seats written together, like ..X. (every row has the same number of seats). The last line has a row number and a seat number, separated by a space, both counting from 1: a seat to book. If it is free, book it and print Booked row r seat s; else print Row r seat s is taken. Then print the hall again, one row per line. Then print Free seats: and the number of free seats left.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\n..X.\nXX..\n1 2\n",
+     "out": "Booked row 1 seat 2\n.XX.\nXX..\nFree seats: 4"
+    },
+    {
+     "in": "2\n..X.\nXX..\n1 3\n",
+     "out": "Row 1 seat 3 is taken\n..X.\nXX..\nFree seats: 5"
+    },
+    {
+     "in": "1\n.\n1 1\n",
+     "out": "Booked row 1 seat 1\nX\nFree seats: 0"
+    },
+    {
+     "in": "3\nXX\nXX\nX.\n3 1\n",
+     "out": "Row 3 seat 1 is taken\nXX\nXX\nX.\nFree seats: 1"
+    },
+    {
+     "in": "2\n.....\n.....\n2 5\n",
+     "out": "Booked row 2 seat 5\n.....\n....X\nFree seats: 9"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row 1 seat 2 is free, so it becomes X. 4 seats are still free."
+    },
+    {
+     "test": 1,
+     "why": "Row 1 seat 3 is already X: taken. Nothing changes, so 5 seats are free."
+    },
+    {
+     "test": 2,
+     "why": "The one seat is booked; none are left."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the hall as an array of rows, each row an array of single characters, so one seat can be changed.",
+    "approach": "split(\"\") turns a row like ..X. into [\".\", \".\", \"X\", \".\"]; join(\"\") turns it back. hall[r - 1][s - 1] is the seat.",
+    "outline": "Read the rows into hall with split(\"\"). Read r and s. If hall[r - 1][s - 1] is \".\", set it to \"X\" and print Booked, else print taken. Print each row joined with \"\". Count the \".\" seats with a loop inside a loop and print Free seats."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the number of rows, then push prompt().split(\"\") for each row into hall.",
+     "Read the last line and turn its two parts into numbers r and s.",
+     "If hall[r - 1][s - 1] === \".\", set it to \"X\" and print the Booked line; else print the taken line.",
+     "Print each row with row.join(\"\"), counting the \".\" seats as you go; then print Free seats."
+    ],
+    "why": "Each seat is looked at a few times. O(r * c) time and O(r * c) memory for the hall."
+   },
+   "mistake": {
+    "text": "Keeping each row as a text and trying hall[r][c] = \"X\".",
+    "why": "A text cannot be changed one character at a time, so the seat would not become X. Split each row into an array of characters first."
+   },
+   "solution": {
+    "javascript": "const rows = Number(prompt());\nconst hall = [];\nfor (let r = 0; r < rows; r++) {\n  hall.push(prompt().split(\"\"));\n}\nconst want = prompt().split(\" \");\nconst r = Number(want[0]);\nconst s = Number(want[1]);\nif (hall[r - 1][s - 1] === \".\") {\n  hall[r - 1][s - 1] = \"X\";\n  console.log(\"Booked row \" + r + \" seat \" + s);\n} else {\n  console.log(\"Row \" + r + \" seat \" + s + \" is taken\");\n}\nlet free = 0;\nfor (const row of hall) {\n  console.log(row.join(\"\"));\n  for (const seat of row) {\n    if (seat === \".\") {\n      free++;\n    }\n  }\n}\nconsole.log(\"Free seats: \" + free);\n"
+   },
+   "starter": {
+    "javascript": "// Read the hall into an array of rows of seats\n// Book the seat if it is free, then print the hall and the free seats\n"
+   }
+  }
+ ]
+}

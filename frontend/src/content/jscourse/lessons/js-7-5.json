@@ -1,0 +1,766 @@
+{
+ "lesson": "js-7-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An object box with name Asha and marks 82 on one side, and the line of text {\"name\":\"Asha\",\"marks\":82} on the other. parse carries the text into the box; stringify carries the box out as text."
+  },
+  "example": "A railway app on Ravi's phone asks the server for his booking. The server cannot send an object down the wire, only text, so it sends the booking written as text, and the app turns it back into an object to show the seats.",
+  "name": "JSON",
+  "definition": "A way to write objects and arrays as plain text. JSON.parse turns the text into an object; JSON.stringify turns an object into the text.",
+  "usedIn": "Every app that talks to a server, saving settings in the browser, config files, and data shared between programs."
+ },
+ "questions": [
+  {
+   "id": "js-7-5-q1",
+   "display": "7.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Read a student",
+   "prompt": "Read one line of JSON with a name and an age, like {\"name\":\"Ravi\",\"age\":19}. Print the name, then is, then the age, like Ravi is 19.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Ravi\",\"age\":19}\n",
+     "out": "Ravi is 19"
+    },
+    {
+     "in": "{\"name\":\"Asha\",\"age\":20}\n",
+     "out": "Asha is 20"
+    },
+    {
+     "in": "{\"age\":18,\"name\":\"Priya\"}\n",
+     "out": "Priya is 18"
+    },
+    {
+     "in": "{\"name\":\"K\",\"age\":0}\n",
+     "out": "K is 0"
+    },
+    {
+     "in": "{\"name\":\"Lakshmi Narayana\",\"age\":100}\n",
+     "out": "Lakshmi Narayana is 100"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After parse, name is Ravi and age is 19."
+    },
+    {
+     "test": 1,
+     "why": "The same shape with other values."
+    },
+    {
+     "test": 2,
+     "why": "The keys come in another order, but you read them by name, so it does not matter."
+    }
+   ],
+   "hints": {
+    "idea": "The line is text. Turn it into an object first.",
+    "approach": "JSON.parse, then a dot for each key.",
+    "outline": "Parse the line. Print the name, the word is and the age."
+   },
+   "tutorial": {
+    "steps": [
+     "const student = JSON.parse(prompt());",
+     "student.name and student.age are the two values.",
+     "Join them with \" is \"."
+    ],
+    "why": "One parse of a short line. O(n) time and O(n) memory for the line."
+   },
+   "mistake": {
+    "text": "const student = prompt(); without parse.",
+    "why": "student is text, so student.name is undefined."
+   },
+   "solution": {
+    "javascript": "const student = JSON.parse(prompt());\nconsole.log(student.name + \" is \" + student.age);\n"
+   },
+   "starter": {
+    "javascript": "// Read the line and turn it into an object\n// Print the name, is, and the age\n"
+   }
+  },
+  {
+   "id": "js-7-5-q2",
+   "display": "7.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Make a JSON line",
+   "prompt": "Read a name on line one and a mark on line two. Print one line of JSON with the keys name and mark, the mark as a number, like {\"name\":\"Asha\",\"mark\":82}.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n82\n",
+     "out": "{\"name\":\"Asha\",\"mark\":82}"
+    },
+    {
+     "in": "Ravi Kumar\n75\n",
+     "out": "{\"name\":\"Ravi Kumar\",\"mark\":75}"
+    },
+    {
+     "in": "Priya\n0\n",
+     "out": "{\"name\":\"Priya\",\"mark\":0}"
+    },
+    {
+     "in": "K\n100\n",
+     "out": "{\"name\":\"K\",\"mark\":100}"
+    },
+    {
+     "in": "Sai\n7.5\n",
+     "out": "{\"name\":\"Sai\",\"mark\":7.5}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The name is text, so it gets double quotes; 82 is a number, so it does not."
+    },
+    {
+     "test": 1,
+     "why": "The space in the name stays inside the quotes."
+    },
+    {
+     "test": 2,
+     "why": "A mark of 0 is still a number."
+    }
+   ],
+   "hints": {
+    "idea": "Do not build the quotes yourself: make an object and let JavaScript write the text.",
+    "approach": "An object with two keys, Number() and JSON.stringify.",
+    "outline": "Read the name. Read the mark as a number. Make an object with name and mark. Print JSON.stringify of it."
+   },
+   "tutorial": {
+    "steps": [
+     "const record = { name: name, mark: mark };",
+     "mark must be Number(prompt()), else it would be written as \"82\" with quotes.",
+     "console.log(JSON.stringify(record));"
+    ],
+    "why": "A short object written once. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Reading the mark without Number().",
+    "why": "Then it is text and stringify writes \"mark\":\"82\", with quotes."
+   },
+   "solution": {
+    "javascript": "const name = prompt();\nconst mark = Number(prompt());\nconst record = { name: name, mark: mark };\nconsole.log(JSON.stringify(record));\n"
+   },
+   "starter": {
+    "javascript": "// Read the name and the mark\n// Make an object and print it as JSON text\n"
+   }
+  },
+  {
+   "id": "js-7-5-q3",
+   "display": "7.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bill line",
+   "prompt": "Read one line of JSON with an item, its price and a quantity, like {\"item\":\"pen\",\"price\":10,\"qty\":3}. Print the item, a colon and a space, then price times quantity, like pen: 30.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"item\":\"pen\",\"price\":10,\"qty\":3}\n",
+     "out": "pen: 30"
+    },
+    {
+     "in": "{\"item\":\"notebook\",\"price\":45,\"qty\":2}\n",
+     "out": "notebook: 90"
+    },
+    {
+     "in": "{\"item\":\"bag\",\"price\":500,\"qty\":1}\n",
+     "out": "bag: 500"
+    },
+    {
+     "in": "{\"item\":\"eraser\",\"price\":5,\"qty\":0}\n",
+     "out": "eraser: 0"
+    },
+    {
+     "in": "{\"item\":\"rice bag\",\"price\":1250,\"qty\":40}\n",
+     "out": "rice bag: 50000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 times 3 is 30."
+    },
+    {
+     "test": 1,
+     "why": "45 times 2 is 90."
+    },
+    {
+     "test": 2,
+     "why": "One bag costs 500."
+    }
+   ],
+   "hints": {
+    "idea": "After parse, price and qty are already numbers.",
+    "approach": "JSON.parse and the * operator.",
+    "outline": "Parse the line. Print the item, \": \", and price * qty."
+   },
+   "tutorial": {
+    "steps": [
+     "const order = JSON.parse(prompt());",
+     "order.price * order.qty is the cost.",
+     "Join the item and the cost with \": \"."
+    ],
+    "why": "One parse and one multiplication. O(n) time and O(n) memory for the line."
+   },
+   "solution": {
+    "javascript": "const order = JSON.parse(prompt());\nconsole.log(order.item + \": \" + order.price * order.qty);\n"
+   },
+   "starter": {
+    "javascript": "// Read the order and parse it\n// Print the item and the cost\n"
+   }
+  },
+  {
+   "id": "js-7-5-q4",
+   "display": "7.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Subjects",
+   "prompt": "Read one line of JSON with a name and an array of subjects (at least one), like {\"name\":\"Asha\",\"subjects\":[\"Maths\",\"Physics\"]}. Print three lines: Name: and the name, Count: and the number of subjects, and the subjects joined with a comma and a space.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Asha\",\"subjects\":[\"Maths\",\"Physics\"]}\n",
+     "out": "Name: Asha\nCount: 2\nMaths, Physics"
+    },
+    {
+     "in": "{\"name\":\"Ravi\",\"subjects\":[\"Telugu\",\"English\",\"Chemistry\"]}\n",
+     "out": "Name: Ravi\nCount: 3\nTelugu, English, Chemistry"
+    },
+    {
+     "in": "{\"name\":\"Kiran\",\"subjects\":[\"Biology\"]}\n",
+     "out": "Name: Kiran\nCount: 1\nBiology"
+    },
+    {
+     "in": "{\"name\":\"Priya\",\"subjects\":[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\"]}\n",
+     "out": "Name: Priya\nCount: 6\nA, B, C, D, E, F"
+    },
+    {
+     "in": "{\"subjects\":[\"Maths\",\"Maths\"],\"name\":\"Sai\"}\n",
+     "out": "Name: Sai\nCount: 2\nMaths, Maths"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "subjects is an array of 2 texts."
+    },
+    {
+     "test": 1,
+     "why": "Three subjects, joined with \", \"."
+    },
+    {
+     "test": 2,
+     "why": "One subject: no comma at all."
+    }
+   ],
+   "hints": {
+    "idea": "JSON can hold an array. After parse it is a real array.",
+    "approach": "JSON.parse, .length and join.",
+    "outline": "Parse the line. Print the name, the array's length, and the array joined with \", \"."
+   },
+   "tutorial": {
+    "steps": [
+     "const data = JSON.parse(prompt());",
+     "data.subjects is an array: data.subjects.length counts it.",
+     "data.subjects.join(\", \") puts a comma and a space between items."
+    ],
+    "why": "One parse and one join. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const data = JSON.parse(prompt());\nconsole.log(\"Name: \" + data.name);\nconsole.log(\"Count: \" + data.subjects.length);\nconsole.log(data.subjects.join(\", \"));\n"
+   },
+   "starter": {
+    "javascript": "// Parse the line\n// Print Name:, Count: and the subjects\n"
+   }
+  },
+  {
+   "id": "js-7-5-q5",
+   "display": "7.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Numbers in JSON",
+   "prompt": "Read one line that is a JSON array of whole numbers (at least one), like [4,8,15]. Print three lines: Count: and how many numbers, Sum: and their total, Largest: and the largest number.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "[4,8,15]\n",
+     "out": "Count: 3\nSum: 27\nLargest: 15"
+    },
+    {
+     "in": "[10]\n",
+     "out": "Count: 1\nSum: 10\nLargest: 10"
+    },
+    {
+     "in": "[-5,-2,-9]\n",
+     "out": "Count: 3\nSum: -16\nLargest: -2"
+    },
+    {
+     "in": "[0,0,0]\n",
+     "out": "Count: 3\nSum: 0\nLargest: 0"
+    },
+    {
+     "in": "[100000,250000,1]\n",
+     "out": "Count: 3\nSum: 350001\nLargest: 250000"
+    },
+    {
+     "in": "[3, 7, 2]\n",
+     "out": "Count: 3\nSum: 12\nLargest: 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 numbers, 4 + 8 + 15 = 27, largest 15."
+    },
+    {
+     "test": 1,
+     "why": "One number is the count, the sum and the largest."
+    },
+    {
+     "test": 2,
+     "why": "All negative: the largest is -2, the one closest to 0."
+    }
+   ],
+   "hints": {
+    "idea": "JSON.parse gives a real array of numbers: no split and no Number() needed.",
+    "approach": "JSON.parse, a for..of loop, Math.max.",
+    "outline": "Parse the line. Start the sum at 0 and the largest at the first item. Walk the array, adding each and keeping the larger. Print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "const nums = JSON.parse(prompt());",
+     "let largest = nums[0]; so negative arrays work.",
+     "In the loop: sum += x; largest = Math.max(largest, x);",
+     "Count is nums.length."
+    ],
+    "why": "One pass over the numbers. O(n) time and O(n) memory for the array."
+   },
+   "mistake": {
+    "text": "Starting largest at 0.",
+    "why": "For [-5,-2,-9] it would print 0, which is not in the array. Start at nums[0]."
+   },
+   "solution": {
+    "javascript": "const nums = JSON.parse(prompt());\nlet sum = 0;\nlet largest = nums[0];\nfor (const x of nums) {\n  sum += x;\n  largest = Math.max(largest, x);\n}\nconsole.log(\"Count: \" + nums.length);\nconsole.log(\"Sum: \" + sum);\nconsole.log(\"Largest: \" + largest);\n"
+   },
+   "starter": {
+    "javascript": "// Parse the array\n// Find the count, the sum and the largest\n"
+   }
+  },
+  {
+   "id": "js-7-5-q6",
+   "display": "7.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Bonus marks",
+   "prompt": "Read one line of JSON with a name and marks, like {\"name\":\"Ravi\",\"marks\":30}. Add 5 bonus marks, but never more than 100. Then add a key passed: true if the new marks are 35 or more, else false. Print the record as one line of JSON.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Ravi\",\"marks\":30}\n",
+     "out": "{\"name\":\"Ravi\",\"marks\":35,\"passed\":true}"
+    },
+    {
+     "in": "{\"name\":\"Asha\",\"marks\":97}\n",
+     "out": "{\"name\":\"Asha\",\"marks\":100,\"passed\":true}"
+    },
+    {
+     "in": "{\"name\":\"Kiran\",\"marks\":10}\n",
+     "out": "{\"name\":\"Kiran\",\"marks\":15,\"passed\":false}"
+    },
+    {
+     "in": "{\"name\":\"Sai\",\"marks\":0}\n",
+     "out": "{\"name\":\"Sai\",\"marks\":5,\"passed\":false}"
+    },
+    {
+     "in": "{\"name\":\"Priya\",\"marks\":100}\n",
+     "out": "{\"name\":\"Priya\",\"marks\":100,\"passed\":true}"
+    },
+    {
+     "in": "{\"name\":\"Ram\",\"marks\":29}\n",
+     "out": "{\"name\":\"Ram\",\"marks\":34,\"passed\":false}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30 + 5 = 35, which passes. The new key passed comes last."
+    },
+    {
+     "test": 1,
+     "why": "97 + 5 would be 102, so it stops at 100."
+    },
+    {
+     "test": 2,
+     "why": "10 + 5 = 15 is below 35, so passed is false."
+    }
+   ],
+   "hints": {
+    "idea": "Parse, change the object, then stringify it back.",
+    "approach": "JSON.parse, Math.min, a comparison, JSON.stringify.",
+    "outline": "Parse the line. Set marks to the smaller of marks + 5 and 100. Set passed to marks >= 35. Print JSON.stringify of the object."
+   },
+   "tutorial": {
+    "steps": [
+     "const student = JSON.parse(prompt());",
+     "student.marks = Math.min(student.marks + 5, 100);",
+     "student.passed = student.marks >= 35; adds a new key with true or false.",
+     "stringify writes true and false without quotes."
+    ],
+    "why": "A few steps on one small object. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Checking passed before adding the bonus.",
+    "why": "Ravi with 30 would get false, but after the bonus he has 35 and passes."
+   },
+   "solution": {
+    "javascript": "const student = JSON.parse(prompt());\nstudent.marks = Math.min(student.marks + 5, 100);\nstudent.passed = student.marks >= 35;\nconsole.log(JSON.stringify(student));\n"
+   },
+   "starter": {
+    "javascript": "// Parse the record\n// Add the bonus and the passed key\n// Print the record as JSON\n"
+   }
+  },
+  {
+   "id": "js-7-5-q7",
+   "display": "7.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pretty print",
+   "prompt": "Read one line of JSON that is an object. Print it again over many lines, with 2 spaces before each key, the way JSON.stringify writes it when you ask for 2 spaces.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Asha\",\"city\":\"Pune\"}\n",
+     "out": "{\n  \"name\": \"Asha\",\n  \"city\": \"Pune\"\n}"
+    },
+    {
+     "in": "{\"train\":12727,\"from\":\"Hyderabad\",\"to\":\"Vizag\"}\n",
+     "out": "{\n  \"train\": 12727,\n  \"from\": \"Hyderabad\",\n  \"to\": \"Vizag\"\n}"
+    },
+    {
+     "in": "{\"name\":\"Ravi\",\"marks\":[80,75]}\n",
+     "out": "{\n  \"name\": \"Ravi\",\n  \"marks\": [\n    80,\n    75\n  ]\n}"
+    },
+    {
+     "in": "{}\n",
+     "out": "{}"
+    },
+    {
+     "in": "{\"ok\":true,\"note\":null}\n",
+     "out": "{\n  \"ok\": true,\n  \"note\": null\n}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each key goes on its own line with 2 spaces in front, between { and }."
+    },
+    {
+     "test": 1,
+     "why": "Numbers stay without quotes."
+    },
+    {
+     "test": 2,
+     "why": "An array inside is spread over lines too, its items 4 spaces in."
+    }
+   ],
+   "hints": {
+    "idea": "stringify takes two more values: what to keep and how many spaces.",
+    "approach": "JSON.parse, then JSON.stringify(data, null, 2).",
+    "outline": "Parse the line into an object. Print JSON.stringify of it with null and 2."
+   },
+   "tutorial": {
+    "steps": [
+     "const data = JSON.parse(prompt());",
+     "In JSON.stringify(data, null, 2), null means keep every key and 2 is the number of spaces.",
+     "Print what it gives: one text with line breaks in it."
+    ],
+    "why": "Each character is written once. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing JSON.stringify(data, 2).",
+    "why": "The second value must be null; the number of spaces is the third."
+   },
+   "solution": {
+    "javascript": "const data = JSON.parse(prompt());\nconsole.log(JSON.stringify(data, null, 2));\n"
+   },
+   "starter": {
+    "javascript": "// Parse the line\n// Print it with 2 spaces\n"
+   }
+  },
+  {
+   "id": "js-7-5-q8",
+   "display": "7.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Keys and values",
+   "prompt": "Read one line of JSON that is an object whose values are texts or numbers. For each key, in order, print the key and its value with \" = \" between them, like name = Asha. Then print Keys: and the number of keys.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Asha\",\"age\":20,\"city\":\"Pune\"}\n",
+     "out": "name = Asha\nage = 20\ncity = Pune\nKeys: 3"
+    },
+    {
+     "in": "{\"pin\":\"500001\"}\n",
+     "out": "pin = 500001\nKeys: 1"
+    },
+    {
+     "in": "{\"a\":1,\"b\":2}\n",
+     "out": "a = 1\nb = 2\nKeys: 2"
+    },
+    {
+     "in": "{}\n",
+     "out": "Keys: 0"
+    },
+    {
+     "in": "{\"train\":\"Godavari Express\",\"seats\":72}\n",
+     "out": "train = Godavari Express\nseats = 72\nKeys: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three keys, each printed with its value."
+    },
+    {
+     "test": 1,
+     "why": "The value is the text 500001, printed without quotes."
+    },
+    {
+     "test": 2,
+     "why": "Two keys."
+    }
+   ],
+   "hints": {
+    "idea": "After parse it is an object, and you can loop over its keys.",
+    "approach": "JSON.parse and for..in (7.2).",
+    "outline": "Parse the line. For each key in the object, print the key, \" = \" and data[key], and count it. Print Keys: and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "const data = JSON.parse(prompt());",
+     "for (const key in data) gives each key in order.",
+     "data[key] is the value of that key.",
+     "An empty object {} has no keys: Keys: 0."
+    ],
+    "why": "One step per key. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const data = JSON.parse(prompt());\nlet count = 0;\nfor (const key in data) {\n  console.log(key + \" = \" + data[key]);\n  count++;\n}\nconsole.log(\"Keys: \" + count);\n"
+   },
+   "starter": {
+    "javascript": "// Parse the object\n// Print each key and value, then Keys:\n"
+   }
+  },
+  {
+   "id": "js-7-5-q9",
+   "display": "7.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Class report",
+   "prompt": "Read one line: a JSON array of students, each with a name and marks, like [{\"name\":\"Asha\",\"marks\":82},{\"name\":\"Ravi\",\"marks\":30}] (at least one student). Print three lines: Topper: and the name and marks of the highest scorer (the first one on a tie), Average: and the average marks with 2 decimals, and Passed: and a JSON array of the names with 35 marks or more.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "[{\"name\":\"Asha\",\"marks\":82},{\"name\":\"Ravi\",\"marks\":30},{\"name\":\"Priya\",\"marks\":91}]\n",
+     "out": "Topper: Priya 91\nAverage: 67.67\nPassed: [\"Asha\",\"Priya\"]"
+    },
+    {
+     "in": "[{\"name\":\"Kiran\",\"marks\":50}]\n",
+     "out": "Topper: Kiran 50\nAverage: 50.00\nPassed: [\"Kiran\"]"
+    },
+    {
+     "in": "[{\"name\":\"Sai\",\"marks\":20},{\"name\":\"Ram\",\"marks\":34}]\n",
+     "out": "Topper: Ram 34\nAverage: 27.00\nPassed: []"
+    },
+    {
+     "in": "[{\"name\":\"A\",\"marks\":70},{\"name\":\"B\",\"marks\":70},{\"name\":\"C\",\"marks\":35}]\n",
+     "out": "Topper: A 70\nAverage: 58.33\nPassed: [\"A\",\"B\",\"C\"]"
+    },
+    {
+     "in": "[{\"name\":\"X\",\"marks\":0},{\"name\":\"Y\",\"marks\":100}]\n",
+     "out": "Topper: Y 100\nAverage: 50.00\nPassed: [\"Y\"]"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Priya has the most, 91. (82 + 30 + 91) / 3 = 67.67. Ravi is below 35."
+    },
+    {
+     "test": 1,
+     "why": "One student is the topper and the average."
+    },
+    {
+     "test": 2,
+     "why": "Nobody has 35, so Passed is the empty JSON array []."
+    }
+   ],
+   "hints": {
+    "idea": "The parsed value is an array of objects: loop over it.",
+    "approach": "JSON.parse, for..of, push, toFixed(2) and JSON.stringify.",
+    "outline": "Parse the line. Walk the students: add each marks to a total, keep the student with more marks than the top so far, and push the names that passed. Print Topper:, Average: with toFixed(2), and Passed: with JSON.stringify of the names."
+   },
+   "tutorial": {
+    "steps": [
+     "const students = JSON.parse(prompt()); let top = students[0];",
+     "In the loop: total += s.marks; if (s.marks > top.marks) top = s;",
+     "If s.marks >= 35, passed.push(s.name).",
+     "JSON.stringify(passed) writes [\"Asha\",\"Priya\"], or [] when it is empty."
+    ],
+    "why": "One pass over the students. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing \"Passed: \" + passed.",
+    "why": "An array joined to text loses its brackets and quotes. JSON.stringify(passed) keeps them."
+   },
+   "solution": {
+    "javascript": "const students = JSON.parse(prompt());\nlet top = students[0];\nlet total = 0;\nconst passed = [];\nfor (const s of students) {\n  total += s.marks;\n  if (s.marks > top.marks) {\n    top = s;\n  }\n  if (s.marks >= 35) {\n    passed.push(s.name);\n  }\n}\nconsole.log(\"Topper: \" + top.name + \" \" + top.marks);\nconsole.log(\"Average: \" + (total / students.length).toFixed(2));\nconsole.log(\"Passed: \" + JSON.stringify(passed));\n"
+   },
+   "starter": {
+    "javascript": "// Parse the array of students\n// Find the topper, the average and the names that passed\n// Print the three lines\n"
+   }
+  },
+  {
+   "id": "js-7-5-q10",
+   "display": "7.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Update a record",
+   "prompt": "Read two lines of JSON objects: a record, then the changes. Each key of the changes replaces that key's value in the record, or is added at the end if the record does not have it. Print the new record as one line of JSON, then New keys: and how many keys were added. Values are texts or numbers.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Asha\",\"city\":\"Pune\"}\n{\"city\":\"Delhi\",\"phone\":\"98765\"}\n",
+     "out": "{\"name\":\"Asha\",\"city\":\"Delhi\",\"phone\":\"98765\"}\nNew keys: 1"
+    },
+    {
+     "in": "{\"name\":\"Ravi\",\"marks\":60}\n{\"marks\":75}\n",
+     "out": "{\"name\":\"Ravi\",\"marks\":75}\nNew keys: 0"
+    },
+    {
+     "in": "{\"a\":1}\n{\"b\":2,\"c\":3}\n",
+     "out": "{\"a\":1,\"b\":2,\"c\":3}\nNew keys: 2"
+    },
+    {
+     "in": "{}\n{}\n",
+     "out": "{}\nNew keys: 0"
+    },
+    {
+     "in": "{\"x\":5}\n{}\n",
+     "out": "{\"x\":5}\nNew keys: 0"
+    },
+    {
+     "in": "{}\n{\"room\":\"C-12\",\"floor\":2}\n",
+     "out": "{\"room\":\"C-12\",\"floor\":2}\nNew keys: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "city is replaced by Delhi; phone is new and goes at the end. 1 new key."
+    },
+    {
+     "test": 1,
+     "why": "Only marks changes; nothing is added."
+    },
+    {
+     "test": 2,
+     "why": "b and c are both new."
+    }
+   ],
+   "hints": {
+    "idea": "Walk the keys of the changes and copy each one into the record.",
+    "approach": "Two JSON.parse calls, for..in, undefined and JSON.stringify.",
+    "outline": "Parse both lines. For each key of the changes: if the record has no value for it, count it as new. Then set record[key] to the change. Print the record with JSON.stringify and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "const record = JSON.parse(prompt()); const changes = JSON.parse(prompt());",
+     "for (const key in changes): if record[key] === undefined, added++.",
+     "record[key] = changes[key]; replaces or adds.",
+     "A key that already exists keeps its place; a new key goes at the end."
+    ],
+    "why": "One step per key of the changes. O(n + m) time and O(n + m) memory."
+   },
+   "mistake": {
+    "text": "Counting the new keys after copying.",
+    "why": "By then every key is in the record, so nothing looks new. Check first, then copy."
+   },
+   "solution": {
+    "javascript": "const record = JSON.parse(prompt());\nconst changes = JSON.parse(prompt());\nlet added = 0;\nfor (const key in changes) {\n  if (record[key] === undefined) {\n    added++;\n  }\n  record[key] = changes[key];\n}\nconsole.log(JSON.stringify(record));\nconsole.log(\"New keys: \" + added);\n"
+   },
+   "starter": {
+    "javascript": "// Parse the record and the changes\n// Copy every change into the record, counting the new keys\n// Print the record as JSON and New keys:\n"
+   }
+  },
+  {
+   "id": "js-7-5-q11",
+   "display": "Assignment 7.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Train ticket",
+   "prompt": "Read one line of JSON for a booking, like {\"name\":\"Ravi\",\"from\":\"Hyderabad\",\"to\":\"Pune\",\"seats\":[12,13,14],\"fare\":450}, with at least one seat. The total is the number of seats times the fare; for 4 or more seats there is 10% off, rounded down to whole rupees. Print five lines:\nPassenger: the name\nRoute: from, the word to, then to\nSeats: the seat numbers joined with a comma and a space\nTotal: the total\nand a JSON line with the keys name, count (the number of seats) and total.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"name\":\"Ravi\",\"from\":\"Hyderabad\",\"to\":\"Pune\",\"seats\":[12,13,14],\"fare\":450}\n",
+     "out": "Passenger: Ravi\nRoute: Hyderabad to Pune\nSeats: 12, 13, 14\nTotal: 1350\n{\"name\":\"Ravi\",\"count\":3,\"total\":1350}"
+    },
+    {
+     "in": "{\"name\":\"Asha\",\"from\":\"Vizag\",\"to\":\"Chennai\",\"seats\":[1,2,3,4],\"fare\":455}\n",
+     "out": "Passenger: Asha\nRoute: Vizag to Chennai\nSeats: 1, 2, 3, 4\nTotal: 1638\n{\"name\":\"Asha\",\"count\":4,\"total\":1638}"
+    },
+    {
+     "in": "{\"name\":\"Kiran\",\"from\":\"Delhi\",\"to\":\"Agra\",\"seats\":[40],\"fare\":99}\n",
+     "out": "Passenger: Kiran\nRoute: Delhi to Agra\nSeats: 40\nTotal: 99\n{\"name\":\"Kiran\",\"count\":1,\"total\":99}"
+    },
+    {
+     "in": "{\"name\":\"Priya\",\"from\":\"Kochi\",\"to\":\"Goa\",\"seats\":[5,6,7,8,9,10],\"fare\":1001}\n",
+     "out": "Passenger: Priya\nRoute: Kochi to Goa\nSeats: 5, 6, 7, 8, 9, 10\nTotal: 5405\n{\"name\":\"Priya\",\"count\":6,\"total\":5405}"
+    },
+    {
+     "in": "{\"fare\":0,\"seats\":[2,3],\"to\":\"Tirupati\",\"from\":\"Nellore\",\"name\":\"Sai\"}\n",
+     "out": "Passenger: Sai\nRoute: Nellore to Tirupati\nSeats: 2, 3\nTotal: 0\n{\"name\":\"Sai\",\"count\":2,\"total\":0}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 seats times 450 is 1350; fewer than 4 seats, so no discount."
+    },
+    {
+     "test": 1,
+     "why": "4 seats times 455 is 1820, and 10% off gives 1638."
+    },
+    {
+     "test": 2,
+     "why": "One seat at 99."
+    }
+   ],
+   "hints": {
+    "idea": "Parse once; everything you need is then a key of one object.",
+    "approach": "JSON.parse, .length, join (6.1), if (3.2), Math.floor (2.2), an object (7.1) and JSON.stringify.",
+    "outline": "Parse the line. Count the seats. Total = count * fare; if count >= 4, total = Math.floor(total * 90 / 100). Print the four lines, then make an object with name, count and total and print JSON.stringify of it."
+   },
+   "tutorial": {
+    "steps": [
+     "const booking = JSON.parse(prompt()); const count = booking.seats.length;",
+     "let total = count * booking.fare;",
+     "if (count >= 4) total = Math.floor(total * 90 / 100); multiplying first keeps whole numbers.",
+     "booking.seats.join(\", \") for the Seats line.",
+     "const summary = { name: booking.name, count: count, total: total }; then JSON.stringify(summary)."
+    ],
+    "why": "A few steps on one booking, one per seat for the join. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const booking = JSON.parse(prompt());\nconst count = booking.seats.length;\nlet total = count * booking.fare;\nif (count >= 4) {\n  total = Math.floor(total * 90 / 100);\n}\nconsole.log(\"Passenger: \" + booking.name);\nconsole.log(\"Route: \" + booking.from + \" to \" + booking.to);\nconsole.log(\"Seats: \" + booking.seats.join(\", \"));\nconsole.log(\"Total: \" + total);\nconst summary = { name: booking.name, count: count, total: total };\nconsole.log(JSON.stringify(summary));\n"
+   },
+   "starter": {
+    "javascript": "// Parse the booking\n// Work out the total with the discount\n// Print the ticket lines and the JSON summary\n"
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "lesson": "js-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Start with an empty object, then add 1 for each thing you see: tally[x] = (tally[x] || 0) + 1;.",
+   "For a new key, tally[x] is undefined, and undefined || 0 gives 0, so it starts at 1. A key already there goes up by 1.",
+   "Keep the brackets: tally[x] || 0 + 1 is tally[x] || 1, which never grows past 1.",
+   "The same with an if: if tally[x] === undefined set it to 1, else add 1.",
+   "tally[x] || 0 tells how many times x came, with 0 for never.",
+   "To print in a fixed order, loop over your own array, like [\"S\", \"M\", \"L\"]. Keys that look like numbers come out smallest first."
+  ],
+  "syntax": [
+   {
+    "code": "const colours = [\"red\", \"blue\", \"red\", \"green\", \"red\"];\nconst tally = {};\nfor (const c of colours) {\n  tally[c] = (tally[c] || 0) + 1;\n}\nconsole.log(tally);",
+    "note": "Shows { red: 3, blue: 1, green: 1 }, in the order each colour first came."
+   },
+   {
+    "code": "const seen = {};\nfor (const city of [\"Pune\", \"Goa\", \"Pune\"]) {\n  if (seen[city] === undefined) {\n    seen[city] = 1;\n  } else {\n    seen[city] += 1;\n  }\n}\nconsole.log(seen.Pune, seen.Goa, seen.Delhi || 0);",
+    "note": "Shows 2 1 0: the if version counts the same way, and || 0 gives 0 for Delhi, which never came."
+   },
+   {
+    "code": "const shirts = [\"M\", \"S\", \"M\", \"L\", \"M\"];\nconst size = {};\nfor (const s of shirts) {\n  size[s] = (size[s] || 0) + 1;\n}\nfor (const s of [\"S\", \"M\", \"L\", \"XL\"]) {\n  console.log(s + \" \" + (size[s] || 0));\n}",
+    "note": "Shows S 1, M 3, L 1 and XL 0, always in the order S, M, L, XL."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "tally[x] = tally[x] + 1; for a key that is not there yet.",
+    "fix": "undefined + 1 is NaN. Write (tally[x] || 0) + 1."
+   },
+   {
+    "mistake": "Printing the counts of numbers with for..in and expecting the order they came.",
+    "fix": "Number-like keys come smallest first. Walk the original list again for its order."
+   },
+   {
+    "mistake": "Leaving out the brackets: tally[x] || 0 + 1.",
+    "fix": "Write (tally[x] || 0) + 1 so the 1 is added every time."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "const c = {}; c.a = (c.a || 0) + 1; c.a = (c.a || 0) + 1; What is c.a now?",
+   "options": [
+    "1",
+    "2",
+    "NaN"
+   ],
+   "answer": 1,
+   "explain": "The first line makes it 0 + 1 = 1, the second 1 + 1 = 2."
+  },
+  {
+   "q": "What does undefined || 0 give?",
+   "options": [
+    "NaN",
+    "undefined",
+    "0"
+   ],
+   "answer": 2,
+   "explain": "|| gives the right side when the left side is missing (undefined), so it is 0."
+  },
+  {
+   "q": "const c = {}; c.x = c.x + 1; What is c.x?",
+   "options": [
+    "NaN",
+    "1",
+    "0"
+   ],
+   "answer": 0,
+   "explain": "c.x was undefined, and undefined + 1 is NaN. That is why we write (c.x || 0) + 1."
+  },
+  {
+   "q": "The words b, a, b are counted with the counting line. What does console.log(counts) show?",
+   "options": [
+    "{ a: 1, b: 2 }",
+    "{ b: 1, a: 1, b: 1 }",
+    "{ b: 2, a: 1 }"
+   ],
+   "answer": 2,
+   "explain": "b came first, so it is the first key; it was counted twice. A key appears only once."
+  },
+  {
+   "q": "counts is { Asha: 2 }. What does counts[\"Ravi\"] || 0 give?",
+   "options": [
+    "0",
+    "undefined",
+    "An error"
+   ],
+   "answer": 0,
+   "explain": "Ravi is not a key, so counts[\"Ravi\"] is undefined and || 0 gives 0."
+  }
+ ]
+}
