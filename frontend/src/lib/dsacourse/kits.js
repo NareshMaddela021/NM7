@@ -1,25 +1,29 @@
 // Code courses in course mode (PLAN DSA-BEGINNER, PLAN PY): the DSA, Python and JavaScript courses share their screens
 // (pages/me/courses/mode/dsa). What differs between them is here, one kit per course, never copied into the screens:
 //   brand          the course's name (titles, the cheat sheet PDF)
-//   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js)
-//   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse)
+//   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
+//                  lib/gecourse/load.js)
+//   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
+//                  /api/me/gecourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
-//                  both null in a course with no quick check (Prompt engineering)
+//                  both null in a course with no quick check (Prompt engineering, GenAI engineering)
 //   pythonOnly     every chapter is Python (the Python course): no language switch anywhere
 //   onlyLang       the one language of a one-language course (Python, JavaScript); null for DSA
 //   inputLabel     the Testcase box's label for a program's input (what input() or prompt() reads)
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges)
-//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>')
+//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>')
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
 import { loadMine, loadStart, sendCheck, sendGrand, sendResult } from './api';
 import { apiOf } from './apiOf';
 import { PY_LOAD } from '../pycourse/load';
 import { JS_LOAD } from '../jscourse/load';
 import { PE_LOAD } from '../pecourse/load';
+import { GE_LOAD } from '../gecourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
 const PE_API = apiOf('pecourse');
+const GE_API = apiOf('gecourse');
 
 export const KITS = {
   dsa: {
@@ -46,6 +50,14 @@ export const KITS = {
     listName: 'Prompt challenges',
     load: PE_LOAD,
     api: PE_API,
+  },
+  // the GenAI engineering course: no quick check and no Chapter 0, like Prompt engineering; every practice item is
+  // Python in the browser, with ask_ai() and small stub modules (files) in place of an LLM, a PDF loader, an embedding
+  // model or a vector store
+  ge: {
+    id: 'ge', brand: 'GenAI engineering, step by step', kind: 'ge', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
+    load: GE_LOAD,
+    api: GE_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

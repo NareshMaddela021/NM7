@@ -25,6 +25,7 @@ import { START_HERE as DSA_START_HERE, lessonsInOrder as dsaLessons } from '../.
 import PY_ORDER from '../../../content/pycourse/order.json';
 import JS_ORDER from '../../../content/jscourse/order.json';
 import PE_ORDER from '../../../content/pecourse/order.json';
+import GE_ORDER from '../../../content/gecourse/order.json';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -51,8 +52,10 @@ export const pyRows = () => orderRows(PY_ORDER);
 export const jsRows = () => orderRows(JS_ORDER);
 /** The Prompt engineering course's rows: Start here 0.1 and 0.2 (no quick check), then all 39 lessons: 41 video slots. */
 export const peRows = () => orderRows(PE_ORDER);
-const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows };
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering' };
+/** The GenAI engineering course's rows: Start here 0.1 and 0.2 (no quick check), then all 39 lessons: 41 video slots. */
+export const geRows = () => orderRows(GE_ORDER);
+const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows };
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering' };
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 
@@ -404,7 +407,8 @@ function BulkUpload({ course, rows, videos, busy, setBusy, onFinished }) {
 }
 
 /** /admin/practice-courses/sql/videos, (PLAN DSA-BEGINNER) /admin/practice-courses/dsa/videos, (PLAN PY)
- *  /admin/practice-courses/py/videos, /admin/practice-courses/js/videos and /admin/practice-courses/pe/videos */
+ *  /admin/practice-courses/py/videos, /admin/practice-courses/js/videos, /admin/practice-courses/pe/videos and
+ *  /admin/practice-courses/ge/videos */
 export function LiveLessonVideos({ course = 'sql' }) {
   const st = useApi(`/api/admin/course-videos/${course}`);
   const [busy, setBusy] = useState(null);

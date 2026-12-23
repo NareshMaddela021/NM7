@@ -1,0 +1,1663 @@
+{
+ "lesson": "ge-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A 40-page college handbook; a program picks the 2 pages about attendance, puts them in a prompt, and the LLM answers from those pages only."
+  },
+  "example": "Asha wants to know the attendance rule. She does not read the whole 40-page handbook: she asks a senior, who opens the right page, reads it and answers from it.",
+  "name": "Chat with a PDF",
+  "definition": "A RAG program that loads a PDF, splits it into chunks, finds the chunks closest to a question and lets the LLM answer only from them.",
+  "usedIn": "Bots that answer from a college handbook, an exam circular, hostel rules, a placement brochure, a policy document or a product manual."
+ },
+ "questions": [
+  {
+   "id": "ge-7-2-q1",
+   "display": "7.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many pages, how many words",
+   "prompt": "Step 1 of chat with a PDF is loading it. The input is the name of a PDF, like handbook.pdf. load_pdf(name) from pdf.py (the practice PDF reader) gives a list with the text of each page.\nPrint Pages: and the number of pages. Then, for each page, print Page, its number (counting from 1) and how many words it has, like Page 1: 27 words. Words are what text.split() gives.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "handbook.pdf",
+     "out": "Pages: 4\nPage 1: 28 words\nPage 2: 37 words\nPage 3: 42 words\nPage 4: 38 words"
+    },
+    {
+     "in": "hostel.pdf",
+     "out": "Pages: 4\nPage 1: 21 words\nPage 2: 35 words\nPage 3: 39 words\nPage 4: 25 words",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "notice.pdf",
+     "out": "Pages: 1\nPage 1: 28 words",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "circular.pdf",
+     "out": "Pages: 3\nPage 1: 18 words\nPage 2: 33 words\nPage 3: 29 words",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "placement.pdf",
+     "out": "Pages: 4\nPage 1: 17 words\nPage 2: 19 words\nPage 3: 32 words\nPage 4: 29 words",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The handbook has 4 pages; each line counts the words of one page."
+    },
+    {
+     "test": 1,
+     "why": "Another PDF, another count: nothing is fixed in the program."
+    },
+    {
+     "test": 2,
+     "why": "A one-page notice: the loop runs once."
+    }
+   ],
+   "hints": {
+    "idea": "load_pdf gives a list. Its length is the number of pages, and each item is one page's text.",
+    "approach": "enumerate(pages, start=1) gives the page number from 1, with the page text.",
+    "outline": "pages = load_pdf(input()); print the length; for number, page in enumerate(pages, start=1): print(f\"Page {number}: {len(page.split())} words\")"
+   },
+   "tutorial": {
+    "steps": [
+     "from pdf import load_pdf, then pages = load_pdf(input()).",
+     "print(f\"Pages: {len(pages)}\").",
+     "Loop with enumerate(pages, start=1) so the first page is Page 1, not Page 0.",
+     "len(page.split()) is the number of words on that page."
+    ],
+    "why": "Every chat-with-a-PDF program starts here: a PDF becomes a list of page texts. Knowing the size of each page helps you pick a chunk size later (6.4)."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nprint(f\"Pages: {len(pages)}\")\nfor number, page in enumerate(pages, start=1):\n    print(f\"Page {number}: {len(page.split())} words\")\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\n# print the number of pages, then the words on each page\n"
+   },
+   "mistake": {
+    "text": "Printing enumerate(pages) without start=1.",
+    "why": "Python counts from 0, so the first page shows as Page 0. People count pages from 1."
+   }
+  },
+  {
+   "id": "ge-7-2-q2",
+   "display": "7.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which pages mention a word",
+   "prompt": "Before any AI, the simplest search: which pages have a word? The input has two lines: a PDF name, then a word. Load the PDF with load_pdf(name) from pdf.py. A page matches when it has the word, in any case (Exam, exam and EXAM all match).\nPrint Found on pages: and the matching page numbers (from 1) joined by a comma and a space, like Found on pages: 2, 3. If no page matches, print Not found in the document.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "handbook.pdf\nexam",
+     "out": "Found on pages: 1, 2, 3"
+    },
+    {
+     "in": "handbook.pdf\nLIBRARY",
+     "out": "Found on pages: 1, 4"
+    },
+    {
+     "in": "hostel.pdf\nswimming",
+     "out": "Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "hostel.pdf\nwarden",
+     "out": "Found on pages: 1, 2, 4",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "circular.pdf\nlate fee",
+     "out": "Found on pages: 3",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "placement.pdf\nJanuary",
+     "out": "Found on pages: 3, 4",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exam is on pages 1, 2 and 3 (exams and Exam count too)."
+    },
+    {
+     "test": 1,
+     "why": "The word is in capitals, so compare both in lowercase."
+    },
+    {
+     "test": 2,
+     "why": "No page has swimming: say so, do not print an empty list."
+    }
+   ],
+   "hints": {
+    "idea": "Lowercase both the word and each page, then use in.",
+    "approach": "Keep the matching page numbers in a list as text, so \", \".join() can join them.",
+    "outline": "found = [str(n) for n, page in enumerate(pages, start=1) if word in page.lower()]; if found: print the join, else print Not found in the document."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name and the word; make word lowercase.",
+     "Go over the pages with enumerate(pages, start=1).",
+     "If word is in page.lower(), keep str(number).",
+     "Print the joined list, or Not found in the document. when it is empty."
+    ],
+    "why": "This is keyword search. It is fast and easy, but it misses pages that say the same thing in other words. That is why RAG uses embeddings (6.1) to find chunks by meaning."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nword = input().lower()\nfound = [str(number) for number, page in enumerate(pages, start=1) if word in page.lower()]\nif found:\n    print(\"Found on pages: \" + \", \".join(found))\nelse:\n    print(\"Not found in the document.\")\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nword = input()\nfound = [str(number) for number, page in enumerate(pages, start=1) if word in page]\nprint(\"Found on pages: \" + \", \".join(found))\n"
+   },
+   "mistake": {
+    "text": "Checking word in page without lowercasing both.",
+    "why": "LIBRARY does not match Library rules, so the search says the word is missing when it is there."
+   }
+  },
+  {
+   "id": "ge-7-2-q3",
+   "display": "7.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Split every page into chunks",
+   "prompt": "An LLM should get only the part of a PDF it needs, so we cut the pages into chunks (6.4). The input has two lines: a PDF name, then a chunk size n (a whole number). Load the pages with load_pdf(name) from pdf.py.\nCut each page into chunks of n words: words are what page.split() gives, and a chunk is n words joined by one space (the last chunk of a page may be shorter). A chunk never mixes two pages.\nPrint each chunk as [page 2] and its text, in order, then Chunks: and how many there are.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+   },
+   "tests": [
+    {
+     "in": "hostel.pdf\n12",
+     "out": "[page 1] Krishna Hostel (a made-up hostel) rules. Read these rules before you join\n[page 1] the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n[page 2] Timings. The main gate closes at 9 pm. Students coming in late\n[page 2] must sign the late register at the warden office. Visitors can meet\n[page 2] students in the visitors room from 4 pm to 6 pm.\n[page 3] Mess. Breakfast is from 7 am to 9 am, lunch from 12\n[page 3] pm to 2 pm and dinner from 7 pm to 9 pm.\n[page 3] The mess fee is 3500 rupees per month, paid before the 5th\n[page 3] of the month.\n[page 4] Rooms. Each room has two students. Cooking in the rooms is not\n[page 4] allowed. Report any damage in your room to the warden within one\n[page 4] day.\nChunks: 12"
+    },
+    {
+     "in": "notice.pdf\n10",
+     "out": "[page 1] Notice. The college bus on route 7 will start at\n[page 1] 7.30 am from Monday, not 7.45 am. Students from Kukatpally\n[page 1] should be at the stop by 7.25 am.\nChunks: 3",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "circular.pdf\n15",
+     "out": "[page 1] Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College\n[page 1] (a made-up college).\n[page 2] The semester exams start on 2 December and end on 16 December. Each exam is\n[page 2] from 10 am to 1 pm. Students must be in the exam hall 15 minutes\n[page 2] before the start.\n[page 3] The exam fee is 1200 rupees. The last date to pay without a late fee\n[page 3] is 20 November. After that date a late fee of 300 rupees is added.\nChunks: 7",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "notice.pdf\n50",
+     "out": "[page 1] Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\nChunks: 1",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "transport.pdf\n8",
+     "out": "[page 1] College transport guide (a made-up college). Buses run\n[page 1] on 9 routes from the city to the\n[page 1] campus.\n[page 2] Bus pass. The bus pass costs 9000 rupees\n[page 2] per year and is paid at the accounts\n[page 2] office in July.\n[page 3] Route 4 starts at 7 am from the\n[page 3] railway station stop and reaches the campus at\n[page 3] 8.15 am. Route 9 starts at 7.20 am\n[page 3] from the old bus stand.\nChunks: 10",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "transport.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n=== page ===\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n=== page ===\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each hostel page becomes 2 or 3 chunks of up to 12 words, labelled with its page."
+    },
+    {
+     "test": 1,
+     "why": "The one-page notice cut every 10 words: the last chunk is shorter."
+    },
+    {
+     "test": 2,
+     "why": "A bigger size gives fewer, longer chunks."
+    }
+   ],
+   "hints": {
+    "idea": "Cut page by page, so every chunk knows its page and never runs into the next page.",
+    "approach": "range(0, len(words), n) gives the start of each chunk: 0, n, 2n, ...",
+    "outline": "for number, page in enumerate(pages, start=1): words = page.split(); for start in range(0, len(words), n): keep (number, \" \".join(words[start:start + n]))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name and n = int(input()).",
+     "For each page, words = page.split().",
+     "for start in range(0, len(words), n): the chunk is \" \".join(words[start:start + n]).",
+     "Keep (page number, chunk) in a list, then print each and the count."
+    ],
+    "why": "Small chunks are what a vector store keeps and searches. Keeping the page number with each chunk costs nothing now and lets the bot say where an answer came from later (7.3)."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nsize = int(input())\nchunks = []\nfor number, page in enumerate(pages, start=1):\n    words = page.split()\n    for start in range(0, len(words), size):\n        chunks.append((number, \" \".join(words[start:start + size])))\nfor number, text in chunks:\n    print(f\"[page {number}] {text}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nsize = int(input())\ntext = \" \".join(pages)\nwords = text.split()\nchunks = [\" \".join(words[start:start + size]) for start in range(0, len(words), size)]\nfor chunk in chunks:\n    print(chunk)\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "Joining the whole PDF into one text and cutting that.",
+    "why": "A chunk can then hold the end of one page and the start of the next, and you lose the page number."
+   }
+  },
+  {
+   "id": "ge-7-2-q4",
+   "display": "7.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Ask a question about one page",
+   "prompt": "The input has three lines: a PDF name, a page number (from 1) and a question. Load the PDF with load_pdf(name) from pdf.py and keep the text of that page in context. Make the grounded prompt, exactly these four lines:\nAnswer the question using only the context below. If the answer is not in the context, say: Not found in the document.\n<context>\n{context}\n</context>\nQuestion: {question}\nCall ask_ai(prompt) and print Answer: and the reply. The practice AI answers well only when the page text and the question are both in the prompt.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "80 percent attendance",
+      "how much attendance do i need to write the exams?"
+     ],
+     "say": "You need 80 percent attendance in each subject."
+    },
+    {
+     "when": [
+      "how much attendance do i need to write the exams?"
+     ],
+     "say": "Most colleges need 75 percent attendance."
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\n2\nHow much attendance do I need to write the exams?",
+     "out": "Answer: You need 80 percent attendance in each subject.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "80 percent attendance",
+        "how much attendance do i need to write the exams?"
+       ],
+       "say": "You need 80 percent attendance in each subject."
+      },
+      {
+       "when": [
+        "how much attendance do i need to write the exams?"
+       ],
+       "say": "Most colleges need 75 percent attendance."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\n2\nWhat time does the main gate close?",
+     "out": "Answer: The main gate closes at 9 pm.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "gate closes at 9 pm",
+        "what time does the main gate close?"
+       ],
+       "say": "The main gate closes at 9 pm."
+      },
+      {
+       "when": [
+        "what time does the main gate close?"
+       ],
+       "say": "Hostel gates usually close at 10 pm."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\n3\nWhat time does the main gate close?",
+     "out": "Answer: Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "mess fee is 3500",
+        "what time does the main gate close?"
+       ],
+       "say": "Not found in the document."
+      },
+      {
+       "when": [
+        "what time does the main gate close?"
+       ],
+       "say": "Hostel gates usually close at 10 pm."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\n3\nWhat is the late fee for the exam?",
+     "out": "Answer: The late fee is 300 rupees, after 20 November.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "late fee of 300 rupees",
+        "what is the late fee for the exam?"
+       ],
+       "say": "The late fee is 300 rupees, after 20 November."
+      },
+      {
+       "when": [
+        "what is the late fee for the exam?"
+       ],
+       "say": "The late fee is usually 100 rupees."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\n3\nWhat is the package for the software trainee role?",
+     "out": "Answer: The package is 6 lakh rupees per year.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "6 lakh rupees per year",
+        "what is the package for the software trainee role?"
+       ],
+       "say": "The package is 6 lakh rupees per year."
+      },
+      {
+       "when": [
+        "what is the package for the software trainee role?"
+       ],
+       "say": "Software trainees usually get 3 to 4 lakh rupees."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Page 2 has the attendance rule, so the answer comes from the handbook: 80 percent, not a general guess."
+    },
+    {
+     "test": 1,
+     "why": "The gate timing is on page 2 of the hostel rules."
+    },
+    {
+     "test": 2,
+     "why": "Page 3 is about the mess, so the answer is not in the context, and the AI says Not found in the document. instead of guessing."
+    }
+   ],
+   "hints": {
+    "idea": "Page 1 is item 0 of the list, so the page is pages[number - 1].",
+    "approach": "Use one f-string with \\n for the new lines: f\"Answer the question ...\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\".",
+    "outline": "pages = load_pdf(input()); number = int(input()); question = input(); context = pages[number - 1]; prompt = f\"...\"; print(\"Answer:\", ask_ai(prompt))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name, number = int(input()) and question = input().",
+     "context = pages[number - 1] (lists count from 0, pages from 1).",
+     "Build the four-line prompt with an f-string; \\n starts a new line.",
+     "print(\"Answer:\", ask_ai(prompt))."
+    ],
+    "why": "This is the grounded prompt of 7.1: the facts go inside <context> tags and the rule says answer only from them. Without the context, an AI answers from its own memory, and a general 75 percent is wrong for a college that needs 80."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nnumber = int(input())\nquestion = input()\ncontext = pages[number - 1]\nprompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\nprint(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\n\npages = load_pdf(input())\nnumber = int(input())\nquestion = input()\nprint(\"Answer:\", ask_ai(question))\n"
+   },
+   "mistake": {
+    "text": "Sending only the question to ask_ai.",
+    "why": "The AI never sees the page, so it answers from general knowledge (75 percent) and gets this college's rule (80 percent) wrong."
+   }
+  },
+  {
+   "id": "ge-7-2-q5",
+   "display": "7.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the best page for a question",
+   "prompt": "Retrieval (7.1) finds the part of the PDF that is closest to the question. The input has two lines: a PDF name, then a question. Load the pages with load_pdf(name) from pdf.py. search.py has words(text): the meaningful words of a text as a set (lowercase; small words like the, is and what are left out).\nThe score of a page is how many meaningful words it shares with the question: the size of the set words(question) & words(page). Print Best page: and the page number with the highest score, then the score in brackets, like Best page: 2 (score 3). On a tie, the earlier page wins. If every score is 0, print Not found in the document.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "handbook.pdf\nHow much attendance is needed for the semester exams?",
+     "out": "Best page: 2 (score 3)"
+    },
+    {
+     "in": "handbook.pdf\nWhat is the fine for a late library book?",
+     "out": "Best page: 4 (score 4)"
+    },
+    {
+     "in": "hostel.pdf\nIs there a swimming pool?",
+     "out": "Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "hostel.pdf\nWhen is dinner in the mess?",
+     "out": "Best page: 3 (score 2)",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "placement.pdf\nWhich company visits for the data analyst role?",
+     "out": "Best page: 4 (score 5)",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    },
+    {
+     "in": "circular.pdf\nWhen do the semester exams start?",
+     "out": "Best page: 2 (score 3)",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Page 2 shares the most meaningful words with the question (attendance, semester, exams)."
+    },
+    {
+     "test": 1,
+     "why": "Page 4 is about the library and the fine, so it scores highest."
+    },
+    {
+     "test": 2,
+     "why": "No page shares a meaningful word with the question, so there is nothing to answer from."
+    }
+   ],
+   "hints": {
+    "idea": "Work out words(question) once, then compare it with each page.",
+    "approach": "Keep the best page and best score so far; change them only when a page scores higher (strictly), so the earlier page wins a tie.",
+    "outline": "best, best_score = 0, 0; for number, page in enumerate(pages, start=1): s = len(q & words(page)); if s > best_score: best, best_score = number, s."
+   },
+   "tutorial": {
+    "steps": [
+     "q = words(question): a set of meaningful words.",
+     "For each page, s = len(q & words(page)); & keeps the words in both sets.",
+     "If s > best_score, remember this page and score.",
+     "After the loop, print Not found in the document. when best_score is 0, else the best page."
+    ],
+    "why": "This is the retrieve step of RAG with a very simple closeness score. A real app compares embeddings instead (6.2), which also match words with the same meaning, but the shape is the same: score every chunk, keep the best."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom search import words\n\npages = load_pdf(input())\nquestion = input()\nq = words(question)\nbest, best_score = 0, 0\nfor number, page in enumerate(pages, start=1):\n    s = len(q & words(page))\n    if s > best_score:\n        best, best_score = number, s\nif best_score == 0:\n    print(\"Not found in the document.\")\nelse:\n    print(f\"Best page: {best} (score {best_score})\")\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom search import words\n\npages = load_pdf(input())\nquestion = input()\nq = words(question)\n# score every page, keep the best one\n"
+   },
+   "mistake": {
+    "text": "Using >= when comparing with the best score.",
+    "why": "A later page with the same score then replaces the earlier one, but the task says the earlier page wins a tie."
+   }
+  },
+  {
+   "id": "ge-7-2-q6",
+   "display": "7.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Put the chunks in a vector store",
+   "prompt": "Indexing (6.3): cut the PDF into chunks and keep them in a vector store, then search it. The input has three lines: a PDF name, a chunk size n and a question.\nCut each page into chunks of n words (page.split(), n words joined by one space, a chunk never mixes pages). store.py has VectorStore: db = VectorStore(), db.add(text, page) keeps a chunk with its page number, and db.search(question, k=2) gives up to 2 closest chunks, best first, as dicts like {\"text\": ..., \"page\": 3}.\nAdd every chunk, search with k=2 and print each hit as [page 3] and its text. If search gives nothing, print Not found in the document.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "handbook.pdf\n15\nWhat is the revaluation fee per paper?",
+     "out": "[page 3] in the exam hall. The revaluation fee is 500 rupees per paper.\n[page 4] fine for a late book is 2 rupees per day. The library is open from"
+    },
+    {
+     "in": "hostel.pdf\n12\nWhen can visitors meet students?",
+     "out": "[page 2] must sign the late register at the warden office. Visitors can meet\n[page 2] students in the visitors room from 4 pm to 6 pm.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "transport.pdf\n10\nIs there a swimming pool?",
+     "out": "Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "transport.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n=== page ===\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n=== page ===\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    },
+    {
+     "in": "placement.pdf\n20\nWhat marks are needed to sit for placements?",
+     "out": "[page 2] Eligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    },
+    {
+     "in": "circular.pdf\n10\nWhen is the last date to pay the exam fee?",
+     "out": "[page 3] The exam fee is 1200 rupees. The last date to\n[page 3] pay without a late fee is 20 November. After that",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The two closest chunks both come from page 3, the exam rules."
+    },
+    {
+     "test": 1,
+     "why": "Chunks of 12 words: the visitors rule is found on page 2."
+    },
+    {
+     "test": 2,
+     "why": "Nothing in the transport guide is close to the question, so search gives an empty list."
+    }
+   ],
+   "hints": {
+    "idea": "Make the store once and add every chunk with its page number; then one search does the finding.",
+    "approach": "Each hit is a dict, so hit[\"page\"] and hit[\"text\"] give its parts.",
+    "outline": "db = VectorStore(); for each page and each chunk: db.add(chunk, number); hits = db.search(question, k=2); if not hits: print not found; for hit in hits: print(f\"[page {hit['page']}] {hit['text']}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name, size = int(input()) and the question.",
+     "db = VectorStore().",
+     "For each page (numbered from 1) and each chunk of size words: db.add(chunk, number).",
+     "hits = db.search(question, k=2).",
+     "Print Not found in the document. when hits is empty, else each hit with its page."
+    ],
+    "why": "This is the shape of a real vector store like Chroma: add chunks with extra data (here the page), then search with a question and k. The real one compares embeddings; this practice one compares shared words."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\npages = load_pdf(input())\nsize = int(input())\nquestion = input()\ndb = VectorStore()\nfor number, page in enumerate(pages, start=1):\n    words = page.split()\n    for start in range(0, len(words), size):\n        db.add(\" \".join(words[start:start + size]), number)\nhits = db.search(question, k=2)\nif not hits:\n    print(\"Not found in the document.\")\nfor hit in hits:\n    print(f\"[page {hit['page']}] {hit['text']}\")\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\npages = load_pdf(input())\nsize = int(input())\nquestion = input()\ndb = VectorStore()\nfor number, page in enumerate(pages, start=1):\n    db.add(page, number)\nhits = db.search(question, k=2)\nfor hit in hits:\n    print(f\"[page {hit['page']}] {hit['text']}\")\n"
+   },
+   "mistake": {
+    "text": "Adding whole pages to the store instead of chunks.",
+    "why": "The search still works, but each hit is a long page with much text the question does not need, so the prompt gets longer and costs more."
+   }
+  },
+  {
+   "id": "ge-7-2-q7",
+   "display": "7.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Chat with a PDF: one question",
+   "prompt": "Now the whole RAG flow of 7.1 on a PDF. The input has two lines: a PDF name, then a question. Each page is one chunk. score(question, text) from search.py gives the number of meaningful words they share.\nPick the 2 pages with the highest score (on a tie, the earlier page first), leaving out pages with score 0. If none is left, print Not found in the document. and do not call the AI. Else join the picked pages, best first, with a blank line (\"\\n\\n\") into context, make the grounded prompt:\nAnswer the question using only the context below. If the answer is not in the context, say: Not found in the document.\n<context>\n{context}\n</context>\nQuestion: {question}\nand print Answer: and the reply of ask_ai(prompt).",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "80 percent attendance",
+      "how much attendance is needed for the semester exams?"
+     ],
+     "say": "You need 80 percent attendance in each subject to write the semester exams."
+    },
+    {
+     "when": [
+      "how much attendance is needed for the semester exams?"
+     ],
+     "say": "Most colleges need 75 percent attendance."
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\nHow much attendance is needed for the semester exams?",
+     "out": "Answer: You need 80 percent attendance in each subject to write the semester exams.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "80 percent attendance",
+        "how much attendance is needed for the semester exams?"
+       ],
+       "say": "You need 80 percent attendance in each subject to write the semester exams."
+      },
+      {
+       "when": [
+        "how much attendance is needed for the semester exams?"
+       ],
+       "say": "Most colleges need 75 percent attendance."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\nWhen does the gate close and when is dinner?",
+     "out": "Answer: The gate closes at 9 pm, and dinner is from 7 pm to 9 pm.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "gate closes at 9 pm",
+        "dinner from 7 pm to 9 pm",
+        "when does the gate close and when is dinner?"
+       ],
+       "say": "The gate closes at 9 pm, and dinner is from 7 pm to 9 pm."
+      },
+      {
+       "when": [
+        "when does the gate close and when is dinner?"
+       ],
+       "say": "Gates close at 10 pm and dinner is at 8 pm."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\nIs there a swimming pool?",
+     "out": "Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "is there a swimming pool?"
+       ],
+       "say": "Yes, most hostels have a pool."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\nWhat is the exam fee?",
+     "out": "Answer: The exam fee is 1200 rupees.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "exam fee is 1200 rupees",
+        "what is the exam fee?"
+       ],
+       "say": "The exam fee is 1200 rupees."
+      },
+      {
+       "when": [
+        "what is the exam fee?"
+       ],
+       "say": "The exam fee is around 800 rupees."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\nWhat is the package for the data analyst role?",
+     "out": "Answer: The data analyst package is 4.5 lakh rupees per year.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "4.5 lakh rupees",
+        "what is the package for the data analyst role?"
+       ],
+       "say": "The data analyst package is 4.5 lakh rupees per year."
+      },
+      {
+       "when": [
+        "what is the package for the data analyst role?"
+       ],
+       "say": "Data analysts usually get 5 lakh rupees."
+      }
+     ]
+    },
+    {
+     "in": "transport.pdf\nWhat time does route 9 start?",
+     "out": "Answer: Route 9 starts at 7.20 am from the old bus stand.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n=== page ===\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n=== page ===\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "route 9 starts at 7.20 am",
+        "what time does route 9 start?"
+       ],
+       "say": "Route 9 starts at 7.20 am from the old bus stand."
+      },
+      {
+       "when": [
+        "what time does route 9 start?"
+       ],
+       "say": "Buses usually start at 7 am."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Retrieve page 2 (and the next closest page), put them in the prompt, and the AI answers from the handbook."
+    },
+    {
+     "test": 1,
+     "why": "This question needs two pages: the gate timing (page 2) and dinner (page 3). Both are in the top 2."
+    },
+    {
+     "test": 2,
+     "why": "No page shares a word with the question, so the program says Not found in the document. without calling the AI (an AI call costs money)."
+    }
+   ],
+   "hints": {
+    "idea": "Score every page, sort best first, keep the top 2 that score more than 0.",
+    "approach": "scored = [(score(question, page), page) for page in pages]; scored.sort(key=lambda item: item[0], reverse=True) keeps the earlier page first on a tie.",
+    "outline": "best = [page for s, page in scored[:2] if s > 0]; if not best: print not found; else: context = \"\\n\\n\".join(best); prompt = f\"...\"; print(\"Answer:\", ask_ai(prompt))."
+   },
+   "tutorial": {
+    "steps": [
+     "Load the pages and read the question.",
+     "Retrieve: score each page and sort best first (sort is stable, so ties keep page order).",
+     "Keep at most 2 pages with a score above 0; if none, print Not found in the document. and stop.",
+     "Augment: join them with a blank line and put them inside <context> tags in the grounded prompt.",
+     "Generate: print(\"Answer:\", ask_ai(prompt))."
+    ],
+    "why": "Retrieve, augment, generate: the three boxes of 7.1 in a few lines. Two pages instead of one catches questions whose answer is spread over two pages, and the score-0 check stops the bot from asking the AI with nothing to go on."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom search import score\n\npages = load_pdf(input())\nquestion = input()\nscored = [(score(question, page), page) for page in pages]\nscored.sort(key=lambda item: item[0], reverse=True)\nbest = [page for s, page in scored[:2] if s > 0]\nif not best:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(best)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom search import score\n\npages = load_pdf(input())\nquestion = input()\nbest = max(pages, key=lambda page: score(question, page))\nprompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{best}\\n</context>\\nQuestion: {question}\"\nprint(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "mistake": {
+    "text": "Calling the AI even when no page scores above 0.",
+    "why": "The context is empty or off topic, the call costs money, and a real AI may still guess. Say Not found in the document. yourself."
+   }
+  },
+  {
+   "id": "ge-7-2-q8",
+   "display": "7.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Load once, ask many questions",
+   "prompt": "A real chat app loads and indexes the PDF once, then answers question after question. The first input line is a PDF name. Then come questions, one per line, until a line bye (any case).\nAdd every page to a VectorStore from store.py once, before the questions: db.add(page, number). For each question print You: and the question, then search with db.search(question, k=2). No hits: print Bot: Not found in the document. Else join the hit texts with \"\\n\\n\" into context, make the grounded prompt:\nAnswer the question using only the context below. If the answer is not in the context, say: Not found in the document.\n<context>\n{context}\n</context>\nQuestion: {question}\nand print Bot: and the reply of ask_ai(prompt).",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+    "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "3500 rupees per month",
+      "what is the mess fee per month?"
+     ],
+     "say": "The mess fee is 3500 rupees per month, paid before the 5th."
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "cooking in the rooms is not allowed",
+      "can i cook in my room?"
+     ],
+     "say": "No, cooking in the rooms is not allowed."
+    },
+    {
+     "when": [
+      "is there a gym?"
+     ],
+     "say": "Yes, there is a gym on the ground floor."
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel.pdf\nWhat is the mess fee per month?\nCan I cook in my room?\nIs there a gym?\nbye",
+     "out": "You: What is the mess fee per month?\nBot: The mess fee is 3500 rupees per month, paid before the 5th.\nYou: Can I cook in my room?\nBot: No, cooking in the rooms is not allowed.\nYou: Is there a gym?\nBot: Not found in the document.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "3500 rupees per month",
+        "what is the mess fee per month?"
+       ],
+       "say": "The mess fee is 3500 rupees per month, paid before the 5th."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "cooking in the rooms is not allowed",
+        "can i cook in my room?"
+       ],
+       "say": "No, cooking in the rooms is not allowed."
+      },
+      {
+       "when": [
+        "is there a gym?"
+       ],
+       "say": "Yes, there is a gym on the ground floor."
+      }
+     ]
+    },
+    {
+     "in": "handbook.pdf\nHow many books can I borrow?\nWhat should I bring to every exam?\nbye",
+     "out": "You: How many books can I borrow?\nBot: You can borrow 3 books at a time for 14 days.\nYou: What should I bring to every exam?\nBot: Bring your hall ticket and your college ID card.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "borrow 3 books",
+        "how many books can i borrow?"
+       ],
+       "say": "You can borrow 3 books at a time for 14 days."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "hall ticket and your college id card",
+        "what should i bring to every exam?"
+       ],
+       "say": "Bring your hall ticket and your college ID card."
+      }
+     ]
+    },
+    {
+     "in": "transport.pdf\nWhere is the canteen?\nbye",
+     "out": "You: Where is the canteen?\nBot: Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "transport.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n=== page ===\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n=== page ===\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "where is the canteen?"
+       ],
+       "say": "The canteen is next to the library."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\nWhen does the Nimbus Tech test happen?\nWhich rounds are in the Nimbus Tech test?\nbye",
+     "out": "You: When does the Nimbus Tech test happen?\nBot: Nimbus Tech visits on 12 January.\nYou: Which rounds are in the Nimbus Tech test?\nBot: There is an aptitude round and a coding round.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "visits on 12 january",
+        "when does the nimbus tech test happen?"
+       ],
+       "say": "Nimbus Tech visits on 12 January."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "aptitude round and a coding round",
+        "which rounds are in the nimbus tech test?"
+       ],
+       "say": "There is an aptitude round and a coding round."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\nWhen do the exams end?\nWhat is the late fee?\nBYE",
+     "out": "You: When do the exams end?\nBot: The exams end on 16 December.\nYou: What is the late fee?\nBot: The late fee is 300 rupees after 20 November.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "end on 16 december",
+        "when do the exams end?"
+       ],
+       "say": "The exams end on 16 December."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "late fee of 300 rupees",
+        "what is the late fee?"
+       ],
+       "say": "The late fee is 300 rupees after 20 November."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three questions on one loaded PDF: two answers from the hostel rules, and a gym question with no matching page."
+    },
+    {
+     "test": 1,
+     "why": "The store is filled once; each question only searches it."
+    },
+    {
+     "test": 2,
+     "why": "The only question matches no page, so the bot says so without calling the AI."
+    }
+   ],
+   "hints": {
+    "idea": "Fill the store before the loop; inside the loop only search and ask.",
+    "approach": "while True: question = input(); if question.lower() == \"bye\": break.",
+    "outline": "db = VectorStore(); add each page; loop: read, stop on bye, print You:, hits = db.search(question, k=2), then Bot: not found or Bot: and the AI reply."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the PDF name and add each page to db with its number (once).",
+     "Loop: question = input(); stop when question.lower() is bye.",
+     "print(f\"You: {question}\") and hits = db.search(question, k=2).",
+     "No hits: Bot: Not found in the document. Else join hit[\"text\"] with \\n\\n and ask with the grounded prompt.",
+     "print(\"Bot:\", reply)."
+    ],
+    "why": "Loading and embedding a PDF is the slow, costly part; a search is quick. So a real app indexes once (when the PDF is uploaded) and reuses the store for every question."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\ndb = VectorStore()\nfor number, page in enumerate(load_pdf(input()), start=1):\n    db.add(page, number)\n\nwhile True:\n    question = input()\n    if question.lower() == \"bye\":\n        break\n    print(f\"You: {question}\")\n    hits = db.search(question, k=2)\n    if not hits:\n        print(\"Bot: Not found in the document.\")\n        continue\n    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Bot:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\nname = input()\nwhile True:\n    question = input()\n    if question == \"bye\":\n        break\n    # load the PDF, search and ask\n"
+   },
+   "mistake": {
+    "text": "Loading the PDF and filling the store inside the loop.",
+    "why": "The output is the same, but every question repeats the slow, costly part. Index once, search many times."
+   }
+  },
+  {
+   "id": "ge-7-2-q9",
+   "display": "7.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken PDF chat",
+   "prompt": "Ravi wrote a chat-with-a-PDF program, but its answers are wrong. The input has two lines: a PDF name, then a question. The program should: cut every page into chunks of 20 words (the last chunk of a page may be shorter), score each chunk with score(question, chunk) from search.py, keep the 2 best chunks with a score above 0 (best first), print Not found in the document. if there are none, else put them in the grounded prompt (as in 7.2.7) and print Answer: and the AI reply.\nThe starter has three mistakes. Find them by printing chunks and the prompt, then fix them.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "fine for a late book",
+      "what is the fine for a late library book?"
+     ],
+     "say": "The fine is 2 rupees per day for each late book."
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\nWhat is the fine for a late library book?",
+     "out": "Answer: The fine is 2 rupees per day for each late book.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "fine for a late book",
+        "what is the fine for a late library book?"
+       ],
+       "say": "The fine is 2 rupees per day for each late book."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\nWhen can visitors meet students?",
+     "out": "Answer: Visitors can meet students in the visitors room from 4 pm to 6 pm.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "from 4 pm to 6 pm",
+        "when can visitors meet students?"
+       ],
+       "say": "Visitors can meet students in the visitors room from 4 pm to 6 pm."
+      }
+     ]
+    },
+    {
+     "in": "transport.pdf\nHow much does the bus pass cost?",
+     "out": "Answer: The bus pass costs 9000 rupees per year, paid in July.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n=== page ===\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n=== page ===\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "costs 9000 rupees per year",
+        "how much does the bus pass cost?"
+       ],
+       "say": "The bus pass costs 9000 rupees per year, paid in July."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\nIs there a hostel for boys?",
+     "out": "Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "is there a hostel for boys?"
+       ],
+       "say": "Yes, there is a boys hostel."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\nWhat should I bring for Godavari Data Labs?",
+     "out": "Answer: Bring two copies of your resume.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "two copies of your resume",
+        "what should i bring for godavari data labs?"
+       ],
+       "say": "Bring two copies of your resume."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the fix, the chunk with the library fine is found and goes into the prompt."
+    },
+    {
+     "test": 1,
+     "why": "The visitors rule is in the second 20-word chunk of page 2, which the broken slice threw away."
+    },
+    {
+     "test": 2,
+     "why": "The bus pass chunk scores highest; sorting the wrong way picks the worst chunks."
+    }
+   ],
+   "hints": {
+    "idea": "Print chunks after the loop and prompt before ask_ai. Look for empty chunks, the order of the scores and {context} written as it is.",
+    "approach": "A slice from start to start + 20 is words[start:start + 20], not words[start:20].",
+    "outline": "Three fixes: words[start:start + 20]; sorted(..., reverse=True); an f before the prompt's opening quote."
+   },
+   "tutorial": {
+    "steps": [
+     "print(chunks): after the first chunk of each page they are empty. words[start:20] stops at word 20 always; use words[start:start + 20].",
+     "print the ranked scores: they go from low to high. Add reverse=True so the best chunk comes first.",
+     "print(prompt): it shows {context} and {question} as they are. Add f before the opening quote.",
+     "Run again: the answers now come from the right chunks."
+    ],
+    "why": "RAG bugs are quiet: the program runs and the AI still answers, just badly. Printing what each step makes (the chunks, the ranking, the final prompt) is how you find them."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom search import score\n\npages = load_pdf(input())\nquestion = input()\n\nchunks = []\nfor page in pages:\n    words = page.split()\n    for start in range(0, len(words), 20):\n        chunks.append(\" \".join(words[start:start + 20]))\n\nranked = sorted(chunks, key=lambda chunk: score(question, chunk), reverse=True)\nbest = [chunk for chunk in ranked[:2] if score(question, chunk) > 0]\nif not best:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(best)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom search import score\n\npages = load_pdf(input())\nquestion = input()\n\nchunks = []\nfor page in pages:\n    words = page.split()\n    for start in range(0, len(words), 20):\n        chunks.append(\" \".join(words[start:20]))\n\nranked = sorted(chunks, key=lambda chunk: score(question, chunk))\nbest = [chunk for chunk in ranked[:2] if score(question, chunk) > 0]\nif not best:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(best)\n    prompt = \"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "mistake": {
+    "text": "Fixing only the f in the prompt.",
+    "why": "The prompt now looks right, but the chunks in it are still the worst ones (or empty), so the AI says Not found in the document."
+   }
+  },
+  {
+   "id": "ge-7-2-q10",
+   "display": "7.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Chunks that overlap",
+   "prompt": "A fact cut in half by a chunk border is lost, so chunks overlap (6.4). The input has four lines: a PDF name, a chunk size, an overlap and a question. Cut each page (page.split()) into chunks of size words, where each chunk starts size - overlap words after the one before. Stop a page after the chunk that reaches its last word. Chunks never mix pages.\nPrint Chunks: and their number. Find the one chunk with the highest score(question, chunk) from search.py (on a tie the earlier chunk). If that score is 0, print Not found in the document. Else print Best: [page 3] and its text, then put only that chunk in the grounded prompt (as in 7.2.7) and print Answer: and the AI reply.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "late book is 2 rupees per day",
+      "what is the fine per day for a late book?"
+     ],
+     "say": "The fine is 2 rupees per day."
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\n12\n4\nWhat is the fine per day for a late book?",
+     "out": "Chunks: 18\nBest: [page 4] for a late book is 2 rupees per day. The library is\nAnswer: The fine is 2 rupees per day.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "late book is 2 rupees per day",
+        "what is the fine per day for a late book?"
+       ],
+       "say": "The fine is 2 rupees per day."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\n10\n3\nWhen does the main gate close?",
+     "out": "Chunks: 18\nBest: [page 2] Timings. The main gate closes at 9 pm. Students coming\nAnswer: The main gate closes at 9 pm.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "main gate closes at 9 pm",
+        "when does the main gate close?"
+       ],
+       "say": "The main gate closes at 9 pm."
+      }
+     ]
+    },
+    {
+     "in": "transport.pdf\n10\n3\nWhen does route 9 start?",
+     "out": "Chunks: 9\nBest: [page 3] campus at 8.15 am. Route 9 starts at 7.20 am\nAnswer: Route 9 starts at 7.20 am from the old bus stand.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n=== page ===\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n=== page ===\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "route 9 starts at 7.20 am",
+        "when does route 9 start?"
+       ],
+       "say": "Route 9 starts at 7.20 am from the old bus stand."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\n10\n2\nIs there a gym?",
+     "out": "Chunks: 10\nNot found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "is there a gym?"
+       ],
+       "say": "Yes, the gym is open from 6 am."
+      }
+     ]
+    },
+    {
+     "in": "handbook.pdf\n10\n5\nWhat is the revaluation fee?",
+     "out": "Chunks: 27\nBest: [page 3] in the exam hall. The revaluation fee is 500 rupees\nAnswer: The revaluation fee is 500 rupees per paper.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "revaluation fee is 500 rupees",
+        "what is the revaluation fee?"
+       ],
+       "say": "The revaluation fee is 500 rupees per paper."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Size 12, overlap 4: the chunk for a late book is 2 rupees per day holds the whole fine. Without overlap, day. falls into the next chunk."
+    },
+    {
+     "test": 1,
+     "why": "Size 10, overlap 3 on the hostel rules: 18 chunks, and the best one has the gate timing."
+    },
+    {
+     "test": 2,
+     "why": "The best chunk starts in the middle of page 3 (campus at 8.15 am. Route 9 ...): only an overlapping chunk starts there."
+    }
+   ],
+   "hints": {
+    "idea": "The step between chunk starts is size - overlap. The last chunk of a page is the first one that reaches the end.",
+    "approach": "for start in range(0, len(words), step): add words[start:start + size]; if start + size >= len(words): break.",
+    "outline": "Make (page, text) chunks; print the count; best = max by score with the earlier one on a tie; not found or Best:, then the grounded prompt with only the best chunk."
+   },
+   "tutorial": {
+    "steps": [
+     "step = size - overlap.",
+     "For each page: for start in range(0, len(words), step), add (number, \" \".join(words[start:start + size])) and break once start + size >= len(words).",
+     "print(f\"Chunks: {len(chunks)}\").",
+     "Find the best chunk with a loop and > (so the earlier one wins a tie).",
+     "Print Best: [page n] text, then ask with only that chunk in the context."
+    ],
+    "why": "Without overlap, \"The fine for a late book is 2 rupees per day\" can be split between two chunks, and neither half answers the question. An overlap of a few words repeats the border, so a fact near it is whole in at least one chunk. Real splitters (6.4) take a chunk_overlap for this reason."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom search import score\n\npages = load_pdf(input())\nsize = int(input())\noverlap = int(input())\nquestion = input()\n\nstep = size - overlap\nchunks = []\nfor number, page in enumerate(pages, start=1):\n    words = page.split()\n    for start in range(0, len(words), step):\n        chunks.append((number, \" \".join(words[start:start + size])))\n        if start + size >= len(words):\n            break\nprint(f\"Chunks: {len(chunks)}\")\n\nbest, best_score = None, 0\nfor number, text in chunks:\n    s = score(question, text)\n    if s > best_score:\n        best, best_score = (number, text), s\n\nif best is None:\n    print(\"Not found in the document.\")\nelse:\n    number, context = best\n    print(f\"Best: [page {number}] {context}\")\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom search import score\n\npages = load_pdf(input())\nsize = int(input())\noverlap = int(input())\nquestion = input()\n\nchunks = []\nfor number, page in enumerate(pages, start=1):\n    words = page.split()\n    for start in range(0, len(words), size):\n        chunks.append((number, \" \".join(words[start:start + size])))\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "Not stopping after the chunk that reaches the end of the page.",
+    "why": "range keeps going, so you get extra short chunks made only of words already in the chunk before. They waste space in the store."
+   }
+  },
+  {
+   "id": "ge-7-2-q11",
+   "display": "Assignment 7.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel helper: chat with a PDF using embeddings",
+   "prompt": "Build the whole bot: 6.1 to 6.4 and 7.1 together. The first input line is a PDF name; then questions, one per line, until bye (any case).\nIndex once: cut each page (page.split()) into chunks of 20 words that overlap by 5 (start every 15 words; stop a page after the chunk that reaches its last word). Keep each chunk's embedding: embed(text) from vectors.py gives a list of 9 numbers.\nFor each question: embed it and score every chunk by cosine similarity: (a . b) / (|a| x |b|), and 0 if either length is 0. Keep the chunks scoring 0.5 or more, best first (earlier on a tie), at most 2. None: print Not found in the document. Else join them with \"\\n\\n\" into the grounded prompt (as in 7.2.7) and print the reply of ask_ai. Print Q: and the question before each answer, A: before it.\nAt the end print how many questions were sent to the AI and how many were skipped, like AI calls: 2, Skipped: 1.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "lunch from 12 pm to 2 pm",
+      "what are the mess timings for lunch?"
+     ],
+     "say": "Lunch is from 12 pm to 2 pm."
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "main gate closes at 9 pm",
+      "when does the main gate close?"
+     ],
+     "say": "The main gate closes at 9 pm. Sign the late register if you are late."
+    },
+    {
+     "when": [
+      "how do i get a bus pass?"
+     ],
+     "say": "Ask the transport office for a pass."
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel.pdf\nWhat are the mess timings for lunch?\nWhen does the main gate close?\nHow do I get a bus pass?\nbye",
+     "out": "Q: What are the mess timings for lunch?\nA: Lunch is from 12 pm to 2 pm.\nQ: When does the main gate close?\nA: The main gate closes at 9 pm. Sign the late register if you are late.\nQ: How do I get a bus pass?\nA: Not found in the document.\nAI calls: 2, Skipped: 1",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "lunch from 12 pm to 2 pm",
+        "what are the mess timings for lunch?"
+       ],
+       "say": "Lunch is from 12 pm to 2 pm."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "main gate closes at 9 pm",
+        "when does the main gate close?"
+       ],
+       "say": "The main gate closes at 9 pm. Sign the late register if you are late."
+      },
+      {
+       "when": [
+        "how do i get a bus pass?"
+       ],
+       "say": "Ask the transport office for a pass."
+      }
+     ]
+    },
+    {
+     "in": "handbook.pdf\nHow much is the exam fee?\nWhat is the medical leave rule?\nbye",
+     "out": "Q: How much is the exam fee?\nA: Not found in the document.\nQ: What is the medical leave rule?\nA: Medical leave needs a doctor letter within 3 days of coming back.\nAI calls: 2, Skipped: 0",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "revaluation fee is 500 rupees",
+        "how much is the exam fee?"
+       ],
+       "say": "Not found in the document."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "doctor letter within 3 days",
+        "what is the medical leave rule?"
+       ],
+       "say": "Medical leave needs a doctor letter within 3 days of coming back."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\nWhat is the exam fee and the late fee?\nWho is the warden?\nbye",
+     "out": "Q: What is the exam fee and the late fee?\nA: The exam fee is 1200 rupees; after 20 November a late fee of 300 rupees is added.\nQ: Who is the warden?\nA: Not found in the document.\nAI calls: 1, Skipped: 1",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "exam fee is 1200 rupees",
+        "late fee of 300 rupees",
+        "what is the exam fee and the late fee?"
+       ],
+       "say": "The exam fee is 1200 rupees; after 20 November a late fee of 300 rupees is added."
+      },
+      {
+       "when": [
+        "who is the warden?"
+       ],
+       "say": "The warden is Mr. Rao."
+      }
+     ]
+    },
+    {
+     "in": "handbook.pdf\nWhen can I borrow library books and for how long?\nbye",
+     "out": "Q: When can I borrow library books and for how long?\nA: You can borrow 3 books at a time for 14 days.\nAI calls: 1, Skipped: 0",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "borrow 3 books at a time for 14 days",
+        "when can i borrow library books and for how long?"
+       ],
+       "say": "You can borrow 3 books at a time for 14 days."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\nWhat time is breakfast in the mess?\nHow much is the mess fee?\nbye",
+     "out": "Q: What time is breakfast in the mess?\nA: Breakfast is from 7 am to 9 am.\nQ: How much is the mess fee?\nA: The mess fee is 3500 rupees per month, paid before the 5th.\nAI calls: 2, Skipped: 0",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "breakfast is from 7 am to 9 am",
+        "what time is breakfast in the mess?"
+       ],
+       "say": "Breakfast is from 7 am to 9 am."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "mess fee is 3500 rupees",
+        "how much is the mess fee?"
+       ],
+       "say": "The mess fee is 3500 rupees per month, paid before the 5th."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two hostel questions are answered from the right chunks; the bus pass question scores below 0.5 with every chunk, so it is skipped: no AI call, no cost."
+    },
+    {
+     "test": 1,
+     "why": "The handbook has no exam fee, only a revaluation fee. The chunks are close enough to send, and the grounded AI says Not found in the document. instead of guessing; it still counts as an AI call."
+    },
+    {
+     "test": 2,
+     "why": "The fee question needs two chunks (the fee and the late fee). Who is the warden? has no topic words of the circular, so it is skipped."
+    }
+   ],
+   "hints": {
+    "idea": "Index first (chunks and their embeddings, once), then loop over questions. Write cosine(a, b) as a function.",
+    "approach": "dot = sum(x * y for x, y in zip(a, b)); length = math.sqrt(sum(x * x for x in a)). Sort (score, position) pairs with key=lambda item: item[0], reverse=True.",
+    "outline": "chunks, vectors = [...]; loop: q = embed(question); scored = [(cosine(q, v), chunk) ...]; keep s >= 0.5; sort; top 2; skip or ask; count both; print the two counts at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "Index: overlapping 20-word chunks (step 15, stop at the page end) and vectors = [embed(c) for c in chunks].",
+     "cosine(a, b): the dot product over the two lengths; return 0 when a length is 0 (a question with no topic words).",
+     "For each question: score all chunks, keep scores >= 0.5, sort best first, take 2.",
+     "None kept: print A: Not found in the document. and count a skip; else ask with the grounded prompt and count an AI call.",
+     "After bye: print(f\"AI calls: {calls}, Skipped: {skipped}\")."
+    ],
+    "why": "This is a real RAG pipeline in plain Python: chunking with overlap (6.4), embeddings (6.1), cosine similarity (6.2), an index built once (6.3) and retrieve, augment, generate (7.1). A real app swaps the stubs for pypdf, an embedding model and a vector store, and the logic you wrote stays."
+   },
+   "solution": {
+    "python": "import math\nfrom pdf import load_pdf\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0\n    return dot / (size_a * size_b)\n\n\nchunks = []\nfor page in load_pdf(input()):\n    words = page.split()\n    for start in range(0, len(words), 15):\n        chunks.append(\" \".join(words[start:start + 20]))\n        if start + 20 >= len(words):\n            break\nvectors = [embed(chunk) for chunk in chunks]\n\ncalls, skipped = 0, 0\nwhile True:\n    question = input()\n    if question.lower() == \"bye\":\n        break\n    q = embed(question)\n    scored = [(cosine(q, v), chunk) for v, chunk in zip(vectors, chunks)]\n    scored = [item for item in scored if item[0] >= 0.5]\n    scored.sort(key=lambda item: item[0], reverse=True)\n    best = [chunk for s, chunk in scored[:2]]\n    print(f\"Q: {question}\")\n    if not best:\n        print(\"A: Not found in the document.\")\n        skipped += 1\n        continue\n    context = \"\\n\\n\".join(best)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"A:\", ask_ai(prompt))\n    calls += 1\nprint(f\"AI calls: {calls}, Skipped: {skipped}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Dividing by the lengths without checking for 0.",
+    "why": "A question like Who is the warden? may have no topic words at all. Its embedding is all zeros, and the program stops with ZeroDivisionError."
+   }
+  }
+ ]
+}
