@@ -62,7 +62,7 @@ for (const [label, opts] of SIZES) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(opts.viewport.width);
       await offer.getByTestId('pass-buy').click();
       await expect(page.getByTestId('pass-active')).toContainText('Pass active until', { timeout: 15_000 });
-      await page.goto('/me');
+      await page.goto('/me/orders?tab=upgrade'); // the pass shows on Payments & orders → Upgrade
       await expect(page.getByTestId('pass-active')).toContainText('Pass active until');
       const ent = (await call(page, '/api/me/entitlements')).body; // with payments Off downloads are free for everyone
       expect(ent.canDownload).toBe(true);
