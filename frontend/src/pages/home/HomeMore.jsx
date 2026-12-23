@@ -272,7 +272,6 @@ export const FREE_NOW = [
   'A share link for your resume',
   'The Tailor pack: job matches and a tailored resume for each job',
   'The Interview pack: questions with answers from your resume, and practice',
-  'The LinkedIn pack: headline, About, experience and skills, written from your details',
 ];
 export const FREE_NOW_NOTE = 'AI features have a fair daily limit per person, so they stay free for everyone.';
 function FreeForNow({ t }) {
@@ -333,13 +332,6 @@ function PaidPricing({ goPlan, t }) {
           {off ? soon() : <Link to="/me/orders?tab=upgrade&pass=1" className="btn btn-ink">{t('pricing.pass.cta')}</Link>}
         </div>
       )}
-      <div className="card row between g12" data-testid="home-linkedin-pack" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <span className="stack g4" style={{ flex: '1 1 320px' }}>
-          <strong>{t('pricing.lp.title', { price: inr(PLANS.linkedin_pack.price) })}</strong>
-          <span className="small muted">{t('pricing.lp.text')}</span>
-        </span>
-        <Link to="/linkedin" className="btn btn-outline">{t('pricing.lp.cta')}</Link>
-      </div>
       <div className="row between g16">
         <div className="row g12 well" style={{ flex: '1 1 420px', alignItems: 'center', flexWrap: 'nowrap', background: 'var(--successbg)' }}>
           <IcShield size={26} style={{ flex: 'none', color: 'var(--success)' }} />
@@ -406,7 +398,7 @@ export function OrgPlans({ t }) {
 /* ---------- 12 · FAQ ---------- */
 /** The job seekers' FAQ (faq.seeker.1–8 in src/i18n/pages.json) in one language; tr = (key, values) -> string. */
 const SEEKER_VARS = { 1: { n: TEMPLATE_COUNT }, 6: { h: HOURS }, 7: { n: PROMISES.retentionDays }, 8: { p: PROMISES.paymentProvider } };
-const FREE_FAQ_1 = 'Yes. The builder, every template, the ATS score, downloads, cover letters and the Tailor, Interview and LinkedIn packs are free for now. You need a free account to download.';
+const FREE_FAQ_1 = 'Yes. The builder, every template, the ATS score, downloads, cover letters and the Tailor and Interview packs are free for now. You need a free account to download.';
 /** Free for now: no answers about paid experts, delivery or payment methods, and question 1 says what is free. */
 export const seekerFaq = (tr, shown = pricesShown()) => (shown ? [1, 2, 3, 4, 7, 8] : [1, 2, 3, 4, 7]) // 5 and 6 were about Expert rewrite, not sold any more
   .map((i) => [tr(`faq.seeker.${i}.q`), !shown && i === 1 ? FREE_FAQ_1 : tr(`faq.seeker.${i}.a`, SEEKER_VARS[i])]);

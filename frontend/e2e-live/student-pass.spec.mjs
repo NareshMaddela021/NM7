@@ -1,7 +1,7 @@
 // The annual student pass (P1) on a desktop and a 390 px phone, against the real API (payments Off: no Razorpay keys;
 // "on" is mocked for the page): "Best value" on the home pricing; the pass paid with Razorpay (stood in, confirmed by
 // the signed webhook) shows "Pass active until <date>" on the dashboard and unlocks downloads, the Tailor and
-// Interview packs and the LinkedIn pack; a free "Annual pass" code unlocks it from the dashboard; Off shows "Payments coming soon".
+// Interview packs; a free "Annual pass" code unlocks it from the dashboard; Off shows "Payments coming soon".
 // No sideways scrolling.
 import { expect, test } from '@playwright/test';
 import { API, PASSWORD, adminLogin, email, login, seed } from './helpers.mjs';
@@ -69,9 +69,6 @@ for (const [label, opts] of SIZES) {
       expect(['pass', 'payments_off']).toContain(ent.reason);
       const jobs = (await call(page, '/api/me/jobs/access')).body;
       expect([jobs.tailor, jobs.interview, jobs.tailorSource]).toEqual([true, true, 'pass']);
-      expect((await call(page, '/api/me/linkedin/pack/status')).body.owned).toBe(true);
-      await page.goto('/linkedin');
-      await expect(page.getByTestId('li-locked')).toHaveCount(0);
 
       // another student: a free "Annual pass" code from the dashboard
       const code = `PASS-${label === 'desktop' ? 'D' : 'P'}${Date.now().toString(36).toUpperCase().slice(-5)}`;
