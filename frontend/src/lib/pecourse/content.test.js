@@ -50,6 +50,12 @@ describe.each(FINISHED)('finished lesson %s', (id) => {
     expect(COURSE_FILES[id]).toEqual(fillProblems(COURSE_FILES[id]));
     expect(STEPS[id]).toEqual(fillSteps(STEPS[id]));
   });
+  it('no cheat sheet example passes a challenge of the same lesson (the cheat sheet never gives an answer away)', () => {
+    const qs = COURSE_FILES[id].questions.filter((x) => x.type === 'prompt');
+    for (const ex of EXTRAS[id].cheatSheet.syntax) for (const q of qs) {
+      expect(scorePrompt(q, ex.code, q.refTokens).score, `${q.id} is answered by the cheat sheet example "${ex.code.slice(0, 40)}..."`).toBeLessThan(90);
+    }
+  });
   it('every model prompt passes, a generic prompt and the starter do not', () => {
     for (const q of COURSE_FILES[id].questions.filter((x) => x.type === 'prompt')) {
       expect(scorePrompt(q, q.reference, q.refTokens).score, q.id).toBeGreaterThanOrEqual(90);
