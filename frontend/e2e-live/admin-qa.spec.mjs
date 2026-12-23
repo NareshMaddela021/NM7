@@ -73,11 +73,9 @@ test('search failures, audit log filter and details, settings validation', async
   await expect(page.getByText('Enter a whole number of rupees')).toBeVisible();
   await price.fill('0');
   await expect(page.getByText('Price must be ₹1–₹1,00,000')).toBeVisible();
-  await page.getByLabel('Delivery hours').fill('500');
-  await expect(page.getByText('Delivery must be 24–168 hours')).toBeVisible();
+  await expect(page.getByLabel('Delivery hours')).toHaveCount(0); // left with Expert rewrite (23 Dec 2026)
   await expect(page.getByRole('button', { name: 'Save settings' })).toBeDisabled();
   await price.fill('89');
-  await page.getByLabel('Delivery hours').fill('72');
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByText('Saved — new orders use these prices')).toBeVisible();
   const r = await page.evaluate(async () => {
