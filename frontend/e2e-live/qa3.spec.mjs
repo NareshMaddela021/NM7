@@ -105,21 +105,18 @@ test('thumbnails: one label, no page-break text; job links are web links only; f
   }
   // upgrade: real buttons when there's no order (the builder link; paid plans follow the payment mode)
   await expect(page.getByRole('link', { name: 'Open the builder' })).toBeVisible();
-  // payments are Off in the test API (no Razorpay keys): the paid plans say so, no checkout
-  await expect(page.getByTestId('up-pay-soon').first()).toHaveText('Payments coming soon');
+  // Expert rewrite and Career Launch are not sold any more (23 Dec 2026): no paid plan to buy here, no checkout
+  await expect(page.getByTestId('up-pay-soon')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Get Expert rewrite/ })).toHaveCount(0);
 
-  // footer: signed in → My dashboard; "Become an expert" adds the expert role to the same account
+  // footer: signed in → My dashboard; no "Become an expert" (Expert rewrite is not sold any more)
   await page.goto('/contact');
   const footer = page.locator('footer.site-footer');
   await expect(footer.getByRole('link', { name: 'My dashboard' })).toHaveAttribute('href', '/me');
   await expect(footer.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
   for (const a of await page.getByRole('link', { name: 'info@nm7.si' }).all()) await expect(a).toHaveAttribute('href', 'mailto:info@nm7.si');
   expect(await page.getByRole('link', { name: 'info@nm7.si' }).count()).toBeGreaterThanOrEqual(3);
-  await footer.getByRole('link', { name: 'Become an expert' }).click();
-  await page.waitForURL('**/welcome?add=1&role=expert');
-  await expect(page.getByRole('heading', { name: 'Add another role' })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: /Work as an expert/ })).toBeChecked();
+  await expect(footer.getByRole('link', { name: 'Become an expert' })).toHaveCount(0);
 
   // forgot password: a bad email is explained, not just a dead button
   await page.goto('/forgot-password');
