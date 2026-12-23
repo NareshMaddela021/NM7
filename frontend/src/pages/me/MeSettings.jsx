@@ -15,7 +15,7 @@ import { useMe, setMe, getMe, resetMe, saveProfile, raiseIssue } from '../../lib
 import { LIVE, changePassword, passwordIssue, useAuth } from '../../lib/auth';
 import { useExpertOrders } from '../../lib/expertStore';
 import { savePdf } from '../builder/resumePdf';
-import { PROMISES, expertPlansShown } from '../../lib/pricing';
+import { expertPlansShown } from '../../lib/pricing';
 import { rolesOf } from '../../lib/roles';
 import { getJobProfile } from '../../lib/profileStore';
 import { canSave, deleteLinkedIn, getLinkedIn } from '../../lib/linkedin/api';
@@ -225,7 +225,7 @@ export function MeSettings() {
 
       <MoreWays />
 
-      <MeCard as="section" id="s-privacy" className="acc-sec" label="Privacy" icon={<IcLock />} title="Privacy" sub={`Expert files are kept for ${PROMISES.retentionDays} days after delivery. Your own resumes stay until you delete them.`}>
+      <MeCard as="section" id="s-privacy" className="acc-sec" label="Privacy" icon={<IcLock />} title="Privacy" sub="Your own resumes stay until you delete them.">
         <ul className="mlist">
           <li className="mitem"><span className="mitem-main"><span className="mitem-title">Your data</span><span className="mitem-meta">Download everything we hold about you — resumes, orders, messages, applications.</span></span><span className="mitem-side"><button type="button" className="btn btn-outline" onClick={exportAll}>Download my data</button></span></li>
           {canSave() && <li className="mitem"><span className="mitem-main"><span className="mitem-title">LinkedIn data</span><span className="mitem-meta">Your LinkedIn link, the text from your LinkedIn PDF or pasted sections, and your checks. Kept on your account only, never shared with organizations.</span></span><span className="mitem-side"><button type="button" className="btn btn-outline" onClick={() => setLiDel(true)}>Delete my LinkedIn data</button></span></li>}
@@ -330,12 +330,11 @@ function ChangePasswordForm() {
   );
 }
 
+// The first four answers were about expert orders (drafts, deadlines, re-dos, expert files): gone with Expert rewrite
+// (23 Dec 2026).
 const FAQ = [
-  ['When will I get my first draft?', `Within ${PROMISES.delivery} of finishing the intake questions. The countdown is on your order page.`],
-  ['What if it’s late?', `A full refund starts automatically if the first draft misses the ${PROMISES.delivery} promise. It reaches you in ${PROMISES.refundDays}.`],
-  ['I don’t like the draft. What now?', 'Leave comments on each section and press “Ask for changes”. If the final still isn’t right, ask for a free re-do from your order page; if that doesn’t fix it, ask for a refund and our team reviews it within 24 hours.'],
-  ['How long are my files kept?', `Files from your expert are kept for ${PROMISES.retentionDays} days after delivery. Copies in “My resumes” stay until you delete them.`],
-  ['Can I edit the final resume myself?', 'Yes. The final is saved in “My resumes” and opens in the builder like any other resume.'],
+  ['Is Nm7 free?', 'Building your resume, the ATS check, the job board and Manual Apply are free.'],
+  ['Can I edit my resume later?', 'Yes. Every resume is saved in “My resumes” and opens in the builder like any other resume.'],
   ['Is my phone number shown on my share link?', 'Only if you want — turn on “Hide my phone number” on the Share link page.'],
 ];
 

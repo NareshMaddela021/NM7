@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test';
 import { PASSWORD, adminLogin, email, seed } from './helpers.mjs';
 
 const PAGES = [
-  ['Dashboard', '/admin'], ['Orders', '/admin/orders'], ['Experts', '/admin/experts'], ['Refunds & disputes', '/admin/refunds'],
-  ['Payments & invoices', '/admin/payments'], ['Users', '/admin/users'], ['Quality', '/admin/quality'],
+  ['Dashboard', '/admin'], ['Orders', '/admin/orders'], ['Refunds & disputes', '/admin/refunds'],
+  ['Payments & invoices', '/admin/payments'], ['Users', '/admin/users'],
   ['Reports', '/admin/reports'], ['Settings & prices', '/admin/settings'], ['Automation', '/admin/automation'], ['Team and access', '/admin/team'],
 ];
 
@@ -67,17 +67,15 @@ test('search failures, audit log filter and details, settings validation', async
 
   // settings: a bad value is explained under the field; the server still checks
   await page.goto('/admin/settings');
-  const price = page.getByLabel('Expert rewrite price in rupees');
+  const price = page.getByLabel('Fix it yourself price in rupees'); // Expert rewrite's price is hidden (not sold any more)
   await expect(price).toHaveAttribute('inputmode', 'numeric');
   await price.fill('');
   await expect(page.getByText('Enter a whole number of rupees')).toBeVisible();
   await price.fill('0');
   await expect(page.getByText('Price must be ₹1–₹1,00,000')).toBeVisible();
-  await page.getByLabel('Delivery hours').fill('500');
-  await expect(page.getByText('Delivery must be 24–168 hours')).toBeVisible();
+  await expect(page.getByLabel('Delivery hours')).toHaveCount(0); // left with Expert rewrite (23 Dec 2026)
   await expect(page.getByRole('button', { name: 'Save settings' })).toBeDisabled();
-  await price.fill('899');
-  await page.getByLabel('Delivery hours').fill('72');
+  await price.fill('89');
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByText('Saved — new orders use these prices')).toBeVisible();
   const r = await page.evaluate(async () => {

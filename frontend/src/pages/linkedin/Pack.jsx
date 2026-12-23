@@ -84,7 +84,7 @@ export default function Pack({ request, accent = '#111827', onOwned }) {
         <button type="button" className="btn btn-outline" aria-disabled="true" data-testid="li-pack-soon" style={{ minHeight: 44, opacity: 0.7, cursor: 'not-allowed', alignSelf: 'flex-start' }} onClick={(e) => e.preventDefault()}>{COMING_SOON}</button>
       )}
       {signedIn && <CodeBox item="linkedin_pack" onApplied={setQuote} disabled={busy} onUnlocked={async () => { toast('LinkedIn pack unlocked'); await reload(); }} />}
-      {st.onSale && <span className="xs faint">{PAY_METHODS} · Included in Career Launch</span>}
+      {st.onSale && <span className="xs faint">{PAY_METHODS}</span>}
       {signedIn && <PassOffer compact onBought={reload} />}
     </section>
   );
