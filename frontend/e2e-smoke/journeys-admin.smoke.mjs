@@ -16,7 +16,6 @@ const ADMIN = ['', 'daily-report', 'orders', 'experts', 'refunds', 'payments', '
 const VIEW_PAGES = {
   jobseeker: ['/me', '/me/simple', '/me/jobs', '/me/resumes', '/me/auto-apply/v2', '/me/skill-checks', '/me/hire', '/me/upgrade', '/jobs'],
   student: ['/me/learn', '/me/simple', '/me/progress', '/me/skill-checks', '/me/practice'],
-  expert: ['/expert', '/expert/orders', '/expert/snippets', '/expert/performance', '/expert/help', '/expert/earnings', '/expert/profile', '/expert/test', '/expert/reviewer'],
   company: ['/company'],
   college: [],
 };
@@ -92,8 +91,8 @@ test.describe('journey admin', () => {
             await r.visit(page, p, `${L}: ${p}`);
             if (!(await page.getByTestId('view-banner').count())) await r.fail(page, `${L}: ${p} banner`, 'the "viewing as" banner is gone on this page');
           }
-          if (role === 'jobseeker' || role === 'student' || role === 'expert') {
-            await page.goto(role === 'expert' ? '/expert' : role === 'student' ? '/me/learn' : '/me');
+          if (role === 'jobseeker' || role === 'student') {
+            await page.goto(role === 'student' ? '/me/learn' : '/me');
             await page.waitForLoadState('networkidle').catch(() => {});
             const sc = await page.getByTestId('sc-card').or(page.getByTestId('sc-complete')).count();
             r.note(`${L}: setup card ${sc ? 'shown' : 'NOT shown'}`);

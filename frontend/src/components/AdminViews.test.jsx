@@ -45,7 +45,8 @@ describe('view banner', () => {
 describe('switch to list', () => {
   it('lists every view for the owner', () => {
     const out = renderToStaticMarkup(<SwitchToItems />);
-    for (const l of ['Job seeker view', 'Student view', 'Expert view', 'Company view', 'College view']) expect(out).toContain(l);
+    for (const l of ['Job seeker view', 'Student view', 'Company view', 'College view']) expect(out).toContain(l);
+    expect(out).not.toContain('Expert view'); // the expert dashboard left (23 Dec 2026)
     expect(out).toContain('Switch to');
   });
   it('leaves out the company and college views for a role without those sections', () => {

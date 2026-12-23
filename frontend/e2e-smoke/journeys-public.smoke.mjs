@@ -10,7 +10,7 @@ const googleOn = async (request) => { try { return !!(await (await request.get(`
 const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/linkedin', '/for-companies', '/for-orgs', '/pricing', '/grievance', '/login', '/signup',
   '/signup?role=expert', '/forgot-password', '/admin/login', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/contact', '/blog',
   '/status', '/accessibility', '/partners', '/partner', '/recruiter', '/new-home', '/old-home', '/scan', '/checkout', '/editor', '/start/jobseeker', '/start/student',
-  '/start/expert', '/demo-student', '/org/demo-login'];
+  '/demo-student', '/org/demo-login'];
 
 test.describe('journey public', () => {
   test('journey public › every public page and every menu link (sideways scroll, emoji, errors)', async ({ page }, ti) => {

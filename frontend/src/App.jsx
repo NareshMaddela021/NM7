@@ -93,16 +93,6 @@ const Refund = lazy(() => import('./pages/Refund'));
 const Editor = lazy(() => import('./pages/Editor'));
 const Builder = lazy(() => import('./pages/Builder'));
 const DraftReview = lazy(() => import('./pages/DraftReview'));
-const ExpertHome = lazy(() => import('./pages/expert/ExpertHome'));
-const ExpertOrders = lazy(() => import('./pages/expert/ExpertOrders'));
-const OrderWorkspace = lazy(() => import('./pages/expert/OrderWorkspace'));
-const Snippets = lazy(() => import('./pages/expert/Snippets'));
-const Performance = lazy(() => import('./pages/expert/Performance'));
-const ExpertHelp = lazy(() => import('./pages/expert/Help'));
-const Earnings = lazy(() => import('./pages/expert/Earnings'));
-const ExpertProfile = lazy(() => import('./pages/expert/Profile'));
-const TestTask = lazy(() => import('./pages/expert/TestTask'));
-const Reviewer = lazy(() => import('./pages/expert/Reviewer')); // Vetting V4: the Nm7 reviewer workspace
 const auth = () => import('./pages/auth/Auth');
 const Login = named(auth, 'Login');
 const Signup = named(auth, 'Signup');
@@ -327,7 +317,6 @@ function OrderRedirect() {
   return <Navigate to={`/me/orders/${id}`} state={state} replace />;
 }
 const C = (el) => <RequireAuth role="customer">{el}</RequireAuth>;
-const E = (el, approved = true) => <RequireAuth role="expert" approved={approved}>{el}</RequireAuth>;
 
 /** A link like /builder?code=CAMPUS26 or /for-orgs?code=…: the code is kept for the pay step's "Have a code?" field
  * (filled in there, never used by itself). */
@@ -542,17 +531,9 @@ export default function App() {
         <Route path="/company" element={<CompanyHome />} />
         <Route path="/companies/:slug" element={<CompanyPublic />} />
         <Route path="/grievance" element={<Grievance />} />
-        <Route path="/expert" element={E(<ExpertHome />)} />
-        <Route path="/expert/orders" element={E(<ExpertOrders />)} />
-        <Route path="/expert/orders/:id" element={E(<OrderWorkspace />)} />
-        <Route path="/expert/snippets" element={E(<Snippets />)} />
-        <Route path="/expert/performance" element={E(<Performance />)} />
-        <Route path="/expert/help" element={E(<ExpertHelp />, false)} />
+        {/* The expert dashboard left (23 Dec 2026): Expert rewrite and Career Launch are not sold any more */}
+        <Route path="/expert/*" element={<Navigate to="/me" replace />} />
         <Route path="/orders/:id/review" element={C(<DraftReview />)} />
-        <Route path="/expert/earnings" element={E(<Earnings />)} />
-        <Route path="/expert/profile" element={E(<ExpertProfile />, false)} />
-        <Route path="/expert/test" element={E(<TestTask />, false)} />
-        <Route path="/expert/reviewer" element={E(<Reviewer />)} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup/*" element={<Signup />} />
         <Route path="/welcome" element={<Welcome />} />
