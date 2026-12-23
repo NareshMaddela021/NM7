@@ -38,8 +38,9 @@ describe('roles derived like the server', () => {
   it('each role has its own home', () => {
     expect(homeFor({ role: 'customer', activeRole: 'jobseeker' })).toBe('/me');
     expect(homeFor({ role: 'customer', activeRole: 'student' })).toBe('/me/learn');
-    expect(homeFor({ role: 'expert', expertStatus: 'draft' })).toBe('/expert/profile');
-    expect(homeFor({ role: 'expert', expertStatus: 'approved' })).toBe('/expert');
+    // no expert dashboard any more (23 Dec 2026): an expert-role session lands on /me too
+    expect(homeFor({ role: 'expert', expertStatus: 'draft' })).toBe('/me');
+    expect(homeFor({ role: 'expert', expertStatus: 'approved' })).toBe('/me');
     expect(homeFor({ role: 'customer', rolesPending: true })).toBe('/welcome');
   });
 });
@@ -70,17 +71,12 @@ describe('the role picker and the switcher (preview accounts)', () => {
     expect(u.rolesPending).toBe(true);
     expect(homeFor(u)).toBe('/welcome');
 
+    // Expert rewrite is not sold any more (23 Dec 2026): no expert role to pick, prices on or off, even from a link
     const picker = at('/welcome?role=expert', <Welcome />);
     expect(picker).toContain('What would you like to do?');
-    for (const t of ['Find a job', 'I’m a student', 'Work as an expert']) expect(text(picker)).toContain(t);
-    expect(picker).toMatch(/data-role="expert"[^>]*><input type="checkbox"[^>]*checked=""/); // preselected from the link
-    expect(picker).not.toMatch(/data-role="jobseeker"[^>]*><input type="checkbox"[^>]*checked=""/);
-    expect(text(picker)).toContain('I agree to the Expert Terms');
-    PRICING.visible = false; // free for now (prices hidden): no expert role to pick
-    const free = text(at('/welcome?role=expert', <Welcome />));
-    expect(free).toContain('Find a job');
-    expect(free).not.toContain('Work as an expert');
-    PRICING.visible = true;
+    for (const t of ['Find a job', 'I’m a student']) expect(text(picker)).toContain(t);
+    expect(text(picker)).not.toContain('Work as an expert');
+    expect(text(picker)).not.toContain('I agree to the Expert Terms');
 
     await expect(addRoles({ add: ['jobseeker', 'expert'] })).rejects.toMatchObject({ code: 'expert_terms' });
     const v = await addRoles({ add: ['jobseeker', 'expert'], active: 'jobseeker', expertTerms: true });
@@ -94,11 +90,12 @@ describe('the role picker and the switcher (preview accounts)', () => {
     expect(text(menu)).not.toContain('Now:'); // no role switcher in the account menu (Naresh)
     expect(text(menu)).not.toContain('Switch to');
     expect(text(menu)).not.toContain('Add another role'); // it lives in Profile & settings
-    expect(text(menu)).toContain('Go to my expert dashboard'); // only because this person really is an expert too
+    expect(text(menu)).not.toContain('Go to my expert dashboard'); // the expert dashboard left (23 Dec 2026)
 
     const w = await switchRole('expert');
     expect(w.role).toBe('expert');
-    expect(homeFor(w)).toBe('/expert/profile'); // not approved: the application, never paid work
+    expect(homeFor(w)).toBe('/me'); // no expert dashboard any more
+    expect(text(at('/me', <AccountRoles user={w} />))).toContain('Go to my dashboard'); // the way back
     await expect(switchRole('student')).rejects.toMatchObject({ code: 'no_such_role' });
 
     const adding = at('/welcome?add=1', <Welcome />);

@@ -94,12 +94,5 @@ for (const [size, opts] of SIZES) {
     await shoot(me, 'me-easy', size, '/me/simple');
     await me.context().close();
 
-    // expert
-    const ex = email(`shots-wide-ex-${size}`);
-    seed('expert', ex, 'Ravi Kumar', PASSWORD, 'approved');
-    const ep = await (await browser.newContext(ctxOpts)).newPage();
-    try { await login(ep, ex); } catch (e) { console.log(`expert login: ${e.message.split('\n')[0]}`); }
-    await shoot(ep, 'expert-home', size, '/expert');
-    await ep.context().close();
   });
 }

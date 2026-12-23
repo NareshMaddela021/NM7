@@ -54,7 +54,7 @@ describe.each(WAVE.map((id) => [id]))('%s learning path', (id) => {
 
   it('links interview preparation only to Nm7 and has no resume lines', () => {
     const last = road.steps[9];
-    expect(last.resources.map((r) => r.url).sort()).toEqual(['/me/feedback', '/me/practice']);
+    expect(last.resources.map((r) => r.url).sort()).toEqual(['/me/interviews', '/me/practice']);
     expect(RESUME.test(JSON.stringify(road)), 'roadmap').toBe(false);
     expect(RESUME.test(JSON.stringify(QUIZZES[id])), 'quiz').toBe(false);
   });

@@ -8,18 +8,18 @@ import { test } from '@playwright/test';
 import { STATE, checkPage } from './common.mjs';
 
 const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/linkedin', '/for-companies', '/for-orgs', '/pricing', '/grievance', '/login', '/signup',
-  '/forgot-password', '/admin/login', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/contact', '/blog', '/status',
+  '/forgot-password', '/admin/login', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/company-terms', '/contact', '/blog', '/status',
   '/accessibility', '/partners', '/partner', '/recruiter', '/new-home', '/old-home'];
 // a detail page of each kind, found from its list page: [list, link pattern]
 const DETAILS = [['/jobs', /^\/jobs\/[^/?#]+$/], ['/salaries', /^\/salaries\/[^/?#]+$/], ['/blog', /^\/blog\/(?!category\/)[^/?#]+\/?$/], ['/jobs', /^\/companies\/[^/?#]+$/]];
-const ME = ['', 'orders', 'messages', 'profile', 'certificates', 'resumes', 'ats', 'covers', 'jobs', 'auto-apply', 'hire', 'skill-checks', 'roles', 'learn',
-  'practice', 'offer-check', 'feedback', 'programs', 'guidance', 'progress', 'share', 'groups', 'launch', 'payments', 'upgrade', 'settings', 'help', 'drive', 'alumni'];
+const ME = ['', 'orders', 'messages', 'profile', 'certificates', 'resumes', 'ats', 'covers', 'jobs', 'auto-apply', 'hire', 'skill-checks', 'learn',
+  'practice', 'offer-check', 'progress', 'share', 'groups', 'payments', 'upgrade', 'settings', 'help', 'drive', 'alumni'];
 const STUDENT = ['/me', '/me/auto-apply/v2', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes'];
-const COMPANY_TABS = ['Overview', 'Jobs', 'Applicants', 'Hire now', 'Internships & projects', 'Talent pool', 'Team', 'Company page', 'Settings', 'Security', 'Activity'];
+const COMPANY_TABS = ['Overview', 'Jobs', 'Applicants', 'Hire now', 'Talent pool', 'Team', 'Company page', 'Settings', 'Security', 'Activity'];
 const COLLEGE = ['', '/dashboard', '/resumes', '/drives', '/offers', '/kiosks', '/recruiters', '/branding', '/billing', '/team', '/alumni', '/reviewers', '/activity'];
-const ADMIN = ['', 'orders', 'experts', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
+const ADMIN = ['', 'orders', 'refunds', 'payments', 'customers', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
   'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories', 'jobs', 'companies',
-  'auto-apply', 'skill-tests', 'learn-paths', 'programs', 'joining-reports'];
+  'auto-apply', 'skill-tests', 'learn-paths', 'joining-reports'];
 
 const info = () => { try { return JSON.parse(readFileSync(join(STATE, 'info.json'), 'utf8')); } catch { return { demos: {} }; } };
 const state = (name) => join(STATE, `${name}.json`);

@@ -67,8 +67,14 @@ async def signup_flags(db: AsyncDatabase, request: Request, inviter_id: str, ema
     return flags
 
 
+# Rewards for friends' sign-ups are retired (owner, 23 Dec 2026): the inviter is rewarded only when a friend buys a
+# paid plan, which Squad invites do (app/me/squad.py). Rewards already given keep working.
+RETIRED = True
+
+
 async def settings(db: AsyncDatabase) -> dict[str, Any]:
-    return (await get_site(db))["referral"]
+    s = (await get_site(db))["referral"]
+    return {**s, "on": False} if RETIRED else s
 
 
 async def _has_named_resume(db: AsyncDatabase, user_id: str) -> bool:
