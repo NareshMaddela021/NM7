@@ -1,0 +1,752 @@
+{
+ "lesson": "py-12-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A family tree of two boxes: Ticket on top with name, fare and total, and SleeperTicket below it with an extra berth and its own total."
+  },
+  "example": "A child gets the family name and house from the parents without asking, and still has a few things of their own.",
+  "name": "Inheritance",
+  "definition": "Building a new class from an existing one: the child class gets the parent's methods and can add or change some.",
+  "usedIn": "Apps with many kinds of the same thing: tickets, accounts, users, vehicles. Shared code goes in the parent."
+ },
+ "questions": [
+  {
+   "id": "py-12-4-q1",
+   "display": "12.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Class monitor",
+   "prompt": "The class Student is ready in the starter: Student(name) and its method greet(), which returns Hello, I am and the name. Make a child class Monitor(Student) with one new method duty() that returns the name, then keeps the attendance. Read a name, make a Monitor with it, and print greet() and then duty() on two lines.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n",
+     "out": "Hello, I am Asha\nAsha keeps the attendance"
+    },
+    {
+     "in": "Ravi\n",
+     "out": "Hello, I am Ravi\nRavi keeps the attendance"
+    },
+    {
+     "in": "Sai Kumar\n",
+     "out": "Hello, I am Sai Kumar\nSai Kumar keeps the attendance"
+    },
+    {
+     "in": "K\n",
+     "out": "Hello, I am K\nK keeps the attendance"
+    },
+    {
+     "in": "Priya\n",
+     "out": "Hello, I am Priya\nPriya keeps the attendance"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Monitor has no greet of its own, so Student's greet runs: Hello, I am Asha. Then duty."
+    },
+    {
+     "test": 1,
+     "why": "The same two lines for Ravi."
+    },
+    {
+     "test": 2,
+     "why": "A name with a space is still one text."
+    }
+   ],
+   "hints": {
+    "idea": "A monitor is a student who also has a duty: it should get greet for free.",
+    "approach": "class Monitor(Student): and one new method duty.",
+    "outline": "Write the child class with duty. Read the name. Make a Monitor. Print greet(), then duty()."
+   },
+   "tutorial": {
+    "steps": [
+     "class Monitor(Student): gives Monitor everything Student has, greet included.",
+     "Monitor needs no __init__: Student's __init__ runs and sets self.name.",
+     "duty uses self.name, which the parent set up.",
+     "m.greet() runs the parent's method; m.duty() runs the child's new one."
+    ],
+    "why": "Each object is made once and each method does a fixed amount of work. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Copying greet into Monitor",
+    "why": "It works, but inheritance is there so you do not copy: Monitor already has greet from Student."
+   },
+   "solution": {
+    "python": "class Student:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return \"Hello, I am \" + self.name\n\n\nclass Monitor(Student):\n    def duty(self):\n        return self.name + \" keeps the attendance\"\n\n\nname = input()\nm = Monitor(name)\nprint(m.greet())\nprint(m.duty())\n"
+   },
+   "starter": {
+    "python": "class Student:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return \"Hello, I am \" + self.name\n\n\n# Write class Monitor(Student) with a method duty()\n# Read a name, make a Monitor, print greet() and duty()\n"
+   }
+  },
+  {
+   "id": "py-12-4-q2",
+   "display": "12.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bikes have two wheels",
+   "prompt": "Vehicle(number) has a method wheels() that returns 4. Write Vehicle, and a child class Bike(Vehicle) that overrides wheels() to return 2. Read n, then n lines like car TS09AB1234 (the kind, car or bike, and the number). For each, make a Vehicle or a Bike and print the number, has, the wheels and wheels, like TS09AB1234 has 4 wheels.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\ncar TS09AB1234\nbike AP31CD5678\n",
+     "out": "TS09AB1234 has 4 wheels\nAP31CD5678 has 2 wheels"
+    },
+    {
+     "in": "1\nbike KA05EF1111\n",
+     "out": "KA05EF1111 has 2 wheels"
+    },
+    {
+     "in": "3\ncar MH12AA0001\ncar MH12AA0002\nbike MH12AA0003\n",
+     "out": "MH12AA0001 has 4 wheels\nMH12AA0002 has 4 wheels\nMH12AA0003 has 2 wheels"
+    },
+    {
+     "in": "0\n",
+     "out": ""
+    },
+    {
+     "in": "1\ncar DL01ZZ9999\n",
+     "out": "DL01ZZ9999 has 4 wheels"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A car is a Vehicle, whose wheels gives 4; a bike is a Bike, whose own wheels gives 2."
+    },
+    {
+     "test": 1,
+     "why": "Only a bike: 2 wheels."
+    },
+    {
+     "test": 2,
+     "why": "Each line makes its own object, so the answer follows the kind."
+    }
+   ],
+   "hints": {
+    "idea": "Both kinds have a number; only the wheel count differs.",
+    "approach": "A parent class with wheels returning 4, a child that overrides wheels.",
+    "outline": "Write the two classes. Read n. For each line split it into kind and number; make Bike(number) for bike, else Vehicle(number). Print the line using wheels()."
+   },
+   "tutorial": {
+    "steps": [
+     "Vehicle keeps the number and says 4 wheels.",
+     "Bike(Vehicle) writes only wheels again, returning 2.",
+     "v.wheels() runs Bike's version when v is a Bike, and Vehicle's otherwise."
+    ],
+    "why": "One object and one line of output per vehicle. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Vehicle:\n    def __init__(self, number):\n        self.number = number\n\n    def wheels(self):\n        return 4\n\n\nclass Bike(Vehicle):\n    def wheels(self):\n        return 2\n\n\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"bike\":\n        v = Bike(parts[1])\n    else:\n        v = Vehicle(parts[1])\n    print(v.number, \"has\", v.wheels(), \"wheels\")\n"
+   },
+   "starter": {
+    "python": "# Write class Vehicle and class Bike(Vehicle)\n# Read n lines and print the wheels of each vehicle\n"
+   }
+  },
+  {
+   "id": "py-12-4-q3",
+   "display": "12.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Student from a person",
+   "prompt": "Write a class Person(name, age) and a child class Student(Person) whose __init__ takes name, age and college, calls super().__init__(name, age), and keeps college. Read a name, an age and a college on three lines, make a Student, and print name, age and college separated by a comma and a space, like Asha, 19, JNTU.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n19\nJNTU\n",
+     "out": "Asha, 19, JNTU"
+    },
+    {
+     "in": "Ravi\n20\nOsmania\n",
+     "out": "Ravi, 20, Osmania"
+    },
+    {
+     "in": "Priya\n18\nAndhra University\n",
+     "out": "Priya, 18, Andhra University"
+    },
+    {
+     "in": "K\n0\nX\n",
+     "out": "K, 0, X"
+    },
+    {
+     "in": "Kiran\n45\nIIT Madras\n",
+     "out": "Kiran, 45, IIT Madras"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "super().__init__ sets name and age; the child adds college."
+    },
+    {
+     "test": 1,
+     "why": "The same pattern for Ravi."
+    },
+    {
+     "test": 2,
+     "why": "The college name can have spaces."
+    }
+   ],
+   "hints": {
+    "idea": "A student is a person with one more piece of data.",
+    "approach": "super().__init__(name, age) inside Student's __init__.",
+    "outline": "Write Person with name and age. Write Student(Person) whose __init__ calls super().__init__(name, age) and then sets self.college. Read three lines, make a Student, print the three fields."
+   },
+   "tutorial": {
+    "steps": [
+     "Person's __init__ keeps name and age.",
+     "Student's __init__ first passes name and age to the parent with super().__init__.",
+     "Then it adds self.college.",
+     "The student object has all three fields."
+    ],
+    "why": "Each object is made once and each method does a fixed amount of work. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Forgetting super().__init__(name, age)",
+    "why": "Then Person's __init__ never runs, s.name does not exist, and Python stops with AttributeError."
+   },
+   "solution": {
+    "python": "class Person:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n\nclass Student(Person):\n    def __init__(self, name, age, college):\n        super().__init__(name, age)\n        self.college = college\n\n\nname = input()\nage = int(input())\ncollege = input()\ns = Student(name, age, college)\nprint(s.name + \", \" + str(s.age) + \", \" + s.college)\n"
+   },
+   "starter": {
+    "python": "# Write class Person and class Student(Person)\n# Use super().__init__ in Student\n"
+   }
+  },
+  {
+   "id": "py-12-4-q4",
+   "display": "12.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Savings interest",
+   "prompt": "Write Account(owner, balance) with a method deposit(amount). Write a child class Savings(Account) with one new method add_interest(rate) that adds balance * rate // 100 to the balance. Read the owner, the balance, a deposit and a rate (one per line, whole numbers after the owner). Make a Savings account, deposit, add the interest, and print the owner, a colon and the balance, like Asha: 1100.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n1000\n0\n10\n",
+     "out": "Asha: 1100"
+    },
+    {
+     "in": "Ravi\n500\n500\n5\n",
+     "out": "Ravi: 1050"
+    },
+    {
+     "in": "Priya\n2500\n1500\n7\n",
+     "out": "Priya: 4280"
+    },
+    {
+     "in": "K\n0\n0\n10\n",
+     "out": "K: 0"
+    },
+    {
+     "in": "Meena\n100000\n0\n0\n",
+     "out": "Meena: 100000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No deposit; 10 percent of 1000 is 100, so 1100."
+    },
+    {
+     "test": 1,
+     "why": "500 + 500 is 1000, and 5 percent of it is 50: 1050."
+    },
+    {
+     "test": 2,
+     "why": "2500 + 1500 is 4000, 7 percent is 280: 4280."
+    }
+   ],
+   "hints": {
+    "idea": "A savings account is an account that can also earn interest.",
+    "approach": "deposit comes from the parent; add_interest is new in the child.",
+    "outline": "Write both classes. Read the four values. Make a Savings. Call deposit, then add_interest. Print owner: balance."
+   },
+   "tutorial": {
+    "steps": [
+     "Account keeps owner and balance, and deposit adds to the balance.",
+     "Savings(Account) needs no __init__ of its own: the parent's one runs.",
+     "add_interest works out balance * rate // 100 and adds it.",
+     "deposit first, interest after, so the interest is on the new balance."
+    ],
+    "why": "Each object is made once and each method does a fixed amount of work. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Adding interest before the deposit",
+    "why": "The task says deposit first, so the interest is worked out on the bigger balance."
+   },
+   "solution": {
+    "python": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance = self.balance + amount\n\n\nclass Savings(Account):\n    def add_interest(self, rate):\n        self.balance = self.balance + self.balance * rate // 100\n\n\nowner = input()\nbalance = int(input())\namount = int(input())\nrate = int(input())\nacc = Savings(owner, balance)\nacc.deposit(amount)\nacc.add_interest(rate)\nprint(owner + \":\", acc.balance)\n"
+   },
+   "starter": {
+    "python": "# Write class Account and class Savings(Account)\n"
+   }
+  },
+  {
+   "id": "py-12-4-q5",
+   "display": "12.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Rectangles and squares",
+   "prompt": "Write Rectangle(width, height) with area() and describe(), where describe returns the kind, a space and the area, and the kind comes from a method kind() that returns rect. Write Square(Rectangle) whose __init__ takes side and calls super().__init__(side, side), and which overrides only kind() to return square. Read n, then n lines: rect 3 4 or square 5. Print describe() of each, then Total area: and the sum.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\nrect 3 4\nsquare 5\n",
+     "out": "rect 12\nsquare 25\nTotal area: 37"
+    },
+    {
+     "in": "1\nsquare 1\n",
+     "out": "square 1\nTotal area: 1"
+    },
+    {
+     "in": "3\nrect 10 2\nrect 2 10\nsquare 6\n",
+     "out": "rect 20\nrect 20\nsquare 36\nTotal area: 76"
+    },
+    {
+     "in": "0\n",
+     "out": "Total area: 0"
+    },
+    {
+     "in": "1\nrect 1000 1000\n",
+     "out": "rect 1000000\nTotal area: 1000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 times 4 is 12; a square of side 5 is a rectangle 5 by 5, area 25. Total 37."
+    },
+    {
+     "test": 1,
+     "why": "A square of side 1 has area 1."
+    },
+    {
+     "test": 2,
+     "why": "Both rectangles have area 20; the square 36. Total 76."
+    }
+   ],
+   "hints": {
+    "idea": "A square is a rectangle whose two sides are equal, so it can reuse area and describe.",
+    "approach": "Square(Rectangle) with super().__init__(side, side); a kind() method in each class.",
+    "outline": "Write Rectangle with area, kind and describe. Write Square that passes side twice to the parent and overrides kind. Read n lines, make the right object, print describe(), add area to a total. Print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Rectangle's describe calls self.kind() and self.area().",
+     "For a Square object, self.kind() runs Square's kind, so describe says square, though describe is written only in the parent.",
+     "super().__init__(side, side) makes width and height both equal to side, so area works unchanged.",
+     "Add each area to total and print it after the loop."
+    ],
+    "why": "One object per line. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing describe again in Square",
+    "why": "Not needed: the parent's describe calls self.kind(), and for a square that is Square's kind."
+   },
+   "solution": {
+    "python": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def kind(self):\n        return \"rect\"\n\n    def describe(self):\n        return self.kind() + \" \" + str(self.area())\n\n\nclass Square(Rectangle):\n    def __init__(self, side):\n        super().__init__(side, side)\n\n    def kind(self):\n        return \"square\"\n\n\nn = int(input())\ntotal = 0\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"square\":\n        shape = Square(int(parts[1]))\n    else:\n        shape = Rectangle(int(parts[1]), int(parts[2]))\n    print(shape.describe())\n    total = total + shape.area()\nprint(\"Total area:\", total)\n"
+   },
+   "starter": {
+    "python": "# Write class Rectangle and class Square(Rectangle)\n# Read the shapes, print describe() of each and the total area\n"
+   }
+  },
+  {
+   "id": "py-12-4-q6",
+   "display": "12.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Staff pay with a bonus",
+   "prompt": "Write Employee(name, salary) with pay() that returns the salary. Write Manager(Employee) whose __init__ takes name, salary and bonus (use super().__init__), and whose pay() returns super().pay() plus the bonus. Read n, then n lines: staff Asha 30000 or manager Ravi 50000 8000. Print the name and pay of each, then Total pay: and the sum.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nstaff Asha 30000\nmanager Ravi 50000 8000\nstaff Priya 25000\n",
+     "out": "Asha 30000\nRavi 58000\nPriya 25000\nTotal pay: 113000"
+    },
+    {
+     "in": "1\nmanager Kiran 40000 0\n",
+     "out": "Kiran 40000\nTotal pay: 40000"
+    },
+    {
+     "in": "2\nmanager Meena 60000 15000\nstaff Sai 20000\n",
+     "out": "Meena 75000\nSai 20000\nTotal pay: 95000"
+    },
+    {
+     "in": "0\n",
+     "out": "Total pay: 0"
+    },
+    {
+     "in": "1\nstaff K 1\n",
+     "out": "K 1\nTotal pay: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Staff pay is the salary; Ravi gets 50000 + 8000 = 58000. Total 113000."
+    },
+    {
+     "test": 1,
+     "why": "A bonus of 0 leaves the pay at the salary."
+    },
+    {
+     "test": 2,
+     "why": "60000 + 15000 is 75000, then 20000. Total 95000."
+    }
+   ],
+   "hints": {
+    "idea": "A manager's pay is a staff pay plus something more.",
+    "approach": "Override pay in Manager and call super().pay() inside it.",
+    "outline": "Write both classes. Read n; total is 0. For each line make Employee or Manager, print name and pay(), add pay() to total. Print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Employee.pay gives back the salary.",
+     "Manager.pay overrides it: super().pay() gets the parent's answer, then the bonus is added.",
+     "So the salary rule is written once, in the parent.",
+     "e.pay() runs the right version for each object."
+    ],
+    "why": "One object per line. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def pay(self):\n        return self.salary\n\n\nclass Manager(Employee):\n    def __init__(self, name, salary, bonus):\n        super().__init__(name, salary)\n        self.bonus = bonus\n\n    def pay(self):\n        return super().pay() + self.bonus\n\n\nn = int(input())\ntotal = 0\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"manager\":\n        e = Manager(parts[1], int(parts[2]), int(parts[3]))\n    else:\n        e = Employee(parts[1], int(parts[2]))\n    print(e.name, e.pay())\n    total = total + e.pay()\nprint(\"Total pay:\", total)\n"
+   },
+   "starter": {
+    "python": "# Write class Employee and class Manager(Employee)\n# Manager.pay uses super().pay()\n"
+   }
+  },
+  {
+   "id": "py-12-4-q7",
+   "display": "12.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Free delivery for members",
+   "prompt": "Write Order(item, amount) with charge() that returns 40 when the amount is below 500, else 0, and bill() that returns amount + self.charge(). Write Member(Order) that overrides only charge() to return 0. Read n, then n lines: normal shoes 450 or member bag 300. For each, print the item, a colon and the bill, like shoes: 490.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nnormal shoes 450\nmember bag 300\nnormal watch 500\n",
+     "out": "shoes: 490\nbag: 300\nwatch: 500"
+    },
+    {
+     "in": "1\nmember pen 10\n",
+     "out": "pen: 10"
+    },
+    {
+     "in": "2\nnormal book 499\nnormal phone 9999\n",
+     "out": "book: 539\nphone: 9999"
+    },
+    {
+     "in": "0\n",
+     "out": ""
+    },
+    {
+     "in": "1\nnormal sticker 0\n",
+     "out": "sticker: 40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "450 is below 500, so 40 more; a member pays no delivery; 500 is not below 500, so no charge."
+    },
+    {
+     "test": 1,
+     "why": "A member never pays delivery, however small the order."
+    },
+    {
+     "test": 2,
+     "why": "499 is just below 500, so 539; 9999 has free delivery."
+    }
+   ],
+   "hints": {
+    "idea": "bill is the same rule for everyone; only the delivery charge differs.",
+    "approach": "Override charge in the child; keep bill only in the parent.",
+    "outline": "Write Order with charge and bill. Write Member that overrides charge. Read each line, make the right object, print item: bill()."
+   },
+   "tutorial": {
+    "steps": [
+     "Order.bill adds self.charge() to the amount.",
+     "For a Member object, self.charge() runs Member's charge, which gives 0.",
+     "So bill, written once in the parent, gives the right answer for both kinds."
+    ],
+    "why": "One object per line. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing amount < 500 as amount <= 500",
+    "why": "An order of exactly 500 gets free delivery, so the test is below 500."
+   },
+   "solution": {
+    "python": "class Order:\n    def __init__(self, item, amount):\n        self.item = item\n        self.amount = amount\n\n    def charge(self):\n        if self.amount < 500:\n            return 40\n        return 0\n\n    def bill(self):\n        return self.amount + self.charge()\n\n\nclass Member(Order):\n    def charge(self):\n        return 0\n\n\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"member\":\n        o = Member(parts[1], int(parts[2]))\n    else:\n        o = Order(parts[1], int(parts[2]))\n    print(o.item + \":\", o.bill())\n"
+   },
+   "starter": {
+    "python": "# Write class Order and class Member(Order)\n"
+   }
+  },
+  {
+   "id": "py-12-4-q8",
+   "display": "12.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Subjects with a lab",
+   "prompt": "Write Subject(name, theory) with total() that returns theory. Write LabSubject(Subject) whose __init__ also takes lab (use super().__init__) and whose total() returns theory + lab. Read n, then n lines: a subject and its theory mark, and a lab mark only for a lab subject (Maths 70 or Physics 55 20). Print the name and total of each, then Best: and the name and total of the highest (the first one on a tie).",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nMaths 70\nPhysics 55 20\nEnglish 74\n",
+     "out": "Maths 70\nPhysics 75\nEnglish 74\nBest: Physics 75"
+    },
+    {
+     "in": "1\nChemistry 40 30\n",
+     "out": "Chemistry 70\nBest: Chemistry 70"
+    },
+    {
+     "in": "2\nTelugu 80\nHindi 80\n",
+     "out": "Telugu 80\nHindi 80\nBest: Telugu 80"
+    },
+    {
+     "in": "1\nArt 0\n",
+     "out": "Art 0\nBest: Art 0"
+    },
+    {
+     "in": "4\nC 10 10\nB 20\nA 5 14\nD 19\n",
+     "out": "C 20\nB 20\nA 19\nD 19\nBest: C 20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Physics has a lab: 55 + 20 is 75, the highest."
+    },
+    {
+     "test": 1,
+     "why": "One subject is also the best."
+    },
+    {
+     "test": 2,
+     "why": "A tie: Telugu came first, so it stays the best."
+    }
+   ],
+   "hints": {
+    "idea": "A lab subject is a subject with one more mark.",
+    "approach": "Three parts on a line means a lab subject; override total in LabSubject.",
+    "outline": "Write both classes. Read each line, split it; with 3 parts make a LabSubject, else a Subject. Print name and total(). Keep the best object: replace it only when a total is bigger."
+   },
+   "tutorial": {
+    "steps": [
+     "len(parts) tells which kind of subject the line is.",
+     "LabSubject.total overrides Subject.total and adds the lab mark.",
+     "Keep best, the subject with the highest total so far; change it only on a bigger total (so the first wins a tie).",
+     "After the loop print Best: with best.name and best.total()."
+    ],
+    "why": "One object per line. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Subject:\n    def __init__(self, name, theory):\n        self.name = name\n        self.theory = theory\n\n    def total(self):\n        return self.theory\n\n\nclass LabSubject(Subject):\n    def __init__(self, name, theory, lab):\n        super().__init__(name, theory)\n        self.lab = lab\n\n    def total(self):\n        return self.theory + self.lab\n\n\nn = int(input())\nbest = None\nfor i in range(n):\n    parts = input().split()\n    if len(parts) == 3:\n        s = LabSubject(parts[0], int(parts[1]), int(parts[2]))\n    else:\n        s = Subject(parts[0], int(parts[1]))\n    print(s.name, s.total())\n    if best == None or s.total() > best.total():\n        best = s\nprint(\"Best:\", best.name, best.total())\n"
+   },
+   "starter": {
+    "python": "# Write class Subject and class LabSubject(Subject)\n"
+   }
+  },
+  {
+   "id": "py-12-4-q9",
+   "display": "12.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Current account overdraft",
+   "prompt": "Write Account(owner, balance) with withdraw(amount): when amount is more than the balance, return False and change nothing; else take it out and return True. Write Current(Account) that also takes a limit (use super().__init__) and overrides withdraw so the balance may go down to minus the limit. Read n accounts (savings Asha 1000 or current Ravi 500 2000), then m lines like Asha 300. For each, print Asha: paid 300, balance 700 or Asha: not enough money.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\nsavings Asha 1000\ncurrent Ravi 500 2000\n3\nAsha 300\nRavi 1500\nAsha 800\n",
+     "out": "Asha: paid 300, balance 700\nRavi: paid 1500, balance -1000\nAsha: not enough money"
+    },
+    {
+     "in": "1\ncurrent Kiran 0 1000\n3\nKiran 600\nKiran 400\nKiran 1\n",
+     "out": "Kiran: paid 600, balance -600\nKiran: paid 400, balance -1000\nKiran: not enough money"
+    },
+    {
+     "in": "1\nsavings Priya 500\n2\nPriya 500\nPriya 1\n",
+     "out": "Priya: paid 500, balance 0\nPriya: not enough money"
+    },
+    {
+     "in": "1\nsavings K 0\n0\n",
+     "out": ""
+    },
+    {
+     "in": "2\ncurrent A 100 50\nsavings B 100\n2\nA 151\nB 100\n",
+     "out": "A: not enough money\nB: paid 100, balance 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha has 700 left after 300, so 800 is too much. Ravi may go down to -2000, so 1500 is fine: -1000."
+    },
+    {
+     "test": 1,
+     "why": "Kiran may go to -1000 exactly, but not one rupee more."
+    },
+    {
+     "test": 2,
+     "why": "A savings account may reach 0, never below."
+    }
+   ],
+   "hints": {
+    "idea": "The only thing that changes is how low the balance may go.",
+    "approach": "A dictionary from owner to account object; override withdraw in Current.",
+    "outline": "Write both classes. Read the accounts into a dict by owner. For each payment line, call withdraw on that account; if it gives True print paid and the balance, else print not enough money."
+   },
+   "tutorial": {
+    "steps": [
+     "Account.withdraw checks amount > balance.",
+     "Current.withdraw checks balance - amount < -limit instead.",
+     "Both return True or False, so the main loop does not care which kind of account it has.",
+     "accounts[name].withdraw(amount) picks the right version for each object."
+    ],
+    "why": "n accounts kept in a dictionary, one look-up per payment. O(n + m) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing paid before checking what withdraw returned",
+    "why": "withdraw says True or False; print paid only when it says True."
+   },
+   "solution": {
+    "python": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance = self.balance - amount\n        return True\n\n\nclass Current(Account):\n    def __init__(self, owner, balance, limit):\n        super().__init__(owner, balance)\n        self.limit = limit\n\n    def withdraw(self, amount):\n        if self.balance - amount < -self.limit:\n            return False\n        self.balance = self.balance - amount\n        return True\n\n\naccounts = {}\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"current\":\n        acc = Current(parts[1], int(parts[2]), int(parts[3]))\n    else:\n        acc = Account(parts[1], int(parts[2]))\n    accounts[acc.owner] = acc\nm = int(input())\nfor i in range(m):\n    parts = input().split()\n    acc = accounts[parts[0]]\n    amount = int(parts[1])\n    if acc.withdraw(amount):\n        print(acc.owner + \": paid \" + str(amount) + \", balance \" + str(acc.balance))\n    else:\n        print(acc.owner + \": not enough money\")\n"
+   },
+   "starter": {
+    "python": "# Write class Account and class Current(Account)\n# Read the accounts, then the payments\n"
+   }
+  },
+  {
+   "id": "py-12-4-q10",
+   "display": "12.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Library borrowing limits",
+   "prompt": "Write Member(name) with count = 0, limit() that returns 2, and borrow(book): when count is below self.limit(), add 1 to count and return name borrowed book; else return name cannot borrow more than and the limit, then books. Write Premium(Member) that overrides only limit() to return 5. Read n members (normal Asha or premium Ravi), then m lines name book (one-word book names). Print what borrow returns for each, then each member's name and count in input order.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "2\nnormal Asha\npremium Ravi\n4\nAsha Gitanjali\nAsha Godaan\nAsha Malgudi\nRavi Malgudi\n",
+     "out": "Asha borrowed Gitanjali\nAsha borrowed Godaan\nAsha cannot borrow more than 2 books\nRavi borrowed Malgudi\nAsha 2\nRavi 1"
+    },
+    {
+     "in": "1\npremium Kiran\n6\nKiran B1\nKiran B2\nKiran B3\nKiran B4\nKiran B5\nKiran B6\n",
+     "out": "Kiran borrowed B1\nKiran borrowed B2\nKiran borrowed B3\nKiran borrowed B4\nKiran borrowed B5\nKiran cannot borrow more than 5 books\nKiran 5"
+    },
+    {
+     "in": "2\nnormal Priya\nnormal Sai\n2\nSai Wings\nPriya Ignited\n",
+     "out": "Sai borrowed Wings\nPriya borrowed Ignited\nPriya 1\nSai 1"
+    },
+    {
+     "in": "1\nnormal K\n0\n",
+     "out": "K 0"
+    },
+    {
+     "in": "1\nnormal Meena\n3\nMeena A\nMeena B\nMeena C\n",
+     "out": "Meena borrowed A\nMeena borrowed B\nMeena cannot borrow more than 2 books\nMeena 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha may hold 2 books, so the third is refused; Ravi is premium."
+    },
+    {
+     "test": 1,
+     "why": "A premium member gets 5 books; the sixth is refused."
+    },
+    {
+     "test": 2,
+     "why": "Each member keeps their own count."
+    }
+   ],
+   "hints": {
+    "idea": "The borrowing rule is the same for everyone; only the limit differs.",
+    "approach": "borrow in the parent calls self.limit(); Premium overrides limit.",
+    "outline": "Write both classes. Keep members in a dict by name and their names in a list. For each line call borrow and print the text. Then print each member's name and count."
+   },
+   "tutorial": {
+    "steps": [
+     "Member.borrow compares self.count with self.limit().",
+     "For a Premium object, self.limit() runs Premium's limit and gives 5.",
+     "The text is built in borrow and printed by the main program.",
+     "A list of names keeps the input order for the last lines."
+    ],
+    "why": "One dictionary look-up per request. O(n + m) time and O(n) memory."
+   },
+   "solution": {
+    "python": "class Member:\n    def __init__(self, name):\n        self.name = name\n        self.count = 0\n\n    def limit(self):\n        return 2\n\n    def borrow(self, book):\n        if self.count < self.limit():\n            self.count = self.count + 1\n            return self.name + \" borrowed \" + book\n        return self.name + \" cannot borrow more than \" + str(self.limit()) + \" books\"\n\n\nclass Premium(Member):\n    def limit(self):\n        return 5\n\n\nmembers = {}\nnames = []\nn = int(input())\nfor i in range(n):\n    parts = input().split()\n    if parts[0] == \"premium\":\n        members[parts[1]] = Premium(parts[1])\n    else:\n        members[parts[1]] = Member(parts[1])\n    names.append(parts[1])\nm = int(input())\nfor i in range(m):\n    parts = input().split()\n    print(members[parts[0]].borrow(parts[1]))\nfor name in names:\n    print(name, members[name].count)\n"
+   },
+   "starter": {
+    "python": "# Write class Member and class Premium(Member)\n"
+   }
+  },
+  {
+   "id": "py-12-4-q11",
+   "display": "Assignment 12.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Parking fees",
+   "prompt": "Write Vehicle(number, hours) with rate() that returns 20 and fee() that returns hours * self.rate(). Write Bike(Vehicle) with rate 10 and Car(Vehicle) with rate 40, each overriding only rate(). Read n, then n lines: car TS09AB1234 3 (kind, number, hours; kind is bike, car or van, and a van uses Vehicle). Print the number, the kind and the fee for each, then Total: Rs and the sum, then Highest: and the number with the highest fee (the first one on a tie). If n is 0, print only No vehicles.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\ncar TS09AB1234 3\nbike AP31CD5678 5\nvan KA05EF1111 2\n",
+     "out": "TS09AB1234 car 120\nAP31CD5678 bike 50\nKA05EF1111 van 40\nTotal: Rs 210\nHighest: TS09AB1234"
+    },
+    {
+     "in": "2\nbike TS01AA0001 1\nbike TS01AA0002 4\n",
+     "out": "TS01AA0001 bike 10\nTS01AA0002 bike 40\nTotal: Rs 50\nHighest: TS01AA0002"
+    },
+    {
+     "in": "2\ncar MH12AA0001 1\nbike MH12AA0002 4\n",
+     "out": "MH12AA0001 car 40\nMH12AA0002 bike 40\nTotal: Rs 80\nHighest: MH12AA0001"
+    },
+    {
+     "in": "0\n",
+     "out": "No vehicles"
+    },
+    {
+     "in": "1\nvan DL01ZZ9999 24\n",
+     "out": "DL01ZZ9999 van 480\nTotal: Rs 480\nHighest: DL01ZZ9999"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A car pays 40 an hour: 120. A bike pays 10: 50. A van pays the plain 20: 40. The car paid most."
+    },
+    {
+     "test": 1,
+     "why": "Both are bikes; 4 hours costs the most."
+    },
+    {
+     "test": 2,
+     "why": "A tie at 40: the car came first, so it stays the highest."
+    }
+   ],
+   "hints": {
+    "idea": "One rule (hours times rate) for every kind; only the rate differs.",
+    "approach": "A parent with fee and rate, two children that override rate, a running total and a best-so-far object.",
+    "outline": "Write the three classes. If n is 0 print No vehicles. Otherwise, for each line make the right object, print its line, add the fee to the total, and keep the one with the highest fee. Print Total and Highest."
+   },
+   "tutorial": {
+    "steps": [
+     "fee is written once in Vehicle and calls self.rate().",
+     "Bike and Car override rate, so fee gives the right amount for each.",
+     "Keep best and change it only when a fee is bigger, so the first wins a tie.",
+     "n of 0 is a special case: there is no highest vehicle to print."
+    ],
+    "why": "One object per line. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "python": "class Vehicle:\n    def __init__(self, number, hours):\n        self.number = number\n        self.hours = hours\n\n    def rate(self):\n        return 20\n\n    def fee(self):\n        return self.hours * self.rate()\n\n\nclass Bike(Vehicle):\n    def rate(self):\n        return 10\n\n\nclass Car(Vehicle):\n    def rate(self):\n        return 40\n\n\nn = int(input())\nif n == 0:\n    print(\"No vehicles\")\nelse:\n    total = 0\n    best = None\n    for i in range(n):\n        parts = input().split()\n        kind = parts[0]\n        hours = int(parts[2])\n        if kind == \"bike\":\n            v = Bike(parts[1], hours)\n        elif kind == \"car\":\n            v = Car(parts[1], hours)\n        else:\n            v = Vehicle(parts[1], hours)\n        print(v.number, kind, v.fee())\n        total = total + v.fee()\n        if best == None or v.fee() > best.fee():\n            best = v\n    print(\"Total: Rs\", total)\n    print(\"Highest:\", best.number)\n"
+   },
+   "starter": {
+    "python": "# Write class Vehicle, class Bike(Vehicle) and class Car(Vehicle)\n"
+   }
+  }
+ ]
+}
