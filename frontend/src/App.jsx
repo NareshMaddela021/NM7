@@ -269,7 +269,7 @@ const AdminDemoScript = lazy(() => import('./pages/admin/live/DemoCollege').then
 const AdminLessonVideos = lazy(() => import('./pages/admin/live/LessonVideosAdmin').then((m) => ({ default: m.LiveLessonVideos }))); // AV: Courses -> SQL -> Lesson videos
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
-  Experts: named(liveAdmin.people, 'LiveExperts'), Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
+  Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
   Quality: named(liveAdmin.people, 'LiveQuality'), Reports: named(liveAdmin.people, 'LiveReports'),
   Settings: named(liveAdmin.setup, 'LiveSettings'), Automation: named(liveAdmin.setup, 'LiveAutomation'), Team: named(liveAdmin.setup, 'LiveTeam'),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'),
@@ -278,7 +278,7 @@ const ADMIN = LIVE ? {
   Users: named(liveAdmin.users, 'LiveUsers'), UserPage: named(liveAdmin.users, 'LiveUserPage'), OldCustomers: named(liveAdmin.users, 'OldCustomersRedirect'),
 } : {
   Layout: lazy(() => import('./pages/admin/AdminLayout')), Dashboard: lazy(() => import('./pages/admin/Dashboard')), Orders: lazy(() => import('./pages/admin/Orders')),
-  Experts: lazy(() => import('./pages/admin/ExpertsAdmin')), Refunds: lazy(() => import('./pages/admin/Refunds')), Payments: lazy(() => import('./pages/admin/Payments')),
+  Refunds: lazy(() => import('./pages/admin/Refunds')), Payments: lazy(() => import('./pages/admin/Payments')),
   Quality: lazy(() => import('./pages/admin/Quality')), Reports: lazy(() => import('./pages/admin/Reports')),
   Settings: lazy(() => import('./pages/admin/Settings')), Automation: lazy(() => import('./pages/admin/Automation')), Team: lazy(() => import('./pages/admin/Team')),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'), // live API only
@@ -558,7 +558,7 @@ export default function App() {
           <Route index element={<ADMIN.Dashboard />} />
           <Route path="daily-report" element={<ADMIN.DailyReport />} />
           <Route path="orders" element={<ADMIN.Orders />} />
-          <Route path="experts" element={<ADMIN.Experts />} />
+          <Route path="experts" element={<Navigate to="/admin" replace />} />{/* the expert dashboard and Admin's Experts page left (23 Dec 2026) */}
           <Route path="refunds" element={<ADMIN.Refunds />} />
           <Route path="payments" element={<ADMIN.Payments />} />
           <Route path="users" element={<ADMIN.Users />} />

@@ -18,7 +18,7 @@ test('admin console shows real data (no samples), and every action is saved and 
   seed('customer', cust, 'Kiran Rao', PASSWORD);
   const order = seed('paid-order', cust, 'expert').id;
   const ex = email('expert');
-  const expertId = seed('expert', ex, 'Ravi Kumar', PASSWORD, 'review').id;
+  const expertId = seed('expert', ex, 'Ravi Kumar', PASSWORD, 'approved').id; // Admin's Experts page left (23 Dec 2026): seeded approved
 
   await adminLogin(page, owner, secret);
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
@@ -32,19 +32,10 @@ test('admin console shows real data (no samples), and every action is saved and 
   // clear labels: verified customers (all time) vs sign-ups in the period
   await expect(page.getByText('Verified customers')).toBeVisible();
   await expect(page.getByText(/sign-up\(s\) in this period/)).toBeVisible();
-  await expect(page.getByText(/paid order\(s\) without an expert/)).toBeVisible();
 
   // refunds: real empty state
   await page.getByRole('link', { name: 'Refunds & disputes' }).click();
   await expect(page.getByText('No refund requests waiting.')).toBeVisible();
-
-  // approve the expert application
-  await page.getByRole('link', { name: 'Experts' }).click();
-  await page.getByRole('button', { name: 'Ravi Kumar' }).click();
-  await page.getByRole('button', { name: 'Approve without test' }).click();
-  await expect(page.getByText('Approved', { exact: true }).first()).toBeVisible();
-  expect(emailsTo(ex).some((m) => m.includes('approved'))).toBe(true);
-  await closePanel(page); // the expert panel slides over the list: close it before using the menu
 
   // offer the paid order to the expert
   await page.getByRole('link', { name: 'Orders' }).click();
@@ -85,7 +76,7 @@ test('admin console shows real data (no samples), and every action is saved and 
   // audit log lists what we did
   await closePanel(page);
   await page.getByRole('link', { name: 'Team and access' }).click();
-  for (const action of ['expert.approve', 'order.assigned', 'settings.changed', 'ticket.replied']) {
+  for (const action of ['order.assigned', 'settings.changed', 'ticket.replied']) {
     await expect(page.getByRole('cell', { name: actionWords(action), exact: true })).toBeVisible(); // plain words (Batch E item 48)
   }
 

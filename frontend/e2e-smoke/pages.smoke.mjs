@@ -17,7 +17,7 @@ const ME = ['', 'orders', 'messages', 'profile', 'certificates', 'resumes', 'ats
 const STUDENT = ['/me', '/me/auto-apply/v2', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes'];
 const COMPANY_TABS = ['Overview', 'Jobs', 'Applicants', 'Hire now', 'Talent pool', 'Team', 'Company page', 'Settings', 'Security', 'Activity'];
 const COLLEGE = ['', '/dashboard', '/resumes', '/drives', '/offers', '/kiosks', '/recruiters', '/branding', '/billing', '/team', '/alumni', '/reviewers', '/activity'];
-const ADMIN = ['', 'orders', 'experts', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
+const ADMIN = ['', 'orders', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
   'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories', 'jobs', 'companies',
   'auto-apply', 'skill-tests', 'learn-paths', 'joining-reports'];
 
