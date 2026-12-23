@@ -83,19 +83,16 @@ export function LiveSettings() {
       <Loading st={st}>{() => f && (
         <div className="as-settings">
           <nav className="as-index" aria-label="Settings sections">
-            {['Plans', 'Add-ons', 'Delivery promise', 'Daily summary', 'Integrations', 'Languages', 'Search and AI crawlers', 'Easy dashboard', 'Company limits', 'Job seekers', 'Job collector', 'Hire in 60 minutes', 'Safe job posting', 'Referral rewards', 'Squad invites'].map((t) => <a key={t} href={`#set-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{t}</a>)}
+            {['Plans', 'Delivery promise', 'Daily summary', 'Integrations', 'Languages', 'Search and AI crawlers', 'Easy dashboard', 'Company limits', 'Job seekers', 'Job collector', 'Hire in 60 minutes', 'Safe job posting', 'Referral rewards', 'Squad invites'].map((t) => <a key={t} href={`#set-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{t}</a>)}
           </nav>
           <div className="as-sections">
           <section className="mcard as-sec" id="set-plans" aria-label="Plans">
             <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true">₹</span><span className="mcard-ht"><h2 className="mcard-title">Plans</h2></span></header>
             <label className="row g8 small"><input type="checkbox" checked={f.pricing.visible} onChange={(e) => setF({ ...f, pricing: { visible: e.target.checked } })} data-testid="pricing-visible" /><strong>Pricing visible</strong></label>
-            <span className="xs muted" data-testid="pricing-visible-help">Off (the default): no prices anywhere on the site, nothing is for sale, downloads and the Tailor, Interview and LinkedIn packs are free, Expert rewrite and Career Launch are hidden, and colleges see “Talk to us”. AI features keep their daily limit per person. On: the prices and plans below come back at once. pricing.md and llms-full.txt update at the next website deploy.</span>
-            <table className="table"><thead><tr><th>Plan</th><th>Price (₹)</th><th /></tr></thead><tbody>{Object.keys(f.plans).map((k) => row('plans', k))}</tbody></table>
+            <span className="xs muted" data-testid="pricing-visible-help">Off (the default): no prices anywhere on the site, nothing is for sale, downloads and the Tailor, Interview and LinkedIn packs are free, and colleges see “Talk to us”. AI features keep their daily limit per person. On: the prices and plans below come back at once. pricing.md and llms-full.txt update at the next website deploy.</span>
+            <table className="table"><thead><tr><th>Plan</th><th>Price (₹)</th><th /></tr></thead><tbody>{Object.keys(f.plans).filter((k) => !['expert', 'launch'].includes(k)).map((k) => row('plans', k))}</tbody></table>
           </section>
-          <section className="mcard as-sec" id="set-add-ons" aria-label="Add-ons">
-            <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true">+</span><span className="mcard-ht"><h2 className="mcard-title">Add-ons</h2></span></header>
-            <table className="table"><thead><tr><th>Add-on</th><th>Price (₹)</th><th /></tr></thead><tbody>{Object.keys(f.addons).map((k) => row('addons', k))}</tbody></table>
-          </section>
+          {/* Add-ons (extra revision, express, LinkedIn makeover) were for expert orders: hidden since Expert rewrite left (23 Dec 2026) */}
           <section className="mcard as-sec" id="set-delivery-promise" aria-label="Delivery promise">
             <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true"><IcClock /></span><span className="mcard-ht"><h2 className="mcard-title">Delivery promise</h2></span></header>
             <label className="row g8 small">First draft within <input className="input" type="number" inputMode="numeric" min={24} max={168} step={1} aria-label="Delivery hours" style={{ height: 38, width: 90 }} value={f.hoursText}

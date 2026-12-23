@@ -12,14 +12,13 @@ import { navMeta } from '../../../lib/navTitle';
 import { http } from '../../../services/http';
 import { ROLES, adminCan } from '../roles';
 import '../../../styles/admin.css';
-import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcSpark, IcStar, IcSun, IcSwap, IcThumb, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
+import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcSpark, IcSun, IcSwap, IcThumb, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
 
 export { http };
 export const NAV = [
   ['dashboard', '/admin/daily-report', 'Daily report', <IcSun key="i" />],
   ['dashboard', '/admin', 'Dashboard', <IcGrid key="i" />],
   ['orders', '/admin/orders', 'Orders', <IcFile key="i" />],
-  ['experts', '/admin/experts', 'Experts', <IcStar key="i" />],
   ['refunds', '/admin/refunds', 'Refunds & disputes', <IcRefresh key="i" />],
   ['payments', '/admin/payments', 'Payments & invoices', <IcWallet key="i" />],
   ['customers', '/admin/users', 'Users', <IcUsers key="i" />], // PR U1: was Customers & support (/admin/customers still opens it)

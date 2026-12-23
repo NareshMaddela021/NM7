@@ -5,12 +5,11 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { Dialog } from '../../components/ui';
 import { AdminProvider, ROLES, atRisk, isLate, useAdmin } from './AdminContext';
-import { IcBell, IcBolt, IcChart, IcFile, IcGrid, IcLock, IcRefresh, IcSearch, IcSettings, IcStar, IcThumb, IcUsers } from '../../components/icons';
+import { IcBell, IcBolt, IcChart, IcFile, IcGrid, IcLock, IcRefresh, IcSearch, IcSettings, IcThumb, IcUsers } from '../../components/icons';
 
 export const NAV = [
   ['dashboard', '/admin', 'Dashboard', <IcGrid key="i" />],
   ['orders', '/admin/orders', 'Orders', <IcFile key="i" />],
-  ['experts', '/admin/experts', 'Experts', <IcStar key="i" />],
   ['refunds', '/admin/refunds', 'Refunds & disputes', <IcRefresh key="i" />],
   ['payments', '/admin/payments', 'Payments & payouts', '₹'],
   ['customers', '/admin/customers', 'Customers', <IcUsers key="i" />],
