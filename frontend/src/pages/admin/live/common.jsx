@@ -12,7 +12,7 @@ import { navMeta } from '../../../lib/navTitle';
 import { http } from '../../../services/http';
 import { ROLES, adminCan } from '../roles';
 import '../../../styles/admin.css';
-import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcSpark, IcSun, IcSwap, IcThumb, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
+import { IcBolt, IcBook, IcBriefcase, IcBuilding, IcCalendar, IcCap, IcChart, IcCheckCircle, IcFile, IcFlag, IcGlobe, IcGrid, IcKey, IcLink, IcLock, IcMenu, IcMessage, IcPlay, IcPrint, IcRefresh, IcRobot, IcScale, IcSettings, IcSpark, IcSun, IcSwap, IcTrend, IcTrophy, IcUsers, IcWallet } from '../../../components/icons';
 
 export { http };
 export const NAV = [
@@ -31,7 +31,6 @@ export const NAV = [
   ['jobs', '/admin/coding-tests', 'Coding tests', <IcPlay key="i" />],
   ['companies', '/admin/joining-reports', 'Joining reports', <IcFlag key="i" />],
   ['jobs', '/admin/hiring-reports', 'Hiring reports', <IcChart key="i" />],
-  ['quality', '/admin/quality', 'Quality', <IcThumb key="i" />],
   ['reports', '/admin/reports', 'Reports', <IcChart key="i" />],
   ['seo', '/admin/seo', 'SEO', <IcGlobe key="i" />],
   ['settings', '/admin/settings', 'Settings & prices', <IcSettings key="i" />],

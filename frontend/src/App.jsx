@@ -270,7 +270,7 @@ const AdminLessonVideos = lazy(() => import('./pages/admin/live/LessonVideosAdmi
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
   Refunds: named(liveAdmin.ops, 'LiveRefunds'), Payments: named(liveAdmin.ops, 'LivePayments'),
-  Quality: named(liveAdmin.people, 'LiveQuality'), Reports: named(liveAdmin.people, 'LiveReports'),
+  Reports: named(liveAdmin.people, 'LiveReports'),
   Settings: named(liveAdmin.setup, 'LiveSettings'), Automation: named(liveAdmin.setup, 'LiveAutomation'), Team: named(liveAdmin.setup, 'LiveTeam'),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'),
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
@@ -279,7 +279,7 @@ const ADMIN = LIVE ? {
 } : {
   Layout: lazy(() => import('./pages/admin/AdminLayout')), Dashboard: lazy(() => import('./pages/admin/Dashboard')), Orders: lazy(() => import('./pages/admin/Orders')),
   Refunds: lazy(() => import('./pages/admin/Refunds')), Payments: lazy(() => import('./pages/admin/Payments')),
-  Quality: lazy(() => import('./pages/admin/Quality')), Reports: lazy(() => import('./pages/admin/Reports')),
+  Reports: lazy(() => import('./pages/admin/Reports')),
   Settings: lazy(() => import('./pages/admin/Settings')), Automation: lazy(() => import('./pages/admin/Automation')), Team: lazy(() => import('./pages/admin/Team')),
   Orgs: named(liveAdmin.orgs, 'LiveOrgs'), Shared: named(liveAdmin.orgs, 'LiveShared'), // live API only
   Plans: named(liveAdmin.billing, 'LivePlans'), BillingSettings: named(liveAdmin.billing, 'LiveBillingSettings'), OrgInvoices: named(liveAdmin.billing, 'LiveOrgInvoices'), Partners: named(liveAdmin.partners, 'LivePartners'),
@@ -564,7 +564,7 @@ export default function App() {
           <Route path="users" element={<ADMIN.Users />} />
           <Route path="users/:id" element={<ADMIN.UserPage />} />
           <Route path="customers" element={<ADMIN.OldCustomers />} /> {/* PR U1: the old address of the Users list */}
-          <Route path="quality" element={<ADMIN.Quality />} />
+          <Route path="quality" element={<Navigate to="/admin" replace />} />{/* Quality (scoring expert-delivered resumes) left (23 Dec 2026) */}
           <Route path="reports" element={<ADMIN.Reports />} />
           <Route path="settings" element={<ADMIN.Settings />} />
           <Route path="automation" element={<ADMIN.Automation />} />

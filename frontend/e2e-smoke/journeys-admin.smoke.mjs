@@ -10,7 +10,7 @@ import { guard, recorder, menuLinks } from './journeys-common.mjs';
 
 const info = () => { try { return JSON.parse(readFileSync(join(STATE, 'info.json'), 'utf8')); } catch { return { demos: {} }; } };
 const ready = () => { const i = info(); test.skip(!i.admin, i.adminError ? `admin sign-in failed: ${i.adminError}` : 'no live admin secrets'); };
-const ADMIN = ['', 'daily-report', 'orders', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
+const ADMIN = ['', 'daily-report', 'orders', 'refunds', 'payments', 'customers', 'reports', 'settings', 'automation', 'team', 'orgs', 'shared-resumes',
   'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories', 'jobs', 'companies', 'auto-apply', 'skill-tests',
   'learn-paths', 'joining-reports'].map((s) => `/admin${s ? `/${s}` : ''}`);
 const VIEW_PAGES = {
