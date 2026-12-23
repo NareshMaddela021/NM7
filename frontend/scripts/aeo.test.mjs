@@ -183,7 +183,7 @@ const PRIVATE = ['/me', '/me/jobs', '/me/simple', '/admin', '/admin/orders', '/a
   '/expert', '/expert/orders', '/checkout', '/orders/1', '/editor', '/r/someone', '/recruiter', '/recruiter/tok', '/join/abc', '/groups/stop', '/checkin', '/continue',
   '/review/org1', '/college-group/1', '/alumni/join/t', '/verify/t', '/hire/walkin/t', '/auto-apply/confirm', '/stop-alerts', '/reference', '/welcome', '/login', '/signup', '/signup/company', '/forgot-password'];
 const PUBLIC = ['/', '/jobs', '/jobs?q=python', '/jobs/python-developer-zensar-rpg-38deed', '/companies/acme', '/salaries', '/salaries/data-analyst', '/blog', '/blog/ats-resume', '/blog/category/ats', '/pricing', '/for-companies',
-  '/for-orgs', '/partners', '/builder', '/templates', '/linkedin', '/contact', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/accessibility', '/status',
+  '/for-orgs', '/partners', '/builder', '/templates', '/linkedin', '/contact', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/company-terms', '/accessibility', '/status',
   '/llms.txt', '/sitemap.xml', '/media/hero.webp', '/og-image.png', '/logo-512.png',
   '/demo/apply/framed-portal', '/start/x', '/verified/t']; // the last three send their own noindex header: crawlable to read it
 const SEARCH = ['*', 'Googlebot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'Bingbot'];

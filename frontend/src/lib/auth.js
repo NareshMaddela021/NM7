@@ -274,7 +274,7 @@ export async function adminVerify(userId, code, trust) {
 // One account for individuals (lib/roles.js): a new account first answers "What would you like to do?" (/welcome);
 // then the active role's dashboard: expert, student (learning) or job seeker.
 export const homeFor = (u) => (!u ? '/login' : u.role === 'admin' ? '/admin' : u.rolesPending ? '/welcome'
-  : u.role === 'expert' ? (u.expertStatus === 'approved' ? '/expert' : '/expert/profile') : u.activeRole === 'student' ? '/me/learn' : '/me');
+  : u.activeRole === 'student' ? '/me/learn' : '/me'); // no expert dashboard any more (23 Dec 2026)
 
 /** Each signed-in customer has their own builder draft; guests and the sample customer share the original one. */
 export function draftKeyFor(userId) { return !userId || userId === SAMPLE_USER_ID ? 'asuraa-builder-draft-v6' : `asuraa-builder-draft-v6:${userId}`; }

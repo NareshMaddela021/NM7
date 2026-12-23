@@ -22,6 +22,6 @@ export function RequireAuth({ role, approved, keep, children }) {
   }
   if (!user) return <Navigate to={`/login?next=${here}`} replace />;
   if (user.role !== role) return <Suspense fallback={<Waiting />}><WrongAccount user={user} need={role} /></Suspense>;
-  if (approved && user.expertStatus !== 'approved') return <Navigate to="/expert/profile" replace />;
+  if (approved && user.expertStatus !== 'approved') return <Navigate to="/me" replace />;
   return children;
 }

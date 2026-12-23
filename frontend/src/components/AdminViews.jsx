@@ -37,9 +37,9 @@ export function DemoStrip() {
 
 // which admin sections each view needs (the server checks the same: app/admin/views.py)
 const NEEDS = { company: 'companies', college: 'organizations' };
-export const ROLES_IN_MENU = ['jobseeker', 'student', 'expert', 'company', 'college'];
+export const ROLES_IN_MENU = ['jobseeker', 'student', 'company', 'college']; // no Expert view: the expert dashboard left (23 Dec 2026)
 
-/** The admin's "Switch to" list: Job seeker / Student / Expert / Company / College view. Each opens in this tab,
+/** The admin's "Switch to" list: Job seeker / Student / Company / College view. Each opens in this tab,
  *  and the banner brings you back. onError shows a message where the list is. */
 export function SwitchToItems({ onError }) {
   const { user } = useAuth();
