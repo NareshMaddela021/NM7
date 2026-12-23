@@ -4,6 +4,13 @@ either is refused, whatever the prices switch says."""
 import pytest
 
 from app.orders import pricing
+from tests.conftest import signup
+
+
+@pytest.fixture
+async def customer(client, outbox):
+    await signup(client, outbox)
+    return client
 
 
 @pytest.fixture
