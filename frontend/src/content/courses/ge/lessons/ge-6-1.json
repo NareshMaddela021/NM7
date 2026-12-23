@@ -1,0 +1,476 @@
+{
+ "id": "ge-6-1",
+ "course": "ge",
+ "chapter": 6,
+ "n": 1,
+ "title": "Making embeddings",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student turns texts into vectors with an embedding model or API, in batches, once, and saves them with their texts and the model name.",
+ "words": [
+  {
+   "te": "పాఠాన్ని సంఖ్యలుగా మార్చే మోడల్",
+   "en": "embedding model",
+   "meaning": "A model that turns any text into a vector of a fixed size; similar texts get close vectors."
+  },
+  {
+   "te": "ఒకేసారి పంపే గుంపు",
+   "en": "batch",
+   "meaning": "Many texts sent in one API call, in place of one call per text."
+  },
+  {
+   "te": "అన్నీ సున్నాలు ఉన్న వెక్టర్",
+   "en": "zero vector",
+   "meaning": "A vector whose numbers are all 0: the model could not place the text, so a search never finds it."
+  },
+  {
+   "te": "మళ్ళీ వాడుకునే నిల్వ",
+   "en": "cache",
+   "meaning": "A dict or file that keeps results already made, so the same text is not embedded twice."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Text in, numbers out",
+   "text": "A computer cannot compare meanings, only numbers. An embedding model turns any text into a vector: a list of numbers (1.1). Here vectors.py is the practice model: embed(text) gives 9 numbers, one for each topic (fees, hostel, exams, attendance, health, library, time, transport, food). The fee question gets a 1 for fees and a 1 for exams. A real model gives 384 or more numbers that are learned, not counted, but you use them the same way.",
+   "program": true,
+   "prompt": [
+    "from vectors import embed",
+    "",
+    "v = embed(\"When is the exam fee due?\")",
+    "print(v)",
+    "print(f\"Dimensions: {len(v)}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[1, 0, 1, 0, 0, 0, 0, 0, 0]",
+    "Dimensions: 9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from vectors import embed",
+        "",
+        "v = embed(\"When is the exam fee due?\")",
+        "print(v)",
+        "print(f\"Dimensions: {len(v)}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[1, 0, 1, 0, 0, 0, 0, 0, 0]",
+        "Dimensions: 9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Every text, the same length",
+   "text": "A two-word text and a long notice both get 9 numbers. That is what makes vectors easy to compare and store: one model always gives one size. The numbers change with the meaning; the length never does. In a real model the size is part of the model: change the model and the size can change too.",
+   "program": true,
+   "prompt": [
+    "from vectors import embed",
+    "",
+    "texts = [\"Exam fee\", \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\", \"Library books\"]",
+    "for text in texts:",
+    "    v = embed(text)",
+    "    print(len(v), v)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "9 [1, 0, 1, 0, 0, 0, 0, 0, 0]",
+    "9 [0, 3, 0, 1, 0, 0, 3, 0, 0]",
+    "9 [0, 0, 0, 0, 0, 2, 0, 0, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from vectors import embed",
+        "",
+        "texts = [\"Exam fee\", \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\", \"Library books\"]",
+        "for text in texts:",
+        "    v = embed(text)",
+        "    print(len(v), v)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "9 [1, 0, 1, 0, 0, 0, 0, 0, 0]",
+        "9 [0, 3, 0, 1, 0, 0, 3, 0, 0]",
+        "9 [0, 0, 0, 0, 0, 2, 0, 0, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "One call, many texts: the embedding API",
+   "text": "Most apps call an embedding API with a list of texts. It has the same shape as the chat API of 2.1: a client, a model name, and a response. response.data has one item per text, in order, each with .index and .embedding, and response.usage.total_tokens is what you pay for. embedapi.py is the practice API; it takes up to 8 texts in one call.",
+   "program": true,
+   "prompt": [
+    "from embedapi import Client",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "client = Client()",
+    "response = client.embeddings.create(model=\"mini-embed\", input=notices[:3])",
+    "for item in response.data:",
+    "    print(item.index, item.embedding)",
+    "print(f\"Tokens: {response.usage.total_tokens}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "0 [3, 0, 1, 0, 0, 0, 0, 0, 0]",
+    "1 [0, 0, 3, 0, 0, 0, 0, 0, 0]",
+    "2 [0, 0, 0, 0, 0, 1, 3, 0, 0]",
+    "Tokens: 38"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from embedapi import Client",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "client = Client()",
+        "response = client.embeddings.create(model=\"mini-embed\", input=notices[:3])",
+        "for item in response.data:",
+        "    print(item.index, item.embedding)",
+        "print(f\"Tokens: {response.usage.total_tokens}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0 [3, 0, 1, 0, 0, 0, 0, 0, 0]",
+        "1 [0, 0, 3, 0, 0, 0, 0, 0, 0]",
+        "2 [0, 0, 0, 0, 0, 1, 3, 0, 0]",
+        "Tokens: 38"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A text the model cannot place",
+   "text": "Ravi embeds a notice about cricket. None of its words are in any of the 9 topics of the practice model. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "from vectors import embed",
+    "",
+    "v = embed(\"Cricket practice is on the main ground on Sunday.\")",
+    "print(v)",
+    "print(sum(v))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[0, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "0"
+   ],
+   "guess": {
+    "question": "What does print(v) show?",
+    "options": [
+     "An error: the model does not know these words",
+     "A list of 9 zeros",
+     "An empty list []",
+     "A shorter list"
+    ],
+    "answer": 1,
+    "explain": "The model always gives 9 numbers; here every count is 0. A zero vector is close to nothing, so a search will never find this notice. Real models know far more words, but a text far from all your topics is still hard to find."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from vectors import embed",
+        "",
+        "v = embed(\"Cricket practice is on the main ground on Sunday.\")",
+        "print(v)",
+        "print(sum(v))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from vectors import embed",
+        "",
+        "v = embed(\"Cricket practice is on the main ground on Sunday.\")",
+        "print(v)",
+        "print(sum(v))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[0, 0, 0, 0, 0, 0, 0, 0, 0]",
+        "0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: embedding the notices again for every question",
+   "text": "Asha's program embeds all 10 notices inside the question loop. It prints the right results, but for 3 questions it makes 33 embed calls in place of 13. With a real API and 5000 pages, that is slow and costs money for every single question. Embed the documents once, before the loop; then each question needs only one call.",
+   "program": true,
+   "prompt": [
+    "from vectors import embed",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "calls = 0",
+    "for question in [\"Exam fee?\", \"Mess timings?\", \"Bus route?\"]:",
+    "    vectors = [embed(n) for n in notices]",
+    "    q = embed(question)",
+    "    calls += len(notices) + 1",
+    "print(f\"Embed calls: {calls}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Embed calls: 33"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from vectors import embed",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "calls = 0",
+        "for question in [\"Exam fee?\", \"Mess timings?\", \"Bus route?\"]:",
+        "    vectors = [embed(n) for n in notices]",
+        "    q = embed(question)",
+        "    calls += len(notices) + 1",
+        "print(f\"Embed calls: {calls}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Embed calls: 33"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Save once, load later",
+   "text": "Embeddings are made once and kept. json.dump writes the texts, their vectors and the model name to a file; json.load reads them back, with no new embed call. Keep the model name: vectors from two different models must never be compared. A vector database (6.3) does this saving for you.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from vectors import embed",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "items = [{\"text\": n, \"vector\": embed(n)} for n in notices]",
+    "with open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:",
+    "    json.dump({\"model\": \"mini-embed\", \"items\": items}, f)",
+    "",
+    "with open(\"embeddings.json\", encoding=\"utf-8\") as f:",
+    "    data = json.load(f)",
+    "print(data[\"model\"], len(data[\"items\"]))",
+    "print(data[\"items\"][0][\"vector\"])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "mini-embed 10",
+    "[3, 0, 1, 0, 0, 0, 0, 0, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from vectors import embed",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "items = [{\"text\": n, \"vector\": embed(n)} for n in notices]",
+        "with open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:",
+        "    json.dump({\"model\": \"mini-embed\", \"items\": items}, f)",
+        "",
+        "with open(\"embeddings.json\", encoding=\"utf-8\") as f:",
+        "    data = json.load(f)",
+        "print(data[\"model\"], len(data[\"items\"]))",
+        "print(data[\"items\"][0][\"vector\"])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mini-embed 10",
+        "[3, 0, 1, 0, 0, 0, 0, 0, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Making embeddings",
+   "text": "This is making embeddings: send your texts to an embedding model in batches, once, and keep each vector with its text and the model's name. In a real app the model is an API (client.embeddings.create) or an open model you run on your own computer (Chapter 9). Both give one fixed-size list of numbers per text. Searching them is the next lesson (6.2).",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from embedapi import Client",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "client = Client()",
+    "items = []",
+    "for start in range(0, len(notices), 8):",
+    "    response = client.embeddings.create(model=\"mini-embed\", input=notices[start:start + 8])",
+    "    for item in response.data:",
+    "        items.append({\"text\": notices[start + item.index], \"vector\": item.embedding})",
+    "with open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:",
+    "    json.dump({\"model\": \"mini-embed\", \"items\": items}, f)",
+    "print(f\"Saved {len(items)} vectors\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "Saved 10 vectors"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from embedapi import Client",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "client = Client()",
+        "items = []",
+        "for start in range(0, len(notices), 8):",
+        "    response = client.embeddings.create(model=\"mini-embed\", input=notices[start:start + 8])",
+        "    for item in response.data:",
+        "        items.append({\"text\": notices[start + item.index], \"vector\": item.embedding})",
+        "with open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:",
+        "    json.dump({\"model\": \"mini-embed\", \"items\": items}, f)",
+        "print(f\"Saved {len(items)} vectors\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Saved 10 vectors"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An embedding model turns any text into a vector: a list of numbers, the same length for every text.",
+  "Embedding APIs take a list of texts in one call (a batch) and give one vector per text, in order.",
+  "Embed your documents once and save the vectors with their texts and the model name.",
+  "Questions are embedded with the same model as the documents, one call per question.",
+  "Watch for zero vectors and repeats: one is never found, the other wastes calls."
+ ],
+ "recap": [
+  "Text in, a fixed-size list of numbers out.",
+  "Batch the calls, embed once, save with the model name.",
+  "Re-embed only the texts that are new or changed."
+ ]
+}

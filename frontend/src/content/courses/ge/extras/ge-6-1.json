@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Embedding = a fixed-size list of numbers for a text; one model, one size.",
+   "API shape: client.embeddings.create(model=..., input=[texts]); response.data[i].embedding, response.usage.total_tokens.",
+   "Batch the texts (an API allows only so many per call) and add up the tokens for the bill.",
+   "Save vectors with their text and the model name (json.dump); load them instead of embedding again.",
+   "Never compare vectors from two different models; after a model change, embed everything again."
+  ],
+  "syntax": [
+   {
+    "code": "from embedapi import Client\n\nclient = Client()  # a real client reads its key from the environment (2.1)\nresponse = client.embeddings.create(model=\"mini-embed\", input=[\"Exam fee?\", \"Mess timings?\"])\nvectors = [item.embedding for item in response.data]",
+    "note": "The embedding API shape, here with the practice embedapi.py: a list of texts in, response.data with one embedding per text, in order. A real embedding API has the same calls."
+   },
+   {
+    "code": "from vectors import embed\n\nv = embed(\"Library books\")\nprint(len(v), sum(v))",
+    "note": "In practice, embed(text) from vectors.py is the model: 9 numbers, one per topic."
+   },
+   {
+    "code": "import json\n\nwith open(\"embeddings.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nvectors = {item[\"text\"]: item[\"vector\"] for item in data[\"items\"]}",
+    "note": "Load saved vectors into a dict from text to vector: no embed call needed."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Embedding the documents again inside the question loop.",
+    "fix": "Embed them once before the loop (or load the saved file); embed only the question each time."
+   },
+   {
+    "mistake": "Sending more texts in one call than the API allows.",
+    "fix": "Cut the list into batches: texts[start:start + 8] for start in range(0, len(texts), 8)."
+   },
+   {
+    "mistake": "Saving vectors without the model name.",
+    "fix": "Save {\"model\": ..., \"items\": [...]} and check the name before comparing."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "An embedding model gives 384 numbers for \"Hi\". How many does it give for a 300-word notice?",
+   "options": [
+    "300",
+    "384",
+    "More than 384",
+    "It depends on the notice"
+   ],
+   "answer": 1,
+   "explain": "One model always gives the same size. Only the numbers change with the text."
+  },
+  {
+   "q": "You have 20 notices and the API takes at most 8 texts per call. How many calls do you need?",
+   "options": [
+    "2",
+    "20",
+    "3"
+   ],
+   "answer": 2,
+   "explain": "Batches of 8, 8 and 4: three calls. One call per text would be 20."
+  },
+  {
+   "q": "A store was embedded with model A. You switch the question embedding to model B. What happens to the search?",
+   "options": [
+    "It works the same",
+    "It gets faster",
+    "The numbers mean different things, so the results are wrong or the code fails"
+   ],
+   "answer": 2,
+   "explain": "Two models put texts on two different maps. Embed the store again with model B, or keep using model A."
+  },
+  {
+   "q": "Why save the vectors to a file after embedding?",
+   "options": [
+    "So the documents need not be embedded again for every question or every run",
+    "Because the model forgets them",
+    "Files make the vectors more accurate",
+    "The API needs the file"
+   ],
+   "answer": 0,
+   "explain": "Embedding is the slow, paid part. Do it once and load the saved vectors later."
+  },
+  {
+   "q": "In the practice model, embed(\"Dance club on Friday\") gives nine zeros. What does that mean for a search?",
+   "options": [
+    "It will be the top result for every question",
+    "It is close to nothing, so no question will find it",
+    "The program stops with an error"
+   ],
+   "answer": 1,
+   "explain": "A zero vector has no topic at all. Find such texts early; a real model knows more words but the idea is the same."
+  }
+ ]
+}

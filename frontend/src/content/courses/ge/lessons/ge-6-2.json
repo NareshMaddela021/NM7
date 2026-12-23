@@ -1,0 +1,548 @@
+{
+ "id": "ge-6-2",
+ "course": "ge",
+ "chapter": 6,
+ "n": 2,
+ "title": "Similarity search",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student scores stored vectors against a question with the dot product and cosine similarity, and returns the top k above a cut-off.",
+ "words": [
+  {
+   "te": "గుణించి కూడిన మొత్తం",
+   "en": "dot product",
+   "meaning": "Multiply the numbers in the same position of two vectors and add the results."
+  },
+  {
+   "te": "వెక్టర్ పొడవు",
+   "en": "vector length",
+   "meaning": "The square root of the sum of a vector's numbers squared; how long the arrow is."
+  },
+  {
+   "te": "దిశల పోలిక",
+   "en": "cosine similarity",
+   "meaning": "The dot product divided by both lengths: 1 for the same direction, 0 for nothing shared."
+  },
+  {
+   "te": "మొదటి k ఫలితాలు",
+   "en": "top-k",
+   "meaning": "The k best-scoring results, best first."
+  },
+  {
+   "te": "కనీస స్కోరు",
+   "en": "cut-off",
+   "meaning": "The lowest score a result must have to be shown; weaker matches are dropped."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Arrows that point the same way",
+   "text": "Think of each vector as an arrow from one point. q is a question about hostel time, a is a long notice on the same two topics, b is a notice only about fees. a points exactly the way q points, only longer; b points somewhere else. Similarity search asks: which stored arrows point most like the question's arrow? The size of the arrow (how long the text is) should not matter much.",
+   "program": true,
+   "prompt": [
+    "q = [0, 1, 0, 0, 0, 0, 1, 0, 0]",
+    "a = [0, 3, 0, 0, 0, 0, 3, 0, 0]",
+    "b = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "print(\"q and a share topics:\", [n for n in range(9) if q[n] and a[n]])",
+    "print(\"q and b share topics:\", [n for n in range(9) if q[n] and b[n]])"
+   ],
+   "newLine": 1,
+   "answer": [
+    "q and a share topics: [1, 6]",
+    "q and b share topics: []"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "q = [0, 1, 0, 0, 0, 0, 1, 0, 0]",
+        "a = [0, 3, 0, 0, 0, 0, 3, 0, 0]",
+        "b = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
+        "print(\"q and a share topics:\", [n for n in range(9) if q[n] and a[n]])",
+        "print(\"q and b share topics:\", [n for n in range(9) if q[n] and b[n]])"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "q and a share topics: [1, 6]",
+        "q and b share topics: []"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The dot product",
+   "text": "The dot product multiplies the numbers in the same position and adds them up. It is big when both vectors have big numbers in the same places, and 0 when they share no topic. But look: a gets 6 only because it is long. A notice that repeats a word many times wins on the dot product alone.",
+   "program": true,
+   "prompt": [
+    "def dot(x, y):",
+    "    return sum(i * j for i, j in zip(x, y))",
+    "",
+    "q = [0, 1, 0, 0, 0, 0, 1, 0, 0]",
+    "a = [0, 3, 0, 0, 0, 0, 3, 0, 0]",
+    "b = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "print(dot(q, a), dot(q, b))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "6 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def dot(x, y):",
+        "    return sum(i * j for i, j in zip(x, y))",
+        "",
+        "q = [0, 1, 0, 0, 0, 0, 1, 0, 0]",
+        "a = [0, 3, 0, 0, 0, 0, 3, 0, 0]",
+        "b = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
+        "print(dot(q, a), dot(q, b))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Cosine similarity: divide by the lengths",
+   "text": "The length of a vector is the square root of the sum of its numbers squared. Cosine similarity divides the dot product by both lengths, so only the direction counts: 1.0 means the same direction, 0.0 means nothing shared. q and a get 1.0 although a is three times longer. When a vector is all zeros, its length is 0: return 0.0 in place of dividing by 0.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "def cosine(a, b):",
+    "    size_a = math.sqrt(sum(x * x for x in a))",
+    "    size_b = math.sqrt(sum(y * y for y in b))",
+    "    if size_a == 0 or size_b == 0:",
+    "        return 0.0",
+    "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+    "",
+    "q = [0, 1, 0, 0, 0, 0, 1, 0, 0]",
+    "a = [0, 3, 0, 0, 0, 0, 3, 0, 0]",
+    "b = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
+    "print(round(cosine(q, a), 3), round(cosine(q, b), 3))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "1.0 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def cosine(a, b):",
+        "    size_a = math.sqrt(sum(x * x for x in a))",
+        "    size_b = math.sqrt(sum(y * y for y in b))",
+        "    if size_a == 0 or size_b == 0:",
+        "        return 0.0",
+        "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+        "",
+        "q = [0, 1, 0, 0, 0, 0, 1, 0, 0]",
+        "a = [0, 3, 0, 0, 0, 0, 3, 0, 0]",
+        "b = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
+        "print(round(cosine(q, a), 3), round(cosine(q, b), 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1.0 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which notice wins?",
+   "text": "Now real sentences, embedded with vectors.py. The question is about library timings. Notice 1 is a short timings notice; notice 2 is long and repeats library words but says nothing about time. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    size_a = math.sqrt(sum(x * x for x in a))",
+    "    size_b = math.sqrt(sum(y * y for y in b))",
+    "    if size_a == 0 or size_b == 0:",
+    "        return 0.0",
+    "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+    "",
+    "q = embed(\"When is the library open?\")",
+    "short = embed(\"Library open from 8 am.\")",
+    "long = embed(\"Library books: borrow books, return books, library fine and library rules.\")",
+    "print(sum(x * y for x, y in zip(q, short)), sum(x * y for x, y in zip(q, long)))",
+    "print(round(cosine(q, short), 2), round(cosine(q, long), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "3 8",
+    "0.95 0.7"
+   ],
+   "guess": {
+    "question": "Which notice gets the bigger dot product, and which the bigger cosine?",
+    "options": [
+     "The short one wins both",
+     "The long one wins both",
+     "The long one wins the dot product, the short one wins cosine"
+    ],
+    "answer": 2,
+    "explain": "The long notice has many library words, so its dot product is bigger. Cosine divides by the lengths and sees that the short notice points the same way as the question: library and time."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    size_a = math.sqrt(sum(x * x for x in a))",
+        "    size_b = math.sqrt(sum(y * y for y in b))",
+        "    if size_a == 0 or size_b == 0:",
+        "        return 0.0",
+        "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+        "",
+        "q = embed(\"When is the library open?\")",
+        "short = embed(\"Library open from 8 am.\")",
+        "long = embed(\"Library books: borrow books, return books, library fine and library rules.\")",
+        "print(sum(x * y for x, y in zip(q, short)), sum(x * y for x, y in zip(q, long)))",
+        "print(round(cosine(q, short), 2), round(cosine(q, long), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    size_a = math.sqrt(sum(x * x for x in a))",
+        "    size_b = math.sqrt(sum(y * y for y in b))",
+        "    if size_a == 0 or size_b == 0:",
+        "        return 0.0",
+        "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+        "",
+        "q = embed(\"When is the library open?\")",
+        "short = embed(\"Library open from 8 am.\")",
+        "long = embed(\"Library books: borrow books, return books, library fine and library rules.\")",
+        "print(sum(x * y for x, y in zip(q, short)), sum(x * y for x, y in zip(q, long)))",
+        "print(round(cosine(q, short), 2), round(cosine(q, long), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "3 8",
+        "0.95 0.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Top k with a cut-off",
+   "text": "Similarity search on the notice board: embed the question, score every notice with cosine, keep the ones at 0.5 or more, sort best first and take the top k. Python's sort is stable, so on a tie the notice higher in the file stays first. The cut-off stops weak matches; k stops long lists.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    size_a = math.sqrt(sum(x * x for x in a))",
+    "    size_b = math.sqrt(sum(y * y for y in b))",
+    "    if size_a == 0 or size_b == 0:",
+    "        return 0.0",
+    "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "q = embed(\"When is the exam fee due?\")",
+    "scored = [(cosine(q, embed(n)), n) for n in notices]",
+    "scored = [s for s in scored if s[0] >= 0.5]",
+    "scored.sort(key=lambda s: s[0], reverse=True)",
+    "for score, notice in scored[:2]:",
+    "    print(f\"{score:.2f} {notice}\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "0.89 The exam fee is 1200 rupees and must be paid by 20 November.",
+    "0.71 Hall tickets for the semester exams are given at the exam cell."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    size_a = math.sqrt(sum(x * x for x in a))",
+        "    size_b = math.sqrt(sum(y * y for y in b))",
+        "    if size_a == 0 or size_b == 0:",
+        "        return 0.0",
+        "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "q = embed(\"When is the exam fee due?\")",
+        "scored = [(cosine(q, embed(n)), n) for n in notices]",
+        "scored = [s for s in scored if s[0] >= 0.5]",
+        "scored.sort(key=lambda s: s[0], reverse=True)",
+        "for score, notice in scored[:2]:",
+        "    print(f\"{score:.2f} {notice}\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.89 The exam fee is 1200 rupees and must be paid by 20 November.",
+        "0.71 Hall tickets for the semester exams are given at the exam cell."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the worst match first",
+   "text": "Kiran sorts the scores with sorted(scored) and prints the first one as the answer. sorted goes from small to big, so the first item is the worst match: a notice with score 0.00. The program runs without an error and prints a confident wrong answer. Sort with key=lambda s: s[0] and reverse=True, and print the scores while testing.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    size_a = math.sqrt(sum(x * x for x in a))",
+    "    size_b = math.sqrt(sum(y * y for y in b))",
+    "    if size_a == 0 or size_b == 0:",
+    "        return 0.0",
+    "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "q = embed(\"When is the exam fee due?\")",
+    "scored = sorted((cosine(q, embed(n)), n) for n in notices)",
+    "print(f\"Best: {scored[0][1]} ({scored[0][0]:.2f})\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Best: A doctor visits the medical room every Monday. (0.00)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    size_a = math.sqrt(sum(x * x for x in a))",
+        "    size_b = math.sqrt(sum(y * y for y in b))",
+        "    if size_a == 0 or size_b == 0:",
+        "        return 0.0",
+        "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "q = embed(\"When is the exam fee due?\")",
+        "scored = sorted((cosine(q, embed(n)), n) for n in notices)",
+        "print(f\"Best: {scored[0][1]} ({scored[0][0]:.2f})\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Best: A doctor visits the medical room every Monday. (0.00)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Similarity search",
+   "text": "This is similarity search: embed the question with the same model as the documents, score every stored vector (cosine similarity, or the dot product of unit vectors), keep the top k above a cut-off. Checking every vector is exact and fine for thousands; a vector database (6.3) keeps the vectors and does this search for you, fast, for millions.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    size_a = math.sqrt(sum(x * x for x in a))",
+    "    size_b = math.sqrt(sum(y * y for y in b))",
+    "    if size_a == 0 or size_b == 0:",
+    "        return 0.0",
+    "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+    "",
+    "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+    "    notices = [line.strip() for line in f if line.strip()]",
+    "vectors = [embed(n) for n in notices]",
+    "",
+    "def search(question, k=2, cutoff=0.5):",
+    "    q = embed(question)",
+    "    scored = [(cosine(q, v), n) for v, n in zip(vectors, notices)]",
+    "    scored = [s for s in scored if s[0] >= cutoff]",
+    "    scored.sort(key=lambda s: s[0], reverse=True)",
+    "    return scored[:k]",
+    "",
+    "for score, notice in search(\"What time is dinner in the mess?\"):",
+    "    print(f\"{score:.2f} {notice}\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "0.99 The mess serves breakfast from 7 am and dinner from 7 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    size_a = math.sqrt(sum(x * x for x in a))",
+        "    size_b = math.sqrt(sum(y * y for y in b))",
+        "    if size_a == 0 or size_b == 0:",
+        "        return 0.0",
+        "    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)",
+        "",
+        "with open(\"notices.txt\", encoding=\"utf-8\") as f:",
+        "    notices = [line.strip() for line in f if line.strip()]",
+        "vectors = [embed(n) for n in notices]",
+        "",
+        "def search(question, k=2, cutoff=0.5):",
+        "    q = embed(question)",
+        "    scored = [(cosine(q, v), n) for v, n in zip(vectors, notices)]",
+        "    scored = [s for s in scored if s[0] >= cutoff]",
+        "    scored.sort(key=lambda s: s[0], reverse=True)",
+        "    return scored[:k]",
+        "",
+        "for score, notice in search(\"What time is dinner in the mess?\"):",
+        "    print(f\"{score:.2f} {notice}\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.99 The mess serves breakfast from 7 am and dinner from 7 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The dot product adds the products of matching numbers; it grows with the length of the vectors.",
+  "Cosine similarity divides the dot product by both lengths, so only the direction counts.",
+  "Return 0.0 when a vector is all zeros, in place of dividing by 0.",
+  "Search = embed the question, score every stored vector, sort best first, keep the top k above a cut-off.",
+  "Unit vectors make the dot product equal to cosine: normalise once when storing."
+ ],
+ "recap": [
+  "Compare directions, not sizes: use cosine for text.",
+  "Sort best first with a key; slice the top k; drop weak matches with a cut-off.",
+  "Test with a question that matches nothing."
+ ]
+}

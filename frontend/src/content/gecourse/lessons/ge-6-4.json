@@ -1,0 +1,925 @@
+{
+ "lesson": "ge-6-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A long handbook is cut into small overlapping pieces, each about one topic; a question is matched against the pieces, not the whole book."
+  },
+  "example": "Before an exam, Priya does not reread the whole textbook. She makes short note cards, one topic per card, and repeats a line or two between cards so no idea is lost at the edge.",
+  "name": "Chunking",
+  "definition": "Splitting documents into small pieces (by words, characters, sentences or paragraphs, with some overlap) so each can be embedded, stored and found on its own.",
+  "usedIn": "Every RAG bot over PDFs, websites, notes and manuals; LangChain's text splitters do it in a few lines."
+ },
+ "questions": [
+  {
+   "id": "ge-6-4-q1",
+   "display": "6.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Chunks of N words",
+   "prompt": "An embedding of a whole document is too blurry, and a whole document is too long for a prompt, so we cut it into chunks. doc.txt is a document. The input is a chunk size n (a whole number).\nCut the words of doc.txt (what .split() gives) into chunks of n words, joined by one space; the last chunk may be shorter. Print each chunk as [number] and its text, then Chunks: and how many.",
+   "files": {
+    "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+   },
+   "tests": [
+    {
+     "in": "20",
+     "out": "[1] Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester\n[2] exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students\n[3] must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date\n[4] to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\nChunks: 4"
+    },
+    {
+     "in": "30",
+     "out": "[1] College transport guide (a made-up college). Buses run on 9 routes from the city to the campus. Bus pass. The bus pass costs 9000 rupees per year and is paid\n[2] at the accounts office in July. Route 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am\n[3] from the old bus stand.\nChunks: 3",
+     "files": {
+      "doc.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus. Bus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July. Route 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    },
+    {
+     "in": "100",
+     "out": "[1] Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\nChunks: 1",
+     "files": {
+      "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "7",
+     "out": "[1] Notice. The college bus on route 7\n[2] will start at 7.30 am from Monday,\n[3] not 7.45 am. Students from Kukatpally should\n[4] be at the stop by 7.25 am.\nChunks: 4",
+     "files": {
+      "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "25",
+     "out": "[1] Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college). Eligibility. Students need 60 percent marks in 10th,\n[2] 12th and B.Tech, with no active backlogs, to sit for placements. Nimbus Tech (a made-up company) visits on 12 January for the software trainee role.\n[3] The package is 6 lakh rupees per year. The test has an aptitude round and a coding round. Godavari Data Labs (a made-up company) visits\n[4] on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\nChunks: 4",
+     "files": {
+      "doc.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "80 words in chunks of 20: exactly 4 chunks."
+    },
+    {
+     "test": 1,
+     "why": "65 words in chunks of 30: 30, 30 and a last chunk of 5."
+    },
+    {
+     "test": 2,
+     "why": "The chunk size is bigger than the document: one chunk."
+    }
+   ],
+   "hints": {
+    "idea": "words[start:start + n] is one chunk; start goes 0, n, 2n ...",
+    "approach": "range(0, len(words), n) gives the starts.",
+    "outline": "chunks = [\" \".join(words[s:s + n]) for s in range(0, len(words), n)]; print each with its number; print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()); read the words of doc.txt.",
+     "Make the chunks with range(0, len(words), n) and slicing.",
+     "Print each as [number] text with enumerate(start=1).",
+     "Print Chunks: len(chunks)."
+    ],
+    "why": "Fixed-size chunks are the simplest splitter and work for any text. Each chunk later gets its own embedding (6.1) and its own row in the vector database (6.3)."
+   },
+   "solution": {
+    "python": "n = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nchunks = [\" \".join(words[start:start + n]) for start in range(0, len(words), n)]\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] {chunk}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nchunks = [\" \".join(words[start:start + n]) for start in range(0, len(words) - n, n)]\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] {chunk}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "range(0, len(words) - n, n).",
+    "why": "It stops too early and the last words of the document are never in any chunk, so questions about them find nothing."
+   }
+  },
+  {
+   "id": "ge-6-4-q2",
+   "display": "6.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Split by paragraph",
+   "prompt": "Writers already split text into paragraphs, one idea each, with a blank line between them. doc.txt has paragraphs separated by blank lines (there may be extra blank lines).\nPrint each paragraph as P and its number, the number of words in brackets and its first 4 words followed by ..., like P1 (28 words) Sri Venkata College (a ... Then print Paragraphs: and how many, and Longest: and the most words.",
+   "files": {
+    "doc.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "P1 (28 words) Sri Venkata College (a ...\nP2 (37 words) Attendance rules. Every student ...\nP3 (42 words) Exam rules. The hall ...\nP4 (38 words) Library rules. A student ...\nParagraphs: 4\nLongest: 42"
+    },
+    {
+     "in": "",
+     "out": "P1 (18 words) Exam circular for B.Tech ...\nP2 (33 words) The semester exams start ...\nP3 (29 words) The exam fee is ...\nParagraphs: 3\nLongest: 33",
+     "files": {
+      "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "P1 (17 words) College transport guide (a ...\nP2 (19 words) Bus pass. The bus ...\nP3 (29 words) Route 4 starts at ...\nParagraphs: 3\nLongest: 29",
+     "files": {
+      "doc.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n\n\n\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n\n\n\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "P1 (28 words) Notice. The college bus ...\nParagraphs: 1\nLongest: 28",
+     "files": {
+      "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "P1 (17 words) Training and Placement Cell, ...\nP2 (19 words) Eligibility. Students need 60 ...\nP3 (32 words) Nimbus Tech (a made-up ...\nP4 (29 words) Godavari Data Labs (a ...\nParagraphs: 4\nLongest: 32",
+     "files": {
+      "doc.txt": "\n\nTraining and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n\n\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four paragraphs, four lines; the longest has 42 words."
+    },
+    {
+     "test": 1,
+     "why": "Three paragraphs in the exam circular."
+    },
+    {
+     "test": 2,
+     "why": "Extra blank lines make empty pieces; they are not paragraphs."
+    }
+   ],
+   "hints": {
+    "idea": "text.split(\"\\n\\n\") cuts at blank lines; strip each piece and drop the empty ones.",
+    "approach": "len(p.split()) is the word count; \" \".join(p.split()[:4]) the first 4 words.",
+    "outline": "paragraphs = [p.strip() for p in text.split(\"\\n\\n\") if p.strip()]; loop and print; print the count and max of the word counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the whole file with f.read().",
+     "Split on \"\\n\\n\", strip each piece, keep the non-empty ones.",
+     "Print P number, (words), the first 4 words and ...",
+     "Print Paragraphs: and Longest: with max()."
+    ],
+    "why": "Splitting by paragraph keeps each idea whole, so a chunk means one thing. The catch: paragraphs have very different sizes, which is why real splitters mix this with a size limit (6.4.6)."
+   },
+   "solution": {
+    "python": "with open(\"doc.txt\", encoding=\"utf-8\") as f:\n    paragraphs = [p.strip() for p in f.read().split(\"\\n\\n\") if p.strip()]\nsizes = []\nfor number, paragraph in enumerate(paragraphs, start=1):\n    words = paragraph.split()\n    sizes.append(len(words))\n    print(f\"P{number} ({len(words)} words) {' '.join(words[:4])} ...\")\nprint(f\"Paragraphs: {len(paragraphs)}\")\nprint(f\"Longest: {max(sizes)}\")\n"
+   },
+   "starter": {
+    "python": "with open(\"doc.txt\", encoding=\"utf-8\") as f:\n    paragraphs = f.read().split(\"\\n\\n\")\nsizes = []\nfor number, paragraph in enumerate(paragraphs, start=1):\n    words = paragraph.split()\n    sizes.append(len(words))\n    print(f\"P{number} ({len(words)} words) {' '.join(words[:4])} ...\")\nprint(f\"Paragraphs: {len(paragraphs)}\")\nprint(f\"Longest: {max(sizes)}\")\n"
+   },
+   "mistake": {
+    "text": "Keeping the empty pieces that extra blank lines make.",
+    "why": "They become empty chunks with zero vectors and wrong counts."
+   }
+  },
+  {
+   "id": "ge-6-4-q3",
+   "display": "6.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Chunks that overlap",
+   "prompt": "If a chunk boundary falls in the middle of a rule, half the rule is in one chunk and half in the next. Overlap fixes this: each chunk repeats the last few words of the one before.\nThe input has two lines: size and overlap (overlap is smaller than size). Chunks start every size - overlap words: at 0, step, 2 x step ... Stop after the chunk that reaches the last word. Print each as [number] words A-B: text (A and B are word positions counting from 1).",
+   "files": {
+    "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+   },
+   "tests": [
+    {
+     "in": "20\n5",
+     "out": "[1] words 1-20: Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally\n[2] words 16-28: 7.45 am. Students from Kukatpally should be at the stop by 7.25 am."
+    },
+    {
+     "in": "30\n10",
+     "out": "[1] words 1-30: Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester exams start on 2 December and end on 16 December.\n[2] words 21-50: exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the\n[3] words 41-70: must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After\n[4] words 61-80: to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.",
+     "files": {
+      "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "10\n0",
+     "out": "[1] words 1-10: Notice. The college bus on route 7 will start at\n[2] words 11-20: 7.30 am from Monday, not 7.45 am. Students from Kukatpally\n[3] words 21-28: should be at the stop by 7.25 am."
+    },
+    {
+     "in": "20\n10",
+     "out": "[1] words 1-20: Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally\n[2] words 11-28: 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am."
+    },
+    {
+     "in": "12\n8",
+     "out": "[1] words 1-12: Notice. The college bus on route 7 will start at 7.30 am\n[2] words 5-16: on route 7 will start at 7.30 am from Monday, not 7.45\n[3] words 9-20: start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally\n[4] words 13-24: from Monday, not 7.45 am. Students from Kukatpally should be at the\n[5] words 17-28: am. Students from Kukatpally should be at the stop by 7.25 am."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "28 words, size 20, overlap 5: chunks start at words 1 and 16; the second reaches the end, so we stop."
+    },
+    {
+     "test": 1,
+     "why": "Each chunk repeats the last 10 words of the one before."
+    },
+    {
+     "test": 2,
+     "why": "Overlap 0 is plain fixed-size chunks."
+    }
+   ],
+   "hints": {
+    "idea": "step = size - overlap; for start in range(0, len(words), step): take words[start:start + size].",
+    "approach": "If start + size >= len(words), this chunk reached the end: break.",
+    "outline": "for number, start in enumerate(range(0, len(words), step), start=1): chunk = words[start:start + size]; print(f\"[{number}] words {start + 1}-{start + len(chunk)}: ...\"); if start + size >= len(words): break."
+   },
+   "tutorial": {
+    "steps": [
+     "size = int(input()), overlap = int(input()); step = size - overlap.",
+     "Loop start over range(0, len(words), step).",
+     "chunk = words[start:start + size]; positions are start + 1 to start + len(chunk).",
+     "Print the line; break when start + size >= len(words)."
+    ],
+    "why": "Overlap means a sentence cut at a boundary is still whole in one of the two chunks. The stop rule matters: without it the last chunks are just smaller and smaller copies of the end. 7.2 uses chunks of 20 with an overlap of 5."
+   },
+   "solution": {
+    "python": "size = int(input())\noverlap = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nstep = size - overlap\nfor number, start in enumerate(range(0, len(words), step), start=1):\n    chunk = words[start:start + size]\n    print(f\"[{number}] words {start + 1}-{start + len(chunk)}: {' '.join(chunk)}\")\n    if start + size >= len(words):\n        break\n"
+   },
+   "starter": {
+    "python": "size = int(input())\noverlap = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nstep = size - overlap\nfor number, start in enumerate(range(0, len(words), step), start=1):\n    chunk = words[start:start + size]\n    print(f\"[{number}] words {start + 1}-{start + len(chunk)}: {' '.join(chunk)}\")\n"
+   },
+   "mistake": {
+    "text": "No stop rule.",
+    "why": "After the chunk that reaches the end, range keeps going and makes extra chunks that are only the tail of the last one."
+   }
+  },
+  {
+   "id": "ge-6-4-q4",
+   "display": "6.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What does overlap cost?",
+   "prompt": "Overlap repeats words, and every stored word is embedded and paid for. The input has two lines: size and overlap. Make the chunks of doc.txt exactly as in 6.4.3 (start every size - overlap words, stop after the chunk that reaches the end).\nPrint Words: (in the document), Chunks:, Stored: (the words in all chunks together) and Extra: and how much more is stored than the document, in percent with 1 decimal, like Extra: 25.0%.",
+   "files": {
+    "doc.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year. Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester. Exam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper. Library rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "20\n5",
+     "out": "Words: 145\nChunks: 10\nStored: 190\nExtra: 31.0%"
+    },
+    {
+     "in": "20\n0",
+     "out": "Words: 145\nChunks: 8\nStored: 145\nExtra: 0.0%"
+    },
+    {
+     "in": "20\n10",
+     "out": "Words: 145\nChunks: 14\nStored: 275\nExtra: 89.7%"
+    },
+    {
+     "in": "40\n10",
+     "out": "Words: 120\nChunks: 4\nStored: 150\nExtra: 25.0%",
+     "files": {
+      "doc.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001. Timings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm. Mess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month. Rooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "100\n50",
+     "out": "Words: 28\nChunks: 1\nStored: 28\nExtra: 0.0%",
+     "files": {
+      "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Overlap 5 on chunks of 20 stores about a third more words."
+    },
+    {
+     "test": 1,
+     "why": "No overlap: nothing extra."
+    },
+    {
+     "test": 2,
+     "why": "Overlap of half the size almost doubles what is stored."
+    }
+   ],
+   "hints": {
+    "idea": "Stored is the sum of len(chunk) over all chunks.",
+    "approach": "extra = (stored - len(words)) / len(words) x 100.",
+    "outline": "loop as in 6.4.3 but add len(chunk) to stored and 1 to count; print the four lines with f\"{extra:.1f}%\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read size, overlap and the words.",
+     "Loop like 6.4.3, counting chunks and adding len(chunk).",
+     "extra = (stored - len(words)) / len(words) * 100.",
+     "Print the four lines."
+    ],
+    "why": "Overlap is a trade: a bit more storage and embedding cost for fewer cut-in-half answers. 10 to 20 percent of the chunk size is a common choice."
+   },
+   "solution": {
+    "python": "size = int(input())\noverlap = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nstep = size - overlap\ncount = stored = 0\nfor start in range(0, len(words), step):\n    count += 1\n    stored += len(words[start:start + size])\n    if start + size >= len(words):\n        break\nprint(f\"Words: {len(words)}\")\nprint(f\"Chunks: {count}\")\nprint(f\"Stored: {stored}\")\nprint(f\"Extra: {(stored - len(words)) / len(words) * 100:.1f}%\")\n"
+   },
+   "starter": {
+    "python": "size = int(input())\noverlap = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\ncount = len(words) // size + 1\nprint(f\"Words: {len(words)}\")\nprint(f\"Chunks: {count}\")\nprint(f\"Stored: {len(words)}\")\nprint(\"Extra: 0.0%\")\n"
+   },
+   "mistake": {
+    "text": "Thinking overlap is free.",
+    "why": "Every repeated word is embedded, stored and (in RAG) may be sent to the LLM again."
+   }
+  },
+  {
+   "id": "ge-6-4-q5",
+   "display": "6.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Chunks by characters, no cut words",
+   "prompt": "Many splitters measure chunks in characters, not words. The input is a limit (characters). Go through the words of doc.txt and pack them into chunks: add the next word (with one space) while the chunk stays within the limit; when it would not fit, start a new chunk with that word. A single word longer than the limit is a chunk on its own. Never cut a word.\nPrint each chunk as its length in brackets and its text, like (58) Notice. The college ..., then Chunks: and how many.",
+   "files": {
+    "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+   },
+   "tests": [
+    {
+     "in": "60",
+     "out": "(56) Notice. The college bus on route 7 will start at 7.30 am\n(60) from Monday, not 7.45 am. Students from Kukatpally should be\n(23) at the stop by 7.25 am.\nChunks: 3"
+    },
+    {
+     "in": "100",
+     "out": "(95) Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata\n(96) College (a made-up college). The semester exams start on 2 December and end on 16 December. Each\n(99) exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start. The exam\n(98) fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late\n(27) fee of 300 rupees is added.\nChunks: 5",
+     "files": {
+      "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "5",
+     "out": "(11) Revaluation\n(2) of\n(3) the\n(8) semester\n(7) papers.\nChunks: 5",
+     "files": {
+      "doc.txt": "Revaluation of the semester papers.\n"
+     }
+    },
+    {
+     "in": "1000",
+     "out": "(141) Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\nChunks: 1"
+    },
+    {
+     "in": "40",
+     "out": "(34) College transport guide (a made-up\n(40) college). Buses run on 9 routes from the\n(37) city to the campus. Bus pass. The bus\n(38) pass costs 9000 rupees per year and is\n(36) paid at the accounts office in July.\n(39) Route 4 starts at 7 am from the railway\n(38) station stop and reaches the campus at\n(39) 8.15 am. Route 9 starts at 7.20 am from\n(18) the old bus stand.\nChunks: 9",
+     "files": {
+      "doc.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Chunks of at most 60 characters, each ending at a whole word."
+    },
+    {
+     "test": 1,
+     "why": "A bigger limit: fewer, longer chunks."
+    },
+    {
+     "test": 2,
+     "why": "Revaluation has 11 letters: longer than the limit, so it is a chunk alone; small words pack together."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the current chunk as a string; try current + \" \" + word.",
+    "approach": "If current is empty, the chunk becomes the word; else if len(current) + 1 + len(word) <= limit, add it; else save current and start again.",
+    "outline": "chunks, current = [], \"\"; for word in words: if not current: current = word; elif fits: current += \" \" + word; else: chunks.append(current); current = word. After the loop, append current if not empty."
+   },
+   "tutorial": {
+    "steps": [
+     "limit = int(input()); read the words.",
+     "Go word by word with a current string.",
+     "If the word fits (with a space), add it; else close the chunk and start a new one with the word.",
+     "After the loop add the last chunk.",
+     "Print (len) text for each, then Chunks:."
+    ],
+    "why": "Characters are closer to how models count (tokens, 1.3) than words are, and never cutting a word keeps chunks readable. This is what LangChain's character splitters do at their last level."
+   },
+   "solution": {
+    "python": "limit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nchunks, current = [], \"\"\nfor word in words:\n    if not current:\n        current = word\n    elif len(current) + 1 + len(word) <= limit:\n        current += \" \" + word\n    else:\n        chunks.append(current)\n        current = word\nif current:\n    chunks.append(current)\nfor chunk in chunks:\n    print(f\"({len(chunk)}) {chunk}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "starter": {
+    "python": "limit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    text = \" \".join(f.read().split())\nchunks = [text[start:start + limit] for start in range(0, len(text), limit)]\nfor chunk in chunks:\n    print(f\"({len(chunk)}) {chunk}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "Cutting the text every N characters.",
+    "why": "Words are cut in half (\"semes\" and \"ter\"), which spoils both chunks' meaning and their embeddings."
+   }
+  },
+  {
+   "id": "ge-6-4-q6",
+   "display": "6.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pack paragraphs into chunks",
+   "prompt": "Paragraph chunks keep ideas whole but can be tiny or huge. Pack them: the input is a limit in words. Go through the paragraphs of doc.txt (blank-line separated, empty ones dropped). Add a whole paragraph to the current chunk while the chunk stays within the limit; else start a new chunk. A paragraph longer than the limit on its own is cut into pieces of limit words (as in 6.4.1), each its own chunk.\nPrint each chunk as [number] W words: and its first 5 words, then ...",
+   "files": {
+    "doc.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "60",
+     "out": "[1] 28 words: Sri Venkata College (a made-up ...\n[2] 37 words: Attendance rules. Every student needs ...\n[3] 42 words: Exam rules. The hall ticket ...\n[4] 38 words: Library rules. A student can ..."
+    },
+    {
+     "in": "100",
+     "out": "[1] 95 words: Krishna Hostel (a made-up hostel) ...\n[2] 25 words: Rooms. Each room has two ...",
+     "files": {
+      "doc.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "30",
+     "out": "[1] 28 words: Sri Venkata College (a made-up ...\n[2] 30 words: Attendance rules. Every student needs ...\n[3] 7 words: 65 percent attendance must repeat ...\n[4] 30 words: Exam rules. The hall ticket ...\n[5] 12 words: in the exam hall. The ...\n[6] 30 words: Library rules. A student can ...\n[7] 8 words: 8 am to 8 pm ..."
+    },
+    {
+     "in": "200",
+     "out": "[1] 97 words: Training and Placement Cell, placement ...",
+     "files": {
+      "doc.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    },
+    {
+     "in": "40",
+     "out": "[1] 18 words: Exam circular for B.Tech second ...\n[2] 33 words: The semester exams start on ...\n[3] 29 words: The exam fee is 1200 ...\n[4] 36 words: College transport guide (a made-up ...\n[5] 29 words: Route 4 starts at 7 ...",
+     "files": {
+      "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n\nCollege transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Paragraphs of 28 and 37 words do not fit together in 60, so each is a chunk; no paragraph is cut."
+    },
+    {
+     "test": 1,
+     "why": "A limit of 100 lets the three short paragraphs share one chunk; the last one starts a new chunk."
+    },
+    {
+     "test": 2,
+     "why": "With 30, the 37- to 42-word paragraphs are cut into pieces of 30 and a rest."
+    }
+   ],
+   "hints": {
+    "idea": "Keep current as a list of words; a paragraph fits if len(current) + len(p_words) <= limit.",
+    "approach": "Before cutting a long paragraph, close the current chunk.",
+    "outline": "for p in paragraphs: w = p.split(); if len(w) > limit: close current; add pieces w[s:s + limit]; elif len(current) + len(w) <= limit: current += w; else: close current; current = w. Close at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "limit = int(input()); read the paragraphs.",
+     "current = [] (words); chunks = [].",
+     "Long paragraph: close current, then add its pieces of limit words.",
+     "Fits: extend current; does not fit: close current and start with this paragraph.",
+     "Close the last chunk and print each with its word count and first 5 words."
+    ],
+    "why": "This mixes the two ideas: chunks follow the writer's paragraphs, yet stay under a size limit. It gives fewer, fuller chunks than one per paragraph, and never cuts a short paragraph in two."
+   },
+   "solution": {
+    "python": "limit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    paragraphs = [p.strip() for p in f.read().split(\"\\n\\n\") if p.strip()]\nchunks, current = [], []\nfor paragraph in paragraphs:\n    words = paragraph.split()\n    if len(words) > limit:\n        if current:\n            chunks.append(current)\n            current = []\n        for start in range(0, len(words), limit):\n            chunks.append(words[start:start + limit])\n    elif len(current) + len(words) <= limit:\n        current += words\n    else:\n        chunks.append(current)\n        current = list(words)\nif current:\n    chunks.append(current)\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] {len(chunk)} words: {' '.join(chunk[:5])} ...\")\n"
+   },
+   "starter": {
+    "python": "limit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    paragraphs = [p.strip() for p in f.read().split(\"\\n\\n\") if p.strip()]\nchunks, current = [], []\nfor paragraph in paragraphs:\n    words = paragraph.split()\n    if len(current) + len(words) <= limit:\n        current += words\n    else:\n        chunks.append(current)\n        current = list(words)\nchunks.append(current)\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] {len(chunk)} words: {' '.join(chunk[:5])} ...\")\n"
+   },
+   "mistake": {
+    "text": "Letting a too-long paragraph into a chunk as it is.",
+    "why": "The chunk goes over the limit, which may be more than the embedding model or the prompt can take."
+   }
+  },
+  {
+   "id": "ge-6-4-q7",
+   "display": "6.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Chunks that end at a sentence",
+   "prompt": "A chunk that stops mid-sentence is hard to read and to match. Split doc.txt into sentences: a sentence ends with . ? or ! followed by a space (re.split(r\"(?<=[.?!])\\s+\", text) does this). The input is a limit in words.\nPack whole sentences into chunks while the chunk stays within the limit; a sentence longer than the limit is a chunk on its own (never cut a sentence). Print each chunk as [number] (W words) and its text, then Sentences: and Chunks:.",
+   "files": {
+    "doc.txt": "The semester exams start on 2 December. Each exam is from 10 am to 1 pm. Be in the hall 15 minutes early! Phones are not allowed. Can I bring a calculator? Only for the maths paper. The exam fee is 1200 rupees.\n"
+   },
+   "tests": [
+    {
+     "in": "20",
+     "out": "[1] (16 words) The semester exams start on 2 December. Each exam is from 10 am to 1 pm.\n[2] (16 words) Be in the hall 15 minutes early! Phones are not allowed. Can I bring a calculator?\n[3] (11 words) Only for the maths paper. The exam fee is 1200 rupees.\nSentences: 7\nChunks: 3"
+    },
+    {
+     "in": "12",
+     "out": "[1] (7 words) The semester exams start on 2 December.\n[2] (9 words) Each exam is from 10 am to 1 pm.\n[3] (11 words) Be in the hall 15 minutes early! Phones are not allowed.\n[4] (10 words) Can I bring a calculator? Only for the maths paper.\n[5] (6 words) The exam fee is 1200 rupees.\nSentences: 7\nChunks: 5"
+    },
+    {
+     "in": "30",
+     "out": "[1] (30 words) Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year. Attendance rules.\n[2] (26 words) Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\n[3] (22 words) Students below 65 percent attendance must repeat the semester. Exam rules. The hall ticket is given 5 days before the first exam.\n[4] (29 words) Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n[5] (25 words) Library rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\n[6] (13 words) The library is open from 8 am to 8 pm on working days.\nSentences: 16\nChunks: 6",
+     "files": {
+      "doc.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year. Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester. Exam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper. Library rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+     }
+    },
+    {
+     "in": "5",
+     "out": "[1] (7 words) The semester exams start on 2 December.\n[2] (9 words) Each exam is from 10 am to 1 pm.\n[3] (7 words) Be in the hall 15 minutes early!\n[4] (4 words) Phones are not allowed.\n[5] (5 words) Can I bring a calculator?\n[6] (5 words) Only for the maths paper.\n[7] (6 words) The exam fee is 1200 rupees.\nSentences: 7\nChunks: 7"
+    },
+    {
+     "in": "40",
+     "out": "[1] (36 words) Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college). Eligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n[2] (32 words) Nimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n[3] (29 words) Godavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\nSentences: 9\nChunks: 3",
+     "files": {
+      "doc.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college). Eligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements. Nimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round. Godavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sentences are packed while the chunk has at most 20 words; every chunk ends at a sentence end."
+    },
+    {
+     "test": 1,
+     "why": "A smaller limit: more chunks, still no cut sentence."
+    },
+    {
+     "test": 2,
+     "why": "A real handbook: sentences of 8 to 20 words."
+    }
+   ],
+   "hints": {
+    "idea": "Split into sentences first; then pack them like the words of 6.4.5, counting words.",
+    "approach": "Use the whole text with its line breaks turned into spaces: \" \".join(f.read().split()).",
+    "outline": "sentences = re.split(...); for s in sentences: n = len(s.split()); if current and words + n > limit: close; add s to current. Close at the end; print."
+   },
+   "tutorial": {
+    "steps": [
+     "import re; text = \" \".join(f.read().split()).",
+     "sentences = [s for s in re.split(r\"(?<=[.?!])\\s+\", text) if s].",
+     "Pack: keep a list of sentences and its word count; close the chunk when the next sentence would go over.",
+     "A long sentence on an empty chunk goes in alone.",
+     "Print each chunk, then the two counts."
+    ],
+    "why": "Sentence-aware chunks read like the original and embed better, because each chunk is whole statements. Many splitters try paragraphs, then sentences, then words, in that order (6.4.10)."
+   },
+   "solution": {
+    "python": "import re\n\nlimit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    text = \" \".join(f.read().split())\nsentences = [s for s in re.split(r\"(?<=[.?!])\\s+\", text) if s]\nchunks, current, count = [], [], 0\nfor sentence in sentences:\n    n = len(sentence.split())\n    if current and count + n > limit:\n        chunks.append(\" \".join(current))\n        current, count = [], 0\n    current.append(sentence)\n    count += n\nif current:\n    chunks.append(\" \".join(current))\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] ({len(chunk.split())} words) {chunk}\")\nprint(f\"Sentences: {len(sentences)}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nlimit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    text = \" \".join(f.read().split())\nsentences = [s for s in re.split(r\"(?<=[.?!])\\s+\", text) if s]\nchunks = [\" \".join(text.split()[start:start + limit]) for start in range(0, len(text.split()), limit)]\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] ({len(chunk.split())} words) {chunk}\")\nprint(f\"Sentences: {len(sentences)}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "Splitting sentences with text.split(\".\").",
+    "why": "It loses the full stops, misses ? and !, and cuts numbers like 7.30 in two."
+   }
+  },
+  {
+   "id": "ge-6-4-q8",
+   "display": "6.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Keep the source with every chunk",
+   "prompt": "A chunk without its source cannot be cited later (7.3). The input has two lines: a chunk size n, then file names separated by spaces. Cut each file's words into chunks of n words (no overlap; a chunk never mixes two files).\nPrint one line of JSON per chunk with json.dumps: {\"source\": file name, \"chunk\": its number within the file (from 1), \"start\": its first word's position in the file (from 1), \"text\": the chunk}. Then print Total: and the number of chunks.",
+   "files": {
+    "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+   },
+   "tests": [
+    {
+     "in": "12\nnotice.txt",
+     "out": "{\"source\": \"notice.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"Notice. The college bus on route 7 will start at 7.30 am\"}\n{\"source\": \"notice.txt\", \"chunk\": 2, \"start\": 13, \"text\": \"from Monday, not 7.45 am. Students from Kukatpally should be at the\"}\n{\"source\": \"notice.txt\", \"chunk\": 3, \"start\": 25, \"text\": \"stop by 7.25 am.\"}\nTotal: 3"
+    },
+    {
+     "in": "15\nnotice.txt bus.txt",
+     "out": "{\"source\": \"notice.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"Notice. The college bus on route 7 will start at 7.30 am from Monday, not\"}\n{\"source\": \"notice.txt\", \"chunk\": 2, \"start\": 16, \"text\": \"7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\"}\n{\"source\": \"bus.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"Route 4 starts at 7 am from the railway station stop and reaches the campus\"}\n{\"source\": \"bus.txt\", \"chunk\": 2, \"start\": 16, \"text\": \"at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\"}\nTotal: 4",
+     "files": {
+      "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n",
+      "bus.txt": "Route 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    },
+    {
+     "in": "40\nexam.txt notice.txt",
+     "out": "{\"source\": \"exam.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students\"}\n{\"source\": \"exam.txt\", \"chunk\": 2, \"start\": 41, \"text\": \"must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\"}\n{\"source\": \"notice.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\"}\nTotal: 3",
+     "files": {
+      "exam.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college). The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n",
+      "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "10\nbus.txt",
+     "out": "{\"source\": \"bus.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"Bus pass. The bus pass costs 9000 rupees per year\"}\n{\"source\": \"bus.txt\", \"chunk\": 2, \"start\": 11, \"text\": \"and is paid at the accounts office in July.\"}\nTotal: 2",
+     "files": {
+      "bus.txt": "Bus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n",
+      "notice.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+     }
+    },
+    {
+     "in": "20\nfees.txt exam.txt",
+     "out": "{\"source\": \"fees.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that\"}\n{\"source\": \"fees.txt\", \"chunk\": 2, \"start\": 21, \"text\": \"date a late fee of 300 rupees is added.\"}\n{\"source\": \"exam.txt\", \"chunk\": 1, \"start\": 1, \"text\": \"The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1\"}\n{\"source\": \"exam.txt\", \"chunk\": 2, \"start\": 21, \"text\": \"pm. Students must be in the exam hall 15 minutes before the start.\"}\nTotal: 4",
+     "files": {
+      "fees.txt": "The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n",
+      "exam.txt": "The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One file of 28 words: chunks of 12, 12 and 4, starting at words 1, 13 and 25."
+    },
+    {
+     "test": 1,
+     "why": "Two files: the numbering starts again at 1 for bus.txt; no chunk mixes them."
+    },
+    {
+     "test": 2,
+     "why": "Only the files named in the input are read."
+    }
+   ],
+   "hints": {
+    "idea": "Two loops: over the file names, then over the starts in that file.",
+    "approach": "json.dumps({\"source\": name, \"chunk\": number, \"start\": start + 1, \"text\": ...}).",
+    "outline": "for name in input().split(): words = open(name).read().split(); for number, start in enumerate(range(0, len(words), n), start=1): print(json.dumps({...})); total += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()); names = input().split().",
+     "For each name, read its words.",
+     "Chunk them with range(0, len(words), n), numbering from 1 inside the file.",
+     "Print a json.dumps line with source, chunk, start and text; count.",
+     "Print Total:."
+    ],
+    "why": "In a vector database each chunk's metadata holds its source (and page, or start). That is how a RAG bot can say where an answer came from and how you delete all chunks of a file that changed."
+   },
+   "solution": {
+    "python": "import json\n\nn = int(input())\ntotal = 0\nfor name in input().split():\n    with open(name, encoding=\"utf-8\") as f:\n        words = f.read().split()\n    for number, start in enumerate(range(0, len(words), n), start=1):\n        print(json.dumps({\"source\": name, \"chunk\": number, \"start\": start + 1, \"text\": \" \".join(words[start:start + n])}))\n        total += 1\nprint(f\"Total: {total}\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nn = int(input())\nwords = []\nfor name in input().split():\n    with open(name, encoding=\"utf-8\") as f:\n        words += f.read().split()\nfor number, start in enumerate(range(0, len(words), n), start=1):\n    print(json.dumps({\"chunk\": number, \"text\": \" \".join(words[start:start + n])}))\nprint(f\"Total: {len(range(0, len(words), n))}\")\n"
+   },
+   "mistake": {
+    "text": "Joining all files into one list of words before chunking.",
+    "why": "A chunk then mixes the end of one file with the start of the next, and you cannot say where it came from."
+   }
+  },
+  {
+   "id": "ge-6-4-q9",
+   "display": "6.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken overlap splitter",
+   "prompt": "This splitter should make chunks of size words with overlap words repeated (start every size - overlap words, stop after the chunk that reaches the last word) and print each as [number] and its text, then Chunks:. If overlap is not smaller than size, it should print Overlap must be smaller than size. and nothing else. The input has two lines: size and overlap.\nThe starter has three bugs: the wrong step, no stop rule, and a crash (or endless chunks) when overlap >= size. Fix them.",
+   "files": {
+    "doc.txt": "Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\n"
+   },
+   "tests": [
+    {
+     "in": "10\n3",
+     "out": "[1] Notice. The college bus on route 7 will start at\n[2] will start at 7.30 am from Monday, not 7.45 am.\n[3] not 7.45 am. Students from Kukatpally should be at the\n[4] be at the stop by 7.25 am.\nChunks: 4"
+    },
+    {
+     "in": "12\n4",
+     "out": "[1] The exam fee is 1200 rupees. The last date to pay without\n[2] date to pay without a late fee is 20 November. After that\n[3] 20 November. After that date a late fee of 300 rupees is\n[4] of 300 rupees is added.\nChunks: 4",
+     "files": {
+      "doc.txt": "The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "8\n8",
+     "out": "Overlap must be smaller than size."
+    },
+    {
+     "in": "30\n0",
+     "out": "[1] Notice. The college bus on route 7 will start at 7.30 am from Monday, not 7.45 am. Students from Kukatpally should be at the stop by 7.25 am.\nChunks: 1"
+    },
+    {
+     "in": "5\n9",
+     "out": "Overlap must be smaller than size."
+    },
+    {
+     "in": "16\n6",
+     "out": "[1] College transport guide (a made-up college). Buses run on 9 routes from the city to the\n[2] routes from the city to the campus. Bus pass. The bus pass costs 9000 rupees per\n[3] bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n[4] at the accounts office in July. Route 4 starts at 7 am from the railway station\n[5] 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9\n[6] campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\nChunks: 6",
+     "files": {
+      "doc.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus. Bus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July. Route 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Chunks of 10 start at words 1, 8, 15 and 22; the fourth reaches the end."
+    },
+    {
+     "test": 1,
+     "why": "Each chunk repeats the last 4 words of the one before."
+    },
+    {
+     "test": 2,
+     "why": "Overlap equal to size: the step would be 0, so stop with the message."
+    }
+   ],
+   "hints": {
+    "idea": "step = size - overlap, not size + overlap; check step > 0 first.",
+    "approach": "The stop rule: if start + size >= len(words): break.",
+    "outline": "if overlap >= size: print the message; else: step = size - overlap; loop over range(0, len(words), step); append; break at the end; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Run test 1: chunks jump forward, so words are skipped: the step must be size - overlap.",
+     "Count the chunks: the tail repeats; add the stop rule.",
+     "Run test 3: range() arg 3 must not be zero; check overlap >= size first.",
+     "Check test 5 too: a negative step makes no chunks at all."
+    ],
+    "why": "Every RAG framework has a chunk_size and a chunk_overlap setting, and they refuse an overlap that is not smaller than the size for this reason."
+   },
+   "solution": {
+    "python": "size = int(input())\noverlap = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nif overlap >= size:\n    print(\"Overlap must be smaller than size.\")\nelse:\n    step = size - overlap\n    chunks = []\n    for start in range(0, len(words), step):\n        chunks.append(\" \".join(words[start:start + size]))\n        if start + size >= len(words):\n            break\n    for number, chunk in enumerate(chunks, start=1):\n        print(f\"[{number}] {chunk}\")\n    print(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "starter": {
+    "python": "size = int(input())\noverlap = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    words = f.read().split()\nstep = size + overlap\nchunks = []\nfor start in range(0, len(words), step):\n    chunks.append(\" \".join(words[start:start + size]))\nfor number, chunk in enumerate(chunks, start=1):\n    print(f\"[{number}] {chunk}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "step = size + overlap.",
+    "why": "The chunks move apart instead of sharing words, so the words between them are in no chunk at all."
+   }
+  },
+  {
+   "id": "ge-6-4-q10",
+   "display": "6.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A recursive splitter",
+   "prompt": "Real splitters try big natural cuts first. The input is a limit in characters. Make pieces of doc.txt, each within the limit: take each paragraph (blank-line separated, spaces tidied with \" \".join(p.split())); if it is too long, cut it into sentences (re.split(r\"(?<=[.?!])\\s+\", ...)); a sentence still too long is cut into words packed as in 6.4.5.\nThen merge: go through the pieces in order and join neighbours with one space while the result stays within the limit. Print each chunk as its length in brackets and its text, then Chunks:.",
+   "files": {
+    "doc.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "200",
+     "out": "(180) Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year. Attendance rules.\n(152) Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\n(191) Students below 65 percent attendance must repeat the semester. Exam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam.\n(92) Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n(167) Library rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\nChunks: 5"
+    },
+    {
+     "in": "120",
+     "out": "(114) Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up\n(105) college). The semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm.\n(91) Students must be in the exam hall 15 minutes before the start. The exam fee is 1200 rupees.\n(106) The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\nChunks: 4",
+     "files": {
+      "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "1000",
+     "out": "(610) Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001. Timings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm. Mess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month. Rooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\nChunks: 1",
+     "files": {
+      "doc.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "60",
+     "out": "(44) College transport guide (a made-up college).\n(60) Buses run on 9 routes from the city to the campus. Bus pass.\n(58) The bus pass costs 9000 rupees per year and is paid at the\n(24) accounts office in July.\n(56) Route 4 starts at 7 am from the railway station stop and\n(30) reaches the campus at 8.15 am.\n(49) Route 9 starts at 7.20 am from the old bus stand.\nChunks: 7",
+     "files": {
+      "doc.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    },
+    {
+     "in": "300",
+     "out": "(228) Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college). Eligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n(173) Nimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n(160) Godavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\nChunks: 3",
+     "files": {
+      "doc.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Short paragraphs stay whole; long ones are cut at sentence ends; small neighbours are merged up to 200 characters."
+    },
+    {
+     "test": 1,
+     "why": "A smaller limit: more sentence-level chunks."
+    },
+    {
+     "test": 2,
+     "why": "The whole hostel rules (610 characters) fit in 1000, so every paragraph merges into one chunk."
+    }
+   ],
+   "hints": {
+    "idea": "Write split_words(text, limit) (6.4.5), then pieces_of(paragraph) that tries the paragraph, then sentences, then words.",
+    "approach": "Collect all pieces in one list first, then merge in a second loop.",
+    "outline": "for p in paragraphs: if len(p) <= limit: pieces.append(p); else: for s in sentences(p): pieces += [s] if len(s) <= limit else split_words(s, limit). Merge: if current and len(current) + 1 + len(piece) <= limit: join; else close."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the paragraphs and tidy their spaces.",
+     "Write split_words(text, limit) from 6.4.5.",
+     "Make the pieces: paragraph, or its sentences, or a long sentence's word chunks.",
+     "Merge neighbours while the joined text stays within the limit.",
+     "Print (len) text for each chunk and Chunks:."
+    ],
+    "why": "This is how LangChain's RecursiveCharacterTextSplitter works: keep the biggest natural unit that fits (paragraph, then sentence, then word), then merge small pieces so chunks are not tiny. Chunks stay meaningful and close to the size you chose."
+   },
+   "solution": {
+    "python": "import re\n\nlimit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    paragraphs = [\" \".join(p.split()) for p in f.read().split(\"\\n\\n\") if p.strip()]\n\n\ndef split_words(text, limit):\n    chunks, current = [], \"\"\n    for word in text.split():\n        if not current:\n            current = word\n        elif len(current) + 1 + len(word) <= limit:\n            current += \" \" + word\n        else:\n            chunks.append(current)\n            current = word\n    if current:\n        chunks.append(current)\n    return chunks\n\n\npieces = []\nfor paragraph in paragraphs:\n    if len(paragraph) <= limit:\n        pieces.append(paragraph)\n        continue\n    for sentence in re.split(r\"(?<=[.?!])\\s+\", paragraph):\n        if len(sentence) <= limit:\n            pieces.append(sentence)\n        else:\n            pieces += split_words(sentence, limit)\n\nchunks, current = [], \"\"\nfor piece in pieces:\n    if current and len(current) + 1 + len(piece) <= limit:\n        current += \" \" + piece\n    else:\n        if current:\n            chunks.append(current)\n        current = piece\nif current:\n    chunks.append(current)\nfor chunk in chunks:\n    print(f\"({len(chunk)}) {chunk}\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "starter": {
+    "python": "import re\n\nlimit = int(input())\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    paragraphs = [\" \".join(p.split()) for p in f.read().split(\"\\n\\n\") if p.strip()]\nfor paragraph in paragraphs:\n    print(f\"({len(paragraph)}) {paragraph}\")\nprint(f\"Chunks: {len(paragraphs)}\")\n"
+   },
+   "mistake": {
+    "text": "Cutting at sentences or words even when the paragraph fits.",
+    "why": "Smaller cuts than needed make more, weaker chunks; try the biggest natural unit first."
+   }
+  },
+  {
+   "id": "ge-6-4-q11",
+   "display": "Assignment 6.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Index the handbook and search it",
+   "prompt": "Join 6.4 with 6.1 (embed), 6.2 (cosine) and 6.3 (a store). doc.txt has sections separated by blank lines. The input starts with two lines: size and overlap; then questions, one per line, until bye (any case).\nIndex once: cut each section into overlapping chunks as in 6.4.3 (never across sections) and keep each chunk with its section number (from 1) and its vector (embed from vectors.py). Print Chunks: N.\nFor each question, score every chunk by cosine similarity (0.0 for a zero vector), keep those at 0.5 or more, best first (earlier chunk on a tie), at most 2. Print Q: and the question, then each as [section S] score (2 decimals) and the chunk, or No close chunk.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "doc.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "20\n5\nHow much attendance do I need?\nWhat is the library fine?\nbye",
+     "out": "Chunks: 11\nQ: How much attendance do I need?\n[section 2] 1.00 65 percent attendance must repeat the semester.\n[section 2] 0.94 Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a\nQ: What is the library fine?\n[section 4] 0.83 Library rules. A student can borrow 3 books at a time for 14 days. The fine for a late book\n[section 4] 0.69 fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm"
+    },
+    {
+     "in": "15\n5\nWhen does the main gate close?\nIs there a swimming pool?\nBYE",
+     "out": "Chunks: 11\nQ: When does the main gate close?\n[section 2] 0.98 office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n[section 2] 0.89 Timings. The main gate closes at 9 pm. Students coming in late must sign the\nQ: Is there a swimming pool?\nNo close chunk.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "doc.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    },
+    {
+     "in": "40\n10\nWhat is the exam fee?\nbye",
+     "out": "Chunks: 3\nQ: What is the exam fee?\n[section 3] 0.81 The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n[section 1] 0.71 Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "doc.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     }
+    },
+    {
+     "in": "30\n0\nbye",
+     "out": "Chunks: 3",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "doc.txt": "College transport guide (a made-up college). Buses run on 9 routes from the city to the campus.\n\nBus pass. The bus pass costs 9000 rupees per year and is paid at the accounts office in July.\n\nRoute 4 starts at 7 am from the railway station stop and reaches the campus at 8.15 am. Route 9 starts at 7.20 am from the old bus stand.\n"
+     }
+    },
+    {
+     "in": "12\n4\nWhat is the mess fee?\nWhen is breakfast?\nbye",
+     "out": "Chunks: 15\nQ: What is the mess fee?\n[section 3] 0.89 The mess fee is 3500 rupees per month, paid before the 5th\n[section 3] 0.71 and dinner from 7 pm to 9 pm. The mess fee is\nQ: When is breakfast?\n[section 3] 0.83 Mess. Breakfast is from 7 am to 9 am, lunch from 12\n[section 3] 0.67 and dinner from 7 pm to 9 pm. The mess fee is",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "doc.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each question finds chunks from the right section of the handbook."
+    },
+    {
+     "test": 1,
+     "why": "The gate question finds the timings section; the pool question finds nothing."
+    },
+    {
+     "test": 2,
+     "why": "Bigger chunks with more overlap: fewer chunks, each with more context."
+    }
+   ],
+   "hints": {
+    "idea": "Index first: a list of (section, chunk, vector). Then the question loop.",
+    "approach": "Reuse the overlap loop of 6.4.3 inside a loop over the sections, and cosine from 6.2.",
+    "outline": "for s, section in enumerate(sections, start=1): words = section.split(); for start in range(0, len(words), step): add; break at end. Loop questions: score, filter >= 0.5, sort, top 2, print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read size, overlap and the sections.",
+     "For each section, make overlapping chunks and store (section number, text, embed(text)).",
+     "Print Chunks: N.",
+     "For each question until bye: embed, score with cosine, keep >= 0.5, sort, take 2.",
+     "Print Q: and the results, or No close chunk."
+    ],
+    "why": "This is the indexing and retrieval half of a RAG bot: split, embed, store, search. 7.1 adds the last step, giving the found chunks to an LLM to write the answer."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nsize = int(input())\noverlap = int(input())\nstep = size - overlap\nwith open(\"doc.txt\", encoding=\"utf-8\") as f:\n    sections = [p.strip() for p in f.read().split(\"\\n\\n\") if p.strip()]\nindex = []\nfor number, section in enumerate(sections, start=1):\n    words = section.split()\n    for start in range(0, len(words), step):\n        text = \" \".join(words[start:start + size])\n        index.append((number, text, embed(text)))\n        if start + size >= len(words):\n            break\nprint(f\"Chunks: {len(index)}\")\nwhile True:\n    question = input()\n    if question.lower() == \"bye\":\n        break\n    q = embed(question)\n    scored = [(cosine(q, v), number, text) for number, text, v in index]\n    scored = [item for item in scored if item[0] >= 0.5]\n    scored.sort(key=lambda item: item[0], reverse=True)\n    print(f\"Q: {question}\")\n    if not scored:\n        print(\"No close chunk.\")\n    for score, number, text in scored[:2]:\n        print(f\"[section {number}] {score:.2f} {text}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Chunking the whole document as one list of words.",
+    "why": "Chunks then cross section borders, mixing two topics in one vector and losing the section number."
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ge-7-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Chat with a website = load (crawl and clean) + the usual RAG + the page name as the source.",
+   "Crawl: queue from index.html, follow href values ending in .html, a seen set, a page limit, skip missing pages.",
+   "Clean: remove script, style, nav and footer blocks (flags=re.S), then tags with <[^>]+>, then extra spaces.",
+   "Boilerplate (menus, banners, footers) makes all pages look alike to a search; remove it before indexing.",
+   "Websites change: keep a fingerprint of each page's clean text and embed again only the pages that changed."
+  ],
+  "syntax": [
+   {
+    "code": "import re\nhrefs = re.findall(r'href=\"([^\"]+)\"', html)\npages = [h for h in hrefs if h.endswith(\".html\")]",
+    "note": "Every link in a page. #top and tel: links are not pages, so keep only .html ones."
+   },
+   {
+    "code": "html = re.sub(r\"<(script|style)>.*?</\\1>\", \" \", html, flags=re.S)\ntext = re.sub(r\"<[^>]+>\", \" \", html)",
+    "note": ".*? is lazy: it stops at the first closing tag. flags=re.S lets . match new lines. <[^>]+> is one tag; the greedy <.*> would eat the words between tags too."
+   },
+   {
+    "code": "# Real libraries, read only (not run here)\nimport requests\nfrom bs4 import BeautifulSoup\n\nhtml = requests.get(url, timeout=10).text\nsoup = BeautifulSoup(html, \"html.parser\")\nfor tag in soup([\"script\", \"style\", \"nav\", \"footer\"]):\n    tag.decompose()\ntext = soup.get_text(\" \", strip=True)",
+    "note": "In a real app, requests fetches the page and BeautifulSoup cleans it. The practice fetch and the re steps do the same job."
+   },
+   {
+    "code": "# LangChain, read only (not run here)\ndocs = RecursiveUrlLoader(start_url, max_depth=2).load()\nprint(docs[0].metadata[\"source\"])",
+    "note": "A loader crawls from a start page; each document keeps its page address in metadata, ready to be split, stored and cited."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Indexing the raw HTML.",
+    "fix": "Clean first: no tags, scripts, styles, menus or footers in the chunks."
+   },
+   {
+    "mistake": "Crawling without a seen set or a limit.",
+    "fix": "Queue a page only once and stop after n pages."
+   },
+   {
+    "mistake": "Using a page before checking that it exists.",
+    "fix": "fetch can give None (a missing page); skip it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why does a crawler keep a seen set?",
+   "options": [
+    "To clean the HTML",
+    "So a page that many pages link to is queued and fetched only once",
+    "To find the title of a page"
+   ],
+   "answer": 1,
+   "explain": "Pages link to each other (fees and scholarships). Without seen, the crawler fetches them again and again."
+  },
+  {
+   "q": "Every page has a menu with the word Fees. What happens if pages are indexed without removing the menu?",
+   "options": [
+    "Nothing changes",
+    "The search gets faster",
+    "Every page matches a question about fees, so the wrong page can win",
+    "The LLM refuses to answer"
+   ],
+   "answer": 2,
+   "explain": "Boilerplate makes all pages look alike. Remove nav, footer and banners before indexing."
+  },
+  {
+   "q": "In re.sub(r\"<[^>]+>\", \" \", html), what does <[^>]+> match?",
+   "options": [
+    "One tag, from < to the next >",
+    "Everything from the first < to the last > on a line",
+    "Only <p> tags",
+    "Only the text between tags"
+   ],
+   "answer": 0,
+   "explain": "[^>]+ means one or more characters that are not >, so the match ends at the first >. The greedy <.*> would also eat the text between tags."
+  },
+  {
+   "q": "fetch(\"events.html\") gives None. What should the crawler do?",
+   "options": [
+    "Stop the whole crawl",
+    "Skip the page and go on with the queue",
+    "Index an empty page",
+    "Fetch it again forever"
+   ],
+   "answer": 1,
+   "explain": "A missing page (like a 404 error) is common on real sites. Skip it and keep crawling."
+  },
+  {
+   "q": "After the website is loaded and cleaned, how is a question answered?",
+   "options": [
+    "With a different kind of model",
+    "By sending all pages in the prompt",
+    "The same RAG as a PDF: retrieve, augment with a grounded prompt, generate, and name the page"
+   ],
+   "answer": 2,
+   "explain": "Only loading changes for a website. The page name plays the part of the file and page number of a PDF."
+  }
+ ]
+}

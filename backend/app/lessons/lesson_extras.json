@@ -2319,6 +2319,234 @@
       "courseAssignment": true,
       "intro": true
     },
+    "ge-4-1": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        0,
+        1,
+        1
+      ],
+      "quizWhy": [
+        "Chat models give an AIMessage. Use .content for the text, or a StrOutputParser.",
+        "SystemMessage is the system role of 2.2: the app's rules, first in the list.",
+        "Same plug for every piece: swap the model piece and keep the rest.",
+        "usage_metadata has input_tokens, output_tokens and total_tokens, for any model.",
+        "StrOutputParser gives reply.content as plain text. Other parsers (4.4) give lists or dicts."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-4-2": {
+      "cheatSheet": true,
+      "quiz": [
+        0,
+        1,
+        2,
+        1,
+        0
+      ],
+      "quizWhy": [
+        "input_variables is the list of blank names, without braces, A to Z.",
+        "format(topic=...) gives a str. invoke({\"topic\": ...}) gives a prompt value, the input the next piece (a model) expects. Neither calls the model.",
+        "Doubled braces are real braces in the text, not blanks.",
+        "partial fills place once and gives a new template with only question left.",
+        "Rules go in the system message, the question in a human message, earlier bot answers in ai messages."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-4-3": {
+      "cheatSheet": true,
+      "quiz": [
+        2,
+        0,
+        1,
+        1,
+        0
+      ],
+      "quizWhy": [
+        "A chain gives what its last link gives. StrOutputParser gives text.",
+        "| makes a sequence: the output of a is the input of b. A dict of pieces is what runs several on the same input.",
+        "Each link must accept what the link before it gives. The parser belongs after the model.",
+        "LCEL wraps a plain function as a RunnableLambda; it gets the output of the link before it.",
+        "Both chains get the same x, and the results come back in a dict under the names you gave."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-4-4": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "quizWhy": [
+        "CommaSeparatedListOutputParser splits a reply like a, b, c into [\"a\", \"b\", \"c\"].",
+        "It goes into the prompt; parse checks the reply afterwards.",
+        "The reply is not JSON. The parser raises OutputParserException, and e.llm_output holds the sentence.",
+        "It validates the JSON with the class (3.1): \"40000\" becomes 40000, a bad field raises OutputParserException.",
+        "Braces in a template are blanks. Fill a {format_instructions} blank with partial instead; a value is never read as a template."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-5-1": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        1,
+        2,
+        0
+      ],
+      "quizWhy": [
+        "An LLM is stateless. Each call is new, so the history must be in the messages, or follow-ups have no meaning.",
+        "1 system + 3 x 2 messages for the finished turns + 1 new user message = 8.",
+        "The list is made new on every turn, so each call has only the newest question. No error shows, which is why this bug is easy to miss.",
+        "A turn is two messages. Removing both keeps the list in user, assistant order and the model forgets that turn.",
+        "Each student needs their own history; a shared list mixes their questions and can show one student another's answers."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-5-2": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        0,
+        3,
+        1
+      ],
+      "quizWhy": [
+        "All messages of a call, plus the reply, must fit in the context window. A longer call is refused.",
+        "Only option 3 keeps messages[0], the system message, and then the last 4 of the rest. messages[-4:] loses the rules.",
+        "An answer whose question was cut is noise. Drop it so the copy is in whole turns: user, assistant, user ...",
+        "Trimmed messages are forgotten. A short summary keeps facts like a name for a few tokens.",
+        "Making a summary is one more call. Doing it once every few turns keeps the savings bigger than its cost."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-5-3": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        0,
+        3,
+        1
+      ],
+      "quizWhy": [
+        "Every action causes a rerun of the whole script. The new message is what st.chat_input() returns in that run.",
+        "Only st.session_state survives a rerun. A normal list is made again, empty, on every run.",
+        "The if is true only while the key is missing, so later runs keep the chat. Without it, every run wipes the history.",
+        "st.chat_input() gives text only in the run that a sent message started. In a run started by a click it is None, so if question: is false.",
+        "The script runs top to bottom. Draw totals after the call, at the end of the script, so they include this run."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-6-1": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        2,
+        0,
+        1
+      ],
+      "quizWhy": [
+        "One model always gives the same size. Only the numbers change with the text.",
+        "Batches of 8, 8 and 4: three calls. One call per text would be 20.",
+        "Two models put texts on two different maps. Embed the store again with model B, or keep using model A.",
+        "Embedding is the slow, paid part. Do it once and load the saved vectors later.",
+        "A zero vector has no topic at all. Find such texts early; a real model knows more words but the idea is the same."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-6-2": {
+      "cheatSheet": true,
+      "quiz": [
+        0,
+        2,
+        1,
+        1,
+        0
+      ],
+      "quizWhy": [
+        "1x3 + 2x1 + 0x5 = 3 + 2 + 0 = 5.",
+        "b is a times 5: the same direction. Cosine ignores the size, so it is 1.0.",
+        "The dot product grows with size; cosine divides by the lengths so only the topics (the direction) count.",
+        "The cut-off removes the 0.2 notices first; only two are left, fewer than k.",
+        "The length is 0, and dividing by 0 stops the program. Return 0.0; odd questions are common in real use."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-6-3": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "quizWhy": [
+        "The id finds the row, the document is shown or sent on, metadata is used for filters and sources, and the vector is used for search.",
+        "upsert replaces the row with that id. add refuses an existing id, and a new id leaves the old notice in the search.",
+        "Smaller distance is closer. With cosine distance, similarity = 1 - 0.05 = 0.95.",
+        "Every value has one inner list per question text; the first question's documents are res[\"documents\"][0].",
+        "The top k might all come from other sources; filtering them afterwards throws away rows you wanted."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-6-4": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        0,
+        2,
+        1
+      ],
+      "quizWhy": [
+        "Chunks give one sharp vector per topic. They also keep the prompt short when the chunks are sent to an LLM.",
+        "The step is 20 - 5 = 15, so the starts are words 1, 16, 31 ... Each chunk repeats 5 words of the one before.",
+        "With overlap, text near a boundary is whole in one of the two neighbouring chunks.",
+        "step = size - overlap must be more than 0. Real splitters refuse such settings.",
+        "It keeps the biggest natural unit that fits the limit and cuts finer only when it must; then it merges small pieces."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-7-1": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        0,
+        2,
+        1,
+        1
+      ],
+      "quizWhy": [
+        "Cutting the notes into chunks and storing them is done once. Retrieve, augment and generate run for every question.",
+        "Without the notes in the prompt, the model writes what is common. RAG puts the right chunk in the prompt.",
+        "Augment means adding: the chunks go inside <context> tags in the prompt, under the grounding rule.",
+        "No chunk is close, so there is nothing to answer from. Saying not found yourself saves a call and stops a guess.",
+        "RAG reads the notes at question time. Update the notes and the next answer uses the new fact."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
     "ge-7-2": {
       "cheatSheet": true,
       "quiz": [
@@ -2334,6 +2562,44 @@
         "With nothing to go on, a call only costs money and invites a guess. The bot gives the not-found reply itself.",
         "k is how many of the closest chunks the store returns, best first. In practice db.search(question, k=2) works the same way.",
         "Without the chunks the LLM answers from its own memory. 75 percent is a common rule, not this college's rule."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-7-3": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        0,
+        2,
+        1,
+        2
+      ],
+      "quizWhy": [
+        "Once a page is cut into chunks, the text alone cannot say which page it was. Save it in the metadata when you add the chunk.",
+        "The LLM can only cite what it sees. The label in front of the chunk is what it copies.",
+        "Sources are the pages the answer used, which is what the reply cites. Searched pages are not all evidence.",
+        "Only labels of chunks that were in the prompt are real. Check each cited label against the hits.",
+        "If the rule showed a real label, the LLM might copy it, and a check would think the page was cited. A made-up name avoids that."
+      ],
+      "courseAssignment": true,
+      "intro": true
+    },
+    "ge-7-4": {
+      "cheatSheet": true,
+      "quiz": [
+        1,
+        2,
+        0,
+        1,
+        2
+      ],
+      "quizWhy": [
+        "Pages link to each other (fees and scholarships). Without seen, the crawler fetches them again and again.",
+        "Boilerplate makes all pages look alike. Remove nav, footer and banners before indexing.",
+        "[^>]+ means one or more characters that are not >, so the match ends at the first >. The greedy <.*> would also eat the text between tags.",
+        "A missing page (like a 404 error) is common on real sites. Skip it and keep crawling.",
+        "Only loading changes for a website. The page name plays the part of the file and page number of a PDF."
       ],
       "courseAssignment": true,
       "intro": true

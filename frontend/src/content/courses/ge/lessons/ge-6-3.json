@@ -1,0 +1,551 @@
+{
+ "id": "ge-6-3",
+ "course": "ge",
+ "chapter": 6,
+ "n": 3,
+ "title": "A vector database",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student stores texts with ids, metadata and vectors in a vector database, searches with filters, updates and deletes rows, and builds a small store in Python.",
+ "words": [
+  {
+   "te": "వెక్టర్ల నిల్వ కేంద్రం",
+   "en": "vector database",
+   "meaning": "A store that keeps texts with their vectors and finds the closest ones fast."
+  },
+  {
+   "te": "సేకరణ",
+   "en": "collection",
+   "meaning": "One named set of rows inside a vector database, like a table."
+  },
+  {
+   "te": "అదనపు వివరాలు",
+   "en": "metadata",
+   "meaning": "A small dict kept with each row, like its source or page."
+  },
+  {
+   "te": "వడపోత",
+   "en": "filter",
+   "meaning": "A rule on the metadata (where) that limits which rows a search looks at."
+  },
+  {
+   "te": "ఉంటే మార్చు, లేకుంటే చేర్చు",
+   "en": "upsert",
+   "meaning": "Replace the row with this id, or add it if it is not there."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A cupboard of labelled drawers",
+   "text": "A vector database is like the college office cupboard: every drawer has a number (the id), a label (the metadata, like hostel or exams), the notice itself (the document) and its vector. You put notices in once; later you open only the closest drawers. minichroma.py is the practice database, with the same calls as Chroma. It embeds the documents for you.",
+   "program": true,
+   "prompt": [
+    "from minichroma import Client",
+    "",
+    "client = Client()",
+    "notices = client.create_collection(\"notices\")",
+    "notices.add(",
+    "    ids=[\"n1\", \"n2\", \"n3\"],",
+    "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+    "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+    ")",
+    "print(f\"Rows: {notices.count()}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Rows: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "print(f\"Rows: {notices.count()}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Rows: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Get a row by its id",
+   "text": "Every row has a unique id. get(ids=[...]) gives the rows back as a dict of lists: ids, documents and metadatas, in the same order. With the id you can read, change or delete a row later. Without ids you could only search.",
+   "program": true,
+   "prompt": [
+    "from minichroma import Client",
+    "",
+    "client = Client()",
+    "notices = client.create_collection(\"notices\")",
+    "notices.add(",
+    "    ids=[\"n1\", \"n2\", \"n3\"],",
+    "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+    "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+    ")",
+    "row = notices.get(ids=[\"n2\"])",
+    "print(row[\"documents\"][0])",
+    "print(row[\"metadatas\"][0])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "The exam fee is 1200 rupees.",
+    "{'source': 'exams'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "row = notices.get(ids=[\"n2\"])",
+        "print(row[\"documents\"][0])",
+        "print(row[\"metadatas\"][0])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The exam fee is 1200 rupees.",
+        "{'source': 'exams'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Query: the closest rows",
+   "text": "query(query_texts=[question], n_results=2) embeds the question and gives the closest rows. Each value is a list of lists, one inner list per question, so take [0]. distances are cosine distances, 1 - similarity: 0 is a perfect match, and smaller is closer. This is the similarity search of 6.2, done inside the database.",
+   "program": true,
+   "prompt": [
+    "from minichroma import Client",
+    "",
+    "client = Client()",
+    "notices = client.create_collection(\"notices\")",
+    "notices.add(",
+    "    ids=[\"n1\", \"n2\", \"n3\"],",
+    "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+    "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+    ")",
+    "result = notices.query(query_texts=[\"When does the gate close?\"], n_results=2)",
+    "for doc, dist in zip(result[\"documents\"][0], result[\"distances\"][0]):",
+    "    print(dist, doc)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "0.0 The hostel gate closes at 9 pm.",
+    "0.5 Mess dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "result = notices.query(query_texts=[\"When does the gate close?\"], n_results=2)",
+        "for doc, dist in zip(result[\"documents\"][0], result[\"distances\"][0]):",
+        "    print(dist, doc)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.0 The hostel gate closes at 9 pm.",
+        "0.5 Mess dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Search with a filter",
+   "text": "Now the same question, but with where={\"source\": \"exams\"}: only rows whose metadata has source exams are searched. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "from minichroma import Client",
+    "",
+    "client = Client()",
+    "notices = client.create_collection(\"notices\")",
+    "notices.add(",
+    "    ids=[\"n1\", \"n2\", \"n3\"],",
+    "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+    "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+    ")",
+    "result = notices.query(query_texts=[\"When does the gate close?\"], n_results=2, where={\"source\": \"exams\"})",
+    "for doc, dist in zip(result[\"documents\"][0], result[\"distances\"][0]):",
+    "    print(dist, doc)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "1.0 The exam fee is 1200 rupees."
+   ],
+   "guess": {
+    "question": "What does the filtered query print?",
+    "options": [
+     "The hostel gate notice, as before",
+     "Nothing at all",
+     "Only the exam fee notice, with distance 1.0"
+    ],
+    "answer": 2,
+    "explain": "The filter runs first, so only the exam row is left. It shares no topic with the question, so its distance is 1.0 (similarity 0). Check the distance, not just the list: a filter can leave only poor matches."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "result = notices.query(query_texts=[\"When does the gate close?\"], n_results=2, where={\"source\": \"exams\"})",
+        "for doc, dist in zip(result[\"documents\"][0], result[\"distances\"][0]):",
+        "    print(dist, doc)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "result = notices.query(query_texts=[\"When does the gate close?\"], n_results=2, where={\"source\": \"exams\"})",
+        "for doc, dist in zip(result[\"documents\"][0], result[\"distances\"][0]):",
+        "    print(dist, doc)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1.0 The exam fee is 1200 rupees."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: add to change a notice",
+   "text": "The gate time changed to 10 pm. Priya calls add with the same id n1. The database refuses: ids must be unique. (Had she used a new id, the old 9 pm notice would stay and still be found.) To change a row, use upsert: it replaces the row with that id, or adds it if it is new.",
+   "program": true,
+   "prompt": [
+    "from minichroma import Client",
+    "",
+    "client = Client()",
+    "notices = client.create_collection(\"notices\")",
+    "notices.add(",
+    "    ids=[\"n1\", \"n2\", \"n3\"],",
+    "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+    "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+    ")",
+    "try:",
+    "    notices.add(ids=[\"n1\"], documents=[\"The hostel gate closes at 10 pm.\"])",
+    "except ValueError as e:",
+    "    print(\"Refused:\", e)",
+    "notices.upsert(ids=[\"n1\"], documents=[\"The hostel gate closes at 10 pm.\"], metadatas=[{\"source\": \"hostel\"}])",
+    "print(notices.get(ids=[\"n1\"])[\"documents\"][0])"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Refused: id 'n1' already exists: ids must be unique (use upsert to change a row)",
+    "The hostel gate closes at 10 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "try:",
+        "    notices.add(ids=[\"n1\"], documents=[\"The hostel gate closes at 10 pm.\"])",
+        "except ValueError as e:",
+        "    print(\"Refused:\", e)",
+        "notices.upsert(ids=[\"n1\"], documents=[\"The hostel gate closes at 10 pm.\"], metadatas=[{\"source\": \"hostel\"}])",
+        "print(notices.get(ids=[\"n1\"])[\"documents\"][0])"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Refused: id 'n1' already exists: ids must be unique (use upsert to change a row)",
+        "The hostel gate closes at 10 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Inside: your own small store",
+   "text": "There is no magic inside. A store keeps a list of rows with their vectors; add embeds once; search embeds the question, scores every row with cosine (6.2), drops zeros, sorts and slices. This is the VectorStore that 7.2 uses (add(text, page) and search(query, k)). Real databases add fast indexes for millions of rows, saving to disk, and filters.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    size = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))",
+    "    return 0.0 if size == 0 else sum(x * y for x, y in zip(a, b)) / size",
+    "",
+    "class VectorStore:",
+    "    def __init__(self):",
+    "        self.items = []",
+    "",
+    "    def add(self, text, page):",
+    "        self.items.append({\"text\": text, \"page\": page, \"vector\": embed(text)})",
+    "",
+    "    def search(self, query, k=2):",
+    "        q = embed(query)",
+    "        scored = [(cosine(q, i[\"vector\"]), i) for i in self.items]",
+    "        scored = [s for s in scored if s[0] > 0]",
+    "        scored.sort(key=lambda s: s[0], reverse=True)",
+    "        return [i for _, i in scored[:k]]",
+    "",
+    "db = VectorStore()",
+    "db.add(\"Every student needs 80 percent attendance.\", 2)",
+    "db.add(\"The library is open from 8 am to 8 pm.\", 4)",
+    "print([hit[\"page\"] for hit in db.search(\"When is the library open?\")])"
+   ],
+   "newLine": 14,
+   "answer": [
+    "[4]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    size = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))",
+        "    return 0.0 if size == 0 else sum(x * y for x, y in zip(a, b)) / size",
+        "",
+        "class VectorStore:",
+        "    def __init__(self):",
+        "        self.items = []",
+        "",
+        "    def add(self, text, page):",
+        "        self.items.append({\"text\": text, \"page\": page, \"vector\": embed(text)})",
+        "",
+        "    def search(self, query, k=2):",
+        "        q = embed(query)",
+        "        scored = [(cosine(q, i[\"vector\"]), i) for i in self.items]",
+        "        scored = [s for s in scored if s[0] > 0]",
+        "        scored.sort(key=lambda s: s[0], reverse=True)",
+        "        return [i for _, i in scored[:k]]",
+        "",
+        "db = VectorStore()",
+        "db.add(\"Every student needs 80 percent attendance.\", 2)",
+        "db.add(\"The library is open from 8 am to 8 pm.\", 4)",
+        "print([hit[\"page\"] for hit in db.search(\"When is the library open?\")])"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[4]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Vector database",
+   "text": "This is a vector database: rows with an id, a document, metadata and a vector, with add, get, upsert, delete and query (similarity search with filters). Chroma, FAISS and others do this job; Chroma's calls are the ones you used here (read the cheat sheet). In a RAG bot (Chapter 7) the database is filled once with the chunks of your documents (6.4) and searched for every question.",
+   "program": true,
+   "prompt": [
+    "from minichroma import Client",
+    "",
+    "client = Client()",
+    "notices = client.create_collection(\"notices\")",
+    "notices.add(",
+    "    ids=[\"n1\", \"n2\", \"n3\"],",
+    "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+    "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+    ")",
+    "notices.upsert(ids=[\"n1\"], documents=[\"The hostel gate closes at 10 pm.\"], metadatas=[{\"source\": \"hostel\"}])",
+    "notices.delete(ids=[\"n2\"])",
+    "result = notices.query(query_texts=[\"Hostel gate time\"], n_results=1, where={\"source\": \"hostel\"})",
+    "print(result[\"ids\"][0], result[\"documents\"][0])"
+   ],
+   "newLine": null,
+   "answer": [
+    "['n1'] ['The hostel gate closes at 10 pm.']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichroma import Client",
+        "",
+        "client = Client()",
+        "notices = client.create_collection(\"notices\")",
+        "notices.add(",
+        "    ids=[\"n1\", \"n2\", \"n3\"],",
+        "    documents=[\"The hostel gate closes at 9 pm.\", \"The exam fee is 1200 rupees.\", \"Mess dinner is from 7 pm to 9 pm.\"],",
+        "    metadatas=[{\"source\": \"hostel\"}, {\"source\": \"exams\"}, {\"source\": \"hostel\"}],",
+        ")",
+        "notices.upsert(ids=[\"n1\"], documents=[\"The hostel gate closes at 10 pm.\"], metadatas=[{\"source\": \"hostel\"}])",
+        "notices.delete(ids=[\"n2\"])",
+        "result = notices.query(query_texts=[\"Hostel gate time\"], n_results=1, where={\"source\": \"hostel\"})",
+        "print(result[\"ids\"][0], result[\"documents\"][0])"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['n1'] ['The hostel gate closes at 10 pm.']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A vector database keeps rows: an id, a document, metadata and the vector.",
+  "add needs new, unique ids; upsert changes a row; delete removes it by id.",
+  "query gives the closest rows as lists of lists (one inner list per question); take [0].",
+  "Chroma gives distances (smaller is closer); similarity = 1 - cosine distance.",
+  "where filters on metadata before the ranking."
+ ],
+ "recap": [
+  "Store once with ids and metadata; search many times.",
+  "Change with upsert, remove with delete, filter with where.",
+  "Inside, it is embed, cosine, sort and slice."
+ ]
+}

@@ -1,0 +1,440 @@
+{
+ "id": "ge-7-1",
+ "course": "ge",
+ "chapter": 7,
+ "n": 1,
+ "title": "RAG in pictures",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student sees the four boxes of RAG (index, retrieve, augment, generate) and builds a small RAG program that answers from notes or says Not found in the document.",
+ "words": [
+  {
+   "te": "వెతికి తెచ్చి జవాబు చెప్పడం",
+   "en": "RAG",
+   "meaning": "Retrieval-augmented generation: find the right notes, put them in the prompt, then let the LLM answer from them."
+  },
+  {
+   "te": "వెతికి తెచ్చుకోవడం",
+   "en": "retrieval",
+   "meaning": "Finding the chunks of your notes that are closest to the question."
+  },
+  {
+   "te": "ప్రాంప్ట్‌కు జోడించడం",
+   "en": "augmentation",
+   "meaning": "Adding the found chunks to the prompt, inside <context> tags, before the question."
+  },
+  {
+   "te": "జవాబు తయారు చేయడం",
+   "en": "generation",
+   "meaning": "The LLM writing the answer from the prompt it was given."
+  },
+  {
+   "te": "ఆధారంతో జవాబు",
+   "en": "grounding",
+   "meaning": "Making the LLM answer only from the given context, and say so when the answer is not there."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Closed book: the LLM answers from memory",
+   "text": "Ravi asks a plain LLM: when does the main gate close? The LLM has never seen the Krishna Hostel rules. Like a student in a closed-book exam, it writes what is common and sounds sure: 10 pm. The hostel's real rule is 9 pm. The fix is not a bigger model. The fix is to give the model the right notes, like an open-book exam. That is RAG: retrieval-augmented generation.",
+   "program": true,
+   "prompt": [
+    "question = \"When does the main gate close?\"",
+    "print(ask_ai(question))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Hostel gates usually close at 10 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "question = \"When does the main gate close?\"",
+        "print(ask_ai(question))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Hostel gates usually close at 10 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Box 1, index: cut the notes into chunks, once",
+   "text": "RAG is four boxes. Box 1 is index: cut the notes into chunks and keep them, once, before any question. Here each paragraph of the hostel FAQ is one chunk. A real app also turns every chunk into an embedding (6.1) and keeps it in a vector store (6.3). This is done once, not for every question.",
+   "program": true,
+   "prompt": [
+    "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+    "    text = f.read()",
+    "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+    "print(f\"Chunks: {len(chunks)}\")",
+    "print(chunks[1])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Chunks: 6",
+    "Gate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+        "    text = f.read()",
+        "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+        "print(f\"Chunks: {len(chunks)}\")",
+        "print(chunks[1])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Chunks: 6",
+        "Gate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Box 2, retrieve: the chunk closest to the question",
+   "text": "A question comes. Box 2 is retrieve: compare the question with every chunk and keep the closest. Here score from search.py counts the meaningful words they share; a real app compares embeddings with cosine (6.2). Only chunk 2, the gate timings, shares words with the question.",
+   "program": true,
+   "prompt": [
+    "from search import score",
+    "",
+    "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+    "    text = f.read()",
+    "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+    "question = \"When does the main gate close?\"",
+    "scores = [score(question, chunk) for chunk in chunks]",
+    "print(scores)",
+    "best = chunks[scores.index(max(scores))]",
+    "print(best)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "[0, 2, 0, 0, 0, 0]",
+    "Gate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from search import score",
+        "",
+        "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+        "    text = f.read()",
+        "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+        "question = \"When does the main gate close?\"",
+        "scores = [score(question, chunk) for chunk in chunks]",
+        "print(scores)",
+        "best = chunks[scores.index(max(scores))]",
+        "print(best)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[0, 2, 0, 0, 0, 0]",
+        "Gate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Box 3, augment: put the chunk in the prompt",
+   "text": "Box 3 is augment: add the found chunk to the prompt. The first line is the rule that grounds the answer: use only the context, and if the answer is not there, say Not found in the document. The chunk goes inside <context> tags, and the question comes last. Print the prompt once: it is exactly what the LLM will read.",
+   "program": true,
+   "prompt": [
+    "# best is the chunk from the last step",
+    "context = best",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "print(prompt)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.",
+    "<context>",
+    "Gate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.",
+    "</context>",
+    "Question: When does the main gate close?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# best is the chunk from the last step",
+        "context = best",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "print(prompt)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.",
+        "<context>",
+        "Gate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.",
+        "</context>",
+        "Question: When does the main gate close?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Box 4, generate: open book",
+   "text": "Box 4 is generate: send the grounded prompt to the LLM. It is the same question as in the first step, and the same LLM. Only the prompt changed. Guess the answer before you look.",
+   "program": true,
+   "prompt": [
+    "# prompt is the grounded prompt from the last step",
+    "print(ask_ai(prompt))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "The main gate closes at 9 pm."
+   ],
+   "guess": {
+    "question": "The prompt has the gate chunk and the rule. What does the LLM answer?",
+    "options": [
+     "Hostel gates usually close at 10 pm.",
+     "The main gate closes at 9 pm.",
+     "Not found in the document."
+    ],
+    "answer": 1,
+    "explain": "The chunk says 9 pm and the rule says use only the context, so the answer comes from the hostel's notes, not from memory."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# prompt is the grounded prompt from the last step",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# prompt is the grounded prompt from the last step",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The main gate closes at 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: context without the rule",
+   "text": "Here the context is in the prompt, but the rule line is missing. Ravi asks about a gym; the closest chunk is the opening paragraph of the FAQ, which says nothing about a gym. Without the rule, the LLM mixes the notes with its own memory and invents a gym. Keep the rule line in every RAG prompt: it is what makes the LLM say Not found in the document. instead of guessing.",
+   "program": true,
+   "prompt": [
+    "from search import score",
+    "",
+    "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+    "    text = f.read()",
+    "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+    "question = \"Is there a gym in the hostel?\"",
+    "best = max(chunks, key=lambda chunk: score(question, chunk))",
+    "prompt = f\"{best}\\nQuestion: {question}\"",
+    "print(ask_ai(prompt))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Yes, the hostel has a gym on the ground floor, open from 6 am."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from search import score",
+        "",
+        "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+        "    text = f.read()",
+        "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+        "question = \"Is there a gym in the hostel?\"",
+        "best = max(chunks, key=lambda chunk: score(question, chunk))",
+        "prompt = f\"{best}\\nQuestion: {question}\"",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Yes, the hostel has a gym on the ground floor, open from 6 am."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "RAG: retrieval-augmented generation",
+   "text": "This is RAG. Index once: cut the notes into chunks and store them. Then, for every question: retrieve the closest chunks, augment the prompt with them under a grounding rule, and let the LLM generate the answer. If nothing is close, say Not found in the document. without calling the LLM. The model is never trained on your notes; change the notes and the next answer changes. 7.2 builds this on a PDF, 7.3 adds sources and 7.4 does it on a website.",
+   "program": true,
+   "prompt": [
+    "from search import score",
+    "",
+    "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+    "    text = f.read()",
+    "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+    "question = input()",
+    "scores = [score(question, chunk) for chunk in chunks]",
+    "if max(scores) == 0:",
+    "    print(\"Not found in the document.\")",
+    "else:",
+    "    context = chunks[scores.index(max(scores))]",
+    "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "    print(ask_ai(prompt))"
+   ],
+   "newLine": null,
+   "answer": [
+    "The main gate closes at 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from search import score",
+        "",
+        "with open(\"hostel_faq.txt\", encoding=\"utf-8\") as f:",
+        "    text = f.read()",
+        "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]",
+        "question = input()",
+        "scores = [score(question, chunk) for chunk in chunks]",
+        "if max(scores) == 0:",
+        "    print(\"Not found in the document.\")",
+        "else:",
+        "    context = chunks[scores.index(max(scores))]",
+        "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "    print(ask_ai(prompt))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The main gate closes at 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An LLM alone answers from memory, like a closed-book exam; it guesses what is common, not your rule.",
+  "RAG has four boxes: index (once), then retrieve, augment, generate (for every question).",
+  "Retrieve compares the question with every chunk and keeps the closest few (shared words here, embeddings in a real app).",
+  "The grounded prompt: the rule, the chunks inside <context> tags, then the question.",
+  "Nothing close? Say Not found in the document. yourself and skip the LLM call.",
+  "New facts need no training: change the notes, and the next answer uses them."
+ ],
+ "recap": [
+  "Index once; then retrieve, augment, generate for every question.",
+  "The answer is only as good as the chunks that reach the prompt.",
+  "The rule line is what turns a guess into Not found in the document."
+ ]
+}

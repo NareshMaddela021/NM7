@@ -1,0 +1,603 @@
+{
+ "id": "ge-5-3",
+ "course": "ge",
+ "chapter": 5,
+ "n": 3,
+ "title": "A chat app with Streamlit",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student builds a Streamlit chat page: the script reruns on every action, the history lives in st.session_state, and buttons in the sidebar change it.",
+ "words": [
+  {
+   "te": "మళ్ళీ నడపడం",
+   "en": "rerun",
+   "meaning": "Streamlit runs the whole script again from the top after every user action."
+  },
+  {
+   "te": "సెషన్ స్థితి",
+   "en": "session state",
+   "meaning": "st.session_state: a dict Streamlit keeps between reruns, for one browser tab."
+  },
+  {
+   "te": "చాట్ బుడగ",
+   "en": "chat message",
+   "meaning": "st.chat_message(role): one bubble on the page for a user or assistant message."
+  },
+  {
+   "te": "పక్క పట్టీ",
+   "en": "sidebar",
+   "meaning": "st.sidebar: the panel on the left for buttons and settings."
+  },
+  {
+   "te": "విడ్జెట్",
+   "en": "widget",
+   "meaning": "A control on the page, like a chat box, a button or a select box; using it starts a rerun."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The script runs again on every action",
+   "text": "Streamlit turns a Python script into a web page. The surprise: every time the user does anything (sends a message, clicks a button), Streamlit runs the whole script again from the top. That is a rerun. A normal variable starts again each time. st.session_state is a dict that Streamlit keeps between runs. Here ministreamlit, a practice Streamlit, prints the page for each action.",
+   "program": true,
+   "prompt": [
+    "import ministreamlit as st",
+    "",
+    "def app():",
+    "    count = 0",
+    "    count += 1",
+    "    st.write(\"Normal variable:\", count)",
+    "    if \"count\" not in st.session_state:",
+    "        st.session_state.count = 0",
+    "    st.session_state.count += 1",
+    "    st.write(\"session_state:\", st.session_state.count)",
+    "",
+    "st.run(app)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "--- run 1: open ---",
+    "Normal variable: 1",
+    "session_state: 1",
+    "--- run 2: chat: hello ---",
+    "Normal variable: 1",
+    "session_state: 2",
+    "--- run 3: click: Refresh ---",
+    "Normal variable: 1",
+    "session_state: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import ministreamlit as st",
+        "",
+        "def app():",
+        "    count = 0",
+        "    count += 1",
+        "    st.write(\"Normal variable:\", count)",
+        "    if \"count\" not in st.session_state:",
+        "        st.session_state.count = 0",
+        "    st.session_state.count += 1",
+        "    st.write(\"session_state:\", st.session_state.count)",
+        "",
+        "st.run(app)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "--- run 1: open ---",
+        "Normal variable: 1",
+        "session_state: 1",
+        "--- run 2: chat: hello ---",
+        "Normal variable: 1",
+        "session_state: 2",
+        "--- run 3: click: Refresh ---",
+        "Normal variable: 1",
+        "session_state: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Keep the chat in session_state, draw it every run",
+   "text": "A rerun also clears the page. So the chat history lives in st.session_state.messages, made once with if not in. On each run the script adds the new message from st.chat_input() (None when the run was not started by a message) and then draws the whole list, each message in st.chat_message(role), a chat bubble.",
+   "program": true,
+   "prompt": [
+    "import ministreamlit as st",
+    "",
+    "def app():",
+    "    if \"messages\" not in st.session_state:",
+    "        st.session_state.messages = []",
+    "    text = st.chat_input()",
+    "    if text:",
+    "        st.session_state.messages.append({\"role\": \"user\", \"content\": text})",
+    "    for m in st.session_state.messages:",
+    "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+    "",
+    "st.run(app)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "--- run 1: chat: What time is dinner? ---",
+    "[user] What time is dinner?",
+    "--- run 2: chat: And breakfast? ---",
+    "[user] What time is dinner?",
+    "[user] And breakfast?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import ministreamlit as st",
+        "",
+        "def app():",
+        "    if \"messages\" not in st.session_state:",
+        "        st.session_state.messages = []",
+        "    text = st.chat_input()",
+        "    if text:",
+        "        st.session_state.messages.append({\"role\": \"user\", \"content\": text})",
+        "    for m in st.session_state.messages:",
+        "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+        "",
+        "st.run(app)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "--- run 1: chat: What time is dinner? ---",
+        "[user] What time is dinner?",
+        "--- run 2: chat: And breakfast? ---",
+        "[user] What time is dinner?",
+        "[user] And breakfast?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Add the LLM",
+   "text": "Now the full chat app. The history starts with the system message, which is never drawn. Each run draws the old messages; a new question is drawn, added, and the whole list is sent, as in 5.1. The reply is drawn and added. There is no while loop: Streamlit's reruns are the loop.",
+   "program": true,
+   "prompt": [
+    "import ministreamlit as st",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "",
+    "def app():",
+    "    if \"messages\" not in st.session_state:",
+    "        st.session_state.messages = [SYSTEM]",
+    "    for m in st.session_state.messages[1:]:",
+    "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+    "    question = st.chat_input()",
+    "    if question:",
+    "        st.chat_message(\"user\").write(question)",
+    "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+    "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+    "        reply = response.choices[0].message.content",
+    "        st.chat_message(\"assistant\").write(reply)",
+    "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "",
+    "st.run(app)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "--- run 1: chat: What time is dinner? ---",
+    "[user] What time is dinner?",
+    "[assistant] Dinner is from 7 pm to 9 pm.",
+    "--- run 2: chat: And breakfast? ---",
+    "[user] What time is dinner?",
+    "[assistant] Dinner is from 7 pm to 9 pm.",
+    "[user] And breakfast?",
+    "[assistant] Breakfast is from 7 am to 9 am."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import ministreamlit as st",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "def app():",
+        "    if \"messages\" not in st.session_state:",
+        "        st.session_state.messages = [SYSTEM]",
+        "    for m in st.session_state.messages[1:]:",
+        "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+        "    question = st.chat_input()",
+        "    if question:",
+        "        st.chat_message(\"user\").write(question)",
+        "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+        "        reply = response.choices[0].message.content",
+        "        st.chat_message(\"assistant\").write(reply)",
+        "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "",
+        "st.run(app)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "--- run 1: chat: What time is dinner? ---",
+        "[user] What time is dinner?",
+        "[assistant] Dinner is from 7 pm to 9 pm.",
+        "--- run 2: chat: And breakfast? ---",
+        "[user] What time is dinner?",
+        "[assistant] Dinner is from 7 pm to 9 pm.",
+        "[user] And breakfast?",
+        "[assistant] Breakfast is from 7 am to 9 am."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A Clear chat button after the history",
+   "text": "Ravi added a Clear chat button in the sidebar, but after the loop that draws the history. Asha asks about dinner, then clicks Clear chat. Read the code and guess what the page shows in the run the click starts.",
+   "program": true,
+   "prompt": [
+    "import ministreamlit as st",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "",
+    "def app():",
+    "    if \"messages\" not in st.session_state:",
+    "        st.session_state.messages = [SYSTEM]",
+    "    for m in st.session_state.messages[1:]:",
+    "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+    "    if st.sidebar.button(\"Clear chat\"):",
+    "        st.session_state.messages = [SYSTEM]",
+    "    question = st.chat_input()",
+    "    if question:",
+    "        st.chat_message(\"user\").write(question)",
+    "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+    "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+    "        reply = response.choices[0].message.content",
+    "        st.chat_message(\"assistant\").write(reply)",
+    "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "",
+    "st.run(app)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "--- run 1: chat: What time is dinner? ---",
+    "[user] What time is dinner?",
+    "[assistant] Dinner is from 7 pm to 9 pm.",
+    "--- run 2: click: Clear chat ---",
+    "[user] What time is dinner?",
+    "[assistant] Dinner is from 7 pm to 9 pm."
+   ],
+   "guess": {
+    "question": "In run 2 (the click), what does the page show?",
+    "options": [
+     "An empty chat",
+     "The dinner question and answer, still on the page",
+     "An error"
+    ],
+    "answer": 1,
+    "explain": "The history was drawn before the button was checked, so the old turn is on the page in this run. The list is empty now, and the next run shows that. Handle buttons before drawing."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import ministreamlit as st",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "def app():",
+        "    if \"messages\" not in st.session_state:",
+        "        st.session_state.messages = [SYSTEM]",
+        "    for m in st.session_state.messages[1:]:",
+        "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+        "    if st.sidebar.button(\"Clear chat\"):",
+        "        st.session_state.messages = [SYSTEM]",
+        "    question = st.chat_input()",
+        "    if question:",
+        "        st.chat_message(\"user\").write(question)",
+        "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+        "        reply = response.choices[0].message.content",
+        "        st.chat_message(\"assistant\").write(reply)",
+        "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "",
+        "st.run(app)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import ministreamlit as st",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "def app():",
+        "    if \"messages\" not in st.session_state:",
+        "        st.session_state.messages = [SYSTEM]",
+        "    for m in st.session_state.messages[1:]:",
+        "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+        "    if st.sidebar.button(\"Clear chat\"):",
+        "        st.session_state.messages = [SYSTEM]",
+        "    question = st.chat_input()",
+        "    if question:",
+        "        st.chat_message(\"user\").write(question)",
+        "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+        "        reply = response.choices[0].message.content",
+        "        st.chat_message(\"assistant\").write(reply)",
+        "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "",
+        "st.run(app)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "--- run 1: chat: What time is dinner? ---",
+        "[user] What time is dinner?",
+        "[assistant] Dinner is from 7 pm to 9 pm.",
+        "--- run 2: click: Clear chat ---",
+        "[user] What time is dinner?",
+        "[assistant] Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: setting session_state on every run",
+   "text": "Kiran wrote st.session_state.messages = [SYSTEM] without the if. It runs on every rerun, so each run wipes the history before anything else. The app looks fine for one question, then forgets: And breakfast? is not understood and the first turn vanishes from the page.",
+   "program": true,
+   "prompt": [
+    "import ministreamlit as st",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "",
+    "def app():",
+    "    st.session_state.messages = [SYSTEM]",
+    "    for m in st.session_state.messages[1:]:",
+    "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+    "    question = st.chat_input()",
+    "    if question:",
+    "        st.chat_message(\"user\").write(question)",
+    "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+    "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+    "        reply = response.choices[0].message.content",
+    "        st.chat_message(\"assistant\").write(reply)",
+    "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "",
+    "st.run(app)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "--- run 1: chat: What time is dinner? ---",
+    "[user] What time is dinner?",
+    "[assistant] Dinner is from 7 pm to 9 pm.",
+    "--- run 2: chat: And breakfast? ---",
+    "[user] And breakfast?",
+    "[assistant] Breakfast where? Please tell me what you are asking about."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import ministreamlit as st",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "def app():",
+        "    st.session_state.messages = [SYSTEM]",
+        "    for m in st.session_state.messages[1:]:",
+        "        st.chat_message(m[\"role\"]).write(m[\"content\"])",
+        "    question = st.chat_input()",
+        "    if question:",
+        "        st.chat_message(\"user\").write(question)",
+        "        st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+        "        response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+        "        reply = response.choices[0].message.content",
+        "        st.chat_message(\"assistant\").write(reply)",
+        "        st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "",
+        "st.run(app)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "--- run 1: chat: What time is dinner? ---",
+        "[user] What time is dinner?",
+        "[assistant] Dinner is from 7 pm to 9 pm.",
+        "--- run 2: chat: And breakfast? ---",
+        "[user] And breakfast?",
+        "[assistant] Breakfast where? Please tell me what you are asking about."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A chat app with Streamlit",
+   "text": "This is a chat app with Streamlit. Here is the real script, to read: it is the program of step 3 with import streamlit, no app() function and no st.run, because Streamlit itself reruns the file. You start it with streamlit run app.py and it opens in the browser. := reads the chat box and tests it in one line. Nothing here is run on this page; the output is a sample of what the page shows.",
+   "program": true,
+   "prompt": [
+    "# app.py - real Streamlit, read only (not run here). Start it with: streamlit run app.py",
+    "import streamlit as st",
+    "from llm import Client  # in a real app, the real SDK client of 2.1",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "",
+    "if \"messages\" not in st.session_state:",
+    "    st.session_state.messages = [SYSTEM]",
+    "for m in st.session_state.messages[1:]:",
+    "    st.chat_message(m[\"role\"]).write(m[\"content\"])",
+    "if question := st.chat_input(\"Ask the hostel helpdesk\"):",
+    "    st.chat_message(\"user\").write(question)",
+    "    st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+    "    reply = response.choices[0].message.content",
+    "    st.chat_message(\"assistant\").write(reply)",
+    "    st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})"
+   ],
+   "newLine": 11,
+   "answer": [
+    "(a sample: the page after two questions)",
+    "[user] What time is dinner?",
+    "[assistant] Dinner is from 7 pm to 9 pm.",
+    "[user] And breakfast?",
+    "[assistant] Breakfast is from 7 am to 9 am.",
+    "(chat box) Ask the hostel helpdesk"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# app.py - real Streamlit, read only (not run here). Start it with: streamlit run app.py",
+        "import streamlit as st",
+        "from llm import Client  # in a real app, the real SDK client of 2.1",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "if \"messages\" not in st.session_state:",
+        "    st.session_state.messages = [SYSTEM]",
+        "for m in st.session_state.messages[1:]:",
+        "    st.chat_message(m[\"role\"]).write(m[\"content\"])",
+        "if question := st.chat_input(\"Ask the hostel helpdesk\"):",
+        "    st.chat_message(\"user\").write(question)",
+        "    st.session_state.messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=st.session_state.messages)",
+        "    reply = response.choices[0].message.content",
+        "    st.chat_message(\"assistant\").write(reply)",
+        "    st.session_state.messages.append({\"role\": \"assistant\", \"content\": reply})"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(a sample: the page after two questions)",
+        "[user] What time is dinner?",
+        "[assistant] Dinner is from 7 pm to 9 pm.",
+        "[user] And breakfast?",
+        "[assistant] Breakfast is from 7 am to 9 am.",
+        "(chat box) Ask the hostel helpdesk"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Streamlit reruns the whole script on every user action; normal variables start again.",
+  "Keep the history in st.session_state, made once with if \"messages\" not in st.session_state.",
+  "A rerun clears the page: draw every message again, with st.chat_message(role).",
+  "st.chat_input() and st.button() give a value only in the run they started.",
+  "Handle buttons before drawing the chat, and draw totals after the call."
+ ],
+ "recap": [
+  "The script is the loop: one run per action, top to bottom.",
+  "session_state is the memory of the page, as the list was in 5.1.",
+  "Order in the script decides what each run shows."
+ ]
+}

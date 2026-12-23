@@ -1,0 +1,97 @@
+{
+ "lesson": "ge-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Every model has a context window: the most tokens one call can take.",
+   "Count before you cut: here a token is a word; real apps use the model's tokenizer.",
+   "Cut a copy (sent), never the saved history; keep messages[0], the system message, always.",
+   "Drop from the oldest end, and do not let the copy start with an assistant message.",
+   "Summarise old turns now and then (one extra call), and send the summary as a system message."
+  ],
+  "syntax": [
+   {
+    "code": "system, rest = messages[0], messages[1:]\nsent = [system] + rest[-6:]",
+    "note": "A window: the system message and the last 6 other messages."
+   },
+   {
+    "code": "def tokens(msgs):\n    return sum(len(m[\"content\"].split()) for m in msgs)",
+    "note": "A token count where one word is one token, as in the practice model."
+   },
+   {
+    "code": "summary_msg = {\"role\": \"system\", \"content\": \"Summary of the earlier chat: \" + summary}\nsent = [messages[0], summary_msg] + recent",
+    "note": "How a summary is sent: a second system message between the rules and the recent turns."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "messages[-n:] on the whole list, which cuts the system message.",
+    "fix": "Slice messages[1:] and put messages[0] in front."
+   },
+   {
+    "mistake": "Trimming the saved history itself, so old turns are lost for good.",
+    "fix": "Trim a copy for the call; save and show the full history."
+   },
+   {
+    "mistake": "Retrying a too-long call without making it shorter.",
+    "fix": "A too-long error is a bad request: trim, then send again."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is a model's context window?",
+   "options": [
+    "The chat screen of the app",
+    "The most tokens one call can take",
+    "The number of users at a time",
+    "How long the model waits for an answer"
+   ],
+   "answer": 1,
+   "explain": "All messages of a call, plus the reply, must fit in the context window. A longer call is refused."
+  },
+  {
+   "q": "A chat has the system message and 20 other messages. Which line keeps the rules and the last 4 others?",
+   "options": [
+    "sent = messages[-4:]",
+    "sent = messages[:5]",
+    "sent = [messages[0]] + messages[1:][-4:]",
+    "sent = messages[1:5]"
+   ],
+   "answer": 2,
+   "explain": "Only option 3 keeps messages[0], the system message, and then the last 4 of the rest. messages[-4:] loses the rules."
+  },
+  {
+   "q": "After trimming, the first message after the system message is an assistant answer. What should you do?",
+   "options": [
+    "Drop it, so the copy starts with a user message",
+    "Change its role to user",
+    "Nothing, it is fine",
+    "Drop the system message instead"
+   ],
+   "answer": 0,
+   "explain": "An answer whose question was cut is noise. Drop it so the copy is in whole turns: user, assistant, user ..."
+  },
+  {
+   "q": "Asha told her name in the first turn. The chat is trimmed to the last 3 turns. What helps the bot still know her name?",
+   "options": [
+    "A bigger model",
+    "Sending the call twice",
+    "A lower temperature",
+    "A summary of the old turns sent as a system message"
+   ],
+   "answer": 3,
+   "explain": "Trimmed messages are forgotten. A short summary keeps facts like a name for a few tokens."
+  },
+  {
+   "q": "Why is a summary made only now and then, not before every call?",
+   "options": [
+    "Summaries are not allowed by APIs",
+    "Each summary is an extra LLM call, so it costs time and money",
+    "The summary must be written by hand",
+    "A summary makes the chat longer"
+   ],
+   "answer": 1,
+   "explain": "Making a summary is one more call. Doing it once every few turns keeps the savings bigger than its cost."
+  }
+ ]
+}
