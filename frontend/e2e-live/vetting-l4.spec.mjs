@@ -22,7 +22,8 @@ for (const [label, opts] of SIZES) {
   test.describe(label, () => {
     test.use(opts);
 
-    test('referee bad link; reviewer profile and calibration; admin L4 tab activates the reviewer', async ({ browser }) => {
+    // skipped: the expert portal (and its reviewer page) left on 23 Dec 2026
+    test.skip('referee bad link; reviewer profile and calibration; admin L4 tab activates the reviewer', async ({ browser }) => {
       test.setTimeout(150_000);
       const tag = `${label}-${Date.now().toString(36)}`;
 

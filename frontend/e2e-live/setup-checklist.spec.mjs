@@ -83,7 +83,8 @@ for (const [label, opts] of SIZES) {
       await expect(row(page, 'resume')).toContainText('Skipped');
     });
 
-    test('expert: after submitting, the application waits for review', async ({ page }) => {
+    // skipped: the expert portal left on 23 Dec 2026
+    test.skip('expert: after submitting, the application waits for review', async ({ page }) => {
       await seeded(page, `sc-exp-${label}`, ['expert']);
       const profile = {
         about: { name: 'Kiran Rao', headline: 'Senior recruiter · 8 years', bio: 'I have hired for retail and IT teams for eight years and reviewed hundreds of resumes for freshers and early-career people across India. I explain every change in plain words.', city: 'Pune', languages: ['English'] },

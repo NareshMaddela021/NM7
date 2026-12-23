@@ -11,12 +11,12 @@ const TEMPLATE = '<!doctype html><html lang="en"><head><meta charset="UTF-8" /><
 describe('static routes get their own head', () => {
   it('covers the builder, /templates, contact, /for-orgs, /partners and the legal pages, never the home page or the blog', () => {
     // /about and the feature pages: scripts/prerender-features.mjs (it also writes /pricing and /playground again, with their words)
-    expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/pricing', '/playground', '/ready-resumes', '/accessibility', '/grievance', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/expert-terms', '/company-terms', '/reports', '/status']);
+    expect(STATIC_ROUTES).toEqual(['/builder', '/templates', '/jobs', '/for-companies', '/contact', '/for-orgs', '/partners', '/pricing', '/playground', '/ready-resumes', '/accessibility', '/grievance', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/company-terms', '/reports', '/status']);
   });
   it('writes one file per route with that route’s title, description, canonical and OpenGraph tags', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'nm7-static-'));
     writeFileSync(join(dist, 'index.html'), TEMPLATE);
-    expect(await prerenderStatic({ dist, log: {} })).toHaveLength(20);
+    expect(await prerenderStatic({ dist, log: {} })).toHaveLength(19);
     const html = readFileSync(join(dist, 'builder', 'index.html'), 'utf8');
     expect(html).toContain('<title>Free Resume Builder: ATS-Safe, PDF and Word · Nm7</title>');
     expect(html).toContain('<link rel="canonical" href="https://nm7.si/builder" />');

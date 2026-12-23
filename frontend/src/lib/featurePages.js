@@ -88,8 +88,8 @@ export function statsLine(stats) {
 }
 
 const PRICE_ROWS = [
-  ['plans', 'diy'], ['plans', 'expert'], ['plans', 'launch'], ['plans', 'linkedin_pack'], ['plans', 'tailor_pack'],
-  ['plans', 'interview_pack'], ['plans', 'annual_pass'], ['addons', 'revision'], ['addons', 'express'], ['addons', 'linkedin'],
+  ['plans', 'diy'], ['plans', 'linkedin_pack'], ['plans', 'tailor_pack'],
+  ['plans', 'interview_pack'], ['plans', 'annual_pass'], // the add-ons were for expert orders, not sold any more
 ];
 /** [name, price in rupees, what it is] for each item on sale, from the live prices only (null when not read). */
 export function priceRows(prices) {
@@ -142,7 +142,7 @@ export const companyFacts = () => [
 function pricesMarkdown(ctx) {
   const out = ['## Prices for job seekers', ''];
   if (ctx.prices?.visible === false) {
-    return [...out, 'Nothing is for sale right now. Everything for job seekers is free for now: the resume builder, every template, the live ATS score, PDF and Word downloads, AI line fixes, cover letters, share links, and the Tailor, Interview and LinkedIn packs. AI help has a fair daily limit per person.', 'Expert rewrites and Career Launch are paused.', 'Colleges and organizations: a free plan for one group; for bigger drives, talk to us (https://nm7.si/pricing#org-plans).'];
+    return [...out, 'Nothing is for sale right now. Everything for job seekers is free for now: the resume builder, every template, the live ATS score, PDF and Word downloads, AI line fixes, cover letters, share links, and the Tailor, Interview and LinkedIn packs. AI help has a fair daily limit per person.', 'Colleges and organizations: a free plan for one group; for bigger drives, talk to us (https://nm7.si/pricing#org-plans).'];
   }
   const rows = priceRows(ctx.prices);
   if (!rows) return [...out, 'The prices could not be read when this file was made. See https://nm7.si/pricing for the live prices.'];

@@ -9,6 +9,7 @@
 //   My orders: an unpaid order shows Pay now; /me/orders?pay=<id> (the reminder email's link) starts it once;
 //              once paid, the invoice downloads
 import { expect, test } from '@playwright/test';
+// The two checkout tests are skipped: Expert rewrite, the only thing /checkout sold, is not sold any more (23 Dec 2026).
 import { API, PASSWORD, email, login, seed } from './helpers.mjs';
 import { webhook } from './orgBilling.mjs';
 
@@ -53,7 +54,7 @@ for (const [label, opts] of SIZES) {
   test.describe(label, () => {
     test.use(opts);
 
-    test('Off: Payments coming soon on every pay button, no order made, no WhatsApp; the old WhatsApp endpoint is gone', async ({ page }) => {
+    test.skip('Off: Payments coming soon on every pay button, no order made, no WhatsApp; the old WhatsApp endpoint is gone', async ({ page }) => {
       const mail = await signIn(page, `pay-off-${label}`, 'Ravi Kumar');
       const orderCalls = [];
       page.on('request', (r) => { if (r.method() === 'POST' && /\/api\/orders(\/|$)/.test(new URL(r.url()).pathname)) orderCalls.push(r.url()); });
@@ -92,7 +93,7 @@ for (const [label, opts] of SIZES) {
       await expect(page.locator('main')).not.toContainText('WhatsApp');
     });
 
-    test('Checkout: GST details checked, a closed window takes no money, Try again reuses the order, paying opens it', async ({ page, request }) => {
+    test.skip('Checkout: GST details checked, a closed window takes no money, Try again reuses the order, paying opens it', async ({ page, request }) => {
       const mail = await signIn(page, `pay-co-${label}`, 'Sita Rao');
       await paymentsOn(page);
       await closingRazorpay(page);

@@ -19,9 +19,7 @@ for (const [label, opts] of SIZES) {
       await expect(page).toHaveURL(/\/me/);
       // from the role finder
       await call(page, '/api/me/roles', json('POST', { studies: 'graduate', style: 'numbers', secondStyle: 'computers', likes: ['maths', 'reports'], languages: ['English'], laptop: true, hoursWeek: 8 }));
-      await page.goto('/me/roles');
-      await page.getByTestId('rf-role').filter({ hasText: 'Data analyst' }).getByTestId('rf-learn').click();
-      await expect(page).toHaveURL(/\/me\/learn\?role=data-analyst/);
+      await page.goto('/me/learn?role=data-analyst'); // Find my role left the dashboard (23 Dec 2026)
       await page.getByTestId('lp-start').click();
       await expect(page.getByTestId('lp-pct')).toHaveText('0% done');
       await page.getByTestId('lp-course').first().getByRole('checkbox').click();

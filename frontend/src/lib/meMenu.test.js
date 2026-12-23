@@ -378,7 +378,7 @@ import {
 } from './meMenu';
 import { fromQuery } from './jobSearch';
 import { ROADMAPS, roleById } from './learnPaths';
-import { ME_NAV } from '../pages/me/MeLayout';
+import { DROPPED, ME_NAV } from '../pages/me/MeLayout';
 
 const OPTS = { defaultTabs: TABS };
 const SHORT = { key: 'x_mock01', name: 'Mock tests', icon: 'book', to: '/me/practice/mock', external: false, section: 's_tests1' };
@@ -438,7 +438,8 @@ describe('outside links and the allow-list', () => {
       return meRoutes.some((r) => new RegExp(`^${r.replace(/:[a-zA-Z]+/g, '[^/]+').replace(/\/\*$/, '(/.*)?')}$`).test(rest));
     };
     for (const { to } of TARGETS) expect(routeOk(to.split(/[?#]/)[0]), to).toBe(true);
-    for (const [, to] of ME_NAV) expect(isTarget(to), to).toBe(true);
+    for (const [k, to] of ME_NAV) if (!DROPPED.includes(k)) expect(isTarget(to), to).toBe(true);
+    for (const k of DROPPED) expect(isTarget(ME_NAV.find(([x]) => x === k)[1]), k).toBe(false); // dropped pages: no shortcuts to them
     for (const deep of ['/me/prep#mock-tests', '/me/practice/prompts?tab=challenges', '/me/interviews', '/me/practice/daily', '/me/practice/aptitude/essay', '/me/practice/aptitude']) expect(isTarget(deep)).toBe(true);
     // learning paths: real, ready roadmaps
     const paths = TARGETS.filter((t) => t.to.startsWith('/me/learn/'));
