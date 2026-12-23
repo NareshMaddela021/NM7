@@ -35,8 +35,18 @@ const shown = (id) => id.replace(/^pm-(\d+)-(\d+)$/, '$1.$2');
 export const TEACHES = [
   { lesson: 'pm-5-1', what: 'a test set', re: /\btest sets?\b/i },
   { lesson: 'pm-5-3', what: 'an A/B test', re: /\bA\/B\b/i },
+  { lesson: 'pm-6-1', what: 'a north star metric', re: /\bnorth star\b/i },
+  { lesson: 'pm-6-1', what: 'retention', re: /\bretention\b/i },
   { lesson: 'pm-6-3', what: 'SQL', re: /\bselect\b[^.]*\bfrom\b|\bSQL\b/i },
+  { lesson: 'pm-7-1', what: 'bias', re: /\bbias(ed)?\b/i },
   { lesson: 'pm-7-2', what: "India's DPDP Act", re: /\bDPDP\b/ },
+  { lesson: 'pm-7-3', what: 'prompt injection', re: /\binjections?\b/i },
+  { lesson: 'pm-7-3', what: 'red-teaming', re: /\bred[- ]?team/i },
+  { lesson: 'pm-8-1', what: 'a pilot', re: /\bpilots?\b/i },
+  { lesson: 'pm-8-1', what: 'a rollout in stages', re: /\broll ?outs?\b/i },
+  { lesson: 'pm-8-1', what: 'a rollback plan', re: /\broll ?backs?\b|\brolled back\b/i },
+  { lesson: 'pm-8-2', what: 'a free limit', re: /\bfree limits?\b/i },
+  { lesson: 'pm-8-2', what: 'a margin', re: /\bmargins?\b/i },
 ];
 /** The ideas a text uses before the lesson that teaches them (empty: all fine). */
 export function earlyIdeas(lessonId, s) {

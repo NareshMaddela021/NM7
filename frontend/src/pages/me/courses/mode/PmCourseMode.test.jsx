@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The AI product management course in the course mode (/me/courses/pm/...), on the DSA course's screens like the
 // Prompt engineering course (PeCourseMode.test.jsx): Start here with its two videos and no quick check (no "No coding
-// before?" note, nothing to skip), Chapters 1 to 9 with Practice tasks and no Grand Assignment, and a lesson not
-// written yet shows "coming soon".
+// before?" note, nothing to skip), Chapters 1 to 9 with Practice tasks and no Grand Assignment; every lesson is
+// written, so none shows "coming soon".
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -90,11 +90,13 @@ describe('the AI product management course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('a lesson not written yet: its Practise is named Practice tasks and shows coming soon', async () => {
-    await show('/me/courses/pm/pm-7-1?part=practise');
-    await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
+  it('the last lesson (9.2) is written: its Practise is named Practice tasks and lists its tasks', async () => {
+    await show('/me/courses/pm/pm-9-2?part=practise');
+    await wait(() => host.textContent.includes('Ask before you answer: clarifying questions'), 'the practice tasks');
     expect(host.textContent).toContain('Practice tasks');
+    expect(host.textContent).toContain('9.2.10');
     expect(host.textContent).not.toContain('Prompt challenges');
+    expect(host.textContent).not.toMatch(/coming soon/i);
   });
 
   it('a written lesson (3.2): its Practise lists the 10 practice tasks', async () => {
