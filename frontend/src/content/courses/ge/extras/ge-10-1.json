@@ -1,0 +1,101 @@
+{
+ "lesson": "ge-10-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Endpoint = method + path. GET reads, POST sends data (a JSON body), DELETE removes.",
+   "A handler: request in, (status, body) out. In FastAPI you return a dict and 200 is added.",
+   "Body model: FastAPI checks the body against a Pydantic class and answers 422 on bad data.",
+   "Path and query parameters are text: turn them into numbers yourself, or let FastAPI do it with a type (id: int).",
+   "Check before you call the LLM: a 400 or 422 is free, an AI call is not."
+  ],
+  "syntax": [
+   {
+    "code": "# FastAPI, read only (not run here)\nfrom fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nnotices = {1: \"Exam fee is 1200 rupees\"}\n\n@app.get(\"/notices/{id}\")\ndef one(id: int):\n    if id not in notices:\n        raise HTTPException(status_code=404, detail=\"Notice not found\")\n    return {\"id\": id, \"text\": notices[id]}",
+    "note": "id: int makes FastAPI turn the path text into a number (or answer 422). HTTPException sends any status code with a detail."
+   },
+   {
+    "code": "# FastAPI, read only (not run here)\n# start the server:  uvicorn main:app --reload\n# then FastAPI also gives a test page at /docs\n# where you can try every endpoint in the browser",
+    "note": "uvicorn runs the app; main is the file main.py and app the FastAPI object in it."
+   },
+   {
+    "code": "def handler(request):\n    body = request[\"body\"] or {}\n    text = str(body.get(\"text\", \"\")).strip()\n    if not text:\n        return 400, {\"detail\": \"text is required\"}\n    return 200, {\"length\": len(text)}",
+    "note": "The practice shape: check the body, then answer with a status and a dict. request[\"body\"] is None when there is no body."
+   },
+   {
+    "code": "from router import Router\n\napp = Router()\n\n@app.get(\"/ping\")\ndef ping(request):\n    return 200, {\"pong\": True}\n\nprint(app.handle(\"GET\", \"/ping\"))    # (200, {'pong': True})\nprint(app.handle(\"GET\", \"/pong\"))    # (404, {'detail': 'Not Found'})",
+    "note": "The decorator @app.get(path) registers the function below it, like @app.get in FastAPI. app.handle is a quick test without a server."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading body[\"question\"] with no check, so a bad request becomes a 500.",
+    "fix": "Use a body model (422) or .get and return 400 with a clear detail."
+   },
+   {
+    "mistake": "Comparing the id from the path (text) with a number.",
+    "fix": "Check text.isdigit() and use int(text), or type the parameter as int in FastAPI."
+   },
+   {
+    "mistake": "Calling the LLM before checking the request.",
+    "fix": "Check first; return 400 or 422 for bad input, and call the LLM only for good requests."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A client sends POST /ask, but your app has only GET /ask. What status code fits?",
+   "options": [
+    "404 Not Found",
+    "405 Method Not Allowed",
+    "422 Unprocessable",
+    "500 Internal Server Error"
+   ],
+   "answer": 1,
+   "explain": "The path is there but not for this method: 405. 404 means no route has the path at all."
+  },
+  {
+   "q": "In FastAPI, def ask(body: Ask): where Ask is a Pydantic model. The JSON body has no question field. What happens?",
+   "options": [
+    "FastAPI answers 422 with the missing field, and ask never runs",
+    "ask runs with body.question set to None",
+    "The server stops",
+    "FastAPI answers 200 with an empty answer"
+   ],
+   "answer": 0,
+   "explain": "FastAPI checks the body with the model first. Bad data is the client's fault: 422 with loc and msg."
+  },
+  {
+   "q": "GET /notices/7: what is request[\"params\"][\"id\"] in the practice router (and the raw value before FastAPI converts it)?",
+   "options": [
+    "The number 7",
+    "The text \"7\"",
+    "A list [7]",
+    "None"
+   ],
+   "answer": 1,
+   "explain": "Everything in a path is text. Turn it into a number yourself, or write id: int in FastAPI and let it convert and check."
+  },
+  {
+   "q": "Which status code should a successful POST that creates a new doubt return?",
+   "options": [
+    "200",
+    "204",
+    "302",
+    "201"
+   ],
+   "answer": 3,
+   "explain": "201 Created says a new thing was made; the body usually has its new id."
+  },
+  {
+   "q": "Your /ask handler raises KeyError on a bad body. What does the client see?",
+   "options": [
+    "The KeyError message and line number",
+    "422 with the missing key",
+    "500 Internal Server Error, with no details",
+    "Nothing; the request waits forever"
+   ],
+   "answer": 2,
+   "explain": "The server hides its errors from clients: they only get 500. The real error is in the server log. That is why bodies should be checked with a model."
+  }
+ ]
+}

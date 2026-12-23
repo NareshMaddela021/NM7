@@ -1,0 +1,434 @@
+{
+ "id": "ge-9-2",
+ "course": "ge",
+ "chapter": 9,
+ "n": 2,
+ "title": "Running open models",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student runs an open model step by step (tokenize, generate, decode), works out the memory it needs from its parameters and number format, and loads it once.",
+ "words": [
+  {
+   "te": "పైప్‌లైన్",
+   "en": "pipeline",
+   "meaning": "One call that loads a model and runs tokenize, generate and decode for you."
+  },
+  {
+   "te": "పదాలను భాగాలుగా కోసే సాధనం",
+   "en": "tokenizer",
+   "meaning": "Turns text into token ids for one model, and ids back into text (decode)."
+  },
+  {
+   "te": "సంఖ్యా రూపం",
+   "en": "number format",
+   "meaning": "How each parameter is stored: float32 (4 bytes), float16 (2), int8 (1) or 4bit (half a byte)."
+  },
+  {
+   "te": "తగ్గించిన ఖచ్చితత్వం",
+   "en": "quantization",
+   "meaning": "Storing the weights in a smaller format like int8 or 4bit so a model needs less memory, with a little less quality."
+  },
+  {
+   "te": "జీపీయూ మెమరీ",
+   "en": "GPU memory",
+   "meaning": "The memory on the graphics card; the model's weights and its working space must fit in it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Cooking at home",
+   "text": "Calling an API is ordering food: easy, but you pay for every meal and the order leaves your house. Running an open model is cooking at home: you download the weights once (the ingredients), run them on your own GPU (the stove), and after that each answer costs only time. The quickest way is a pipeline: one line loads the model, one line runs it. The real transformers.pipeline looks the same (read only, not run here); textgen.py is the practice version (its tokens are lowercase words, so the text comes back in lowercase).",
+   "program": true,
+   "prompt": [
+    "from textgen import pipeline",
+    "",
+    "gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")",
+    "out = gen(\"The hostel gate closes at\", max_new_tokens=5)",
+    "print(out)",
+    "print(out[0][\"generated_text\"])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[{'generated_text': 'the hostel gate closes at 9 pm'}]",
+    "the hostel gate closes at 9 pm"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from textgen import pipeline",
+        "",
+        "gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")",
+        "out = gen(\"The hostel gate closes at\", max_new_tokens=5)",
+        "print(out)",
+        "print(out[0][\"generated_text\"])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[{'generated_text': 'the hostel gate closes at 9 pm'}]",
+        "the hostel gate closes at 9 pm"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Inside the pipeline: the tokenizer",
+   "text": "A pipeline does three steps. First the tokenizer turns text into token ids (1.3). It is loaded with the same model id as the model, because each model has its own vocabulary. In practice a token is a lowercase word; real tokenizers cut words into smaller pieces. decode turns ids back into text.",
+   "program": true,
+   "prompt": [
+    "from textgen import Tokenizer, Model",
+    "",
+    "tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+    "",
+    "ids = tok.encode(\"The library opens at\")",
+    "print(\"Ids:\", ids)",
+    "print(\"Back to text:\", tok.decode(ids))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Ids: [6, 23, 25, 12]",
+    "Back to text: the library opens at"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from textgen import Tokenizer, Model",
+        "",
+        "tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+        "",
+        "ids = tok.encode(\"The library opens at\")",
+        "print(\"Ids:\", ids)",
+        "print(\"Back to text:\", tok.decode(ids))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ids: [6, 23, 25, 12]",
+        "Back to text: the library opens at"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Generate, then decode only the new part",
+   "text": "Second, model.generate adds new ids one at a time, picking the most likely next token, until the end token (id 2) or max_new_tokens. It gives back the prompt ids and the new ids together. Third, decode only the new ids, out[len(ids):], with skip_special_tokens=True so the user never sees <eos>.",
+   "program": true,
+   "prompt": [
+    "from textgen import Tokenizer, Model",
+    "",
+    "tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+    "model = Model.from_pretrained(\"godavari-ai/nila-3b\")",
+    "",
+    "ids = tok.encode(\"user when does the gate close assistant\")",
+    "out = model.generate(ids, max_new_tokens=15)",
+    "new = out[len(ids):]",
+    "print(\"New ids:\", new)",
+    "print(\"Answer:\", tok.decode(new, skip_special_tokens=True))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "New ids: [6, 10, 7, 11, 12, 13, 14, 2]",
+    "Answer: the hostel gate closes at 9 pm"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from textgen import Tokenizer, Model",
+        "",
+        "tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+        "model = Model.from_pretrained(\"godavari-ai/nila-3b\")",
+        "",
+        "ids = tok.encode(\"user when does the gate close assistant\")",
+        "out = model.generate(ids, max_new_tokens=15)",
+        "new = out[len(ids):]",
+        "print(\"New ids:\", new)",
+        "print(\"Answer:\", tok.decode(new, skip_special_tokens=True))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "New ids: [6, 10, 7, 11, 12, 13, 14, 2]",
+        "Answer: the hostel gate closes at 9 pm"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Will it fit on the GPU?",
+   "text": "Open weights are free, but they must fit in memory. Each parameter takes 4 bytes in float32, 2 in float16, 1 in int8 and half a byte in 4bit. So the weights need billions x bytes GB, and while it runs a model needs about 20 percent more. (2.5's quick check, the file size plus about 2 GB for the rest of the laptop, is for a model already pulled; this sum gives the size before you download.) Ravi has a 16 GB GPU and wants Kavya-8B in float16. Read the code and guess the first line.",
+   "program": true,
+   "prompt": [
+    "BYTES = {\"float32\": 4, \"float16\": 2, \"int8\": 1, \"4bit\": 0.5}",
+    "",
+    "billions = 8",
+    "weights = billions * BYTES[\"float16\"]",
+    "need = weights * 1.2",
+    "print(f\"Weights: {weights:.1f} GB\")",
+    "print(f\"While running: {need:.1f} GB\")",
+    "print(\"Fits a 16 GB GPU\" if need <= 16 else \"Too big: try int8 or 4bit\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Weights: 16.0 GB",
+    "While running: 19.2 GB",
+    "Too big: try int8 or 4bit"
+   ],
+   "guess": {
+    "question": "How many GB do Kavya-8B's weights take in float16?",
+    "options": [
+     "8.0 GB",
+     "16.0 GB",
+     "32.0 GB",
+     "128.0 GB"
+    ],
+    "answer": 1,
+    "explain": "8 billion parameters x 2 bytes = 16 GB. With the 20 percent for running it is 19.2 GB, too big for 16 GB, so Ravi uses int8 (9.6 GB)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "BYTES = {\"float32\": 4, \"float16\": 2, \"int8\": 1, \"4bit\": 0.5}",
+        "",
+        "billions = 8",
+        "weights = billions * BYTES[\"float16\"]",
+        "need = weights * 1.2",
+        "print(f\"Weights: {weights:.1f} GB\")",
+        "print(f\"While running: {need:.1f} GB\")",
+        "print(\"Fits a 16 GB GPU\" if need <= 16 else \"Too big: try int8 or 4bit\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "BYTES = {\"float32\": 4, \"float16\": 2, \"int8\": 1, \"4bit\": 0.5}",
+        "",
+        "billions = 8",
+        "weights = billions * BYTES[\"float16\"]",
+        "need = weights * 1.2",
+        "print(f\"Weights: {weights:.1f} GB\")",
+        "print(f\"While running: {need:.1f} GB\")",
+        "print(\"Fits a 16 GB GPU\" if need <= 16 else \"Too big: try int8 or 4bit\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Weights: 16.0 GB",
+        "While running: 19.2 GB",
+        "Too big: try int8 or 4bit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: loading the model for every question",
+   "text": "Asha's chat loads the model inside the question loop. The answers are right, but loading is the slow part: the practice clock adds 2 seconds per billion parameters for every load (a real 8B model takes many seconds too). Three questions cost three loads. Load once, before the loop, and keep the model in memory; then each answer costs only its tokens.",
+   "program": true,
+   "prompt": [
+    "from textgen import Tokenizer, Model, seconds",
+    "",
+    "for q in [\"when does the gate close\", \"what is the mess fee\", \"when does the library open\"]:",
+    "    tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+    "    model = Model.from_pretrained(\"godavari-ai/nila-3b\")",
+    "    ids = tok.encode(f\"user {q} assistant\")",
+    "    new = model.generate(ids, max_new_tokens=15)[len(ids):]",
+    "    print(tok.decode(new, skip_special_tokens=True))",
+    "print(\"Time:\", seconds(), \"seconds\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "the hostel gate closes at 9 pm",
+    "the mess fee is 3500 rupees per month",
+    "the library opens at 8 am",
+    "Time: 20.4 seconds"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from textgen import Tokenizer, Model, seconds",
+        "",
+        "for q in [\"when does the gate close\", \"what is the mess fee\", \"when does the library open\"]:",
+        "    tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+        "    model = Model.from_pretrained(\"godavari-ai/nila-3b\")",
+        "    ids = tok.encode(f\"user {q} assistant\")",
+        "    new = model.generate(ids, max_new_tokens=15)[len(ids):]",
+        "    print(tok.decode(new, skip_special_tokens=True))",
+        "print(\"Time:\", seconds(), \"seconds\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the hostel gate closes at 9 pm",
+        "the mess fee is 3500 rupees per month",
+        "the library opens at 8 am",
+        "Time: 20.4 seconds"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Running open models",
+   "text": "This is running an open model: load the tokenizer and the weights once, in a number format that fits your memory, then tokenize, generate and decode for each prompt. In real code transformers does it with AutoTokenizer, AutoModelForCausalLM and generate, or one pipeline call; device_map=\"auto\" puts the model on the GPU, and 8-bit or 4-bit loading (quantization) makes a big model fit. Same steps, same sums.",
+   "program": true,
+   "prompt": [
+    "from textgen import Tokenizer, Model, seconds",
+    "",
+    "tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+    "model = Model.from_pretrained(\"godavari-ai/nila-3b\")",
+    "",
+    "def answer(question, limit=15):",
+    "    ids = tok.encode(f\"user {question} assistant\")",
+    "    new = model.generate(ids, max_new_tokens=limit)[len(ids):]",
+    "    return tok.decode(new, skip_special_tokens=True)",
+    "",
+    "print(answer(\"when does the gate close\"))",
+    "print(answer(\"what is the mess fee\"))",
+    "print(\"Time:\", seconds(), \"seconds\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "the hostel gate closes at 9 pm",
+    "the mess fee is 3500 rupees per month",
+    "Time: 7.7 seconds"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from textgen import Tokenizer, Model, seconds",
+        "",
+        "tok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")",
+        "model = Model.from_pretrained(\"godavari-ai/nila-3b\")",
+        "",
+        "def answer(question, limit=15):",
+        "    ids = tok.encode(f\"user {question} assistant\")",
+        "    new = model.generate(ids, max_new_tokens=limit)[len(ids):]",
+        "    return tok.decode(new, skip_special_tokens=True)",
+        "",
+        "print(answer(\"when does the gate close\"))",
+        "print(answer(\"what is the mess fee\"))",
+        "print(\"Time:\", seconds(), \"seconds\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the hostel gate closes at 9 pm",
+        "the mess fee is 3500 rupees per month",
+        "Time: 7.7 seconds"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A pipeline loads a model and runs it in one call; inside, it is tokenize, generate, decode.",
+  "Load the tokenizer and the model with the same id, once, before any question.",
+  "generate gives back the prompt ids too: decode out[len(ids):] with skip_special_tokens=True.",
+  "Memory for the weights = billions of parameters x bytes per parameter; add about 20 percent while it runs.",
+  "float16 = 2 bytes, int8 = 1, 4bit = 0.5: smaller formats let a big model fit, with a little less quality."
+ ],
+ "recap": [
+  "Tokenize, generate, decode: the same three steps for every open model.",
+  "Do the memory sum before you download: 8B in float16 is 16 GB of weights.",
+  "Load once, answer many; slice off the prompt and the special tokens."
+ ]
+}

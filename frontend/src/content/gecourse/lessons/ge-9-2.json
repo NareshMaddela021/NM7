@@ -1,0 +1,857 @@
+{
+ "lesson": "ge-9-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A prompt goes into a tokenizer, the ids go into the model on your own GPU, new ids come out, and the tokenizer turns them back into words."
+  },
+  "example": "Cooking at home in place of ordering food: you buy the stove once (the GPU), carry the ingredients in (download the weights), and then every meal costs only your time.",
+  "name": "Running an open model",
+  "definition": "Loading an open model's tokenizer and weights on your own machine and running tokenize, generate, decode, in a format that fits its memory.",
+  "usedIn": "Private chatbots, offline tools, apps with heavy traffic where an API bill would be too high, and testing models before you choose one."
+ },
+ "questions": [
+  {
+   "id": "ge-9-2-q1",
+   "display": "9.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Text to token ids",
+   "prompt": "textgen.py is the practice transformers library. Tokenizer.from_pretrained(model_id) loads a model's tokenizer; tokenizer.encode(text) gives the list of token ids. A word the tokenizer never saw becomes id 1 (<unk>).\nThe input has two lines: a model id and a sentence. Print Tokens: and the list, Count: and how many, and Unknown: and how many ids are 1.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\nThe library opens at 8 am",
+     "out": "Tokens: [6, 23, 25, 12, 26, 27]\nCount: 6\nUnknown: 0"
+    },
+    {
+     "in": "godavari-ai/nila-3b\nWhen does the cricket match start?",
+     "out": "Tokens: [4, 5, 6, 1, 1, 1]\nCount: 6\nUnknown: 3"
+    },
+    {
+     "in": "krishna-labs/kavya-8b\nThe library opens at 8 am",
+     "out": "Tokens: [6, 1, 10, 11, 1, 13]\nCount: 6\nUnknown: 2"
+    },
+    {
+     "in": "tara-research/tara-13b\nWhat is photosynthesis?",
+     "out": "Tokens: [4, 5, 6]\nCount: 3\nUnknown: 0"
+    },
+    {
+     "in": "kiran-ai/kiran-1b\nHostel wifi",
+     "out": "Tokens: [23, 7]\nCount: 2\nUnknown: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every word is known to Nila-3B: six ids, none unknown."
+    },
+    {
+     "test": 1,
+     "why": "cricket and match were never in Nila's text, so they become 1."
+    },
+    {
+     "test": 2,
+     "why": "The same sentence with another model's tokenizer gives other ids: each model has its own vocabulary."
+    }
+   ],
+   "hints": {
+    "idea": "encode gives a plain list; count the 1s in it.",
+    "approach": "tok = Tokenizer.from_pretrained(input()); ids = tok.encode(input()).",
+    "outline": "print(f\"Tokens: {ids}\"); print(f\"Count: {len(ids)}\"); print(f\"Unknown: {ids.count(1)}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "from textgen import Tokenizer.",
+     "Load the tokenizer of the model in the first line.",
+     "Encode the sentence in the second line.",
+     "Print the list, its length and ids.count(1)."
+    ],
+    "why": "A model never sees text, only ids from its own tokenizer. That is why the tokenizer and the model are always loaded with the same id."
+   },
+   "solution": {
+    "python": "from textgen import Tokenizer\n\ntok = Tokenizer.from_pretrained(input())\nids = tok.encode(input())\nprint(f\"Tokens: {ids}\")\nprint(f\"Count: {len(ids)}\")\nprint(f\"Unknown: {ids.count(1)}\")\n"
+   },
+   "starter": {
+    "python": "from textgen import Tokenizer\n\ntok = Tokenizer.from_pretrained(\"godavari-ai/nila-3b\")\nmodel_id = input()\nids = tok.encode(input())\nprint(f\"Tokens: {ids}\")\nprint(f\"Count: {len(ids)}\")\n"
+   },
+   "mistake": {
+    "text": "Loading one fixed tokenizer for every model.",
+    "why": "Each model has its own vocabulary; the same word gets another id. Load the tokenizer with the model's own id."
+   }
+  },
+  {
+   "id": "ge-9-2-q2",
+   "display": "9.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Token ids back to text",
+   "prompt": "tokenizer.decode(ids) turns token ids back into text. Ids 0, 1 and 2 are special tokens (<pad>, <unk>, <eos>); decode(ids, skip_special_tokens=True) leaves them out.\nThe input has two lines: a model id and token ids separated by spaces. Print Text: and the decoded text without the special tokens, then Special tokens: and how many ids were 0, 1 or 2.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\n6 10 7 11 12 13 14 2",
+     "out": "Text: the hostel gate closes at 9 pm\nSpecial tokens: 1"
+    },
+    {
+     "in": "godavari-ai/nila-3b\n6 17 18 16 19 20 21 22 2 0 0",
+     "out": "Text: the mess fee is 3500 rupees per month\nSpecial tokens: 3"
+    },
+    {
+     "in": "krishna-labs/kavya-8b\n6 10 7 11 12 13 14 2",
+     "out": "Text: the opens canteen at 7 am what\nSpecial tokens: 1"
+    },
+    {
+     "in": "godavari-ai/nila-3b\n6 1 10 2",
+     "out": "Text: the hostel\nSpecial tokens: 2"
+    },
+    {
+     "in": "tara-research/tara-13b\n8 9 10 11 12 13 14 15 16 17 2 0",
+     "out": "Text: green leaves make food using sunlight water and carbon dioxide\nSpecial tokens: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The answer of the model, with the end token (2) left out."
+    },
+    {
+     "test": 1,
+     "why": "Two <pad> tokens and an <eos>: three special tokens, none in the text."
+    },
+    {
+     "test": 2,
+     "why": "The same ids as the first test, decoded by Kavya-8B's tokenizer: other words, because each model has its own vocabulary."
+    }
+   ],
+   "hints": {
+    "idea": "Turn the text of numbers into a list of ints, then decode.",
+    "approach": "ids = [int(x) for x in input().split()].",
+    "outline": "text = tok.decode(ids, skip_special_tokens=True); special = sum(1 for i in ids if i in (0, 1, 2))"
+   },
+   "tutorial": {
+    "steps": [
+     "Load the tokenizer from the first line.",
+     "Split the second line and turn each part into an int.",
+     "decode with skip_special_tokens=True.",
+     "Count the ids that are 0, 1 or 2 and print both lines."
+    ],
+    "why": "A model's output is ids, and the last one is usually the end token. Without skip_special_tokens=True your users would see <eos> at the end of every answer."
+   },
+   "solution": {
+    "python": "from textgen import Tokenizer\n\ntok = Tokenizer.from_pretrained(input())\nids = [int(x) for x in input().split()]\nprint(f\"Text: {tok.decode(ids, skip_special_tokens=True)}\")\nprint(f\"Special tokens: {sum(1 for i in ids if i in (0, 1, 2))}\")\n"
+   },
+   "starter": {
+    "python": "from textgen import Tokenizer\n\ntok = Tokenizer.from_pretrained(input())\nids = [int(x) for x in input().split()]\nprint(f\"Text: {tok.decode(ids)}\")\n"
+   },
+   "mistake": {
+    "text": "Decoding without skip_special_tokens=True.",
+    "why": "The text ends with <eos> (and <pad>), which a user should never see."
+   }
+  },
+  {
+   "id": "ge-9-2-q3",
+   "display": "9.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Memory for the weights",
+   "prompt": "Each parameter is stored in a number format: float32 takes 4 bytes, float16 and bfloat16 take 2, int8 takes 1 and 4bit takes half a byte. So a 1B model in float16 needs 1 x 2 = 2 GB.\nThe input has one model per line: a size like 8B and a format. Print <size> in <format>: X GB with one decimal. For a format not in the list print Unknown format: <format>.",
+   "tests": [
+    {
+     "in": "8B float16\n8B float32",
+     "out": "8B in float16: 16.0 GB\n8B in float32: 32.0 GB"
+    },
+    {
+     "in": "3B int8\n70B 4bit\n13B bfloat16",
+     "out": "3B in int8: 3.0 GB\n70B in 4bit: 35.0 GB\n13B in bfloat16: 26.0 GB"
+    },
+    {
+     "in": "1B float16\n8B float8",
+     "out": "1B in float16: 2.0 GB\nUnknown format: float8"
+    },
+    {
+     "in": "0.5B float32",
+     "out": "0.5B in float32: 2.0 GB"
+    },
+    {
+     "in": "70B float16\n7B int8\n1.5B 4bit",
+     "out": "70B in float16: 140.0 GB\n7B in int8: 7.0 GB\n1.5B in 4bit: 0.8 GB"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 billion parameters x 2 bytes = 16 GB; in float32 it doubles to 32 GB."
+    },
+    {
+     "test": 1,
+     "why": "70B in 4bit is 35 GB: a 4-bit format makes a huge model 4 times smaller than float16."
+    },
+    {
+     "test": 2,
+     "why": "float8 is not in the table: say so in place of guessing."
+    }
+   ],
+   "hints": {
+    "idea": "Billions of parameters x bytes per parameter = GB (1 GB is about a billion bytes).",
+    "approach": "BYTES = {\"float32\": 4, \"float16\": 2, \"bfloat16\": 2, \"int8\": 1, \"4bit\": 0.5}.",
+    "outline": "for each line: size, fmt = line.split(); if fmt not in BYTES: unknown; else gb = float(size[:-1]) * BYTES[fmt]; print(f\"{size} in {fmt}: {gb:.1f} GB\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Make the BYTES dict.",
+     "Read every line and split it into size and format.",
+     "Check the format is in the dict.",
+     "Multiply billions by bytes and print with :.1f."
+    ],
+    "why": "Before you download a model, this one line of maths tells you if it can run on your GPU at all, and which format it needs."
+   },
+   "solution": {
+    "python": "import sys\n\nBYTES = {\"float32\": 4, \"float16\": 2, \"bfloat16\": 2, \"int8\": 1, \"4bit\": 0.5}\nfor line in sys.stdin.read().splitlines():\n    size, fmt = line.split()\n    if fmt not in BYTES:\n        print(f\"Unknown format: {fmt}\")\n        continue\n    gb = float(size[:-1]) * BYTES[fmt]\n    print(f\"{size} in {fmt}: {gb:.1f} GB\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nBITS = {\"float32\": 32, \"float16\": 16, \"bfloat16\": 16, \"int8\": 8, \"4bit\": 4}\nfor line in sys.stdin.read().splitlines():\n    size, fmt = line.split()\n    gb = float(size[:-1]) * BITS[fmt]\n    print(f\"{size} in {fmt}: {gb:.1f} GB\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying by bits (16) in place of bytes (2).",
+    "why": "8 bits make a byte, so the answer comes out 8 times too big: an 8B model would need 128 GB."
+   }
+  },
+  {
+   "id": "ge-9-2-q4",
+   "display": "9.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Run the pipeline",
+   "prompt": "pipeline(\"text-generation\", model=model_id) from textgen.py loads the tokenizer and the model and gives back a function. Calling it with a prompt and max_new_tokens gives a list with one dict; its \"generated_text\" is the prompt and the new words.\nThe input has three lines: a model id, a prompt and the most new tokens. Print the generated text.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\nThe hostel gate closes at\n5",
+     "out": "the hostel gate closes at 9 pm"
+    },
+    {
+     "in": "godavari-ai/nila-3b\nThe mess fee is\n10",
+     "out": "the mess fee is 3500 rupees per month"
+    },
+    {
+     "in": "krishna-labs/kavya-8b\nThe canteen opens at\n3",
+     "out": "the canteen opens at 7 am"
+    },
+    {
+     "in": "godavari-ai/nila-3b\nThe mess fee is\n2",
+     "out": "the mess fee is 3500 rupees"
+    },
+    {
+     "in": "tara-research/tara-13b\nNewton gave\n10",
+     "out": "newton gave three laws of motion"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nila-3B continues the sentence from what it learned: 9 pm."
+    },
+    {
+     "test": 1,
+     "why": "The model stops by itself at the end token, before 10 new tokens."
+    },
+    {
+     "test": 2,
+     "why": "Kavya-8B learned other text, so it knows the canteen."
+    }
+   ],
+   "hints": {
+    "idea": "The pipeline gives a function; call it, then take [0][\"generated_text\"].",
+    "approach": "gen = pipeline(\"text-generation\", model=model_id).",
+    "outline": "out = gen(prompt, max_new_tokens=int(input())); print(out[0][\"generated_text\"])"
+   },
+   "tutorial": {
+    "steps": [
+     "from textgen import pipeline.",
+     "Read the model id and make gen.",
+     "Read the prompt and the number (int).",
+     "Call gen and print out[0][\"generated_text\"]."
+    ],
+    "why": "The pipeline is the shortest way to run an open model: one line to load, one line to generate. The real transformers.pipeline has the same shape (read only in the cheat sheet)."
+   },
+   "solution": {
+    "python": "from textgen import pipeline\n\ngen = pipeline(\"text-generation\", model=input())\nprompt = input()\nout = gen(prompt, max_new_tokens=int(input()))\nprint(out[0][\"generated_text\"])\n"
+   },
+   "starter": {
+    "python": "from textgen import pipeline\n\ngen = pipeline(\"text-generation\", model=input())\nprompt = input()\nout = gen(prompt, max_new_tokens=int(input()))\nprint(out)\n"
+   },
+   "mistake": {
+    "text": "Printing out as it is.",
+    "why": "The pipeline gives a list of dicts; the text is out[0][\"generated_text\"]."
+   }
+  },
+  {
+   "id": "ge-9-2-q5",
+   "display": "9.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Only the new words",
+   "prompt": "Do the pipeline's three steps yourself with textgen.py: tokenizer.encode, model.generate(ids, max_new_tokens=n) (it gives the prompt ids plus the new ids) and tokenizer.decode.\nThe input has three lines: a model id, a prompt and the most new tokens. Print Prompt tokens: n, New tokens: m (the new ids, the end token not counted) and Answer: with only the new words, without special tokens. If there are no new words print Answer: (nothing new).",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\nuser when does the gate close assistant\n15",
+     "out": "Prompt tokens: 7\nNew tokens: 7\nAnswer: the hostel gate closes at 9 pm"
+    },
+    {
+     "in": "godavari-ai/nila-3b\nuser what is the mess fee assistant\n4",
+     "out": "Prompt tokens: 7\nNew tokens: 4\nAnswer: the mess fee is"
+    },
+    {
+     "in": "krishna-labs/kavya-8b\nuser who signs the lab record assistant\n15",
+     "out": "Prompt tokens: 7\nNew tokens: 7\nAnswer: the lab teacher signs it every week"
+    },
+    {
+     "in": "godavari-ai/nila-3b\nHello there\n10",
+     "out": "Prompt tokens: 2\nNew tokens: 0\nAnswer: (nothing new)"
+    },
+    {
+     "in": "kiran-ai/kiran-1b\nuser when is the warden office open assistant\n15",
+     "out": "Prompt tokens: 8\nNew tokens: 6\nAnswer: from 9 am to 5 pm"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The answer without the question in front of it, and the end token not counted."
+    },
+    {
+     "test": 1,
+     "why": "With at most 4 new tokens the answer is cut off: the model had more to say."
+    },
+    {
+     "test": 2,
+     "why": "Another model and another question: the same three steps."
+    }
+   ],
+   "hints": {
+    "idea": "generate gives back the prompt ids too; the new ids start at len(ids).",
+    "approach": "new = out[len(ids):]; count the new ids that are not 2.",
+    "outline": "ids = tok.encode(prompt); out = model.generate(ids, max_new_tokens=n); new = out[len(ids):]; answer = tok.decode(new, skip_special_tokens=True)"
+   },
+   "tutorial": {
+    "steps": [
+     "Load Tokenizer and Model with the same id.",
+     "Encode the prompt; print len(ids).",
+     "Generate; slice out the new ids with out[len(ids):].",
+     "Count the new ids that are not the end token.",
+     "Decode them with skip_special_tokens=True and print, or (nothing new)."
+    ],
+    "why": "Real models also return the prompt and the answer together. A chat app shows only the answer, so slicing at len(ids) is in almost every program that calls generate."
+   },
+   "solution": {
+    "python": "from textgen import Tokenizer, Model\n\nmodel_id = input()\nprompt = input()\nn = int(input())\ntok = Tokenizer.from_pretrained(model_id)\nmodel = Model.from_pretrained(model_id)\nids = tok.encode(prompt)\nout = model.generate(ids, max_new_tokens=n)\nnew = out[len(ids):]\nanswer = tok.decode(new, skip_special_tokens=True)\nprint(f\"Prompt tokens: {len(ids)}\")\nprint(f\"New tokens: {len([i for i in new if i != 2])}\")\nprint(f\"Answer: {answer if answer else '(nothing new)'}\")\n"
+   },
+   "starter": {
+    "python": "from textgen import Tokenizer, Model\n\nmodel_id = input()\nprompt = input()\nn = int(input())\ntok = Tokenizer.from_pretrained(model_id)\nmodel = Model.from_pretrained(model_id)\nids = tok.encode(prompt)\nout = model.generate(ids, max_new_tokens=n)\nprint(f\"Prompt tokens: {len(ids)}\")\nprint(f\"New tokens: {len(out)}\")\nprint(f\"Answer: {tok.decode(out)}\")\n"
+   },
+   "mistake": {
+    "text": "Decoding all of out.",
+    "why": "The answer then starts with the user's own question; slice from len(ids)."
+   }
+  },
+  {
+   "id": "ge-9-2-q6",
+   "display": "9.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Does it fit the GPU?",
+   "prompt": "While it runs, a model needs about 20 percent more memory than its weights (for the text it is working on). So the memory needed = billions x bytes per parameter x 1.2. textgen.PARAMS gives each model's size in billions.\nThe input has a GPU size in GB, then model ids, one per line. For each model try float16 (2 bytes), then int8 (1), then 4bit (0.5) and print the first that fits, like godavari-ai/nila-3b: float16 (7.2 GB). If none fits print id: does not fit (needs X GB even in 4bit). Show GB with one decimal.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n"
+   },
+   "tests": [
+    {
+     "in": "16\ngodavari-ai/nila-3b\nkrishna-labs/kavya-8b",
+     "out": "godavari-ai/nila-3b: float16 (7.2 GB)\nkrishna-labs/kavya-8b: int8 (9.6 GB)"
+    },
+    {
+     "in": "16\ntara-research/tara-13b\ndeccan-nlp/megha-70b",
+     "out": "tara-research/tara-13b: int8 (15.6 GB)\ndeccan-nlp/megha-70b: does not fit (needs 42.0 GB even in 4bit)"
+    },
+    {
+     "in": "8\nkiran-ai/kiran-1b\ngodavari-ai/nila-3b\nkrishna-labs/kavya-8b",
+     "out": "kiran-ai/kiran-1b: float16 (2.4 GB)\ngodavari-ai/nila-3b: float16 (7.2 GB)\nkrishna-labs/kavya-8b: 4bit (4.8 GB)"
+    },
+    {
+     "in": "80\ndeccan-nlp/megha-70b",
+     "out": "deccan-nlp/megha-70b: 4bit (42.0 GB)"
+    },
+    {
+     "in": "24\nkrishna-labs/kavya-8b\ntara-research/tara-13b",
+     "out": "krishna-labs/kavya-8b: float16 (19.2 GB)\ntara-research/tara-13b: int8 (15.6 GB)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nila-3B fits in float16. Kavya-8B needs 19.2 GB in float16, so it drops to int8 (9.6 GB)."
+    },
+    {
+     "test": 1,
+     "why": "Megha-70B needs 42 GB even in 4bit: no format makes it fit a 16 GB card."
+    },
+    {
+     "test": 2,
+     "why": "On a small 8 GB laptop GPU, Kavya-8B fits only in 4bit."
+    }
+   ],
+   "hints": {
+    "idea": "Try the formats from best quality to smallest and stop at the first that fits.",
+    "approach": "for fmt, b in [(\"float16\", 2), (\"int8\", 1), (\"4bit\", 0.5)]: need = PARAMS[id] * b * 1.2.",
+    "outline": "for each id: for fmt, b in FORMATS: need = ...; if need <= gpu: print and break; else (the for loop's else): print the does-not-fit line with the 4bit need"
+   },
+   "tutorial": {
+    "steps": [
+     "from textgen import PARAMS; read the GPU size as a float.",
+     "For each model id, loop over the three formats in order.",
+     "Work out need = billions x bytes x 1.2.",
+     "Print the first format that fits and break; if the loop ends without a break, print the does-not-fit line."
+    ],
+    "why": "Smaller formats (quantization) trade a little quality for a lot of memory. Trying the best format first and stepping down is how people decide what to run on the GPU they have."
+   },
+   "solution": {
+    "python": "import sys\nfrom textgen import PARAMS\n\nlines = sys.stdin.read().split()\ngpu = float(lines[0])\nFORMATS = [(\"float16\", 2), (\"int8\", 1), (\"4bit\", 0.5)]\nfor model_id in lines[1:]:\n    for fmt, b in FORMATS:\n        need = PARAMS[model_id] * b * 1.2\n        if need <= gpu:\n            print(f\"{model_id}: {fmt} ({need:.1f} GB)\")\n            break\n    else:\n        print(f\"{model_id}: does not fit (needs {need:.1f} GB even in 4bit)\")\n"
+   },
+   "starter": {
+    "python": "import sys\nfrom textgen import PARAMS\n\nlines = sys.stdin.read().split()\ngpu = float(lines[0])\nfor model_id in lines[1:]:\n    need = PARAMS[model_id] * 2\n    if need <= gpu:\n        print(f\"{model_id}: float16 ({need:.1f} GB)\")\n    else:\n        print(f\"{model_id}: does not fit (needs {need:.1f} GB)\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the 20 percent for running.",
+    "why": "A model whose weights just fit stops with an out-of-memory error on the first long prompt."
+   }
+  },
+  {
+   "id": "ge-9-2-q7",
+   "display": "9.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Finished or cut off?",
+   "prompt": "model.generate stops when it makes the end token (id 2) or when it has made max_new_tokens new tokens, whichever comes first. If it stops at the limit, the answer is cut off.\nThe input has a model id, then the limit, then prompts, one per line. For each prompt print the new words (without special tokens), then [finished] or [cut off at N tokens], like: the hostel gate closes at 9 pm [finished]. Last, print Cut off: k of n.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\n6\nuser when does the gate close assistant\nThe library opens at",
+     "out": "the hostel gate closes at 9 [cut off at 6 tokens]\n8 am [finished]\nCut off: 1 of 2"
+    },
+    {
+     "in": "godavari-ai/nila-3b\n12\nuser when does the gate close assistant\nuser what is the mess fee assistant",
+     "out": "the hostel gate closes at 9 pm [finished]\nthe mess fee is 3500 rupees per month [finished]\nCut off: 0 of 2"
+    },
+    {
+     "in": "krishna-labs/kavya-8b\n4\nuser what is in the placement test assistant\nThe canteen opens at",
+     "out": "an aptitude round and [cut off at 4 tokens]\n7 am [finished]\nCut off: 1 of 2"
+    },
+    {
+     "in": "tara-research/tara-13b\n20\nuser what is photosynthesis assistant",
+     "out": "green leaves make food using sunlight water and carbon dioxide [finished]\nCut off: 0 of 1"
+    },
+    {
+     "in": "godavari-ai/nila-3b\n3\nThe bus pass costs\nThe mess fee is\nThe hostel gate closes at",
+     "out": "9000 rupees per [cut off at 3 tokens]\n3500 rupees per [cut off at 3 tokens]\n9 pm [finished]\nCut off: 2 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 6 tokens the gate answer is cut short; the library answer ends by itself."
+    },
+    {
+     "test": 1,
+     "why": "With 12 tokens both answers end with the end token."
+    },
+    {
+     "test": 2,
+     "why": "Only 4 tokens: the placement answer is cut off, the canteen one is not."
+    }
+   ],
+   "hints": {
+    "idea": "If the last id of out is 2, the model finished; otherwise it hit the limit.",
+    "approach": "Load once, then for each prompt: out = model.generate(ids, max_new_tokens=limit); new = out[len(ids):].",
+    "outline": "done = new[-1] == 2 if new else True; print(text, \"[finished]\" if done else f\"[cut off at {limit} tokens]\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the model id and the limit; load the tokenizer and the model once.",
+     "For each prompt: encode, generate, slice the new ids.",
+     "Decode the new ids without special tokens.",
+     "Check if the last new id is 2; print the tag; count the cut-off answers.",
+     "Print Cut off: k of n."
+    ],
+    "why": "A short max_new_tokens saves time and money but can cut answers in half. Counting cut-off answers on test prompts tells you if your limit is too small."
+   },
+   "solution": {
+    "python": "import sys\nfrom textgen import Tokenizer, Model\n\nlines = sys.stdin.read().splitlines()\nmodel_id, limit, prompts = lines[0], int(lines[1]), lines[2:]\ntok = Tokenizer.from_pretrained(model_id)\nmodel = Model.from_pretrained(model_id)\ncut = 0\nfor prompt in prompts:\n    ids = tok.encode(prompt)\n    new = model.generate(ids, max_new_tokens=limit)[len(ids):]\n    text = tok.decode(new, skip_special_tokens=True)\n    if new and new[-1] == 2:\n        print(f\"{text} [finished]\")\n    else:\n        cut += 1\n        print(f\"{text} [cut off at {limit} tokens]\")\nprint(f\"Cut off: {cut} of {len(prompts)}\")\n"
+   },
+   "starter": {
+    "python": "import sys\nfrom textgen import Tokenizer, Model\n\nlines = sys.stdin.read().splitlines()\nmodel_id, limit, prompts = lines[0], int(lines[1]), lines[2:]\ntok = Tokenizer.from_pretrained(model_id)\nmodel = Model.from_pretrained(model_id)\nfor prompt in prompts:\n    ids = tok.encode(prompt)\n    new = model.generate(ids, max_new_tokens=limit)[len(ids):]\n    print(f\"{tok.decode(new, skip_special_tokens=True)} [finished]\")\n"
+   },
+   "mistake": {
+    "text": "Checking len(new) == limit to find cut-off answers.",
+    "why": "An answer that ends with the end token exactly at the limit has the same length; look at the last id instead."
+   }
+  },
+  {
+   "id": "ge-9-2-q8",
+   "display": "9.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Load once, answer many",
+   "prompt": "Loading a model is slow: textgen's practice clock adds 2 seconds per billion parameters for every load, and 0.1 seconds for every new token. seconds() gives the time so far.\nThe input has a model id, then questions, one per line. Load the tokenizer and the model once. For each question make the prompt user <question> assistant, generate at most 15 new tokens and print Q: and the question, then A: and the new words. Last, print Time: and seconds().",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\nwhen does the gate close\nwhat is the mess fee",
+     "out": "Q: when does the gate close\nA: the hostel gate closes at 9 pm\nQ: what is the mess fee\nA: the mess fee is 3500 rupees per month\nTime: 7.7"
+    },
+    {
+     "in": "krishna-labs/kavya-8b\nwhen does the canteen open\nwho signs the lab record\nwhen is the ground open",
+     "out": "Q: when does the canteen open\nA: the canteen opens at 7 am\nQ: who signs the lab record\nA: the lab teacher signs it every week\nQ: when is the ground open\nA: from 6 am to 9 am for students\nTime: 18.4"
+    },
+    {
+     "in": "godavari-ai/nila-3b\nhow much is the bus pass",
+     "out": "Q: how much is the bus pass\nA: the bus pass costs 9000 rupees per year\nTime: 6.9"
+    },
+    {
+     "in": "tara-research/tara-13b\nwhere does the cell make energy\nwho gave the laws of motion",
+     "out": "Q: where does the cell make energy\nA: in the mitochondria\nQ: who gave the laws of motion\nA: newton gave three laws of motion\nTime: 27.1"
+    },
+    {
+     "in": "kiran-ai/kiran-1b\nwhen does the wifi password change\nwhen is the warden office open\nwhen does the wifi password change",
+     "out": "Q: when does the wifi password change\nA: every monday\nQ: when is the warden office open\nA: from 9 am to 5 pm\nQ: when does the wifi password change\nA: every monday\nTime: 3.3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One load of Nila-3B (6 s) plus the tokens of two answers."
+    },
+    {
+     "test": 1,
+     "why": "Kavya-8B costs 16 s to load; loading it for each of 3 questions would cost 48 s."
+    },
+    {
+     "test": 2,
+     "why": "One question: the load is most of the time."
+    }
+   ],
+   "hints": {
+    "idea": "Put from_pretrained before the loop, not inside it.",
+    "approach": "prompt = f\"user {q} assistant\"; new = model.generate(ids, max_new_tokens=15)[len(ids):].",
+    "outline": "tok, model = load once; for q in questions: ...print Q and A...; print(f\"Time: {seconds()}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read all lines; the first is the model id.",
+     "Load the tokenizer and the model before the loop.",
+     "For each question build the prompt, encode, generate and slice the new ids.",
+     "Decode without special tokens and print Q: and A:.",
+     "After the loop print Time: seconds()."
+    ],
+    "why": "A real 8B model takes many seconds to load from disk into the GPU. A server loads it once when it starts and then answers every user with it (the same idea as index once in 7.2)."
+   },
+   "solution": {
+    "python": "import sys\nfrom textgen import Tokenizer, Model, seconds\n\nlines = sys.stdin.read().splitlines()\nmodel_id, questions = lines[0], lines[1:]\ntok = Tokenizer.from_pretrained(model_id)\nmodel = Model.from_pretrained(model_id)\nfor q in questions:\n    ids = tok.encode(f\"user {q} assistant\")\n    new = model.generate(ids, max_new_tokens=15)[len(ids):]\n    print(f\"Q: {q}\")\n    print(f\"A: {tok.decode(new, skip_special_tokens=True)}\")\nprint(f\"Time: {seconds()}\")\n"
+   },
+   "starter": {
+    "python": "import sys\nfrom textgen import Tokenizer, Model, seconds\n\nlines = sys.stdin.read().splitlines()\nmodel_id, questions = lines[0], lines[1:]\nfor q in questions:\n    tok = Tokenizer.from_pretrained(model_id)\n    model = Model.from_pretrained(model_id)\n    ids = tok.encode(f\"user {q} assistant\")\n    new = model.generate(ids, max_new_tokens=15)[len(ids):]\n    print(f\"Q: {q}\")\n    print(f\"A: {tok.decode(new, skip_special_tokens=True)}\")\nprint(f\"Time: {seconds()}\")\n"
+   },
+   "mistake": {
+    "text": "Loading the model inside the question loop.",
+    "why": "The answers are the same, but every question pays the full load time again."
+   }
+  },
+  {
+   "id": "ge-9-2-q9",
+   "display": "9.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the local runner",
+   "prompt": "Ravi's program should check that a model fits the GPU in float16 (billions x 2 bytes x 1.2), then answer one question with it. The input has three lines: the GPU size in GB, a model id and a question. It prints Memory: X GB on a Y GB GPU, then either Too big for this GPU in float16. or Answer: and only the new words of the model's reply (prompt user <question> assistant, at most 15 new tokens, no special tokens).\nThe starter has three mistakes. Find them by printing need, out and ids, then fix them.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "16\ngodavari-ai/nila-3b\nwhen does the gate close",
+     "out": "Memory: 7.2 GB on a 16 GB GPU\nAnswer: the hostel gate closes at 9 pm"
+    },
+    {
+     "in": "24\nkrishna-labs/kavya-8b\nwhat is in the placement test",
+     "out": "Memory: 19.2 GB on a 24 GB GPU\nAnswer: an aptitude round and a coding round"
+    },
+    {
+     "in": "16\ntara-research/tara-13b\nwhat is photosynthesis",
+     "out": "Memory: 31.2 GB on a 16 GB GPU\nToo big for this GPU in float16."
+    },
+    {
+     "in": "80\ndeccan-nlp/megha-70b\nwhat is photosynthesis",
+     "out": "Memory: 168.0 GB on a 80 GB GPU\nToo big for this GPU in float16."
+    },
+    {
+     "in": "4\nkiran-ai/kiran-1b\nwhen is the warden office open",
+     "out": "Memory: 2.4 GB on a 4 GB GPU\nAnswer: from 9 am to 5 pm"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nila-3B needs 7.2 GB, not 57.6: bytes, not bits. Then the answer is only the new words."
+    },
+    {
+     "test": 1,
+     "why": "Kavya-8B needs 19.2 GB and fits a 24 GB card."
+    },
+    {
+     "test": 2,
+     "why": "Tara-13B needs 31.2 GB in float16: too big for 16 GB."
+    }
+   ],
+   "hints": {
+    "idea": "Print need: it is 8 times too big. Print out: it starts with the question and ends with <eos>.",
+    "approach": "Bytes per parameter: 2, 1, 0.5. Slice out[len(ids):] and decode with skip_special_tokens=True.",
+    "outline": "Three fixes: BYTES = {\"float16\": 2, \"int8\": 1, \"4bit\": 0.5}; out[len(ids):]; skip_special_tokens=True."
+   },
+   "tutorial": {
+    "steps": [
+     "print(need) for Nila-3B: 57.6 GB is far too much for 3 billion parameters. The table has bits; use bytes (2, 1, 0.5).",
+     "Now the model runs. print(out): it has the prompt ids first. Decode only out[len(ids):].",
+     "The answer ends with <eos>. Add skip_special_tokens=True.",
+     "Run all the tests: Tara-13B is still too big, and that is right."
+    ],
+    "why": "A wrong memory sum either blocks a model that would run or lets one through that crashes. Check the numbers with a model you know (3B in float16 is about 6 GB of weights)."
+   },
+   "solution": {
+    "python": "from textgen import Tokenizer, Model, PARAMS\n\ngpu = float(input())\nmodel_id = input()\nquestion = input()\nBYTES = {\"float16\": 2, \"int8\": 1, \"4bit\": 0.5}\nneed = PARAMS[model_id] * BYTES[\"float16\"] * 1.2\nprint(f\"Memory: {need:.1f} GB on a {gpu:.0f} GB GPU\")\nif need > gpu:\n    print(\"Too big for this GPU in float16.\")\nelse:\n    tok = Tokenizer.from_pretrained(model_id)\n    model = Model.from_pretrained(model_id)\n    ids = tok.encode(f\"user {question} assistant\")\n    out = model.generate(ids, max_new_tokens=15)\n    print(f\"Answer: {tok.decode(out[len(ids):], skip_special_tokens=True)}\")\n"
+   },
+   "starter": {
+    "python": "from textgen import Tokenizer, Model, PARAMS\n\ngpu = float(input())\nmodel_id = input()\nquestion = input()\nBYTES = {\"float16\": 16, \"int8\": 8, \"4bit\": 4}\nneed = PARAMS[model_id] * BYTES[\"float16\"] * 1.2\nprint(f\"Memory: {need:.1f} GB on a {gpu:.0f} GB GPU\")\nif need > gpu:\n    print(\"Too big for this GPU in float16.\")\nelse:\n    tok = Tokenizer.from_pretrained(model_id)\n    model = Model.from_pretrained(model_id)\n    ids = tok.encode(f\"user {question} assistant\")\n    out = model.generate(ids, max_new_tokens=15)\n    print(f\"Answer: {tok.decode(out)}\")\n"
+   },
+   "mistake": {
+    "text": "Fixing only the memory table.",
+    "why": "The program then answers, but the answer repeats the question and ends with <eos>."
+   }
+  },
+  {
+   "id": "ge-9-2-q10",
+   "display": "9.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick the device and the format, then run",
+   "prompt": "The input has four lines: the GPU memory in GB, the computer's RAM in GB, a model id and a question.\nFirst try the GPU (device cuda) with float16, int8, then 4bit; if none fits, try the CPU (device cpu, using RAM) with int8, then 4bit. Memory needed = billions (textgen.PARAMS) x bytes x 1.2. Print Device: <device>, format: <format> (X GB) for the first that fits, then Answer: and the new words for the prompt user <question> assistant (at most 15 new tokens, no special tokens). If nothing fits, print only Cannot run <id> on this computer.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+    "tara_13b.txt": "user what is photosynthesis assistant green leaves make food using sunlight water and carbon dioxide\nuser where does the cell make energy assistant in the mitochondria\nuser who gave the laws of motion assistant newton gave three laws of motion\nphotosynthesis makes food in green leaves using sunlight water and carbon dioxide\nthe mitochondria is where the cell makes energy\nnewton gave three laws of motion\n",
+    "kiran_1b.txt": "user when does the wifi password change assistant every monday\nuser when is the warden office open assistant from 9 am to 5 pm\nthe hostel wifi password changes every monday\nthe warden office is open from 9 am to 5 pm\n"
+   },
+   "tests": [
+    {
+     "in": "16\n32\ngodavari-ai/nila-3b\nwhen does the library open",
+     "out": "Device: cuda, format: float16 (7.2 GB)\nAnswer: the library opens at 8 am"
+    },
+    {
+     "in": "8\n32\nkrishna-labs/kavya-8b\nwhen does the canteen open",
+     "out": "Device: cuda, format: 4bit (4.8 GB)\nAnswer: the canteen opens at 7 am"
+    },
+    {
+     "in": "0\n16\ntara-research/tara-13b\nwho gave the laws of motion",
+     "out": "Device: cpu, format: int8 (15.6 GB)\nAnswer: newton gave three laws of motion"
+    },
+    {
+     "in": "0\n8\ndeccan-nlp/megha-70b\nwhat is photosynthesis",
+     "out": "Cannot run deccan-nlp/megha-70b on this computer"
+    },
+    {
+     "in": "0\n4\nkiran-ai/kiran-1b\nwhen does the wifi password change",
+     "out": "Device: cpu, format: int8 (1.2 GB)\nAnswer: every monday"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nila-3B fits the 16 GB GPU in float16."
+    },
+    {
+     "test": 1,
+     "why": "Kavya-8B in 4bit (4.8 GB) is the only way onto an 8 GB GPU."
+    },
+    {
+     "test": 2,
+     "why": "No GPU at all: Tara-13B runs on the CPU in int8 (15.6 GB of the 16 GB RAM), slowly, but it runs."
+    }
+   ],
+   "hints": {
+    "idea": "One list of tries in order: (device, format, bytes, memory available). Stop at the first that fits.",
+    "approach": "TRIES = [(\"cuda\", \"float16\", 2, gpu), (\"cuda\", \"int8\", 1, gpu), (\"cuda\", \"4bit\", 0.5, gpu), (\"cpu\", \"int8\", 1, ram), (\"cpu\", \"4bit\", 0.5, ram)].",
+    "outline": "choice = next((t for t in TRIES if PARAMS[id] * t[2] * 1.2 <= t[3]), None); if choice is None: cannot run; else print device and run the model"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four lines.",
+     "Build the list of tries in order.",
+     "Find the first try whose need fits its memory.",
+     "If none, print Cannot run ... and stop.",
+     "Else print the device line, load the model, generate and print the answer."
+    ],
+    "why": "transformers makes the same choice with device_map=\"auto\" and a quantization setting: GPU first, smaller formats when needed, the CPU as the last, slow choice."
+   },
+   "solution": {
+    "python": "from textgen import Tokenizer, Model, PARAMS\n\ngpu = float(input())\nram = float(input())\nmodel_id = input()\nquestion = input()\nTRIES = [(\"cuda\", \"float16\", 2, gpu), (\"cuda\", \"int8\", 1, gpu), (\"cuda\", \"4bit\", 0.5, gpu),\n         (\"cpu\", \"int8\", 1, ram), (\"cpu\", \"4bit\", 0.5, ram)]\nchoice = None\nfor device, fmt, b, room in TRIES:\n    need = PARAMS[model_id] * b * 1.2\n    if need <= room:\n        choice = (device, fmt, need)\n        break\nif choice is None:\n    print(f\"Cannot run {model_id} on this computer\")\nelse:\n    device, fmt, need = choice\n    print(f\"Device: {device}, format: {fmt} ({need:.1f} GB)\")\n    tok = Tokenizer.from_pretrained(model_id)\n    model = Model.from_pretrained(model_id)\n    ids = tok.encode(f\"user {question} assistant\")\n    new = model.generate(ids, max_new_tokens=15)[len(ids):]\n    print(f\"Answer: {tok.decode(new, skip_special_tokens=True)}\")\n"
+   },
+   "starter": {
+    "python": "from textgen import Tokenizer, Model, PARAMS\n\ngpu = float(input())\nram = float(input())\nmodel_id = input()\nquestion = input()\n# choose the device and the format, then run the model\n"
+   },
+   "mistake": {
+    "text": "Trying the CPU before the smaller GPU formats.",
+    "why": "A 4bit model on the GPU is far faster than an int8 model on the CPU; keep the GPU tries first."
+   }
+  },
+  {
+   "id": "ge-9-2-q11",
+   "display": "Assignment 9.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A local chat with a token budget",
+   "prompt": "Join 2.2, 5.2 and 9.2. history.json is a chat so far (a list of messages with role and content; the first is the system message). model.txt has the model id.\nThe input has two lines: the most prompt tokens allowed and a new question.\nThe prompt is one line per message, role then a space then content, then a line user <question>, then a line assistant. Count its tokens with the model's tokenizer. While it is over the limit and there is an old turn left, drop the oldest turn (its user and its assistant message); never drop the system message or the new question.\nPrint Kept turns: k of n, Prompt tokens: t, then Answer: and the new words (at most 15 new tokens, no special tokens). If even with no old turns the prompt is too long, print only Question too long for this model.",
+   "files": {
+    "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+    "nila_3b.txt": "user when does the gate close assistant the hostel gate closes at 9 pm\nuser what is the mess fee assistant the mess fee is 3500 rupees per month\nuser when does the library open assistant the library opens at 8 am\nuser how much is the bus pass assistant the bus pass costs 9000 rupees per year\nuser when do i get the hall ticket assistant 5 days before the first exam\nthe library opens at 8 am and closes at 8 pm on working days\nthe hostel gate closes at 9 pm and late students sign the register\nthe mess fee is 3500 rupees per month paid before the 5th\nthe bus pass costs 9000 rupees per year\nthe exam hall ticket comes 5 days before the first exam\n",
+    "history.json": "[\n {\n  \"role\": \"system\",\n  \"content\": \"You answer hostel questions in short.\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"when does the library open\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"the library opens at 8 am\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"how much is the bus pass\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"the bus pass costs 9000 rupees per year\"\n }\n]\n",
+    "model.txt": "godavari-ai/nila-3b\n"
+   },
+   "tests": [
+    {
+     "in": "60\nwhen does the gate close",
+     "out": "Kept turns: 2 of 2\nPrompt tokens: 43\nAnswer: the hostel gate closes at 9 pm"
+    },
+    {
+     "in": "20\nwhat is the mess fee",
+     "out": "Kept turns: 0 of 2\nPrompt tokens: 14\nAnswer: the mess fee is 3500 rupees per month"
+    },
+    {
+     "in": "35\nwho signs the lab record",
+     "out": "Kept turns: 1 of 3\nPrompt tokens: 24\nAnswer: the lab teacher signs it every week",
+     "files": {
+      "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+      "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+      "history.json": "[\n {\n  \"role\": \"system\",\n  \"content\": \"Short answers only.\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"who signs the lab record\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"the lab teacher signs it every week\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"when is the ground open\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"from 6 am to 9 am for students\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"when does the canteen open\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"the canteen opens at 7 am\"\n }\n]\n",
+      "model.txt": "krishna-labs/kavya-8b\n"
+     }
+    },
+    {
+     "in": "8\nwhen does the gate close",
+     "out": "Question too long for this model."
+    },
+    {
+     "in": "12\nwhat is in the placement test",
+     "out": "Kept turns: 0 of 3\nPrompt tokens: 12\nAnswer: an aptitude round and a coding round",
+     "files": {
+      "textgen.py": "# Practice stand-in for the transformers library (not the real one). Nothing is downloaded.\n# A practice model \"learned\" from a small text file: godavari-ai/nila-3b learned from nila_3b.txt.\n# Tokens here are lowercase words; real tokenizers cut words into smaller pieces.\nimport re\n\nSPECIAL = [\"<pad>\", \"<unk>\", \"<eos>\"]   # ids 0, 1, 2\nPARAMS = {\"godavari-ai/nila-3b\": 3.0, \"krishna-labs/kavya-8b\": 8.0, \"tara-research/tara-13b\": 13.0,\n          \"deccan-nlp/megha-70b\": 70.0, \"kiran-ai/kiran-1b\": 1.0}   # parameters, in billions\n_clock = [0.0]\n\n\ndef _text(model_id):\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".txt\", encoding=\"utf-8\") as f:\n        return [re.findall(r\"[a-z0-9]+\", line.lower()) for line in f if line.strip()]\n\n\ndef seconds():\n    \"\"\"Practice clock: seconds spent so far. Loading a model costs 2 s per billion parameters;\n    each new token costs 0.1 s.\"\"\"\n    return round(_clock[0], 2)\n\n\nclass Tokenizer:\n    def __init__(self, vocab):\n        self.vocab = vocab                      # a dict: word to id\n        self.words = {i: w for w, i in vocab.items()}\n        self.eos_token_id = 2\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        vocab = {w: i for i, w in enumerate(SPECIAL)}\n        for line in _text(model_id):\n            for w in line:\n                vocab.setdefault(w, len(vocab))\n        return cls(vocab)\n\n    def encode(self, text):\n        \"\"\"Text to a list of token ids. A word the tokenizer never saw becomes 1 (<unk>).\"\"\"\n        return [self.vocab.get(w, 1) for w in re.findall(r\"[a-z0-9]+\", text.lower())]\n\n    def decode(self, ids, skip_special_tokens=False):\n        \"\"\"Token ids back to text, words joined by spaces.\"\"\"\n        words = [self.words.get(i, \"<unk>\") for i in ids]\n        if skip_special_tokens:\n            words = [w for w in words if w not in SPECIAL]\n        return \" \".join(words)\n\n\nclass Model:\n    def __init__(self, model_id, train):\n        self.model_id = model_id\n        self.train = train\n\n    @classmethod\n    def from_pretrained(cls, model_id):\n        tok = Tokenizer.from_pretrained(model_id)\n        train = []\n        for line in _text(model_id):\n            train += [tok.vocab[w] for w in line] + [2]\n        _clock[0] += 2 * PARAMS.get(model_id, 1.0)\n        return cls(model_id, train)\n\n    def _next(self, ids):\n        for n in range(8, 0, -1):\n            if len(ids) < n:\n                continue\n            tail = ids[-n:]\n            for i in range(len(self.train) - n):\n                if self.train[i:i + n] == tail:\n                    return self.train[i + n]\n        return 2\n\n    def generate(self, ids, max_new_tokens=20):\n        \"\"\"The prompt ids plus the new ids, one token at a time, greedy: it stops after <eos> (2)\n        or after max_new_tokens new tokens.\"\"\"\n        out = list(ids)\n        for _ in range(max_new_tokens):\n            nxt = self._next(out)\n            out.append(nxt)\n            _clock[0] += 0.1\n            if nxt == 2:\n                break\n        return out\n\n\ndef pipeline(task, model):\n    \"\"\"Tokenizer, model and decode in one call, like transformers.pipeline.\n    gen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\n    gen(\"the gate closes at\", max_new_tokens=5) gives [{\"generated_text\": \"the gate closes at 9 pm\"}].\"\"\"\n    if task != \"text-generation\":\n        raise ValueError(\"This practice pipeline runs only the text-generation task\")\n    tok = Tokenizer.from_pretrained(model)\n    m = Model.from_pretrained(model)\n\n    def run(text, max_new_tokens=20):\n        ids = m.generate(tok.encode(text), max_new_tokens=max_new_tokens)\n        return [{\"generated_text\": tok.decode(ids, skip_special_tokens=True)}]\n    return run\n",
+      "kavya_8b.txt": "user when does the canteen open assistant the canteen opens at 7 am\nuser what is in the placement test assistant an aptitude round and a coding round\nuser when is the ground open assistant from 6 am to 9 am for students\nuser who signs the lab record assistant the lab teacher signs it every week\nthe college canteen opens at 7 am and closes at 7 pm\nthe sports ground is open from 6 am to 9 am for students\nthe placement test has an aptitude round and a coding round\nthe lab record must be signed every week by the lab teacher\n",
+      "history.json": "[\n {\n  \"role\": \"system\",\n  \"content\": \"Short answers only.\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"who signs the lab record\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"the lab teacher signs it every week\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"when is the ground open\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"from 6 am to 9 am for students\"\n },\n {\n  \"role\": \"user\",\n  \"content\": \"when does the canteen open\"\n },\n {\n  \"role\": \"assistant\",\n  \"content\": \"the canteen opens at 7 am\"\n }\n]\n",
+      "model.txt": "krishna-labs/kavya-8b\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "60 tokens are enough for the whole chat: nothing is dropped."
+    },
+    {
+     "test": 1,
+     "why": "With 20 tokens both old turns go; the system message and the question stay."
+    },
+    {
+     "test": 2,
+     "why": "Kavya-8B's chat has 3 old turns; 35 tokens keep the newest one only."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the system message and the old turns apart; old turns are pairs of messages.",
+    "approach": "turns = [history[i:i + 2] for i in range(1, len(history), 2)]; build the prompt from system + the kept turns + the question.",
+    "outline": "def build(kept): lines = [system] + every message of kept + [f\"user {q}\", \"assistant\"]; while len(tok.encode(build(kept))) > limit and kept: kept = kept[1:]"
+   },
+   "tutorial": {
+    "steps": [
+     "Read model.txt, history.json and the two input lines; load the tokenizer and the model.",
+     "Split the history into the system message and a list of turns (pairs).",
+     "Write build(kept) that makes the prompt text.",
+     "Drop the oldest turn while the prompt is over the limit and turns are left.",
+     "If it is still over, print the too-long line; else print the counts and generate the answer."
+    ],
+    "why": "A local model has a small context window, so chat apps on open models must trim, just like 5.2. Counting with the model's own tokenizer (9.2) makes the count exact for that model."
+   },
+   "solution": {
+    "python": "import json\nfrom textgen import Tokenizer, Model\n\nwith open(\"model.txt\", encoding=\"utf-8\") as f:\n    model_id = f.read().strip()\nwith open(\"history.json\", encoding=\"utf-8\") as f:\n    history = json.load(f)\nlimit = int(input())\nquestion = input()\ntok = Tokenizer.from_pretrained(model_id)\nmodel = Model.from_pretrained(model_id)\n\nsystem = history[0]\nturns = [history[i:i + 2] for i in range(1, len(history), 2)]\n\n\ndef build(kept):\n    lines = [f\"{system['role']} {system['content']}\"]\n    for turn in kept:\n        for m in turn:\n            lines.append(f\"{m['role']} {m['content']}\")\n    lines += [f\"user {question}\", \"assistant\"]\n    return \"\\n\".join(lines)\n\n\nkept = turns\nwhile len(tok.encode(build(kept))) > limit and kept:\n    kept = kept[1:]\nids = tok.encode(build(kept))\nif len(ids) > limit:\n    print(\"Question too long for this model.\")\nelse:\n    print(f\"Kept turns: {len(kept)} of {len(turns)}\")\n    print(f\"Prompt tokens: {len(ids)}\")\n    new = model.generate(ids, max_new_tokens=15)[len(ids):]\n    print(f\"Answer: {tok.decode(new, skip_special_tokens=True)}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom textgen import Tokenizer, Model\n\nwith open(\"model.txt\", encoding=\"utf-8\") as f:\n    model_id = f.read().strip()\nwith open(\"history.json\", encoding=\"utf-8\") as f:\n    history = json.load(f)\nlimit = int(input())\nquestion = input()\n# build the prompt, trim old turns to the limit, then answer\n"
+   },
+   "mistake": {
+    "text": "Dropping single messages, or the system message, to save tokens.",
+    "why": "Dropping one message leaves an answer without its question; dropping the system message loses the bot's rules. Drop whole old turns only."
+   }
+  }
+ ]
+}

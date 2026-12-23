@@ -1,0 +1,978 @@
+{
+ "lesson": "ge-10-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A Space: the files (README card, app.py, requirements.txt) and the settings (secrets, variables, hardware) go up; the Space installs, starts the app and gives it a web address."
+  },
+  "example": "Ravi's college fest website ran only on his laptop, so nobody else could open it. Putting it on a hosting server, with the right files and settings, let the whole college use it.",
+  "name": "Deploying to Hugging Face Spaces",
+  "definition": "Putting an app on a Hugging Face Space: files that say how to install and start it, keys as hidden secrets, and hardware that fits.",
+  "usedIn": "Sharing a demo, a class project, a chatbot or a RAG bot with a public link, without running your own server."
+ },
+ "questions": [
+  {
+   "id": "ge-10-2-q1",
+   "display": "10.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read the Space card",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nA Space's README.md starts with a card between two lines of ---, one key: value per line. It tells the Space how to run the app.\nRead the card of README.md into a dict (split each line at the first \": \"). Print the Space name, then title:, sdk: and app_file: with their values, one per line. A card with no app_file uses app.py, so then print app_file: app.py (default).",
+   "files": {
+    "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "asha/doubt-desk\ntitle: Doubt Desk\nsdk: streamlit\napp_file: app.py"
+    },
+    {
+     "in": "",
+     "out": "priya/library-helper\ntitle: Library Helper\nsdk: gradio\napp_file: app.py (default)",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ravi/notice-bot\ntitle: Notice Bot\nsdk: streamlit\napp_file: main.py",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "meena/exam-bot\ntitle: Exam Bot\nsdk: docker\napp_file: server.py",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/exam-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Exam Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: server.py\\npinned: false\\n---\\nExam Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"server.py\": \"import os\\nimport json\\n\\nPORT = int(os.environ.get(\\\"PORT\\\", \\\"7860\\\"))\\nprint(\\\"Listening on\\\", PORT)\\n\",\n  \"requirements.txt\": \"\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"PORT\": \"7860\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kiran/fee-bot\ntitle: Fee Bot\nsdk: streamlit\napp_file: app.py",
+     "files": {
+      "space.json": "{\n \"name\": \"kiran/fee-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Fee Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nFee Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = \\\"sk-live-4f9a2b7c1d\\\"\\nMODEL = \\\"mini-chat\\\"\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A Streamlit Space whose app is app.py."
+    },
+    {
+     "test": 1,
+     "why": "This card has no app_file line: the Space looks for app.py, so say it is the default."
+    },
+    {
+     "test": 2,
+     "why": "Here the card says main.py: the Space will run that file."
+    }
+   ],
+   "hints": {
+    "idea": "The card is the lines between the first --- and the next ---.",
+    "approach": "lines = text.split(\"\\n\"); end = lines.index(\"---\", 1) finds the second ---; the card is lines[1:end].",
+    "outline": "card = {}; for line in lines[1:end]: key, value = line.split(\": \", 1); card[key] = value. Then print, with card.get(\"app_file\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Load space.json and take text = data[\"files\"][\"README.md\"].",
+     "Split it into lines and find the second --- with lines.index(\"---\", 1).",
+     "Turn each card line into a key and a value with split(\": \", 1).",
+     "Print the name, title, sdk and app_file (or app.py (default))."
+    ],
+    "why": "The card is the Space's settings in text: sdk says Streamlit, Gradio or Docker, and app_file says which file to start. A typo here is the most common reason a new Space shows an error before your code even runs."
+   },
+   "solution": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nlines = data[\"files\"][\"README.md\"].split(\"\\n\")\nend = lines.index(\"---\", 1)\ncard = {}\nfor line in lines[1:end]:\n    key, value = line.split(\": \", 1)\n    card[key] = value\nprint(data[\"name\"])\nprint(\"title:\", card[\"title\"])\nprint(\"sdk:\", card[\"sdk\"])\nif \"app_file\" in card:\n    print(\"app_file:\", card[\"app_file\"])\nelse:\n    print(\"app_file: app.py (default)\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nprint(data[\"name\"])\n# read the card of README.md\n"
+   },
+   "mistake": {
+    "text": "Reading every line of README.md as key: value.",
+    "why": "The text after the card is a normal description and has no \": \", so split fails. Read only the lines between the two ---."
+   }
+  },
+  {
+   "id": "ge-10-2-q2",
+   "display": "10.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Is the app file there?",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nThe Space starts the file named by app_file in the README card (app.py when the card has none). Read the card as in 10.2.1.\nIf that file is in files, print OK: and the file name. Else print Missing: and the file name, then Files: and the names of all files, sorted, joined by a comma and a space.",
+   "files": {
+    "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "OK: app.py"
+    },
+    {
+     "in": "",
+     "out": "Missing: main.py\nFiles: README.md, app.py, config.yaml, requirements.txt",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "OK: app.py",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "OK: server.py",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/exam-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Exam Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: server.py\\npinned: false\\n---\\nExam Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"server.py\": \"import os\\nimport json\\n\\nPORT = int(os.environ.get(\\\"PORT\\\", \\\"7860\\\"))\\nprint(\\\"Listening on\\\", PORT)\\n\",\n  \"requirements.txt\": \"\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"PORT\": \"7860\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing: App.py\nFiles: README.md, app.py, requirements.txt",
+     "files": {
+      "space.json": "{\n \"name\": \"sai/marks-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Marks Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: App.py\\npinned: false\\n---\\nMarks Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "app.py is in the Space: OK."
+    },
+    {
+     "test": 1,
+     "why": "The card says main.py, but the code is in app.py: the Space would fail to start. The file list shows what is there."
+    },
+    {
+     "test": 2,
+     "why": "No app_file line: the default app.py is there."
+    }
+   ],
+   "hints": {
+    "idea": "Get the file name from the card (or the default), then check it with in on the files dict.",
+    "approach": "app_file = card.get(\"app_file\", \"app.py\").",
+    "outline": "if app_file in data[\"files\"]: print(\"OK:\", app_file) else: print(\"Missing:\", app_file); print(\"Files: \" + \", \".join(sorted(data[\"files\"])))"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the card as in 10.2.1.",
+     "app_file = card.get(\"app_file\", \"app.py\").",
+     "Check app_file in data[\"files\"].",
+     "When it is missing, print the sorted file names so the mistake is easy to see."
+    ],
+    "why": "File names are case-sensitive on a server: App.py and app.py are different files. Your laptop may not care, the Space does."
+   },
+   "solution": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nlines = data[\"files\"][\"README.md\"].split(\"\\n\")\ncard = dict(line.split(\": \", 1) for line in lines[1:lines.index(\"---\", 1)])\napp_file = card.get(\"app_file\", \"app.py\")\nif app_file in data[\"files\"]:\n    print(\"OK:\", app_file)\nelse:\n    print(\"Missing:\", app_file)\n    print(\"Files: \" + \", \".join(sorted(data[\"files\"])))\n"
+   },
+   "starter": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nif \"app.py\" in data[\"files\"]:\n    print(\"OK: app.py\")\n"
+   },
+   "mistake": {
+    "text": "Always checking for app.py.",
+    "why": "The card can name another file. Read app_file from the card, and use app.py only when it is missing."
+   }
+  },
+  {
+   "id": "ge-10-2-q3",
+   "display": "10.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pin every requirement",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nThe Space installs the packages in requirements.txt. A line pinned with == (like pypdf==5.1.0) installs the same version every time. Skip blank lines and lines starting with #.\nFor each other line, in order, print the line and pinned or NOT pinned. Then print Pinned: p of n. If requirements.txt has no packages, print No packages listed.",
+   "files": {
+    "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "streamlit NOT pinned\npyyaml==6.0.2 pinned\npillow>=10.0 NOT pinned\nPinned: 1 of 3"
+    },
+    {
+     "in": "",
+     "out": "streamlit==1.40.0 pinned\npypdf==5.1.0 pinned\nPinned: 2 of 2",
+     "files": {
+      "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gradio==5.4.0 pinned\nnumpy NOT pinned\nscikit-learn==1.5.2 pinned\nPinned: 2 of 3",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No packages listed",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/exam-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Exam Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: server.py\\npinned: false\\n---\\nExam Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"server.py\": \"import os\\nimport json\\n\\nPORT = int(os.environ.get(\\\"PORT\\\", \\\"7860\\\"))\\nprint(\\\"Listening on\\\", PORT)\\n\",\n  \"requirements.txt\": \"\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"PORT\": \"7860\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "streamlit==1.40.0 pinned\npypdf NOT pinned\nnumpy>=2.0 NOT pinned\nPinned: 1 of 3",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/quiz\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Quiz\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nQuiz answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"requirements.txt\": \"# ui\\nstreamlit==1.40.0\\n\\npypdf\\nnumpy>=2.0\\n  \\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "streamlit has no version and pillow>=10.0 can change: only pyyaml is pinned. The # line is a comment."
+    },
+    {
+     "test": 1,
+     "why": "Both lines are pinned."
+    },
+    {
+     "test": 2,
+     "why": "numpy has no version, so a new release could break the app one day."
+    }
+   ],
+   "hints": {
+    "idea": "Only == pins one exact version; >= still lets a new version in.",
+    "approach": "for line in text.split(\"\\n\"): line = line.strip(); skip if not line or line.startswith(\"#\").",
+    "outline": "packages = [...]; for p in packages: print(p, \"pinned\" if \"==\" in p else \"NOT pinned\"); then the count, or No packages listed."
+   },
+   "tutorial": {
+    "steps": [
+     "Take data[\"files\"][\"requirements.txt\"] and split it into lines.",
+     "Strip each line and keep only real package lines.",
+     "Print each with pinned or NOT pinned.",
+     "Print the count, or No packages listed when the list is empty."
+    ],
+    "why": "A Space can rebuild at any time. Unpinned packages mean a working app may break next month when a library changes. Pin the versions you tested on your laptop."
+   },
+   "solution": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\npackages = []\nfor line in data[\"files\"][\"requirements.txt\"].split(\"\\n\"):\n    line = line.strip()\n    if line and not line.startswith(\"#\"):\n        packages.append(line)\nif not packages:\n    print(\"No packages listed\")\nelse:\n    pinned = 0\n    for p in packages:\n        if \"==\" in p:\n            pinned += 1\n            print(p, \"pinned\")\n        else:\n            print(p, \"NOT pinned\")\n    print(f\"Pinned: {pinned} of {len(packages)}\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nlines = data[\"files\"][\"requirements.txt\"].split(\"\\n\")\nfor line in lines:\n    print(line, \"pinned\" if \"=\" in line else \"NOT pinned\")\n"
+   },
+   "mistake": {
+    "text": "Checking for = in place of ==.",
+    "why": ">= also has an =, but it is not a pin: pillow>=10.0 installs whatever is newest."
+   }
+  },
+  {
+   "id": "ge-10-2-q4",
+   "display": "10.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "No keys in the code",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nA public Space's files can be read by anyone. Check every file whose name ends in .py, in sorted order of name. A line leaks a key when it has a text in quotes that starts with sk- or hf_: it contains \"sk-, 'sk-, \"hf_ or 'hf_.\nFor each such line print the file name, line and its number (from 1), then : key in code, like app.py line 4: key in code. Then print Leaks: and how many. If there are none, print only No keys in the code.",
+   "files": {
+    "space.json": "{\n \"name\": \"kiran/fee-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Fee Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nFee Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = \\\"sk-live-4f9a2b7c1d\\\"\\nMODEL = \\\"mini-chat\\\"\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "app.py line 5: key in code\nLeaks: 1"
+    },
+    {
+     "in": "",
+     "out": "No keys in the code",
+     "files": {
+      "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "app.py line 9: key in code\nLeaks: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rag.py line 3: key in code\nLeaks: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"asha/mess-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Mess Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nMess Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\n\\nTOKEN = 'hf_secret_abc123'\\n\\n\\ndef answer(q, key, model):\\n    return 'ok'\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.txt\": \"KEY = \\\"sk-not-code\\\"\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No keys in the code",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Line 5 of app.py has a key written in the code: anyone who opens the Space sees it."
+    },
+    {
+     "test": 1,
+     "why": "This app reads the key from os.environ: no leak."
+    },
+    {
+     "test": 2,
+     "why": "The key is read from os.environ, fine, but a backup hf_ token in single quotes is written in the code."
+    }
+   ],
+   "hints": {
+    "idea": "Look only at .py files, and look for the start of a key inside quotes.",
+    "approach": "any(mark in line for mark in ('\"sk-', \"'sk-\", '\"hf_', \"'hf_\")).",
+    "outline": "for name in sorted(files): if name.endswith(\".py\"): for number, line in enumerate(files[name].split(\"\\n\"), start=1): if leak: print and count. Then Leaks: or No keys in the code."
+   },
+   "tutorial": {
+    "steps": [
+     "Load space.json and go over sorted(data[\"files\"]).",
+     "Skip names that do not end in .py.",
+     "Number the lines with enumerate(..., start=1) and test each for the four marks.",
+     "Print each leak and count them; print the total, or No keys in the code."
+    ],
+    "why": "A key in the code is the costliest deploy mistake: bots scan public code for keys and use them within minutes, on your bill. A key belongs in the Space's Secrets, and the code reads it with os.environ."
+   },
+   "solution": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nmarks = ('\"sk-', \"'sk-\", '\"hf_', \"'hf_\")\nleaks = 0\nfor name in sorted(data[\"files\"]):\n    if not name.endswith(\".py\"):\n        continue\n    for number, line in enumerate(data[\"files\"][name].split(\"\\n\"), start=1):\n        if any(mark in line for mark in marks):\n            print(f\"{name} line {number}: key in code\")\n            leaks += 1\nif leaks:\n    print(\"Leaks:\", leaks)\nelse:\n    print(\"No keys in the code\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nfor number, line in enumerate(data[\"files\"][\"app.py\"].split(\"\\n\")):\n    if '\"sk-' in line:\n        print(f\"app.py line {number}: key in code\")\n"
+   },
+   "mistake": {
+    "text": "Checking only app.py.",
+    "why": "A key in rag.py or any helper file is just as public. Check every .py file."
+   }
+  },
+  {
+   "id": "ge-10-2-q5",
+   "display": "10.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the missing packages",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nIf the code imports a package that requirements.txt does not list, the Space fails with ModuleNotFoundError. Find the imports of every .py file: lines that start with import x or from x import (take the part before the first dot: sklearn.metrics gives sklearn).\nSkip modules in stdlib.txt (the standard library) and modules that are a .py file of the Space (rag for rag.py). names.json maps an import name to its package name when they differ (sklearn to scikit-learn); else the package name is the import name. A requirement line's name is the part before ==, >=, <= or ~=, lowercase.\nPrint each missing package, sorted, as Missing: name. If none, print All imports are in requirements.txt.",
+   "files": {
+    "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n",
+    "names.json": "{\n \"sklearn\": \"scikit-learn\",\n \"PIL\": \"pillow\",\n \"yaml\": \"pyyaml\",\n \"dotenv\": \"python-dotenv\",\n \"cv2\": \"opencv-python\"\n}\n",
+    "stdlib.txt": "os\njson\nre\nmath\ntime\nrandom\ncsv\ncollections\nitertools\nfunctools\ndatetime\npathlib\ntyping\nsys\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "All imports are in requirements.txt"
+    },
+    {
+     "in": "",
+     "out": "Missing: python-dotenv",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n",
+      "names.json": "{\n \"sklearn\": \"scikit-learn\",\n \"PIL\": \"pillow\",\n \"yaml\": \"pyyaml\",\n \"dotenv\": \"python-dotenv\",\n \"cv2\": \"opencv-python\"\n}\n",
+      "stdlib.txt": "os\njson\nre\nmath\ntime\nrandom\ncsv\ncollections\nitertools\nfunctools\ndatetime\npathlib\ntyping\nsys\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "All imports are in requirements.txt",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n",
+      "names.json": "{\n \"sklearn\": \"scikit-learn\",\n \"PIL\": \"pillow\",\n \"yaml\": \"pyyaml\",\n \"dotenv\": \"python-dotenv\",\n \"cv2\": \"opencv-python\"\n}\n",
+      "stdlib.txt": "os\njson\nre\nmath\ntime\nrandom\ncsv\ncollections\nitertools\nfunctools\ndatetime\npathlib\ntyping\nsys\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing: pypdf",
+     "files": {
+      "space.json": "{\n \"name\": \"kiran/fee-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Fee Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nFee Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = \\\"sk-live-4f9a2b7c1d\\\"\\nMODEL = \\\"mini-chat\\\"\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n",
+      "names.json": "{\n \"sklearn\": \"scikit-learn\",\n \"PIL\": \"pillow\",\n \"yaml\": \"pyyaml\",\n \"dotenv\": \"python-dotenv\",\n \"cv2\": \"opencv-python\"\n}\n",
+      "stdlib.txt": "os\njson\nre\nmath\ntime\nrandom\ncsv\ncollections\nitertools\nfunctools\ndatetime\npathlib\ntyping\nsys\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "All imports are in requirements.txt",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/exam-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Exam Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: server.py\\npinned: false\\n---\\nExam Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"server.py\": \"import os\\nimport json\\n\\nPORT = int(os.environ.get(\\\"PORT\\\", \\\"7860\\\"))\\nprint(\\\"Listening on\\\", PORT)\\n\",\n  \"requirements.txt\": \"\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"PORT\": \"7860\"\n  }\n }\n}\n",
+      "names.json": "{\n \"sklearn\": \"scikit-learn\",\n \"PIL\": \"pillow\",\n \"yaml\": \"pyyaml\",\n \"dotenv\": \"python-dotenv\",\n \"cv2\": \"opencv-python\"\n}\n",
+      "stdlib.txt": "os\njson\nre\nmath\ntime\nrandom\ncsv\ncollections\nitertools\nfunctools\ndatetime\npathlib\ntyping\nsys\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "app.py imports rag, which is a file of the Space, so it is not a package. pypdf and streamlit are both listed."
+    },
+    {
+     "test": 1,
+     "why": "sklearn is listed as scikit-learn, but the code also needs python-dotenv, which is missing."
+    },
+    {
+     "test": 2,
+     "why": "yaml is the import name of pyyaml, and PIL of pillow: both are listed, so nothing is missing."
+    }
+   ],
+   "hints": {
+    "idea": "Collect three sets: the imported modules, the local modules, the required package names. Missing = what is imported, minus stdlib and local, mapped to package names, minus required.",
+    "approach": "re.match(r\"(?:from|import)\\s+([A-Za-z_]\\w*)\", line.strip()) gives the top module of an import line.",
+    "outline": "imports = set(); for each .py file, each line: m = re.match(...); add m.group(1). local = {n[:-3] for n in files if n.endswith(\".py\")}. needed = {names.get(m, m).lower() for m in imports - stdlib - local}. required = {re.split(\"==|>=|<=|~=\", l)[0].strip().lower() ...}"
+   },
+   "tutorial": {
+    "steps": [
+     "Load space.json, names.json and the set of stdlib.txt lines.",
+     "Find the top module of every import line in every .py file.",
+     "Remove standard library modules and the Space's own modules.",
+     "Map each to its package name with names.get(module, module).",
+     "Read the required names from requirements.txt and print what is missing, sorted."
+    ],
+    "why": "It works on my laptop is usually this: the package is installed on your laptop, so you never noticed it was missing from requirements.txt. The Space starts from nothing and installs only what the file lists."
+   },
+   "solution": {
+    "python": "import json\nimport re\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    files = json.load(f)[\"files\"]\nwith open(\"names.json\", encoding=\"utf-8\") as f:\n    names = json.load(f)\nwith open(\"stdlib.txt\", encoding=\"utf-8\") as f:\n    stdlib = set(f.read().split())\n\nimports = set()\nfor name, text in files.items():\n    if name.endswith(\".py\"):\n        for line in text.split(\"\\n\"):\n            m = re.match(r\"(?:from|import)\\s+([A-Za-z_]\\w*)\", line.strip())\n            if m:\n                imports.add(m.group(1))\nlocal = {n[:-3] for n in files if n.endswith(\".py\")}\nneeded = {names.get(m, m).lower() for m in imports - stdlib - local}\nrequired = set()\nfor line in files[\"requirements.txt\"].split(\"\\n\"):\n    line = line.strip()\n    if line and not line.startswith(\"#\"):\n        required.add(re.split(r\"==|>=|<=|~=\", line)[0].strip().lower())\nmissing = sorted(needed - required)\nfor p in missing:\n    print(\"Missing:\", p)\nif not missing:\n    print(\"All imports are in requirements.txt\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport re\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    files = json.load(f)[\"files\"]\nrequired = files[\"requirements.txt\"].split()\nfor line in files[\"app.py\"].split(\"\\n\"):\n    m = re.match(r\"import\\s+(\\w+)\", line)\n    if m and m.group(1) not in required:\n        print(\"Missing:\", m.group(1))\n"
+   },
+   "mistake": {
+    "text": "Comparing import names with package names directly.",
+    "why": "import yaml needs the package pyyaml, and import PIL needs pillow. Map the names first, or every such import looks missing."
+   }
+  },
+  {
+   "id": "ge-10-2-q6",
+   "display": "10.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Secrets go in settings",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nThe code reads its settings from environment variables: os.environ[\"NAME\"], os.environ.get(\"NAME\") or os.getenv(\"NAME\") (quotes may be ' or \"). A Space sets them from settings: secrets (hidden) and variables (anyone can see them).\nFind every name the .py files read. For each, sorted, print NAME: secret, NAME: variable or NAME: MISSING. Then, for each variable (in settings order) whose name has KEY, TOKEN, SECRET or PASSWORD in it, print Warning: NAME is public, make it a secret. Last print Problems: and the number of MISSING lines plus warnings.",
+   "files": {
+    "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "LLM_API_KEY: secret\nMODEL: variable\nProblems: 0"
+    },
+    {
+     "in": "",
+     "out": "LLM_API_KEY: variable\nWarning: LLM_API_KEY is public, make it a secret\nProblems: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "HF_TOKEN: secret\nNOTES_DB: MISSING\nWarning: API_TOKEN is public, make it a secret\nProblems: 2",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Problems: 0",
+     "files": {
+      "space.json": "{\n \"name\": \"kiran/fee-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Fee Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nFee Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = \\\"sk-live-4f9a2b7c1d\\\"\\nMODEL = \\\"mini-chat\\\"\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "PORT: variable\nProblems: 0",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/exam-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Exam Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: server.py\\npinned: false\\n---\\nExam Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"server.py\": \"import os\\nimport json\\n\\nPORT = int(os.environ.get(\\\"PORT\\\", \\\"7860\\\"))\\nprint(\\\"Listening on\\\", PORT)\\n\",\n  \"requirements.txt\": \"\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"PORT\": \"7860\"\n  }\n }\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The key is a secret and MODEL a variable: 0 problems."
+    },
+    {
+     "test": 1,
+     "why": "LLM_API_KEY is set, but as a public variable: anyone can read it in the settings, so it gets a warning."
+    },
+    {
+     "test": 2,
+     "why": "NOTES_DB is read by the code but set nowhere: the app gets None. API_TOKEN is a public variable with TOKEN in its name."
+    }
+   ],
+   "hints": {
+    "idea": "One regular expression finds all three ways of reading a variable.",
+    "approach": "re.findall(r\"(?:environ\\[|environ\\.get\\(|getenv\\()\\s*['\\\"](\\w+)['\\\"]\", text) gives the names.",
+    "outline": "used = set of names from all .py files; for name in sorted(used): secret / variable / MISSING; for name in variables: if any(w in name for w in (\"KEY\", \"TOKEN\", \"SECRET\", \"PASSWORD\")): warn."
+   },
+   "tutorial": {
+    "steps": [
+     "Load space.json; take settings[\"secrets\"] and settings[\"variables\"].",
+     "Collect every name the .py files read with re.findall.",
+     "Print each sorted name as secret, variable or MISSING, and count the missing ones.",
+     "Warn for variables that look like keys, and count them too.",
+     "Print Problems: and the total."
+    ],
+    "why": "On a Space, Secrets are hidden even from people who can see the code; Variables are shown on the settings page. Both reach your code the same way, through os.environ, so the code never changes between your laptop and the Space."
+   },
+   "solution": {
+    "python": "import json\nimport re\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nsecrets = data[\"settings\"][\"secrets\"]\nvariables = data[\"settings\"][\"variables\"]\nused = set()\nfor name, text in data[\"files\"].items():\n    if name.endswith(\".py\"):\n        used |= set(re.findall(r\"(?:environ\\[|environ\\.get\\(|getenv\\()\\s*['\\\"](\\w+)['\\\"]\", text))\nproblems = 0\nfor name in sorted(used):\n    if name in secrets:\n        print(f\"{name}: secret\")\n    elif name in variables:\n        print(f\"{name}: variable\")\n    else:\n        print(f\"{name}: MISSING\")\n        problems += 1\nfor name in variables:\n    if any(word in name for word in (\"KEY\", \"TOKEN\", \"SECRET\", \"PASSWORD\")):\n        print(f\"Warning: {name} is public, make it a secret\")\n        problems += 1\nprint(\"Problems:\", problems)\n"
+   },
+   "starter": {
+    "python": "import json\nimport re\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nsecrets = data[\"settings\"][\"secrets\"]\nused = re.findall(r'environ\\[\"(\\w+)\"\\]', data[\"files\"][\"app.py\"])\nfor name in used:\n    print(f\"{name}: secret\" if name in secrets else f\"{name}: MISSING\")\n"
+   },
+   "mistake": {
+    "text": "Saving an API key as a Variable because it is easier.",
+    "why": "Variables are shown to everyone who opens the Space settings page. A key must be a Secret: same os.environ in the code, but hidden."
+   }
+  },
+  {
+   "id": "ge-10-2-q7",
+   "display": "10.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pick the hardware",
+   "prompt": "A Space runs on the hardware you pick in settings; bigger hardware costs more per hour (hardware.csv: name, memory_gb, price_per_hour in rupees; made-up prices). The input has three lines: a model's size in billions of parameters (a decimal), its bits per parameter (16, 8 or 4) and the hours a day the Space is awake.\nThe memory it needs, as in 9.2: billions x bytes per parameter x 1.2 GB, where bytes per parameter = bits / 8 (16 bits is 2 bytes, 8 is 1, 4 is 0.5). Print Needs: and the GB with 1 decimal.\nA model over 3 billion parameters is too slow on a CPU, so for it only rows whose name starts with gpu count. Pick the cheapest such hardware with memory_gb at least the need (the earlier row on a tie). Print Hardware: and its name, then Per month: Rs and price x hours x 30, with no decimals. If no row is big enough, print No hardware fits: use a smaller or 4-bit model.",
+   "files": {
+    "hardware.csv": "name,memory_gb,price_per_hour\ncpu-basic,16,0\ncpu-upgrade,32,3\ngpu-small,16,40\ngpu-medium,24,75\ngpu-large,48,140\n"
+   },
+   "tests": [
+    {
+     "in": "7\n16\n8",
+     "out": "Needs: 16.8 GB\nHardware: gpu-medium\nPer month: Rs 18000"
+    },
+    {
+     "in": "1.5\n16\n24",
+     "out": "Needs: 3.6 GB\nHardware: cpu-basic\nPer month: Rs 0"
+    },
+    {
+     "in": "7\n4\n10",
+     "out": "Needs: 4.2 GB\nHardware: gpu-small\nPer month: Rs 12000"
+    },
+    {
+     "in": "70\n16\n2",
+     "out": "Needs: 168.0 GB\nNo hardware fits: use a smaller or 4-bit model"
+    },
+    {
+     "in": "13\n8\n12",
+     "out": "Needs: 15.6 GB\nHardware: gpu-small\nPer month: Rs 14400"
+    },
+    {
+     "in": "0.5\n8\n24",
+     "out": "Needs: 0.6 GB\nHardware: cpu-basic\nPer month: Rs 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "7 billion at 16 bits needs 16.8 GB, and a model over 3 billion needs a GPU: gpu-small has only 16 GB, so gpu-medium."
+    },
+    {
+     "test": 1,
+     "why": "1.5 billion at 16 bits needs 3.6 GB, and a small model may run on a CPU: the free machine is enough."
+    },
+    {
+     "test": 2,
+     "why": "The same 7 billion model at 4 bits needs only 4.2 GB: the small GPU is enough, at about half the price."
+    }
+   ],
+   "hints": {
+    "idea": "Filter the rows that are big enough, then take the cheapest.",
+    "approach": "fits = [r for r in rows if float(r[\"memory_gb\"]) >= need and (billions <= 3 or r[\"name\"].startswith(\"gpu\"))]; min(fits, key=lambda r: float(r[\"price_per_hour\"])) keeps the earlier row on a tie.",
+    "outline": "need = billions * (bits / 8) * 1.2; print need; if not fits: print the no-fit line; else best = min(...); print name and round(price * hours * 30)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three inputs as float, int and float.",
+     "need = billions * (bits / 8) * 1.2 (bits / 8 is the bytes per parameter); print it with :.1f.",
+     "Read hardware.csv with csv.DictReader and keep the rows that are big enough (and GPU rows only, for a model over 3 billion).",
+     "Pick the cheapest with min and a key; print its name and the monthly cost with :.0f."
+    ],
+    "why": "Hardware is the biggest line on a Space bill. Most RAG bots call an LLM API and need only the free CPU machine; running an open model yourself needs memory, and 4-bit weights can turn a costly GPU into a free CPU."
+   },
+   "solution": {
+    "python": "import csv\n\nbillions = float(input())\nbits = int(input())\nhours = float(input())\nneed = billions * (bits / 8) * 1.2  # bytes per parameter, as in 9.2\nprint(f\"Needs: {need:.1f} GB\")\nwith open(\"hardware.csv\", encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nfits = [r for r in rows if float(r[\"memory_gb\"]) >= need and (billions <= 3 or r[\"name\"].startswith(\"gpu\"))]\nif not fits:\n    print(\"No hardware fits: use a smaller or 4-bit model\")\nelse:\n    best = min(fits, key=lambda r: float(r[\"price_per_hour\"]))\n    print(\"Hardware:\", best[\"name\"])\n    print(f\"Per month: Rs {float(best['price_per_hour']) * hours * 30:.0f}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nbillions = float(input())\nbits = int(input())\nhours = float(input())\nneed = billions * bits / 8\nprint(f\"Needs: {need:.1f} GB\")\nwith open(\"hardware.csv\", encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nfor r in rows:\n    if float(r[\"memory_gb\"]) >= need:\n        print(\"Hardware:\", r[\"name\"])\n"
+   },
+   "mistake": {
+    "text": "Using only the size of the weights, billions x bytes per parameter.",
+    "why": "The model also needs memory while it runs. A model that just fits by weights crashes with Memory limit exceeded."
+   }
+  },
+  {
+   "id": "ge-10-2-q8",
+   "display": "10.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Read the build log",
+   "prompt": "When a Space fails, its log says why. build_log.txt has lines that start with [build] (installing) or [run] (starting the app). Find the first line that has Error, ERROR or Memory limit exceeded. If there is none, print Running: no errors.\nElse print Stage: build or run (from the start of that line), Error: and the line without its [build] or [run] and the space after it, then Fix: from the first rule that fits that line:\nNo module named 'x': Add x to requirements.txt\nsatisfies the requirement x: Fix the version of x in requirements.txt\nKeyError: 'X': Add X as a secret in the Space settings\nNo such file or directory: 'x': Upload x to the Space\nMemory limit exceeded: Pick bigger hardware or a smaller model",
+   "files": {
+    "build_log.txt": "[build] Step 1/4: FROM python:3.11\n[build] Step 2/4: pip install -r requirements.txt\n[build] Successfully installed streamlit-1.40.0\n[build] Step 4/4: done\n[run] Starting app.py\n[run] Traceback (most recent call last):\n[run]   File \"app.py\", line 3, in <module>\n[run] ModuleNotFoundError: No module named 'pypdf'\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Stage: run\nError: ModuleNotFoundError: No module named 'pypdf'\nFix: Add pypdf to requirements.txt"
+    },
+    {
+     "in": "",
+     "out": "Stage: build\nError: ERROR: Could not find a version that satisfies the requirement streamlit==9.9.9\nFix: Fix the version of streamlit in requirements.txt",
+     "files": {
+      "build_log.txt": "[build] Step 1/4: FROM python:3.11\n[build] Step 2/4: pip install -r requirements.txt\n[build] ERROR: Could not find a version that satisfies the requirement streamlit==9.9.9\n[build] ERROR: No matching distribution found for streamlit==9.9.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Stage: run\nError: KeyError: 'LLM_API_KEY'\nFix: Add LLM_API_KEY as a secret in the Space settings",
+     "files": {
+      "build_log.txt": "[build] Step 1/4: FROM python:3.11\n[build] Successfully installed streamlit-1.40.0 pypdf-5.1.0\n[run] Starting app.py\n[run]   File \"app.py\", line 5, in <module>\n[run]     KEY = os.environ[\"LLM_API_KEY\"]\n[run] KeyError: 'LLM_API_KEY'\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Running: no errors",
+     "files": {
+      "build_log.txt": "[build] Step 1/4: FROM python:3.11\n[build] Successfully installed streamlit-1.40.0\n[run] Starting app.py\n[run] You can now view your Streamlit app in your browser.\n[run] INFO: 3 users connected\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Stage: run\nError: Memory limit exceeded (16 GB)\nFix: Pick bigger hardware or a smaller model",
+     "files": {
+      "build_log.txt": "[build] Step 1/4: FROM python:3.11\n[build] Successfully installed transformers-4.46.0\n[run] Starting app.py\n[run] Loading model weights (16.8 GB)\n[run] Memory limit exceeded (16 GB)\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Stage: run\nError: FileNotFoundError: [Errno 2] No such file or directory: 'notes.pdf'\nFix: Upload notes.pdf to the Space",
+     "files": {
+      "build_log.txt": "[build] Step 1/4: FROM python:3.11\n[build] Successfully installed gradio-5.4.0\n[run] Starting app.py\n[run]   File \"rag.py\", line 7, in answer\n[run] FileNotFoundError: [Errno 2] No such file or directory: 'notes.pdf'\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The build worked; the app failed at start because pypdf was not installed."
+    },
+    {
+     "test": 1,
+     "why": "The build itself failed: there is no streamlit 9.9.9. Only the first ERROR line matters."
+    },
+    {
+     "test": 2,
+     "why": "The key secret was never added in the settings."
+    }
+   ],
+   "hints": {
+    "idea": "Find the first error line, then pull the name in quotes (or after requirement) out of it.",
+    "approach": "re.search(r\"'([^']+)'\", line) finds the text in single quotes. line.split(\"requirement \")[1] gives the package after requirement.",
+    "outline": "for line in lines: if \"Error\" in line or \"ERROR\" in line or \"Memory limit exceeded\" in line: break; else: print(\"Running: no errors\"). stage = line[1:line.index(\"]\")]; text = line[line.index(\"]\") + 2:]; then the rules with if/elif."
+   },
+   "tutorial": {
+    "steps": [
+     "Read build_log.txt into lines.",
+     "Find the first line with Error, ERROR or Memory limit exceeded (for ... else for the no-error case).",
+     "The stage is the word inside the first [ ]; the error text is what follows \"] \".",
+     "Check the rules in order and print the fix with the name from the line."
+    ],
+    "why": "A failed Space shows Build error or Runtime error and a long log. The first error line nearly always says what to do: a missing package, a wrong version, a missing secret, a missing file or too little memory."
+   },
+   "solution": {
+    "python": "import re\n\nwith open(\"build_log.txt\", encoding=\"utf-8\") as f:\n    lines = f.read().split(\"\\n\")\nfor line in lines:\n    if \"Error\" in line or \"ERROR\" in line or \"Memory limit exceeded\" in line:\n        break\nelse:\n    line = None\nif line is None:\n    print(\"Running: no errors\")\nelse:\n    stage = line[1:line.index(\"]\")]\n    text = line[line.index(\"]\") + 2:]\n    print(\"Stage:\", stage)\n    print(\"Error:\", text)\n    quoted = re.search(r\"'([^']+)'\", text)\n    if \"No module named\" in text:\n        print(f\"Fix: Add {quoted.group(1)} to requirements.txt\")\n    elif \"satisfies the requirement\" in text:\n        print(f\"Fix: Fix the version of {text.split('requirement ')[1].split('==')[0]} in requirements.txt\")\n    elif \"KeyError\" in text:\n        print(f\"Fix: Add {quoted.group(1)} as a secret in the Space settings\")\n    elif \"No such file or directory\" in text:\n        print(f\"Fix: Upload {quoted.group(1)} to the Space\")\n    else:\n        print(\"Fix: Pick bigger hardware or a smaller model\")\n"
+   },
+   "starter": {
+    "python": "with open(\"build_log.txt\", encoding=\"utf-8\") as f:\n    lines = f.read().split(\"\\n\")\nprint(\"Error:\", lines[-2])\n"
+   },
+   "mistake": {
+    "text": "Reading only the last line of the log.",
+    "why": "After the first error, more lines follow (a second ERROR, traceback lines). The first error line is the cause; read from the top."
+   }
+  },
+  {
+   "id": "ge-10-2-q9",
+   "display": "10.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken deploy checker",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load.\nThis checker should print three checks, each as PASS or FAIL and a name:\nPASS app file (the card's app_file, or app.py, is in files; as in 10.2.2)\nPASS no keys in code (no .py file has \"sk-, 'sk-, \"hf_ or 'hf_; as in 10.2.4)\nPASS secrets set (every name the .py files read with os.environ[\"NAME\"] or os.environ.get(\"NAME\") is a secret or a variable)\nthen Ready to deploy if all pass, else Not ready: and the number that failed.\nThe starter runs but gives wrong results. Find the bugs and fix them.",
+   "files": {
+    "space.json": "{\n \"name\": \"asha/doubt-desk\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt Desk\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nDoubt Desk answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.pdf\": \"(a PDF file)\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "PASS app file\nPASS no keys in code\nPASS secrets set\nReady to deploy"
+    },
+    {
+     "in": "",
+     "out": "FAIL app file\nFAIL no keys in code\nPASS secrets set\nNot ready: 2",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/notice-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Notice Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: main.py\\npinned: false\\n---\\nNotice Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport json\\nimport yaml\\nimport streamlit as st\\nfrom PIL import Image\\n\\nconfig = yaml.safe_load(open(\\\"config.yaml\\\"))\\napi_key = os.environ['LLM_API_KEY']\\nbackup = 'hf_x8Ke02LmQz'\\nst.image(Image.open(\\\"logo.png\\\"))\\nst.write(config[\\\"welcome\\\"])\\n\",\n  \"requirements.txt\": \"streamlit\\npyyaml==6.0.2\\n# images\\npillow>=10.0\\n\",\n  \"config.yaml\": \"welcome: Hello\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"LLM_API_KEY\": \"sk-live-77aa\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "PASS app file\nPASS no keys in code\nFAIL secrets set\nNot ready: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"priya/library-helper\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Library Helper\\ncolorFrom: blue\\ncolorTo: green\\nsdk: gradio\\npinned: false\\n---\\nLibrary Helper answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport gradio as gr\\nimport numpy as np\\nfrom sklearn.metrics.pairwise import cosine_similarity\\nfrom dotenv import load_dotenv\\n\\nload_dotenv()\\nTOKEN = os.getenv(\\\"HF_TOKEN\\\")\\nDB = os.environ.get(\\\"NOTES_DB\\\")\\n\\n\\ndef reply(message, history):\\n    return \\\"Ask the library desk.\\\"\\n\\n\\ngr.ChatInterface(reply).launch()\\n\",\n  \"requirements.txt\": \"gradio==5.4.0\\nnumpy\\nscikit-learn==1.5.2\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"HF_TOKEN\"\n  ],\n  \"variables\": {\n   \"API_TOKEN\": \"abc\",\n   \"THEME\": \"light\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "PASS app file\nFAIL no keys in code\nPASS secrets set\nNot ready: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"kiran/fee-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Fee Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nFee Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = \\\"sk-live-4f9a2b7c1d\\\"\\nMODEL = \\\"mini-chat\\\"\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\nimport math\\nfrom pypdf import PdfReader\\n\\n\\ndef answer(question, key, model):\\n    pages = [p.extract_text() for p in PdfReader(\\\"notes.pdf\\\").pages]\\n    return pages[0][:200]\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "PASS app file\nFAIL no keys in code\nPASS secrets set\nNot ready: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"asha/mess-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Mess Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: streamlit\\nsdk_version: 1.40.0\\napp_file: app.py\\npinned: false\\n---\\nMess Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nimport streamlit as st\\nfrom rag import answer\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nst.title(\\\"Doubt Desk\\\")\\nquestion = st.chat_input(\\\"Ask a doubt\\\")\\nif question:\\n    st.chat_message(\\\"assistant\\\").write(answer(question, KEY, MODEL))\\n\",\n  \"rag.py\": \"import json\\n\\nTOKEN = 'hf_secret_abc123'\\n\\n\\ndef answer(q, key, model):\\n    return 'ok'\\n\",\n  \"requirements.txt\": \"streamlit==1.40.0\\npypdf==5.1.0\\n\",\n  \"notes.txt\": \"KEY = \\\"sk-not-code\\\"\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "PASS app file\nPASS no keys in code\nPASS secrets set\nReady to deploy",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/exam-bot\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Exam Bot\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: server.py\\npinned: false\\n---\\nExam Bot answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"server.py\": \"import os\\nimport json\\n\\nPORT = int(os.environ.get(\\\"PORT\\\", \\\"7860\\\"))\\nprint(\\\"Listening on\\\", PORT)\\n\",\n  \"requirements.txt\": \"\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"PORT\": \"7860\"\n  }\n }\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A good Space: all three pass."
+    },
+    {
+     "test": 1,
+     "why": "main.py is missing, a key is in the code, and LLM_API_KEY is set (as a variable, which this checker allows): 2 fail."
+    },
+    {
+     "test": 2,
+     "why": "No app_file line means app.py, which is there. NOTES_DB is read but not set."
+    }
+   ],
+   "hints": {
+    "idea": "Test each check alone on a Space where you know the answer. Look at the default app file, which files are scanned, and how names are found.",
+    "approach": "Check: card.get with a default; scanning every .py file, not only app.py; the regex for both environ[ and environ.get(; and how the failures are counted.",
+    "outline": "app file: card.get(\"app_file\", \"app.py\") in files. keys: any mark in any .py text. names: re.findall over every .py file. failed = [ok1, ok2, ok3].count(False)."
+   },
+   "tutorial": {
+    "steps": [
+     "card[\"app_file\"] crashed or was wrong with no app_file line: use card.get(\"app_file\", \"app.py\").",
+     "The key scan looked only at app.py and only for \"sk-: scan every .py file for all four marks.",
+     "The name search missed os.environ.get(...): use a pattern for both forms, over every .py file.",
+     "The count used the PASS checks: count the False results."
+    ],
+    "why": "A checker that says Ready when it is not is worse than no checker. Test each rule on one good and one bad example before you trust it in a deploy script."
+   },
+   "solution": {
+    "python": "import json\nimport re\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nfiles = data[\"files\"]\nsettings = data[\"settings\"]\nlines = files[\"README.md\"].split(\"\\n\")\ncard = dict(line.split(\": \", 1) for line in lines[1:lines.index(\"---\", 1)])\ncode = [text for name, text in files.items() if name.endswith(\".py\")]\n\nok_app = card.get(\"app_file\", \"app.py\") in files\nmarks = ('\"sk-', \"'sk-\", '\"hf_', \"'hf_\")\nok_keys = not any(mark in text for text in code for mark in marks)\nnames = set()\nfor text in code:\n    names |= set(re.findall(r\"environ(?:\\[|\\.get\\()\\s*['\\\"](\\w+)['\\\"]\", text))\nok_secrets = all(n in settings[\"secrets\"] or n in settings[\"variables\"] for n in names)\n\nchecks = [(ok_app, \"app file\"), (ok_keys, \"no keys in code\"), (ok_secrets, \"secrets set\")]\nfor ok, name in checks:\n    print(\"PASS\" if ok else \"FAIL\", name)\nfailed = [ok for ok, _ in checks].count(False)\nprint(\"Ready to deploy\" if failed == 0 else f\"Not ready: {failed}\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport re\n\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nfiles = data[\"files\"]\nsettings = data[\"settings\"]\nlines = files[\"README.md\"].split(\"\\n\")\ncard = dict(line.split(\": \", 1) for line in lines[1:lines.index(\"---\", 1)])\n\nok_app = card.get(\"app_file\") in files\nok_keys = '\"sk-' not in files[\"app.py\"]\nnames = set(re.findall(r'environ\\[\"(\\w+)\"\\]', files[\"app.py\"]))\nok_secrets = all(n in settings[\"secrets\"] for n in names)\n\nchecks = [(ok_app, \"app file\"), (ok_keys, \"no keys in code\"), (ok_secrets, \"secrets set\")]\nfor ok, name in checks:\n    print(\"PASS\" if ok else \"FAIL\", name)\nfailed = [ok for ok, _ in checks].count(True)\nprint(\"Ready to deploy\" if failed == 0 else f\"Not ready: {failed}\")\n"
+   },
+   "mistake": {
+    "text": "Looking only at app.py.",
+    "why": "A Space runs all of its files. A key or an os.environ name in rag.py matters as much as one in app.py."
+   }
+  },
+  {
+   "id": "ge-10-2-q10",
+   "display": "10.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "How much will the Space cost?",
+   "prompt": "A free CPU Space sleeps when nobody uses it; paid hardware is billed for every hour it is awake. usage.csv has one row per day: date, requests, and the hours the Space was awake. hardware.csv has name, memory_gb, price_per_hour (rupees, made-up). The bot also pays an LLM API for every request.\nThe input has two lines: a hardware name and the API cost per request in rupees (a decimal).\nFor each day print the date, Hardware Rs (price x hours, 2 decimals), API Rs (requests x cost, 2 decimals) and Total Rs, like 2026-01-05: Hardware Rs 40.00, API Rs 3.60, Total Rs 43.60.\nThen print Month: Rs total (2 decimals), Per request: Rs total / all requests (4 decimals), and Busiest day: the date with the most requests (the earlier on a tie). An unknown hardware name prints only Unknown hardware: name.",
+   "files": {
+    "hardware.csv": "name,memory_gb,price_per_hour\ncpu-basic,16,0\ncpu-upgrade,32,3\ngpu-small,16,40\ngpu-medium,24,75\ngpu-large,48,140\n",
+    "usage.csv": "date,requests,hours\n2026-01-05,180,1\n2026-01-06,420,3\n2026-01-07,90,0.5\n"
+   },
+   "tests": [
+    {
+     "in": "gpu-small\n0.02",
+     "out": "2026-01-05: Hardware Rs 40.00, API Rs 3.60, Total Rs 43.60\n2026-01-06: Hardware Rs 120.00, API Rs 8.40, Total Rs 128.40\n2026-01-07: Hardware Rs 20.00, API Rs 1.80, Total Rs 21.80\nMonth: Rs 193.80\nPer request: Rs 0.2809\nBusiest day: 2026-01-06"
+    },
+    {
+     "in": "cpu-basic\n0.05",
+     "out": "2026-02-01: Hardware Rs 0.00, API Rs 60.00, Total Rs 60.00\n2026-02-02: Hardware Rs 0.00, API Rs 75.00, Total Rs 75.00\nMonth: Rs 135.00\nPer request: Rs 0.0500\nBusiest day: 2026-02-02",
+     "files": {
+      "hardware.csv": "name,memory_gb,price_per_hour\ncpu-basic,16,0\ncpu-upgrade,32,3\ngpu-small,16,40\ngpu-medium,24,75\ngpu-large,48,140\n",
+      "usage.csv": "date,requests,hours\n2026-02-01,1200,24\n2026-02-02,1500,24\n"
+     }
+    },
+    {
+     "in": "cpu-upgrade\n0.015",
+     "out": "2026-03-10: Hardware Rs 24.00, API Rs 4.50, Total Rs 28.50\n2026-03-11: Hardware Rs 30.00, API Rs 4.50, Total Rs 34.50\n2026-03-12: Hardware Rs 18.00, API Rs 3.75, Total Rs 21.75\nMonth: Rs 84.75\nPer request: Rs 0.0997\nBusiest day: 2026-03-10",
+     "files": {
+      "hardware.csv": "name,memory_gb,price_per_hour\ncpu-basic,16,0\ncpu-upgrade,32,3\ngpu-small,16,40\ngpu-medium,24,75\ngpu-large,48,140\n",
+      "usage.csv": "date,requests,hours\n2026-03-10,300,8\n2026-03-11,300,10\n2026-03-12,250,6\n"
+     }
+    },
+    {
+     "in": "gpu-tiny\n0.02",
+     "out": "Unknown hardware: gpu-tiny",
+     "files": {
+      "hardware.csv": "name,memory_gb,price_per_hour\ncpu-basic,16,0\ncpu-upgrade,32,3\ngpu-small,16,40\ngpu-medium,24,75\ngpu-large,48,140\n",
+      "usage.csv": "date,requests,hours\n2026-01-05,10,1\n"
+     }
+    },
+    {
+     "in": "gpu-large\n0\n",
+     "out": "2026-04-01: Hardware Rs 280.00, API Rs 0.00, Total Rs 280.00\n2026-04-02: Hardware Rs 0.00, API Rs 0.00, Total Rs 0.00\n2026-04-03: Hardware Rs 350.00, API Rs 0.00, Total Rs 350.00\nMonth: Rs 630.00\nPer request: Rs 6.3000\nBusiest day: 2026-04-03",
+     "files": {
+      "hardware.csv": "name,memory_gb,price_per_hour\ncpu-basic,16,0\ncpu-upgrade,32,3\ngpu-small,16,40\ngpu-medium,24,75\ngpu-large,48,140\n",
+      "usage.csv": "date,requests,hours\n2026-04-01,40,2\n2026-04-02,0,0\n2026-04-03,60,2.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A GPU for a few hours a day: the hardware is most of the bill, and the per-request cost is high on quiet days."
+    },
+    {
+     "test": 1,
+     "why": "The free CPU machine: only the API costs, even with the Space awake all day."
+    },
+    {
+     "test": 2,
+     "why": "Two days tie on 300 requests: the earlier one is the busiest."
+    }
+   ],
+   "hints": {
+    "idea": "Two costs per day: the hardware (hours x price) and the API (requests x cost). Add them up as you go.",
+    "approach": "prices = {r[\"name\"]: float(r[\"price_per_hour\"]) for r in csv.DictReader(f)}; check the name with in before anything else.",
+    "outline": "for row in days: hw = price * float(row[\"hours\"]); api = int(row[\"requests\"]) * cost; print; total += hw + api; requests += ...; busiest = max(days, key=lambda r: int(r[\"requests\"]))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the hardware name and the API cost per request.",
+     "Make a dict of hardware prices; stop with Unknown hardware when the name is not in it.",
+     "Go over usage.csv: print each day's hardware, API and total cost; keep the sums.",
+     "Print the month total, the cost per request (total / requests) and the busiest day (max keeps the first on a tie)."
+    ],
+    "why": "Cost per request is the number that tells you if a bot can be free for students. A GPU that sits idle most of the day can make each answer cost more than the LLM API itself."
+   },
+   "solution": {
+    "python": "import csv\n\nname = input().strip()\ncost = float(input())\nwith open(\"hardware.csv\", encoding=\"utf-8\") as f:\n    prices = {r[\"name\"]: float(r[\"price_per_hour\"]) for r in csv.DictReader(f)}\nif name not in prices:\n    print(\"Unknown hardware:\", name)\nelse:\n    with open(\"usage.csv\", encoding=\"utf-8\") as f:\n        days = list(csv.DictReader(f))\n    total, requests = 0, 0\n    for row in days:\n        hw = prices[name] * float(row[\"hours\"])\n        api = int(row[\"requests\"]) * cost\n        print(f\"{row['date']}: Hardware Rs {hw:.2f}, API Rs {api:.2f}, Total Rs {hw + api:.2f}\")\n        total += hw + api\n        requests += int(row[\"requests\"])\n    print(f\"Month: Rs {total:.2f}\")\n    print(f\"Per request: Rs {total / requests:.4f}\")\n    print(\"Busiest day:\", max(days, key=lambda r: int(r[\"requests\"]))[\"date\"])\n"
+   },
+   "starter": {
+    "python": "import csv\n\nname = input().strip()\ncost = float(input())\nwith open(\"usage.csv\", encoding=\"utf-8\") as f:\n    days = list(csv.DictReader(f))\ntotal = 0\nfor row in days:\n    api = int(row[\"requests\"]) * cost\n    total += api\nprint(f\"Month: Rs {total:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Counting only the LLM API calls.",
+    "why": "Paid hardware is billed by the hour, used or not. On quiet days it is most of the bill."
+   }
+  },
+  {
+   "id": "ge-10-2-q11",
+   "display": "Assignment 10.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Deploy check with a smoke test",
+   "prompt": "space.json describes a Hugging Face Space, as uploaded: {\"name\", \"files\": {file name: its text}, \"settings\": {\"hardware\", \"secrets\": [names], \"variables\": {name: value}}}. Load it with json.load. The app is a 10.1 API (router.py and llm.py are in your folder too).\nThe input is one question. Print the checks of 10.2.9 (app file, no keys in code, secrets set), each PASS or FAIL.\nThen a smoke test, as a fresh Space would run it: for every name the code reads, os.environ.pop(name, None); then set each secret to \"test-secret\" and each variable to its value. Load the app: ns = {}, exec(the app file's text (app.py if that file is missing), ns), app = ns[\"app\"]. If exec raises, print FAIL app starts: and type(e).__name__, then Not ready.\nElse print PASS app starts; call app.handle(\"GET\", \"/health\") and app.handle(\"POST\", \"/ask\", {\"question\": the input}); print PASS or FAIL health (status 200) and PASS or FAIL ask (status 200), then Answer: and the answer when ask passed.\nLast print Ready to deploy, or Not ready: and the number of FAIL lines.",
+   "files": {
+    "space.json": "{\n \"name\": \"asha/doubt-api\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt API\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: app.py\\npinned: false\\n---\\nDoubt API answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nfrom router import Router\\nfrom llm import Client\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nclient = Client(api_key=KEY)\\napp = Router()\\n\\n\\n@app.get(\\\"/health\\\")\\ndef health(request):\\n    return 200, {\\\"status\\\": \\\"ok\\\", \\\"model\\\": MODEL}\\n\\n\\n@app.post(\\\"/ask\\\")\\ndef ask(request):\\n    question = (request[\\\"body\\\"] or {}).get(\\\"question\\\", \\\"\\\")\\n    response = client.chat.completions.create(model=MODEL, messages=[{\\\"role\\\": \\\"user\\\", \\\"content\\\": question}])\\n    return 200, {\\\"answer\\\": response.choices[0].message.content}\\n\",\n  \"router.py\": \"# the practice router of 10.1\",\n  \"llm.py\": \"# the practice LLM client of 2.1\",\n  \"requirements.txt\": \"fastapi==0.115.0\\nuvicorn==0.32.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n",
+    "router.py": "# Practice web framework (in place of FastAPI, which is not installed here). No server and no network.\n#   app = Router()\n#   app.add(\"GET\", \"/health\", health)     or   @app.get(\"/health\") above def health(request):\n# A handler takes the request, a dict {\"method\", \"path\", \"params\", \"query\", \"body\"}, and gives back a pair\n# (status, body): a status code and a dict, like return 200, {\"status\": \"ok\"}.\n# app.handle(method, path, body) finds the handler and gives back (status, body):\n#   404 when no route has this path, 405 when the path is there but not for this method,\n#   500 when the handler raises an error (the error text is kept in app.errors, like a server log).\n# A path may have {names}: \"/notices/{id}\" matches /notices/7 and request[\"params\"] is {\"id\": \"7\"} (text).\n# \"/search?q=fee&k=2\" gives request[\"query\"] = {\"q\": \"fee\", \"k\": \"2\"} (text too).\n# With model=SomeModel (a minipydantic model, 3.1) the body is checked first, as FastAPI does: bad data gives\n# 422 {\"detail\": [errors]} and the handler is not called; good data reaches it as request[\"body\"], a model object.\n# serve(app) reads requests from input, one per line until end: GET /health  or  POST /ask {\"question\": \"...\"}\n# and prints each answer as  POST /ask -> 200 {\"answer\": \"...\"}\nimport json\n\n\ndef _match(pattern, path):\n    \"\"\"The {name} values when the path fits the pattern, else None.\"\"\"\n    a, b = pattern.strip(\"/\").split(\"/\"), path.strip(\"/\").split(\"/\")\n    if len(a) != len(b):\n        return None\n    params = {}\n    for p, v in zip(a, b):\n        if p.startswith(\"{\") and p.endswith(\"}\"):\n            if not v:\n                return None\n            params[p[1:-1]] = v\n        elif p != v:\n            return None\n    return params\n\n\ndef _plain(body):\n    \"\"\"A model object (or a list of them) as plain dicts, like FastAPI sends them.\"\"\"\n    if hasattr(body, \"model_dump\"):\n        return body.model_dump()\n    if isinstance(body, list):\n        return [_plain(x) for x in body]\n    if isinstance(body, dict):\n        return {k: _plain(v) for k, v in body.items()}\n    return body\n\n\nclass Router:\n    def __init__(self):\n        self.routes = []\n        self.errors = []\n\n    def add(self, method, path, func, model=None):\n        \"\"\"Register func for this method and path. model: check the body with it first (422 when bad).\"\"\"\n        method = method.upper()\n        if not path.startswith(\"/\"):\n            raise ValueError(f\"A path starts with /, like /{path}\")\n        for m, p, _, _ in self.routes:\n            if m == method and p == path:\n                raise ValueError(f\"{method} {path} is already registered\")\n        self.routes.append((method, path, func, model))\n        return func\n\n    def get(self, path, model=None):\n        return lambda func: self.add(\"GET\", path, func, model)\n\n    def post(self, path, model=None):\n        return lambda func: self.add(\"POST\", path, func, model)\n\n    def put(self, path, model=None):\n        return lambda func: self.add(\"PUT\", path, func, model)\n\n    def delete(self, path, model=None):\n        return lambda func: self.add(\"DELETE\", path, func, model)\n\n    def handle(self, method, path, body=None):\n        \"\"\"(status, body) for one request.\"\"\"\n        method = method.upper()\n        path, _, qs = path.partition(\"?\")\n        query = {}\n        for part in qs.split(\"&\"):\n            if part:\n                key, _, value = part.partition(\"=\")\n                query[key] = value.replace(\"+\", \" \")\n        path_found = False\n        for m, p, func, model in self.routes:\n            params = _match(p, path)\n            if params is None:\n                continue\n            path_found = True\n            if m != method:\n                continue\n            request = {\"method\": method, \"path\": path, \"params\": params, \"query\": query, \"body\": body}\n            if model is not None:\n                try:\n                    request[\"body\"] = model.model_validate(body if body is not None else {})\n                except ValueError as e:\n                    errors = e.errors() if hasattr(e, \"errors\") else [{\"loc\": (), \"msg\": str(e), \"type\": \"value_error\"}]\n                    detail = [{\"loc\": [\"body\", *err[\"loc\"]], \"msg\": err[\"msg\"], \"type\": err[\"type\"]} for err in errors]\n                    return 422, {\"detail\": detail}\n            try:\n                out = func(request)\n            except Exception as e:\n                self.errors.append(f\"{method} {path}: {type(e).__name__}: {e}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            if not (isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], int)):\n                self.errors.append(f\"{method} {path}: the handler must give back (status, body), not {out!r}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            return out[0], _plain(out[1])\n        if path_found:\n            return 405, {\"detail\": \"Method Not Allowed\"}\n        return 404, {\"detail\": \"Not Found\"}\n\n\ndef parse_request(line):\n    \"\"\"(method, path, body) from a line like POST /ask {\"question\": \"...\"}. A bad JSON body raises ValueError.\"\"\"\n    parts = line.strip().split(\" \", 2)\n    method, path = parts[0].upper(), parts[1]\n    body = json.loads(parts[2]) if len(parts) == 3 and parts[2].strip() else None\n    return method, path, body\n\n\ndef serve(app):\n    \"\"\"Answer requests from input, one per line, until end (or no more input).\"\"\"\n    while True:\n        try:\n            line = input()\n        except EOFError:\n            break\n        if line.strip().lower() == \"end\":\n            break\n        if not line.strip():\n            continue\n        try:\n            method, path, body = parse_request(line)\n        except ValueError:\n            method, path = line.split()[0].upper(), line.split()[1]\n            status, out = 422, {\"detail\": [{\"loc\": [\"body\"], \"msg\": \"Invalid JSON\", \"type\": \"json_invalid\"}]}\n        else:\n            status, out = app.handle(method, path, body)\n        print(f\"{method} {path} -> {status} {json.dumps(out, ensure_ascii=False)}\")\n",
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What is a primary key?",
+     "out": "PASS app file\nPASS no keys in code\nPASS secrets set\nPASS app starts\nPASS health\nPASS ask\nAnswer: A primary key is unique for every row.\nReady to deploy"
+    },
+    {
+     "in": "What is a deadlock?",
+     "out": "PASS app file\nPASS no keys in code\nFAIL secrets set\nFAIL app starts: KeyError\nNot ready",
+     "files": {
+      "space.json": "{\n \"name\": \"ravi/doubt-api\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt API\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: app.py\\npinned: false\\n---\\nDoubt API answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nfrom router import Router\\nfrom llm import Client\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nclient = Client(api_key=KEY)\\napp = Router()\\n\\n\\n@app.get(\\\"/health\\\")\\ndef health(request):\\n    return 200, {\\\"status\\\": \\\"ok\\\", \\\"model\\\": MODEL}\\n\\n\\n@app.post(\\\"/ask\\\")\\ndef ask(request):\\n    question = (request[\\\"body\\\"] or {}).get(\\\"question\\\", \\\"\\\")\\n    response = client.chat.completions.create(model=MODEL, messages=[{\\\"role\\\": \\\"user\\\", \\\"content\\\": question}])\\n    return 200, {\\\"answer\\\": response.choices[0].message.content}\\n\",\n  \"router.py\": \"# the practice router of 10.1\",\n  \"llm.py\": \"# the practice LLM client of 2.1\",\n  \"requirements.txt\": \"fastapi==0.115.0\\nuvicorn==0.32.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n",
+      "router.py": "# Practice web framework (in place of FastAPI, which is not installed here). No server and no network.\n#   app = Router()\n#   app.add(\"GET\", \"/health\", health)     or   @app.get(\"/health\") above def health(request):\n# A handler takes the request, a dict {\"method\", \"path\", \"params\", \"query\", \"body\"}, and gives back a pair\n# (status, body): a status code and a dict, like return 200, {\"status\": \"ok\"}.\n# app.handle(method, path, body) finds the handler and gives back (status, body):\n#   404 when no route has this path, 405 when the path is there but not for this method,\n#   500 when the handler raises an error (the error text is kept in app.errors, like a server log).\n# A path may have {names}: \"/notices/{id}\" matches /notices/7 and request[\"params\"] is {\"id\": \"7\"} (text).\n# \"/search?q=fee&k=2\" gives request[\"query\"] = {\"q\": \"fee\", \"k\": \"2\"} (text too).\n# With model=SomeModel (a minipydantic model, 3.1) the body is checked first, as FastAPI does: bad data gives\n# 422 {\"detail\": [errors]} and the handler is not called; good data reaches it as request[\"body\"], a model object.\n# serve(app) reads requests from input, one per line until end: GET /health  or  POST /ask {\"question\": \"...\"}\n# and prints each answer as  POST /ask -> 200 {\"answer\": \"...\"}\nimport json\n\n\ndef _match(pattern, path):\n    \"\"\"The {name} values when the path fits the pattern, else None.\"\"\"\n    a, b = pattern.strip(\"/\").split(\"/\"), path.strip(\"/\").split(\"/\")\n    if len(a) != len(b):\n        return None\n    params = {}\n    for p, v in zip(a, b):\n        if p.startswith(\"{\") and p.endswith(\"}\"):\n            if not v:\n                return None\n            params[p[1:-1]] = v\n        elif p != v:\n            return None\n    return params\n\n\ndef _plain(body):\n    \"\"\"A model object (or a list of them) as plain dicts, like FastAPI sends them.\"\"\"\n    if hasattr(body, \"model_dump\"):\n        return body.model_dump()\n    if isinstance(body, list):\n        return [_plain(x) for x in body]\n    if isinstance(body, dict):\n        return {k: _plain(v) for k, v in body.items()}\n    return body\n\n\nclass Router:\n    def __init__(self):\n        self.routes = []\n        self.errors = []\n\n    def add(self, method, path, func, model=None):\n        \"\"\"Register func for this method and path. model: check the body with it first (422 when bad).\"\"\"\n        method = method.upper()\n        if not path.startswith(\"/\"):\n            raise ValueError(f\"A path starts with /, like /{path}\")\n        for m, p, _, _ in self.routes:\n            if m == method and p == path:\n                raise ValueError(f\"{method} {path} is already registered\")\n        self.routes.append((method, path, func, model))\n        return func\n\n    def get(self, path, model=None):\n        return lambda func: self.add(\"GET\", path, func, model)\n\n    def post(self, path, model=None):\n        return lambda func: self.add(\"POST\", path, func, model)\n\n    def put(self, path, model=None):\n        return lambda func: self.add(\"PUT\", path, func, model)\n\n    def delete(self, path, model=None):\n        return lambda func: self.add(\"DELETE\", path, func, model)\n\n    def handle(self, method, path, body=None):\n        \"\"\"(status, body) for one request.\"\"\"\n        method = method.upper()\n        path, _, qs = path.partition(\"?\")\n        query = {}\n        for part in qs.split(\"&\"):\n            if part:\n                key, _, value = part.partition(\"=\")\n                query[key] = value.replace(\"+\", \" \")\n        path_found = False\n        for m, p, func, model in self.routes:\n            params = _match(p, path)\n            if params is None:\n                continue\n            path_found = True\n            if m != method:\n                continue\n            request = {\"method\": method, \"path\": path, \"params\": params, \"query\": query, \"body\": body}\n            if model is not None:\n                try:\n                    request[\"body\"] = model.model_validate(body if body is not None else {})\n                except ValueError as e:\n                    errors = e.errors() if hasattr(e, \"errors\") else [{\"loc\": (), \"msg\": str(e), \"type\": \"value_error\"}]\n                    detail = [{\"loc\": [\"body\", *err[\"loc\"]], \"msg\": err[\"msg\"], \"type\": err[\"type\"]} for err in errors]\n                    return 422, {\"detail\": detail}\n            try:\n                out = func(request)\n            except Exception as e:\n                self.errors.append(f\"{method} {path}: {type(e).__name__}: {e}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            if not (isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], int)):\n                self.errors.append(f\"{method} {path}: the handler must give back (status, body), not {out!r}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            return out[0], _plain(out[1])\n        if path_found:\n            return 405, {\"detail\": \"Method Not Allowed\"}\n        return 404, {\"detail\": \"Not Found\"}\n\n\ndef parse_request(line):\n    \"\"\"(method, path, body) from a line like POST /ask {\"question\": \"...\"}. A bad JSON body raises ValueError.\"\"\"\n    parts = line.strip().split(\" \", 2)\n    method, path = parts[0].upper(), parts[1]\n    body = json.loads(parts[2]) if len(parts) == 3 and parts[2].strip() else None\n    return method, path, body\n\n\ndef serve(app):\n    \"\"\"Answer requests from input, one per line, until end (or no more input).\"\"\"\n    while True:\n        try:\n            line = input()\n        except EOFError:\n            break\n        if line.strip().lower() == \"end\":\n            break\n        if not line.strip():\n            continue\n        try:\n            method, path, body = parse_request(line)\n        except ValueError:\n            method, path = line.split()[0].upper(), line.split()[1]\n            status, out = 422, {\"detail\": [{\"loc\": [\"body\"], \"msg\": \"Invalid JSON\", \"type\": \"json_invalid\"}]}\n        else:\n            status, out = app.handle(method, path, body)\n        print(f\"{method} {path} -> {status} {json.dumps(out, ensure_ascii=False)}\")\n",
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other.\"\n }\n]\n"
+     }
+    },
+    {
+     "in": "What is a deadlock?",
+     "out": "PASS app file\nPASS no keys in code\nPASS secrets set\nPASS app starts\nPASS health\nFAIL ask\nNot ready: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"kiran/doubt-api\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt API\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: app.py\\npinned: false\\n---\\nDoubt API answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nfrom router import Router\\nfrom llm import Client\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nclient = Client(api_key=KEY)\\napp = Router()\\n\\n\\n@app.get(\\\"/health\\\")\\ndef health(request):\\n    return 200, {\\\"status\\\": \\\"ok\\\", \\\"model\\\": MODEL}\\n\\n\\n@app.post(\\\"/ask\\\")\\ndef ask(request):\\n    question = (request[\\\"body\\\"] or {}).get(\\\"question\\\", \\\"\\\")\\n    response = client.chat.completions.create(model=MODEL, messages=[{\\\"role\\\": \\\"user\\\", \\\"content\\\": question}])\\n    return 200, {\\\"answer\\\": response.choices[0].message.content}\\n\",\n  \"router.py\": \"# the practice router of 10.1\",\n  \"llm.py\": \"# the practice LLM client of 2.1\",\n  \"requirements.txt\": \"fastapi==0.115.0\\nuvicorn==0.32.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"big-chat\"\n  }\n }\n}\n",
+      "router.py": "# Practice web framework (in place of FastAPI, which is not installed here). No server and no network.\n#   app = Router()\n#   app.add(\"GET\", \"/health\", health)     or   @app.get(\"/health\") above def health(request):\n# A handler takes the request, a dict {\"method\", \"path\", \"params\", \"query\", \"body\"}, and gives back a pair\n# (status, body): a status code and a dict, like return 200, {\"status\": \"ok\"}.\n# app.handle(method, path, body) finds the handler and gives back (status, body):\n#   404 when no route has this path, 405 when the path is there but not for this method,\n#   500 when the handler raises an error (the error text is kept in app.errors, like a server log).\n# A path may have {names}: \"/notices/{id}\" matches /notices/7 and request[\"params\"] is {\"id\": \"7\"} (text).\n# \"/search?q=fee&k=2\" gives request[\"query\"] = {\"q\": \"fee\", \"k\": \"2\"} (text too).\n# With model=SomeModel (a minipydantic model, 3.1) the body is checked first, as FastAPI does: bad data gives\n# 422 {\"detail\": [errors]} and the handler is not called; good data reaches it as request[\"body\"], a model object.\n# serve(app) reads requests from input, one per line until end: GET /health  or  POST /ask {\"question\": \"...\"}\n# and prints each answer as  POST /ask -> 200 {\"answer\": \"...\"}\nimport json\n\n\ndef _match(pattern, path):\n    \"\"\"The {name} values when the path fits the pattern, else None.\"\"\"\n    a, b = pattern.strip(\"/\").split(\"/\"), path.strip(\"/\").split(\"/\")\n    if len(a) != len(b):\n        return None\n    params = {}\n    for p, v in zip(a, b):\n        if p.startswith(\"{\") and p.endswith(\"}\"):\n            if not v:\n                return None\n            params[p[1:-1]] = v\n        elif p != v:\n            return None\n    return params\n\n\ndef _plain(body):\n    \"\"\"A model object (or a list of them) as plain dicts, like FastAPI sends them.\"\"\"\n    if hasattr(body, \"model_dump\"):\n        return body.model_dump()\n    if isinstance(body, list):\n        return [_plain(x) for x in body]\n    if isinstance(body, dict):\n        return {k: _plain(v) for k, v in body.items()}\n    return body\n\n\nclass Router:\n    def __init__(self):\n        self.routes = []\n        self.errors = []\n\n    def add(self, method, path, func, model=None):\n        \"\"\"Register func for this method and path. model: check the body with it first (422 when bad).\"\"\"\n        method = method.upper()\n        if not path.startswith(\"/\"):\n            raise ValueError(f\"A path starts with /, like /{path}\")\n        for m, p, _, _ in self.routes:\n            if m == method and p == path:\n                raise ValueError(f\"{method} {path} is already registered\")\n        self.routes.append((method, path, func, model))\n        return func\n\n    def get(self, path, model=None):\n        return lambda func: self.add(\"GET\", path, func, model)\n\n    def post(self, path, model=None):\n        return lambda func: self.add(\"POST\", path, func, model)\n\n    def put(self, path, model=None):\n        return lambda func: self.add(\"PUT\", path, func, model)\n\n    def delete(self, path, model=None):\n        return lambda func: self.add(\"DELETE\", path, func, model)\n\n    def handle(self, method, path, body=None):\n        \"\"\"(status, body) for one request.\"\"\"\n        method = method.upper()\n        path, _, qs = path.partition(\"?\")\n        query = {}\n        for part in qs.split(\"&\"):\n            if part:\n                key, _, value = part.partition(\"=\")\n                query[key] = value.replace(\"+\", \" \")\n        path_found = False\n        for m, p, func, model in self.routes:\n            params = _match(p, path)\n            if params is None:\n                continue\n            path_found = True\n            if m != method:\n                continue\n            request = {\"method\": method, \"path\": path, \"params\": params, \"query\": query, \"body\": body}\n            if model is not None:\n                try:\n                    request[\"body\"] = model.model_validate(body if body is not None else {})\n                except ValueError as e:\n                    errors = e.errors() if hasattr(e, \"errors\") else [{\"loc\": (), \"msg\": str(e), \"type\": \"value_error\"}]\n                    detail = [{\"loc\": [\"body\", *err[\"loc\"]], \"msg\": err[\"msg\"], \"type\": err[\"type\"]} for err in errors]\n                    return 422, {\"detail\": detail}\n            try:\n                out = func(request)\n            except Exception as e:\n                self.errors.append(f\"{method} {path}: {type(e).__name__}: {e}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            if not (isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], int)):\n                self.errors.append(f\"{method} {path}: the handler must give back (status, body), not {out!r}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            return out[0], _plain(out[1])\n        if path_found:\n            return 405, {\"detail\": \"Method Not Allowed\"}\n        return 404, {\"detail\": \"Not Found\"}\n\n\ndef parse_request(line):\n    \"\"\"(method, path, body) from a line like POST /ask {\"question\": \"...\"}. A bad JSON body raises ValueError.\"\"\"\n    parts = line.strip().split(\" \", 2)\n    method, path = parts[0].upper(), parts[1]\n    body = json.loads(parts[2]) if len(parts) == 3 and parts[2].strip() else None\n    return method, path, body\n\n\ndef serve(app):\n    \"\"\"Answer requests from input, one per line, until end (or no more input).\"\"\"\n    while True:\n        try:\n            line = input()\n        except EOFError:\n            break\n        if line.strip().lower() == \"end\":\n            break\n        if not line.strip():\n            continue\n        try:\n            method, path, body = parse_request(line)\n        except ValueError:\n            method, path = line.split()[0].upper(), line.split()[1]\n            status, out = 422, {\"detail\": [{\"loc\": [\"body\"], \"msg\": \"Invalid JSON\", \"type\": \"json_invalid\"}]}\n        else:\n            status, out = app.handle(method, path, body)\n        print(f\"{method} {path} -> {status} {json.dumps(out, ensure_ascii=False)}\")\n",
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other.\"\n }\n]\n"
+     }
+    },
+    {
+     "in": "What is a primary key?",
+     "out": "PASS app file\nFAIL no keys in code\nPASS secrets set\nPASS app starts\nPASS health\nPASS ask\nAnswer: A primary key is unique for every row.\nNot ready: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"sai/doubt-api\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt API\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: app.py\\npinned: false\\n---\\nDoubt API answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nfrom router import Router\\nfrom llm import Client\\n\\nKEY = \\\"sk-test-1234\\\"\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nclient = Client(api_key=KEY)\\napp = Router()\\n\\n\\n@app.get(\\\"/health\\\")\\ndef health(request):\\n    return 200, {\\\"status\\\": \\\"ok\\\", \\\"model\\\": MODEL}\\n\\n\\n@app.post(\\\"/ask\\\")\\ndef ask(request):\\n    question = (request[\\\"body\\\"] or {}).get(\\\"question\\\", \\\"\\\")\\n    response = client.chat.completions.create(model=MODEL, messages=[{\\\"role\\\": \\\"user\\\", \\\"content\\\": question}])\\n    return 200, {\\\"answer\\\": response.choices[0].message.content}\\n\",\n  \"router.py\": \"# the practice router of 10.1\",\n  \"llm.py\": \"# the practice LLM client of 2.1\",\n  \"requirements.txt\": \"fastapi==0.115.0\\nuvicorn==0.32.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n",
+      "router.py": "# Practice web framework (in place of FastAPI, which is not installed here). No server and no network.\n#   app = Router()\n#   app.add(\"GET\", \"/health\", health)     or   @app.get(\"/health\") above def health(request):\n# A handler takes the request, a dict {\"method\", \"path\", \"params\", \"query\", \"body\"}, and gives back a pair\n# (status, body): a status code and a dict, like return 200, {\"status\": \"ok\"}.\n# app.handle(method, path, body) finds the handler and gives back (status, body):\n#   404 when no route has this path, 405 when the path is there but not for this method,\n#   500 when the handler raises an error (the error text is kept in app.errors, like a server log).\n# A path may have {names}: \"/notices/{id}\" matches /notices/7 and request[\"params\"] is {\"id\": \"7\"} (text).\n# \"/search?q=fee&k=2\" gives request[\"query\"] = {\"q\": \"fee\", \"k\": \"2\"} (text too).\n# With model=SomeModel (a minipydantic model, 3.1) the body is checked first, as FastAPI does: bad data gives\n# 422 {\"detail\": [errors]} and the handler is not called; good data reaches it as request[\"body\"], a model object.\n# serve(app) reads requests from input, one per line until end: GET /health  or  POST /ask {\"question\": \"...\"}\n# and prints each answer as  POST /ask -> 200 {\"answer\": \"...\"}\nimport json\n\n\ndef _match(pattern, path):\n    \"\"\"The {name} values when the path fits the pattern, else None.\"\"\"\n    a, b = pattern.strip(\"/\").split(\"/\"), path.strip(\"/\").split(\"/\")\n    if len(a) != len(b):\n        return None\n    params = {}\n    for p, v in zip(a, b):\n        if p.startswith(\"{\") and p.endswith(\"}\"):\n            if not v:\n                return None\n            params[p[1:-1]] = v\n        elif p != v:\n            return None\n    return params\n\n\ndef _plain(body):\n    \"\"\"A model object (or a list of them) as plain dicts, like FastAPI sends them.\"\"\"\n    if hasattr(body, \"model_dump\"):\n        return body.model_dump()\n    if isinstance(body, list):\n        return [_plain(x) for x in body]\n    if isinstance(body, dict):\n        return {k: _plain(v) for k, v in body.items()}\n    return body\n\n\nclass Router:\n    def __init__(self):\n        self.routes = []\n        self.errors = []\n\n    def add(self, method, path, func, model=None):\n        \"\"\"Register func for this method and path. model: check the body with it first (422 when bad).\"\"\"\n        method = method.upper()\n        if not path.startswith(\"/\"):\n            raise ValueError(f\"A path starts with /, like /{path}\")\n        for m, p, _, _ in self.routes:\n            if m == method and p == path:\n                raise ValueError(f\"{method} {path} is already registered\")\n        self.routes.append((method, path, func, model))\n        return func\n\n    def get(self, path, model=None):\n        return lambda func: self.add(\"GET\", path, func, model)\n\n    def post(self, path, model=None):\n        return lambda func: self.add(\"POST\", path, func, model)\n\n    def put(self, path, model=None):\n        return lambda func: self.add(\"PUT\", path, func, model)\n\n    def delete(self, path, model=None):\n        return lambda func: self.add(\"DELETE\", path, func, model)\n\n    def handle(self, method, path, body=None):\n        \"\"\"(status, body) for one request.\"\"\"\n        method = method.upper()\n        path, _, qs = path.partition(\"?\")\n        query = {}\n        for part in qs.split(\"&\"):\n            if part:\n                key, _, value = part.partition(\"=\")\n                query[key] = value.replace(\"+\", \" \")\n        path_found = False\n        for m, p, func, model in self.routes:\n            params = _match(p, path)\n            if params is None:\n                continue\n            path_found = True\n            if m != method:\n                continue\n            request = {\"method\": method, \"path\": path, \"params\": params, \"query\": query, \"body\": body}\n            if model is not None:\n                try:\n                    request[\"body\"] = model.model_validate(body if body is not None else {})\n                except ValueError as e:\n                    errors = e.errors() if hasattr(e, \"errors\") else [{\"loc\": (), \"msg\": str(e), \"type\": \"value_error\"}]\n                    detail = [{\"loc\": [\"body\", *err[\"loc\"]], \"msg\": err[\"msg\"], \"type\": err[\"type\"]} for err in errors]\n                    return 422, {\"detail\": detail}\n            try:\n                out = func(request)\n            except Exception as e:\n                self.errors.append(f\"{method} {path}: {type(e).__name__}: {e}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            if not (isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], int)):\n                self.errors.append(f\"{method} {path}: the handler must give back (status, body), not {out!r}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            return out[0], _plain(out[1])\n        if path_found:\n            return 405, {\"detail\": \"Method Not Allowed\"}\n        return 404, {\"detail\": \"Not Found\"}\n\n\ndef parse_request(line):\n    \"\"\"(method, path, body) from a line like POST /ask {\"question\": \"...\"}. A bad JSON body raises ValueError.\"\"\"\n    parts = line.strip().split(\" \", 2)\n    method, path = parts[0].upper(), parts[1]\n    body = json.loads(parts[2]) if len(parts) == 3 and parts[2].strip() else None\n    return method, path, body\n\n\ndef serve(app):\n    \"\"\"Answer requests from input, one per line, until end (or no more input).\"\"\"\n    while True:\n        try:\n            line = input()\n        except EOFError:\n            break\n        if line.strip().lower() == \"end\":\n            break\n        if not line.strip():\n            continue\n        try:\n            method, path, body = parse_request(line)\n        except ValueError:\n            method, path = line.split()[0].upper(), line.split()[1]\n            status, out = 422, {\"detail\": [{\"loc\": [\"body\"], \"msg\": \"Invalid JSON\", \"type\": \"json_invalid\"}]}\n        else:\n            status, out = app.handle(method, path, body)\n        print(f\"{method} {path} -> {status} {json.dumps(out, ensure_ascii=False)}\")\n",
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other.\"\n }\n]\n"
+     }
+    },
+    {
+     "in": "What is a primary key?",
+     "out": "FAIL app file\nPASS no keys in code\nPASS secrets set\nPASS app starts\nPASS health\nPASS ask\nAnswer: A primary key is unique for every row.\nNot ready: 1",
+     "files": {
+      "space.json": "{\n \"name\": \"meena/doubt-api\",\n \"files\": {\n  \"README.md\": \"---\\ntitle: Doubt API\\ncolorFrom: blue\\ncolorTo: green\\nsdk: docker\\napp_file: main.py\\npinned: false\\n---\\nDoubt API answers doubts from the notes of Sri Venkata College (a made-up college).\\n\",\n  \"app.py\": \"import os\\nfrom router import Router\\nfrom llm import Client\\n\\nKEY = os.environ[\\\"LLM_API_KEY\\\"]\\nMODEL = os.environ.get(\\\"MODEL\\\", \\\"mini-chat\\\")\\nclient = Client(api_key=KEY)\\napp = Router()\\n\\n\\n@app.get(\\\"/health\\\")\\ndef health(request):\\n    return 200, {\\\"status\\\": \\\"ok\\\", \\\"model\\\": MODEL}\\n\\n\\n@app.post(\\\"/ask\\\")\\ndef ask(request):\\n    question = (request[\\\"body\\\"] or {}).get(\\\"question\\\", \\\"\\\")\\n    response = client.chat.completions.create(model=MODEL, messages=[{\\\"role\\\": \\\"user\\\", \\\"content\\\": question}])\\n    return 200, {\\\"answer\\\": response.choices[0].message.content}\\n\",\n  \"router.py\": \"# the practice router of 10.1\",\n  \"llm.py\": \"# the practice LLM client of 2.1\",\n  \"requirements.txt\": \"fastapi==0.115.0\\nuvicorn==0.32.0\\n\"\n },\n \"settings\": {\n  \"hardware\": \"cpu-basic\",\n  \"secrets\": [\n   \"LLM_API_KEY\"\n  ],\n  \"variables\": {\n   \"MODEL\": \"mini-chat\"\n  }\n }\n}\n",
+      "router.py": "# Practice web framework (in place of FastAPI, which is not installed here). No server and no network.\n#   app = Router()\n#   app.add(\"GET\", \"/health\", health)     or   @app.get(\"/health\") above def health(request):\n# A handler takes the request, a dict {\"method\", \"path\", \"params\", \"query\", \"body\"}, and gives back a pair\n# (status, body): a status code and a dict, like return 200, {\"status\": \"ok\"}.\n# app.handle(method, path, body) finds the handler and gives back (status, body):\n#   404 when no route has this path, 405 when the path is there but not for this method,\n#   500 when the handler raises an error (the error text is kept in app.errors, like a server log).\n# A path may have {names}: \"/notices/{id}\" matches /notices/7 and request[\"params\"] is {\"id\": \"7\"} (text).\n# \"/search?q=fee&k=2\" gives request[\"query\"] = {\"q\": \"fee\", \"k\": \"2\"} (text too).\n# With model=SomeModel (a minipydantic model, 3.1) the body is checked first, as FastAPI does: bad data gives\n# 422 {\"detail\": [errors]} and the handler is not called; good data reaches it as request[\"body\"], a model object.\n# serve(app) reads requests from input, one per line until end: GET /health  or  POST /ask {\"question\": \"...\"}\n# and prints each answer as  POST /ask -> 200 {\"answer\": \"...\"}\nimport json\n\n\ndef _match(pattern, path):\n    \"\"\"The {name} values when the path fits the pattern, else None.\"\"\"\n    a, b = pattern.strip(\"/\").split(\"/\"), path.strip(\"/\").split(\"/\")\n    if len(a) != len(b):\n        return None\n    params = {}\n    for p, v in zip(a, b):\n        if p.startswith(\"{\") and p.endswith(\"}\"):\n            if not v:\n                return None\n            params[p[1:-1]] = v\n        elif p != v:\n            return None\n    return params\n\n\ndef _plain(body):\n    \"\"\"A model object (or a list of them) as plain dicts, like FastAPI sends them.\"\"\"\n    if hasattr(body, \"model_dump\"):\n        return body.model_dump()\n    if isinstance(body, list):\n        return [_plain(x) for x in body]\n    if isinstance(body, dict):\n        return {k: _plain(v) for k, v in body.items()}\n    return body\n\n\nclass Router:\n    def __init__(self):\n        self.routes = []\n        self.errors = []\n\n    def add(self, method, path, func, model=None):\n        \"\"\"Register func for this method and path. model: check the body with it first (422 when bad).\"\"\"\n        method = method.upper()\n        if not path.startswith(\"/\"):\n            raise ValueError(f\"A path starts with /, like /{path}\")\n        for m, p, _, _ in self.routes:\n            if m == method and p == path:\n                raise ValueError(f\"{method} {path} is already registered\")\n        self.routes.append((method, path, func, model))\n        return func\n\n    def get(self, path, model=None):\n        return lambda func: self.add(\"GET\", path, func, model)\n\n    def post(self, path, model=None):\n        return lambda func: self.add(\"POST\", path, func, model)\n\n    def put(self, path, model=None):\n        return lambda func: self.add(\"PUT\", path, func, model)\n\n    def delete(self, path, model=None):\n        return lambda func: self.add(\"DELETE\", path, func, model)\n\n    def handle(self, method, path, body=None):\n        \"\"\"(status, body) for one request.\"\"\"\n        method = method.upper()\n        path, _, qs = path.partition(\"?\")\n        query = {}\n        for part in qs.split(\"&\"):\n            if part:\n                key, _, value = part.partition(\"=\")\n                query[key] = value.replace(\"+\", \" \")\n        path_found = False\n        for m, p, func, model in self.routes:\n            params = _match(p, path)\n            if params is None:\n                continue\n            path_found = True\n            if m != method:\n                continue\n            request = {\"method\": method, \"path\": path, \"params\": params, \"query\": query, \"body\": body}\n            if model is not None:\n                try:\n                    request[\"body\"] = model.model_validate(body if body is not None else {})\n                except ValueError as e:\n                    errors = e.errors() if hasattr(e, \"errors\") else [{\"loc\": (), \"msg\": str(e), \"type\": \"value_error\"}]\n                    detail = [{\"loc\": [\"body\", *err[\"loc\"]], \"msg\": err[\"msg\"], \"type\": err[\"type\"]} for err in errors]\n                    return 422, {\"detail\": detail}\n            try:\n                out = func(request)\n            except Exception as e:\n                self.errors.append(f\"{method} {path}: {type(e).__name__}: {e}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            if not (isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], int)):\n                self.errors.append(f\"{method} {path}: the handler must give back (status, body), not {out!r}\")\n                return 500, {\"detail\": \"Internal Server Error\"}\n            return out[0], _plain(out[1])\n        if path_found:\n            return 405, {\"detail\": \"Method Not Allowed\"}\n        return 404, {\"detail\": \"Not Found\"}\n\n\ndef parse_request(line):\n    \"\"\"(method, path, body) from a line like POST /ask {\"question\": \"...\"}. A bad JSON body raises ValueError.\"\"\"\n    parts = line.strip().split(\" \", 2)\n    method, path = parts[0].upper(), parts[1]\n    body = json.loads(parts[2]) if len(parts) == 3 and parts[2].strip() else None\n    return method, path, body\n\n\ndef serve(app):\n    \"\"\"Answer requests from input, one per line, until end (or no more input).\"\"\"\n    while True:\n        try:\n            line = input()\n        except EOFError:\n            break\n        if line.strip().lower() == \"end\":\n            break\n        if not line.strip():\n            continue\n        try:\n            method, path, body = parse_request(line)\n        except ValueError:\n            method, path = line.split()[0].upper(), line.split()[1]\n            status, out = 422, {\"detail\": [{\"loc\": [\"body\"], \"msg\": \"Invalid JSON\", \"type\": \"json_invalid\"}]}\n        else:\n            status, out = app.handle(method, path, body)\n        print(f\"{method} {path} -> {status} {json.dumps(out, ensure_ascii=False)}\")\n",
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other.\"\n }\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every check passes and the smoke test gets 200 from both endpoints: ready."
+    },
+    {
+     "test": 1,
+     "why": "The key secret is missing: the secrets check fails, and the app cannot even start (KeyError)."
+    },
+    {
+     "test": 2,
+     "why": "The app starts, but MODEL names a model that does not exist: /health works and /ask fails with 500. Only a smoke test finds this."
+    }
+   ],
+   "hints": {
+    "idea": "Two halves: the file checks (reuse 10.2.9), then actually start the app the way the Space would and call its endpoints.",
+    "approach": "Count FAILs in a list as you print. Wrap exec in try/except Exception as e. Clean os.environ first, or a key from an earlier run makes a missing secret look fine.",
+    "outline": "checks...; for n in names: os.environ.pop(n, None); for s in secrets: os.environ[s] = \"test-secret\"; os.environ.update(variables); try: exec(...) except Exception as e: ...; else: h = app.handle(...); a = app.handle(...); ..."
+   },
+   "tutorial": {
+    "steps": [
+     "Load space.json and run the three checks of 10.2.9, printing PASS or FAIL and keeping a fail count.",
+     "Prepare the environment: pop every name the code reads, then set the secrets (a test value) and the variables.",
+     "exec the app file's text in a new dict; on an error print FAIL app starts with the error type and stop with Not ready.",
+     "Call GET /health and POST /ask through app.handle; print PASS or FAIL for each and the answer.",
+     "Print Ready to deploy or Not ready with the count."
+    ],
+    "why": "Checks on files catch typos; a smoke test catches what only shows when the app runs: a wrong model name, a missing secret, a crash at start. Teams run both before every deploy, often automatically."
+   },
+   "solution": {
+    "python": "import json\nimport os\nimport re\n\nquestion = input()\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nfiles, settings = data[\"files\"], data[\"settings\"]\nlines = files[\"README.md\"].split(\"\\n\")\ncard = dict(line.split(\": \", 1) for line in lines[1:lines.index(\"---\", 1)])\napp_file = card.get(\"app_file\", \"app.py\")\ncode = [text for name, text in files.items() if name.endswith(\".py\")]\nmarks = ('\"sk-', \"'sk-\", '\"hf_', \"'hf_\")\nnames = set()\nfor text in code:\n    names |= set(re.findall(r\"environ(?:\\[|\\.get\\()\\s*['\\\"](\\w+)['\\\"]\", text))\nfails = 0\n\n\ndef report(ok, name):\n    global fails\n    print(\"PASS\" if ok else \"FAIL\", name)\n    if not ok:\n        fails += 1\n\n\nreport(app_file in files, \"app file\")\nreport(not any(m in text for text in code for m in marks), \"no keys in code\")\nreport(all(n in settings[\"secrets\"] or n in settings[\"variables\"] for n in names), \"secrets set\")\n\nfor n in names:\n    os.environ.pop(n, None)\nfor s in settings[\"secrets\"]:\n    os.environ[s] = \"test-secret\"\nfor k, v in settings[\"variables\"].items():\n    os.environ[k] = v\nns = {}\ntry:\n    exec(files.get(app_file, files[\"app.py\"]), ns)\nexcept Exception as e:\n    print(\"FAIL app starts:\", type(e).__name__)\n    print(\"Not ready\")\nelse:\n    print(\"PASS app starts\")\n    app = ns[\"app\"]\n    health = app.handle(\"GET\", \"/health\")\n    ask = app.handle(\"POST\", \"/ask\", {\"question\": question})\n    report(health[0] == 200, \"health\")\n    report(ask[0] == 200, \"ask\")\n    if ask[0] == 200:\n        print(\"Answer:\", ask[1][\"answer\"])\n    print(\"Ready to deploy\" if fails == 0 else f\"Not ready: {fails}\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nquestion = input()\nwith open(\"space.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\n# the checks, then the smoke test\n"
+   },
+   "mistake": {
+    "text": "Setting the secrets without clearing os.environ first.",
+    "why": "A key left from an earlier run (or from your laptop) makes a Space with no secret look fine. A fresh Space starts with only its settings."
+   }
+  }
+ ]
+}

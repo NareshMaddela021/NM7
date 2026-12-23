@@ -1,0 +1,95 @@
+{
+ "lesson": "ge-9-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Model id = owner/name. Check it has exactly one slash before you use it.",
+   "list_models(task=...) narrows the Hub to one job; most downloaded first is a good place to start.",
+   "Card header: key: value lines between two --- lines. Split each on the first colon only.",
+   "Licence first, then size, then languages: no size or language makes a forbidden model usable.",
+   "3B = 3,000,000,000 parameters; 110M = 110,000,000. Use float, then round, for sizes like 1.2B."
+  ],
+  "syntax": [
+   {
+    "code": "# huggingface_hub, read only (not run here)\nfrom huggingface_hub import list_models, ModelCard\n\nfor m in list_models(task=\"text-generation\", sort=\"downloads\", limit=5):\n    print(m.id, m.downloads)\n\ncard = ModelCard.load(\"godavari-ai/nila-3b\")\nprint(card.data.license, card.data.language)",
+    "note": "The real library: list_models searches the Hub, ModelCard.load reads a card, and card.data is its header. The practice hub.py gives the same information without the internet."
+   },
+   {
+    "code": "info = {}\nfor line in header_lines:\n    key, value = line.split(\":\", 1)\n    info[key.strip()] = value.strip()\nlicence = info.get(\"licence\", \"unknown\")",
+    "note": "split(\":\", 1) splits on the first colon only. info.get with a default keeps going when a card leaves a key out."
+   },
+   {
+    "code": "langs = [x.strip() for x in \"en, hi, te\".split(\",\")]\nprint(\"te\" in langs)   # True",
+    "note": "Turn a list written as text into a Python list, then test whole codes with in."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sorting or comparing sizes as text (\"13B\" < \"3B\" is True).",
+    "fix": "Turn each size into a number of parameters first."
+   },
+   {
+    "mistake": "Testing \"commercial\" in licence.",
+    "fix": "non-commercial contains it too; compare the whole licence with ==."
+   },
+   {
+    "mistake": "Picking the most downloaded model without reading its card.",
+    "fix": "Check the task, licence, size and languages on the card first; popular is not the same as allowed or small."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does the id godavari-ai/nila-3b tell you?",
+   "options": [
+    "The owner is godavari-ai and the model is nila-3b",
+    "The model is 3 GB",
+    "It is a closed model",
+    "The model needs the godavari-ai API key"
+   ],
+   "answer": 0,
+   "explain": "An id is owner/name. The size, licence and the rest are on the model card, not in the id."
+  },
+  {
+   "q": "A card says licence: non-commercial. Kiran wants to sell his app. What should he do?",
+   "options": [
+    "Use it; the word commercial is in the licence",
+    "Pick another model whose licence allows business use",
+    "Use it but do not show the name"
+   ],
+   "answer": 1,
+   "explain": "non-commercial means not for business. Only a licence that allows business use is fine for an app he sells."
+  },
+  {
+   "q": "Asha sorts the sizes [\"8B\", \"13B\", \"3B\"] with sorted(). What does she get?",
+   "options": [
+    "[\"3B\", \"8B\", \"13B\"]",
+    "[\"13B\", \"8B\", \"3B\"]",
+    "[\"13B\", \"3B\", \"8B\"]"
+   ],
+   "answer": 2,
+   "explain": "Text is sorted letter by letter: \"1\" comes before \"3\" and \"8\". Sort by the number of parameters instead."
+  },
+  {
+   "q": "Which part of a model card does code usually read to filter models?",
+   "options": [
+    "The title line",
+    "The header between the --- lines",
+    "The Limits section",
+    "The picture of the lab"
+   ],
+   "answer": 1,
+   "explain": "The header holds the task, licence, parameters and languages as key: value lines, easy to read in code."
+  },
+  {
+   "q": "You need a model that turns notices into vectors for search (6.1). Which task do you search for on the Hub?",
+   "options": [
+    "text-generation",
+    "translation",
+    "summarization",
+    "feature-extraction"
+   ],
+   "answer": 3,
+   "explain": "Embedding models are listed under feature-extraction: text in, a list of numbers out."
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The GenAI engineering course in the course mode (/me/courses/ge/...), on the DSA course's screens like the Python
 // and Prompt engineering courses (PeCourseMode.test.jsx): Start here with its two videos and no quick check (no "No
-// coding before?" note, nothing to skip), Chapters 1 to 11 with Coding Practice in Python and no Grand Assignment, and
-// a lesson not written yet shows "coming soon".
+// coding before?" note, nothing to skip), Chapters 1 to 11 with Coding Practice in Python and no Grand Assignment, every
+// lesson written.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -88,13 +88,6 @@ describe('the GenAI engineering course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/ge/ge-8-1?part=practise', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-    await show('/me/courses/ge/ge-11-1?part=assignment', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-  });
-
   it('the course kit: Python only, no quick check, Coding Practice', async () => {
     const { kitOf } = await import('../../../../lib/dsacourse/kits');
     const kit = kitOf('ge');
@@ -103,8 +96,6 @@ describe('the GenAI engineering course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/ge/ge-8-1?part=practise', 'cm-soon');
-    expect(host.textContent).toContain('Coding Practice · 8.1');
     expect(checks).toEqual([]);
   });
 });

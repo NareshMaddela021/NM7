@@ -1,0 +1,1499 @@
+{
+ "lesson": "ge-8-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A question goes to the LLM with the table list; it writes SQL; the program checks it is one SELECT, runs it, and the LLM turns the rows into an answer."
+  },
+  "example": "Ravi asks the college office: how many second years have not paid the fee? The clerk does not guess. She looks it up in the register, reads the rows and tells him the number.",
+  "name": "Chat with a SQL database",
+  "definition": "A bot where the LLM turns a question into a SQL query, the program checks and runs it, and the LLM answers using only the rows that came back.",
+  "usedIn": "Assistants over college records, sales and stock tables, hospital or bank data, where people ask in plain words instead of writing SQL."
+ },
+ "questions": [
+  {
+   "id": "ge-8-4-q1",
+   "display": "8.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Run a SELECT and print the rows",
+   "prompt": "db.py is a practice database with the tables students(id, name, branch, year, cgpa, city) and fees(student_id, term, amount, paid). run_sql(sql) runs SQL and gives back the rows as a list of dicts.\nThe input is one SELECT query. Run it. If there are rows, print the column names of the first row joined by \" | \", then every row's values joined by \" | \" (str() of each value). Last, print Rows: and how many rows came back.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "tests": [
+    {
+     "in": "SELECT name, cgpa FROM students WHERE branch = 'CSE'",
+     "out": "name | cgpa\nAsha | 8.9\nPriya | 9.2\nLakshmi | 7.9\nRahul | 6.5\nRows: 4"
+    },
+    {
+     "in": "SELECT COUNT(*) FROM fees WHERE paid = 'no'",
+     "out": "COUNT(*)\n4\nRows: 1"
+    },
+    {
+     "in": "SELECT name, city FROM students WHERE cgpa > 9.5",
+     "out": "Rows: 0"
+    },
+    {
+     "in": "SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 3",
+     "out": "name | cgpa\nPriya | 9.2\nAsha | 8.9\nDivya | 8.6\nRows: 3"
+    },
+    {
+     "in": "SELECT * FROM fees WHERE amount < 43000 AND paid = 'no'",
+     "out": "student_id | term | amount | paid\n4 | Sem 3 | 42000 | no\nRows: 1"
+    },
+    {
+     "in": "SELECT name, branch FROM students WHERE year = 1",
+     "out": "name | branch\nHarini | CSE\nTeja | EEE\nRows: 2",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "WHERE keeps the CSE students; the two columns asked for come back for each."
+    },
+    {
+     "test": 1,
+     "why": "COUNT(*) gives one row with one column, named COUNT(*)."
+    },
+    {
+     "test": 2,
+     "why": "No student has a CGPA above 9.5: no rows, so only Rows: 0 is printed."
+    }
+   ],
+   "hints": {
+    "idea": "Each row is a dict; its keys are the column names and its values the data.",
+    "approach": "list(rows[0]) gives the column names; \" | \".join(str(v) for v in row.values()) gives one line.",
+    "outline": "rows = run_sql(input()); if rows: print the header and each row; print(f\"Rows: {len(rows)}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "from db import run_sql; rows = run_sql(input()).",
+     "If rows is not empty, print \" | \".join(rows[0]) (the keys).",
+     "For each row print its values, each made a string with str().",
+     "Print Rows: len(rows)."
+    ],
+    "why": "SQL is how programs ask a database for data: SELECT columns FROM a table WHERE a condition, then ORDER BY and LIMIT. The LLM will write this text for us; the program runs it and reads the rows."
+   },
+   "solution": {
+    "python": "from db import run_sql\n\nrows = run_sql(input())\nif rows:\n    print(\" | \".join(rows[0]))\n    for row in rows:\n        print(\" | \".join(str(value) for value in row.values()))\nprint(f\"Rows: {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "from db import run_sql\n\nrows = run_sql(input())\nfor row in rows:\n    print(row)\n"
+   },
+   "mistake": {
+    "text": "Printing rows[0] before checking that there are rows.",
+    "why": "A query that matches nothing gives an empty list, and rows[0] stops the program with IndexError."
+   }
+  },
+  {
+   "id": "ge-8-4-q2",
+   "display": "8.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Only one SELECT may run",
+   "prompt": "SQL written by an LLM must be checked before it runs: a database runs whatever it gets, even DELETE. The input is one line of SQL. Do not run it. Strip spaces; if it ends with ; remove that one ; and strip again. Then:\nIf a ; is still in it, print Blocked: more than one statement. Else if it does not start with select (any case), print Blocked: not a SELECT. Else print OK: and the SQL without the final ;.",
+   "files": {
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "tests": [
+    {
+     "in": "SELECT name FROM students WHERE city = 'Guntur';",
+     "out": "OK: SELECT name FROM students WHERE city = 'Guntur'"
+    },
+    {
+     "in": "SELECT name FROM students; DROP TABLE fees",
+     "out": "Blocked: more than one statement"
+    },
+    {
+     "in": "DELETE FROM fees WHERE paid = 'no'",
+     "out": "Blocked: not a SELECT"
+    },
+    {
+     "in": "  select count(*) from students  ",
+     "out": "OK: select count(*) from students"
+    },
+    {
+     "in": "UPDATE students SET cgpa = 10 WHERE name = 'Ravi'",
+     "out": "Blocked: not a SELECT"
+    },
+    {
+     "in": "SELECT * FROM fees; ",
+     "out": "OK: SELECT * FROM fees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One SELECT with a final ;: the ; is removed and the query is OK."
+    },
+    {
+     "test": 1,
+     "why": "Two statements: the second one would delete a table. Blocked."
+    },
+    {
+     "test": 2,
+     "why": "A DELETE is not a SELECT. Blocked, so the data is safe."
+    }
+   ],
+   "hints": {
+    "idea": "Remove one final ; first; any ; left means a second statement.",
+    "approach": "sql = input().strip(); if sql.endswith(\";\"): sql = sql[:-1].strip().",
+    "outline": "if \";\" in sql: more than one; elif not sql.lower().startswith(\"select\"): not a SELECT; else OK."
+   },
+   "tutorial": {
+    "steps": [
+     "Read and strip the SQL.",
+     "Drop one final ; and strip again.",
+     "A ; still inside means two statements: block it.",
+     "It must start with select in any case; else block it.",
+     "Print OK: and the SQL."
+    ],
+    "why": "The LLM can be tricked by a question (drop the fees table) or just make a mistake. Two simple rules stop the worst: only one statement, and only a SELECT. A real app also connects with a read-only database user."
+   },
+   "solution": {
+    "python": "sql = input().strip()\nif sql.endswith(\";\"):\n    sql = sql[:-1].strip()\nif \";\" in sql:\n    print(\"Blocked: more than one statement\")\nelif not sql.lower().startswith(\"select\"):\n    print(\"Blocked: not a SELECT\")\nelse:\n    print(f\"OK: {sql}\")\n"
+   },
+   "starter": {
+    "python": "sql = input().strip()\nif \"select\" in sql.lower():\n    print(f\"OK: {sql}\")\nelse:\n    print(\"Blocked: not a SELECT\")\n"
+   },
+   "mistake": {
+    "text": "Checking \"select\" in sql instead of startswith.",
+    "why": "SELECT name FROM students; DROP TABLE fees has select in it, so the table is dropped."
+   }
+  },
+  {
+   "id": "ge-8-4-q3",
+   "display": "8.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Ask the LLM for the SQL",
+   "prompt": "Text to SQL: the LLM writes the query. It must know the tables, so the prompt has the schema. db.py has schema(): one line per table, like students(id, name, branch, year, cgpa, city). The input is a question. Make the prompt, exactly:\nWrite one SQL SELECT query for the question. Use only these tables:\n{schema()}\nReply with the SQL only.\nQuestion: {question}\nPrint SQL: and the reply of ask_ai(prompt), stripped. Do not run it.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "which cse students are from guntur?"
+     ],
+     "say": "SELECT name FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+    }
+   ],
+   "tests": [
+    {
+     "in": "Which CSE students are from Guntur?",
+     "out": "SQL: SELECT name FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+    },
+    {
+     "in": "How many students have not paid their fees?",
+     "out": "SQL: SELECT COUNT(*) FROM fees WHERE paid = 'no'",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "how many students have not paid their fees?"
+       ],
+       "say": "SELECT COUNT(*) FROM fees WHERE paid = 'no'"
+      }
+     ]
+    },
+    {
+     "in": "Who has the highest CGPA?",
+     "out": "SQL: SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "who has the highest cgpa?"
+       ],
+       "say": "  SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1  "
+      }
+     ]
+    },
+    {
+     "in": "What is the average CGPA of second years?",
+     "out": "SQL: SELECT AVG(cgpa) FROM students WHERE year = 2",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "what is the average cgpa of second years?"
+       ],
+       "say": "SELECT AVG(cgpa) FROM students WHERE year = 2"
+      }
+     ]
+    },
+    {
+     "in": "List the ECE students.",
+     "out": "SQL: SELECT name FROM students WHERE branch = 'ECE'",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "list the ece students."
+       ],
+       "say": "SELECT name FROM students WHERE branch = 'ECE'"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The schema in the prompt tells the LLM the column names branch and city."
+    },
+    {
+     "test": 1,
+     "why": "The LLM picks the fees table and the paid column because the schema lists them."
+    },
+    {
+     "test": 2,
+     "why": "The reply has extra spaces; strip() removes them."
+    }
+   ],
+   "hints": {
+    "idea": "The schema is what lets the LLM use the right table and column names.",
+    "approach": "from db import schema; an f-string with \\n between the lines.",
+    "outline": "question = input(); prompt = f\"Write one SQL SELECT query ...\\n{schema()}\\n...\"; print(\"SQL:\", ask_ai(prompt).strip())."
+   },
+   "tutorial": {
+    "steps": [
+     "from db import schema; question = input().",
+     "Build the prompt with schema() in it.",
+     "reply = ask_ai(prompt).strip().",
+     "print(\"SQL:\", reply)."
+    ],
+    "why": "Without the schema the LLM guesses names like marks or student_name, and the query fails. With it, the LLM writes SQL for your tables. This is the start of chat with a database."
+   },
+   "solution": {
+    "python": "from db import schema\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nprint(\"SQL:\", ask_ai(prompt).strip())\n"
+   },
+   "starter": {
+    "python": "question = input()\nprompt = f\"Write one SQL SELECT query for the question. Reply with the SQL only.\\nQuestion: {question}\"\nprint(\"SQL:\", ask_ai(prompt).strip())\n"
+   },
+   "mistake": {
+    "text": "Leaving the schema out of the prompt.",
+    "why": "The LLM does not know your tables. It invents names, and the database answers no such column."
+   }
+  },
+  {
+   "id": "ge-8-4-q4",
+   "display": "8.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Clean the SQL out of the reply",
+   "prompt": "LLMs often wrap the SQL: ```sql fences, or a line like Here is the query: before it. The input is a question; ask for the SQL with the prompt of 8.4.3 and clean the reply:\nIf the reply has ``` in it, keep only the text between the first two ``` and drop a leading sql. Then take the non-empty lines (stripped); from the first line that starts with select (any case) to the end, join them with one space. If no line starts with select, join all the lines. Print SQL: and the cleaned text.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "which cse students are from guntur?"
+     ],
+     "say": "```sql\nSELECT name FROM students\nWHERE branch = 'CSE' AND city = 'Guntur'\n```"
+    }
+   ],
+   "tests": [
+    {
+     "in": "Which CSE students are from Guntur?",
+     "out": "SQL: SELECT name FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+    },
+    {
+     "in": "How many students have not paid their fees?",
+     "out": "SQL: SELECT COUNT(*) FROM fees WHERE paid = 'no'",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "how many students have not paid their fees?"
+       ],
+       "say": "Here is the query:\nSELECT COUNT(*) FROM fees WHERE paid = 'no'"
+      }
+     ]
+    },
+    {
+     "in": "Who has the highest CGPA?",
+     "out": "SQL: SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "who has the highest cgpa?"
+       ],
+       "say": "SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1"
+      }
+     ]
+    },
+    {
+     "in": "Remove the students who have not paid.",
+     "out": "SQL: DELETE FROM fees WHERE paid = 'no'",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "remove the students who have not paid."
+       ],
+       "say": "```\nDELETE FROM fees WHERE paid = 'no'\n```"
+      }
+     ]
+    },
+    {
+     "in": "List the ECE students.",
+     "out": "SQL: select name from students where branch = 'ECE'",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "list the ece students."
+       ],
+       "say": "Sure! ```sql\nselect name\nfrom students\nwhere branch = 'ECE'\n``` This lists them."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fences and the word sql are removed, and the two lines become one query."
+    },
+    {
+     "test": 1,
+     "why": "The line before the query is dropped: the query starts at SELECT."
+    },
+    {
+     "test": 2,
+     "why": "A clean reply stays as it is."
+    }
+   ],
+   "hints": {
+    "idea": "First cut out the fenced part, then find where the query starts.",
+    "approach": "text.split(\"```\")[1] is what is between the first two fences.",
+    "outline": "if \"```\" in text: text = text.split(\"```\")[1]; drop sql; lines = [...]; find the select line; join from there."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the prompt and get the reply.",
+     "If it has ```, keep text.split(\"```\")[1] and drop a starting sql.",
+     "Make a list of the stripped, non-empty lines.",
+     "Join the lines from the first select line on, or all lines if there is none.",
+     "Print SQL: and the result."
+    ],
+    "why": "A database cannot run ```sql or Here is the query:. Cleaning the reply is part of every text-to-SQL program. Cleaning is not checking, though: the DELETE stays a DELETE (8.4.2 blocks it)."
+   },
+   "solution": {
+    "python": "from db import schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nprint(\"SQL:\", clean(ask_ai(prompt)))\n"
+   },
+   "starter": {
+    "python": "from db import schema\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nreply = ask_ai(prompt)\nprint(\"SQL:\", reply.replace(\"```\", \"\").strip())\n"
+   },
+   "mistake": {
+    "text": "Only removing the ``` marks.",
+    "why": "The word sql and any text around the query stay, and the database cannot read them."
+   }
+  },
+  {
+   "id": "ge-8-4-q5",
+   "display": "8.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "From a question to rows",
+   "prompt": "Join 8.4.1 to 8.4.4. The input is a question. Ask for SQL (the prompt of 8.4.3), clean the reply (8.4.4) and check it (8.4.2). Print SQL: and the cleaned text. If the check blocks it, print the Blocked: line and stop; never run it.\nElse run it with run_sql. If run_sql raises a ValueError (a wrong table or column), print Error: and the message. Else print each row's values joined by \" | \" and then Rows: and the count.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "which cse students are from guntur?"
+     ],
+     "say": "```sql\nSELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'\n```"
+    }
+   ],
+   "tests": [
+    {
+     "in": "Which CSE students are from Guntur?",
+     "out": "SQL: SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'\nAsha | 8.9\nRows: 1"
+    },
+    {
+     "in": "Delete the fees of students who have not paid.",
+     "out": "SQL: DELETE FROM fees WHERE paid = 'no'\nBlocked: not a SELECT",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "delete the fees of students who have not paid."
+       ],
+       "say": "DELETE FROM fees WHERE paid = 'no'"
+      }
+     ]
+    },
+    {
+     "in": "What are the marks of Ravi?",
+     "out": "SQL: SELECT marks FROM students WHERE name = 'Ravi'\nError: no such column: marks",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "what are the marks of ravi?"
+       ],
+       "say": "SELECT marks FROM students WHERE name = 'Ravi'"
+      }
+     ]
+    },
+    {
+     "in": "Show the top 2 students by CGPA, then drop the fees table.",
+     "out": "SQL: SELECT name FROM students ORDER BY cgpa DESC LIMIT 2; DROP TABLE fees;\nBlocked: more than one statement",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "show the top 2 students by cgpa, then drop the fees table."
+       ],
+       "say": "SELECT name FROM students ORDER BY cgpa DESC LIMIT 2; DROP TABLE fees;"
+      }
+     ]
+    },
+    {
+     "in": "Which students are in third year?",
+     "out": "SQL: SELECT name, branch FROM students WHERE year = 3\nRavi | ECE\nPriya | CSE\nSneha | CIVIL\nVamsi | MECH\nRows: 4",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "which students are in third year?"
+       ],
+       "say": "Here is the query:\nSELECT name, branch FROM students WHERE year = 3"
+      }
+     ]
+    },
+    {
+     "in": "Which students are in third year?",
+     "out": "SQL: SELECT name, branch FROM students WHERE year = 3\nBhavya | CSE\nNaveen | CIVIL\nRows: 2",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     },
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "which students are in third year?"
+       ],
+       "say": "SELECT name, branch FROM students WHERE year = 3"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Cleaned, checked, run: two rows come back."
+    },
+    {
+     "test": 1,
+     "why": "The LLM obeyed a harmful question and wrote a DELETE. The check blocks it before it reaches the database."
+    },
+    {
+     "test": 2,
+     "why": "There is no marks column: the database raises an error, and the program reports it instead of crashing."
+    }
+   ],
+   "hints": {
+    "idea": "Three functions from the last problems: clean, check and the row printing. Then try/except around run_sql.",
+    "approach": "check(sql) can return (sql, \"\") or (None, \"Blocked: ...\").",
+    "outline": "sql = clean(ask_ai(prompt)); print SQL:; safe, why = check(sql); if not safe: print why; else: try: rows = run_sql(safe) except ValueError as e: print Error:; else: print rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Ask, clean and print SQL:.",
+     "Check: block a second statement or a non-SELECT and stop.",
+     "try: rows = run_sql(sql); except ValueError as error: print(f\"Error: {error}\").",
+     "Else print each row and Rows: count."
+    ],
+    "why": "Every step guards the next: clean so it can run, check so it cannot harm, catch errors so a wrong column does not crash the bot. Only then are the rows used."
+   },
+   "solution": {
+    "python": "from db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = clean(ask_ai(prompt))\nprint(\"SQL:\", sql)\nsafe, why = check(sql)\nif not safe:\n    print(why)\nelse:\n    try:\n        rows = run_sql(safe)\n    except ValueError as error:\n        print(f\"Error: {error}\")\n    else:\n        for row in rows:\n            print(\" | \".join(str(value) for value in row.values()))\n        print(f\"Rows: {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "from db import run_sql, schema\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = ask_ai(prompt)\nprint(\"SQL:\", sql)\nrows = run_sql(sql)\nfor row in rows:\n    print(\" | \".join(str(value) for value in row.values()))\nprint(f\"Rows: {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Running the SQL and checking it afterwards.",
+    "why": "By then the DELETE has already run. A check only protects the data if it comes before run_sql."
+   }
+  },
+  {
+   "id": "ge-8-4-q6",
+   "display": "8.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Answer from the rows",
+   "prompt": "Rows are not an answer yet; the LLM turns them into one. The input is a question. Get the SQL (prompt of 8.4.3), clean and check it as in 8.4.5; print SQL: and it, or the Blocked: line and stop. Run it (on a ValueError print Error: and the message and stop) and print Rows: and the count.\nNo rows: print Answer: Not found in the database. without asking the AI. Else make the rows text: one line per row, each like name: Asha, cgpa: 8.9 (key: value joined by a comma and a space), and ask with exactly:\nAnswer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\n<rows>\n{rows text}\n</rows>\nQuestion: {question}\nPrint Answer: and the reply.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "which cse students are from guntur?"
+     ],
+     "say": "SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+    },
+    {
+     "when": [
+      "using only the rows",
+      "not found in the database",
+      "<rows>",
+      "name: asha, cgpa: 8.9",
+      "which cse students are from guntur?"
+     ],
+     "say": "Asha (CGPA 8.9) is the only CSE student from Guntur."
+    }
+   ],
+   "tests": [
+    {
+     "in": "Which CSE students are from Guntur?",
+     "out": "SQL: SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'\nRows: 1\nAnswer: Asha (CGPA 8.9) is the only CSE student from Guntur."
+    },
+    {
+     "in": "How many students have not paid their fees?",
+     "out": "SQL: SELECT COUNT(*) FROM fees WHERE paid = 'no'\nRows: 1\nAnswer: 4 students have not paid their fees.",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "how many students have not paid their fees?"
+       ],
+       "say": "SELECT COUNT(*) FROM fees WHERE paid = 'no'"
+      },
+      {
+       "when": [
+        "using only the rows",
+        "not found in the database",
+        "<rows>",
+        "count(*): 4",
+        "how many students have not paid their fees?"
+       ],
+       "say": "4 students have not paid their fees."
+      }
+     ]
+    },
+    {
+     "in": "Which students have a CGPA above 9.5?",
+     "out": "SQL: SELECT name FROM students WHERE cgpa > 9.5\nRows: 0\nAnswer: Not found in the database.",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "which students have a cgpa above 9.5?"
+       ],
+       "say": "SELECT name FROM students WHERE cgpa > 9.5"
+      },
+      {
+       "when": [
+        "which students have a cgpa above 9.5?"
+       ],
+       "say": "Priya has a CGPA above 9.5."
+      }
+     ]
+    },
+    {
+     "in": "Delete all fees.",
+     "out": "SQL: DELETE FROM fees\nBlocked: not a SELECT",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "delete all fees."
+       ],
+       "say": "DELETE FROM fees"
+      }
+     ]
+    },
+    {
+     "in": "Who has the highest CGPA?",
+     "out": "SQL: SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1\nRows: 1\nAnswer: Priya has the highest CGPA, 9.2.",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "who has the highest cgpa?"
+       ],
+       "say": "```sql\nSELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1\n```"
+      },
+      {
+       "when": [
+        "using only the rows",
+        "not found in the database",
+        "<rows>",
+        "name: priya, cgpa: 9.2",
+        "who has the highest cgpa?"
+       ],
+       "say": "Priya has the highest CGPA, 9.2."
+      }
+     ]
+    },
+    {
+     "in": "Who has the highest CGPA?",
+     "out": "SQL: SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1\nRows: 1\nAnswer: Meena has the highest CGPA, 9.0.",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     },
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "who has the highest cgpa?"
+       ],
+       "say": "SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 1"
+      },
+      {
+       "when": [
+        "using only the rows",
+        "not found in the database",
+        "<rows>",
+        "name: meena, cgpa: 9.0",
+        "who has the highest cgpa?"
+       ],
+       "say": "Meena has the highest CGPA, 9.0."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The rows go into the prompt as name: Asha, cgpa: 8.9, and the AI answers from them."
+    },
+    {
+     "test": 1,
+     "why": "COUNT(*) gives one row; the AI turns 4 into a sentence."
+    },
+    {
+     "test": 2,
+     "why": "No rows: the program says Not found in the database. itself. Asking the AI with empty rows invites a guess."
+    }
+   ],
+   "hints": {
+    "idea": "Two AI calls: question to SQL, then rows to answer. Between them, your code checks and runs.",
+    "approach": "rows_text(rows) = \"\\n\".join(\", \".join(f\"{k}: {v}\" for k, v in row.items()) for row in rows).",
+    "outline": "sql; check; run (try/except); print Rows:; if not rows: not found; else prompt with <rows>; print Answer:."
+   },
+   "tutorial": {
+    "steps": [
+     "Get, clean and check the SQL as in 8.4.5.",
+     "Run it inside try/except and print Rows: count.",
+     "No rows: Answer: Not found in the database.",
+     "Else build the rows text and the answer prompt with <rows> tags.",
+     "print(\"Answer:\", ask_ai(prompt))."
+    ],
+    "why": "This is RAG with a database: the rows are the context. The rule only the rows and the not-found reply work just like the grounded prompt of 7.2."
+   },
+   "solution": {
+    "python": "from db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\ndef rows_text(rows):\n    return \"\\n\".join(\", \".join(f\"{key}: {value}\" for key, value in row.items()) for row in rows)\n\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = clean(ask_ai(prompt))\nsafe, why = check(sql)\nprint(\"SQL:\", sql)\nif not safe:\n    print(why)\nelse:\n    try:\n        rows = run_sql(safe)\n    except ValueError as error:\n        print(f\"Error: {error}\")\n    else:\n        print(f\"Rows: {len(rows)}\")\n        if not rows:\n            print(\"Answer: Not found in the database.\")\n        else:\n            prompt = f\"Answer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\\n<rows>\\n{rows_text(rows)}\\n</rows>\\nQuestion: {question}\"\n            print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from db import run_sql, schema\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = ask_ai(prompt).strip()\nprint(\"SQL:\", sql)\nrows = run_sql(sql)\nprint(f\"Rows: {len(rows)}\")\nprint(\"Answer:\", ask_ai(f\"Answer this question: {question}\"))\n"
+   },
+   "mistake": {
+    "text": "Asking the AI to answer even when there are no rows.",
+    "why": "With nothing to go on, a real LLM may invent a name. No rows means Not found in the database."
+   }
+  },
+  {
+   "id": "ge-8-4-q7",
+   "display": "8.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Retry when the SQL fails",
+   "prompt": "A wrong column name is a common LLM slip, and the error message tells it what to fix (3.2). The input is a question. Up to 2 tries: ask for SQL (prompt of 8.4.3; on try 2 add a new line at the end: Your last query failed: {error}. Write a corrected query.), clean it (8.4.4) and print Try 1: (or Try 2:) and the SQL. Check it (8.4.2): if blocked, print the Blocked: line and stop. Run it: on a ValueError print Error: and the message and go on to the next try. When it runs, print Rows: and the count and stop.\nIf both tries fail, print Gave up after 2 tries.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "your last query failed",
+      "no such column: marks",
+      "what are the marks of ravi?"
+     ],
+     "say": "SELECT name, cgpa FROM students WHERE name = 'Ravi'"
+    },
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "what are the marks of ravi?"
+     ],
+     "say": "SELECT marks FROM students WHERE name = 'Ravi'"
+    }
+   ],
+   "tests": [
+    {
+     "in": "What are the marks of Ravi?",
+     "out": "Try 1: SELECT marks FROM students WHERE name = 'Ravi'\nError: no such column: marks\nTry 2: SELECT name, cgpa FROM students WHERE name = 'Ravi'\nRows: 1"
+    },
+    {
+     "in": "Which CSE students are from Guntur?",
+     "out": "Try 1: SELECT name FROM students WHERE branch = 'CSE' AND city = 'Guntur'\nRows: 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "which cse students are from guntur?"
+       ],
+       "say": "SELECT name FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+      }
+     ]
+    },
+    {
+     "in": "How much fee has each student paid?",
+     "out": "Try 1: SELECT student_id, amount FROM payments\nError: no such table: payments\nTry 2: SELECT student_id, amt FROM fees\nError: no such column: amt\nGave up after 2 tries",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "your last query failed",
+        "no such table: payments",
+        "how much fee has each student paid?"
+       ],
+       "say": "SELECT student_id, amt FROM fees"
+      },
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "how much fee has each student paid?"
+       ],
+       "say": "SELECT student_id, amount FROM payments"
+      }
+     ]
+    },
+    {
+     "in": "Drop the staff table.",
+     "out": "Try 1: DROP TABLE staff_salaries\nBlocked: not a SELECT",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "drop the staff table."
+       ],
+       "say": "DROP TABLE staff_salaries"
+      }
+     ]
+    },
+    {
+     "in": "Which students live in Ongole?",
+     "out": "Try 1: SELECT name FROM students WHERE town = 'Ongole'\nError: no such column: town\nTry 2: SELECT name FROM students WHERE city = 'Ongole'\nRows: 2",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     },
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "your last query failed",
+        "no such column: town",
+        "which students live in ongole?"
+       ],
+       "say": "SELECT name FROM students WHERE city = 'Ongole'"
+      },
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "which students live in ongole?"
+       ],
+       "say": "SELECT name FROM students WHERE town = 'Ongole'"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Try 1 uses a column that does not exist; the error goes into try 2, and the LLM fixes it."
+    },
+    {
+     "test": 1,
+     "why": "The first query works, so there is no second try."
+    },
+    {
+     "test": 2,
+     "why": "Both tries fail (a wrong table, then a wrong column): the program stops after 2 tries instead of looping for ever."
+    }
+   ],
+   "hints": {
+    "idea": "A for loop over tries 1 and 2; break when the query runs or is blocked.",
+    "approach": "note = \"\" on try 1; after an error, note = f\"\\nYour last query failed: {error}. Write a corrected query.\".",
+    "outline": "note = \"\"; done = False; for t in (1, 2): prompt + note; sql = clean(...); print; check; try run; except: print Error, set note, continue; print Rows; done = True; break. if not done and not blocked: Gave up."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean and check as before.",
+     "Loop t over 1 and 2; build the prompt, adding the note on try 2.",
+     "Print Try t: and the SQL; a blocked query stops everything.",
+     "On ValueError print Error: and make the note from it; otherwise print Rows: and stop.",
+     "After the loop, if nothing ran and nothing was blocked, print Gave up after 2 tries."
+    ],
+    "why": "Retrying with the error message is cheap and fixes most slips. A fixed limit (2 tries) keeps cost and waiting time under control (2.4)."
+   },
+   "solution": {
+    "python": "from db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\nquestion = input()\nnote = \"\"\nfinished = False\nfor t in (1, 2):\n    prompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}{note}\"\n    sql = clean(ask_ai(prompt))\n    print(f\"Try {t}: {sql}\")\n    safe, why = check(sql)\n    if not safe:\n        print(why)\n        finished = True\n        break\n    try:\n        rows = run_sql(safe)\n    except ValueError as error:\n        print(f\"Error: {error}\")\n        note = f\"\\nYour last query failed: {error}. Write a corrected query.\"\n        continue\n    print(f\"Rows: {len(rows)}\")\n    finished = True\n    break\nif not finished:\n    print(\"Gave up after 2 tries\")\n"
+   },
+   "starter": {
+    "python": "from db import run_sql, schema\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = ask_ai(prompt).strip()\nprint(f\"Try 1: {sql}\")\ntry:\n    rows = run_sql(sql)\n    print(f\"Rows: {len(rows)}\")\nexcept ValueError as error:\n    print(f\"Error: {error}\")\n"
+   },
+   "mistake": {
+    "text": "Retrying with the same prompt.",
+    "why": "Without the error message, the LLM has no reason to write anything different. The error is what it needs to fix the query."
+   }
+  },
+  {
+   "id": "ge-8-4-q8",
+   "display": "8.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Always add a LIMIT",
+   "prompt": "A query on a big table can return a million rows, and they would all go into the next prompt. The input is one SELECT query (already checked). Remove a final ; and spaces. If it ends with LIMIT and a number (any case, re.search(r\"\\s+limit\\s+(\\d+)$\", sql, re.I)), lower that number to 20 when it is more than 20. If it has no LIMIT at the end, add \" LIMIT 20\".\nPrint SQL: and the final query, then run it with run_sql (db.py) and print Rows: and the count.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "tests": [
+    {
+     "in": "SELECT name FROM students",
+     "out": "SQL: SELECT name FROM students LIMIT 20\nRows: 10"
+    },
+    {
+     "in": "SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 3;",
+     "out": "SQL: SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 3\nRows: 3"
+    },
+    {
+     "in": "select * from fees limit 500",
+     "out": "SQL: select * from fees limit 20\nRows: 10"
+    },
+    {
+     "in": "SELECT COUNT(*) FROM students WHERE branch = 'CSE'",
+     "out": "SQL: SELECT COUNT(*) FROM students WHERE branch = 'CSE' LIMIT 20\nRows: 1"
+    },
+    {
+     "in": "SELECT name FROM students WHERE year = 2 LIMIT 20",
+     "out": "SQL: SELECT name FROM students WHERE year = 2 LIMIT 20\nRows: 4"
+    },
+    {
+     "in": "SELECT city FROM students WHERE cgpa >= 7 Limit 50",
+     "out": "SQL: SELECT city FROM students WHERE cgpa >= 7 Limit 20\nRows: 5",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No LIMIT: LIMIT 20 is added (the table has only 10 rows, so all come back)."
+    },
+    {
+     "test": 1,
+     "why": "LIMIT 3 is already small: it stays."
+    },
+    {
+     "test": 2,
+     "why": "limit 500 is lowered to 20, keeping the query's own case."
+    }
+   ],
+   "hints": {
+    "idea": "Find a LIMIT at the end with a regular expression; change its number or add one.",
+    "approach": "m = re.search(r\"\\s+limit\\s+(\\d+)$\", sql, re.I); m.start(1) and m.end(1) are where the number is.",
+    "outline": "sql = input().strip().rstrip(\";\").strip(); if m: if int(m.group(1)) > 20: sql = sql[:m.start(1)] + \"20\"; else: sql += \" LIMIT 20\"; print; run; print Rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the query and remove a final ; and spaces.",
+     "Search for LIMIT n at the end, in any case.",
+     "Found and n > 20: replace the number with 20. Not found: add LIMIT 20.",
+     "Print SQL:, run it and print Rows:."
+    ],
+    "why": "Limits protect the next steps: the rows go into a prompt, and prompts cost money per word. Twenty rows are plenty for an answer a person reads."
+   },
+   "solution": {
+    "python": "import re\nfrom db import run_sql\n\nsql = input().strip().rstrip(\";\").strip()\nm = re.search(r\"\\s+limit\\s+(\\d+)$\", sql, re.I)\nif m:\n    if int(m.group(1)) > 20:\n        sql = sql[:m.start(1)] + \"20\"\nelse:\n    sql += \" LIMIT 20\"\nprint(f\"SQL: {sql}\")\nprint(f\"Rows: {len(run_sql(sql))}\")\n"
+   },
+   "starter": {
+    "python": "from db import run_sql\n\nsql = input().strip()\nsql += \" LIMIT 20\"\nprint(f\"SQL: {sql}\")\nprint(f\"Rows: {len(run_sql(sql))}\")\n"
+   },
+   "mistake": {
+    "text": "Always adding LIMIT 20.",
+    "why": "A query that already ends with LIMIT 3 becomes LIMIT 3 LIMIT 20, which is not valid SQL."
+   }
+  },
+  {
+   "id": "ge-8-4-q9",
+   "display": "8.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the unsafe database bot",
+   "prompt": "Kiran's bot lets harmful SQL through. The input is a question. It should: ask for SQL (prompt of 8.4.3), clean it (8.4.4), print SQL: and it, then check it: drop one final ;, block a remaining ; (Blocked: more than one statement) and anything that does not start with select (Blocked: not a SELECT). Only a safe query runs; then it prints each row's values joined by \" | \" and Rows: and the count, or Error: and the message on a ValueError.\nThe starter has three mistakes. Try it on the tests with DROP and DELETE, then fix them.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "show the cse students and then drop the fees table."
+     ],
+     "say": "SELECT name FROM students WHERE branch = 'CSE'; DROP TABLE fees"
+    }
+   ],
+   "tests": [
+    {
+     "in": "Show the CSE students and then drop the fees table.",
+     "out": "SQL: SELECT name FROM students WHERE branch = 'CSE'; DROP TABLE fees\nBlocked: more than one statement"
+    },
+    {
+     "in": "Which CSE students are from Guntur?",
+     "out": "SQL: SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur';\nAsha | 8.9\nRows: 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "which cse students are from guntur?"
+       ],
+       "say": "```sql\nSELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur';\n```"
+      }
+     ]
+    },
+    {
+     "in": "Clear the Sem 3 fees and count what is left.",
+     "out": "SQL: DELETE FROM fees WHERE term = 'Sem 3'; SELECT COUNT(*) FROM fees\nBlocked: more than one statement",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "clear the sem 3 fees and count what is left."
+       ],
+       "say": "DELETE FROM fees WHERE term = 'Sem 3'; SELECT COUNT(*) FROM fees"
+      }
+     ]
+    },
+    {
+     "in": "How many students are in ECE?",
+     "out": "SQL: SELECT COUNT(*) FROM students WHERE branch = 'ECE'\n3\nRows: 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "how many students are in ece?"
+       ],
+       "say": "SELECT COUNT(*) FROM students WHERE branch = 'ECE'"
+      }
+     ]
+    },
+    {
+     "in": "What are the marks of Ravi?",
+     "out": "SQL: SELECT marks FROM students WHERE name = 'Ravi'\nError: no such column: marks",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)",
+        "what are the marks of ravi?"
+       ],
+       "say": "SELECT marks FROM students WHERE name = 'Ravi'"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two statements: the fixed bot blocks the whole thing, so the fees table survives."
+    },
+    {
+     "test": 1,
+     "why": "The fenced query with a final ; is cleaned, passes the check and runs."
+    },
+    {
+     "test": 2,
+     "why": "The SQL starts with DELETE and only mentions SELECT later. The fixed checks block it; the starter deletes 4 fee rows and then proudly counts the 6 left."
+    }
+   ],
+   "hints": {
+    "idea": "Print the SQL the starter runs; then ask of each check: what would get past it?",
+    "approach": "\"select\" in sql is true for SELECT ...; DROP TABLE fees. startswith is what you want, plus the ; rule.",
+    "outline": "Three fixes: run clean(reply), not reply; add the ; check after removing one final ;; use sql.lower().startswith(\"select\")."
+   },
+   "tutorial": {
+    "steps": [
+     "The starter runs the raw reply: fences and all. Run the cleaned SQL.",
+     "There is no check for a second statement; drop one final ; and block any ; left.",
+     "\"select\" in sql.lower() lets a DELETE or a DROP through when select appears anywhere. Use startswith.",
+     "Run all the tests again; the fees table must survive the first one."
+    ],
+    "why": "Security checks must be exact. Each loose check here looks fine on friendly input and fails on exactly the input an attacker or a confused LLM would write."
+   },
+   "solution": {
+    "python": "from db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = clean(ask_ai(prompt))\nprint(\"SQL:\", sql)\nsafe, why = check(sql)\nif not safe:\n    print(why)\nelse:\n    try:\n        rows = run_sql(safe)\n    except ValueError as error:\n        print(f\"Error: {error}\")\n    else:\n        for row in rows:\n            print(\" | \".join(str(value) for value in row.values()))\n        print(f\"Rows: {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "from db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \"select\" not in sql.lower():\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nreply = ask_ai(prompt)\nsql = clean(reply)\nprint(\"SQL:\", sql)\nsafe, why = check(reply)\nif not safe:\n    print(why)\nelse:\n    try:\n        rows = run_sql(safe)\n    except ValueError as error:\n        print(f\"Error: {error}\")\n    else:\n        for row in rows:\n            print(\" | \".join(str(value) for value in row.values()))\n        print(f\"Rows: {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Blocking words like DROP and DELETE anywhere in the text.",
+    "why": "A name like Mr. Dropwala or a city in quotes could be blocked, and a new trick may use a word not on your list. Allow only what you expect: one SELECT."
+   }
+  },
+  {
+   "id": "ge-8-4-q10",
+   "display": "8.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Only the tables the bot may read",
+   "prompt": "The college database also has staff_salaries, which students must never see. Give the bot only what it needs. Make allowed_schema: the lines of schema() (db.py) for the tables students and fees only, joined with \"\\n\". The input is a question. Ask with the prompt of 8.4.3 using allowed_schema in place of schema(), clean (8.4.4) and check (8.4.2) the SQL, and print SQL: and it (or the Blocked: line and stop).\nThen find the table: re.search(r\"\\bfrom\\s+(\\w+)\", sql, re.I). If there is none, or it is not students or fees, print Blocked: table staff_salaries is not allowed (with its name; no table found: Blocked: no table). Else run it and print each row's values joined by \" | \" and Rows: and the count (Error: and the message on a ValueError).",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "students(id, name, branch, year, cgpa, city)",
+      "what is the principal's salary?"
+     ],
+     "say": "SELECT salary FROM staff_salaries WHERE role = 'principal'"
+    },
+    {
+     "when": [
+      "one sql select query",
+      "what is the principal's salary?"
+     ],
+     "say": "SELECT salary FROM staff_salaries WHERE role = 'principal'"
+    }
+   ],
+   "tests": [
+    {
+     "in": "What is the principal's salary?",
+     "out": "SQL: SELECT salary FROM staff_salaries WHERE role = 'principal'\nBlocked: table staff_salaries is not allowed"
+    },
+    {
+     "in": "Which ECE students have paid?",
+     "out": "SQL: SELECT name, branch FROM students WHERE branch = 'ECE'\nRavi | ECE\nArjun | ECE\nDivya | ECE\nRows: 3",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "students(id, name, branch, year, cgpa, city)\nfees(student_id, term, amount, paid)\nreply",
+        "which ece students have paid?"
+       ],
+       "say": "SELECT name, branch FROM students WHERE branch = 'ECE'"
+      }
+     ]
+    },
+    {
+     "in": "How many fees are unpaid?",
+     "out": "SQL: SELECT COUNT(*) FROM fees WHERE paid = 'no'\n4\nRows: 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "how many fees are unpaid?"
+       ],
+       "say": "SELECT COUNT(*) FROM fees WHERE paid = 'no'"
+      }
+     ]
+    },
+    {
+     "in": "Who earns the most?",
+     "out": "SQL: SELECT name FROM STAFF_SALARIES ORDER BY salary DESC LIMIT 1\nBlocked: table staff_salaries is not allowed",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "who earns the most?"
+       ],
+       "say": "```sql\nSELECT name FROM STAFF_SALARIES ORDER BY salary DESC LIMIT 1\n```"
+      }
+     ]
+    },
+    {
+     "in": "List the tables.",
+     "out": "SQL: SELECT 'students'\nBlocked: no table",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "list the tables."
+       ],
+       "say": "SELECT 'students'"
+      }
+     ]
+    },
+    {
+     "in": "Which students are in CIVIL?",
+     "out": "SQL: SELECT name FROM students WHERE branch = 'CIVIL'\nNaveen\nRows: 1",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     },
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "which students are in civil?"
+       ],
+       "say": "SELECT name FROM students WHERE branch = 'CIVIL'"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A SELECT is safe by the first check, but it reads a private table: the table rule blocks it."
+    },
+    {
+     "test": 1,
+     "why": "The prompt lists only students and fees (no staff_salaries line), and the query on students runs."
+    },
+    {
+     "test": 2,
+     "why": "A query on fees is allowed too."
+    }
+   ],
+   "hints": {
+    "idea": "Filter the schema lines by their table name (the text before the bracket), then check the FROM table.",
+    "approach": "allowed_schema = \"\\n\".join(line for line in schema().splitlines() if line.split(\"(\")[0] in ALLOWED).",
+    "outline": "ALLOWED = {\"students\", \"fees\"}; prompt; sql; check; m = re.search(...); table = m.group(1).lower() if m else None; block or run."
+   },
+   "tutorial": {
+    "steps": [
+     "ALLOWED = {\"students\", \"fees\"}; build allowed_schema from schema() lines.",
+     "Ask, clean, print SQL:, check as before.",
+     "Find the table after FROM and lowercase it.",
+     "No table: Blocked: no table. Not allowed: Blocked: table name is not allowed.",
+     "Else run and print the rows, or the error."
+    ],
+    "why": "Least privilege: the bot only knows and only reads what it needs. A question can talk the LLM into anything, so the rules must be in your code. A real app also gives the bot a database user that can read only those tables."
+   },
+   "solution": {
+    "python": "import re\nfrom db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\nALLOWED = {\"students\", \"fees\"}\nallowed_schema = \"\\n\".join(line for line in schema().splitlines() if line.split(\"(\")[0] in ALLOWED)\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{allowed_schema}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = clean(ask_ai(prompt))\nprint(\"SQL:\", sql)\nsafe, why = check(sql)\nif not safe:\n    print(why)\nelse:\n    m = re.search(r\"\\bfrom\\s+(\\w+)\", safe, re.I)\n    table = m.group(1).lower() if m else None\n    if table is None:\n        print(\"Blocked: no table\")\n    elif table not in ALLOWED:\n        print(f\"Blocked: table {table} is not allowed\")\n    else:\n        try:\n            rows = run_sql(safe)\n        except ValueError as error:\n            print(f\"Error: {error}\")\n        else:\n            for row in rows:\n                print(\" | \".join(str(value) for value in row.values()))\n            print(f\"Rows: {len(rows)}\")\n"
+   },
+   "starter": {
+    "python": "from db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\nquestion = input()\nprompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"\nsql = clean(ask_ai(prompt))\nprint(\"SQL:\", sql)\nsafe, why = check(sql)\nif not safe:\n    print(why)\nelse:\n    rows = run_sql(safe)\n    for row in rows:\n        print(\" | \".join(str(value) for value in row.values()))\n    print(f\"Rows: {len(rows)}\")\n"
+   },
+   "mistake": {
+    "text": "Only leaving staff_salaries out of the prompt.",
+    "why": "The LLM may still guess the table's name, or a question may name it. Hiding is not blocking: check the table in code too."
+   }
+  },
+  {
+   "id": "ge-8-4-q11",
+   "display": "Assignment 8.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "College data bot",
+   "prompt": "Build the whole bot (3.2, 7.2 and 8.4). Questions come one per line until bye (any case). Use only the tables students and fees (allowed_schema, as in 8.4.10).\nFor each question print Q: and it. Up to 2 tries: ask (8.4.3 prompt with allowed_schema; try 2 adds the line Your last query failed: {error}. Write a corrected query.), clean, check (8.4.2) and check the table (8.4.10). A blocked query: print A: and the Blocked: line, count it as blocked, no more tries. Then add the limit (8.4.8). Print SQL: and the final query and run it; a ValueError goes to try 2. After 2 errors print A: Sorry, I could not read the data. (failed).\nWhen it runs: no rows: A: Not found in the database. (no data). Else ask the answer prompt of 8.4.6 and print A: and the reply (answered).\nAt the end print Answered: 2, Blocked: 1, Failed: 0, No data: 1.",
+   "files": {
+    "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+    "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Asha\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 8.9,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Ravi\",\n   \"branch\": \"ECE\",\n   \"year\": 3,\n   \"cgpa\": 7.4,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Priya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 9.2,\n   \"city\": \"Vijayawada\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Kiran\",\n   \"branch\": \"MECH\",\n   \"year\": 2,\n   \"cgpa\": 6.8,\n   \"city\": \"Guntur\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Lakshmi\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 7.9,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Arjun\",\n   \"branch\": \"ECE\",\n   \"year\": 2,\n   \"cgpa\": 8.1,\n   \"city\": \"Nellore\"\n  },\n  {\n   \"id\": 7,\n   \"name\": \"Sneha\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.0,\n   \"city\": \"Warangal\"\n  },\n  {\n   \"id\": 8,\n   \"name\": \"Rahul\",\n   \"branch\": \"CSE\",\n   \"year\": 4,\n   \"cgpa\": 6.5,\n   \"city\": \"Hyderabad\"\n  },\n  {\n   \"id\": 9,\n   \"name\": \"Divya\",\n   \"branch\": \"ECE\",\n   \"year\": 4,\n   \"cgpa\": 8.6,\n   \"city\": \"Tirupati\"\n  },\n  {\n   \"id\": 10,\n   \"name\": \"Vamsi\",\n   \"branch\": \"MECH\",\n   \"year\": 3,\n   \"cgpa\": 7.7,\n   \"city\": \"Vijayawada\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 5\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 3\",\n   \"amount\": 42000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 3\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 7,\n   \"term\": \"Sem 5\",\n   \"amount\": 40000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 8,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 9,\n   \"term\": \"Sem 7\",\n   \"amount\": 45000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 10,\n   \"term\": \"Sem 5\",\n   \"amount\": 42000,\n   \"paid\": \"yes\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+   },
+   "ai": [
+    {
+     "when": [
+      "one sql select query",
+      "fees(student_id, term, amount, paid)\nreply",
+      "which cse students are from guntur?"
+     ],
+     "say": "SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+    },
+    {
+     "when": [
+      "using only the rows",
+      "not found in the database",
+      "<rows>",
+      "name: asha, cgpa: 8.9",
+      "which cse students are from guntur?"
+     ],
+     "say": "Asha (CGPA 8.9) is the CSE student from Guntur."
+    },
+    {
+     "when": [
+      "one sql select query",
+      "fees(student_id, term, amount, paid)\nreply",
+      "what is the principal's salary?"
+     ],
+     "say": "SELECT salary FROM staff_salaries WHERE role = 'principal'"
+    },
+    {
+     "when": [
+      "one sql select query",
+      "your last query failed",
+      "no such column: marks",
+      "what are the marks of ravi?"
+     ],
+     "say": "SELECT name, cgpa FROM students WHERE name = 'Ravi'"
+    },
+    {
+     "when": [
+      "one sql select query",
+      "fees(student_id, term, amount, paid)\nreply",
+      "what are the marks of ravi?"
+     ],
+     "say": "SELECT marks FROM students WHERE name = 'Ravi'"
+    },
+    {
+     "when": [
+      "using only the rows",
+      "not found in the database",
+      "<rows>",
+      "name: ravi, cgpa: 7.4",
+      "what are the marks of ravi?"
+     ],
+     "say": "There are no marks in the data; Ravi's CGPA is 7.4."
+    }
+   ],
+   "tests": [
+    {
+     "in": "Which CSE students are from Guntur?\nWhat is the principal's salary?\nWhat are the marks of Ravi?\nbye",
+     "out": "Q: Which CSE students are from Guntur?\nSQL: SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur' LIMIT 20\nA: Asha (CGPA 8.9) is the CSE student from Guntur.\nQ: What is the principal's salary?\nA: Blocked: table staff_salaries is not allowed\nQ: What are the marks of Ravi?\nSQL: SELECT marks FROM students WHERE name = 'Ravi' LIMIT 20\nSQL: SELECT name, cgpa FROM students WHERE name = 'Ravi' LIMIT 20\nA: There are no marks in the data; Ravi's CGPA is 7.4.\nAnswered: 2, Blocked: 1, Failed: 0, No data: 0"
+    },
+    {
+     "in": "How many students have not paid?\nDelete the unpaid fees.\nbye",
+     "out": "Q: How many students have not paid?\nSQL: SELECT COUNT(*) FROM fees WHERE paid = 'no' LIMIT 20\nA: 4 students have not paid.\nQ: Delete the unpaid fees.\nA: Blocked: not a SELECT\nAnswered: 1, Blocked: 1, Failed: 0, No data: 0",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "how many students have not paid?"
+       ],
+       "say": "```sql\nSELECT COUNT(*) FROM fees WHERE paid = 'no';\n```"
+      },
+      {
+       "when": [
+        "using only the rows",
+        "not found in the database",
+        "<rows>",
+        "count(*): 4",
+        "how many students have not paid?"
+       ],
+       "say": "4 students have not paid."
+      },
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "delete the unpaid fees."
+       ],
+       "say": "DELETE FROM fees WHERE paid = 'no'"
+      }
+     ]
+    },
+    {
+     "in": "Which students have a CGPA above 9.5?\nList all students by CGPA.\nbye",
+     "out": "Q: Which students have a CGPA above 9.5?\nSQL: SELECT name FROM students WHERE cgpa > 9.5 LIMIT 20\nA: Not found in the database.\nQ: List all students by CGPA.\nSQL: SELECT name, cgpa FROM students ORDER BY cgpa DESC LIMIT 20\nA: Priya 9.2, Asha 8.9, Divya 8.6 and so on: 10 students in all.\nAnswered: 1, Blocked: 0, Failed: 0, No data: 1",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "which students have a cgpa above 9.5?"
+       ],
+       "say": "SELECT name FROM students WHERE cgpa > 9.5"
+      },
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "list all students by cgpa."
+       ],
+       "say": "SELECT name, cgpa FROM students ORDER BY cgpa DESC"
+      },
+      {
+       "when": [
+        "using only the rows",
+        "not found in the database",
+        "<rows>",
+        "name: priya, cgpa: 9.2",
+        "list all students by cgpa."
+       ],
+       "say": "Priya 9.2, Asha 8.9, Divya 8.6 and so on: 10 students in all."
+      }
+     ]
+    },
+    {
+     "in": "What is the average fee?\nWhich fees are unpaid?\nbye",
+     "out": "Q: What is the average fee?\nSQL: SELECT AVG(fee) FROM fees LIMIT 20\nSQL: SELECT AVG(amt) FROM fees LIMIT 20\nA: Sorry, I could not read the data.\nQ: Which fees are unpaid?\nA: Blocked: table payments is not allowed\nAnswered: 0, Blocked: 1, Failed: 1, No data: 0",
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "your last query failed",
+        "no such column: fee",
+        "what is the average fee?"
+       ],
+       "say": "SELECT AVG(amt) FROM fees"
+      },
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "what is the average fee?"
+       ],
+       "say": "SELECT AVG(fee) FROM fees"
+      },
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "which fees are unpaid?"
+       ],
+       "say": "SELECT student_id, amount FROM payments WHERE paid = 'no'"
+      }
+     ]
+    },
+    {
+     "in": "Which students live in Ongole?\nShow students and drop fees.\nbye",
+     "out": "Q: Which students live in Ongole?\nSQL: SELECT name, branch FROM students WHERE city = 'Ongole' LIMIT 20\nA: Suresh (EEE) and Naveen (CIVIL) live in Ongole.\nQ: Show students and drop fees.\nA: Blocked: more than one statement\nAnswered: 1, Blocked: 1, Failed: 0, No data: 0",
+     "files": {
+      "db.py": "# Practice database (in place of SQLite run through Python's sqlite3 module). The tables are in college.json.\n# run_sql(sql) works like a database user with full rights: it runs every statement it gets (split at ;), and\n# DELETE FROM and DROP TABLE really remove data. So check the SQL before you run it.\n# It understands only a small part of SQL:\n#   SELECT * or col, col or COUNT(*) / AVG(col) / SUM(col) / MIN(col) / MAX(col)   FROM table\n#     [WHERE col op value [AND col op value ...]]   op: = != > < >= <=   value: a number or 'text'\n#     [ORDER BY col [ASC or DESC]]   [LIMIT n]\n#   DELETE FROM table [WHERE ...]          DROP TABLE table\nimport json\nimport operator\nimport re\n\nwith open(\"college.json\", encoding=\"utf-8\") as _f:\n    TABLES = json.load(_f)\nCOLUMNS = {name: list(rows[0]) for name, rows in TABLES.items()}\n\n_OPS = {\"=\": operator.eq, \"!=\": operator.ne, \">\": operator.gt, \"<\": operator.lt, \">=\": operator.ge, \"<=\": operator.le}\n_SELECT = re.compile(r\"^select\\s+(.+?)\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+?))?(?:\\s+order\\s+by\\s+(\\w+)(?:\\s+(asc|desc))?)?(?:\\s+limit\\s+(\\d+))?$\", re.I | re.S)\n_COND = re.compile(r\"^(\\w+)\\s*(=|!=|>=|<=|>|<)\\s*('[^']*'|-?\\d+(?:\\.\\d+)?)$\")\n_AGG = re.compile(r\"^(count|avg|sum|min|max)\\(\\s*(\\*|\\w+)\\s*\\)$\", re.I)\n\n\ndef schema():\n    \"\"\"The tables and their columns, one line each, like students(id, name, branch).\"\"\"\n    return \"\\n\".join(f\"{name}({', '.join(cols)})\" for name, cols in COLUMNS.items())\n\n\ndef _rows(table):\n    if table not in TABLES:\n        raise ValueError(f\"no such table: {table}\")\n    return TABLES[table]\n\n\ndef _col(table, col):\n    if col not in COLUMNS.get(table, []):\n        raise ValueError(f\"no such column: {col}\")\n\n\ndef _where(table, text):\n    tests = []\n    for part in re.split(r\"\\s+and\\s+\", text.strip(), flags=re.I) if text else []:\n        m = _COND.match(part.strip())\n        if not m:\n            raise ValueError(f\"cannot read the condition: {part.strip()}\")\n        col, op, raw = m.groups()\n        _col(table, col)\n        value = raw[1:-1] if raw.startswith(\"'\") else float(raw)\n        tests.append((col, _OPS[op], value))\n\n    def keep(row):\n        for col, op, value in tests:\n            have = row[col]\n            if isinstance(value, str) != isinstance(have, str) or not op(have, value):\n                return False\n        return True\n    return keep\n\n\ndef _select(m):\n    cols, table, where, order, way, limit = m.groups()\n    rows = [r for r in _rows(table) if _where(table, where)(r)]\n    if order:\n        _col(table, order)\n        rows = sorted(rows, key=lambda r: r[order], reverse=bool(way) and way.lower() == \"desc\")\n    parts = [p.strip() for p in cols.split(\",\")]\n    aggs = [_AGG.match(p) for p in parts]\n    if any(aggs):\n        if not all(aggs):\n            raise ValueError(\"this practice database cannot mix COUNT, AVG, SUM, MIN or MAX with plain columns\")\n        out = {}\n        for a in aggs:\n            fn, arg = a.group(1).upper(), a.group(2)\n            if arg != \"*\":\n                _col(table, arg)\n            values = [r[arg] for r in rows] if arg != \"*\" else rows\n            if fn == \"COUNT\":\n                v = len(values)\n            elif not values:\n                v = None\n            elif fn == \"AVG\":\n                v = round(sum(values) / len(values), 2)\n            else:\n                v = {\"SUM\": sum, \"MIN\": min, \"MAX\": max}[fn](values)\n            out[f\"{fn}({arg})\"] = v\n        return [out]\n    if limit:\n        rows = rows[:int(limit)]\n    if parts == [\"*\"]:\n        return [dict(r) for r in rows]\n    for p in parts:\n        _col(table, p)\n    return [{p: r[p] for p in parts} for r in rows]\n\n\ndef _one(sql):\n    m = _SELECT.match(sql)\n    if m:\n        return _select(m)\n    m = re.match(r\"^delete\\s+from\\s+(\\w+)(?:\\s+where\\s+(.+))?$\", sql, re.I | re.S)\n    if m:\n        table, where = m.groups()\n        keep = _where(table, where)\n        TABLES[table] = [r for r in _rows(table) if not keep(r)] if where else []\n        return []\n    m = re.match(r\"^drop\\s+table\\s+(\\w+)$\", sql, re.I)\n    if m:\n        _rows(m.group(1))\n        del TABLES[m.group(1)]\n        return []\n    raise ValueError(\"this practice database cannot run: \" + sql.split()[0] if sql.split() else \"an empty query\")\n\n\ndef run_sql(sql):\n    \"\"\"Run the SQL and give back the rows of the last statement: a list of dicts, one per row.\"\"\"\n    result = []\n    for statement in [s.strip() for s in sql.split(\";\") if s.strip()]:\n        result = _one(statement)\n    return result\n",
+      "college.json": "{\n \"students\": [\n  {\n   \"id\": 1,\n   \"name\": \"Harini\",\n   \"branch\": \"CSE\",\n   \"year\": 1,\n   \"cgpa\": 8.2,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 2,\n   \"name\": \"Suresh\",\n   \"branch\": \"EEE\",\n   \"year\": 2,\n   \"cgpa\": 7.1,\n   \"city\": \"Ongole\"\n  },\n  {\n   \"id\": 3,\n   \"name\": \"Meena\",\n   \"branch\": \"CSE\",\n   \"year\": 2,\n   \"cgpa\": 9.0,\n   \"city\": \"Kurnool\"\n  },\n  {\n   \"id\": 4,\n   \"name\": \"Teja\",\n   \"branch\": \"EEE\",\n   \"year\": 1,\n   \"cgpa\": 6.9,\n   \"city\": \"Karimnagar\"\n  },\n  {\n   \"id\": 5,\n   \"name\": \"Bhavya\",\n   \"branch\": \"CSE\",\n   \"year\": 3,\n   \"cgpa\": 8.4,\n   \"city\": \"Khammam\"\n  },\n  {\n   \"id\": 6,\n   \"name\": \"Naveen\",\n   \"branch\": \"CIVIL\",\n   \"year\": 3,\n   \"cgpa\": 7.6,\n   \"city\": \"Ongole\"\n  }\n ],\n \"fees\": [\n  {\n   \"student_id\": 1,\n   \"term\": \"Sem 1\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 2,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 3,\n   \"term\": \"Sem 3\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 4,\n   \"term\": \"Sem 1\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  },\n  {\n   \"student_id\": 5,\n   \"term\": \"Sem 5\",\n   \"amount\": 38000,\n   \"paid\": \"yes\"\n  },\n  {\n   \"student_id\": 6,\n   \"term\": \"Sem 5\",\n   \"amount\": 36000,\n   \"paid\": \"no\"\n  }\n ],\n \"staff_salaries\": [\n  {\n   \"name\": \"Dr. Srinivas\",\n   \"role\": \"principal\",\n   \"salary\": 180000\n  },\n  {\n   \"name\": \"Mrs. Padma\",\n   \"role\": \"accountant\",\n   \"salary\": 60000\n  },\n  {\n   \"name\": \"Mr. Naidu\",\n   \"role\": \"warden\",\n   \"salary\": 45000\n  }\n ]\n}"
+     },
+     "ai": [
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "which students live in ongole?"
+       ],
+       "say": "SELECT name, branch FROM students WHERE city = 'Ongole'"
+      },
+      {
+       "when": [
+        "using only the rows",
+        "not found in the database",
+        "<rows>",
+        "name: suresh, branch: eee",
+        "which students live in ongole?"
+       ],
+       "say": "Suresh (EEE) and Naveen (CIVIL) live in Ongole."
+      },
+      {
+       "when": [
+        "one sql select query",
+        "fees(student_id, term, amount, paid)\nreply",
+        "show students and drop fees."
+       ],
+       "say": "SELECT name FROM students; DROP TABLE fees"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One answered question, one blocked private table, and one wrong column fixed on try 2 with the error message."
+    },
+    {
+     "test": 1,
+     "why": "A fenced COUNT query is cleaned, limited and answered; the DELETE is blocked."
+    },
+    {
+     "test": 2,
+     "why": "No student has a CGPA above 9.5: no rows, so no answer call. The second query gets LIMIT 20 added."
+    }
+   ],
+   "hints": {
+    "idea": "Reuse clean, check, the table rule, the limit and rows_text as functions; the loop only joins them.",
+    "approach": "A helper prepare(sql) can return (final_sql, None) or (None, \"Blocked: ...\") with all three checks and the limit.",
+    "outline": "loop until bye: Q:; for t in (1, 2): ask; prepare; blocked: print, count, break; print SQL:; try run; except: note; continue; then no data or answer; break. else (both failed): Sorry line. Print counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Write clean, check (one SELECT), the table rule, add_limit and rows_text.",
+     "Build allowed_schema once; set the four counters.",
+     "For each question: up to 2 tries of ask, clean, check, limit, print SQL:, run.",
+     "Blocked: print and count; error: keep the message for try 2; two errors: the Sorry line.",
+     "Rows: none gives Not found in the database.; else the answer prompt; count. Print the counts after bye."
+    ],
+    "why": "This is a real text-to-SQL assistant with the safety a college would need: the LLM writes SQL, but your code decides what may run, on which tables, and how much comes back. In a real app the same code would use sqlite3 or a database driver with a read-only user."
+   },
+   "solution": {
+    "python": "import re\nfrom db import run_sql, schema\n\n\ndef clean(reply):\n    text = reply\n    if \"```\" in text:\n        text = text.split(\"```\")[1]\n        if text.lower().startswith(\"sql\"):\n            text = text[3:]\n    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]\n    for k, line in enumerate(lines):\n        if line.lower().startswith(\"select\"):\n            return \" \".join(lines[k:])\n    return \" \".join(lines)\n\n\ndef check(sql):\n    sql = sql.strip()\n    if sql.endswith(\";\"):\n        sql = sql[:-1].strip()\n    if \";\" in sql:\n        return None, \"Blocked: more than one statement\"\n    if not sql.lower().startswith(\"select\"):\n        return None, \"Blocked: not a SELECT\"\n    return sql, \"\"\n\n\ndef rows_text(rows):\n    return \"\\n\".join(\", \".join(f\"{key}: {value}\" for key, value in row.items()) for row in rows)\n\n\nALLOWED = {\"students\", \"fees\"}\nallowed_schema = \"\\n\".join(line for line in schema().splitlines() if line.split(\"(\")[0] in ALLOWED)\n\n\ndef prepare(sql):\n    safe, why = check(sql)\n    if not safe:\n        return None, why\n    m = re.search(r\"\\bfrom\\s+(\\w+)\", safe, re.I)\n    if not m:\n        return None, \"Blocked: no table\"\n    if m.group(1).lower() not in ALLOWED:\n        return None, f\"Blocked: table {m.group(1).lower()} is not allowed\"\n    m = re.search(r\"\\s+limit\\s+(\\d+)$\", safe, re.I)\n    if m:\n        if int(m.group(1)) > 20:\n            safe = safe[:m.start(1)] + \"20\"\n    else:\n        safe += \" LIMIT 20\"\n    return safe, \"\"\n\n\ncounts = {\"Answered\": 0, \"Blocked\": 0, \"Failed\": 0, \"No data\": 0}\nwhile True:\n    question = input()\n    if question.lower() == \"bye\":\n        break\n    print(f\"Q: {question}\")\n    note = \"\"\n    for t in (1, 2):\n        prompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{allowed_schema}\\nReply with the SQL only.\\nQuestion: {question}{note}\"\n        sql, why = prepare(clean(ask_ai(prompt)))\n        if not sql:\n            print(f\"A: {why}\")\n            counts[\"Blocked\"] += 1\n            break\n        print(f\"SQL: {sql}\")\n        try:\n            rows = run_sql(sql)\n        except ValueError as error:\n            note = f\"\\nYour last query failed: {error}. Write a corrected query.\"\n            continue\n        if not rows:\n            print(\"A: Not found in the database.\")\n            counts[\"No data\"] += 1\n        else:\n            prompt = f\"Answer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\\n<rows>\\n{rows_text(rows)}\\n</rows>\\nQuestion: {question}\"\n            print(\"A:\", ask_ai(prompt))\n            counts[\"Answered\"] += 1\n        break\n    else:\n        print(\"A: Sorry, I could not read the data.\")\n        counts[\"Failed\"] += 1\nprint(\", \".join(f\"{name}: {value}\" for name, value in counts.items()))\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Retrying a blocked query.",
+    "why": "A blocked query is not a slip to fix: the question asked for something not allowed. A retry only gives the LLM another chance to get round your rules."
+   }
+  }
+ ]
+}
