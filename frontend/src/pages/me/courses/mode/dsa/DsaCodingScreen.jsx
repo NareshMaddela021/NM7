@@ -82,7 +82,7 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
     return (
       <Suspense fallback={<Wait />}>
         {['order', 'missing', 'flow'].includes(x.type) ? (
-          <PyExercise key={x.id} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+          <PyExercise key={x.id} q={x} lang={kit.onlyLang || 'python'} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : <DsaWorkspace key={x.id} kit={kit} q={x} langs={langs} lang={lang} setLang={setLang} back={back}
           prev={nav.prev} next={nav.next}
           solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />}

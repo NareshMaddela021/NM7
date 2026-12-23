@@ -42,7 +42,11 @@ PARTS = ("cheatsheet", "quiz", "practise", "assignment")  # besides the Video (w
 CHUNK = 500
 QUICK_CHECK = "dsa-start-check"  # its record: lesson_steps "<uid>:dsa-start-check" (app/lessons/dsacourse.py)
 # PLAN PY: every code course's Start here quick check and the chapter a pass finishes (the record "<uid>:<check id>")
-CHECKS = {"dsa": ("dsa-start-check", "dsa-ch1"), "py": ("py-start-check", "py-ch0")}
+CHECKS = {
+    "dsa": ("dsa-start-check", "dsa-ch1"),
+    "py": ("py-start-check", "py-ch0"),
+    "js": ("js-start-check", "js-ch0"),
+}
 
 
 def stored_ids(course: str) -> list[str]:

@@ -22,7 +22,7 @@ export const PL_WORDS = {
   topic: 'Topic intro', intro: 'Intro card', watch: 'Video', understand: 'Step-through', cheatsheet: 'Cheat sheet', quiz: 'Quiz',
   practise: 'Coding practice', practice: 'Practice', assignment: 'Assignment', grand: 'Grand assignment', chquiz: 'Chapter quiz',
 };
-const CODE_COURSES = ['sql', 'dsa', 'py'];
+const CODE_COURSES = ['sql', 'dsa', 'py', 'js'];
 /** A part's name in the playlist (Coding practice is Practice in the courses without code). */
 export const partLabel = (k, courseId) => (k === 'practise' && !CODE_COURSES.includes(courseId) ? PL_WORDS.practice : PL_WORDS[k] || k);
 const minutesText = (k) => `${PART_MINUTES[k] || 0} min`;

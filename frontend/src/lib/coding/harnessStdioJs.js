@@ -4,6 +4,11 @@
 // console.log / process.stdout.write are what it prints (console.error goes to standard error in Node, so it is not
 // output here either). process.exit() just ends the program. Values are printed like Node's console.log for the
 // simple cases (strings, numbers, true / false, arrays and plain objects on one line).
+// prompt(message) (the JavaScript course's input, like Python's input()): returns the next line of the test's input,
+// without its newline, or null once no line is left. The message is never printed: a test compares only what the
+// program prints with console.log, and a browser shows a prompt's message in its box, not in the output. It reads
+// the same input as readFileSync(0), so after a prompt() that returns what is left. Node has no prompt(): CI gives it
+// the same one (scripts/basics/prompt_shim.cjs).
 // The problem page runs this in a web worker (engine-coding-js.js, mode 'stdio'); CI runs the very same file in Node
 // (scripts/basics/run_js.mjs) and checks that real Node prints the same for every reference solution.
 //   runJsStdio(code, cases) -> { error, syntax? } (the code does not compile) | { tests: [{ out, error }] }
@@ -55,7 +60,7 @@ function noFile(name) {
 export function runJsStdio(code, cases) {
   let program;
   try {
-    program = new Function('require', 'process', 'console', `${code}\n//# sourceURL=main.js`);
+    program = new Function('require', 'process', 'console', 'prompt', `${code}\n//# sourceURL=main.js`);
   } catch (e) {
     return { error: whereJs(e), syntax: e instanceof SyntaxError };
   }
@@ -86,6 +91,14 @@ export function runJsStdio(code, cases) {
       if (name === 'readline' || name === 'node:readline') throw new Error('Read the input with require("fs").readFileSync(0, "utf8") on this page (readline is not available).');
       throw new Error(`Cannot find module '${name}'`);
     };
+    /** The next input line (no newline), or null when the input is used up. */
+    const prompt = () => {
+      if (stdin === '') return null;
+      const k = stdin.indexOf('\n');
+      const line = k < 0 ? stdin : stdin.slice(0, k);
+      stdin = k < 0 ? '' : stdin.slice(k + 1);
+      return line;
+    };
     const quiet = () => {};
     const console = { log: (...a) => write(logLine(a)), info: (...a) => write(logLine(a)), error: quiet, warn: quiet, debug: (...a) => write(logLine(a)) };
     const process = {
@@ -97,7 +110,7 @@ export function runJsStdio(code, cases) {
     };
     const row = { out: '', error: '' };
     try {
-      program(require, process, console);
+      program(require, process, console, prompt);
     } catch (e) {
       if (e instanceof TooMuch) row.error = e.message;
       else if (!(e instanceof Exit)) row.error = whereJs(e);

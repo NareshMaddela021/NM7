@@ -163,8 +163,9 @@ describe('the answers never reach the browser', () => {
     const loads = /(?:import\s*\(|glob\(|from\s+)\s*['"`[][^'"`\n]*(?:\/grand\/|exam\.json|sample-bank)/;
     // PLAN DSA-BEGINNER: the one exception, the DSA grand assignments, which run in the browser: only their loader reads
     // them, and every build takes the answer out of them (vite.config.js dsaGrandPlugin, checked below); PLAN PY: the
-    // Python course's the same way
-    expect(files.filter((f) => loads.test(readFileSync(join(src, f), 'utf8'))).sort()).toEqual([join('lib', 'dsacourse', 'load.js'), join('lib', 'pycourse', 'load.js')]);
+    // Python course's the same way, and the JavaScript course's
+    expect(files.filter((f) => loads.test(readFileSync(join(src, f), 'utf8'))).sort()).toEqual([join('lib', 'dsacourse', 'load.js'), join('lib', 'jscourse', 'load.js'), join('lib', 'pycourse', 'load.js')]);
+    expect(readFileSync(join(src, 'lib/jscourse/load.js'), 'utf8').match(/glob\([^)]*\/grand\//g)).toEqual(["glob('../../content/jscourse/grand/"]);
     expect(readFileSync(join(src, 'lib/pycourse/load.js'), 'utf8').match(/glob\([^)]*\/grand\//g)).toEqual(["glob('../../content/pycourse/grand/"]);
     expect(readFileSync(join(src, 'lib/dsacourse/load.js'), 'utf8').match(/glob\([^)]*\/grand\//g)).toEqual(["glob('../../content/dsacourse/grand/"]);
   });
@@ -172,6 +173,7 @@ describe('the answers never reach the browser', () => {
   it('a build takes the answer out of a DSA grand assignment', async () => {
     const { DSA_GRAND, withoutGrandAnswer, dsaGrandPlugin } = await import('../../../../vite.config.js');
     expect(DSA_GRAND.test('/x/src/content/dsacourse/grand/dsa-ch1.json')).toBe(true);
+    expect(DSA_GRAND.test('/x/src/content/jscourse/grand/js-ch1.json')).toBe(true);
     expect(dsaGrandPlugin().apply).toBe('build');
     const file = { chapter: 'dsa-ch1', finished: true, problem: { id: 'dsa-ch1-grand', prompt: 'p', tests: [{ in: '', out: 'x' }], hints: { idea: 'i' }, solution: { python: 'print("x")' }, tutorial: { steps: ['a'], why: 'w' } } };
     const out = JSON.parse(withoutGrandAnswer(JSON.stringify(file)));

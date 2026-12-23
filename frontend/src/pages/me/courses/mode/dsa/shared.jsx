@@ -3,8 +3,13 @@
 // in chapter 1, which is Python only) and the languages of a chapter.
 import { COURSE_LANGS, useCourseLang } from '../../../../../lib/dsacourse/lang';
 
-/** The languages a chapter's code is shown in: Python only in a Python chapter (chapter 1), else all four. */
-export const chapterLangs = (order, n) => (order?.chapters?.find((c) => c.n === n)?.lang === 'python' ? ['python'] : COURSE_LANGS.map((l) => l.id));
+/** The languages a chapter's code is shown in: Python only in a Python chapter (DSA chapter 1, the Python course),
+ *  JavaScript only in a JavaScript chapter (the JavaScript course), else all four. */
+const ONE_LANG = ['python', 'javascript'];
+export const chapterLangs = (order, n) => {
+  const lang = order?.chapters?.find((c) => c.n === n)?.lang;
+  return ONE_LANG.includes(lang) ? [lang] : COURSE_LANGS.map((l) => l.id);
+};
 
 /** [lang, setLang] for the chapter of this item. */
 export const useItemLang = (order, item) => useCourseLang(chapterLangs(order, item?.chapter));

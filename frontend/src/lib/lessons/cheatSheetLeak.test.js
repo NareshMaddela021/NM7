@@ -7,12 +7,15 @@ import { codeKey, codeLeaks, isHeader, sqlClauses, sqlLeaks, sqlStatements } fro
 import DSA_ORDER from '../../content/dsacourse/order.json';
 import SQL_ORDER from '../../content/sqlcourse/order.json';
 import PY_ORDER from '../../content/pycourse/order.json';
+import JS_ORDER from '../../content/jscourse/order.json';
 
 const DSA_EXTRAS = import.meta.glob('../../content/courses/dsa/extras/*.json', { eager: true, import: 'default' });
 const SQL_EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
 const DSA_LESSONS = import.meta.glob('../../content/dsacourse/lessons/*.json', { eager: true, import: 'default' });
 const PY_EXTRAS = import.meta.glob('../../content/courses/py/extras/*.json', { eager: true, import: 'default' });
 const PY_LESSONS = import.meta.glob('../../content/pycourse/lessons/*.json', { eager: true, import: 'default' });
+const JS_EXTRAS = import.meta.glob('../../content/courses/js/extras/*.json', { eager: true, import: 'default' });
+const JS_LESSONS = import.meta.glob('../../content/jscourse/lessons/*.json', { eager: true, import: 'default' });
 const SQL_LESSONS = import.meta.glob('../../content/sqlcourse/questions/*.json', { eager: true, import: 'default' });
 
 const idOf = (path) => path.match(/([^/]+)\.json$/)[1];
@@ -22,6 +25,8 @@ const displayOf = (order) => Object.fromEntries(order.chapters.flatMap((c) => c.
 const COURSES = [
   { course: 'dsa', extras: byId(DSA_EXTRAS), lessons: byId(DSA_LESSONS), display: displayOf(DSA_ORDER), engine: 'code' },
   { course: 'py', extras: byId(PY_EXTRAS), lessons: byId(PY_LESSONS), display: displayOf(PY_ORDER), engine: 'code' },
+  // the JavaScript course: its cheat sheets' code is JavaScript (no langs), its solutions solution.javascript
+  { course: 'js', extras: byId(JS_EXTRAS), lessons: byId(JS_LESSONS), display: displayOf(JS_ORDER), engine: 'code', codeLang: 'javascript', least: 0 },
   { course: 'sql', extras: byId(SQL_EXTRAS), lessons: byId(SQL_LESSONS), display: displayOf(SQL_ORDER), engine: 'sql' },
 ];
 
@@ -63,6 +68,14 @@ describe('cheat sheet leak rule', () => {
     expect(codeLeaks({ syntax: [{ code: 's = 0\nfor x in a:\n    s = s + x\nprint(s)' }] }, [q])).toHaveLength(1);
     expect(codeLeaks({ syntax: [{ code: 'best = a[0]\nfor x in a:\n    if x > best:\n        best = x' }] }, [q])).toEqual([]);
   });
+  it('reads a JavaScript course cheat sheet: its code is JavaScript', () => {
+    const q = { display: '4.4.1', title: 'Total', kind: 'practice',
+      solution: { javascript: 'const n = Number(prompt());\nlet s = 0;\nfor (let i = 1; i <= n; i++) {\n  s = s + i;\n}\nconsole.log(s);\n' } };
+    const sheet = { syntax: [{ code: 'let s = 0;\nfor (let i = 1; i <= n; i++) {\n  s = s + i;\n}\nconsole.log(s);' }] };
+    expect(codeLeaks(sheet, [q], 'javascript')).toHaveLength(1);
+    expect(codeLeaks(sheet, [q])).toEqual([]); // read as Python, its code would not be compared
+    expect(codeLeaks({ syntax: [{ code: 'let best = a[0];\nfor (const x of a) {\n  if (x > best) best = x;\n}' }] }, [q], 'javascript')).toEqual([]);
+  });
   it('splits SQL into statements and clauses', () => {
     expect(sqlStatements("SELECT 'a;b' FROM t; -- x\nSELECT 1;")).toEqual(["select 'a;b' from t", 'select 1']);
     expect(sqlClauses('select name,cgpa from students where cgpa>8 order by cgpa desc')).toEqual(['select name,cgpa', 'from students', 'where cgpa>8', 'order by cgpa desc']);
@@ -80,11 +93,11 @@ describe('no cheat sheet gives away a coding question of its lesson', () => {
   for (const c of COURSES) {
     it(`${c.course}: every lesson`, () => {
       const lessonIds = Object.keys(c.extras).filter((id) => c.extras[id]?.cheatSheet && c.lessons[id]?.questions?.length);
-      expect(lessonIds.length).toBeGreaterThan(c.course === 'py' ? 5 : 10); // py: grows by PR (Chapters 1-2 first)
+      expect(lessonIds.length).toBeGreaterThanOrEqual(c.least ?? (c.course === 'py' ? 6 : 11)); // py: grows by PR (Chapters 1-2 first); js: written after its shell
       const problems = lessonIds.flatMap((id) => {
         const sheet = c.extras[id].cheatSheet;
         const qs = c.lessons[id].questions;
-        return report(c, id, c.engine === 'code' ? codeLeaks(sheet, qs) : sqlLeaks(sheet, qs));
+        return report(c, id, c.engine === 'code' ? codeLeaks(sheet, qs, c.codeLang) : sqlLeaks(sheet, qs));
       });
       expect(problems, problems.join('\n')).toEqual([]);
     });

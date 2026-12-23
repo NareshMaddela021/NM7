@@ -6,10 +6,13 @@
 // when the file arrives; quiz.test.js checks both match).
 import DSA from '../../content/courses/dsa/course.json';
 import PY from '../../content/courses/py/course.json';
+import JS from '../../content/courses/js/course.json';
 
 const QUIZ_RANGES = { ai: [1, 8], aptitude: [0, 10], excel: [1, 11], git: [1, 10], sql: [1, 10], web: [0, 9] };
-// PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives)
-const QUIZ_SETS = { dsa: new Set(DSA.chapters.map((c) => c.quiz).filter(Boolean)), py: new Set(PY.chapters.map((c) => c.quiz).filter(Boolean)) };
+// PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives), and
+// the JavaScript course (js-q<n>)
+const named = (course) => new Set(course.chapters.map((c) => c.quiz).filter(Boolean));
+const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 

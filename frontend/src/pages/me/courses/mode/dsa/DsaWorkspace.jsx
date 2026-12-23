@@ -84,6 +84,8 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
   const local = STORE.useLocalCourse();
   const st = local.q[q.id] || {};
   const lang = runnableLang(wanted, langs);
+  // given values are Python lines (pycourse/given.js): only a Python run goes that way, never a JavaScript one
+  const givenRun = lang === 'python' && isGiven(q);
   const [docV, setDocV] = useState(0);
   const saved = st.code && typeof st.code === 'object' ? st.code[lang] : null;
   const [code, setCode] = useState(() => saved ?? starterCode(q, lang));
@@ -119,7 +121,7 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
     const at = Date.now();
     setRes({ status: 'running', kind: mode, at }); setSolvedNow(null);
     // PLAN PY: a given-values problem runs each case on its own, its values in front of the first line (given.js)
-    const r = isGiven(q) ? runGiven({ lang, code, p, cases: list }) : runCases({ lang, code, p, cases: list });
+    const r = givenRun ? runGiven({ lang, code, p, cases: list }) : runCases({ lang, code, p, cases: list });
     job.current = r;
     const out = await r.done;
     if (job.current !== r) return;
@@ -193,7 +195,7 @@ export default function DsaWorkspace({ kit = null, q, langs, lang: wanted, setLa
       ed={{ file: FILE[lang], text: code, docKey: `${q.id}:${lang}:${docV}`, onChange: edit, label: `${langLabel(lang)} for ${q.title}`, editorRef: editor, plainTestid: 'cm-code' }}
       onFormat={format} onReset={() => { edit(starterCode(q, lang)); setDocV((v) => v + 1); say('Back to the starter code.'); }}
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
-      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', files: q.files, inputLabel: isGiven(q) ? 'The given values (one name = value line each; change them to try another case)' : undefined } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
+      testcase={<Testcase p={q.type === 'program' ? { kind: 'stdio', files: q.files, inputLabel: givenRun ? 'The given values (one name = value line each; change them to try another case)' : kit?.inputLabel } : { params: q.params, returns: q.returns }} cases={cases} setCases={setCases} lang={lang} />}
       result={result} saved="Saved" langLabel={langLabel(lang)} running={running}
       onRun={() => go('run')} onSubmit={() => go('submit')} onDebug={() => go('debug')} onStop={() => { job.current?.stop?.(); job.current = null; setRes(null); }}
       notes={notes} debugPanel={<DebugPanel res={res} />} />

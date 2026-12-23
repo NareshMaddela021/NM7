@@ -44,6 +44,7 @@ COURSE_NAMES = {
     "dsa": "DSA",
     "python": "Python basics",
     "py": "Python",
+    "js": "JavaScript",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",

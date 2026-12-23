@@ -152,6 +152,7 @@ from app.lessons import dsacourse as lessons_dsacourse
 from app.lessons import exams as lessons_exams
 from app.lessons import excel as lessons_excel
 from app.lessons import gittasks as lessons_git
+from app.lessons import jscourse as lessons_jscourse
 from app.lessons import pycourse as lessons_pycourse
 from app.lessons import router as lessons_router
 from app.lessons import sqlcourse as lessons_sqlcourse
@@ -561,6 +562,7 @@ def create_app() -> FastAPI:
     app.include_router(discuss.me)  # /api/me/discuss/{qid}: the Discuss tab on coding questions
     app.include_router(lessons_dsacourse.me)  # /api/me/dsacourse (DSA course mode: problems, grand, quick check)
     app.include_router(lessons_pycourse.me)  # /api/me/pycourse (PLAN PY: the Python course, the same API)
+    app.include_router(lessons_jscourse.me)  # /api/me/jscourse (the JavaScript course, the same API)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)

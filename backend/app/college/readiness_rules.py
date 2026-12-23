@@ -84,7 +84,14 @@ SOURCE_WEIGHTS: dict[str, dict[str, float]] = {
 UNITS = {"answer": 1.0, "problem": 1.0, "test": 3.0, "mock": 5.0, "quiz": 2.0, "contest": 5.0, "skill_check": 3.0,
          "review": 1.0, "state": 1.0, "college_test": 5.0, "lesson": 2.0, "exam": 5.0}  # fmt: skip
 # L4: the readiness skill each nm7 course counts for (courses not here, like Excel or Git, count for no skill)
-COURSE_SKILL = {"sql": "sql", "dsa": "coding", "python": "coding", "py": "coding", "aptitude": "aptitude"}
+COURSE_SKILL = {
+    "sql": "sql",
+    "dsa": "coding",
+    "python": "coding",
+    "py": "coding",
+    "js": "coding",
+    "aptitude": "aptitude",
+}
 
 SOLVED, TRIED, SAW_SOLUTION = 100.0, 20.0, 60.0
 CONTEST_BASE, CONTEST_RANK = 40.0, 60.0

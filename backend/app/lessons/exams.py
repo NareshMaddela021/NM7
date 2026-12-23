@@ -206,7 +206,7 @@ def _chapter_of(course: str, lesson: str) -> str:
 
 
 # PLAN PY: chapters with no grand assignment (Python chapter 0, Before you code, has no Python)
-NO_GRAND = frozenset({"py-ch0"})
+NO_GRAND = frozenset({"py-ch0", "js-ch0"})  # (and JavaScript chapter 0, the same)
 
 
 def chapter_items(

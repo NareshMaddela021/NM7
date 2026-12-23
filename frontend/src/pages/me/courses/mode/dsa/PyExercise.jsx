@@ -58,7 +58,8 @@ function Choose({ q, pick, setPick, locked }) {
   );
 }
 
-export default function PyExercise({ q, back, prev, next, solved = false, onResult }) {
+/** lang: the course's language, sent with the result (the server takes a result only in a language its course runs). */
+export default function PyExercise({ q, lang = 'python', back, prev, next, solved = false, onResult }) {
   const start = useMemo(() => (q.type === 'order' ? mixed(q.id, q.steps) : null), [q]);
   const [pick, setPick] = useState(start);
   const [res, setRes] = useState(null); // null | 'right' | 'wrong'
@@ -66,7 +67,7 @@ export default function PyExercise({ q, back, prev, next, solved = false, onResu
   const check = async () => {
     const ok = exerciseRight(q, pick);
     setRes(ok ? 'right' : 'wrong');
-    await onResult?.({ lang: 'python', passed: ok, passedTests: ok ? 1 : 0, totalTests: 1 });
+    await onResult?.({ lang, passed: ok, passedTests: ok ? 1 : 0, totalTests: 1 });
   };
   const flow = q.type === 'flow' ? { kind: 'flow', name: 'Flowchart', ...q.flow, nodes: q.flow.nodes.map((n) => (n.id === q.blank ? { ...n, text: res === 'right' ? q.options[q.answer] : null } : n)) } : null;
   return (
