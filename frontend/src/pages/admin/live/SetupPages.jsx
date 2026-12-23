@@ -9,7 +9,7 @@ import { PaymentSettings } from './PaymentsSettings';
 import { TestUsers } from './TestUsers';
 import { SquadAdmin } from './SquadAdmin';
 import { FriendReports } from './FriendReports';
-import { IcBolt, IcBuilding, IcClock, IcHeart, IcHome, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
+import { IcBolt, IcBuilding, IcHeart, IcHome, IcMail, IcSettings, IcShield, IcTrash, IcUser } from '../../../components/icons';
 
 /* ---------- settings & prices ---------- */
 // same limits as the server (app/admin/console.py), which checks them again
@@ -83,7 +83,7 @@ export function LiveSettings() {
       <Loading st={st}>{() => f && (
         <div className="as-settings">
           <nav className="as-index" aria-label="Settings sections">
-            {['Plans', 'Delivery promise', 'Daily summary', 'Integrations', 'Languages', 'Search and AI crawlers', 'Easy dashboard', 'Company limits', 'Job seekers', 'Job collector', 'Hire in 60 minutes', 'Safe job posting', 'Referral rewards', 'Squad invites'].map((t) => <a key={t} href={`#set-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{t}</a>)}
+            {['Plans', 'Daily summary', 'Integrations', 'Languages', 'Search and AI crawlers', 'Easy dashboard', 'Company limits', 'Job seekers', 'Job collector', 'Hire in 60 minutes', 'Safe job posting', 'Squad invites'].map((t) => <a key={t} href={`#set-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{t}</a>)}
           </nav>
           <div className="as-sections">
           <section className="mcard as-sec" id="set-plans" aria-label="Plans">
@@ -93,12 +93,7 @@ export function LiveSettings() {
             <table className="table"><thead><tr><th>Plan</th><th>Price (₹)</th><th /></tr></thead><tbody>{Object.keys(f.plans).filter((k) => !['expert', 'launch'].includes(k)).map((k) => row('plans', k))}</tbody></table>
           </section>
           {/* Add-ons (extra revision, express, LinkedIn makeover) were for expert orders: hidden since Expert rewrite left (23 Dec 2026) */}
-          <section className="mcard as-sec" id="set-delivery-promise" aria-label="Delivery promise">
-            <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true"><IcClock /></span><span className="mcard-ht"><h2 className="mcard-title">Delivery promise</h2></span></header>
-            <label className="row g8 small">First draft within <input className="input" type="number" inputMode="numeric" min={24} max={168} step={1} aria-label="Delivery hours" style={{ height: 38, width: 90 }} value={f.hoursText}
-              aria-invalid={errs.hours ? 'true' : undefined} aria-describedby={errs.hours ? 'dh-err' : undefined} onChange={(e) => setF({ ...f, hoursText: e.target.value })} /> hours (24–168). Express add-on is always 24 hours.</label>
-            {errs.hours && <span id="dh-err" className="error">{errs.hours}</span>}
-          </section>
+          {/* Delivery promise (expert first-draft hours) left with Expert rewrite (23 Dec 2026) */}
           <section className="mcard as-sec" id="set-daily-summary" aria-label="Daily summary" data-testid="daily-settings">
             <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true"><IcMail /></span><span className="mcard-ht"><h2 className="mcard-title">Daily summary</h2></span></header>
             <label className="row g8 small"><input type="checkbox" checked={f.dailySummary.on} onChange={(e) => setF({ ...f, dailySummary: { on: e.target.checked } })} data-testid="daily-on" />Email the Owner admins yesterday’s numbers every day at 8:00 IST (new users, resumes, orders, revenue, codes used, new organizations, server errors)</label>
@@ -109,8 +104,6 @@ export function LiveSettings() {
             <label className="row g8 small"><input type="checkbox" checked={f.integrations.addressOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, addressOn: e.target.checked } })} data-testid="int-address-switch" />Nm7 application address for everyone (name.x7k2@apply.nm7.si on company job sites)</label>
             <label className="row g8 small"><input type="checkbox" checked={f.integrations.sitePasswordOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, sitePasswordOn: e.target.checked } })} data-testid="int-sitepw-switch" />Your login for company job sites, and the Chrome helper filling it, for everyone (needs SITE_PASSWORD_MASTER_KEY on the server; until then the card says Not available yet)</label>
             <label className="row g8 small"><input type="checkbox" checked={f.integrations.platformsOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, platformsOn: e.target.checked } })} data-testid="int-platforms-switch" />Job platforms card for everyone (paste a Naukri, Foundit, Hirist, IIMjobs or Instahyre job, get an apply kit, track it)</label>
-            <label className="row g8 small"><input type="checkbox" checked={f.integrations.googleOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, googleOn: e.target.checked } })} data-testid="int-google-switch" />Gmail and Google Calendar for everyone (read-only job mail, interviews added on tap)</label>
-            <label className="row g8 small"><input type="checkbox" checked={f.integrations.microsoftOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, microsoftOn: e.target.checked } })} data-testid="int-microsoft-switch" />Outlook mail and calendar for everyone (read-only job mail, interviews added on tap)</label>
             <label className="row g8 small"><input type="checkbox" checked={f.integrations.profileImportOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, profileImportOn: e.target.checked } })} data-testid="int-import-switch" />Profile import for everyone (LinkedIn PDF, Naukri file, public GitHub; the person ticks each change)</label>
             <label className="row g8 small"><input type="checkbox" checked={f.integrations.smartReplyOn} onChange={(e) => setF({ ...f, integrations: { ...f.integrations, smartReplyOn: e.target.checked } })} data-testid="int-reply-switch" />Draft a reply in Replies for everyone (AI draft; the person edits it and taps Send)</label>
             <label className="field"><span className="label small">Replies one person may send a day</span>
@@ -194,20 +187,12 @@ export function LiveSettings() {
             <label className="field"><span className="label">Scam signs: the job waits for review in Admin &gt; Jobs</span>
               <textarea className="input" rows={6} value={f.jobChecks.scam} onChange={(e) => setF({ ...f, jobChecks: { ...f.jobChecks, scam: e.target.value } })} data-testid="checks-scam" /></label>
           </section>
-          <section className="mcard as-sec" id="set-referral-rewards" aria-label="Referral rewards" data-testid="ref-settings">
-            <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true"><IcHeart /></span><span className="mcard-ht"><h2 className="mcard-title">Referral rewards</h2></span></header>
-            <span className="small muted">When enough invited friends sign up, confirm their email and build a resume with their name, the inviter’s downloads unlock free (the same unlock as paying for the resume plan). One reward per account; the inviter’s own device or network and throwaway emails don’t count.</span>
-            <label className="row g8 small"><input type="checkbox" checked={f.referral.on} onChange={(e) => setF({ ...f, referral: { ...f.referral, on: e.target.checked } })} data-testid="ref-on" />Give referral rewards</label>
-            <label className="row g8 small">Friends needed <input className="input" type="number" inputMode="numeric" min={1} max={20} step={1} style={{ height: 38, width: 80 }} value={f.referral.text} data-testid="ref-needed"
-              aria-invalid={errs.referral ? 'true' : undefined} aria-describedby={errs.referral ? 'rf-err' : undefined} onChange={(e) => setF({ ...f, referral: { ...f.referral, text: e.target.value } })} /></label>
-            {errs.referral && <span id="rf-err" className="error">{errs.referral}</span>}
-          </section>
+          {/* Referral rewards for sign-ups left (23 Dec 2026): friends who buy are rewarded by Squad invites below */}
           <div className="as-savebar">
             <button type="button" className="btn btn-signal" disabled={busy || Object.keys(errs).length > 0} onClick={save}>Save settings</button>
             {Object.keys(errs).length > 0 ? <span className="small" role="status" style={{ color: 'var(--danger)' }}>Fix the {Object.keys(errs).length === 1 ? 'value' : `${Object.keys(errs).length} values`} marked above to save.</span>
               : <span className="xs muted">One save for every section on this page.</span>}
           </div>
-          <ReferralRewards />
           <SquadAdmin />
           <FriendReports />
           {owner && <SampleCleanup />}

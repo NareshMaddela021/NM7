@@ -28,7 +28,8 @@ for (const [label, opts] of SIZES) {
   test.describe(label, () => {
     test.use(opts);
 
-    test('invite link, 2 of 3, own browser does not count, unlocked, admin revokes', async ({ page, browser }) => {
+    // skipped: rewards for friends' sign-ups are retired (23 Dec 2026); Squad invites reward a friend's purchase
+    test.skip('invite link, 2 of 3, own browser does not count, unlocked, admin revokes', async ({ page, browser }) => {
       test.setTimeout(150_000);
       const mail = email(`inviter-${label}`);
       seed('customer', mail, 'Asha Rao', PASSWORD);

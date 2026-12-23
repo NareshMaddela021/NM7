@@ -33,3 +33,11 @@ async def test_new_orders_for_retired_plans_are_refused(retired, customer, razor
         assert r.status_code == 409 and r.json()["error"]["code"] == "plan_retired", r.text
     r = await customer.post("/api/orders", json={"planId": "diy", "addons": []})
     assert r.status_code == 201, r.text
+
+
+def test_signup_referral_rewards_are_retired():
+    import inspect
+
+    from app.me import rewards
+
+    assert "RETIRED = True" in inspect.getsource(rewards)
