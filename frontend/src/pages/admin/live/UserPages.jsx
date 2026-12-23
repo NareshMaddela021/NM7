@@ -274,13 +274,13 @@ export function MoneyTab({ d, id, onChanged }) {
   );
 }
 
-/** The LinkedIn pack, job search packs and annual pass grants (moved here from the old Customers panel). */
+/** Job search packs and annual pass grants (moved here from the old Customers panel). */
 function PacksBlock({ id, d, onChanged }) {
   const toast = useToast();
   const [busy, run] = useAction(toast);
   const post = (path, body, ok) => run(async () => { await http(`/api/admin/customers/${id}/${path}`, { method: 'POST', body }); onChanged(); }, ok);
   // [path, label, grant, body, test id (the old Customers panel's)]
-  const packs = [['linkedin-pack', 'LinkedIn pack', d.linkedinPack, {}, 'admin-li-pack'], ['job-pack', 'Tailor pack', d.jobPacks?.tailor, { feature: 'tailor' }, 'admin-job-tailor'], ['job-pack', 'Interview pack', d.jobPacks?.interview, { feature: 'interview' }, 'admin-job-interview'], ['annual-pass', 'Annual pass', d.annualPass, {}, 'admin-pass']];
+  const packs = [['job-pack', 'Tailor pack', d.jobPacks?.tailor, { feature: 'tailor' }, 'admin-job-tailor'], ['job-pack', 'Interview pack', d.jobPacks?.interview, { feature: 'interview' }, 'admin-job-interview'], ['annual-pass', 'Annual pass', d.annualPass, {}, 'admin-pass']];
   return (
     <div className="as-block"><strong className="small">Packs and passes</strong>
       {packs.map(([path, label, g, extra, testid]) => (

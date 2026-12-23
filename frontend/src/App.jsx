@@ -239,7 +239,6 @@ const AccessibilityPage = lazy(() => import('./pages/Accessibility'));
 const Templates = lazy(() => import('./pages/Templates'));
 const ReadyList = named(() => import('./pages/ready/ReadyResumes'), 'ReadyList'); // ready resumes for freshers
 const ReadyFlow = named(() => import('./pages/ready/ReadyResumes'), 'ReadyFlow');
-const LinkedInPage = lazy(() => import('./pages/linkedin/LinkedIn'));
 const Partners = lazy(() => import('./pages/partners/Partners'));
 const PartnerHome = lazy(() => import('./pages/partners/PartnerHome'));
 const kioskPages = () => import('./pages/kiosk/Kiosk');
@@ -515,7 +514,7 @@ export default function App() {
         <Route path="/templates" element={<Templates />} />
         <Route path="/ready-resumes" element={<ReadyList />} />
         <Route path="/ready-resumes/:id" element={<ReadyFlow />} />
-        <Route path="/linkedin" element={<LinkedInPage />} />
+        <Route path="/linkedin" element={<Navigate to="/me" replace />} />{/* LinkedIn services left (23 Dec 2026) */}
         <Route path="/jobs" element={<DashRedirect><JobsList /></DashRedirect>} />
         <Route path="/jobs/in/:city" element={<LandingPage />} />
         <Route path="/jobs/:slug" element={<JobOrLanding />} />

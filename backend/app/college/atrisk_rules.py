@@ -261,7 +261,12 @@ def tasks_for(skill: str, ctx: dict[str, Any]) -> list[dict[str, Any]]:
                 "path": "/me/ats",
             },
             {"skill": skill, "type": "profile", "title": "Complete your Job Profile", "path": "/me/profile"},
-            {"skill": skill, "type": "linkedin", "title": "Run the LinkedIn check", "path": "/linkedin"},
+            {
+                "skill": skill,
+                "type": "linkedin",
+                "title": "Add your LinkedIn link to your Job Profile",
+                "path": "/me/profile",
+            },
         ]
     if skill == "interview":
         checks = [
