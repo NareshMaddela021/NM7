@@ -16,6 +16,7 @@ import { Soon, chapterLangs, useItemLang } from './shared';
 
 const DsaWorkspace = lazy(lazyRetry(() => import('./DsaWorkspace')));
 const PyExercise = lazy(lazyRetry(() => import('./PyExercise'))); // PLAN PY: Chapter 0's picture exercises
+const PeWorkspace = lazy(lazyRetry(() => import('./PeWorkspace'))); // the Prompt engineering course's prompt challenges
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
 function List({ item, list, solved }) {
@@ -77,12 +78,14 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
   const byNumber = (x) => (q && x && q !== questionSlug(x) ? <Navigate to={questionPath(item, x)} replace /> : null);
   const open = (x, list) => {
     const k = list.findIndex((y) => y.id === x.id);
-    const back = item.part === 'assignment' ? { path: item.path, title: item.title } : { path: listItem.path, title: `${kit.noCode?.includes(item.chapter) ? 'Exercises' : 'Coding Practice'} ${item.display}` };
+    const back = item.part === 'assignment' ? { path: item.path, title: item.title } : { path: listItem.path, title: `${kit.listName || (kit.noCode?.includes(item.chapter) ? 'Exercises' : 'Coding Practice')} ${item.display}` };
     const nav = questionNav(items, item, list, k);
     return (
       <Suspense fallback={<Wait />}>
         {['order', 'missing', 'flow'].includes(x.type) ? (
           <PyExercise key={x.id} q={x} lang={kit.onlyLang || 'python'} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+        ) : x.type === 'prompt' ? (
+          <PeWorkspace key={x.id} kit={kit} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : <DsaWorkspace key={x.id} kit={kit} q={x} langs={langs} lang={lang} setLang={setLang} back={back}
           prev={nav.prev} next={nav.next}
           solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />}

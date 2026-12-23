@@ -41,7 +41,8 @@ STRICT = S.STRICT  # the course-mode courses: SQL, DSA and Python
 PARTS = ("cheatsheet", "quiz", "practise", "assignment")  # besides the Video (watch or understand)
 CHUNK = 500
 QUICK_CHECK = "dsa-start-check"  # its record: lesson_steps "<uid>:dsa-start-check" (app/lessons/dsacourse.py)
-# PLAN PY: every code course's Start here quick check and the chapter a pass finishes (the record "<uid>:<check id>")
+# PLAN PY: every code course's Start here quick check and the chapter a pass finishes (the record "<uid>:<check id>");
+# a code course with no quick check (Prompt engineering) is not here
 CHECKS = {
     "dsa": ("dsa-start-check", "dsa-ch1"),
     "py": ("py-start-check", "py-ch0"),
@@ -71,7 +72,10 @@ def strict(course: str | None) -> bool:
 
 
 def check_lessons(course: str = DSA) -> tuple[str, ...]:
-    """The lessons a passed quick check of this code course finishes (DSA chapter 1, Python chapter 0)."""
+    """The lessons a passed quick check of this code course finishes (DSA chapter 1, Python chapter 0; none in a course
+    with no quick check, like Prompt engineering, which is not in CHECKS)."""
+    if course not in CHECKS:
+        return ()
     return C.CODE_CHAPTERS[course].get(CHECKS[course][1], ())
 
 

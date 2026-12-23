@@ -1,21 +1,25 @@
 // Code courses in course mode (PLAN DSA-BEGINNER, PLAN PY): the DSA, Python and JavaScript courses share their screens
 // (pages/me/courses/mode/dsa). What differs between them is here, one kit per course, never copied into the screens:
 //   brand          the course's name (titles, the cheat sheet PDF)
-//   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js)
-//   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse)
-//   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0)
+//   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js)
+//   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse)
+//   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
+//                  both null in a course with no quick check (Prompt engineering)
 //   pythonOnly     every chapter is Python (the Python course): no language switch anywhere
 //   onlyLang       the one language of a one-language course (Python, JavaScript); null for DSA
 //   inputLabel     the Testcase box's label for a program's input (what input() or prompt() reads)
-//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>')
+//   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges)
+//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>')
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
 import { loadMine, loadStart, sendCheck, sendGrand, sendResult } from './api';
 import { apiOf } from './apiOf';
 import { PY_LOAD } from '../pycourse/load';
 import { JS_LOAD } from '../jscourse/load';
+import { PE_LOAD } from '../pecourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
+const PE_API = apiOf('pecourse');
 
 export const KITS = {
   dsa: {
@@ -34,6 +38,14 @@ export const KITS = {
     inputLabel: 'Input (what prompt() reads, one line each)',
     load: JS_LOAD,
     api: JS_API,
+  },
+  // the Prompt engineering course: no quick check and no Chapter 0; its practice items are prompt challenges (scored in
+  // the browser, PeWorkspace) and, in Chapter 7, Python with a stub ask_ai()
+  pe: {
+    id: 'pe', brand: 'Prompt engineering, step by step', kind: 'pe', quickCheckId: null, skipChapter: null, pythonOnly: false, onlyLang: null,
+    listName: 'Prompt challenges',
+    load: PE_LOAD,
+    api: PE_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

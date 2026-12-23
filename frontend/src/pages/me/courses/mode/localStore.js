@@ -66,7 +66,8 @@ export const DSA_STORE = createLocalStore('nm7-dsacourse-v1');
 /** The store of a course (SQL's for any other id). */
 export const PY_STORE = createLocalStore('nm7-pycourse-v1'); // PLAN PY: the Python course
 export const JS_STORE = createLocalStore('nm7-jscourse-v1'); // the JavaScript course
-const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE };
+export const PE_STORE = createLocalStore('nm7-pecourse-v1'); // the Prompt engineering course
+const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE };
 export const storeOf = (courseId) => STORES[courseId] || SQL;
 
 /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */

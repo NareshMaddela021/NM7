@@ -22,9 +22,16 @@ the file is out of date.
                                                                         into pycourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course js  (the JavaScript course, content/jscourse/
                                                                         into jscourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course pe  (the Prompt engineering course,
+                                                                        content/pecourse/ into pecourse_keys.json)
 
 The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
 or typing tasks as practice items (any number), and "assignment" is null.
+
+The Prompt engineering course has no quick check ("quickCheck": null) and no Chapter 0: each finished lesson has 5
+practice items, then exactly one assignment. A prompt question ("type": "prompt") also carries what the server needs to
+score a prompt again (app/lessons/pecourse.py): "type", its must-haves' id and concepts, and refTokens; a Python one
+(Chapter 7) the same as the Python course's.
 """
 
 import json
@@ -33,7 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
-NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript"}  # the course's name in the file's note
+NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript", "pe": "Prompt engineering"}  # the name in the file's note
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 
@@ -54,6 +61,7 @@ class Paths:
         )
         # PLAN PY: the chapter with no assignment (Chapter 0, no code yet; the JavaScript course the same)
         self.no_assignment = {f"{course}-ch0"} if course in NO_CODE_CH0 else set()
+        self.practice = 10
 
 
 P = Paths()
@@ -61,6 +69,14 @@ P = Paths()
 
 def read(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def prompt_keys(q: dict) -> dict:
+    """What the server scores a prompt question with (nothing for any other question)."""
+    if q.get("type") != "prompt":
+        return {}
+    must = [{"id": m["id"], "concepts": m["concepts"]} for m in q["mustHaves"]]
+    return {"type": "prompt", "mustHaves": must, "refTokens": int(q.get("refTokens") or 0)}
 
 
 def build(p: Paths = P) -> dict:
@@ -84,17 +100,18 @@ def build(p: Paths = P) -> dict:
         if x["lesson"] in no_asg:
             if not practice or assignment:
                 raise SystemExit(f"{f.relative_to(ROOT)}: a Chapter 0 lesson has exercises and no assignment")
-        elif len(practice) != 10 or len(assignment) != 1 or qs[-1]["kind"] != "assignment":
-            raise SystemExit(f"{f.relative_to(ROOT)}: needs 10 practice problems, then exactly one assignment")
+        elif len(practice) != p.practice or len(assignment) != 1 or qs[-1]["kind"] != "assignment":
+            need = f"needs {p.practice} practice problems, then exactly one assignment"
+            raise SystemExit(f"{f.relative_to(ROOT)}: {need}")
         lessons[x["lesson"]] = {"practice": practice, "assignment": assignment[0] if assignment else None}
         for q in qs:
-            questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"]}
+            questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"], **prompt_keys(q)}
     grand: dict[str, str] = {}
     for f in sorted(p.grand.glob("*.json"), key=lambda p: int(p.stem.rsplit("ch", 1)[-1])):
         x = read(f)
         if x.get("finished"):
             grand[x["chapter"]] = x["problem"]["id"]
-    check = read(p.check)
+    check = read(p.check) if p.check.is_file() else None  # (Prompt engineering: no quick check)
     return {
         "_note": p.note,
         "start": [x["id"] for x in order["startHere"]],
@@ -110,7 +127,9 @@ def build(p: Paths = P) -> dict:
             "key": [q["answer"] for q in check["quiz"]],
             "why": [q["explain"] for q in check["quiz"]],
             "pass": check["pass"],
-        },
+        }
+        if check
+        else None,
     }
 
 

@@ -1,6 +1,7 @@
 // PLAN DSA-BEGINNER: the course mode serves the courses with the same layout, rules and progress: SQL
-// (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens) and
-// JavaScript (/me/courses/js, the same). What differs is here, never copied into the screens:
+// (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
+// JavaScript (/me/courses/js, the same) and Prompt engineering (/me/courses/pe, the same). What differs is here, never
+// copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -41,6 +42,12 @@ const loadJs = () => {
   if (!jsOrder) jsOrder = import('../../../../lib/jscourse/load').then((m) => m.JS_LOAD.loadOrder()).then(dsaOrderOf, () => { jsOrder = null; return null; });
   return jsOrder;
 };
+// the Prompt engineering course's order the same way (content/pecourse/order.json)
+let peOrder = null;
+const loadPe = () => {
+  if (!peOrder) peOrder = import('../../../../lib/pecourse/load').then((m) => m.PE_LOAD.loadOrder()).then(dsaOrderOf, () => { peOrder = null; return null; });
+  return peOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -64,7 +71,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-jscourse-side', narrowKey: 'nm7-jscourse-side-narrow', rowsKey: 'nm7-jscourse-rows', loadOrder: loadJs, noCode: [0],
     start: { note: 'No coding before? Start with Chapter 0.', first: '/me/courses/js/js-0-3', check: '/me/courses/js/start/js-start-check' },
   },
+  // the Prompt engineering course: the same screens, but no Chapter 0 and no quick check (no start note: nothing to
+  // skip), no grand assignments, and its Practise is prompt challenges (Chapter 7: Python with a stub ask_ai())
+  pe: {
+    id: 'pe', base: '/me/courses/pe', brand: 'Prompt engineering, step by step', topics: false, startLabel: 'Start here · What AI and LLMs are',
+    sideKey: 'nm7-pecourse-side', narrowKey: 'nm7-pecourse-side-narrow', rowsKey: 'nm7-pecourse-rows', loadOrder: loadPe,
+    noGrand: true, practiseName: 'Prompt challenges',
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

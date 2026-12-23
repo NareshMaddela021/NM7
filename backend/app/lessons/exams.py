@@ -206,7 +206,8 @@ def _chapter_of(course: str, lesson: str) -> str:
 
 
 # PLAN PY: chapters with no grand assignment (Python chapter 0, Before you code, has no Python)
-NO_GRAND = frozenset({"py-ch0", "js-ch0"})  # (and JavaScript chapter 0, the same)
+# (and JavaScript chapter 0, the same; the Prompt engineering course has no grand assignments at all)
+NO_GRAND = frozenset({"py-ch0", "js-ch0", *(f"pe-ch{n}" for n in range(1, 11))})
 
 
 def chapter_items(
@@ -257,7 +258,8 @@ async def chapter_progress(db, uid: str, course: str) -> dict[str, Any]:
         from app.lessons.codecourse import check_passed, course_module
 
         D = course_module(course).COURSE_MODE
-        if check_passed(await db[LESSON_STEPS].find_one({"_id": f"{uid}:{D.quick_check}"})):
+        # (a course with no quick check, Prompt engineering, skips nothing)
+        if D.quick_check and check_passed(await db[LESSON_STEPS].find_one({"_id": f"{uid}:{D.quick_check}"})):
             grands.add(D.skip_chapter)
             if q := C.QUIZZES.get(course, {}).get(D.skip_chapter):
                 quizzes.add(q)

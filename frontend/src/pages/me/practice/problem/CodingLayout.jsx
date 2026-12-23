@@ -178,7 +178,7 @@ function CodeBox({ ed, prefs }) {
   return (
     <div className={`cl-editor ${dark ? 'dark' : ''}`} data-testid="cl-editor">
       <CodeEditor ref={ed.editorRef} files={[{ name: ed.file, text: ed.text }]} active={ed.file} docKey={ed.docKey} onChange={(_, t) => ed.onChange(t)} dark={dark}
-        fontSize={prefs.fontSize} tabSize={prefs.tabSize} wordWrap={prefs.wordWrap} autocomplete={prefs.autocomplete} label={ed.label}
+        fontSize={prefs.fontSize} tabSize={prefs.tabSize} wordWrap={ed.wrap ?? prefs.wordWrap} autocomplete={ed.wrap ? false : prefs.autocomplete} label={ed.label}
         loadingText="Loading the editor..." failedText="The editor did not load." onState={setState} onCursor={ed.onCursor} />
     </div>
   );
@@ -187,7 +187,7 @@ function CodeBox({ ed, prefs }) {
 /**
  * tabs: { desc, tutorial, hints, discuss, subs } (each tab's body); title: the question's title (for labels)
  * picker: { value, options: [{ id, label, disabled }], onChange } or { fixed: 'SQLite' }
- * ed: { file, text, docKey, onChange, label, editorRef, plainTestid, starter }; onFormat (optional), onReset()
+ * ed: { file, text, docKey, onChange, label, editorRef, plainTestid, starter, wrap (always wrapped: a prompt) }; onFormat (optional), onReset()
  * testcase, result: the two bottom panels; notice: a line over the editor (a flash, a question to the student)
  * saved: 'Saved' | 'Saving...' | an error; langLabel; running; onRun, onSubmit, onDebug, onStop; disabled
  * top: the bar above the layout (Previous / Next); after: anything under it on a phone (a share card)

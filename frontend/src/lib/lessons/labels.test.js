@@ -39,7 +39,9 @@ describe('Common mistake (was Trap)', () => {
       for (const st of lesson.steps || []) expect(st.label, f).not.toBe('trap');
       for (const s of shown(lesson)) expect(s, f).not.toMatch(/\btraps?\b/i);
     }
-  });
+    // Reads every course's lesson files; each new course adds hundreds, so the
+    // 5 s default is too tight on a busy CI runner.
+  }, 30000);
 
   it('the course words have no Trap in any language', () => {
     for (const lang of Object.keys(COURSE_STRINGS)) {

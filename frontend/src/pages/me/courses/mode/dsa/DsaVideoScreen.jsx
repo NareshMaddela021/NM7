@@ -20,7 +20,7 @@ import { NewWords, StartText } from './DsaReadingScreen';
 import '../../../../../styles/courses.css';
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const STAGE_NAME = { picture: 'Picture', animation: 'Animation', code: 'Code', name: 'Name' };
+const STAGE_NAME = { picture: 'Picture', animation: 'Animation', code: 'Code', prompt: 'Prompt', name: 'Name' }; // (prompt: the Prompt engineering course)
 
 /** Plays a list of snapshots one after another (none with reduced motion): the frame on screen now. */
 function usePlay(snaps, ms, end, runKey) {

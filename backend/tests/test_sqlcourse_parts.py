@@ -145,8 +145,9 @@ async def test_mcq_answers_and_explanations_only_after_a_pass_or_3_attempts():
     x = json.loads((ROOT / "backend/app/lessons/lesson_extras.json").read_text(encoding="utf-8"))["lessons"]
     for lesson, v in x.items():
         if v.get("quiz"):
-            # the course-mode courses (SQL, DSA since PLAN DSA-BEGINNER, Python, JavaScript) reveal them from the server
-            assert ("quizWhy" in v) == lesson.startswith(("sql-", "dsa-", "py-", "js-")), lesson
+            # the course-mode courses (SQL, DSA since PLAN DSA-BEGINNER, Python, JavaScript, Prompt engineering) reveal
+            # them from the server
+            assert ("quizWhy" in v) == lesson.startswith(("sql-", "dsa-", "py-", "js-", "pe-")), lesson
             assert "quizWhy" not in v or (len(v["quizWhy"]) == len(v["quiz"]) and all(v["quizWhy"])), lesson
 
 
