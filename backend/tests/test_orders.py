@@ -57,11 +57,11 @@ async def test_create_order(customer, razorpay):
 
 
 async def test_prices_come_from_the_server(customer, razorpay):
-    r = await customer.post("/api/orders", json={"planId": "launch", "addons": ["express", "revision"], "amount": 1})
-    assert r.json()["amount"] == 299900 + 29900 + 19900
+    r = await customer.post("/api/orders", json={"planId": "expert", "addons": ["express", "revision"], "amount": 1})
+    assert r.json()["amount"] == 99900 + 29900 + 19900
     cases = [
         ({"planId": "diy", "addons": ["express"]}, 400, "addon_not_allowed"),
-        ({"planId": "launch", "addons": ["linkedin"]}, 400, "addon_not_allowed"),
+        ({"planId": "launch", "addons": []}, 409, "plan_retired"),  # Career Launch is not sold any more
         ({"planId": "expert", "addons": ["gold"]}, 400, "unknown_addon"),
         ({"planId": "expert", "addons": ["express", "express"]}, 400, "duplicate_addon"),
         ({"planId": "platinum"}, 422, "invalid_input"),

@@ -325,8 +325,11 @@ async def org_code(
 async def expert_plans_open(db: AsyncDatabase, plan: str) -> None:
     """Free for now (app/pricing_switch.py): Expert rewrite and Career Launch can't be ordered, not even with a code,
     while Admin → Settings → Pricing visible is off (they need real experts)."""
+    from app.orders.pricing import RETIRED
     from app.pricing_switch import EXPERT_PLANS, pricing_visible
 
+    if plan in RETIRED:
+        raise ApiError(409, "plan_retired", "Career Launch is not sold any more.")
     if plan in EXPERT_PLANS and not await pricing_visible(db):
         raise ApiError(409, "plan_paused", "Expert rewrite and Career Launch are paused for now.")
 

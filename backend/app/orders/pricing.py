@@ -19,6 +19,8 @@ ADDONS: dict[str, tuple[str, int]] = {
     "express": ("Express delivery (24h)", 299_00),
     "linkedin": ("LinkedIn makeover", 499_00),
 }
+# Career Launch is not sold any more (owner, 23 Dec 2026). Its PLANS entry stays so earlier orders keep their name.
+RETIRED = ("launch",)
 SELF_SERVE = ("diy", "linkedin_pack", "tailor_pack", "interview_pack", "annual_pass")  # paid → done at once, no expert
 DELIVERY_HOURS = 48
 CURRENCY = "INR"
@@ -30,6 +32,8 @@ def price(plan: str, addons: list[str], site: dict | None = None) -> list[tuple[
     extras = {k: (v["name"], v["amount"], v["active"]) for k, v in site["addons"].items()} if site else None
     plans = plans or {k: (n, a, True) for k, (n, a) in PLANS.items()}
     extras = extras or {k: (n, a, True) for k, (n, a) in ADDONS.items()}
+    if plan in RETIRED:
+        raise ApiError(409, "plan_retired", "Career Launch is not sold any more.")
     if plan not in plans or not plans[plan][2]:
         raise ApiError(400, "unknown_plan", "Pick one of the plans.")
     if len(set(addons)) != len(addons):

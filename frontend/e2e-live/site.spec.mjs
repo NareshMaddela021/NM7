@@ -52,8 +52,7 @@ test('checkout names the plan and has no "Back to your report" without a scan', 
   await page.goto('/checkout');
   await expect(page.getByRole('heading', { level: 1, name: 'Expert rewrite' })).toBeVisible();
   await expect(page.getByText('Back to your report')).toHaveCount(0);
-  await page.getByRole('checkbox', { name: /Upgrade to Career Launch/ }).check();
-  await expect(page.getByRole('heading', { level: 1, name: 'Career Launch' })).toBeVisible();
+  await expect(page.getByText('Upgrade to Career Launch')).toHaveCount(0); // Career Launch is not sold any more
 });
 
 test('each page has its own title and description', async ({ page }) => {

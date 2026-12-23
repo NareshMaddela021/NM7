@@ -240,7 +240,7 @@ export const PAGES = {
 };
 
 /** /pricing while Admin > Settings > Pricing visible is off (the default for now): nothing is sold, the paid features
- * are free with a daily AI limit, Expert rewrite and Career Launch are paused and colleges talk to us. */
+ * are free with a daily AI limit, Expert rewrite is paused and colleges talk to us. */
 export const PRICING_FREE = {
   ...PAGES.pricing,
   metaTitle: 'Pricing — free for now',
@@ -258,7 +258,7 @@ export const PRICING_FREE = {
   faq: [
     ['Is Nm7 free?', 'Yes. Everything for job seekers is free for now, including downloads, every template and the Tailor, Interview and LinkedIn packs.'],
     ['Is there a limit?', 'AI features have a fair daily limit per person, so they can stay free for everyone. The limit resets every day.'],
-    ['Can I get an expert to rewrite my resume?', 'Expert rewrites and Career Launch are paused for now. You can fix your resume yourself with the free AI tools.'],
+    ['Can I get an expert to rewrite my resume?', 'Expert rewrites are paused for now. You can fix your resume yourself with the free AI tools.'],
     ['Do colleges and organizations pay?', 'There is a free plan for one group. For bigger resume and placement drives, talk to us.'],
     ['Is Auto Apply 2.0 paid?', `As of ${UPDATED}, Auto Apply 2.0 is free.`],
   ],

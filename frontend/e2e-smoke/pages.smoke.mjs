@@ -12,8 +12,8 @@ const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/linkedin'
   '/accessibility', '/partners', '/partner', '/recruiter', '/new-home', '/old-home'];
 // a detail page of each kind, found from its list page: [list, link pattern]
 const DETAILS = [['/jobs', /^\/jobs\/[^/?#]+$/], ['/salaries', /^\/salaries\/[^/?#]+$/], ['/blog', /^\/blog\/(?!category\/)[^/?#]+\/?$/], ['/jobs', /^\/companies\/[^/?#]+$/]];
-const ME = ['', 'orders', 'messages', 'profile', 'certificates', 'resumes', 'ats', 'covers', 'jobs', 'auto-apply', 'hire', 'skill-checks', 'roles', 'learn',
-  'practice', 'offer-check', 'feedback', 'programs', 'guidance', 'progress', 'share', 'groups', 'launch', 'payments', 'upgrade', 'settings', 'help', 'drive', 'alumni'];
+const ME = ['', 'orders', 'messages', 'profile', 'certificates', 'resumes', 'ats', 'covers', 'jobs', 'auto-apply', 'hire', 'skill-checks', 'learn',
+  'practice', 'offer-check', 'progress', 'share', 'groups', 'payments', 'upgrade', 'settings', 'help', 'drive', 'alumni'];
 const STUDENT = ['/me', '/me/auto-apply/v2', '/me/progress', '/me/jobs', '/me/groups', '/me/resumes'];
 const COMPANY_TABS = ['Overview', 'Jobs', 'Applicants', 'Hire now', 'Internships & projects', 'Talent pool', 'Team', 'Company page', 'Settings', 'Security', 'Activity'];
 const COLLEGE = ['', '/dashboard', '/resumes', '/drives', '/offers', '/kiosks', '/recruiters', '/branding', '/billing', '/team', '/alumni', '/reviewers', '/activity'];

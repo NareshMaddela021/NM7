@@ -284,21 +284,21 @@ function Expert({ goExpert, t }) {
 }
 
 /* ---------- 7 · pricing for job seekers ---------- */
-// rows of "Compare all features": pricing.f.<n>, then Fix it yourself / Expert rewrite / Career Launch
+// rows of "Compare all features": pricing.f.<n>, then Fix it yourself / Expert rewrite (Career Launch is not sold any
+// more, 23 Dec 2026; its mentor-call row went with it)
 // (true = included, false = not, 'addon' / 'extra' / 'self' = a word from pricing.*)
 const FEATURES = [
-  [1, true, true, true],
-  [2, true, true, true],
-  [3, true, true, true],
-  [4, false, true, true],
-  [5, false, true, true],
-  [6, false, true, true],
-  [7, false, 'addon', true],
-  [8, 'extra', 'extra', true],
-  [9, 'self', 'self', true],
-  [10, false, false, true],
+  [1, true, true],
+  [2, true, true],
+  [3, true, true],
+  [4, false, true],
+  [5, false, true],
+  [6, false, true],
+  [7, false, 'addon'],
+  [8, 'extra', 'extra'],
+  [9, 'self', 'self'],
 ];
-const PLAN_NAMES = { diy: 'Fix it yourself', expert: 'Expert rewrite', launch: 'Career Launch' }; // product names: not translated
+const PLAN_NAMES = { diy: 'Fix it yourself', expert: 'Expert rewrite' }; // product names: not translated
 /** Free for now (Admin -> Settings -> Pricing visible off): what is free, no prices, no expert plans. English only:
  * Telugu and Hindi are hidden on the live site. */
 export const FREE_NOW = [
@@ -344,7 +344,6 @@ function PaidPricing({ goPlan, t }) {
   const plans = [
     ['diy', ['pricing.diy.1', 'pricing.diy.2', 'pricing.diy.3']],
     ['expert', ['home.more.expert.p1', 'pricing.expert.2', 'pricing.expert.3', 'pricing.expert.4']],
-    ['launch', ['pricing.launch.1', 'pricing.launch.2', 'pricing.launch.3', 'pricing.launch.4', 'pricing.launch.5']],
   ];
   const extra = t('pricing.extra', { price: inr(PLANS.linkedin_pack.price) });
   const cell = (x) => (x === 'addon' ? t('pricing.addon') : x === 'extra' ? extra : x === 'self' ? t('pricing.self') : x);
@@ -488,8 +487,7 @@ function Faq({ t }) {
 export default function HomeMore({ t, lang, scanError }) {
   const nav = useNavigate();
   const { hash } = useLocation();
-  const { setAddon } = useFlow();
-  const goPlan = (k) => { if (k === 'diy') nav('/builder'); else { setAddon(k === 'launch'); nav('/checkout'); } };
+  const goPlan = (k) => nav(k === 'diy' ? '/builder' : '/checkout');
   // opened at /#pricing, /#templates … (or the hash changed): go there once this part is on the page
   useEffect(() => {
     if (!hash) return;

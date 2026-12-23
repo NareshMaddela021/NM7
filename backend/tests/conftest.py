@@ -292,6 +292,28 @@ async def buy(client, plan="expert", role="Data Analyst", addons=None, pay=True)
     return created, r.json()
 
 
+async def buy_old_launch(client, db, role="Data Analyst"):
+    """A paid Career Launch order from before it left sale (23 Dec 2026): Career Launch can't be ordered any more, so
+    an Expert rewrite order is turned into one before it is paid. Returns (create_response_json, order_json)."""
+    from app.core.db import ORDERS
+
+    created, _ = await buy(client, plan="expert", role=role, pay=False)
+    await db[ORDERS].update_one(
+        {"_id": created["orderId"]}, {"$set": {"plan": "launch", "items.0.code": "launch", "items.0.name": "Career Launch"}}
+    )
+    pid = f"pay_{created['orderId'].replace('-', '')}"
+    r = await client.post(
+        "/api/payments/verify",
+        json={
+            "razorpay_order_id": created["razorpayOrderId"],
+            "razorpay_payment_id": pid,
+            "razorpay_signature": checkout_signature(created["razorpayOrderId"], pid),
+        },
+    )
+    assert r.status_code == 200, r.text
+    return created, r.json()
+
+
 # ---------- admins and experts ----------
 
 import pyotp  # noqa: E402

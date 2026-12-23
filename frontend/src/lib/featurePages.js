@@ -88,7 +88,7 @@ export function statsLine(stats) {
 }
 
 const PRICE_ROWS = [
-  ['plans', 'diy'], ['plans', 'expert'], ['plans', 'launch'], ['plans', 'linkedin_pack'], ['plans', 'tailor_pack'],
+  ['plans', 'diy'], ['plans', 'expert'], ['plans', 'linkedin_pack'], ['plans', 'tailor_pack'],
   ['plans', 'interview_pack'], ['plans', 'annual_pass'], ['addons', 'revision'], ['addons', 'express'], ['addons', 'linkedin'],
 ];
 /** [name, price in rupees, what it is] for each item on sale, from the live prices only (null when not read). */

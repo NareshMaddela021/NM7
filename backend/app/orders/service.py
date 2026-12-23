@@ -70,14 +70,14 @@ async def build_order(
 
 async def addon_price(db: AsyncDatabase, parent: Order, item: str) -> tuple[str, str, str, int]:
     """(kind, code, name, amount) for an add-on ("express", "revision", "linkedin") or an upgrade
-    ("upgrade:expert" / "upgrade:launch") on a paid order; the price always comes from the server."""
+    ("upgrade:expert"; Career Launch is not sold any more) on a paid order; the price always comes from the server."""
     from app.core.errors import ApiError
 
     site = await get_site(db)
     if item.startswith("upgrade:"):
         to = item.split(":", 1)[1]
         plans = site["plans"]
-        if to not in ("expert", "launch") or to == parent.plan or not plans.get(to, {}).get("active"):
+        if to != "expert" or to == parent.plan or not plans.get(to, {}).get("active"):
             raise ApiError(400, "bad_item", "That upgrade isn’t available.")
         amount = plans[to]["amount"] - plans.get(parent.plan, {}).get("amount", 0)
         kind, code, name = "upgrade", to, f"Upgrade to {plans[to]['name']}"
