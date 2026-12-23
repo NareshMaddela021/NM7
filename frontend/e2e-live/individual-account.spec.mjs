@@ -84,7 +84,8 @@ for (const [label, opts] of SIZES) {
       await page.waitForURL('**/me/learn');
     });
 
-    test('an older account adds the expert role; no paid work before approval', async ({ page }) => {
+    // skipped: no expert role to add since Expert rewrite is not sold any more (23 Dec 2026)
+    test.skip('an older account adds the expert role; no paid work before approval', async ({ page }) => {
       const mail = email(`older-${label}`);
       const name = `Ravi ${label === 'phone' ? 'Phone' : 'Desk'}`;
       seed('customer', mail, name, PASSWORD); // made before roles existed
@@ -136,8 +137,9 @@ for (const [label, opts] of SIZES) {
       await page.goto('/signup?as=expert');
       await page.waitForURL('**/signup?role=expert');
       await signUpOnPage(page, mail, 'Kiran Old');
-      await expect(page.getByRole('checkbox', { name: /Work as an expert/ })).toBeChecked();
-      await expect(page.getByRole('checkbox', { name: /I agree to the Expert Terms/ })).toBeVisible();
+      // Expert rewrite is not sold any more (23 Dec 2026): the expert role isn't offered, so nothing is ticked
+      await expect(page.getByRole('checkbox', { name: /Work as an expert/ })).toHaveCount(0);
+      await expect(page.getByRole('checkbox', { name: /I agree to the Expert Terms/ })).toHaveCount(0);
       // signed in, a role link offers to add that role
       await page.goto('/signup?role=student');
       await page.waitForURL('**/welcome?add=1&role=student');

@@ -155,13 +155,16 @@ export function RulesPanel() {
   );
 }
 
+// Gmail + Google Calendar, Outlook and their connection card: not needed for now (owner, 23 Dec 2026), so not shown
+export const HIDDEN_CARDS = ['google', 'microsoft', 'control'];
+
 /** The page as drawn (no fetching), so it can be tested on its own. */
 export function MeIntegrationsView({ cards, loading, ...actions }) {
   return (
     <div className="stack g16" data-testid="me-integrations">
       <MeHead title="Integrations" sub="Connect Nm7 to the places you look for jobs. You choose what to turn on, and you can turn it off any time." />
       {loading ? <Skel cards={2} label="Loading integrations" /> : (
-        <div className="stack g12">{cards.map((c) => <IntegrationCard key={c.key} c={c} {...actions} />)}</div>
+        <div className="stack g12">{cards.filter((c) => !HIDDEN_CARDS.includes(c.key)).map((c) => <IntegrationCard key={c.key} c={c} {...actions} />)}</div>
       )}
       <RulesPanel />
     </div>

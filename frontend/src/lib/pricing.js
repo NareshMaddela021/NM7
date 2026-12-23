@@ -4,11 +4,13 @@ import { LEGAL } from './legal';
 
 export const PLANS = {
   diy: { id: 'diy', name: 'Fix it yourself', price: 99, blurb: 'AI rewrites, ATS-safe templates, PDF & DOCX export' },
-  expert: { id: 'expert', name: 'Expert rewrite', price: 999, blurb: 'A verified expert from your field rewrites it' },
-  launch: { id: 'launch', name: 'Career Launch', price: 2999, blurb: 'Expert rewrite + LinkedIn makeover, cover letters and a 1:1 mentor call' },
-  // self-serve, unlocked at once (not an expert plan); Career Launch includes it
+  // Expert rewrite: no longer sold (Naresh, 23 Dec 2026). Kept only so earlier orders still show their plan's name.
+  expert: { id: 'expert', name: 'Expert rewrite', price: 999, blurb: 'A verified expert from your field rewrites it', retired: true },
+  // Career Launch: no longer sold (Naresh, 23 Dec 2026). Kept only so earlier orders still show their plan's name.
+  launch: { id: 'launch', name: 'Career Launch', price: 2999, blurb: 'Expert rewrite + LinkedIn makeover, cover letters and a 1:1 mentor call', retired: true },
+  // self-serve, unlocked at once (not an expert plan)
   linkedin_pack: { id: 'linkedin_pack', name: 'LinkedIn pack', price: 149, blurb: 'Headline, About, experience, skills, banner and more, written from your own details' },
-  // job search, self-serve: the Rs 99 plan includes the Tailor pack; Career Launch includes the Interview pack
+  // job search, self-serve: the Rs 99 plan includes the Tailor pack
   tailor_pack: { id: 'tailor_pack', name: 'Tailor pack', price: 49, blurb: 'Unlimited job matches, tailored resume copies, AI rewrites and cover letters' },
   interview_pack: { id: 'interview_pack', name: 'Interview pack', price: 99, blurb: '10 questions with answers from your resume, and practice with feedback' },
   // best value: 12 months of downloads + the Tailor, Interview and LinkedIn packs (the price is set in Admin -> Settings)
@@ -19,10 +21,12 @@ export const PLANS = {
  * Set from /api/public/prices at start-up (syncPrices); false until then, so a price never flashes. */
 export const PRICING = { visible: false };
 export const pricesShown = () => PRICING.visible;
-/** Expert rewrite and Career Launch (they need real experts): hidden while prices are hidden. */
-export const expertPlansShown = () => PRICING.visible;
+/** Expert rewrite and Career Launch are not sold any more (23 Dec 2026): never shown, prices on or off. */
+export const expertPlansShown = () => false;
 /** The resume plans (expert / DIY), without the LinkedIn pack. */
-export const RESUME_PLANS = ['diy', 'expert', 'launch'];
+export const RESUME_PLANS = ['diy']; // Expert rewrite and Career Launch are not sold any more
+/** Plans that can be bought (Career Launch left on 23 Dec 2026). */
+export const onSale = (id) => !!PLANS[id] && !PLANS[id].retired;
 
 export const PROMISES = {
   delivery: '24–48 hours',

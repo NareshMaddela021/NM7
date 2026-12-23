@@ -210,7 +210,7 @@ export function OrderDetail() {
     ...(o.upgrades || []).map((u) => ({ no: u.invoice || `${o.invoice}-U`, invoiceOrder: u.invoiceOrder || null, at: u.at, item: `Upgrade to ${PLANS[u.to].name} (${o.id})`, amount: u.price, payId: u.payId })),
     ...o.addons.map((a, i) => ({ no: a.invoice || `${o.invoice}-A${i + 1}`, invoiceOrder: a.invoiceOrder || null, at: a.at, item: `${ADDONS[a.id]?.name || a.id} (${o.id})`, amount: a.price, payId: a.payId })),
   ];
-  const upTo = o.plan === 'diy' ? 'expert' : o.plan === 'expert' ? 'launch' : null;
+  const upTo = null; // Expert rewrite and Career Launch are not sold any more (23 Dec 2026): no upgrades
 
   const summary = [['Plan', PLANS[o.plan].name], ['Paid', fmtDay(o.paidAt)], ['Payment', o.method], ['Total', inr(total(o))], ...(o.addons.length ? [['Add-ons', o.addons.map((x) => ADDONS[x.id]?.name).join(', ')]] : [])];
   return (
