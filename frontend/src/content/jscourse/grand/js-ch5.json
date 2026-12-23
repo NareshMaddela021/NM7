@@ -1,0 +1,85 @@
+{
+ "chapter": "js-ch5",
+ "finished": true,
+ "problem": {
+  "id": "js-ch5-grand",
+  "display": "Grand assignment 5",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Name card",
+  "prompt": "A college prints name cards. Read one line: a full name. It may have extra spaces at the start and the end and any mix of capital and small letters; it has only letters and spaces, and its words are separated by one space. Print six lines:\nName: each word with its first letter capital and the rest small\nInitials: the first letter of each word as a capital, each followed by a dot\nLetters: the number of letters\nVowels: how many of the letters are vowels (a, e, i, o, u)\nUsername: the name in small letters with the spaces removed, cut to its first 8 characters\nMirror: Yes if the letters read the same backwards (ignoring capitals and spaces), else No",
+  "type": "program",
+  "tests": [
+   {
+    "in": "ravi KUMAR reddy\n",
+    "out": "Name: Ravi Kumar Reddy\nInitials: R.K.R.\nLetters: 14\nVowels: 5\nUsername: ravikuma\nMirror: No"
+   },
+   {
+    "in": "  asha  \n",
+    "out": "Name: Asha\nInitials: A.\nLetters: 4\nVowels: 2\nUsername: asha\nMirror: No"
+   },
+   {
+    "in": "Anna\n",
+    "out": "Name: Anna\nInitials: A.\nLetters: 4\nVowels: 2\nUsername: anna\nMirror: Yes"
+   },
+   {
+    "in": "b\n",
+    "out": "Name: B\nInitials: B.\nLetters: 1\nVowels: 0\nUsername: b\nMirror: Yes"
+   },
+   {
+    "in": "PRIYA LAKSHMI NARAYANAN\n",
+    "out": "Name: Priya Lakshmi Narayanan\nInitials: P.L.N.\nLetters: 21\nVowels: 8\nUsername: priyalak\nMirror: No"
+   },
+   {
+    "in": "Sai Kiran\n",
+    "out": "Name: Sai Kiran\nInitials: S.K.\nLetters: 8\nVowels: 4\nUsername: saikiran\nMirror: No"
+   },
+   {
+    "in": "  hannah nah\n",
+    "out": "Name: Hannah Nah\nInitials: H.N.\nLetters: 9\nVowels: 3\nUsername: hannahna\nMirror: No"
+   },
+   {
+    "in": "Bob\n",
+    "out": "Name: Bob\nInitials: B.\nLetters: 3\nVowels: 1\nUsername: bob\nMirror: Yes"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Each word gets a capital first letter: Ravi Kumar Reddy, initials R.K.R. 14 letters, 5 vowels. ravikumarreddy cut to 8 is ravikuma, and it is not the same backwards."
+   },
+   {
+    "test": 1,
+    "why": "trim() removes the spaces at the ends first, so only asha is left: 4 letters, 2 vowels."
+   },
+   {
+    "test": 2,
+    "why": "anna reads the same backwards, so Mirror: Yes."
+   }
+  ],
+  "hints": {
+   "idea": "Clean the name with trim() first. A word starts at a letter that comes after a space or at the very start. The username and the mirror check both use the name in small letters without spaces.",
+   "approach": "trim, toUpperCase, toLowerCase, replaceAll and slice from 5.1 and 5.2; a for..of loop that remembers the character before; a second loop that builds the reverse.",
+   "outline": "Trim the name. Loop over it, remembering the character before: build the proper name and the initials, and count the vowels. Make the joined text: small letters, no spaces. Its length is the letter count; slice(0, 8) is the username. Reverse it and compare for the mirror line."
+  },
+  "tutorial": {
+   "steps": [
+    "const name = prompt().trim(); and let before = \" \"; so the first letter counts as the start of a word.",
+    "In the loop: a space is added as it is; a letter after a space is added as a capital, and also to the initials with a dot; any other letter is added small. Count vowels with \"aeiouAEIOU\".includes(ch). Then before = ch.",
+    "const joined = name.toLowerCase().replaceAll(\" \", \"\"); its length is the number of letters, and joined.slice(0, 8) is the username.",
+    "Build back from joined with back = ch + back, and print Yes if joined === back, else No."
+   ],
+   "why": "A few passes over the name, each a step per character. O(n) time and O(n) memory for the new texts."
+  },
+  "mistake": {
+   "text": "Leaving out trim() when the name has spaces at the ends.",
+   "why": "Those spaces would be copied into the Name line, like Name:   Asha. trim() removes them before anything else."
+  },
+  "solution": {
+   "javascript": "const name = prompt().trim();\nlet proper = \"\";\nlet initials = \"\";\nlet vowels = 0;\nlet before = \" \";\nfor (const ch of name) {\n  if (ch === \" \") {\n    proper = proper + \" \";\n  } else if (before === \" \") {\n    proper = proper + ch.toUpperCase();\n    initials = initials + ch.toUpperCase() + \".\";\n  } else {\n    proper = proper + ch.toLowerCase();\n  }\n  if (\"aeiouAEIOU\".includes(ch)) {\n    vowels = vowels + 1;\n  }\n  before = ch;\n}\nconst joined = name.toLowerCase().replaceAll(\" \", \"\");\nlet back = \"\";\nfor (const ch of joined) {\n  back = ch + back;\n}\nconsole.log(\"Name: \" + proper);\nconsole.log(\"Initials: \" + initials);\nconsole.log(\"Letters: \" + joined.length);\nconsole.log(\"Vowels: \" + vowels);\nconsole.log(\"Username: \" + joined.slice(0, 8));\nconsole.log(\"Mirror: \" + (joined === back ? \"Yes\" : \"No\"));\n"
+  },
+  "starter": {
+   "javascript": "// Read the full name and trim it\n// Build the proper name and the initials, count the vowels\n// Print the six lines of the name card\n"
+  }
+ }
+}

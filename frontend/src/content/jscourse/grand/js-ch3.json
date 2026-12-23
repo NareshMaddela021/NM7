@@ -1,0 +1,90 @@
+{
+ "chapter": "js-ch3",
+ "finished": true,
+ "problem": {
+  "id": "js-ch3-grand",
+  "display": "Grand assignment 3",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Railway ticket booking",
+  "prompt": "Read four lines: the passenger's name, age (a whole number), class code and distance in km (a whole number). Classes: SL is Sleeper, Rs.1 per km, reservation charge Rs.20; 3A is AC 3 Tier, Rs.3 per km, charge Rs.40; 2A is AC 2 Tier, Rs.4 per km, charge Rs.50. Concession: under 5 is 100 percent, 60 or more is 40 percent, others 0. Fare is rate times km less the concession, rounded with Math.round. If the code is unknown print only Booking failed: unknown class. Else if age is below 0 or km below 1 print only Booking failed: check age and distance. Otherwise print six lines like the examples: Passenger: name (age N), Class: the class name, Concession: N%, Fare: Rs.N, Total: Rs. and fare plus charge, Berth: Lower for 60 or more, else Any.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "Asha\n30\nSL\n500\n",
+    "out": "Passenger: Asha (age 30)\nClass: Sleeper\nConcession: 0%\nFare: Rs.500\nTotal: Rs.520\nBerth: Any"
+   },
+   {
+    "in": "Ravi\n65\n3A\n333\n",
+    "out": "Passenger: Ravi (age 65)\nClass: AC 3 Tier\nConcession: 40%\nFare: Rs.599\nTotal: Rs.639\nBerth: Lower"
+   },
+   {
+    "in": "Priya\n25\n1A\n100\n",
+    "out": "Booking failed: unknown class"
+   },
+   {
+    "in": "Kiran\n4\n2A\n200\n",
+    "out": "Passenger: Kiran (age 4)\nClass: AC 2 Tier\nConcession: 100%\nFare: Rs.0\nTotal: Rs.50\nBerth: Any"
+   },
+   {
+    "in": "Sai\n60\nSL\n100\n",
+    "out": "Passenger: Sai (age 60)\nClass: Sleeper\nConcession: 40%\nFare: Rs.60\nTotal: Rs.80\nBerth: Lower"
+   },
+   {
+    "in": "Meena\n5\nSL\n0\n",
+    "out": "Booking failed: check age and distance"
+   },
+   {
+    "in": "Arun\n59\n2A\n1\n",
+    "out": "Passenger: Arun (age 59)\nClass: AC 2 Tier\nConcession: 0%\nFare: Rs.4\nTotal: Rs.54\nBerth: Any"
+   },
+   {
+    "in": "Zoya\n-1\n3A\n50\n",
+    "out": "Booking failed: check age and distance"
+   },
+   {
+    "in": "Lakshmi Devi\n80\n2A\n2500\n",
+    "out": "Passenger: Lakshmi Devi (age 80)\nClass: AC 2 Tier\nConcession: 40%\nFare: Rs.6000\nTotal: Rs.6050\nBerth: Lower"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Sleeper at Rs.1 per km for 500 km is Rs.500 with no concession; the charge of 20 makes Rs.520. Age 30 gets Any berth."
+   },
+   {
+    "test": 1,
+    "why": "AC 3 Tier: 3 * 333 is 999. Ravi is 60 or more, so 40 percent off: 999 * 60 / 100 is 599.4, rounded to 599. Total 599 + 40 is 639, and he gets a Lower berth."
+   },
+   {
+    "test": 2,
+    "why": "1A is not one of the three codes, so only the failure line is printed."
+   }
+  ],
+  "hints": {
+   "idea": "First look up the class, then check the input, then work out the money, then print. Each step uses a different tool from this chapter.",
+   "approach": "switch on the code to set the class name, rate and charge; if, else if and else with || for the checks; else if for the concession; Math.round for the fare; ? : for the berth.",
+   "outline": "Read the four lines. Set className to \"\", then switch on the code to fill className, rate and charge. If className is empty, print the unknown class line. Else if age < 0 or km < 1, print the check line. Else find the concession percent, work out the fare and the total, choose the berth, and print the six lines."
+  },
+  "tutorial": {
+   "steps": [
+    "switch (code) sets className, rate and charge; an unknown code leaves className empty.",
+    "if (className === \"\") fails first; else if (age < 0 || km < 1) fails next.",
+    "Concession: 100 under 5, else if 40 for 60 or more, else 0.",
+    "fare = Math.round(rate * km * (100 - off) / 100); total = fare + charge.",
+    "berth = age >= 60 ? \"Lower\" : \"Any\". Print the six lines with template literals."
+   ],
+   "why": "Every step runs once, however long the journey. O(1) time and O(1) memory."
+  },
+  "mistake": {
+   "text": "Writing age > 60 for the concession or the berth.",
+   "why": "A passenger of exactly 60 must get both: use >= 60."
+  },
+  "solution": {
+   "javascript": "const name = prompt();\nconst age = Number(prompt());\nconst code = prompt();\nconst km = Number(prompt());\nlet className = \"\";\nlet rate = 0;\nlet charge = 0;\nswitch (code) {\n  case \"SL\":\n    className = \"Sleeper\";\n    rate = 1;\n    charge = 20;\n    break;\n  case \"3A\":\n    className = \"AC 3 Tier\";\n    rate = 3;\n    charge = 40;\n    break;\n  case \"2A\":\n    className = \"AC 2 Tier\";\n    rate = 4;\n    charge = 50;\n    break;\n}\nif (className === \"\") {\n  console.log(\"Booking failed: unknown class\");\n} else if (age < 0 || km < 1) {\n  console.log(\"Booking failed: check age and distance\");\n} else {\n  let off = 0;\n  if (age < 5) {\n    off = 100;\n  } else if (age >= 60) {\n    off = 40;\n  }\n  const fare = Math.round(rate * km * (100 - off) / 100);\n  const berth = age >= 60 ? \"Lower\" : \"Any\";\n  console.log(`Passenger: ${name} (age ${age})`);\n  console.log(`Class: ${className}`);\n  console.log(`Concession: ${off}%`);\n  console.log(`Fare: Rs.${fare}`);\n  console.log(`Total: Rs.${fare + charge}`);\n  console.log(`Berth: ${berth}`);\n}\n"
+  },
+  "starter": {
+   "javascript": "// Read the name, age, class code and distance\n// switch on the code: class name, rate and charge\n// Check the input, work out the concession and the fare\n// Print the six lines\n"
+  }
+ }
+}
