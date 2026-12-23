@@ -99,7 +99,7 @@ test('thumbnails: one label, no page-break text; job links are web links only; f
   await expect(page.getByLabel('Email', { exact: true })).toHaveCSS('cursor', 'not-allowed');
 
   // titles
-  for (const [path, title] of [['/me/messages', 'Messages · Nm7'], ['/me/launch', 'Career Launch · Nm7'], ['/me/learn', 'Learning paths · Nm7'], ['/me/practice', 'Practice · Nm7'], ['/me/orders?tab=upgrade', 'Payments & orders · Nm7']]) {
+  for (const [path, title] of [['/me/messages', 'Messages · Nm7'], ['/me/learn', 'Learning paths · Nm7'], ['/me/practice', 'Practice · Nm7'], ['/me/orders?tab=upgrade', 'Payments & orders · Nm7']]) {
     await page.goto(path);
     await expect(page).toHaveTitle(title);
   }

@@ -59,8 +59,6 @@ for (const [label, opts] of SIZES) {
       await expect(admin.getByTestId('lp-badge')).toContainText('Skill verified: SQL');
       await admin.goto('/me/offer-check');
       await expect(admin.getByTestId('oc-saved')).toContainText('Warning');
-      await admin.goto('/me/programs');
-      await expect(admin.getByTestId('pg-status')).toHaveText('Completed');
       const a2 = await (await browser.newContext(opts)).newPage();
       a2.on('dialog', () => { throw new Error('no browser dialogs'); });
       await a2.goto(arjun.body.path);

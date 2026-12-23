@@ -140,7 +140,6 @@ const MeHire = lazy(() => import('./pages/me/MeHire'));
 const MeSkillChecks = lazy(() => import('./pages/me/MeSkillChecks'));
 const MeInterviews = lazy(() => import('./pages/me/MeInterviews'));
 const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetting V4: the Nm7 human check
-const MeRoles = lazy(() => import('./pages/me/MeRoles'));
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
 const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
 const MeCourses = lazy(() => import('./pages/me/courses/CoursesHome')); // nm7 Courses: animated lessons
@@ -192,9 +191,6 @@ const MeContestSprint = lazy(() => import('./pages/me/practice/ContestSprint'));
 const MeContestSql = lazy(() => import('./pages/me/practice/ContestSql')); // C2: the SQL Challenge (Problem page, SQL mode)
 const MeMockReport = lazy(() => import('./pages/me/practice/MockReport'));
 const MeOfferCheck = lazy(() => import('./pages/me/MeOfferCheck'));
-const MeFeedback = lazy(() => import('./pages/me/MeFeedback'));
-const MePrograms = lazy(() => import('./pages/me/MePrograms'));
-const MeGuidance = lazy(() => import('./pages/me/MeGuidance'));
 const MeProgress = lazy(() => import('./pages/me/MeProgress'));
 const Verify = lazy(() => import('./pages/Verify')); // Phase 6 S8: certificate check
 const VerifiedTag = lazy(() => import('./pages/VerifiedTag')); // the 10-minute check's Verified tag link
@@ -205,7 +201,6 @@ const RecruiterPortal = lazy(() => import('./pages/recruit/RecruiterPortal')); /
 const RecruiterHome = lazy(() => import('./pages/recruit/RecruiterHome')); // /recruiter, /recruiter/drives: recruiter accounts
 const CompanyDrive = lazy(() => import('./pages/recruit/CompanyDrive')); // /recruiter/drive/<token>: a college's hiring drive (PR H)
 const ShareRoute = lazy(() => import('./pages/recruit/Recruiter')); // /r/<name> resume links and /r/<token> recruiter links
-const MeLaunch = lazy(() => import('./pages/me/MeLaunch'));
 const meMoney = () => import('./pages/me/MeMoney');
 const MeMoneyPage = named(meMoney, 'MeMoneyPage'); // PR D1: Payments & orders, one page with tabs (/me/orders?tab=)
 const groups = () => import('./pages/org/Groups');
@@ -385,7 +380,7 @@ function ToNewHome() {
 const SCREENS = [
   ['/', 'Home · free scan'], ['/scan', 'Scan report'], ['/checkout', 'Checkout'], 
   ['/login', 'Sign in'], ['/signup', 'Sign up'], ['/admin/login', 'Admin login (two-step)'], ['/orders/RS-1117/intake', 'Intake questions'], ['/orders/RS-1117/refund', 'Refund request'], ['/editor', 'Editor'],
-  ['/builder', 'Resume builder'], ['/me', 'Customer · dashboard'], ['/me/orders/RS-1117', 'Customer · order'], ['/me/resumes', 'Customer · my resumes'], ['/me/profile', 'Customer · Job Profile'], ['/me/jobs', 'Customer · applications'], ['/me/ats', 'Customer · ATS & job match'], ['/me/launch', 'Customer · Career Launch'], ['/r/sai-varsha', 'Public resume link'], ['/expert', 'Expert home'], ['/expert/orders', 'Expert orders'], ['/expert/orders/RS-1117', 'Expert workspace · builder'], ['/orders/RS-1117/review', 'Customer · review draft'], ['/expert/earnings', 'Expert earnings'], ['/expert/profile', 'Expert profile · join'], ['/admin', 'Admin · dashboard'], ['/admin/orders', 'Admin · orders'], ['/admin/experts?tab=applications', 'Admin · expert applications'], ['/admin/payments?tab=payouts', 'Admin · payouts'], ['/expert/test', 'Expert · test task (sign in as Ravi)'], ['/terms', 'Terms'], ['/privacy', 'Privacy policy'], ['/refund-policy', 'Refund policy'], ['/expert-terms', 'Expert terms'], ['/company-terms', 'Terms for companies and colleges'], ['/contact', 'Contact us'],
+  ['/builder', 'Resume builder'], ['/me', 'Customer · dashboard'], ['/me/orders/RS-1117', 'Customer · order'], ['/me/resumes', 'Customer · my resumes'], ['/me/profile', 'Customer · Job Profile'], ['/me/jobs', 'Customer · applications'], ['/me/ats', 'Customer · ATS & job match'], ['/r/sai-varsha', 'Public resume link'], ['/expert', 'Expert home'], ['/expert/orders', 'Expert orders'], ['/expert/orders/RS-1117', 'Expert workspace · builder'], ['/orders/RS-1117/review', 'Customer · review draft'], ['/expert/earnings', 'Expert earnings'], ['/expert/profile', 'Expert profile · join'], ['/admin', 'Admin · dashboard'], ['/admin/orders', 'Admin · orders'], ['/admin/experts?tab=applications', 'Admin · expert applications'], ['/admin/payments?tab=payouts', 'Admin · payouts'], ['/expert/test', 'Expert · test task (sign in as Ravi)'], ['/terms', 'Terms'], ['/privacy', 'Privacy policy'], ['/refund-policy', 'Refund policy'], ['/expert-terms', 'Expert terms'], ['/company-terms', 'Terms for companies and colleges'], ['/contact', 'Contact us'],
 ];
 
 /** Shown only in the shareable preview build: says it's sample data and lets you jump to any screen. */
@@ -667,7 +662,7 @@ export default function App() {
           <Route path="interviews" element={<MeInterviews />} />
           <Route path="interviews/:id" element={<MeInterviews />} />
           <Route path="verification" element={<MeVerification />} />
-          <Route path="roles" element={<MeRoles />} />
+          <Route path="roles" element={<Navigate to="/me/learn" replace />} />{/* dropped from the dashboard (23 Dec 2026): old links land on the nearest page */}
           <Route path="courses" element={<MeCourses />} />
           {/* PR CM1: the SQL course in course mode (its own sidebar, one item per screen); the other courses as before */}
           {['courses/sql', 'courses/sql/exam', 'courses/sql/start/:item', 'courses/sql/topic/:chapter', 'courses/sql/grand/:chapter', 'courses/sql/quiz/:chapter', 'courses/sql/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse />} />)}
@@ -725,13 +720,13 @@ export default function App() {
           <Route path="practice/contests/:id/sql" element={<MeContestSql />} />
           <Route path="playground/*" element={<Playground />} /> {/* the code playground inside the dashboard (pages/playground/pgBase.js) */}
           <Route path="offer-check" element={<MeOfferCheck />} />
-          <Route path="feedback" element={<MeFeedback />} />
-          <Route path="programs" element={<MePrograms />} />
-          <Route path="guidance" element={<MeGuidance />} />
+          <Route path="feedback" element={<Navigate to="/me/interviews" replace />} />
+          <Route path="programs" element={<Navigate to="/me/find-jobs?jobType=internship" replace />} />
+          <Route path="guidance" element={<Navigate to="/me" replace />} />
           <Route path="progress" element={<MeProgress />} />
           <Route path="share" element={<MeShare />} />
           <Route path="groups" element={<MeGroups />} />
-          <Route path="launch" element={<MeLaunch />} />
+          <Route path="launch" element={<Navigate to="/me/orders" replace />} />
           <Route path="payments" element={<Moved to={MOVED['/me/payments']} />} />
           <Route path="upgrade" element={<Moved to={MOVED['/me/upgrade']} />} />
           <Route path="settings" element={<MeSettings />} />
