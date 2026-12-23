@@ -1199,6 +1199,10 @@ async def main(cmd: str, *args: str) -> dict:
         return {"id": u.id}
     if cmd == "paid-order":
         email, plan = args
+        # an earlier order: Expert rewrite and Career Launch are not sold any more (RETIRED), but their orders still run
+        from app.orders import pricing
+
+        pricing.RETIRED = ()
         user = User.load(await db[USERS].find_one({"email_lc": email.lower()}))
         order = await build_order(db, user, plan, "Data Analyst", [])
         t = now()
