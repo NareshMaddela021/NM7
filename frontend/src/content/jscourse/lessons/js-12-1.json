@@ -1,0 +1,921 @@
+{
+ "lesson": "js-12-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A page as boxes inside boxes: a heading, a note and a list with two items, and the script line at the bottom."
+  },
+  "example": "A shop notice board: a big name at the top, a small note under it and a list of items. Each part has a label, and the shopkeeper can point at any part by its label.",
+  "name": "HTML page and document",
+  "definition": "HTML writes a page as elements inside elements; a script reads that page through document.",
+  "usedIn": "Every web site: shop pages, college portals, train booking forms, the nm7 page you are reading now."
+ },
+ "questions": [
+  {
+   "id": "js-12-1-q1",
+   "display": "12.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Read the page title",
+   "prompt": "Each test gives a different page. Print Title:, a space and the page title (the text in <title> in the head), like Title: Train times. If the page has no title, print just Title: and the space. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Train times</title></head>\n<body>\n<h1>Trains from Vijayawada</h1>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Title: Train times"
+    },
+    {
+     "in": "",
+     "out": "Title: Ravi's Notes",
+     "files": {
+      "index.html": "<head><title>Ravi's Notes</title></head>\n<body>\n<p>Maths homework</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Exam results 2026",
+     "files": {
+      "index.html": "<head><title>Exam results 2026</title></head>\n<body>\n<h1>Results</h1>\n<p>Out on Friday</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: ",
+     "files": {
+      "index.html": "<body>\n<p>No head here</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: A",
+     "files": {
+      "index.html": "<head><title>A</title></head>\n<body>\n\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The head has <title>Train times</title>, so document.title is Train times."
+    },
+    {
+     "test": 1,
+     "why": "The title text is printed exactly, the apostrophe included."
+    },
+    {
+     "test": 2,
+     "why": "The body does not matter here: only the title is read."
+    }
+   ],
+   "hints": {
+    "idea": "The page title is not in the body; it is in the head, and document has it ready.",
+    "approach": "document.title.",
+    "outline": "Print Title: and document.title in one template literal."
+   },
+   "tutorial": {
+    "steps": [
+     "document is the page your program runs on.",
+     "document.title is the text inside <title>, or an empty text when there is none.",
+     "console.log(`Title: ${document.title}`); prints it."
+    ],
+    "why": "One value read. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing Document.title with a capital D.",
+    "why": "The page is document, all small letters. JavaScript names are case-sensitive."
+   },
+   "solution": {
+    "javascript": "console.log(`Title: ${document.title}`);\n"
+   },
+   "starter": {
+    "javascript": "// Print Title: and the page title\n"
+   }
+  },
+  {
+   "id": "js-12-1-q2",
+   "display": "12.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count the parts",
+   "prompt": "Print Parts: and the number of elements directly inside the body, like Parts: 3. Elements inside those elements (like the li items of a list) do not count. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Shop</title></head>\n<body>\n<h1>Shop</h1>\n<p>Open now</p>\n<ul>\n  <li>Rice</li>\n  <li>Dal</li>\n</ul>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Parts: 3"
+    },
+    {
+     "in": "",
+     "out": "Parts: 1",
+     "files": {
+      "index.html": "<head><title>One</title></head>\n<body>\n<h1>Hello</h1>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Parts: 5",
+     "files": {
+      "index.html": "<head><title>Form</title></head>\n<body>\n<h2>Sign up</h2>\n<input id=\"name\">\n<input id=\"phone\">\n<button>Send</button>\n<p class=\"note\">We never share your number</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Parts: 0",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Parts: 1",
+     "files": {
+      "index.html": "<head><title>Box</title></head>\n<body>\n<div>\n  <p>a</p>\n  <p>b</p>\n  <p>c</p>\n</div>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "h1, p and ul sit directly in the body: 3. The two li items are inside the ul."
+    },
+    {
+     "test": 1,
+     "why": "Only one h1: Parts: 1."
+    },
+    {
+     "test": 2,
+     "why": "h2, two inputs, a button and a p: 5 parts."
+    }
+   ],
+   "hints": {
+    "idea": "document.body.children is the list of parts directly in the body.",
+    "approach": "Its .length, like an array.",
+    "outline": "Read document.body.children.length and print it after Parts:."
+   },
+   "tutorial": {
+    "steps": [
+     "document.body is the body element.",
+     ".children lists only its direct parts, in page order.",
+     ".length counts them; an empty body gives 0."
+    ],
+    "why": "The list is already made by the browser. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const parts = document.body.children;\nconsole.log(`Parts: ${parts.length}`);\n"
+   },
+   "starter": {
+    "javascript": "// Print Parts: and how many elements sit directly in the body\n"
+   }
+  },
+  {
+   "id": "js-12-1-q3",
+   "display": "12.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "First and last part",
+   "prompt": "Print First: and the tagName of the first element in the body, then Last: and the tagName of the last one, like First: H1 and Last: P on two lines. If the body is empty, print Empty page. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>News</title></head>\n<body>\n<h1>College news</h1>\n<p>Fest on Monday</p>\n<p>Library open late</p>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "First: H1\nLast: P"
+    },
+    {
+     "in": "",
+     "out": "First: UL\nLast: BUTTON",
+     "files": {
+      "index.html": "<head><title>List</title></head>\n<body>\n<ul>\n  <li>Pen</li>\n</ul>\n<button>Buy</button>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: H2\nLast: H2",
+     "files": {
+      "index.html": "<head><title>Only</title></head>\n<body>\n<h2>Just one</h2>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Empty page",
+     "files": {
+      "index.html": "<head><title>Nothing</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: FORM\nLast: IMG",
+     "files": {
+      "index.html": "<head><title>Form</title></head>\n<body>\n<form>\n  <input>\n</form>\n<div>Done</div>\n<img src=\"logo.png\">\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first part is the h1 and the last is the second p. tagName is in capitals."
+    },
+    {
+     "test": 1,
+     "why": "ul first, button last; the li inside the ul does not count."
+    },
+    {
+     "test": 2,
+     "why": "With one part, the first and the last are the same element."
+    }
+   ],
+   "hints": {
+    "idea": "The first is at index 0 and the last at index length - 1.",
+    "approach": "document.body.children, .length and tagName; an if for the empty body.",
+    "outline": "Keep the list. If its length is 0, print Empty page. Else print parts[0].tagName and parts[parts.length - 1].tagName."
+   },
+   "tutorial": {
+    "steps": [
+     "const parts = document.body.children;",
+     "An empty list has length 0: check that first.",
+     "parts[parts.length - 1] is the last part, as with arrays."
+    ],
+    "why": "Two items read. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Using parts[parts.length] for the last part.",
+    "why": "That is one past the end: undefined, and undefined.tagName stops with a TypeError."
+   },
+   "solution": {
+    "javascript": "const parts = document.body.children;\nif (parts.length === 0) {\n  console.log(\"Empty page\");\n} else {\n  console.log(`First: ${parts[0].tagName}`);\n  console.log(`Last: ${parts[parts.length - 1].tagName}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const parts = document.body.children;\n// Print First: and Last: with the tag names, or Empty page\n"
+   }
+  },
+  {
+   "id": "js-12-1-q4",
+   "display": "12.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A new message on the tab",
+   "prompt": "Chat sites show new messages on the browser tab. Change the page title to (1), a space and the old title, then print the new document.title. For the title Inbox, print (1) Inbox. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Inbox</title></head>\n<body>\n<h1>Inbox</h1>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "(1) Inbox"
+    },
+    {
+     "in": "",
+     "out": "(1) Class group",
+     "files": {
+      "index.html": "<head><title>Class group</title></head>\n<body>\n<p>3 members</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(1) Asha and Ravi",
+     "files": {
+      "index.html": "<head><title>Asha and Ravi</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(1) ",
+     "files": {
+      "index.html": "<head><title></title></head>\n<body>\n<p>untitled</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(1) (1) Inbox",
+     "files": {
+      "index.html": "<head><title>(1) Inbox</title></head>\n<body>\n<p>already one</p>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The old title Inbox becomes (1) Inbox."
+    },
+    {
+     "test": 1,
+     "why": "Spaces inside the old title stay as they are."
+    },
+    {
+     "test": 2,
+     "why": "The body is empty, but the title still changes."
+    }
+   ],
+   "hints": {
+    "idea": "document.title can be changed, like a variable.",
+    "approach": "document.title = `(1) ${document.title}`;",
+    "outline": "Build the new title from the old one, store it in document.title, then print document.title."
+   },
+   "tutorial": {
+    "steps": [
+     "The right side is worked out first, with the old title.",
+     "Then document.title gets the new text and the tab changes.",
+     "Printing document.title shows the new value."
+    ],
+    "why": "One change. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "document.title = `(1) ${document.title}`;\nconsole.log(document.title);\n"
+   },
+   "starter": {
+    "javascript": "// Put (1) and a space in front of the title, then print the title\n"
+   }
+  },
+  {
+   "id": "js-12-1-q5",
+   "display": "12.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "List the tags",
+   "prompt": "Print every element directly inside the body on its own line: its number from 1, a dot, a space and its tagName, like 1. H1. If the body is empty, print No elements. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Shop</title></head>\n<body>\n<h1>Shop</h1>\n<p>Open now</p>\n<ul>\n  <li>Rice</li>\n</ul>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1. H1\n2. P\n3. UL"
+    },
+    {
+     "in": "",
+     "out": "1. FORM",
+     "files": {
+      "index.html": "<head><title>Form</title></head>\n<body>\n<form>\n  <input>\n  <button>Go</button>\n</form>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. H2\n2. TABLE\n3. P\n4. IMG",
+     "files": {
+      "index.html": "<head><title>Mixed</title></head>\n<body>\n<h2>Marks</h2>\n<table></table>\n<p>Pass mark 35</p>\n<img src=\"seal.png\">\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No elements",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. P\n2. P\n3. P\n4. P\n5. P\n6. P",
+     "files": {
+      "index.html": "<head><title>Many</title></head>\n<body>\n<p>line</p>\n<p>line</p>\n<p>line</p>\n<p>line</p>\n<p>line</p>\n<p>line</p>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three parts: 1. H1, 2. P, 3. UL. The li inside the ul is not listed."
+    },
+    {
+     "test": 1,
+     "why": "Only the form is directly in the body; its input and button are inside it."
+    },
+    {
+     "test": 2,
+     "why": "Four parts of four different kinds, in page order."
+    }
+   ],
+   "hints": {
+    "idea": "Go through the list of parts one by one, counting from 1 for the student.",
+    "approach": "A for loop over document.body.children with an index i.",
+    "outline": "If there are no parts print No elements. Else for i from 0 while i < length: print i + 1, a dot and parts[i].tagName."
+   },
+   "tutorial": {
+    "steps": [
+     "The index i starts at 0; the number shown is i + 1.",
+     "parts[i].tagName gives H1, P, UL ...",
+     "Check the empty page before the loop."
+    ],
+    "why": "One look at each part. O(n) time and O(1) memory, for n parts."
+   },
+   "solution": {
+    "javascript": "const parts = document.body.children;\nif (parts.length === 0) {\n  console.log(\"No elements\");\n}\nfor (let i = 0; i < parts.length; i++) {\n  console.log(`${i + 1}. ${parts[i].tagName}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const parts = document.body.children;\n// Print 1. H1 and so on, or No elements\n"
+   }
+  },
+  {
+   "id": "js-12-1-q6",
+   "display": "12.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Which parts have an id",
+   "prompt": "For each element directly inside the body print its tagName, a colon, a space and its id, or no id when it has none, like H1: top or P: no id. Then print With id: and how many had one, then of and how many parts there are, like With id: 2 of 3. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Page</title></head>\n<body>\n<h1 id=\"top\">Welcome</h1>\n<p>Read below</p>\n<ul id=\"list\"></ul>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "H1: top\nP: no id\nUL: list\nWith id: 2 of 3"
+    },
+    {
+     "in": "",
+     "out": "P: no id\nP: no id\nWith id: 0 of 2",
+     "files": {
+      "index.html": "<head><title>None</title></head>\n<body>\n<p>a</p>\n<p>b</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "INPUT: name\nINPUT: phone\nWith id: 2 of 2",
+     "files": {
+      "index.html": "<head><title>All</title></head>\n<body>\n<input id=\"name\">\n<input id=\"phone\">\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "With id: 0 of 0",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "DIV: no id\nH2: end\nWith id: 1 of 2",
+     "files": {
+      "index.html": "<head><title>Classes only</title></head>\n<body>\n<div class=\"card\">x</div>\n<h2 id=\"end\" class=\"small\">End</h2>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The h1 and the ul have ids; the p has none, so 2 of 3."
+    },
+    {
+     "test": 1,
+     "why": "No part has an id: With id: 0 of 2."
+    },
+    {
+     "test": 2,
+     "why": "Both inputs have ids: 2 of 2."
+    }
+   ],
+   "hints": {
+    "idea": "An element without an id gives an empty text \"\" for .id.",
+    "approach": "A for...of loop over the parts, an if on part.id === \"\", and a counter.",
+    "outline": "Set count to 0. For each part: if its id is empty print no id, else print the id and add 1. After the loop print With id: count of length."
+   },
+   "tutorial": {
+    "steps": [
+     "part.id is \"\" when the tag has no id=\"...\".",
+     "Count only the parts with an id.",
+     "parts.length is the total for the last line."
+    ],
+    "why": "One look at each part. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Checking if (part.id === null).",
+    "why": "A missing id is the empty text \"\", not null, so that test is never true."
+   },
+   "solution": {
+    "javascript": "const parts = document.body.children;\nlet count = 0;\nfor (const part of parts) {\n  if (part.id === \"\") {\n    console.log(`${part.tagName}: no id`);\n  } else {\n    console.log(`${part.tagName}: ${part.id}`);\n    count++;\n  }\n}\nconsole.log(`With id: ${count} of ${parts.length}`);\n"
+   },
+   "starter": {
+    "javascript": "const parts = document.body.children;\n// Print each tag and its id (or no id), then With id: ... of ...\n"
+   }
+  },
+  {
+   "id": "js-12-1-q7",
+   "display": "12.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Headings and paragraphs",
+   "prompt": "Count the elements directly inside the body that are headings (tagName H1 or H2) and the ones that are paragraphs (tagName P). Print Headings: and the first count, then Paragraphs: and the second, on two lines. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Article</title></head>\n<body>\n<h1>Monsoon</h1>\n<p>It rained.</p>\n<h2>Day 2</h2>\n<p>More rain.</p>\n<p>Floods.</p>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Headings: 2\nParagraphs: 3"
+    },
+    {
+     "in": "",
+     "out": "Headings: 0\nParagraphs: 0",
+     "files": {
+      "index.html": "<head><title>List</title></head>\n<body>\n<ul>\n  <li>a</li>\n</ul>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Headings: 3\nParagraphs: 0",
+     "files": {
+      "index.html": "<head><title>Only titles</title></head>\n<body>\n<h1>One</h1>\n<h2>Two</h2>\n<h2>Three</h2>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Headings: 0\nParagraphs: 0",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Headings: 0\nParagraphs: 0",
+     "files": {
+      "index.html": "<head><title>Inside</title></head>\n<body>\n<div>\n  <h1>hidden</h1>\n  <p>inside</p>\n</div>\n<h3>Small</h3>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One H1 and one H2 make 2 headings; three P parts."
+    },
+    {
+     "test": 1,
+     "why": "A list only: 0 and 0. The li is neither."
+    },
+    {
+     "test": 2,
+     "why": "Three headings and no paragraphs."
+    }
+   ],
+   "hints": {
+    "idea": "tagName is in capitals, so compare with \"H1\", \"H2\" and \"P\".",
+    "approach": "Two counters and a loop over document.body.children, with || for the headings.",
+    "outline": "For each part: if its tagName is H1 or H2, add 1 to headings; else if it is P, add 1 to paragraphs. Print both."
+   },
+   "tutorial": {
+    "steps": [
+     "part.tagName === \"H1\" || part.tagName === \"H2\" tests for a heading.",
+     "Use else if for P: a part is only one kind.",
+     "Parts inside a div are not direct parts of the body, so they are not counted."
+    ],
+    "why": "One look at each part. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Comparing with small letters: part.tagName === \"p\".",
+    "why": "tagName is P in capitals, so the count stays 0."
+   },
+   "solution": {
+    "javascript": "let headings = 0;\nlet paragraphs = 0;\nfor (const part of document.body.children) {\n  if (part.tagName === \"H1\" || part.tagName === \"H2\") {\n    headings++;\n  } else if (part.tagName === \"P\") {\n    paragraphs++;\n  }\n}\nconsole.log(`Headings: ${headings}`);\nconsole.log(`Paragraphs: ${paragraphs}`);\n"
+   },
+   "starter": {
+    "javascript": "// Count the H1 and H2 parts and the P parts of the body\n"
+   }
+  },
+  {
+   "id": "js-12-1-q8",
+   "display": "12.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Parts with a class",
+   "prompt": "For each element directly inside the body that has a class, print its tagName, has class, and its className, like P has class note. An element with two classes gives both with a space, like DIV has class card wide. If no part has a class, print No classes. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Shop</title></head>\n<body>\n<h1 class=\"title\">Shop</h1>\n<p>Open</p>\n<p class=\"note\">Cash only</p>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "H1 has class title\nP has class note"
+    },
+    {
+     "in": "",
+     "out": "No classes",
+     "files": {
+      "index.html": "<head><title>Plain</title></head>\n<body>\n<h1>Plain</h1>\n<p>text</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "DIV has class card wide\nDIV has class card",
+     "files": {
+      "index.html": "<head><title>Cards</title></head>\n<body>\n<div class=\"card wide\">A</div>\n<div class=\"card\">B</div>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No classes",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "SPAN has class tag red big",
+     "files": {
+      "index.html": "<head><title>Id only</title></head>\n<body>\n<p id=\"x\">x</p>\n<span class=\"tag red big\">new</span>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The h1 and the second p have classes; the first p has none and is skipped."
+    },
+    {
+     "test": 1,
+     "why": "Nothing has a class, so the answer is No classes."
+    },
+    {
+     "test": 2,
+     "why": "className gives every class of the element in one text: card wide."
+    }
+   ],
+   "hints": {
+    "idea": "className is \"\" when there is no class.",
+    "approach": "A loop, an if on className !== \"\", and a true / false flag or a counter for the No classes line.",
+    "outline": "Set found to 0. For each part with a class print the line and add 1. After the loop, if found is still 0, print No classes."
+   },
+   "tutorial": {
+    "steps": [
+     "part.className is the text inside class=\"...\".",
+     "Skip the parts where it is \"\".",
+     "Remember whether you printed anything, for the last line."
+    ],
+    "why": "One look at each part. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing part.class to read the class.",
+    "why": "In a script the name is className. part.class is undefined."
+   },
+   "solution": {
+    "javascript": "let found = 0;\nfor (const part of document.body.children) {\n  if (part.className !== \"\") {\n    console.log(`${part.tagName} has class ${part.className}`);\n    found++;\n  }\n}\nif (found === 0) {\n  console.log(\"No classes\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Print each part that has a class, or No classes\n"
+   }
+  },
+  {
+   "id": "js-12-1-q9",
+   "display": "12.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Items in the list",
+   "prompt": "Find the first element directly inside the body whose tagName is UL or OL. Print List:, its tagName, a comma, a space, items: and the number of items inside it, like List: UL, items: 3. Then print each item on its own line: its number from 1, a dot, a space and its className, or - when it has no class, like 2. done. If the body has no list, print No list. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Tasks</title></head>\n<body>\n<h1>Today</h1>\n<ul id=\"tasks\">\n  <li class=\"done\">Buy milk</li>\n  <li>Pay fees</li>\n  <li class=\"done\">Call Ravi</li>\n</ul>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "List: UL, items: 3\n1. done\n2. -\n3. done"
+    },
+    {
+     "in": "",
+     "out": "List: OL, items: 2\n1. first\n2. -",
+     "files": {
+      "index.html": "<head><title>Steps</title></head>\n<body>\n<p>How to vote</p>\n<ol>\n  <li class=\"first\">Show ID</li>\n  <li>Get ink</li>\n</ol>\n<ul>\n  <li>other</li>\n</ul>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No list",
+     "files": {
+      "index.html": "<head><title>No list</title></head>\n<body>\n<h1>Hello</h1>\n<p>No list here</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "List: UL, items: 0",
+     "files": {
+      "index.html": "<head><title>Empty list</title></head>\n<body>\n<ul></ul>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "List: OL, items: 1\n1. a b",
+     "files": {
+      "index.html": "<head><title>Deep</title></head>\n<body>\n<div>\n  <ul>\n    <li>inside a div</li>\n  </ul>\n</div>\n<ol>\n  <li class=\"a b\">one</li>\n</ol>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The ul has 3 items; the first and third have class done, the second none."
+    },
+    {
+     "test": 1,
+     "why": "The ol comes before the ul, so it is the first list: 2 items."
+    },
+    {
+     "test": 2,
+     "why": "No part of the body is a UL or OL."
+    }
+   ],
+   "hints": {
+    "idea": "First find the list, then look inside it: two loops, one after the other.",
+    "approach": "A loop with break to find it (keep it in a let that starts as null), then a loop over list.children.",
+    "outline": "let list = null. Loop over the body parts; at the first UL or OL keep it and break. If list is still null print No list. Else print the List: line and loop over its children with an index."
+   },
+   "tutorial": {
+    "steps": [
+     "let list = null; means not found yet.",
+     "break stops the search at the first list.",
+     "list.children are its li items; .length counts them.",
+     "className or - for each item."
+    ],
+    "why": "One pass to find the list and one over its items. O(n + k) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Reading list.children before checking for null.",
+    "why": "When there is no list, null.children stops the program with a TypeError."
+   },
+   "solution": {
+    "javascript": "let list = null;\nfor (const part of document.body.children) {\n  if (part.tagName === \"UL\" || part.tagName === \"OL\") {\n    list = part;\n    break;\n  }\n}\nif (list === null) {\n  console.log(\"No list\");\n} else {\n  const items = list.children;\n  console.log(`List: ${list.tagName}, items: ${items.length}`);\n  for (let i = 0; i < items.length; i++) {\n    const name = items[i].className === \"\" ? \"-\" : items[i].className;\n    console.log(`${i + 1}. ${name}`);\n  }\n}\n"
+   },
+   "starter": {
+    "javascript": "let list = null;\n// Find the first UL or OL in the body, then print its items\n"
+   }
+  },
+  {
+   "id": "js-12-1-q10",
+   "display": "12.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Page outline",
+   "prompt": "Print an outline of the body: one line per element directly inside it, built from its tag name in small letters, then # and the id if it has one, then a dot and each class if it has any, like ul#menu.list or p.note.small. If the element has elements inside it, add a space and the count in brackets, like ul#menu.list (2 inside). If the body is empty, print Empty page. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Bakery</title></head>\n<body>\n<h1 id=\"shop\">Bakery</h1>\n<p class=\"note small\">Open 9 to 6</p>\n<ul id=\"menu\" class=\"list\">\n  <li>Bread</li>\n  <li>Cake</li>\n</ul>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "h1#shop\np.note.small\nul#menu.list (2 inside)"
+    },
+    {
+     "in": "",
+     "out": "form#signup (3 inside)",
+     "files": {
+      "index.html": "<head><title>Form</title></head>\n<body>\n<form id=\"signup\">\n  <input id=\"name\">\n  <input id=\"phone\">\n  <button class=\"go\">Send</button>\n</form>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "h2\ndiv",
+     "files": {
+      "index.html": "<head><title>Plain</title></head>\n<body>\n<h2>Plain</h2>\n<div></div>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Empty page",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "section.a.b.c (1 inside)\nimg#logo",
+     "files": {
+      "index.html": "<head><title>Classes</title></head>\n<body>\n<section class=\"a b c\">\n  <p>x</p>\n</section>\n<img id=\"logo\" src=\"logo.png\">\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "h1 has only an id; p has two classes, joined with dots; the ul has an id, a class and 2 items."
+    },
+    {
+     "test": 1,
+     "why": "The form holds three elements. Their own ids are not shown: only the form is a direct part."
+    },
+    {
+     "test": 2,
+     "why": "No ids, no classes and nothing inside: just the tag names."
+    }
+   ],
+   "hints": {
+    "idea": "Build each line in a let, adding pieces only when they exist.",
+    "approach": "toLowerCase for the tag, split(\" \") and join(\".\") for the classes, children.length for the count.",
+    "outline": "For each part: start with tagName.toLowerCase(). If id is not empty add # and the id. If className is not empty add a dot and the classes joined with dots. If it has children add the count in brackets. Print."
+   },
+   "tutorial": {
+    "steps": [
+     "\"note small\".split(\" \").join(\".\") gives note.small.",
+     "Add each piece with += only when its if is true.",
+     "part.children.length is 0 for an element with only text inside."
+    ],
+    "why": "One look at each part. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const parts = document.body.children;\nif (parts.length === 0) {\n  console.log(\"Empty page\");\n}\nfor (const part of parts) {\n  let line = part.tagName.toLowerCase();\n  if (part.id !== \"\") {\n    line += `#${part.id}`;\n  }\n  if (part.className !== \"\") {\n    line += `.${part.className.split(\" \").join(\".\")}`;\n  }\n  if (part.children.length > 0) {\n    line += ` (${part.children.length} inside)`;\n  }\n  console.log(line);\n}\n"
+   },
+   "starter": {
+    "javascript": "const parts = document.body.children;\n// Print one outline line per part, or Empty page\n"
+   }
+  },
+  {
+   "id": "js-12-1-q11",
+   "display": "Assignment 12.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Page report",
+   "prompt": "Print a report of the page on these lines. Title: and the page title. Parts: and the number of elements directly inside the body. Then, for each tag name among those parts in the order it first appears, the tagName, a colon, a space and how many parts have it, like P: 2. Then Ids: and the ids of the parts that have one, separated by a comma and a space, or none. If the body is empty, print only the Title: and Parts: 0 lines. The page here has no script line: nm7 runs your program as its script.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<head><title>Bakery</title></head>\n<body>\n<h1 id=\"shop\">Bakery</h1>\n<p>Open</p>\n<ul id=\"menu\">\n  <li>Bread</li>\n</ul>\n<p id=\"note\">Cash only</p>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Title: Bakery\nParts: 4\nH1: 1\nP: 2\nUL: 1\nIds: shop, menu, note"
+    },
+    {
+     "in": "",
+     "out": "Title: Form\nParts: 5\nH2: 1\nINPUT: 3\nBUTTON: 1\nIds: none",
+     "files": {
+      "index.html": "<head><title>Form</title></head>\n<body>\n<h2>Sign up</h2>\n<input>\n<input>\n<input>\n<button>Send</button>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: One\nParts: 1\nDIV: 1\nIds: app",
+     "files": {
+      "index.html": "<head><title>One</title></head>\n<body>\n<div id=\"app\"></div>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Empty\nParts: 0",
+     "files": {
+      "index.html": "<head><title>Empty</title></head>\n<body>\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: \nParts: 5\nP: 2\nH1: 2\nIMG: 1\nIds: c, d",
+     "files": {
+      "index.html": "<head><title></title></head>\n<body>\n<p class=\"x\">a</p>\n<h1>b</h1>\n<p id=\"c\">c</p>\n<h1 id=\"d\">d</h1>\n<img src=\"e.png\">\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "H1 appears once, P twice, UL once, in that order of first appearance; three parts have ids."
+    },
+    {
+     "test": 1,
+     "why": "Three inputs are counted together; no part has an id, so Ids: none."
+    },
+    {
+     "test": 2,
+     "why": "One div with an id: P lines are not printed for tags that do not appear."
+    }
+   ],
+   "hints": {
+    "idea": "Counting by name is a job for an object (or a Map) that keeps keys in the order they were added.",
+    "approach": "A for...of loop over the parts that adds 1 to counts[part.tagName], and an array for the ids.",
+    "outline": "Print Title: and Parts:. If there are parts: loop once, counting tag names in an object and pushing ids. Then loop over the object with for...in to print each count. Print Ids: with join(\", \") or none."
+   },
+   "tutorial": {
+    "steps": [
+     "counts[tag] = (counts[tag] || 0) + 1; adds 1, starting from 0.",
+     "An object keeps text keys in the order they were first added.",
+     "ids.push(part.id) only when part.id is not \"\".",
+     "join(\", \") puts a comma and a space between ids."
+    ],
+    "why": "One look at each part and one over the tag names. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const parts = document.body.children;\nconsole.log(`Title: ${document.title}`);\nconsole.log(`Parts: ${parts.length}`);\nif (parts.length > 0) {\n  const counts = {};\n  const ids = [];\n  for (const part of parts) {\n    const tag = part.tagName;\n    counts[tag] = (counts[tag] || 0) + 1;\n    if (part.id !== \"\") {\n      ids.push(part.id);\n    }\n  }\n  for (const tag in counts) {\n    console.log(`${tag}: ${counts[tag]}`);\n  }\n  console.log(`Ids: ${ids.length === 0 ? \"none\" : ids.join(\", \")}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const parts = document.body.children;\n// Print Title:, Parts:, a count per tag name and Ids:\n"
+   }
+  }
+ ]
+}

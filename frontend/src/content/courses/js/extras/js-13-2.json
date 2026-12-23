@@ -1,0 +1,97 @@
+{
+ "lesson": "js-13-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "new Promise((resolve, reject) => { ... }): call resolve(value) to keep it or reject(new Error(\"...\")) to break it.",
+   ".then(f) gets the value, .catch(g) the error, .finally(h) runs either way.",
+   "A then function's return value goes to the next then in the chain.",
+   "then does not wait: the lines after it run first.",
+   "Promise.all([p1, p2, p3]) gives [v1, v2, v3] in the array's order, or goes to catch if one is broken.",
+   "Promise.resolve(x) is a promise already kept with x."
+  ],
+  "syntax": [
+   {
+    "code": "const coin = new Promise((resolve, reject) => {\n  setTimeout(() => resolve(\"Heads\"), 500);\n});\ncoin.then((side) => console.log(\"Got \" + side));\nconsole.log(\"Tossing...\");",
+    "note": "Shows Tossing..., then Got Heads after 500 ms."
+   },
+   {
+    "code": "const ticket = (seats) => new Promise((resolve, reject) => {\n  if (seats > 0) {\n    resolve(\"Seat booked\");\n  } else {\n    reject(new Error(\"Train full\"));\n  }\n});\nticket(0)\n  .then((msg) => console.log(msg))\n  .catch((err) => console.log(\"Sorry: \" + err.message))\n  .finally(() => console.log(\"Thank you\"));",
+    "note": "Shows Sorry: Train full, then Thank you. With ticket(5) it shows Seat booked, then Thank you."
+   },
+   {
+    "code": "const p1 = Promise.resolve(40);\nconst p2 = new Promise((resolve) => setTimeout(() => resolve(60), 300));\nPromise.all([p1, p2]).then((v) => console.log(v[0] + v[1]));",
+    "note": "Shows 100 after 300 ms: Promise.all waits for both and gives [40, 60] in the order of the array."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Never calling resolve or reject inside the promise.",
+    "fix": "Then the then and catch functions never run. Every path must call one of them."
+   },
+   {
+    "mistake": "Expecting .then(...) to make the next line wait.",
+    "fix": "The next lines run at once. Put what must come later inside the then function."
+   },
+   {
+    "mistake": "A then function with braces and no return: .then((x) => { x * 2; }).",
+    "fix": "It gives undefined to the next then. Write return x * 2; or leave out the braces."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "const p = new Promise((resolve) => resolve(5)); p.then((x) => console.log(x * 2)); console.log(\"start\"); What is shown?",
+   "options": [
+    "10, then start",
+    "start, then 10",
+    "start, then 5",
+    "Only start"
+   ],
+   "answer": 1,
+   "explain": "A then function always runs after the program's own lines, even when the promise is already kept: start, then 10."
+  },
+  {
+   "q": "Inside new Promise((resolve, reject) => { ... }), which call breaks the promise, so that .catch runs?",
+   "options": [
+    "reject(new Error(\"x\"))",
+    "resolve(new Error(\"x\"))",
+    "then(new Error(\"x\"))"
+   ],
+   "answer": 0,
+   "explain": "reject breaks the promise and hands the error to catch. resolve keeps it, even with an Error as the value."
+  },
+  {
+   "q": "Promise.resolve(3).then((x) => x + 1).then((x) => console.log(x)); What is shown?",
+   "options": [
+    "3",
+    "4",
+    "undefined",
+    "NaN"
+   ],
+   "answer": 1,
+   "explain": "The first then returns 3 + 1, and that value goes to the next then: 4."
+  },
+  {
+   "q": "When does the function in .finally(f) run?",
+   "options": [
+    "Only when the promise is kept",
+    "Only when the promise is broken",
+    "Either way, after then or catch",
+    "Never, unless you call it"
+   ],
+   "answer": 2,
+   "explain": "finally runs whether the promise was kept or broken: good for a last line like Thank you."
+  },
+  {
+   "q": "Promise.all([a, b, c]) where b is broken (rejected). What happens?",
+   "options": [
+    "then gets the values of a and c",
+    "catch gets the error of b",
+    "It waits for ever",
+    "then gets an array with undefined in the middle"
+   ],
+   "answer": 1,
+   "explain": "Promise.all is all or nothing: one broken promise sends its error to catch."
+  }
+ ]
+}

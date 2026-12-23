@@ -16,11 +16,23 @@ const PARAM = /^[a-z][A-Za-z0-9]*$/;
 const TYPES = /^(int|double|string|bool)(\[\])*$/;
 const text = (v, max = 2000) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 const NO_LINKS = /https?:|www\.|\.com\b/i;
+/** Chapters 12-13 (web pages, async, fetch) run on harnessWebJs.js: a problem says so with web: true. */
+const WEB_FROM = 'js-12-1';
+/** The one free public API (no key) the fetch lessons use; its answers are the problem's own fetch map, never the network. */
+export const FETCH_HOST = 'jsonplaceholder.typicode.com';
+const FETCH_URL = new RegExp(`^https://${FETCH_HOST.replace(/\./g, '\\.')}/[\\w/?=&.-]*$`);
+const okFetch = (f) => f && typeof f === 'object' && !Array.isArray(f) && Object.keys(f).length > 0 && Object.keys(f).every((u) => FETCH_URL.test(u));
+const okPage = (f) => f && typeof f === 'object' && Object.keys(f).length === 1 && typeof f['index.html'] === 'string' && f['index.html'].length <= 3000;
 
 /** Does a program read input? */
 export const readsInput = (code) => /\bprompt\s*\(/.test(String(code || ''));
 /** Functions return values from 8.2 (Parameters and return): problems before are whole programs. */
 const FUNCTIONS_FROM = 'js-8-2';
+const afterOrAt = (lessonId, from) => {
+  const order = CHAPTERS.flatMap((c) => c.lessons.map((l) => l.id));
+  const i = order.indexOf(lessonId);
+  return i < 0 ? /^js-ch1[2-4]$/.test(lessonId) : i >= order.indexOf(from);
+};
 const beforeFunctions = (lessonId) => {
   const order = CHAPTERS.flatMap((c) => c.lessons.map((l) => l.id));
   return order.indexOf(lessonId) < order.indexOf(FUNCTIONS_FROM);
@@ -31,15 +43,29 @@ export function problemProblems(q, ctx) {
   const bad = [];
   const at = (s) => bad.push(`${q?.id || '?'}: ${s}`);
   if (!q || typeof q !== 'object') return ['not an object'];
-  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'fn', 'params', 'returns', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
+  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'fn', 'params', 'returns', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake', 'web', 'files', 'outFile', 'fetch'];
   for (const k of Object.keys(q)) if (!known.includes(k)) at(`unknown key ${k}`);
+  // Chapters 12-13: a page (files["index.html"], each test's input the clicks and typing), the page shown after
+  // (outFile "index.html"), and fetch answers (the problem's, or a test's own)
+  const web = q.web === true;
+  if (q.web !== undefined && !web) at('web: true, or left out');
+  if (web && !afterOrAt(ctx.lessonId, WEB_FROM)) at('web: pages, timers and fetch come in Chapter 12');
+  if (web && q.type !== 'program') at('web: a whole program');
+  if (!web && (q.files !== undefined || q.outFile !== undefined || q.fetch !== undefined || (q.tests || []).some((t) => t?.files || t?.fetch))) at('files, outFile and fetch: only for a web problem (web: true)');
+  if (q.files !== undefined && !okPage(q.files)) at('files: { "index.html": "the page" } (up to 3000 characters)');
+  if ((q.tests || []).some((t) => t?.files !== undefined && !okPage(t.files))) at('tests: a test\'s files are { "index.html": "..." }');
+  if (q.outFile !== undefined && !(q.outFile === 'index.html' && (q.files || (q.tests || []).every((t) => t?.files)))) at('outFile: "index.html", for a problem with a page');
+  if (q.outFile && !(q.tests || []).every((t) => String(t?.out).includes('--- index.html ---'))) at('tests: each out ends with "--- index.html ---" and the page');
+  if (q.fetch !== undefined && !okFetch(q.fetch)) at(`fetch: { "https://${FETCH_HOST}/...": the JSON it answers }`);
+  if ((q.tests || []).some((t) => t?.fetch !== undefined && !okFetch(t.fetch))) at(`tests: a test's fetch is { "https://${FETCH_HOST}/...": JSON }`);
   if (q.kind !== ctx.kind) at(`kind must be ${ctx.kind}`);
   const levels = levelsOf(ctx.chapter);
   if (ctx.kind === 'practice' && q.level !== levels[ctx.k - 1]) at(`level: problem ${ctx.k} is ${levels[ctx.k - 1]}`);
   if (!['Easy', 'Medium', 'Hard'].includes(q.level)) at('level: Easy, Medium or Hard');
   if (!text(q.title, 80)) at('title: up to 80 characters');
   if (!text(q.prompt, 900)) at('prompt: up to 900 characters');
-  if (NO_LINKS.test(JSON.stringify(q))) at('no links out of nm7');
+  // (a web problem may name the fetch lessons' one public API, and nothing else)
+  if (NO_LINKS.test(web ? JSON.stringify(q).replace(new RegExp(`https://${FETCH_HOST.replace(/\./g, '\\.')}`, 'g'), '') : JSON.stringify(q))) at('no links out of nm7');
   const typing = ctx.lessonId === TYPING_LESSON;
   const code = q.solution?.javascript;
   if (q.type === 'program') {
@@ -55,11 +81,12 @@ export function problemProblems(q, ctx) {
     if (code && !new RegExp(`\\bfunction\\s+${q.fn}\\s*\\(|\\b(const|let)\\s+${q.fn}\\s*=`).test(code)) at(`solution.javascript: function ${q.fn}(...)`);
   } else at('type: "program" or "function"');
   // examples: 3 of the tests (1 for a program that reads nothing: it has one right output)
-  const fixed = q.type === 'program' && !readsInput(code);
+  // (a web problem's tests differ by their clicks and typing, page or fetch answers)
+  const fixed = q.type === 'program' && !readsInput(code) && !(web && (q.files || (q.tests || []).some((t) => t?.fetch || t?.files)));
   const want = fixed ? 1 : 3;
   if (fixed && q.tests?.length !== 1) at('tests: a program that reads nothing has exactly 1 test');
   if (!fixed && (q.tests?.length || 0) < MIN_TESTS) at(`tests: at least ${MIN_TESTS} (the 3 examples and hidden edge cases)`);
-  if (Array.isArray(q.tests) && new Set(q.tests.map((t) => JSON.stringify(q.type === 'program' ? t.in : t[0]))).size !== q.tests.length) at('tests: no two with the same input');
+  if (Array.isArray(q.tests) && new Set(q.tests.map((t) => JSON.stringify(q.type === 'program' ? [t.in, t.files || null, t.fetch || null] : t[0]))).size !== q.tests.length) at('tests: no two with the same input');
   if (!Array.isArray(q.examples) || q.examples.length !== want) at(`examples: exactly ${want}`);
   else {
     const idx = q.examples.map((e) => e?.test);

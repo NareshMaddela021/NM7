@@ -18,9 +18,12 @@
 //   - The same on every run: Math.random is seeded, Date is fixed at 1 Jan 2026, setTimeout and setInterval run on
 //     a pretend clock (no waiting, in time order), and fetch answers only from the program's own fetch map
 //     (programs.main.fetch: { url: the JSON it gives }), never the network.
+//   - Chapter 12: a program with a page (programs.main.page: the index.html it runs on, lib/coding/miniDom.js) has
+//     document, and every snapshot has a second view, "page": the page's tidy lines as they are at that moment.
 // Chapter 0 has no code: its steps carry their pictures by hand (frames written in the file, nothing to run).
 import { parse } from 'acorn';
 import { logLine, whereJs } from '../coding/harnessStdioJs.js'; // (with .js: scripts/js-steps.mjs loads this in plain Node)
+import { DOM_SHOW, makeDocument, showPage } from '../coding/miniDom.js';
 
 export const LIMIT = 300; // snapshots per run (as Python's)
 const WORK = 200_000; // statements run in all (inside functions too): a loop that never ends stops here
@@ -190,6 +193,7 @@ export function jsValue(v, seen = []) {
   if (v === null || v === undefined) return String(v);
   if (Array.isArray(v)) return seen.includes(v) ? '[Circular *1]' : v.map((x) => jsValue(x, [...seen, v]));
   if (v instanceof Error) return errorText(v);
+  if (typeof v === 'object' && typeof v[DOM_SHOW] === 'function') return v[DOM_SHOW](); // a page element: <li.done>
   return logLine([v]).slice(0, -1);
 }
 
@@ -214,8 +218,9 @@ const flush = () => new Promise((r) => { setTimeout(r, 0); });
 /** Run a program and record it: { frames, output, error } (error: 'Line N: TypeError: ...' or null). input: what
  *  prompt() reads; fetch: { url: JSON value } the program may fetch. Throws when the run needs more than LIMIT
  *  snapshots or never ends. */
-export async function recordJs(code, input = '', { fetch: answers = null } = {}) {
+export async function recordJs(code, input = '', { fetch: answers = null, page = null } = {}) {
   const frames = [];
+  const doc = typeof page === 'string' ? makeDocument(page) : null;
   let text = '';
   let shown = 0;
   let prev = null;
@@ -236,7 +241,9 @@ export async function recordJs(code, input = '', { fetch: answers = null } = {})
     const view = { kind: 'console', name: 'screen', lines };
     if (lines.length && lines.length > shown) view.cur = lines.length - 1;
     if (error) view.error = error;
-    frames.push({ line: `L${line}`, vars, checks: 0, views: [view] });
+    const views = [view];
+    if (doc) views.push({ kind: 'console', name: 'page', lines: showPage(doc).split('\n').filter(Boolean) });
+    frames.push({ line: `L${line}`, vars, checks: 0, views });
     shown = lines.length;
   };
   const stop = (why) => { stopped = stopped || new Stop(why); throw stopped; };
@@ -275,7 +282,7 @@ export async function recordJs(code, input = '', { fetch: answers = null } = {})
     return lineText;
   };
   // (an error printed whole shows its name and message, not its stack: see errorText)
-  const log = (...a) => { text += logLine(a.map((x) => (x instanceof Error ? errorText(x) : x))); if (text.length > 200_000) stop('the program printed too much'); };
+  const log = (...a) => { text += logLine(a.map((x) => (x instanceof Error ? errorText(x) : x && typeof x === 'object' && typeof x[DOM_SHOW] === 'function' ? x[DOM_SHOW]() : x))); if (text.length > 200_000) stop('the program printed too much'); };
   const quiet = () => {};
   const console = { log, info: log, debug: log, error: quiet, warn: quiet };
   // the pretend clock: timers run in time order once the program waits (or ends), with no real waiting
@@ -286,12 +293,15 @@ export async function recordJs(code, input = '', { fetch: answers = null } = {})
   const clear = (id) => { const k = timers.findIndex((t) => t.id === id); if (k >= 0) timers.splice(k, 1); };
   const fetch = (url) => {
     const key = String(url);
-    if (!answers || !(key in answers)) return Promise.reject(new TypeError('fetch failed'));
-    const body2 = JSON.stringify(answers[key]);
-    return Promise.resolve({ ok: true, status: 200, url: key, json: async () => JSON.parse(body2), text: async () => body2 });
+    if (!answers || !(key in answers)) return Promise.reject(new TypeError('Failed to fetch')); // (as harnessWebJs.js words it)
+    const v = answers[key];
+    const own = v && typeof v === 'object' && !Array.isArray(v) && 'status' in v && 'body' in v && Object.keys(v).length === 2;
+    const status = own ? Number(v.status) : 200;
+    const body2 = JSON.stringify(own ? v.body : v);
+    return Promise.resolve({ ok: status >= 200 && status < 300, status, url: key, json: async () => JSON.parse(body2), text: async () => body2 });
   };
   const params = {
-    console, prompt, fetch, Math: fixedMath(), Date: FixedDate,
+    console, prompt, fetch, Math: fixedMath(), Date: FixedDate, document: doc || undefined,
     setTimeout: (fn, ms, ...args) => addTimer(fn, ms, args, false), setInterval: (fn, ms, ...args) => addTimer(fn, ms, args, true),
     clearTimeout: clear, clearInterval: clear,
     process: { argv: ['node', 'main.js'], env: {}, exit: () => { throw new Exit(); } },
@@ -347,7 +357,7 @@ export function bugOf(main, trap) {
 /** A lesson with its recorded steps: code.javascript from programs.main, each step's frames (and revealFrames) from
  *  its run's trace, the mistake step's wrong line (bug). run(code, input, program) -> Promise<{ frames }> (recordJs;
  *  program: the program's entry, for its fetch map). Chapter 0 lessons (no programs) are left as they are. */
-export async function fillJsLesson(lesson, run = (code, input, p) => recordJs(code, input, { fetch: p?.fetch || null })) {
+export async function fillJsLesson(lesson, run = (code, input, p) => recordJs(code, input, { fetch: p?.fetch || null, page: p?.page ?? null })) {
   if (!lesson.programs?.main) return lesson;
   const traces = {};
   const traceOf = async (name) => {

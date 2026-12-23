@@ -1,0 +1,808 @@
+{
+ "lesson": "js-14-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A row of numbered boxes holding numbers, with a finger moving along them once, left to right, while a note on the side keeps the best value seen so far."
+  },
+  "example": "A cricket scorer writes each over's runs in a row, and at the end is asked: what was the second best over, which overs were repeated scores, and which block of overs scored the most.",
+  "name": "Array problems",
+  "definition": "Coding-round questions that give an array of numbers in an exact input format and ask for one answer from it, usually in one pass.",
+  "usedIn": "Almost every campus online test has one: second largest, move zeros, rotate, missing number, pairs with a sum, merging sorted arrays."
+ },
+ "questions": [
+  {
+   "id": "js-14-4-q1",
+   "display": "14.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Second largest",
+   "prompt": "Print the second largest different value in an array. Input: the first line has n. The second line has n whole numbers separated by single spaces. Output: the second largest different value, or -1 if there is none (n is 1, or all the numbers are the same). Constraints: 1 <= n <= 10^5, 1 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n12 35 1 10 34\n",
+     "out": "34"
+    },
+    {
+     "in": "4\n10 10 10 10\n",
+     "out": "-1"
+    },
+    {
+     "in": "3\n5 9 9\n",
+     "out": "5"
+    },
+    {
+     "in": "1\n7\n",
+     "out": "-1"
+    },
+    {
+     "in": "2\n1 1000000000\n",
+     "out": "1"
+    },
+    {
+     "in": "6\n3 3 2 2 1 1\n",
+     "out": "2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "35 is the largest and 34 is the next one down."
+    },
+    {
+     "test": 1,
+     "why": "Every value is 10, so there is no second different value: -1."
+    },
+    {
+     "test": 2,
+     "why": "9 appears twice, but the second largest different value is 5."
+    }
+   ],
+   "hints": {
+    "idea": "Keep two running values while you walk the array once: the largest so far and the second largest so far.",
+    "approach": "One for..of loop with first and second; an if and an else if.",
+    "outline": "Start first at nums[0] and second at -1. For each x: if x is bigger than first, the old first becomes second and x becomes first. Else if x is smaller than first and bigger than second, x becomes second. Print second."
+   },
+   "tutorial": {
+    "steps": [
+     "A bigger value pushes the old largest down to second place.",
+     "A value equal to first is skipped: the question asks for a different value.",
+     "second starts at -1, so it stays -1 when no smaller value ever comes.",
+     "All numbers are at least 1, so -1 can never be a real answer."
+    ],
+    "why": "One pass with two running values. O(n) time and O(n) memory for the array."
+   },
+   "mistake": {
+    "text": "Sorting and printing the value just before the last.",
+    "why": "With 5 9 9 that prints 9, the largest again. The question wants a different value."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nlet first = nums[0];\nlet second = -1;\nfor (const x of nums) {\n  if (x > first) {\n    second = first;\n    first = x;\n  } else if (x < first && x > second) {\n    second = x;\n  }\n}\nconsole.log(second);\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n numbers.\n// Print the second largest different value, or -1\n"
+   }
+  },
+  {
+   "id": "js-14-4-q2",
+   "display": "14.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Move the zeros to the end",
+   "prompt": "Move every 0 to the end of the array, keeping the other values in their order. Input: the first line has n. The second line has n whole numbers separated by single spaces. Output: the new array on one line, values separated by single spaces. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\n0 1 0 3 12 0\n",
+     "out": "1 3 12 0 0 0"
+    },
+    {
+     "in": "3\n0 0 0\n",
+     "out": "0 0 0"
+    },
+    {
+     "in": "4\n5 -2 7 1\n",
+     "out": "5 -2 7 1"
+    },
+    {
+     "in": "1\n0\n",
+     "out": "0"
+    },
+    {
+     "in": "1\n-4\n",
+     "out": "-4"
+    },
+    {
+     "in": "5\n0 0 9 0 -9\n",
+     "out": "9 -9 0 0 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 3 and 12 keep their order; the three zeros go to the end."
+    },
+    {
+     "test": 1,
+     "why": "Only zeros: the array stays the same."
+    },
+    {
+     "test": 2,
+     "why": "No zeros: nothing moves."
+    }
+   ],
+   "hints": {
+    "idea": "The values that are not 0 stay in the same order; only the zeros move.",
+    "approach": "filter keeps the values that are not 0; push adds the zeros back until the length is n again.",
+    "outline": "Read n and the array. Keep the non-zero values with filter. While the result is shorter than n, push a 0. Print the result joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "filter((x) => x !== 0) keeps the order of the values it keeps.",
+     "n minus the length of the result is the number of zeros.",
+     "join(\" \") prints the values with single spaces."
+    ],
+    "why": "One pass to filter and at most n pushes. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Sorting the array so the zeros move.",
+    "why": "Sorting changes the order of the other values too: 0 1 0 3 12 0 would not give 1 3 12 0 0 0."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nconst result = nums.filter((x) => x !== 0);\nwhile (result.length < n) {\n  result.push(0);\n}\nconsole.log(result.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n numbers.\n// Print the array with every 0 moved to the end\n"
+   }
+  },
+  {
+   "id": "js-14-4-q3",
+   "display": "14.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "The missing number",
+   "prompt": "An array should hold every number from 1 to n once, but one of them is missing. Input: the first line has n. The second line has the other n - 1 numbers in any order, separated by single spaces. Output: the missing number. Constraints: 2 <= n <= 10^5.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n1 2 4 5\n",
+     "out": "3"
+    },
+    {
+     "in": "4\n4 2 3\n",
+     "out": "1"
+    },
+    {
+     "in": "3\n3 1\n",
+     "out": "2"
+    },
+    {
+     "in": "2\n1\n",
+     "out": "2"
+    },
+    {
+     "in": "10\n10 9 8 7 6 5 4 3 2\n",
+     "out": "1"
+    },
+    {
+     "in": "6\n6 5 4 3 1\n",
+     "out": "2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 2 + 3 + 4 + 5 = 15 and the given numbers add up to 12: 15 - 12 = 3 is missing."
+    },
+    {
+     "test": 1,
+     "why": "The numbers from 1 to 4 add up to 10; 4 + 2 + 3 = 9, so 1 is missing."
+    },
+    {
+     "test": 2,
+     "why": "1 + 2 + 3 = 6, and 3 + 1 = 4: 2 is missing."
+    }
+   ],
+   "hints": {
+    "idea": "You know what the total of 1 to n should be. The missing number is the difference.",
+    "approach": "The formula n * (n + 1) / 2, and reduce for the sum of the given numbers.",
+    "outline": "Read n and the numbers. Work out the full total with n * (n + 1) / 2. Add the given numbers. Print the full total minus that sum."
+   },
+   "tutorial": {
+    "steps": [
+     "1 + 2 + ... + n is n * (n + 1) / 2.",
+     "reduce((s, x) => s + x, 0) adds the given numbers.",
+     "The difference is the one number that never came.",
+     "The missing number can be 1 or n: the formula handles both."
+    ],
+    "why": "One pass for the sum. O(n) time and O(n) memory for the array."
+   },
+   "mistake": {
+    "text": "For each number from 1 to n, checking nums.includes(i).",
+    "why": "includes walks the whole array each time: about n * n steps, too slow for n = 10^5."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nconst full = n * (n + 1) / 2;\nconst given = nums.reduce((s, x) => s + x, 0);\nconsole.log(full - given);\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: the other n - 1 numbers.\n// Print the missing number\n"
+   }
+  },
+  {
+   "id": "js-14-4-q4",
+   "display": "14.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Remove duplicates, keep the order",
+   "prompt": "Remove repeated values from an array, keeping only the first time each value appears, in the same order. Input: the first line has n. The second line has n whole numbers separated by single spaces. Output: the remaining values on one line, separated by single spaces. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n4 7 4 9 7 7 1\n",
+     "out": "4 7 9 1"
+    },
+    {
+     "in": "3\n1 2 3\n",
+     "out": "1 2 3"
+    },
+    {
+     "in": "5\n-1 -1 -1 -1 -1\n",
+     "out": "-1"
+    },
+    {
+     "in": "1\n0\n",
+     "out": "0"
+    },
+    {
+     "in": "6\n10 0 10 0 10 0\n",
+     "out": "10 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second 4 and the later 7s are dropped: 4 7 9 1."
+    },
+    {
+     "test": 1,
+     "why": "No value repeats, so nothing is removed."
+    },
+    {
+     "test": 2,
+     "why": "Only the first -1 stays."
+    }
+   ],
+   "hints": {
+    "idea": "Remember the values you have already seen, and keep a value only the first time.",
+    "approach": "A Set for the values seen; push into a result array.",
+    "outline": "Make an empty Set and an empty result. For each x: if the set does not have x, add it to the set and push it into the result. Print the result joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "seen.has(x) answers \"have I met x before?\" in one quick step.",
+     "The first time a value comes, it goes into both seen and result.",
+     "A Set also keeps the order values were added, so [...new Set(nums)] is a short way to write the same thing."
+    ],
+    "why": "One pass, each Set check is quick. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Checking result.includes(x) instead of a Set.",
+    "why": "It gives the right answer, but includes walks the result every time: about n * n steps on a large test."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nconst seen = new Set();\nconst result = [];\nfor (const x of nums) {\n  if (!seen.has(x)) {\n    seen.add(x);\n    result.push(x);\n  }\n}\nconsole.log(result.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n numbers.\n// Print each value once, in the order it first appears\n"
+   }
+  },
+  {
+   "id": "js-14-4-q5",
+   "display": "14.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Rotate right by k",
+   "prompt": "Rotate an array to the right k times: each time, the last value moves to the front. Input: the first line has n and k. The second line has n whole numbers separated by single spaces. Output: the rotated array on one line, separated by single spaces. Constraints: 1 <= n <= 10^5, 0 <= k <= 10^9, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5 2\n1 2 3 4 5\n",
+     "out": "4 5 1 2 3"
+    },
+    {
+     "in": "3 3\n7 8 9\n",
+     "out": "7 8 9"
+    },
+    {
+     "in": "4 0\n5 6 7 8\n",
+     "out": "5 6 7 8"
+    },
+    {
+     "in": "1 1000000000\n42\n",
+     "out": "42"
+    },
+    {
+     "in": "6 1000000000\n1 2 3 4 5 6\n",
+     "out": "3 4 5 6 1 2"
+    },
+    {
+     "in": "2 5\n-1 1\n",
+     "out": "1 -1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two times: 5 1 2 3 4, then 4 5 1 2 3. The last 2 values moved to the front."
+    },
+    {
+     "test": 1,
+     "why": "Rotating 3 values 3 times brings every value back: no change."
+    },
+    {
+     "test": 2,
+     "why": "k = 0: no rotation at all."
+    }
+   ],
+   "hints": {
+    "idea": "After n rotations the array is back where it started, so only k % n rotations matter. Then the last k values go to the front in one step.",
+    "approach": "Destructuring for n and k, k % n, slice and spread.",
+    "outline": "Read n and k; set k to k % n. The answer is the last k values (slice(n - k)) followed by the first n - k values (slice(0, n - k)). Print it joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "k can be a billion: never rotate one step at a time.",
+     "k % n gives the same result with fewer turns: 10^9 % 6 is 4.",
+     "nums.slice(n - k) is the tail that moves to the front.",
+     "When k % n is 0, slice(n) is empty and the array stays the same."
+    ],
+    "why": "Two slices. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Moving the last value to the front k times with pop and unshift.",
+    "why": "With k = 10^9 that is a billion moves, each one shifting the whole array: far too slow."
+   },
+   "solution": {
+    "javascript": "const [n, kAll] = prompt().split(\" \").map(Number);\nconst nums = prompt().split(\" \").map(Number);\nconst k = kAll % n;\nconst result = [...nums.slice(n - k), ...nums.slice(0, n - k)];\nconsole.log(result.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n and k. Line 2: n numbers.\n// Print the array rotated right k times\n"
+   }
+  },
+  {
+   "id": "js-14-4-q6",
+   "display": "14.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pairs with a given sum",
+   "prompt": "Count the pairs of positions i < j where the two values add up to a target. Input: the first line has n and the target. The second line has n whole numbers separated by single spaces. Output: the number of pairs. Constraints: 1 <= n <= 10^5, -10^9 <= target, each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5 6\n1 5 7 -1 5\n",
+     "out": "3"
+    },
+    {
+     "in": "4 2\n1 1 1 1\n",
+     "out": "6"
+    },
+    {
+     "in": "3 100\n1 2 3\n",
+     "out": "0"
+    },
+    {
+     "in": "1 0\n0\n",
+     "out": "0"
+    },
+    {
+     "in": "4 0\n0 0 5 -5\n",
+     "out": "2"
+    },
+    {
+     "in": "5 -2\n-1 -1 -1 3 -5\n",
+     "out": "4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 5 twice (the 1 with each 5) and 7 + -1: 3 pairs."
+    },
+    {
+     "test": 1,
+     "why": "Any two of the four 1s make 2: 4 * 3 / 2 = 6 pairs."
+    },
+    {
+     "test": 2,
+     "why": "No two values add up to 100."
+    }
+   ],
+   "hints": {
+    "idea": "For each value x, the partner it needs is target - x. Count how many partners came before it.",
+    "approach": "A Map from a value to how many times it has been seen so far.",
+    "outline": "Make an empty Map and pairs = 0. For each x: add the count of target - x from the map (if it is there) to pairs. Then add 1 to the count of x. Print pairs."
+   },
+   "tutorial": {
+    "steps": [
+     "Looking only at the values before x counts every pair exactly once.",
+     "Check for the partner first, then store x; otherwise x can pair with itself.",
+     "seen.get(x) || 0 gives 0 for a value not seen yet."
+    ],
+    "why": "One pass, each Map step is quick. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Storing x in the map before looking for its partner.",
+    "why": "Then with target 0 and x = 0, the 0 pairs with itself and the count is too big."
+   },
+   "solution": {
+    "javascript": "const [n, target] = prompt().split(\" \").map(Number);\nconst nums = prompt().split(\" \").map(Number);\nconst seen = new Map();\nlet pairs = 0;\nfor (const x of nums) {\n  if (seen.has(target - x)) {\n    pairs += seen.get(target - x);\n  }\n  seen.set(x, (seen.get(x) || 0) + 1);\n}\nconsole.log(pairs);\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n and the target. Line 2: n numbers.\n// Print how many pairs add up to the target\n"
+   }
+  },
+  {
+   "id": "js-14-4-q7",
+   "display": "14.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Merge two sorted arrays",
+   "prompt": "Two arrays are each sorted from small to large. Print all their values as one sorted array. Input: line 1 has n, line 2 has n whole numbers; line 3 has m, line 4 has m whole numbers (each array sorted, numbers separated by single spaces). Output: all n + m values sorted, on one line separated by single spaces. Constraints: 1 <= n, m <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n1 4 9\n4\n2 3 10 12\n",
+     "out": "1 2 3 4 9 10 12"
+    },
+    {
+     "in": "2\n5 5\n2\n5 6\n",
+     "out": "5 5 5 6"
+    },
+    {
+     "in": "1\n-3\n3\n-10 -5 100\n",
+     "out": "-10 -5 -3 100"
+    },
+    {
+     "in": "1\n7\n1\n7\n",
+     "out": "7 7"
+    },
+    {
+     "in": "4\n1 2 3 4\n2\n8 9\n",
+     "out": "1 2 3 4 8 9"
+    },
+    {
+     "in": "3\n10 20 30\n2\n-1 0\n",
+     "out": "-1 0 10 20 30"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Take the smaller front value each time: 1, 2, 3, 4, 9, 10, 12."
+    },
+    {
+     "test": 1,
+     "why": "Equal values are all kept: 5 5 5 6."
+    },
+    {
+     "test": 2,
+     "why": "Negative numbers work the same way: -10 -5 -3 100."
+    }
+   ],
+   "hints": {
+    "idea": "Both arrays are already sorted, so the smallest value left is always at the front of one of them.",
+    "approach": "Two positions, i in the first array and j in the second, and a while loop.",
+    "outline": "Start i and j at 0. While both arrays have values left, push the smaller of a[i] and b[j] and move that position on. Then push what is left of a, then what is left of b. Print the result joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Compare only the two front values, a[i] and b[j].",
+     "Use <= so that on a tie the value from the first array comes first.",
+     "When one array runs out, the rest of the other is already sorted: copy it.",
+     "Each value is pushed exactly once."
+    ],
+    "why": "Each value is looked at once. O(n + m) time and O(n + m) memory."
+   },
+   "mistake": {
+    "text": "Joining the arrays and calling sort() with no compare function.",
+    "why": "sort() compares values as text, so 10 comes before 2 and 12 before 3. The first example would fail."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst a = prompt().split(\" \").map(Number);\nconst m = Number(prompt());\nconst b = prompt().split(\" \").map(Number);\nconst result = [];\nlet i = 0;\nlet j = 0;\nwhile (i < n && j < m) {\n  if (a[i] <= b[j]) {\n    result.push(a[i]);\n    i++;\n  } else {\n    result.push(b[j]);\n    j++;\n  }\n}\nwhile (i < n) {\n  result.push(a[i]);\n  i++;\n}\nwhile (j < m) {\n  result.push(b[j]);\n  j++;\n}\nconsole.log(result.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n sorted numbers. Line 3: m. Line 4: m sorted numbers.\n// Print all the values in one sorted line\n"
+   }
+  },
+  {
+   "id": "js-14-4-q8",
+   "display": "14.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Find the duplicates",
+   "prompt": "Print every value that appears more than once in an array, with how many times it appears. Input: the first line has n. The second line has n whole numbers separated by single spaces. Output: one line per repeated value, as the value, a colon, a space and the count, in the order the values first appear. If no value repeats, print No duplicates. Constraints: 1 <= n <= 10^5, -10^9 <= each number <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n4 7 4 9 7 7 1\n",
+     "out": "4: 2\n7: 3"
+    },
+    {
+     "in": "3\n1 2 3\n",
+     "out": "No duplicates"
+    },
+    {
+     "in": "4\n-1 -1 -1 -1\n",
+     "out": "-1: 4"
+    },
+    {
+     "in": "1\n5\n",
+     "out": "No duplicates"
+    },
+    {
+     "in": "6\n0 10 0 10 0 10\n",
+     "out": "0: 3\n10: 3"
+    },
+    {
+     "in": "5\n2 3 3 2 9\n",
+     "out": "2: 2\n3: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 comes 2 times and 7 comes 3 times; 9 and 1 come once."
+    },
+    {
+     "test": 1,
+     "why": "Every value is different: No duplicates."
+    },
+    {
+     "test": 2,
+     "why": "One value, four times."
+    }
+   ],
+   "hints": {
+    "idea": "First count every value, then print only the ones with a count above 1.",
+    "approach": "A Map from value to count; a Map keeps its keys in the order they were first added.",
+    "outline": "Count each value in a Map. Then loop over the map entries; print value: count when the count is more than 1, and remember that you printed something. If nothing was printed, print No duplicates."
+   },
+   "tutorial": {
+    "steps": [
+     "counts.set(x, (counts.get(x) || 0) + 1) counts in one pass.",
+     "for (const [value, count] of counts) walks the map in first-appearance order.",
+     "A flag such as found = false tells you at the end whether to print No duplicates."
+    ],
+    "why": "One pass to count and one over the different values. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Using a plain object { } for the counts.",
+    "why": "An object lists number keys from small to large, not in the order they came: 2 3 3 2 9 is fine, but 7 4 7 4 would print 4 before 7."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nconst counts = new Map();\nfor (const x of nums) {\n  counts.set(x, (counts.get(x) || 0) + 1);\n}\nlet found = false;\nfor (const [value, count] of counts) {\n  if (count > 1) {\n    console.log(`${value}: ${count}`);\n    found = true;\n  }\n}\nif (!found) {\n  console.log(\"No duplicates\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n numbers.\n// Print value: count for each repeated value, or No duplicates\n"
+   }
+  },
+  {
+   "id": "js-14-4-q9",
+   "display": "14.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Largest sum of a block",
+   "prompt": "A block is one or more values next to each other in the array. Find the largest sum any block can have. Input: the first line has n. The second line has n whole numbers separated by single spaces. Output: the largest block sum. Constraints: 1 <= n <= 10^5, -10^4 <= each number <= 10^4.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "9\n-2 1 -3 4 -1 2 1 -5 4\n",
+     "out": "6"
+    },
+    {
+     "in": "3\n-8 -3 -6\n",
+     "out": "-3"
+    },
+    {
+     "in": "5\n1 2 3 4 5\n",
+     "out": "15"
+    },
+    {
+     "in": "1\n-7\n",
+     "out": "-7"
+    },
+    {
+     "in": "1\n0\n",
+     "out": "0"
+    },
+    {
+     "in": "6\n5 -9 6 -2 3 -1\n",
+     "out": "7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The block 4 -1 2 1 adds up to 6, and no block does better."
+    },
+    {
+     "test": 1,
+     "why": "Every value is negative, so the best block is the single value -3."
+    },
+    {
+     "test": 2,
+     "why": "All positive: the whole array, 15."
+    }
+   ],
+   "hints": {
+    "idea": "Walk the array once. At each value, the best block that ends here either starts fresh at this value or carries on the best block that ended just before.",
+    "approach": "Two running values, current and best, and Math.max.",
+    "outline": "Start current and best at nums[0]. For every later x: current becomes the bigger of x and current + x; best becomes the bigger of best and current. Print best."
+   },
+   "tutorial": {
+    "steps": [
+     "If the block before has a negative sum, it only drags x down: start again at x.",
+     "best remembers the largest current ever seen.",
+     "Start both at the first value, not at 0, or an all-negative array prints 0."
+    ],
+    "why": "One pass. O(n) time and O(n) memory for the array. This is known as Kadane's method."
+   },
+   "mistake": {
+    "text": "Starting best at 0.",
+    "why": "With -8 -3 -6 it prints 0, but a block must have at least one value: the answer is -3."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nlet current = nums[0];\nlet best = nums[0];\nfor (let i = 1; i < n; i++) {\n  current = Math.max(nums[i], current + nums[i]);\n  best = Math.max(best, current);\n}\nconsole.log(best);\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n numbers.\n// Print the largest sum of a block of neighbouring values\n"
+   }
+  },
+  {
+   "id": "js-14-4-q10",
+   "display": "14.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Balance point",
+   "prompt": "Find the first position (counting from 0) where the sum of the values to its left equals the sum of the values to its right. With nothing on a side, that side's sum is 0. Input: the first line has n. The second line has n whole numbers separated by single spaces. Output: the position, or -1 if there is none. Constraints: 1 <= n <= 10^5, -10^4 <= each number <= 10^4.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n-7 1 5 2 -4 3 0\n",
+     "out": "3"
+    },
+    {
+     "in": "3\n1 2 3\n",
+     "out": "-1"
+    },
+    {
+     "in": "1\n5\n",
+     "out": "0"
+    },
+    {
+     "in": "3\n0 0 0\n",
+     "out": "0"
+    },
+    {
+     "in": "4\n1 3 5 4\n",
+     "out": "2"
+    },
+    {
+     "in": "2\n1 -1\n",
+     "out": "-1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At position 3: left -7 + 1 + 5 = -1, right -4 + 3 + 0 = -1."
+    },
+    {
+     "test": 1,
+     "why": "No position has equal sums on both sides: -1."
+    },
+    {
+     "test": 2,
+     "why": "One value: both sides are empty, 0 and 0, so position 0."
+    }
+   ],
+   "hints": {
+    "idea": "If you know the total and the sum on the left, the sum on the right is total - left - the value itself.",
+    "approach": "reduce for the total, then one loop with a running left sum and break.",
+    "outline": "Work out the total. Start left at 0 and answer at -1. For each position i: right is total - left - nums[i]; if left equals right, set answer to i and stop. Otherwise add nums[i] to left. Print answer."
+   },
+   "tutorial": {
+    "steps": [
+     "No need to add up each side again for every position.",
+     "Add nums[i] to left only after checking position i.",
+     "break stops at the first balance point."
+    ],
+    "why": "One pass for the total and one for the check. O(n) time and O(n) memory for the array."
+   },
+   "mistake": {
+    "text": "Adding up both sides again with slice and reduce at every position.",
+    "why": "That is about n * n steps: too slow when n is 10^5."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst nums = prompt().split(\" \").map(Number);\nconst total = nums.reduce((s, x) => s + x, 0);\nlet left = 0;\nlet answer = -1;\nfor (let i = 0; i < n; i++) {\n  const right = total - left - nums[i];\n  if (left === right) {\n    answer = i;\n    break;\n  }\n  left += nums[i];\n}\nconsole.log(answer);\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n. Line 2: n numbers.\n// Print the first balance point, or -1\n"
+   }
+  },
+  {
+   "id": "js-14-4-q11",
+   "display": "Assignment 14.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Attendance scan check",
+   "prompt": "A class has n students with roll numbers 1 to n. Their ID cards are scanned at the door; a card can be scanned more than once. Input: the first line has n and m. The second line has the m scanned roll numbers (each from 1 to n) separated by single spaces. Output four lines: Present: p of n (p different students scanned); Scanned twice: the roll numbers scanned more than once, from small to large, separated by spaces, or none; Absent: the roll numbers never scanned, from small to large, or none; Longest present run: a to b (length L), the longest block of neighbouring roll numbers that are all present (on a tie, the one with the smallest roll numbers). Constraints: 1 <= n <= 10^5, 1 <= m <= 10^5.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "8 7\n3 1 2 6 3 7 8\n",
+     "out": "Present: 6 of 8\nScanned twice: 3\nAbsent: 4 5\nLongest present run: 1 to 3 (length 3)"
+    },
+    {
+     "in": "3 3\n1 2 3\n",
+     "out": "Present: 3 of 3\nScanned twice: none\nAbsent: none\nLongest present run: 1 to 3 (length 3)"
+    },
+    {
+     "in": "5 4\n5 5 5 5\n",
+     "out": "Present: 1 of 5\nScanned twice: 5\nAbsent: 1 2 3 4\nLongest present run: 5 to 5 (length 1)"
+    },
+    {
+     "in": "1 1\n1\n",
+     "out": "Present: 1 of 1\nScanned twice: none\nAbsent: none\nLongest present run: 1 to 1 (length 1)"
+    },
+    {
+     "in": "10 6\n2 4 6 8 10 2\n",
+     "out": "Present: 5 of 10\nScanned twice: 2\nAbsent: 1 3 5 7 9\nLongest present run: 2 to 2 (length 1)"
+    },
+    {
+     "in": "6 8\n6 5 4 4 3 2 2 1\n",
+     "out": "Present: 6 of 6\nScanned twice: 2 4\nAbsent: none\nLongest present run: 1 to 6 (length 6)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1, 2, 3, 6, 7, 8 came; 3 was scanned twice; 4 and 5 are absent. 1 to 3 and 6 to 8 both have length 3: the first one is chosen."
+    },
+    {
+     "test": 1,
+     "why": "Everyone came once: none twice, none absent, and the run is the whole class."
+    },
+    {
+     "test": 2,
+     "why": "Only roll 5 came, four times."
+    }
+   ],
+   "hints": {
+    "idea": "Count the scans of each roll number once; every answer then comes from one walk from 1 to n.",
+    "approach": "A Map (or an array of n + 1 counts) for the scans, and one loop from 1 to n with a running length for the present run.",
+    "outline": "Count each scanned roll. Walk r from 1 to n: a count of 0 means absent, more than 1 means scanned twice, 1 or more means present. Keep the length of the present run ending at r; when it beats the best, remember where it started and ended. Print the four lines, with none for an empty list."
+   },
+   "tutorial": {
+    "steps": [
+     "counts.get(r) || 0 is 0 for a roll never scanned.",
+     "Walking r from 1 to n gives every list already sorted from small to large.",
+     "The run length goes up by 1 for a present roll and back to 0 for an absent one.",
+     "Change the best run only on a strictly longer run, so a tie keeps the first."
+    ],
+    "why": "One pass over the scans and one over the roll numbers. O(n + m) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Counting m as the number of students present.",
+    "why": "A card scanned twice is still one student: count the different roll numbers."
+   },
+   "solution": {
+    "javascript": "const [n, m] = prompt().split(\" \").map(Number);\nconst scans = prompt().split(\" \").map(Number);\nconst counts = new Map();\nfor (const r of scans) {\n  counts.set(r, (counts.get(r) || 0) + 1);\n}\nconst twice = [];\nconst absent = [];\nlet run = 0;\nlet bestLen = 0;\nlet bestEnd = 0;\nfor (let r = 1; r <= n; r++) {\n  const c = counts.get(r) || 0;\n  if (c === 0) {\n    absent.push(r);\n    run = 0;\n  } else {\n    if (c > 1) {\n      twice.push(r);\n    }\n    run++;\n    if (run > bestLen) {\n      bestLen = run;\n      bestEnd = r;\n    }\n  }\n}\nconst show = (list) => (list.length === 0 ? \"none\" : list.join(\" \"));\nconsole.log(`Present: ${n - absent.length} of ${n}`);\nconsole.log(`Scanned twice: ${show(twice)}`);\nconsole.log(`Absent: ${show(absent)}`);\nconsole.log(`Longest present run: ${bestEnd - bestLen + 1} to ${bestEnd} (length ${bestLen})`);\n"
+   },
+   "starter": {
+    "javascript": "// Line 1: n and m. Line 2: the m scanned roll numbers.\n// Print Present, Scanned twice, Absent and Longest present run\n"
+   }
+  }
+ ]
+}

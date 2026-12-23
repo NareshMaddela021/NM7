@@ -1,0 +1,750 @@
+{
+ "lesson": "js-13-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A canteen counter: a customer holds token 12 and stands aside while the next customer orders; a clock says the tea will be ready in 2 minutes."
+  },
+  "example": "At a canteen you order tea, take a token and step aside. The counter serves the next person at once, and calls your token when the tea is ready.",
+  "name": "asynchronous code and timers",
+  "definition": "Code that sets a job to run later and carries on at once: setTimeout runs a function after a delay, setInterval again and again.",
+  "usedIn": "Reminders, countdowns, slideshows, an OTP that expires in 30 seconds, a message that hides itself after 3 seconds."
+ },
+ "questions": [
+  {
+   "id": "js-13-1-q1",
+   "display": "13.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Tea token",
+   "prompt": "Read a name. Print Token given to and the name at once. Then, after 3000 milliseconds, print the name, a comma and your tea is ready. Use setTimeout for the second line.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Asha\n",
+     "out": "Token given to Asha\nAsha, your tea is ready"
+    },
+    {
+     "in": "Ravi\n",
+     "out": "Token given to Ravi\nRavi, your tea is ready"
+    },
+    {
+     "in": "Kiran Kumar\n",
+     "out": "Token given to Kiran Kumar\nKiran Kumar, your tea is ready"
+    },
+    {
+     "in": "A\n",
+     "out": "Token given to A\nA, your tea is ready"
+    },
+    {
+     "in": "Priya\n",
+     "out": "Token given to Priya\nPriya, your tea is ready"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Token given to Asha prints at once; 3 seconds later Asha, your tea is ready."
+    },
+    {
+     "test": 1,
+     "why": "The same two lines for Ravi."
+    },
+    {
+     "test": 2,
+     "why": "A name with a space works the same: the whole line is the name."
+    }
+   ],
+   "hints": {
+    "idea": "One line now, one line later.",
+    "approach": "setTimeout with an arrow function and the delay 3000.",
+    "outline": "Read the name. Print the token line. Call setTimeout with a function that prints the tea line, and 3000."
+   },
+   "tutorial": {
+    "steps": [
+     "const name = prompt(); reads the name.",
+     "Print the token line with console.log.",
+     "setTimeout(() => { ... }, 3000) prints the second line after 3 seconds."
+    ],
+    "why": "Two prints, one of them later. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing 3 as the delay for 3 seconds.",
+    "why": "The delay is in milliseconds: 3 seconds is 3000."
+   },
+   "solution": {
+    "javascript": "const name = prompt();\nconsole.log(\"Token given to \" + name);\nsetTimeout(() => {\n  console.log(name + \", your tea is ready\");\n}, 3000);\n"
+   },
+   "starter": {
+    "javascript": "// Read the name\n// Print the token line now, and the tea line after 3000 milliseconds\n"
+   }
+  },
+  {
+   "id": "js-13-1-q2",
+   "display": "13.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Who speaks first",
+   "prompt": "Read two delays in milliseconds, a and b, one per line. Set a timer that prints Asha after a milliseconds, then a timer that prints Ravi after b milliseconds. Then print Start. Equal delays keep the order they were set in: Asha first.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "500\n200\n",
+     "out": "Start\nRavi\nAsha"
+    },
+    {
+     "in": "100\n900\n",
+     "out": "Start\nAsha\nRavi"
+    },
+    {
+     "in": "300\n300\n",
+     "out": "Start\nAsha\nRavi"
+    },
+    {
+     "in": "0\n0\n",
+     "out": "Start\nAsha\nRavi"
+    },
+    {
+     "in": "0\n1000\n",
+     "out": "Start\nAsha\nRavi"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Start prints at once. Ravi waits 200, Asha 500, so Ravi comes first."
+    },
+    {
+     "test": 1,
+     "why": "Asha waits only 100, so she comes before Ravi."
+    },
+    {
+     "test": 2,
+     "why": "Equal delays: the timer set first, Asha, fires first."
+    }
+   ],
+   "hints": {
+    "idea": "The program's own lines run before any timer.",
+    "approach": "Two setTimeout calls, then console.log(\"Start\").",
+    "outline": "Read a and b as numbers. Set the Asha timer with a, the Ravi timer with b. Print Start."
+   },
+   "tutorial": {
+    "steps": [
+     "Number(prompt()) reads each delay.",
+     "setTimeout(() => console.log(\"Asha\"), a); sets the first timer.",
+     "Start is printed by the last line, but it shows first: timers wait for the program to finish."
+    ],
+    "why": "Two timers and one print. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Thinking a delay of 0 prints before Start.",
+    "why": "A timer never runs before the program's own lines are done, even with 0."
+   },
+   "solution": {
+    "javascript": "const a = Number(prompt());\nconst b = Number(prompt());\nsetTimeout(() => console.log(\"Asha\"), a);\nsetTimeout(() => console.log(\"Ravi\"), b);\nconsole.log(\"Start\");\n"
+   },
+   "starter": {
+    "javascript": "// Read the two delays\n// Set the Asha and Ravi timers, then print Start\n"
+   }
+  },
+  {
+   "id": "js-13-1-q3",
+   "display": "13.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Reminder in seconds",
+   "prompt": "Read a task (a line of text) and a number of seconds s. Print Reminder set: the task, in, s and seconds. After s seconds (s * 1000 milliseconds) print Time to and the task.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "drink water\n5\n",
+     "out": "Reminder set: drink water in 5 seconds\nTime to drink water"
+    },
+    {
+     "in": "call Amma\n60\n",
+     "out": "Reminder set: call Amma in 60 seconds\nTime to call Amma"
+    },
+    {
+     "in": "study\n0\n",
+     "out": "Reminder set: study in 0 seconds\nTime to study"
+    },
+    {
+     "in": "pay fees\n1\n",
+     "out": "Reminder set: pay fees in 1 seconds\nTime to pay fees"
+    },
+    {
+     "in": "sleep\n3600\n",
+     "out": "Reminder set: sleep in 3600 seconds\nTime to sleep"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Reminder set: drink water in 5 seconds now; Time to drink water after 5000 ms."
+    },
+    {
+     "test": 1,
+     "why": "The same with call Amma and 60 seconds."
+    },
+    {
+     "test": 2,
+     "why": "Even 0 seconds: the reminder line comes after the set line."
+    }
+   ],
+   "hints": {
+    "idea": "The delay is in milliseconds, the input in seconds.",
+    "approach": "setTimeout with s * 1000.",
+    "outline": "Read the task and s. Print the set line. Set a timer of s * 1000 that prints the Time to line."
+   },
+   "tutorial": {
+    "steps": [
+     "const s = Number(prompt()); reads the seconds.",
+     "Multiply by 1000 for the delay.",
+     "Use a template literal for the set line."
+    ],
+    "why": "One timer. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const task = prompt();\nconst s = Number(prompt());\nconsole.log(`Reminder set: ${task} in ${s} seconds`);\nsetTimeout(() => {\n  console.log(`Time to ${task}`);\n}, s * 1000);\n"
+   },
+   "starter": {
+    "javascript": "// Read the task and the seconds\n// Print the set line, then the reminder after s seconds\n"
+   }
+  },
+  {
+   "id": "js-13-1-q4",
+   "display": "13.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Tick tock",
+   "prompt": "Read n (1 or more). Every 1000 milliseconds print Tick and the count: Tick 1, Tick 2, and so on. After Tick n, stop the interval with clearInterval and print Done.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "Tick 1\nTick 2\nTick 3\nDone"
+    },
+    {
+     "in": "1\n",
+     "out": "Tick 1\nDone"
+    },
+    {
+     "in": "5\n",
+     "out": "Tick 1\nTick 2\nTick 3\nTick 4\nTick 5\nDone"
+    },
+    {
+     "in": "2\n",
+     "out": "Tick 1\nTick 2\nDone"
+    },
+    {
+     "in": "10\n",
+     "out": "Tick 1\nTick 2\nTick 3\nTick 4\nTick 5\nTick 6\nTick 7\nTick 8\nTick 9\nTick 10\nDone"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three ticks, one a second, then Done."
+    },
+    {
+     "test": 1,
+     "why": "Only Tick 1, then Done."
+    },
+    {
+     "test": 2,
+     "why": "Five ticks, then Done."
+    }
+   ],
+   "hints": {
+    "idea": "setInterval repeats; you must stop it yourself.",
+    "approach": "A counter outside the function, setInterval, and clearInterval(id) when the counter reaches n.",
+    "outline": "Read n. Start count at 0. Every 1000 ms add 1 and print the tick; when count is n, clear the interval and print Done."
+   },
+   "tutorial": {
+    "steps": [
+     "let count = 0; outside the function, so it keeps its value between rounds.",
+     "const id = setInterval(() => { ... }, 1000);",
+     "Inside: count++, print, and if (count === n) clearInterval(id) and print Done."
+    ],
+    "why": "n rounds of the interval. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Forgetting clearInterval.",
+    "why": "The interval never stops: the ticks go on for ever (here the run stops with Too many timer calls)."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nlet count = 0;\nconst id = setInterval(() => {\n  count++;\n  console.log(\"Tick \" + count);\n  if (count === n) {\n    clearInterval(id);\n    console.log(\"Done\");\n  }\n}, 1000);\n"
+   },
+   "starter": {
+    "javascript": "// Read n\n// Every 1000 ms print the next tick; after n ticks stop and print Done\n"
+   }
+  },
+  {
+   "id": "js-13-1-q5",
+   "display": "13.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Train arrivals",
+   "prompt": "Read n, then n lines, each a train name and the minutes until it arrives, like Rajdhani 5. Print Waiting for n trains at once. Pretend 1 minute is 1000 milliseconds: set a timer for each train that prints its name, arrived after, the minutes and minutes. Trains with the same minutes arrive in the order they were read.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nGodavari 30\nRajdhani 5\nShatabdi 12\n",
+     "out": "Waiting for 3 trains\nRajdhani arrived after 5 minutes\nShatabdi arrived after 12 minutes\nGodavari arrived after 30 minutes"
+    },
+    {
+     "in": "2\nKonark 7\nCharminar 7\n",
+     "out": "Waiting for 2 trains\nKonark arrived after 7 minutes\nCharminar arrived after 7 minutes"
+    },
+    {
+     "in": "1\nDuronto 0\n",
+     "out": "Waiting for 1 trains\nDuronto arrived after 0 minutes"
+    },
+    {
+     "in": "0\n",
+     "out": "Waiting for 0 trains"
+    },
+    {
+     "in": "4\nA 4\nB 3\nC 2\nD 1\n",
+     "out": "Waiting for 4 trains\nD arrived after 1 minutes\nC arrived after 2 minutes\nB arrived after 3 minutes\nA arrived after 4 minutes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rajdhani (5) arrives first, then Shatabdi (12), then Godavari (30)."
+    },
+    {
+     "test": 1,
+     "why": "Both take 7 minutes: Konark was read first, so it arrives first."
+    },
+    {
+     "test": 2,
+     "why": "0 minutes still comes after the waiting line."
+    }
+   ],
+   "hints": {
+    "idea": "You do not need to sort: the timers fire in time order by themselves.",
+    "approach": "A for loop that reads each line and calls setTimeout with minutes * 1000.",
+    "outline": "Read n and print the waiting line. For each train, split the line, keep name and minutes in const, and set a timer that prints the arrival line."
+   },
+   "tutorial": {
+    "steps": [
+     "Use const inside the loop: each timer keeps its own name and minutes.",
+     "parts[0] is the name, Number(parts[1]) the minutes.",
+     "With n = 0 only the waiting line prints."
+    ],
+    "why": "One timer per train; the clock puts them in order. O(n) time and O(n) memory (n timers waiting)."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconsole.log(\"Waiting for \" + n + \" trains\");\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const name = parts[0];\n  const minutes = Number(parts[1]);\n  setTimeout(() => {\n    console.log(name + \" arrived after \" + minutes + \" minutes\");\n  }, minutes * 1000);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read n and print the waiting line\n// For each train, set a timer that prints when it arrives\n"
+   }
+  },
+  {
+   "id": "js-13-1-q6",
+   "display": "13.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Typing effect",
+   "prompt": "Read a word. Show it being typed: one more letter every 200 milliseconds, so Asha shows A, then As, then Ash, then Asha (letter k after k * 200 ms). After the last letter, at (length + 1) * 200 ms, print Typed, the length and letters. An empty word shows only Typed 0 letters.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Asha\n",
+     "out": "A\nAs\nAsh\nAsha\nTyped 4 letters"
+    },
+    {
+     "in": "Hi\n",
+     "out": "H\nHi\nTyped 2 letters"
+    },
+    {
+     "in": "nm7\n",
+     "out": "n\nnm\nnm7\nTyped 3 letters"
+    },
+    {
+     "in": "\n",
+     "out": "Typed 0 letters"
+    },
+    {
+     "in": "X\n",
+     "out": "X\nTyped 1 letters"
+    },
+    {
+     "in": "Hyderabad\n",
+     "out": "H\nHy\nHyd\nHyde\nHyder\nHydera\nHyderab\nHyderaba\nHyderabad\nTyped 9 letters"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four timers at 200, 400, 600 and 800 ms show A, As, Ash, Asha; then Typed 4 letters at 1000 ms."
+    },
+    {
+     "test": 1,
+     "why": "H, then Hi, then Typed 2 letters."
+    },
+    {
+     "test": 2,
+     "why": "Digits are letters here too: n, nm, nm7."
+    }
+   ],
+   "hints": {
+    "idea": "Set all the timers at once, each with a bigger delay.",
+    "approach": "A for loop from 1 to the length, with setTimeout and word.slice(0, i).",
+    "outline": "Read the word. For i from 1 to its length, set a timer at i * 200 that prints the first i letters. Set one more at (length + 1) * 200 for the Typed line."
+   },
+   "tutorial": {
+    "steps": [
+     "let i in a for loop gives each round its own i, so each timer shows its own slice.",
+     "word.slice(0, i) is the first i letters.",
+     "The last timer's delay is (word.length + 1) * 200."
+    ],
+    "why": "One timer per letter. O(n * n) time to build the slices (n is the length) and O(n) memory."
+   },
+   "mistake": {
+    "text": "Giving every timer the same delay of 200.",
+    "why": "Then nothing is spread out: all the letters would appear at the same moment. Multiply by i."
+   },
+   "solution": {
+    "javascript": "const word = prompt();\nfor (let i = 1; i <= word.length; i++) {\n  setTimeout(() => {\n    console.log(word.slice(0, i));\n  }, i * 200);\n}\nsetTimeout(() => {\n  console.log(\"Typed \" + word.length + \" letters\");\n}, (word.length + 1) * 200);\n"
+   },
+   "starter": {
+    "javascript": "// Read the word\n// Set one timer per letter, then one for the Typed line\n"
+   }
+  },
+  {
+   "id": "js-13-1-q7",
+   "display": "13.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pocket money",
+   "prompt": "Read a balance and a daily spend (more than 0), one per line. Pretend each day is 1000 milliseconds. Every day: if the balance is at least the spend, take it away and print Day, the day number, : spent, the spend, , left and the balance (like Day 1: spent 30, left 70). Otherwise stop the interval and print Money lasted, the number of days and days.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "100\n30\n",
+     "out": "Day 1: spent 30, left 70\nDay 2: spent 30, left 40\nDay 3: spent 30, left 10\nMoney lasted 3 days"
+    },
+    {
+     "in": "50\n50\n",
+     "out": "Day 1: spent 50, left 0\nMoney lasted 1 days"
+    },
+    {
+     "in": "10\n20\n",
+     "out": "Money lasted 0 days"
+    },
+    {
+     "in": "0\n5\n",
+     "out": "Money lasted 0 days"
+    },
+    {
+     "in": "1000\n90\n",
+     "out": "Day 1: spent 90, left 910\nDay 2: spent 90, left 820\nDay 3: spent 90, left 730\nDay 4: spent 90, left 640\nDay 5: spent 90, left 550\nDay 6: spent 90, left 460\nDay 7: spent 90, left 370\nDay 8: spent 90, left 280\nDay 9: spent 90, left 190\nDay 10: spent 90, left 100\nDay 11: spent 90, left 10\nMoney lasted 11 days"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "70, 40, 10 left after 3 days; on day 4 only 10 is left, less than 30, so Money lasted 3 days."
+    },
+    {
+     "test": 1,
+     "why": "Exactly enough for 1 day: left 0, then Money lasted 1 days."
+    },
+    {
+     "test": 2,
+     "why": "10 is less than 20 on the first day: Money lasted 0 days."
+    }
+   ],
+   "hints": {
+    "idea": "Each round of the interval is one day; it decides to spend or to stop.",
+    "approach": "setInterval with an if and else inside, and clearInterval(id) in the else.",
+    "outline": "Keep balance and day in let. Every 1000 ms: if balance < spend, clear and print the lasted line; else add a day, take the spend away and print the day line."
+   },
+   "tutorial": {
+    "steps": [
+     "The check comes first in each round, before spending.",
+     "balance -= spend; changes the balance.",
+     "The last round only prints the lasted line."
+    ],
+    "why": "One round per day: O(b / s) time for balance b and spend s, and O(1) memory."
+   },
+   "solution": {
+    "javascript": "let balance = Number(prompt());\nconst spend = Number(prompt());\nlet day = 0;\nconst id = setInterval(() => {\n  if (balance < spend) {\n    clearInterval(id);\n    console.log(\"Money lasted \" + day + \" days\");\n  } else {\n    day++;\n    balance -= spend;\n    console.log(`Day ${day}: spent ${spend}, left ${balance}`);\n  }\n}, 1000);\n"
+   },
+   "starter": {
+    "javascript": "// Read the balance and the daily spend\n// Every 1000 ms spend once, or stop and print how many days the money lasted\n"
+   }
+  },
+  {
+   "id": "js-13-1-q8",
+   "display": "13.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Cancel a reminder",
+   "prompt": "Read n, then n reminders, each the seconds and the text, like 30 Drink water. Then read k: the number of the reminder to cancel (counting from 1), or 0 for none. Set a timer for every reminder (seconds * 1000 ms) that prints Reminder: and its text. Keep the ids in an array and cancel reminder k with clearTimeout; print Cancelled: and its text at once. Equal seconds keep the input order.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\n30 Drink water\n10 Stretch\n20 Call Ravi\n2\n",
+     "out": "Cancelled: Stretch\nReminder: Call Ravi\nReminder: Drink water"
+    },
+    {
+     "in": "2\n5 Tea\n1 Snack\n0\n",
+     "out": "Reminder: Snack\nReminder: Tea"
+    },
+    {
+     "in": "1\n60 Sleep\n1\n",
+     "out": "Cancelled: Sleep"
+    },
+    {
+     "in": "3\n2 A\n2 B\n2 C\n3\n",
+     "out": "Cancelled: C\nReminder: A\nReminder: B"
+    },
+    {
+     "in": "2\n0 Now\n100 Later\n1\n",
+     "out": "Cancelled: Now\nReminder: Later"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Stretch (reminder 2) is cancelled at once; the others print by time: 20 before 30."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is cancelled: Snack at 1 second, Tea at 5."
+    },
+    {
+     "test": 2,
+     "why": "The only reminder is cancelled: only the Cancelled line prints."
+    }
+   ],
+   "hints": {
+    "idea": "setTimeout gives back an id, just like setInterval; clearTimeout(id) cancels it before it fires.",
+    "approach": "An array of ids filled with push, and texts in a second array.",
+    "outline": "Read n. For each line, split off the seconds, join the rest as the text, push the text and the id of a new timer. Read k; if k > 0, clearTimeout(ids[k - 1]) and print the Cancelled line."
+   },
+   "tutorial": {
+    "steps": [
+     "parts.slice(1).join(\" \") gives the text even when it has spaces.",
+     "ids.push(setTimeout(...)) keeps each id.",
+     "Reminder k is at place k - 1 in the arrays."
+    ],
+    "why": "One timer per reminder. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst ids = [];\nconst texts = [];\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const seconds = Number(parts[0]);\n  const text = parts.slice(1).join(\" \");\n  texts.push(text);\n  ids.push(setTimeout(() => {\n    console.log(\"Reminder: \" + text);\n  }, seconds * 1000));\n}\nconst k = Number(prompt());\nif (k > 0) {\n  clearTimeout(ids[k - 1]);\n  console.log(\"Cancelled: \" + texts[k - 1]);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the reminders and set a timer for each, keeping the ids\n// Read k and cancel reminder k with clearTimeout\n"
+   }
+  },
+  {
+   "id": "js-13-1-q9",
+   "display": "13.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Traffic signal",
+   "prompt": "Read the green, yellow and red times in seconds (one per line), then the number of cycles c. The light starts at t=0 with GREEN and goes GREEN, YELLOW, RED, GREEN, ... Each colour stays for its own time: use setTimeout to change to the next colour after that many seconds (times 1000 ms). Print t=, the second and : with the colour at each change, like t=30: YELLOW. After c full cycles print t=, the second and : OFF. With c = 0 print only t=0: OFF.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "30\n5\n20\n1\n",
+     "out": "t=0: GREEN\nt=30: YELLOW\nt=35: RED\nt=55: OFF"
+    },
+    {
+     "in": "10\n2\n10\n2\n",
+     "out": "t=0: GREEN\nt=10: YELLOW\nt=12: RED\nt=22: GREEN\nt=32: YELLOW\nt=34: RED\nt=44: OFF"
+    },
+    {
+     "in": "30\n5\n20\n0\n",
+     "out": "t=0: OFF"
+    },
+    {
+     "in": "1\n0\n1\n1\n",
+     "out": "t=0: GREEN\nt=1: YELLOW\nt=1: RED\nt=2: OFF"
+    },
+    {
+     "in": "45\n3\n40\n3\n",
+     "out": "t=0: GREEN\nt=45: YELLOW\nt=48: RED\nt=88: GREEN\nt=133: YELLOW\nt=136: RED\nt=176: GREEN\nt=221: YELLOW\nt=224: RED\nt=264: OFF"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "GREEN at 0, YELLOW at 30, RED at 35, and after 20 more seconds OFF at 55."
+    },
+    {
+     "test": 1,
+     "why": "Two cycles of 22 seconds: OFF at 44."
+    },
+    {
+     "test": 2,
+     "why": "No cycles: only t=0: OFF."
+    }
+   ],
+   "hints": {
+    "idea": "Each change sets the timer for the next change: a function that calls setTimeout with itself.",
+    "approach": "Arrays of names and times, and a function show(k, t) for change number k at second t.",
+    "outline": "show(k, t): if k is cycles * 3, print OFF; else print the colour names[k % 3] and set a timer of times[k % 3] * 1000 that calls show(k + 1, t + times[k % 3]). Start with show(0, 0)."
+   },
+   "tutorial": {
+    "steps": [
+     "k % 3 goes 0, 1, 2, 0, 1, 2: the colour of change k.",
+     "The new second t is the old one plus the time of the colour that is ending.",
+     "show is not called again inside itself at once: a timer calls it later, so it never runs out of space."
+    ],
+    "why": "One timer per change: O(c) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const names = [\"GREEN\", \"YELLOW\", \"RED\"];\nconst times = [Number(prompt()), Number(prompt()), Number(prompt())];\nconst cycles = Number(prompt());\nconst show = (k, t) => {\n  if (k === cycles * 3) {\n    console.log(`t=${t}: OFF`);\n  } else {\n    console.log(`t=${t}: ${names[k % 3]}`);\n    setTimeout(() => show(k + 1, t + times[k % 3]), times[k % 3] * 1000);\n  }\n};\nshow(0, 0);\n"
+   },
+   "starter": {
+    "javascript": "// Read the three times and the number of cycles\n// Show each colour, and set a timer for the next change\n"
+   }
+  },
+  {
+   "id": "js-13-1-q10",
+   "display": "13.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Cricket ticker",
+   "prompt": "Read a line of balls separated by spaces: a number is the runs off that ball, W is a wicket. Then read w, the wickets that end the innings. Show one ball every 1000 milliseconds with setInterval: Ball k: R runs, total T (or Ball k: OUT, total T). After every 6th ball also print End of over, the over number, : and the score as T/W. Stop when the balls run out or the wickets reach w, and print Final: T/W in B balls.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1 4 W 6 0 2 1\n10\n",
+     "out": "Ball 1: 1 runs, total 1\nBall 2: 4 runs, total 5\nBall 3: OUT, total 5\nBall 4: 6 runs, total 11\nBall 5: 0 runs, total 11\nBall 6: 2 runs, total 13\nEnd of over 1: 13/1\nBall 7: 1 runs, total 14\nFinal: 14/1 in 7 balls"
+    },
+    {
+     "in": "4 W W 6\n2\n",
+     "out": "Ball 1: 4 runs, total 4\nBall 2: OUT, total 4\nBall 3: OUT, total 4\nFinal: 4/2 in 3 balls"
+    },
+    {
+     "in": "0 0 0 0 0 0\n3\n",
+     "out": "Ball 1: 0 runs, total 0\nBall 2: 0 runs, total 0\nBall 3: 0 runs, total 0\nBall 4: 0 runs, total 0\nBall 5: 0 runs, total 0\nBall 6: 0 runs, total 0\nEnd of over 1: 0/0\nFinal: 0/0 in 6 balls"
+    },
+    {
+     "in": "6\n1\n",
+     "out": "Ball 1: 6 runs, total 6\nFinal: 6/0 in 1 balls"
+    },
+    {
+     "in": "W 1 2 W 3 4 W 6\n3\n",
+     "out": "Ball 1: OUT, total 0\nBall 2: 1 runs, total 1\nBall 3: 2 runs, total 3\nBall 4: OUT, total 3\nBall 5: 3 runs, total 6\nBall 6: 4 runs, total 10\nEnd of over 1: 10/2\nBall 7: OUT, total 10\nFinal: 10/3 in 7 balls"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Seven balls: 14 runs and 1 wicket; the 6th ball ends over 1 at 13/1."
+    },
+    {
+     "test": 1,
+     "why": "The second W is the 2nd wicket, so the innings ends after 3 balls at 4/2."
+    },
+    {
+     "test": 2,
+     "why": "Six dot balls: End of over 1: 0/0, then Final: 0/0 in 6 balls."
+    }
+   ],
+   "hints": {
+    "idea": "One round of the interval is one ball; after it, check if the innings is over.",
+    "approach": "setInterval with a ball counter, runs and wickets in let, and clearInterval(id).",
+    "outline": "Split the balls. Every 1000 ms take ball number b: if it is W add a wicket and print OUT, else add the runs and print them. If b % 6 is 0 print the over line. If b is the number of balls or wickets is w, clear and print Final."
+   },
+   "tutorial": {
+    "steps": [
+     "b counts balls from 1; balls[b - 1] is the ball.",
+     "Number(ball) turns \"4\" into 4.",
+     "Print the over line before the Final line."
+    ],
+    "why": "One round per ball: O(n) time and O(n) memory for the balls."
+   },
+   "solution": {
+    "javascript": "const balls = prompt().split(\" \");\nconst w = Number(prompt());\nlet b = 0;\nlet total = 0;\nlet wickets = 0;\nconst id = setInterval(() => {\n  b++;\n  const ball = balls[b - 1];\n  if (ball === \"W\") {\n    wickets++;\n    console.log(`Ball ${b}: OUT, total ${total}`);\n  } else {\n    total += Number(ball);\n    console.log(`Ball ${b}: ${ball} runs, total ${total}`);\n  }\n  if (b % 6 === 0) {\n    console.log(`End of over ${b / 6}: ${total}/${wickets}`);\n  }\n  if (b === balls.length || wickets === w) {\n    clearInterval(id);\n    console.log(`Final: ${total}/${wickets} in ${b} balls`);\n  }\n}, 1000);\n"
+   },
+   "starter": {
+    "javascript": "// Read the balls and the wicket limit\n// Every 1000 ms show the next ball; stop when the innings is over\n"
+   }
+  },
+  {
+   "id": "js-13-1-q11",
+   "display": "Assignment 13.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "title": "Exam timer",
+   "prompt": "Read a subject and the exam time m in minutes (1 or more). Pretend 1 minute is 1000 milliseconds. Print the subject and exam started: m minutes. Every minute, one minute less is left. When none is left, print Time up! Pens down and stop. Otherwise, when exactly half the time is left print Half time, and when the minutes left are a multiple of 5 or 2 or less, print them with minutes left (1 minute left for one).",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Maths\n10\n",
+     "out": "Maths exam started: 10 minutes\nHalf time\n5 minutes left\n2 minutes left\n1 minute left\nTime up! Pens down"
+    },
+    {
+     "in": "Physics\n3\n",
+     "out": "Physics exam started: 3 minutes\n2 minutes left\n1 minute left\nTime up! Pens down"
+    },
+    {
+     "in": "Telugu\n1\n",
+     "out": "Telugu exam started: 1 minutes\nTime up! Pens down"
+    },
+    {
+     "in": "Chemistry\n12\n",
+     "out": "Chemistry exam started: 12 minutes\n10 minutes left\nHalf time\n5 minutes left\n2 minutes left\n1 minute left\nTime up! Pens down"
+    },
+    {
+     "in": "English\n2\n",
+     "out": "English exam started: 2 minutes\nHalf time\n1 minute left\nTime up! Pens down"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Half time at 5 left, then 5 minutes left; 2 minutes left, 1 minute left, then Time up."
+    },
+    {
+     "test": 1,
+     "why": "3 is odd, so no Half time: 2 minutes left, 1 minute left, Time up."
+    },
+    {
+     "test": 2,
+     "why": "One minute: straight to Time up."
+    }
+   ],
+   "hints": {
+    "idea": "One round of setInterval is one minute; decide what to print from the minutes left.",
+    "approach": "setInterval, an if with else, % for multiples of 5, || and ? : for minute or minutes.",
+    "outline": "Print the start line. Every 1000 ms take one from left. If left is 0, clear and print Time up. Else, if left * 2 is m print Half time; if left % 5 is 0 or left is 2 or less, print the minutes left line."
+   },
+   "tutorial": {
+    "steps": [
+     "left * 2 === m is exact half (an odd m has no half).",
+     "left === 1 ? \"minute\" : \"minutes\" picks the word.",
+     "Half time comes before the minutes line of the same minute."
+    ],
+    "why": "One round per minute: O(m) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const subject = prompt();\nconst m = Number(prompt());\nlet left = m;\nconsole.log(`${subject} exam started: ${m} minutes`);\nconst id = setInterval(() => {\n  left--;\n  if (left === 0) {\n    clearInterval(id);\n    console.log(\"Time up! Pens down\");\n  } else {\n    if (left * 2 === m) {\n      console.log(\"Half time\");\n    }\n    if (left % 5 === 0 || left <= 2) {\n      const word = left === 1 ? \"minute\" : \"minutes\";\n      console.log(`${left} ${word} left`);\n    }\n  }\n}, 1000);\n"
+   },
+   "starter": {
+    "javascript": "// Read the subject and the minutes\n// Every 1000 ms (one minute) show what is left; stop at Time up\n"
+   }
+  }
+ ]
+}

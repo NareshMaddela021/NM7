@@ -1,0 +1,927 @@
+{
+ "lesson": "js-12-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A results notice board: a new heading pinned on top, one row marked in red, and a green note at the bottom."
+  },
+  "example": "At a railway station the display board changes all day: a train's time is rewritten, a late train turns red, a new platform number appears. The board is the same; its words and colours change.",
+  "name": "changing a page",
+  "definition": "A script changes a page's text (textContent, innerHTML), its look (style, classList) and its attributes (setAttribute).",
+  "usedIn": "Live cricket scores, a cart count going up, a form marking a wrong field in red, dark mode on any app."
+ },
+ "questions": [
+  {
+   "id": "js-12-3-q1",
+   "display": "12.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Exam heading",
+   "prompt": "The page has <h1 id=\"title\"> and a field <input id=\"subject\">. Change the heading's text to Exam:, a space and the subject, like Exam: Maths. If the field is empty, write Exam: to be announced. The page is shown after your program runs.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h1 id=\"title\">Exam</h1>\n<input id=\"subject\" value=\"Maths\">\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "--- index.html ---\n<h1 id=\"title\">Exam: Maths</h1>\n<input id=\"subject\" value=\"Maths\">"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<h1 id=\"title\">Exam: Data Structures</h1>\n<input id=\"subject\" value=\"Data Structures\">",
+     "files": {
+      "index.html": "<h1 id=\"title\">Old heading</h1>\n<input id=\"subject\" value=\"Data Structures\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<h1 id=\"title\">Exam: to be announced</h1>\n<input id=\"subject\" value=\"\">",
+     "files": {
+      "index.html": "<h1 id=\"title\">Exam</h1>\n<input id=\"subject\" value=\"\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<input id=\"subject\" value=\"C\">\n<h1 id=\"title\">Exam: C</h1>",
+     "files": {
+      "index.html": "<input id=\"subject\" value=\"C\">\n<h1 id=\"title\"></h1>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<h1 id=\"title\">Exam: Physics</h1>\n<input id=\"subject\" value=\"Physics\">",
+     "files": {
+      "index.html": "<h1 id=\"title\"><i>Exam</i> soon</h1>\n<input id=\"subject\" value=\"Physics\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The heading now holds Exam: Maths; the old word Exam is replaced."
+    },
+    {
+     "test": 1,
+     "why": "The old text Old heading is gone; the whole subject is used."
+    },
+    {
+     "test": 2,
+     "why": "An empty field gives Exam: to be announced."
+    }
+   ],
+   "hints": {
+    "idea": "Setting textContent replaces the text inside an element.",
+    "approach": "getElementById for both, .value for the field, textContent = for the heading.",
+    "outline": "Read the subject. If it is empty use to be announced instead. Set the heading's textContent to Exam: and that word."
+   },
+   "tutorial": {
+    "steps": [
+     "const subject = document.getElementById(\"subject\").value;",
+     "Pick the text with an if or ? :.",
+     "title.textContent = `Exam: ${...}`; changes the page."
+    ],
+    "why": "Two elements found, one change. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "title.textContent(`Exam: ${subject}`);",
+    "why": "textContent is not a function: that stops with a TypeError. Set it with =."
+   },
+   "solution": {
+    "javascript": "const subject = document.getElementById(\"subject\").value;\nconst title = document.getElementById(\"title\");\ntitle.textContent = `Exam: ${subject === \"\" ? \"to be announced\" : subject}`;\n"
+   },
+   "starter": {
+    "javascript": "// Put Exam: and the subject in the heading\n"
+   }
+  },
+  {
+   "id": "js-12-3-q2",
+   "display": "12.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Red warning",
+   "prompt": "Every page has an element with id=\"warn\". Make its text red and bold: set its style.color to red and its style.fontWeight to bold. Do not change anything else.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h2>Fees</h2>\n<p id=\"warn\">Last date: Friday</p>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "--- index.html ---\n<h2>Fees</h2>\n<p id=\"warn\" style=\"color: red; font-weight: bold;\">Last date: Friday</p>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<div id=\"warn\" style=\"color: red; font-weight: bold;\">Exam hall changed</div>\n<p>Room 204</p>",
+     "files": {
+      "index.html": "<div id=\"warn\">Exam hall changed</div>\n<p>Room 204</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<span id=\"warn\" style=\"font-size: 12px; color: red; font-weight: bold;\">Late fee 100 rupees</span>",
+     "files": {
+      "index.html": "<span id=\"warn\" style=\"font-size: 12px;\">Late fee 100 rupees</span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<p id=\"warn\" style=\"color: red; font-weight: bold;\"></p>",
+     "files": {
+      "index.html": "<p id=\"warn\"></p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li id=\"warn\" style=\"color: red; font-weight: bold;\">Bring your ID</li>\n  <li>Bring a pen</li>\n</ul>",
+     "files": {
+      "index.html": "<ul>\n  <li id=\"warn\">Bring your ID</li>\n  <li>Bring a pen</li>\n</ul>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The p gets style=\"color: red; font-weight: bold;\"."
+    },
+    {
+     "test": 1,
+     "why": "Any element can be styled: here a div."
+    },
+    {
+     "test": 2,
+     "why": "A style already there stays; the two new looks are added after it."
+    }
+   ],
+   "hints": {
+    "idea": "Each look is one property of el.style.",
+    "approach": "style.color and style.fontWeight (camelCase), set with =.",
+    "outline": "Find the element by id. Set its color to \"red\". Set its fontWeight to \"bold\"."
+   },
+   "tutorial": {
+    "steps": [
+     "const warn = document.getElementById(\"warn\");",
+     "warn.style.color = \"red\";",
+     "warn.style.fontWeight = \"bold\"; (font-weight in CSS)."
+    ],
+    "why": "One element, two changes. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "warn.style.font-weight = \"bold\";",
+    "why": "The minus sign is read as subtraction and the line breaks. Write fontWeight."
+   },
+   "solution": {
+    "javascript": "const warn = document.getElementById(\"warn\");\nwarn.style.color = \"red\";\nwarn.style.fontWeight = \"bold\";\n"
+   },
+   "starter": {
+    "javascript": "const warn = document.getElementById(\"warn\");\n// Make it red and bold\n"
+   }
+  },
+  {
+   "id": "js-12-3-q3",
+   "display": "12.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Dark mode switch",
+   "prompt": "A dark mode button switches the class dark on the body: on if it is off, off if it is on. Switch it once with classList.toggle, then print Dark mode on or Dark mode off, for how the page is now.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<body>\n<h1>Settings</h1>\n</body>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Dark mode on"
+    },
+    {
+     "in": "",
+     "out": "Dark mode off",
+     "files": {
+      "index.html": "<body class=\"dark\">\n<h1>Settings</h1>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dark mode off",
+     "files": {
+      "index.html": "<body class=\"big dark\">\n<p>Hello</p>\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dark mode on",
+     "files": {
+      "index.html": "<body class=\"big\">\n\n</body>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dark mode on",
+     "files": {
+      "index.html": "<body class=\"darker\">\n<p>Not the same class</p>\n</body>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The body had no class, so toggle adds dark: on."
+    },
+    {
+     "test": 1,
+     "why": "The body was dark, so toggle removes it: off, and class is now empty."
+    },
+    {
+     "test": 2,
+     "why": "Only dark is removed; big stays."
+    }
+   ],
+   "hints": {
+    "idea": "toggle adds the class if it is missing and removes it if it is there.",
+    "approach": "document.body.classList.toggle(\"dark\") gives true when dark is now on.",
+    "outline": "Toggle dark on document.body and keep what it gives. If true print Dark mode on, else Dark mode off."
+   },
+   "tutorial": {
+    "steps": [
+     "document.body is the body element.",
+     "const on = document.body.classList.toggle(\"dark\");",
+     "on is true or false: pick the line with if or ? :."
+    ],
+    "why": "One change. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Changing className = \"dark\".",
+    "why": "That wipes out every other class, like big. classList.toggle changes only dark."
+   },
+   "solution": {
+    "javascript": "const on = document.body.classList.toggle(\"dark\");\nconsole.log(on ? \"Dark mode on\" : \"Dark mode off\");\n"
+   },
+   "starter": {
+    "javascript": "// Switch the class dark on the body, then print on or off\n"
+   }
+  },
+  {
+   "id": "js-12-3-q4",
+   "display": "12.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Read the list",
+   "prompt": "Print the text of each li on the page, one per line, numbered from 1 with a dot and a space, like 1. Rice. If the page has no li, print Empty list.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<ul>\n  <li>Rice</li>\n  <li>Dal</li>\n  <li>Curd</li>\n</ul>\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1. Rice\n2. Dal\n3. Curd"
+    },
+    {
+     "in": "",
+     "out": "1. Board the bus",
+     "files": {
+      "index.html": "<ol>\n  <li>Board the bus</li>\n</ol>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Empty list",
+     "files": {
+      "index.html": "<p>Nothing to buy</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Hot tea\n2. ",
+     "files": {
+      "index.html": "<ul>\n  <li><b>Hot</b> tea</li>\n  <li></li>\n</ul>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. A\n2. B",
+     "files": {
+      "index.html": "<ul>\n  <li>A</li>\n</ul>\n<ul>\n  <li>B</li>\n</ul>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three items, in page order."
+    },
+    {
+     "test": 1,
+     "why": "One item: its whole text, spaces included."
+    },
+    {
+     "test": 2,
+     "why": "No li at all: Empty list."
+    }
+   ],
+   "hints": {
+    "idea": "textContent reads all the text inside an element.",
+    "approach": "querySelectorAll(\"li\") and a for loop with an index.",
+    "outline": "Select the li elements. If there are none print Empty list. Else print i + 1, a dot and items[i].textContent for each."
+   },
+   "tutorial": {
+    "steps": [
+     "items[i].textContent is the text of item i.",
+     "Text inside a tag in the item, like <b>Hot</b>, is part of its textContent.",
+     "An empty li gives an empty text."
+    ],
+    "why": "One look at each item. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const items = document.querySelectorAll(\"li\");\nif (items.length === 0) {\n  console.log(\"Empty list\");\n}\nfor (let i = 0; i < items.length; i++) {\n  console.log(`${i + 1}. ${items[i].textContent}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const items = document.querySelectorAll(\"li\");\n// Print each item's text, numbered, or Empty list\n"
+   }
+  },
+  {
+   "id": "js-12-3-q5",
+   "display": "12.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Item count",
+   "prompt": "The page has a list of li items and a <span id=\"count\">. Write how many li items there are into the span's text: 3 items, 1 item (one item) or No items. When there are no items, also add the class empty to the span.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<ul>\n  <li>Pen</li>\n  <li>Book</li>\n  <li>Bag</li>\n</ul>\n<p>Cart: <span id=\"count\">?</span></p>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li>Pen</li>\n  <li>Book</li>\n  <li>Bag</li>\n</ul>\n<p>\n  Cart:\n  <span id=\"count\">3 items</span>\n</p>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li>Ticket</li>\n</ul>\n<span id=\"count\">1 item</span>",
+     "files": {
+      "index.html": "<ul>\n  <li>Ticket</li>\n</ul>\n<span id=\"count\"></span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul></ul>\n<span id=\"count\" class=\"empty\">No items</span>",
+     "files": {
+      "index.html": "<ul></ul>\n<span id=\"count\">5 items</span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<span id=\"count\" class=\"badge empty\">No items</span>",
+     "files": {
+      "index.html": "<span id=\"count\" class=\"badge\">?</span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ol>\n  <li>a</li>\n  <li>b</li>\n</ol>\n<ul>\n  <li>c</li>\n</ul>\n<span id=\"count\" class=\"badge\">3 items</span>",
+     "files": {
+      "index.html": "<ol>\n  <li>a</li>\n  <li>b</li>\n</ol>\n<ul>\n  <li>c</li>\n</ul>\n<span id=\"count\" class=\"badge\">0</span>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three li items: the span now says 3 items."
+    },
+    {
+     "test": 1,
+     "why": "Exactly one: 1 item, without the s."
+    },
+    {
+     "test": 2,
+     "why": "An empty list: No items, and the span gets class=\"empty\"."
+    }
+   ],
+   "hints": {
+    "idea": "Count with querySelectorAll, then choose one of three texts.",
+    "approach": ".length, an if / else if / else, textContent and classList.add.",
+    "outline": "Count the li items. If 0: set the text to No items and add the class empty. Else if 1: 1 item. Else: the count and items."
+   },
+   "tutorial": {
+    "steps": [
+     "const n = document.querySelectorAll(\"li\").length;",
+     "Three cases: 0, 1 and more.",
+     "classList.add(\"empty\") keeps a class that is already there, like badge."
+    ],
+    "why": "One search of the page. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const n = document.querySelectorAll(\"li\").length;\nconst count = document.getElementById(\"count\");\nif (n === 0) {\n  count.textContent = \"No items\";\n  count.classList.add(\"empty\");\n} else if (n === 1) {\n  count.textContent = \"1 item\";\n} else {\n  count.textContent = `${n} items`;\n}\n"
+   },
+   "starter": {
+    "javascript": "const count = document.getElementById(\"count\");\n// Count the li items and write the count into the span\n"
+   }
+  },
+  {
+   "id": "js-12-3-q6",
+   "display": "12.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Pass or fail",
+   "prompt": "Each student is an <li class=\"student pending\"> whose text is a name and marks, like Asha 82. For each one, remove the class pending and add pass if the marks are 35 or more, else fail. Then print Pass:, the number passed, a comma, Fail: and the number failed, like Pass: 2, Fail: 1.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<ul>\n  <li class=\"student pending\">Asha 82</li>\n  <li class=\"student pending\">Ravi 28</li>\n  <li class=\"student pending\">Priya 35</li>\n</ul>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "Pass: 2, Fail: 1\n--- index.html ---\n<ul>\n  <li class=\"student pass\">Asha 82</li>\n  <li class=\"student fail\">Ravi 28</li>\n  <li class=\"student pass\">Priya 35</li>\n</ul>"
+    },
+    {
+     "in": "",
+     "out": "Pass: 0, Fail: 1\n--- index.html ---\n<ul>\n  <li class=\"student fail\">Kiran 34</li>\n</ul>",
+     "files": {
+      "index.html": "<ul>\n  <li class=\"student pending\">Kiran 34</li>\n</ul>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pass: 0, Fail: 0\n--- index.html ---\n<ul></ul>",
+     "files": {
+      "index.html": "<ul></ul>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pass: 1, Fail: 1\n--- index.html ---\n<ul>\n  <li class=\"student pass\">Meena 100</li>\n  <li class=\"student fail\">Anil 0</li>\n</ul>",
+     "files": {
+      "index.html": "<ul>\n  <li class=\"student pending\">Meena 100</li>\n  <li class=\"student\">Anil 0</li>\n</ul>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pass: 3, Fail: 1\n--- index.html ---\n<ol>\n  <li class=\"student pass\">Sita 50</li>\n  <li class=\"student pass\">Gopi 49</li>\n  <li class=\"student fail\">Lata 1</li>\n  <li class=\"student pass\">Bala 99</li>\n</ol>",
+     "files": {
+      "index.html": "<ol>\n  <li class=\"student pending\">Sita 50</li>\n  <li class=\"student pending\">Gopi 49</li>\n  <li class=\"student pending\">Lata 1</li>\n  <li class=\"student pending\">Bala 99</li>\n</ol>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "82 and 35 pass (35 is enough), 28 fails."
+    },
+    {
+     "test": 1,
+     "why": "34 is one short: fail."
+    },
+    {
+     "test": 2,
+     "why": "No students: Pass: 0, Fail: 0, and the page is unchanged."
+    }
+   ],
+   "hints": {
+    "idea": "The marks are the second word of the text.",
+    "approach": "textContent.split(\" \"), Number(), classList.remove and classList.add.",
+    "outline": "Select .student. For each: split its text, take the marks. Remove pending. If marks >= 35 add pass and count it, else add fail and count it. Print the two counts."
+   },
+   "tutorial": {
+    "steps": [
+     "li.textContent.split(\" \")[1] is the marks as text.",
+     "remove does nothing if the class is not there.",
+     "Two counters for the last line."
+    ],
+    "why": "One look at each student. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const students = document.querySelectorAll(\".student\");\nlet passed = 0;\nlet failed = 0;\nfor (const li of students) {\n  const marks = Number(li.textContent.split(\" \")[1]);\n  li.classList.remove(\"pending\");\n  if (marks >= 35) {\n    li.classList.add(\"pass\");\n    passed++;\n  } else {\n    li.classList.add(\"fail\");\n    failed++;\n  }\n}\nconsole.log(`Pass: ${passed}, Fail: ${failed}`);\n"
+   },
+   "starter": {
+    "javascript": "const students = document.querySelectorAll(\".student\");\n// Mark each student pass or fail, then print the counts\n"
+   }
+  },
+  {
+   "id": "js-12-3-q7",
+   "display": "12.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Safe message preview",
+   "prompt": "The page has a field #msg, a <p id=\"preview\"> and a <span id=\"size\">. Show the typed message in the preview exactly as typed, as plain text (so tags someone types are shown, not used), and write its length into the span as Length: and the number, like Length: 12. If the field is empty, the preview says Nothing typed, gets the class empty, and the span says Length: 0.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"msg\" value=\"See you at 5\">\n<p id=\"preview\"></p>\n<span id=\"size\"></span>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "--- index.html ---\n<input id=\"msg\" value=\"See you at 5\">\n<p id=\"preview\">See you at 5</p>\n<span id=\"size\">Length: 12</span>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<input id=\"msg\" value=\"&lt;b&gt;Free&lt;/b&gt; pizza\">\n<p id=\"preview\">&lt;b&gt;Free&lt;/b&gt; pizza</p>\n<span id=\"size\">Length: 17</span>",
+     "files": {
+      "index.html": "<input id=\"msg\" value=\"<b>Free</b> pizza\">\n<p id=\"preview\">old</p>\n<span id=\"size\"></span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<input id=\"msg\" value=\"\">\n<p id=\"preview\" class=\"empty\">Nothing typed</p>\n<span id=\"size\">Length: 0</span>",
+     "files": {
+      "index.html": "<input id=\"msg\" value=\"\">\n<p id=\"preview\">old</p>\n<span id=\"size\">Length: 9</span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<input id=\"msg\" value=\"A\">\n<p id=\"preview\" class=\"box\">A</p>\n<span id=\"size\">Length: 1</span>",
+     "files": {
+      "index.html": "<input id=\"msg\" value=\"A\">\n<p id=\"preview\" class=\"box\"></p>\n<span id=\"size\"></span>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<input id=\"msg\" value=\"&lt;img src=x&gt;\">\n<p id=\"preview\">&lt;img src=x&gt;</p>\n<span id=\"size\">Length: 11</span>",
+     "files": {
+      "index.html": "<input id=\"msg\" value=\"<img src=x>\">\n<p id=\"preview\"></p>\n<span id=\"size\"></span>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The text goes in as typed; it has 12 characters."
+    },
+    {
+     "test": 1,
+     "why": "The b tags stay text (shown as &lt;b&gt; in the page lines), not a bold element."
+    },
+    {
+     "test": 2,
+     "why": "Empty field: Nothing typed, the class empty and Length: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Typed text belongs in textContent, never in innerHTML.",
+    "approach": "value of the field, textContent of the preview and the span, .length, classList.add.",
+    "outline": "Read the message. If it is empty: preview text Nothing typed and add class empty. Else preview text is the message. Set the span text to Length: and the length."
+   },
+   "tutorial": {
+    "steps": [
+     "textContent shows < and > as plain characters.",
+     "The page lines write them as &lt; and &gt;: that is how HTML writes a plain <.",
+     "msg.length counts every character, spaces too."
+    ],
+    "why": "Three elements found. O(n) time and O(1) memory, for n elements on the page."
+   },
+   "mistake": {
+    "text": "preview.innerHTML = msg;",
+    "why": "Then <b>Free</b> becomes a real bold element, and someone could add any element to your page. Use textContent."
+   },
+   "solution": {
+    "javascript": "const msg = document.getElementById(\"msg\").value;\nconst preview = document.getElementById(\"preview\");\nif (msg === \"\") {\n  preview.textContent = \"Nothing typed\";\n  preview.classList.add(\"empty\");\n} else {\n  preview.textContent = msg;\n}\ndocument.getElementById(\"size\").textContent = `Length: ${msg.length}`;\n"
+   },
+   "starter": {
+    "javascript": "const msg = document.getElementById(\"msg\").value;\n// Show the message as plain text and write its length\n"
+   }
+  },
+  {
+   "id": "js-12-3-q8",
+   "display": "12.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Photo labels",
+   "prompt": "The page has <img class=\"photo\"> elements, each with a data-name attribute like data-name=\"asha\". For each one, set its src attribute to the name and .jpg (asha.jpg) and its alt attribute to Photo of and the name (Photo of asha). Then print how many photos are ready, like 3 photos ready (1 photo ready for one).",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<img class=\"photo\" data-name=\"asha\">\n<img class=\"photo\" data-name=\"ravi\">\n<img class=\"photo\" data-name=\"priya\">\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "3 photos ready\n--- index.html ---\n<img class=\"photo\" data-name=\"asha\" src=\"asha.jpg\" alt=\"Photo of asha\">\n<img class=\"photo\" data-name=\"ravi\" src=\"ravi.jpg\" alt=\"Photo of ravi\">\n<img class=\"photo\" data-name=\"priya\" src=\"priya.jpg\" alt=\"Photo of priya\">"
+    },
+    {
+     "in": "",
+     "out": "1 photo ready\n--- index.html ---\n<div>\n  <img class=\"photo\" data-name=\"kiran\" src=\"kiran.jpg\" alt=\"Photo of kiran\">\n</div>",
+     "files": {
+      "index.html": "<div>\n  <img class=\"photo\" data-name=\"kiran\" src=\"old.png\">\n</div>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0 photos ready\n--- index.html ---\n<p>No photos yet</p>",
+     "files": {
+      "index.html": "<p>No photos yet</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 photo ready\n--- index.html ---\n<img class=\"photo\" data-name=\"meena\" src=\"meena.jpg\" alt=\"Photo of meena\">\n<img class=\"logo\" data-name=\"nm7\">",
+     "files": {
+      "index.html": "<img class=\"photo\" data-name=\"meena\">\n<img class=\"logo\" data-name=\"nm7\">\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2 photos ready\n--- index.html ---\n<img class=\"photo\" data-name=\"a\" src=\"a.jpg\" alt=\"Photo of a\">\n<img class=\"photo\" data-name=\"b\" src=\"b.jpg\" alt=\"Photo of b\">",
+     "files": {
+      "index.html": "<img class=\"photo\" data-name=\"a\">\n<img class=\"photo\" data-name=\"b\">\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each image gets its own src and alt from its data-name."
+    },
+    {
+     "test": 1,
+     "why": "An old src is replaced; one photo, so 1 photo ready."
+    },
+    {
+     "test": 2,
+     "why": "No photos: 0 photos ready, nothing changes."
+    }
+   ],
+   "hints": {
+    "idea": "getAttribute reads data-name; setAttribute writes src and alt.",
+    "approach": "querySelectorAll(\".photo\"), a for...of loop, setAttribute twice each.",
+    "outline": "Select the photos. For each: read its name, set src to name.jpg and alt to Photo of name. Print the count with photo or photos."
+   },
+   "tutorial": {
+    "steps": [
+     "const name = img.getAttribute(\"data-name\");",
+     "img.setAttribute(\"src\", `${name}.jpg`);",
+     "img.setAttribute(\"alt\", `Photo of ${name}`);",
+     "One photo takes the word photo, any other count photos."
+    ],
+    "why": "One look at each image. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const photos = document.querySelectorAll(\".photo\");\nfor (const img of photos) {\n  const name = img.getAttribute(\"data-name\");\n  img.setAttribute(\"src\", `${name}.jpg`);\n  img.setAttribute(\"alt\", `Photo of ${name}`);\n}\nconst word = photos.length === 1 ? \"photo\" : \"photos\";\nconsole.log(`${photos.length} ${word} ready`);\n"
+   },
+   "starter": {
+    "javascript": "const photos = document.querySelectorAll(\".photo\");\n// Set src and alt for each photo, then print how many are ready\n"
+   }
+  },
+  {
+   "id": "js-12-3-q9",
+   "display": "12.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Price list highlights",
+   "prompt": "Each item is an <li class=\"item\"> whose text is a name and a price, like Rice 60. Add the class costly to the most expensive item and set the style.color of the cheapest to green (the first one, if prices are equal). Then set the innerHTML of <p id=\"summary\"> to <b>Total:</b>, a space, the sum of the prices and rupees, like <b>Total:</b> 170 rupees. If there are no items, set the summary's text to No items instead.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<ul>\n  <li class=\"item\">Rice 60</li>\n  <li class=\"item\">Oil 155</li>\n  <li class=\"item\">Salt 20</li>\n</ul>\n<p id=\"summary\"></p>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li class=\"item\">Rice 60</li>\n  <li class=\"item costly\">Oil 155</li>\n  <li class=\"item\" style=\"color: green;\">Salt 20</li>\n</ul>\n<p id=\"summary\">\n  <b>Total:</b>\n  235 rupees\n</p>"
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li class=\"item costly\" style=\"color: green;\">Pen 10</li>\n</ul>\n<p id=\"summary\">\n  <b>Total:</b>\n  10 rupees\n</p>",
+     "files": {
+      "index.html": "<ul>\n  <li class=\"item\">Pen 10</li>\n</ul>\n<p id=\"summary\">old</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul></ul>\n<p id=\"summary\">No items</p>",
+     "files": {
+      "index.html": "<ul></ul>\n<p id=\"summary\">old</p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li class=\"item costly\" style=\"color: green;\">Tea 40</li>\n  <li class=\"item\">Milk 40</li>\n</ul>\n<p id=\"summary\">\n  <b>Total:</b>\n  80 rupees\n</p>",
+     "files": {
+      "index.html": "<ul>\n  <li class=\"item\">Tea 40</li>\n  <li class=\"item\">Milk 40</li>\n</ul>\n<p id=\"summary\"></p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "--- index.html ---\n<ul>\n  <li class=\"item new costly\">Phone 12999</li>\n  <li class=\"item\" style=\"color: green;\">Cover 199</li>\n  <li class=\"item\">Cable 199</li>\n  <li class=\"item\">Charger 999</li>\n</ul>\n<p id=\"summary\">\n  <b>Total:</b>\n  14396 rupees\n</p>",
+     "files": {
+      "index.html": "<ul>\n  <li class=\"item new\">Phone 12999</li>\n  <li class=\"item\">Cover 199</li>\n  <li class=\"item\">Cable 199</li>\n  <li class=\"item\">Charger 999</li>\n</ul>\n<p id=\"summary\"></p>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Oil (155) is the most expensive and Salt (20) the cheapest; the total is 235."
+    },
+    {
+     "test": 1,
+     "why": "One item is both the most expensive and the cheapest."
+    },
+    {
+     "test": 2,
+     "why": "No items: the summary says No items."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the most expensive and the cheapest element as you go, then change them after the loop.",
+    "approach": "textContent.split(\" \"), two element variables, classList.add, style.color and innerHTML.",
+    "outline": "Select the items; if none, set the summary text. Else start both best and cheap at items[0]. For each item add its price to the total; if its price is bigger than best's, it is the new best; if smaller than cheap's, the new cheap. Change both, then set the summary."
+   },
+   "tutorial": {
+    "steps": [
+     "A helper const priceOf = (li) => Number(li.textContent.split(\" \")[1]); saves repeating the split.",
+     "Use > and < (not >= and <=) so the first of equal prices stays.",
+     "innerHTML is fine here: the HTML is your own text, not something a person typed."
+    ],
+    "why": "One look at each item. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const items = document.querySelectorAll(\".item\");\nconst summary = document.getElementById(\"summary\");\nconst priceOf = (li) => Number(li.textContent.split(\" \")[1]);\nif (items.length === 0) {\n  summary.textContent = \"No items\";\n} else {\n  let best = items[0];\n  let cheap = items[0];\n  let total = 0;\n  for (const li of items) {\n    total += priceOf(li);\n    if (priceOf(li) > priceOf(best)) {\n      best = li;\n    }\n    if (priceOf(li) < priceOf(cheap)) {\n      cheap = li;\n    }\n  }\n  best.classList.add(\"costly\");\n  cheap.style.color = \"green\";\n  summary.innerHTML = `<b>Total:</b> ${total} rupees`;\n}\n"
+   },
+   "starter": {
+    "javascript": "const items = document.querySelectorAll(\".item\");\nconst summary = document.getElementById(\"summary\");\n// Mark the most expensive and the cheapest, then write the total\n"
+   }
+  },
+  {
+   "id": "js-12-3-q10",
+   "display": "12.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Scoreboard",
+   "prompt": "The list <ol id=\"board\"> holds teams as <li> items whose text is a team and a score, like Lions 42. Rebuild the list with innerHTML so the teams are in order of score, highest first (teams with equal scores keep their page order), each as <li>1. Lions - 42</li> with its place number. Then add the class top to the first li of the new list and print Leader: and that team. If the list is empty, print No teams and change nothing.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<h2>Kabaddi</h2>\n<ol id=\"board\">\n  <li>Tigers 30</li>\n  <li>Lions 42</li>\n  <li>Eagles 35</li>\n</ol>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "Leader: Lions\n--- index.html ---\n<h2>Kabaddi</h2>\n<ol id=\"board\">\n  <li class=\"top\">1. Lions - 42</li>\n  <li>2. Eagles - 35</li>\n  <li>3. Tigers - 30</li>\n</ol>"
+    },
+    {
+     "in": "",
+     "out": "Leader: Kings\n--- index.html ---\n<ol id=\"board\">\n  <li class=\"top\">1. Kings - 10</li>\n</ol>",
+     "files": {
+      "index.html": "<ol id=\"board\">\n  <li>Kings 10</li>\n</ol>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No teams\n--- index.html ---\n<ol id=\"board\"></ol>",
+     "files": {
+      "index.html": "<ol id=\"board\"></ol>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Leader: Green\n--- index.html ---\n<ol id=\"board\">\n  <li class=\"top\">1. Green - 25</li>\n  <li>2. Red - 20</li>\n  <li>3. Blue - 20</li>\n</ol>",
+     "files": {
+      "index.html": "<ol id=\"board\">\n  <li>Red 20</li>\n  <li>Blue 20</li>\n  <li>Green 25</li>\n</ol>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Leader: B\n--- index.html ---\n<ol id=\"board\">\n  <li class=\"top\">1. B - 100</li>\n  <li>2. E - 100</li>\n  <li>3. D - 99</li>\n  <li>4. C - 7</li>\n  <li>5. A - 0</li>\n</ol>",
+     "files": {
+      "index.html": "<ol id=\"board\">\n  <li>A 0</li>\n  <li>B 100</li>\n  <li>C 7</li>\n  <li>D 99</li>\n  <li>E 100</li>\n</ol>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "42, 35, 30: Lions first, then Eagles, then Tigers; Lions get the class top."
+    },
+    {
+     "test": 1,
+     "why": "One team is the leader."
+    },
+    {
+     "test": 2,
+     "why": "An empty board: No teams, and the page stays the same."
+    }
+   ],
+   "hints": {
+    "idea": "Read the teams into an array of objects, sort it, then build one long HTML text.",
+    "approach": "textContent.split(\" \"), sort with (a, b) => b.score - a.score, a loop that adds <li> texts, innerHTML, then querySelector(\"#board li\").",
+    "outline": "Read each li into { name, score }. If none, print No teams. Else sort by score, highest first. Build the html text with the place numbers. Set board.innerHTML. Add class top to the first li. Print Leader:."
+   },
+   "tutorial": {
+    "steps": [
+     "teams.push({ name: parts[0], score: Number(parts[1]) });",
+     "teams.sort((a, b) => b.score - a.score); keeps equal scores in their old order.",
+     "html += `<li>${i + 1}. ${t.name} - ${t.score}</li>`; for each team.",
+     "After innerHTML, the old li elements are gone: select the new first one."
+    ],
+    "why": "Sorting the n teams is the slowest part. O(n log n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Keeping the first li from before the rebuild and adding top to it.",
+    "why": "innerHTML made new elements; the old li is no longer on the page, so the class goes nowhere you can see."
+   },
+   "solution": {
+    "javascript": "const board = document.getElementById(\"board\");\nconst teams = [];\nfor (const li of board.querySelectorAll(\"li\")) {\n  const parts = li.textContent.split(\" \");\n  teams.push({ name: parts[0], score: Number(parts[1]) });\n}\nif (teams.length === 0) {\n  console.log(\"No teams\");\n} else {\n  teams.sort((a, b) => b.score - a.score);\n  let html = \"\";\n  for (let i = 0; i < teams.length; i++) {\n    html += `<li>${i + 1}. ${teams[i].name} - ${teams[i].score}</li>`;\n  }\n  board.innerHTML = html;\n  document.querySelector(\"#board li\").classList.add(\"top\");\n  console.log(`Leader: ${teams[0].name}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "const board = document.getElementById(\"board\");\n// Read the teams, sort them, rebuild the list, mark the leader\n"
+   }
+  },
+  {
+   "id": "js-12-3-q11",
+   "display": "Assignment 12.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Result card",
+   "prompt": "The page has <input id=\"name\">, <h2 id=\"heading\">, subjects as <li class=\"sub\"> whose text is the mark (out of 100), <p id=\"total\"> and <p id=\"grade\">. Set the heading to Result:, a space and the name. Colour each mark below 35 red (style.color) and add the class fail to it. Set #total to Total:, the sum, / and 100 times the number of subjects, like Total: 245 / 300. The grade, from the percentage of the total, is A (75 or more), B (60 or more), C (35 or more), else F; any failed subject makes it F. Set #grade's text to Grade:, a space and the grade, and add the class grade-A (or grade-B ...). Print one line, like Asha: 245 / 300, grade A.",
+   "type": "program",
+   "web": true,
+   "files": {
+    "index.html": "<input id=\"name\" value=\"Asha\">\n<h2 id=\"heading\"></h2>\n<ul>\n  <li class=\"sub\">80</li>\n  <li class=\"sub\">75</li>\n  <li class=\"sub\">90</li>\n</ul>\n<p id=\"total\"></p>\n<p id=\"grade\"></p>\n"
+   },
+   "outFile": "index.html",
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha: 245 / 300, grade A\n--- index.html ---\n<input id=\"name\" value=\"Asha\">\n<h2 id=\"heading\">Result: Asha</h2>\n<ul>\n  <li class=\"sub\">80</li>\n  <li class=\"sub\">75</li>\n  <li class=\"sub\">90</li>\n</ul>\n<p id=\"total\">Total: 245 / 300</p>\n<p id=\"grade\" class=\"grade-A\">Grade: A</p>"
+    },
+    {
+     "in": "",
+     "out": "Ravi: 120 / 200, grade F\n--- index.html ---\n<input id=\"name\" value=\"Ravi\">\n<h2 id=\"heading\">Result: Ravi</h2>\n<ul>\n  <li class=\"sub\">90</li>\n  <li class=\"sub fail\" style=\"color: red;\">30</li>\n</ul>\n<p id=\"total\">Total: 120 / 200</p>\n<p id=\"grade\" class=\"grade-F\">Grade: F</p>",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Ravi\">\n<h2 id=\"heading\"></h2>\n<ul>\n  <li class=\"sub\">90</li>\n  <li class=\"sub\">30</li>\n</ul>\n<p id=\"total\"></p>\n<p id=\"grade\"></p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Priya: 240 / 400, grade B\n--- index.html ---\n<input id=\"name\" value=\"Priya\">\n<h2 id=\"heading\">Result: Priya</h2>\n<ul>\n  <li class=\"sub\">60</li>\n  <li class=\"sub\">60</li>\n  <li class=\"sub\">59</li>\n  <li class=\"sub\">61</li>\n</ul>\n<p id=\"total\">Total: 240 / 400</p>\n<p id=\"grade\" class=\"grade-B\">Grade: B</p>",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Priya\">\n<h2 id=\"heading\">Old</h2>\n<ul>\n  <li class=\"sub\">60</li>\n  <li class=\"sub\">60</li>\n  <li class=\"sub\">59</li>\n  <li class=\"sub\">61</li>\n</ul>\n<p id=\"total\"></p>\n<p id=\"grade\"></p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kiran: 35 / 100, grade C\n--- index.html ---\n<input id=\"name\" value=\"Kiran\">\n<h2 id=\"heading\">Result: Kiran</h2>\n<ul>\n  <li class=\"sub\">35</li>\n</ul>\n<p id=\"total\">Total: 35 / 100</p>\n<p id=\"grade\" class=\"big grade-C\">Grade: C</p>",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Kiran\">\n<h2 id=\"heading\"></h2>\n<ul>\n  <li class=\"sub\">35</li>\n</ul>\n<p id=\"total\"></p>\n<p id=\"grade\" class=\"big\"></p>\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Meena: 134 / 300, grade F\n--- index.html ---\n<input id=\"name\" value=\"Meena\">\n<h2 id=\"heading\">Result: Meena</h2>\n<ul>\n  <li class=\"sub fail\" style=\"color: red;\">0</li>\n  <li class=\"sub\">100</li>\n  <li class=\"sub fail\" style=\"color: red;\">34</li>\n</ul>\n<p id=\"total\">Total: 134 / 300</p>\n<p id=\"grade\" class=\"grade-F\">Grade: F</p>",
+     "files": {
+      "index.html": "<input id=\"name\" value=\"Meena\">\n<h2 id=\"heading\"></h2>\n<ul>\n  <li class=\"sub\">0</li>\n  <li class=\"sub\">100</li>\n  <li class=\"sub\">34</li>\n</ul>\n<p id=\"total\"></p>\n<p id=\"grade\"></p>\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "245 of 300 is 81.6 percent: A. No mark is below 35."
+    },
+    {
+     "test": 1,
+     "why": "120 of 200 is 60 percent, a B, but 30 is a fail, so the grade is F and that mark turns red."
+    },
+    {
+     "test": 2,
+     "why": "240 of 400 is exactly 60 percent: B."
+    }
+   ],
+   "hints": {
+    "idea": "Work through the marks once: add them up, mark the failed ones and remember if any failed.",
+    "approach": "textContent for reading and writing, style.color and classList.add for the failed marks and the grade.",
+    "outline": "Read the name and set the heading. For each .sub: Number its text, add it to the total, and if below 35 colour it red, add fail and set a flag. Work out the most marks, the percent and the grade. Set #total and #grade, add the grade class, print the line."
+   },
+   "tutorial": {
+    "steps": [
+     "const most = 100 * subs.length; is the total possible.",
+     "const percent = total * 100 / most;",
+     "Start with F; only when nothing failed, an else if chain picks A, B or C.",
+     "classList.add(`grade-${grade}`) adds grade-A, grade-B ..."
+    ],
+    "why": "One look at each subject. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const name = document.getElementById(\"name\").value;\ndocument.getElementById(\"heading\").textContent = `Result: ${name}`;\nconst subs = document.querySelectorAll(\".sub\");\nlet total = 0;\nlet failed = false;\nfor (const li of subs) {\n  const mark = Number(li.textContent);\n  total += mark;\n  if (mark < 35) {\n    li.style.color = \"red\";\n    li.classList.add(\"fail\");\n    failed = true;\n  }\n}\nconst most = 100 * subs.length;\nconst percent = total * 100 / most;\nlet grade = \"F\";\nif (!failed) {\n  if (percent >= 75) {\n    grade = \"A\";\n  } else if (percent >= 60) {\n    grade = \"B\";\n  } else if (percent >= 35) {\n    grade = \"C\";\n  }\n}\ndocument.getElementById(\"total\").textContent = `Total: ${total} / ${most}`;\nconst gradeBox = document.getElementById(\"grade\");\ngradeBox.textContent = `Grade: ${grade}`;\ngradeBox.classList.add(`grade-${grade}`);\nconsole.log(`${name}: ${total} / ${most}, grade ${grade}`);\n"
+   },
+   "starter": {
+    "javascript": "const name = document.getElementById(\"name\").value;\nconst subs = document.querySelectorAll(\".sub\");\n// Fill the heading, mark failed subjects, write the total and the grade\n"
+   }
+  }
+ ]
+}

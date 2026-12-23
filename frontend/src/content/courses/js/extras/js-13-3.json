@@ -1,0 +1,94 @@
+{
+ "lesson": "js-13-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Mark a function async to use await inside it; it then always returns a promise.",
+   "const v = await p; waits for the promise p and gives its value.",
+   "await pauses only its own async function; the rest of the program goes on.",
+   "A throw inside an async function breaks its promise; await turns it back into an error for try and catch.",
+   "Several waits one after another add up; Promise.all([...]) with one await waits for them together."
+  ],
+  "syntax": [
+   {
+    "code": "const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nasync function boilMilk() {\n  console.log(\"Milk on the stove\");\n  await wait(2000);\n  console.log(\"Milk boiled\");\n}\nboilMilk();\nconsole.log(\"Cutting fruit\");",
+    "note": "Shows Milk on the stove, Cutting fruit, then Milk boiled: await pauses only boilMilk, not the rest of the program."
+   },
+   {
+    "code": "async function price(item) {\n  return item === \"pen\" ? 10 : 50;\n}\nconst p = await price(\"pen\");\nconsole.log(p);",
+    "note": "Shows 10. The async function's return value comes in a promise; await takes it out."
+   },
+   {
+    "code": "async function openLocker(code) {\n  if (code !== 4321) {\n    throw new Error(\"Locker stays shut\");\n  }\n  return \"Locker open\";\n}\ntry {\n  console.log(await openLocker(1111));\n} catch (err) {\n  console.log(err.message);\n}",
+    "note": "Shows Locker stays shut. The throw breaks the promise; await throws that error and catch gets it."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "const x = getData(); without await.",
+    "fix": "x is a promise, not the value. Write const x = await getData();"
+   },
+   {
+    "mistake": "Using await inside a function that is not async.",
+    "fix": "That is a SyntaxError. Mark the function async (or use await at the top of the program)."
+   },
+   {
+    "mistake": "Awaiting something that may fail with no try around it.",
+    "fix": "A broken promise then stops the program with its error. Put the await inside try { } catch (err) { }."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "async function f() { return 7; } What does calling f() give back?",
+   "options": [
+    "7",
+    "A promise kept with 7",
+    "undefined",
+    "An error"
+   ],
+   "answer": 1,
+   "explain": "An async function always returns a promise; return 7 keeps it with 7. await f() would give 7."
+  },
+  {
+   "q": "const x = await Promise.resolve(\"Asha\"); console.log(x); What is shown?",
+   "options": [
+    "Promise { 'Asha' }",
+    "Asha",
+    "undefined"
+   ],
+   "answer": 1,
+   "explain": "await takes the value out of the promise, so x is the text Asha."
+  },
+  {
+   "q": "Where can you write await?",
+   "options": [
+    "Inside an async function, or at the top of the program",
+    "Inside any function at all",
+    "Only inside a then function"
+   ],
+   "answer": 0,
+   "explain": "await works in async functions and at the top level. In a normal function it is a SyntaxError."
+  },
+  {
+   "q": "await p, where p is broken with new Error(\"Late\"). What happens?",
+   "options": [
+    "await gives undefined",
+    "The program waits for ever",
+    "The error is quietly ignored",
+    "await throws the error, and catch (err) gets Late in err.message"
+   ],
+   "answer": 3,
+   "explain": "A broken promise makes await throw its error; try and catch around it can handle it."
+  },
+  {
+   "q": "wait(ms) is the timer promise from this lesson. async function slow() { await wait(1000); console.log(\"B\"); } slow(); console.log(\"A\"); What is shown?",
+   "options": [
+    "B, then A",
+    "A, then B",
+    "Only A"
+   ],
+   "answer": 1,
+   "explain": "await pauses only slow. The program goes on and prints A; B comes after 1000 ms."
+  }
+ ]
+}

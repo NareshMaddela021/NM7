@@ -1,0 +1,746 @@
+{
+ "lesson": "js-13-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A dosa counter token: on one side Your dosa will be ready, on the other Sorry, no batter left."
+  },
+  "example": "At a dosa counter the token is a promise: soon you get either your dosa or a sorry. You do not stand frozen at the counter; you sit down and are called when it is decided.",
+  "name": "a promise",
+  "definition": "An object for a value that comes later: it is either kept (resolved) with a value or broken (rejected) with an error.",
+  "usedIn": "Every slow job in JavaScript: loading data from a server, waiting for a payment to go through, a timer that must finish first."
+ },
+ "questions": [
+  {
+   "id": "js-13-2-q1",
+   "display": "13.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Pass or fail",
+   "prompt": "Read marks. Make a promise that is kept with Pass when the marks are 35 or more, and broken with new Error(\"Fail\") otherwise. Use then to print Result: and the value, catch to print Result: and the error message, and finally to print Checked.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "72\n",
+     "out": "Result: Pass\nChecked"
+    },
+    {
+     "in": "20\n",
+     "out": "Result: Fail\nChecked"
+    },
+    {
+     "in": "35\n",
+     "out": "Result: Pass\nChecked"
+    },
+    {
+     "in": "34\n",
+     "out": "Result: Fail\nChecked"
+    },
+    {
+     "in": "0\n",
+     "out": "Result: Fail\nChecked"
+    },
+    {
+     "in": "100\n",
+     "out": "Result: Pass\nChecked"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "72 is 35 or more: the promise is kept with Pass. Then finally prints Checked."
+    },
+    {
+     "test": 1,
+     "why": "20 is less than 35: the promise is broken, catch prints Result: Fail."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 35 passes."
+    }
+   ],
+   "hints": {
+    "idea": "A promise either keeps or breaks; the if decides which.",
+    "approach": "new Promise with an if inside, then .then, .catch and .finally.",
+    "outline": "Read the marks. Make the promise: resolve(\"Pass\") or reject(new Error(\"Fail\")). Chain then, catch and finally with one print each."
+   },
+   "tutorial": {
+    "steps": [
+     "reject(new Error(\"Fail\")) gives catch an error whose message is Fail.",
+     "err.message is the text inside the Error.",
+     "finally runs both times."
+    ],
+    "why": "One promise. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const marks = Number(prompt());\nconst result = new Promise((resolve, reject) => {\n  if (marks >= 35) {\n    resolve(\"Pass\");\n  } else {\n    reject(new Error(\"Fail\"));\n  }\n});\nresult\n  .then((r) => console.log(\"Result: \" + r))\n  .catch((err) => console.log(\"Result: \" + err.message))\n  .finally(() => console.log(\"Checked\"));\n"
+   },
+   "starter": {
+    "javascript": "// Read the marks and make the promise\n// Print the result with then and catch, and Checked with finally\n"
+   }
+  },
+  {
+   "id": "js-13-2-q2",
+   "display": "13.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A chain of thens",
+   "prompt": "Read a number n. Print Working... at once. Then start from Promise.resolve(n) and chain three thens: the first doubles the value, the second adds 5, the third prints Answer: and the value.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "10\n",
+     "out": "Working...\nAnswer: 25"
+    },
+    {
+     "in": "0\n",
+     "out": "Working...\nAnswer: 5"
+    },
+    {
+     "in": "-3\n",
+     "out": "Working...\nAnswer: -1"
+    },
+    {
+     "in": "1\n",
+     "out": "Working...\nAnswer: 7"
+    },
+    {
+     "in": "1000\n",
+     "out": "Working...\nAnswer: 2005"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Working... first, because then waits for the program. 10 * 2 + 5 = 25."
+    },
+    {
+     "test": 1,
+     "why": "0 * 2 + 5 = 5."
+    },
+    {
+     "test": 2,
+     "why": "-3 * 2 + 5 = -1."
+    }
+   ],
+   "hints": {
+    "idea": "Each then gets what the one before returned.",
+    "approach": "Promise.resolve(n), then arrow functions that return the new value.",
+    "outline": "Read n. Chain .then((x) => x * 2), .then((x) => x + 5), .then that prints. Print Working... after setting up the chain (it still shows first)."
+   },
+   "tutorial": {
+    "steps": [
+     "An arrow function without braces returns its value.",
+     "Working... can be the last line and still shows first.",
+     "The third then prints instead of returning."
+    ],
+    "why": "Three small steps. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nPromise.resolve(n)\n  .then((x) => x * 2)\n  .then((x) => x + 5)\n  .then((x) => console.log(\"Answer: \" + x));\nconsole.log(\"Working...\");\n"
+   },
+   "starter": {
+    "javascript": "// Read n\n// Chain: double, add 5, print the answer; print Working... too\n"
+   }
+  },
+  {
+   "id": "js-13-2-q3",
+   "display": "13.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Two orders",
+   "prompt": "Write order(item, ms): it returns a promise kept with the item after ms milliseconds. Read two lines, each an item and its milliseconds, like Idli 300. Call order for both and use then to print the item and ready. Print Orders placed at once.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Idli 300\nVada 100\n",
+     "out": "Orders placed\nVada ready\nIdli ready"
+    },
+    {
+     "in": "Tea 50\nCoffee 80\n",
+     "out": "Orders placed\nTea ready\nCoffee ready"
+    },
+    {
+     "in": "Dosa 200\nUpma 200\n",
+     "out": "Orders placed\nDosa ready\nUpma ready"
+    },
+    {
+     "in": "Poori 0\nPongal 10\n",
+     "out": "Orders placed\nPoori ready\nPongal ready"
+    },
+    {
+     "in": "Biryani 5000\nLassi 1\n",
+     "out": "Orders placed\nLassi ready\nBiryani ready"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Orders placed first; Vada (100) is ready before Idli (300)."
+    },
+    {
+     "test": 1,
+     "why": "Tea is quicker, so it comes first."
+    },
+    {
+     "test": 2,
+     "why": "Equal times: the order made first is ready first."
+    }
+   ],
+   "hints": {
+    "idea": "A function can make and return a new promise every time it is called.",
+    "approach": "new Promise with setTimeout(() => resolve(item), ms) inside order.",
+    "outline": "Write order. Read each line, split it, call order(item, Number(ms)).then(...). Print Orders placed."
+   },
+   "tutorial": {
+    "steps": [
+     "const order = (item, ms) => new Promise((resolve) => { ... });",
+     "The then function prints its value and ready.",
+     "The two orders run at the same time, so the quicker one prints first."
+    ],
+    "why": "Two promises. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const order = (item, ms) => new Promise((resolve) => {\n  setTimeout(() => resolve(item), ms);\n});\nconst a = prompt().split(\" \");\nconst b = prompt().split(\" \");\norder(a[0], Number(a[1])).then((x) => console.log(x + \" ready\"));\norder(b[0], Number(b[1])).then((x) => console.log(x + \" ready\"));\nconsole.log(\"Orders placed\");\n"
+   },
+   "starter": {
+    "javascript": "// Write order(item, ms)\n// Read the two orders, print each when it is ready, and print Orders placed\n"
+   }
+  },
+  {
+   "id": "js-13-2-q4",
+   "display": "13.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Weather report",
+   "prompt": "Write weather(city, rain): a promise that, after 300 milliseconds, is kept with the city and : sunny when rain is 0, with the city and : rainy, take an umbrella when rain is more than 0, and broken with new Error(\"No data for \" + city) when rain is less than 0. Read a city and its rain in mm. Print Asking for the weather... at once; print the kept value with then, or Sorry, and the message with catch.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Hyderabad\n0\n",
+     "out": "Asking for the weather...\nHyderabad: sunny"
+    },
+    {
+     "in": "Chennai\n12\n",
+     "out": "Asking for the weather...\nChennai: rainy, take an umbrella"
+    },
+    {
+     "in": "Shimla\n-1\n",
+     "out": "Asking for the weather...\nSorry, No data for Shimla"
+    },
+    {
+     "in": "Pune\n1\n",
+     "out": "Asking for the weather...\nPune: rainy, take an umbrella"
+    },
+    {
+     "in": "Delhi\n-50\n",
+     "out": "Asking for the weather...\nSorry, No data for Delhi"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 mm: Hyderabad: sunny after the asking line."
+    },
+    {
+     "test": 1,
+     "why": "More than 0: rainy."
+    },
+    {
+     "test": 2,
+     "why": "Less than 0 is not real data: the promise is broken and catch prints Sorry, No data for Shimla."
+    }
+   ],
+   "hints": {
+    "idea": "Decide inside the timer whether to keep or break the promise.",
+    "approach": "setTimeout inside new Promise, an else if chain with resolve and reject.",
+    "outline": "Write weather. Read the city and Number of the rain. Print the asking line. Call weather(...).then(print).catch(print the sorry line)."
+   },
+   "tutorial": {
+    "steps": [
+     "Check rain < 0 first, then rain === 0, else rainy.",
+     "catch gets the Error; print \"Sorry, \" + err.message.",
+     "The asking line can be printed before or after the call: it still comes first."
+    ],
+    "why": "One promise. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const weather = (city, rain) => new Promise((resolve, reject) => {\n  setTimeout(() => {\n    if (rain < 0) {\n      reject(new Error(\"No data for \" + city));\n    } else if (rain === 0) {\n      resolve(city + \": sunny\");\n    } else {\n      resolve(city + \": rainy, take an umbrella\");\n    }\n  }, 300);\n});\nconst city = prompt();\nconst rain = Number(prompt());\nconsole.log(\"Asking for the weather...\");\nweather(city, rain)\n  .then((report) => console.log(report))\n  .catch((err) => console.log(\"Sorry, \" + err.message));\n"
+   },
+   "starter": {
+    "javascript": "// Write weather(city, rain)\n// Read the city and the rain, then print the report or the sorry line\n"
+   }
+  },
+  {
+   "id": "js-13-2-q5",
+   "display": "13.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Marks with Promise.all",
+   "prompt": "Read n, then n lines, each a subject and its marks, like Maths 78. Write getMarks(marks, ms): a promise kept with the marks after ms milliseconds. Subject k (counting from 0) answers after (n - k) * 100 ms, so the last one answers first. Use Promise.all to print every subject with : and its marks in the input order, then Total: and the sum.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nMaths 78\nPhysics 65\nTelugu 90\n",
+     "out": "Maths: 78\nPhysics: 65\nTelugu: 90\nTotal: 233"
+    },
+    {
+     "in": "1\nEnglish 55\n",
+     "out": "English: 55\nTotal: 55"
+    },
+    {
+     "in": "2\nChemistry 0\nBiology 100\n",
+     "out": "Chemistry: 0\nBiology: 100\nTotal: 100"
+    },
+    {
+     "in": "0\n",
+     "out": "Total: 0"
+    },
+    {
+     "in": "4\nA 10\nB 20\nC 30\nD 40\n",
+     "out": "A: 10\nB: 20\nC: 30\nD: 40\nTotal: 100"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Telugu answers first, but Promise.all keeps the order of the array: Maths, Physics, Telugu. 78 + 65 + 90 = 233."
+    },
+    {
+     "test": 1,
+     "why": "One subject: its line and Total: 55."
+    },
+    {
+     "test": 2,
+     "why": "0 marks count too: Total: 100."
+    }
+   ],
+   "hints": {
+    "idea": "Promise.all gives the values in the order of the array, not the order they finish.",
+    "approach": "Push each getMarks(...) into an array, then Promise.all(array).then((all) => ...).",
+    "outline": "Read n. For each line keep the subject in an array and push getMarks(Number(marks), (n - k) * 100). Promise.all; in then print each subject with all[k], and the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the subjects in their own array, in the same order.",
+     "With n = 0, Promise.all([]) is kept at once with [] and the total is 0.",
+     "Add the marks in a loop over all."
+    ],
+    "why": "All the promises wait together. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Printing in each promise's own then.",
+    "why": "Then the lines come in the order the promises finish, last subject first. Promise.all keeps the input order."
+   },
+   "solution": {
+    "javascript": "const getMarks = (marks, ms) => new Promise((resolve) => {\n  setTimeout(() => resolve(marks), ms);\n});\nconst n = Number(prompt());\nconst subjects = [];\nconst promises = [];\nfor (let k = 0; k < n; k++) {\n  const parts = prompt().split(\" \");\n  subjects.push(parts[0]);\n  promises.push(getMarks(Number(parts[1]), (n - k) * 100));\n}\nPromise.all(promises).then((all) => {\n  let total = 0;\n  for (let k = 0; k < all.length; k++) {\n    console.log(subjects[k] + \": \" + all[k]);\n    total += all[k];\n  }\n  console.log(\"Total: \" + total);\n});\n"
+   },
+   "starter": {
+    "javascript": "// Write getMarks(marks, ms)\n// Read the subjects, make one promise each, and print them with Promise.all\n"
+   }
+  },
+  {
+   "id": "js-13-2-q6",
+   "display": "13.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Safe divide",
+   "prompt": "Write divide(a, b): a promise kept with the whole-number quotient and remainder of a divided by b, as the text a / b = q remainder r, or broken with new Error(\"Cannot divide by zero\") when b is 0. Read a and b. Print the text with then, Error: and the message with catch, and Done with finally.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "17\n5\n",
+     "out": "17 / 5 = 3 remainder 2\nDone"
+    },
+    {
+     "in": "10\n0\n",
+     "out": "Error: Cannot divide by zero\nDone"
+    },
+    {
+     "in": "20\n4\n",
+     "out": "20 / 4 = 5 remainder 0\nDone"
+    },
+    {
+     "in": "0\n7\n",
+     "out": "0 / 7 = 0 remainder 0\nDone"
+    },
+    {
+     "in": "3\n10\n",
+     "out": "3 / 10 = 0 remainder 3\nDone"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "17 = 3 * 5 + 2: 17 / 5 = 3 remainder 2, then Done."
+    },
+    {
+     "test": 1,
+     "why": "b is 0: catch prints Error: Cannot divide by zero, then Done."
+    },
+    {
+     "test": 2,
+     "why": "An exact division leaves remainder 0."
+    }
+   ],
+   "hints": {
+    "idea": "Break the promise before dividing, when b is 0.",
+    "approach": "Math.floor(a / b) and a % b inside resolve; reject with an Error.",
+    "outline": "Write divide with an if: reject when b === 0, else resolve the text. Read a and b. Chain then, catch and finally."
+   },
+   "tutorial": {
+    "steps": [
+     "Math.floor(a / b) is the whole-number quotient (for numbers 0 or more).",
+     "A template literal builds the text.",
+     "finally prints Done both times."
+    ],
+    "why": "One promise. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const divide = (a, b) => new Promise((resolve, reject) => {\n  if (b === 0) {\n    reject(new Error(\"Cannot divide by zero\"));\n  } else {\n    resolve(`${a} / ${b} = ${Math.floor(a / b)} remainder ${a % b}`);\n  }\n});\nconst a = Number(prompt());\nconst b = Number(prompt());\ndivide(a, b)\n  .then((text) => console.log(text))\n  .catch((err) => console.log(\"Error: \" + err.message))\n  .finally(() => console.log(\"Done\"));\n"
+   },
+   "starter": {
+    "javascript": "// Write divide(a, b)\n// Read a and b; print the answer or the error, then Done\n"
+   }
+  },
+  {
+   "id": "js-13-2-q7",
+   "display": "13.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Register, pay, confirm",
+   "prompt": "Write register(name): kept with the name after 100 ms. Write pay(name, wallet): after 100 ms, broken with new Error(name + \" has only Rs \" + wallet) when wallet is less than 500, else kept with wallet - 500. Read a name and the money in the wallet. Chain: register, print Registered and the name, then return pay(...); print Paid, Rs, what is left and left; then print Seat confirmed. If any step breaks, print Stopped: and the message; the steps after it are skipped.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "Asha\n800\n",
+     "out": "Registered Asha\nPaid, Rs 300 left\nSeat confirmed"
+    },
+    {
+     "in": "Ravi\n300\n",
+     "out": "Registered Ravi\nStopped: Ravi has only Rs 300"
+    },
+    {
+     "in": "Kiran\n500\n",
+     "out": "Registered Kiran\nPaid, Rs 0 left\nSeat confirmed"
+    },
+    {
+     "in": "Priya\n0\n",
+     "out": "Registered Priya\nStopped: Priya has only Rs 0"
+    },
+    {
+     "in": "Sai\n10000\n",
+     "out": "Registered Sai\nPaid, Rs 9500 left\nSeat confirmed"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Registered Asha; 800 - 500 = 300, so Paid, Rs 300 left; then Seat confirmed."
+    },
+    {
+     "test": 1,
+     "why": "Ravi registers, but 300 is less than 500: Stopped: Ravi has only Rs 300, and Seat confirmed is skipped."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 500 is enough: Rs 0 left."
+    }
+   ],
+   "hints": {
+    "idea": "A then function can return a promise; the next then waits for it.",
+    "approach": "register(name).then(...return pay(...)).then(...).then(...).catch(...).",
+    "outline": "Write both functions. Read the name and wallet. In the first then print and return pay(n, wallet). The next then prints the left money, the next Seat confirmed, and catch the Stopped line."
+   },
+   "tutorial": {
+    "steps": [
+     "return pay(n, wallet) inside the first then links the two steps.",
+     "When pay breaks its promise, every then after it is skipped and catch runs.",
+     "Use braces in the first then: it prints and returns."
+    ],
+    "why": "Three steps one after another. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Calling pay(n, wallet) in the first then without return.",
+    "why": "Then the next then does not wait for the payment and gets undefined, and a failed payment is not caught by the chain."
+   },
+   "solution": {
+    "javascript": "const register = (name) => new Promise((resolve) => {\n  setTimeout(() => resolve(name), 100);\n});\nconst pay = (name, wallet) => new Promise((resolve, reject) => {\n  setTimeout(() => {\n    if (wallet < 500) {\n      reject(new Error(name + \" has only Rs \" + wallet));\n    } else {\n      resolve(wallet - 500);\n    }\n  }, 100);\n});\nconst name = prompt();\nconst wallet = Number(prompt());\nregister(name)\n  .then((n) => {\n    console.log(\"Registered \" + n);\n    return pay(n, wallet);\n  })\n  .then((left) => console.log(\"Paid, Rs \" + left + \" left\"))\n  .then(() => console.log(\"Seat confirmed\"))\n  .catch((err) => console.log(\"Stopped: \" + err.message));\n"
+   },
+   "starter": {
+    "javascript": "// Write register(name) and pay(name, wallet)\n// Chain the steps and print each one, or the Stopped line\n"
+   }
+  },
+  {
+   "id": "js-13-2-q8",
+   "display": "13.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Upload all or nothing",
+   "prompt": "Read n, then n lines, each a file name and ok or fail, like notes.pdf ok. Write upload(file, status, ms): after ms milliseconds it is kept with the file name for ok, or broken with new Error(\"Upload failed: \" + file) for fail. File k (counting from 0) takes (k + 1) * 100 ms. With Promise.all print All, n, uploaded: and the names joined by comma and space, or the message of the first failure.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nnotes.pdf ok\nphoto.jpg ok\nmarks.xlsx ok\n",
+     "out": "All 3 uploaded: notes.pdf, photo.jpg, marks.xlsx"
+    },
+    {
+     "in": "3\na.txt ok\nb.txt fail\nc.txt fail\n",
+     "out": "Upload failed: b.txt"
+    },
+    {
+     "in": "1\nresume.pdf ok\n",
+     "out": "All 1 uploaded: resume.pdf"
+    },
+    {
+     "in": "1\nvideo.mp4 fail\n",
+     "out": "Upload failed: video.mp4"
+    },
+    {
+     "in": "4\nw ok\nx ok\ny ok\nz fail\n",
+     "out": "Upload failed: z"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "All three are kept: All 3 uploaded: notes.pdf, photo.jpg, marks.xlsx."
+    },
+    {
+     "test": 1,
+     "why": "b.txt fails at 200 ms, before c.txt at 300 ms, so its error reaches catch."
+    },
+    {
+     "test": 2,
+     "why": "One file, kept."
+    }
+   ],
+   "hints": {
+    "idea": "Promise.all is all or nothing: the first broken promise decides.",
+    "approach": "An array of upload(...) promises, Promise.all, then and catch.",
+    "outline": "Read n. For each line push upload(file, status, (k + 1) * 100). Promise.all(promises).then((names) => print the All line).catch((err) => print err.message)."
+   },
+   "tutorial": {
+    "steps": [
+     "names.join(\", \") joins the file names.",
+     "The file names may have dots: split on the space only.",
+     "Only one error is printed, even if several fail."
+    ],
+    "why": "All uploads wait together. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const upload = (file, status, ms) => new Promise((resolve, reject) => {\n  setTimeout(() => {\n    if (status === \"ok\") {\n      resolve(file);\n    } else {\n      reject(new Error(\"Upload failed: \" + file));\n    }\n  }, ms);\n});\nconst n = Number(prompt());\nconst promises = [];\nfor (let k = 0; k < n; k++) {\n  const parts = prompt().split(\" \");\n  promises.push(upload(parts[0], parts[1], (k + 1) * 100));\n}\nPromise.all(promises)\n  .then((names) => console.log(`All ${n} uploaded: ${names.join(\", \")}`))\n  .catch((err) => console.log(err.message));\n"
+   },
+   "starter": {
+    "javascript": "// Write upload(file, status, ms)\n// Read the files, upload them all, and print the result with Promise.all\n"
+   }
+  },
+  {
+   "id": "js-13-2-q9",
+   "display": "13.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Try three times",
+   "prompt": "Read a line of results for each try, like fail fail ok (a try with no word is a fail). Write tryOnce(k): after 100 ms it is kept when result k (counting from 1) is ok, else broken with new Error(\"Try \" + k + \" failed\"). Write attempt(k): it calls tryOnce(k); when kept print Success on try and k; when broken print the message and, if k is less than 3, attempt again with k + 1, else print Gave up after 3 tries. Start with attempt(1).",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "fail fail ok\n",
+     "out": "Try 1 failed\nTry 2 failed\nSuccess on try 3"
+    },
+    {
+     "in": "ok\n",
+     "out": "Success on try 1"
+    },
+    {
+     "in": "fail ok\n",
+     "out": "Try 1 failed\nSuccess on try 2"
+    },
+    {
+     "in": "fail\n",
+     "out": "Try 1 failed\nTry 2 failed\nTry 3 failed\nGave up after 3 tries"
+    },
+    {
+     "in": "fail fail fail ok\n",
+     "out": "Try 1 failed\nTry 2 failed\nTry 3 failed\nGave up after 3 tries"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tries 1 and 2 fail, try 3 succeeds."
+    },
+    {
+     "test": 1,
+     "why": "The first try works at once."
+    },
+    {
+     "test": 2,
+     "why": "Try 1 fails, so attempt(2) runs, and try 2 is ok."
+    }
+   ],
+   "hints": {
+    "idea": "The retry starts from inside catch: the function calls itself with the next try.",
+    "approach": "A function attempt(k) that returns tryOnce(k).then(...).catch(...), calling attempt(k + 1) inside catch.",
+    "outline": "Split the results. Write tryOnce with results[k - 1] === \"ok\". Write attempt: then prints success; catch prints the message and either calls attempt(k + 1) or prints Gave up."
+   },
+   "tutorial": {
+    "steps": [
+     "results[k - 1] is undefined when there is no word: that is not ok, so it fails.",
+     "Return attempt(k + 1) inside catch so the chain waits for it.",
+     "Stop at 3 tries even if a later word is ok."
+    ],
+    "why": "At most 3 tries. O(1) time and O(n) memory for the words."
+   },
+   "solution": {
+    "javascript": "const results = prompt().split(\" \");\nconst tryOnce = (k) => new Promise((resolve, reject) => {\n  setTimeout(() => {\n    if (results[k - 1] === \"ok\") {\n      resolve(k);\n    } else {\n      reject(new Error(\"Try \" + k + \" failed\"));\n    }\n  }, 100);\n});\nconst attempt = (k) => tryOnce(k)\n  .then(() => console.log(\"Success on try \" + k))\n  .catch((err) => {\n    console.log(err.message);\n    if (k < 3) {\n      return attempt(k + 1);\n    }\n    console.log(\"Gave up after 3 tries\");\n  });\nattempt(1);\n"
+   },
+   "starter": {
+    "javascript": "// Read the results\n// Write tryOnce(k) and attempt(k), then start with attempt(1)\n"
+   }
+  },
+  {
+   "id": "js-13-2-q10",
+   "display": "13.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Queue at the counter",
+   "prompt": "Read n, then n lines, each a name and the milliseconds to serve them, like Asha 300. Write serve(name, ms): after ms milliseconds it prints the name and served, then is kept. Print Queue of and n at once. Serve the people one after another, in input order (each starts only when the one before is done): build a chain starting from Promise.resolve(). At the end print All served in, the total milliseconds and ms.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nAsha 300\nRavi 100\nKiran 200\n",
+     "out": "Queue of 3\nAsha served\nRavi served\nKiran served\nAll served in 600 ms"
+    },
+    {
+     "in": "1\nPriya 50\n",
+     "out": "Queue of 1\nPriya served\nAll served in 50 ms"
+    },
+    {
+     "in": "2\nSai 0\nMeena 0\n",
+     "out": "Queue of 2\nSai served\nMeena served\nAll served in 0 ms"
+    },
+    {
+     "in": "0\n",
+     "out": "Queue of 0\nAll served in 0 ms"
+    },
+    {
+     "in": "4\nA 400\nB 300\nC 200\nD 100\n",
+     "out": "Queue of 4\nA served\nB served\nC served\nD served\nAll served in 1000 ms"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi is quicker, but he waits his turn: Asha, Ravi, Kiran. 300 + 100 + 200 = 600 ms."
+    },
+    {
+     "test": 1,
+     "why": "One person: Priya served, All served in 50 ms."
+    },
+    {
+     "test": 2,
+     "why": "Zero milliseconds still go in turn."
+    }
+   ],
+   "hints": {
+    "idea": "Each then can return the next serve promise, so the next waits for it.",
+    "approach": "let chain = Promise.resolve(); then chain = chain.then(() => serve(name, ms)) in a loop.",
+    "outline": "Read n and print the queue line. For each line, const name and ms, add ms to the total and extend the chain. After the loop: chain.then(print the All served line)."
+   },
+   "tutorial": {
+    "steps": [
+     "Use const inside the loop so each then keeps its own name and ms.",
+     "Serving them all at once would print the quickest first: not a queue.",
+     "With n = 0 the chain is kept at once: All served in 0 ms."
+    ],
+    "why": "One serve per person, in turn. O(n) time and O(n) memory for the chain."
+   },
+   "mistake": {
+    "text": "Calling serve for everyone at once in the loop.",
+    "why": "Then all the timers run together and the quickest is served first. Put each serve inside the chain's then."
+   },
+   "solution": {
+    "javascript": "const serve = (name, ms) => new Promise((resolve) => {\n  setTimeout(() => {\n    console.log(name + \" served\");\n    resolve();\n  }, ms);\n});\nconst n = Number(prompt());\nconsole.log(\"Queue of \" + n);\nlet chain = Promise.resolve();\nlet total = 0;\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const name = parts[0];\n  const ms = Number(parts[1]);\n  total += ms;\n  chain = chain.then(() => serve(name, ms));\n}\nchain.then(() => console.log(\"All served in \" + total + \" ms\"));\n"
+   },
+   "starter": {
+    "javascript": "// Write serve(name, ms)\n// Read the queue and serve everyone in turn with a chain of thens\n"
+   }
+  },
+  {
+   "id": "js-13-2-q11",
+   "display": "Assignment 13.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Exam results",
+   "prompt": "Read n (1 or more), then n lines, each a name and marks. Write check(name, marks, ms): after ms ms it is kept with an object { name, marks, grade } (A for 75 or more, B for 50 or more, C for 35 or more, else F), or broken with new Error(\"Invalid marks for \" + name + \": \" + marks) when the marks are below 0 or above 100. Student k (from 0) takes (k + 1) * 100 ms. With Promise.all print each student as name: marks (grade) in input order, then Class average: and the average rounded with Math.round. If any check breaks, print Error: and the first message. Last, with finally, print Results closed.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "3\nAsha 82\nRavi 47\nKiran 30\n",
+     "out": "Asha: 82 (A)\nRavi: 47 (C)\nKiran: 30 (F)\nClass average: 53\nResults closed"
+    },
+    {
+     "in": "2\nPriya 90\nSai 120\n",
+     "out": "Error: Invalid marks for Sai: 120\nResults closed"
+    },
+    {
+     "in": "1\nMeena 75\n",
+     "out": "Meena: 75 (A)\nClass average: 75\nResults closed"
+    },
+    {
+     "in": "2\nA -5\nB -1\n",
+     "out": "Error: Invalid marks for A: -5\nResults closed"
+    },
+    {
+     "in": "4\nW 50\nX 49\nY 35\nZ 100\n",
+     "out": "W: 50 (B)\nX: 49 (C)\nY: 35 (C)\nZ: 100 (A)\nClass average: 59\nResults closed"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha 82 is A, Ravi 47 is C, Kiran 30 is F. Average (82 + 47 + 30) / 3 = 53, then Results closed."
+    },
+    {
+     "test": 1,
+     "why": "Sai has 120, above 100: Error: Invalid marks for Sai: 120, then Results closed."
+    },
+    {
+     "test": 2,
+     "why": "One student, exactly 75: grade A, average 75."
+    }
+   ],
+   "hints": {
+    "idea": "Each student is one promise; Promise.all gathers the objects.",
+    "approach": "An else if chain for the grade inside the timer, Promise.all, then, catch and finally.",
+    "outline": "Write check. Read the students and push check(name, marks, (k + 1) * 100). Promise.all: in then loop over the objects, print each and add the marks; print the rounded average. catch prints the error, finally Results closed."
+   },
+   "tutorial": {
+    "steps": [
+     "{ name, marks, grade } can be written as { name: name, marks: marks, grade: grade }.",
+     "The first student to break, by time, is the one catch sees.",
+     "Math.round(total / all.length) gives the average."
+    ],
+    "why": "All checks wait together. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const check = (name, marks, ms) => new Promise((resolve, reject) => {\n  setTimeout(() => {\n    if (marks < 0 || marks > 100) {\n      reject(new Error(\"Invalid marks for \" + name + \": \" + marks));\n    } else {\n      let grade = \"F\";\n      if (marks >= 75) {\n        grade = \"A\";\n      } else if (marks >= 50) {\n        grade = \"B\";\n      } else if (marks >= 35) {\n        grade = \"C\";\n      }\n      resolve({ name: name, marks: marks, grade: grade });\n    }\n  }, ms);\n});\nconst n = Number(prompt());\nconst promises = [];\nfor (let k = 0; k < n; k++) {\n  const parts = prompt().split(\" \");\n  promises.push(check(parts[0], Number(parts[1]), (k + 1) * 100));\n}\nPromise.all(promises)\n  .then((all) => {\n    let total = 0;\n    for (const s of all) {\n      console.log(`${s.name}: ${s.marks} (${s.grade})`);\n      total += s.marks;\n    }\n    console.log(\"Class average: \" + Math.round(total / all.length));\n  })\n  .catch((err) => console.log(\"Error: \" + err.message))\n  .finally(() => console.log(\"Results closed\"));\n"
+   },
+   "starter": {
+    "javascript": "// Write check(name, marks, ms)\n// Read the students, check them all with Promise.all, and print the results\n"
+   }
+  }
+ ]
+}

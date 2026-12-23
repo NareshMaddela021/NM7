@@ -70,7 +70,7 @@ export function Testcase({ p, cases, setCases, lang = 'python' }) {
   return (
     <div className="stack g12" data-testid="pp-testcase">
       <CaseTabs count={cases.length} active={k} setActive={setActive}
-        onAdd={() => { setCases([...cases, { args: [...(cases[cases.length - 1]?.args || params.map(() => ''))] }]); setActive(cases.length); }}
+        onAdd={() => { const last = cases[cases.length - 1]; setCases([...cases, { args: [...(last?.args || params.map(() => ''))], ...(last?.fetch ? { fetch: last.fetch } : {}) }]); setActive(cases.length); }}
         onRemove={(i) => { setCases(cases.filter((_, n) => n !== i)); setActive(Math.max(0, i - 1)); }} />
       {c && p.kind === 'stdio' && (
         <label key={`${k}-in`} className="stack g4">

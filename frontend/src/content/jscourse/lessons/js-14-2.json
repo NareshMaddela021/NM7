@@ -1,0 +1,854 @@
+{
+ "lesson": "js-14-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The number 472 in three boxes; % 10 lifts the 2 off the right end and Math.floor(n / 10) leaves 47 behind."
+  },
+  "example": "A shopkeeper counting coins takes them off the pile one at a time from the top. A program takes a number apart the same way, one digit at a time from the right.",
+  "name": "Number problems",
+  "definition": "Coding round problems about the digits and divisors of numbers: digit sum, reverse, prime, GCD, Armstrong, perfect, Fibonacci, factorial.",
+  "usedIn": "The first questions of most campus coding rounds, and checks like card numbers and ID check digits."
+ },
+ "questions": [
+  {
+   "id": "js-14-2-q1",
+   "display": "14.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Sum of digits",
+   "prompt": "Print the sum of the digits of a number. For a negative number, use its digits without the minus sign.\nInput format: one line with an integer N.\nOutput format: one line with the sum of the digits of N.\nConstraints: -10^9 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "472\n",
+     "out": "13"
+    },
+    {
+     "in": "9\n",
+     "out": "9"
+    },
+    {
+     "in": "-305\n",
+     "out": "8"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "1"
+    },
+    {
+     "in": "999999999\n",
+     "out": "81"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 + 7 + 2 is 13."
+    },
+    {
+     "test": 1,
+     "why": "A one-digit number: the sum is the digit itself."
+    },
+    {
+     "test": 2,
+     "why": "The minus sign is not a digit: 3 + 0 + 5 is 8."
+    }
+   ],
+   "hints": {
+    "idea": "Take the number apart from the right, one digit per round.",
+    "approach": "Math.abs() to drop the sign, then a while loop with % 10 and Math.floor(n / 10).",
+    "outline": "Read N and make it positive with Math.abs. Start sum at 0. While N is more than 0, add N % 10 to sum and remove the last digit. Print sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Math.abs(-305) is 305, so negatives work like positives.",
+     "Each round adds the last digit and removes it.",
+     "For 0 the loop never runs, and the sum stays 0, which is right."
+    ],
+    "why": "One round per digit, at most 10 here. O(d) time for d digits and O(1) memory."
+   },
+   "mistake": {
+    "text": "Forgetting Math.abs() for negative numbers.",
+    "why": "For -305 the test n > 0 is false at once, so the program prints 0."
+   },
+   "solution": {
+    "javascript": "let n = Math.abs(Number(prompt()));\nlet sum = 0;\nwhile (n > 0) {\n  sum += n % 10;\n  n = Math.floor(n / 10);\n}\nconsole.log(sum);\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print the sum of its digits\n"
+   }
+  },
+  {
+   "id": "js-14-2-q2",
+   "display": "14.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Reverse a number",
+   "prompt": "Reverse the digits of a number. Keep the minus sign of a negative number in front, and drop zeros that end up in front (1200 becomes 21).\nInput format: one line with an integer N.\nOutput format: one line with the reversed number.\nConstraints: -10^9 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1234\n",
+     "out": "4321"
+    },
+    {
+     "in": "1200\n",
+     "out": "21"
+    },
+    {
+     "in": "-56\n",
+     "out": "-65"
+    },
+    {
+     "in": "0\n",
+     "out": "0"
+    },
+    {
+     "in": "5\n",
+     "out": "5"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "1"
+    },
+    {
+     "in": "-1000000000\n",
+     "out": "-1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The digits 1 2 3 4 read backwards are 4321."
+    },
+    {
+     "test": 1,
+     "why": "Backwards it is 0021, and as a number that is 21."
+    },
+    {
+     "test": 2,
+     "why": "Reverse 56 to 65 and keep the minus sign: -65."
+    }
+   ],
+   "hints": {
+    "idea": "Build the reverse digit by digit: each new digit goes on the right of what you have.",
+    "approach": "rev = rev * 10 + n % 10 inside a while loop; remember the sign first.",
+    "outline": "Read N. If it is negative, remember sign -1 and make N positive. Start rev at 0. While N is more than 0, set rev to rev * 10 + N % 10 and remove N's last digit. Print sign * rev."
+   },
+   "tutorial": {
+    "steps": [
+     "rev * 10 makes room on the right; + n % 10 puts the next digit there.",
+     "For 1234, rev goes 4, 43, 432, 4321.",
+     "Leading zeros vanish by themselves, because 0 * 10 + 0 is still 0.",
+     "The sign is kept apart and put back at the end."
+    ],
+    "why": "One round per digit. O(d) time for d digits and O(1) memory."
+   },
+   "mistake": {
+    "text": "Reversing the text with split, reverse and join.",
+    "why": "For -56 that gives 65-, and for 1200 it gives 0021; the number way handles both."
+   },
+   "solution": {
+    "javascript": "let n = Number(prompt());\nlet sign = 1;\nif (n < 0) {\n  sign = -1;\n  n = -n;\n}\nlet rev = 0;\nwhile (n > 0) {\n  rev = rev * 10 + n % 10;\n  n = Math.floor(n / 10);\n}\nconsole.log(sign * rev);\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print its digits reversed\n"
+   }
+  },
+  {
+   "id": "js-14-2-q3",
+   "display": "14.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Factorial",
+   "prompt": "Print N factorial, written N!, which is 1 * 2 * 3 * ... * N. By rule, 0! is 1.\nInput format: one line with an integer N.\nOutput format: one line with N!.\nConstraints: 0 <= N <= 18.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5\n",
+     "out": "120"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "10\n",
+     "out": "3628800"
+    },
+    {
+     "in": "0\n",
+     "out": "1"
+    },
+    {
+     "in": "18\n",
+     "out": "6402373705728000"
+    },
+    {
+     "in": "2\n",
+     "out": "2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 * 2 * 3 * 4 * 5 is 120."
+    },
+    {
+     "test": 1,
+     "why": "1! is 1."
+    },
+    {
+     "test": 2,
+     "why": "The numbers 1 to 10 multiplied give 3628800."
+    }
+   ],
+   "hints": {
+    "idea": "Multiply all the numbers from 1 up to N.",
+    "approach": "A for loop from 2 to N and a product that starts at 1.",
+    "outline": "Read N. Start fact at 1. For each i from 2 to N, multiply fact by i. Print fact."
+   },
+   "tutorial": {
+    "steps": [
+     "A product starts at 1, not 0, because multiplying by 0 would wipe it out.",
+     "For N = 0 or 1 the loop does not run and fact stays 1, which is right.",
+     "18! is 6402373705728000, still below Number.MAX_SAFE_INTEGER, so a plain number is exact. That is why the limit is 18 here; 14.2.9 goes further."
+    ],
+    "why": "N - 1 multiplications. O(N) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Starting fact at 0.",
+    "why": "Anything times 0 is 0, so every answer would be 0."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nlet fact = 1;\nfor (let i = 2; i <= n; i++) {\n  fact *= i;\n}\nconsole.log(fact);\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print N!\n"
+   }
+  },
+  {
+   "id": "js-14-2-q4",
+   "display": "14.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "First N Fibonacci numbers",
+   "prompt": "The Fibonacci numbers start 0, 1, and each next one is the sum of the two before it: 0 1 1 2 3 5 8 ... Print the first N of them.\nInput format: one line with an integer N.\nOutput format: one line with the first N Fibonacci numbers separated by single spaces.\nConstraints: 1 <= N <= 70.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n",
+     "out": "0 1 1 2 3 5 8"
+    },
+    {
+     "in": "1\n",
+     "out": "0"
+    },
+    {
+     "in": "10\n",
+     "out": "0 1 1 2 3 5 8 13 21 34"
+    },
+    {
+     "in": "2\n",
+     "out": "0 1"
+    },
+    {
+     "in": "70\n",
+     "out": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 832040 1346269 2178309 3524578 5702887 9227465 14930352 24157817 39088169 63245986 102334155 165580141 267914296 433494437 701408733 1134903170 1836311903 2971215073 4807526976 7778742049 12586269025 20365011074 32951280099 53316291173 86267571272 139583862445 225851433717 365435296162 591286729879 956722026041 1548008755920 2504730781961 4052739537881 6557470319842 10610209857723 17167680177565 27777890035288 44945570212853 72723460248141 117669030460994"
+    },
+    {
+     "in": "3\n",
+     "out": "0 1 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 1 1 2 3 5 8: each one after the first two is the sum of the two before it."
+    },
+    {
+     "test": 1,
+     "why": "Only the first one: 0."
+    },
+    {
+     "test": 2,
+     "why": "The first ten end with 21 + 13 = 34."
+    }
+   ],
+   "hints": {
+    "idea": "Keep only the last two numbers; the next one is their sum.",
+    "approach": "Two variables a and b, a for loop that runs N times, and an array joined with spaces.",
+    "outline": "Start a at 0 and b at 1. Repeat N times: keep a, then move on: the new a is b and the new b is a + b. Print the kept numbers joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "a is the number to print now and b the one after it.",
+     "After printing a, the pair moves one step: (a, b) becomes (b, a + b).",
+     "N = 1 prints just 0; N = 2 prints 0 1.",
+     "The 70th number is 117669030460994, still exact as a plain number."
+    ],
+    "why": "One step per number. O(N) time and O(N) memory for the answer array."
+   },
+   "mistake": {
+    "text": "Writing a = b; and then b = a + b;",
+    "why": "By then a already holds the new value, so b becomes b + b. Keep a + b in next first."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst fib = [];\nlet a = 0;\nlet b = 1;\nfor (let i = 0; i < n; i++) {\n  fib.push(a);\n  const next = a + b;\n  a = b;\n  b = next;\n}\nconsole.log(fib.join(\" \"));\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print the first N Fibonacci numbers\n"
+   }
+  },
+  {
+   "id": "js-14-2-q5",
+   "display": "14.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Prime check",
+   "prompt": "Say whether a number is prime. A prime is a whole number above 1 that only 1 and itself divide.\nInput format: one line with an integer N.\nOutput format: Yes if N is prime, otherwise No.\nConstraints: -10^9 <= N <= 10^9. Time limit: 1 second.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "7\n",
+     "out": "Yes"
+    },
+    {
+     "in": "15\n",
+     "out": "No"
+    },
+    {
+     "in": "2\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1\n",
+     "out": "No"
+    },
+    {
+     "in": "0\n",
+     "out": "No"
+    },
+    {
+     "in": "-7\n",
+     "out": "No"
+    },
+    {
+     "in": "49\n",
+     "out": "No"
+    },
+    {
+     "in": "999999937\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only 1 and 7 divide 7."
+    },
+    {
+     "test": 1,
+     "why": "3 and 5 divide 15."
+    },
+    {
+     "test": 2,
+     "why": "2 is the smallest prime."
+    }
+   ],
+   "hints": {
+    "idea": "Look for a divisor between 2 and the square root of N. If there is none, N is prime.",
+    "approach": "A for loop with d * d <= n, %, and break when a divisor is found.",
+    "outline": "Read N. prime starts as true only if N is 2 or more. Try d = 2, 3, 4, ... while d * d <= N; if d divides N, set prime to false and stop. Print Yes or No."
+   },
+   "tutorial": {
+    "steps": [
+     "Numbers below 2 (1, 0 and negatives) are not prime, so prime starts false for them.",
+     "If N = a * b, one of a and b is at most the square root of N, so d * d <= n finds it.",
+     "For N near 10^9 that is about 31623 tries, fast; trying every d up to N would take far too long.",
+     "49 = 7 * 7 is caught when d is 7, because 7 * 7 <= 49."
+    ],
+    "why": "At most about the square root of N tries. O(sqrt N) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Using d * d < n (less than, not less than or equal).",
+    "why": "Then 49 = 7 * 7 is never tested with 7 and is called prime."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nlet prime = n >= 2;\nfor (let d = 2; d * d <= n; d++) {\n  if (n % d === 0) {\n    prime = false;\n    break;\n  }\n}\nconsole.log(prime ? \"Yes\" : \"No\");\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print Yes if it is prime, else No\n"
+   }
+  },
+  {
+   "id": "js-14-2-q6",
+   "display": "14.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Armstrong number",
+   "prompt": "Say whether a number is an Armstrong number: equal to the sum of its digits, each raised to the power of the number of digits. For example 153 has 3 digits and 1^3 + 5^3 + 3^3 = 153.\nInput format: one line with an integer N.\nOutput format: Yes if N is an Armstrong number, otherwise No.\nConstraints: 0 <= N <= 10^9.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "153\n",
+     "out": "Yes"
+    },
+    {
+     "in": "9474\n",
+     "out": "Yes"
+    },
+    {
+     "in": "100\n",
+     "out": "No"
+    },
+    {
+     "in": "0\n",
+     "out": "Yes"
+    },
+    {
+     "in": "1\n",
+     "out": "Yes"
+    },
+    {
+     "in": "10\n",
+     "out": "No"
+    },
+    {
+     "in": "370\n",
+     "out": "Yes"
+    },
+    {
+     "in": "9475\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 125 + 27 is 153."
+    },
+    {
+     "test": 1,
+     "why": "4 digits: 6561 + 256 + 2401 + 256 is 9474."
+    },
+    {
+     "test": 2,
+     "why": "1 + 0 + 0 is 1, not 100."
+    }
+   ],
+   "hints": {
+    "idea": "First count the digits, then add each digit raised to that power.",
+    "approach": "String(n).length for the number of digits, then the digit loop with ** k.",
+    "outline": "Read N. k is the number of digits. Copy N to m. While m is more than 0, add (m % 10) ** k to the sum and remove the last digit. Print Yes if the sum equals N."
+   },
+   "tutorial": {
+    "steps": [
+     "String(n) turns the number into text, and .length counts its characters.",
+     "Work on a copy m, because the loop makes it 0 and you still need N to compare.",
+     "Every one-digit number, 0 included, is an Armstrong number: d to the power 1 is d."
+    ],
+    "why": "One round per digit. O(d) time for d digits and O(1) memory."
+   },
+   "mistake": {
+    "text": "Always using the power 3.",
+    "why": "That only works for 3-digit numbers: 9474 needs the power 4."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nconst k = String(n).length;\nlet sum = 0;\nlet m = n;\nwhile (m > 0) {\n  sum += (m % 10) ** k;\n  m = Math.floor(m / 10);\n}\nconsole.log(sum === n ? \"Yes\" : \"No\");\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print Yes if it is an Armstrong number, else No\n"
+   }
+  },
+  {
+   "id": "js-14-2-q7",
+   "display": "14.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "GCD and LCM",
+   "prompt": "Print the GCD (greatest common divisor) and the LCM (least common multiple) of two numbers.\nInput format: one line with two integers A and B separated by a space.\nOutput format: one line with the GCD, a space, then the LCM.\nConstraints: 1 <= A, B <= 10^6.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "12 18\n",
+     "out": "6 36"
+    },
+    {
+     "in": "7 5\n",
+     "out": "1 35"
+    },
+    {
+     "in": "20 20\n",
+     "out": "20 20"
+    },
+    {
+     "in": "1 1\n",
+     "out": "1 1"
+    },
+    {
+     "in": "1000000 999999\n",
+     "out": "1 999999000000"
+    },
+    {
+     "in": "6 1000000\n",
+     "out": "2 3000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 is the biggest number dividing both; 36 is the smallest number both divide."
+    },
+    {
+     "test": 1,
+     "why": "7 and 5 share no divisor but 1, so the LCM is 7 * 5 = 35."
+    },
+    {
+     "test": 2,
+     "why": "Equal numbers: both answers are 20."
+    }
+   ],
+   "hints": {
+    "idea": "Euclid's idea: the GCD of a and b is the same as the GCD of b and a % b, and the numbers shrink fast.",
+    "approach": "A while loop that moves x, y to y, x % y until y is 0; then LCM = a / gcd * b.",
+    "outline": "Read A and B. Copy them to x and y. While y is not 0, keep x % y in r, set x to y and y to r. Now x is the GCD. Print x and A / x * B."
+   },
+   "tutorial": {
+    "steps": [
+     "For 12 and 18: (12, 18), (18, 12), (12, 6), (6, 0), so the GCD is 6.",
+     "Keep A and B unchanged; work on copies x and y.",
+     "A * B equals GCD * LCM, so LCM is A / GCD * B. Dividing first keeps the numbers small."
+    ],
+    "why": "Euclid takes only a few dozen rounds even for 10^6. O(log N) time for N the smaller number, and O(1) memory."
+   },
+   "mistake": {
+    "text": "Trying every number from 1 up to A to find the GCD.",
+    "why": "It gives right answers, but for big numbers it takes far more rounds than Euclid's few dozen."
+   },
+   "solution": {
+    "javascript": "const parts = prompt().split(\" \");\nconst a = Number(parts[0]);\nconst b = Number(parts[1]);\nlet x = a;\nlet y = b;\nwhile (y !== 0) {\n  const r = x % y;\n  x = y;\n  y = r;\n}\nconsole.log(x, a / x * b);\n"
+   },
+   "starter": {
+    "javascript": "// Read A and B, then print: GCD LCM\n"
+   }
+  },
+  {
+   "id": "js-14-2-q8",
+   "display": "14.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Perfect number",
+   "prompt": "A perfect number equals the sum of its divisors that are smaller than itself: 28 = 1 + 2 + 4 + 7 + 14. Say whether a number is perfect.\nInput format: one line with an integer N.\nOutput format: Yes if N is a perfect number, otherwise No.\nConstraints: 1 <= N <= 10^9. Time limit: 1 second.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\n",
+     "out": "Yes"
+    },
+    {
+     "in": "28\n",
+     "out": "Yes"
+    },
+    {
+     "in": "12\n",
+     "out": "No"
+    },
+    {
+     "in": "1\n",
+     "out": "No"
+    },
+    {
+     "in": "496\n",
+     "out": "Yes"
+    },
+    {
+     "in": "33550336\n",
+     "out": "Yes"
+    },
+    {
+     "in": "999999999\n",
+     "out": "No"
+    },
+    {
+     "in": "2\n",
+     "out": "No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 2 + 3 is 6."
+    },
+    {
+     "test": 1,
+     "why": "1 + 2 + 4 + 7 + 14 is 28."
+    },
+    {
+     "test": 2,
+     "why": "1 + 2 + 3 + 4 + 6 is 16, not 12."
+    }
+   ],
+   "hints": {
+    "idea": "Divisors come in pairs: if d divides N, so does N / d. Find them while d * d <= N.",
+    "approach": "A for loop from 2 while d * d <= n; add d and its partner n / d, but only once when they are equal.",
+    "outline": "If N is 1, print No (it has no smaller divisor). Start sum at 1. For d from 2 while d * d <= N: if d divides N, add d, and add N / d if it is different. Print Yes if sum equals N."
+   },
+   "tutorial": {
+    "steps": [
+     "1 divides every number, so sum starts at 1; N itself is never added, because d starts at 2.",
+     "For 28: d = 2 adds 2 and 14, d = 4 adds 4 and 7.",
+     "For 36, d = 6 has partner 6, so it is added once.",
+     "Up to 10^9 that is about 31623 tries, fast enough."
+    ],
+    "why": "About the square root of N tries. O(sqrt N) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Forgetting that 1 is a special case.",
+    "why": "With sum starting at 1, N = 1 gives sum 1 = N and looks perfect. But 1 has no divisor smaller than itself, so it is not."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nlet sum = 1;\nfor (let d = 2; d * d <= n; d++) {\n  if (n % d === 0) {\n    sum += d;\n    if (d !== n / d) {\n      sum += n / d;\n    }\n  }\n}\nconsole.log(n > 1 && sum === n ? \"Yes\" : \"No\");\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print Yes if it is a perfect number, else No\n"
+   }
+  },
+  {
+   "id": "js-14-2-q9",
+   "display": "14.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Big factorial",
+   "prompt": "Print N factorial exactly, every digit, even when it is very large. 25! has 26 digits, far more than a plain number keeps exactly.\nInput format: one line with an integer N.\nOutput format: one line with all the digits of N!.\nConstraints: 0 <= N <= 60.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "25\n",
+     "out": "15511210043330985984000000"
+    },
+    {
+     "in": "20\n",
+     "out": "2432902008176640000"
+    },
+    {
+     "in": "30\n",
+     "out": "265252859812191058636308480000000"
+    },
+    {
+     "in": "0\n",
+     "out": "1"
+    },
+    {
+     "in": "1\n",
+     "out": "1"
+    },
+    {
+     "in": "60\n",
+     "out": "8320987112741390144276341183223364380754172606361245952449277696409600000000000000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "25! is 15511210043330985984000000, all 26 digits."
+    },
+    {
+     "test": 1,
+     "why": "20! is 2432902008176640000, 19 digits."
+    },
+    {
+     "test": 2,
+     "why": "30! has 33 digits."
+    }
+   ],
+   "hints": {
+    "idea": "A plain number keeps only about 16 digits exactly; 25! needs 26. A BigInt has no size limit.",
+    "approach": "Start fact at 1n, multiply by BigInt(i) in the loop, and print String(fact).",
+    "outline": "Read N as a plain number. Start fact at the BigInt 1n. For each i from 2 to N, multiply fact by BigInt(i). Print String(fact)."
+   },
+   "tutorial": {
+    "steps": [
+     "1n is the BigInt one; BigInt(i) turns the loop counter into a BigInt.",
+     "A BigInt and a plain number cannot be mixed in *, so convert i every time.",
+     "console.log(fact) would show the digits with an n at the end; String(fact) gives only the digits.",
+     "0! and 1! are 1, as the loop does not run."
+    ],
+    "why": "N - 1 multiplications of a number that keeps growing. Counting each multiplication as one step: O(N) time and O(D) memory for a D-digit answer."
+   },
+   "mistake": {
+    "text": "Using a plain number: let fact = 1;",
+    "why": "For 25 it prints 1.5511210043330986e+25: the last digits are lost and the format is wrong."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nlet fact = 1n;\nfor (let i = 2; i <= n; i++) {\n  fact *= BigInt(i);\n}\nconsole.log(String(fact));\n"
+   },
+   "starter": {
+    "javascript": "// Read N and print every digit of N!\n"
+   }
+  },
+  {
+   "id": "js-14-2-q10",
+   "display": "14.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Next prime",
+   "prompt": "Print the smallest prime number that is strictly greater than N.\nInput format: one line with an integer N.\nOutput format: one line with the smallest prime greater than N.\nConstraints: 0 <= N <= 10^9. Time limit: 1 second.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "10\n",
+     "out": "11"
+    },
+    {
+     "in": "13\n",
+     "out": "17"
+    },
+    {
+     "in": "24\n",
+     "out": "29"
+    },
+    {
+     "in": "0\n",
+     "out": "2"
+    },
+    {
+     "in": "1\n",
+     "out": "2"
+    },
+    {
+     "in": "2\n",
+     "out": "3"
+    },
+    {
+     "in": "999999929\n",
+     "out": "999999937"
+    },
+    {
+     "in": "1000000000\n",
+     "out": "1000000007"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "11 is the first prime after 10."
+    },
+    {
+     "test": 1,
+     "why": "Strictly greater: 13 itself does not count, and 14, 15, 16 are not prime, so 17."
+    },
+    {
+     "test": 2,
+     "why": "25, 26, 27 and 28 are not prime; 29 is."
+    }
+   ],
+   "hints": {
+    "idea": "Try N + 1, N + 2, ... and stop at the first prime. Primes are close together, so only a few numbers are tried.",
+    "approach": "A function isPrime(x) with the d * d <= x loop, and a while loop that moves up until isPrime says true.",
+    "outline": "Write isPrime: below 2 return false; try d while d * d <= x and return false on a divisor; else return true. Read N, start m at N + 1 and add 1 while m is not prime. Print m."
+   },
+   "tutorial": {
+    "steps": [
+     "A function keeps the prime check apart and easy to test.",
+     "return false ends the check at the first divisor.",
+     "For N near 10^9 each check takes about 31623 steps, and only a few numbers are checked: well within 1 second.",
+     "For N = 0 or 1 the next prime is 2."
+    ],
+    "why": "Each check takes about the square root of N steps, and the gap to the next prime is small. O(g * sqrt N) time for a gap of g numbers and O(1) memory."
+   },
+   "mistake": {
+    "text": "Starting at m = n.",
+    "why": "If N is prime the answer would be N itself, but the problem asks for a prime strictly greater than N."
+   },
+   "solution": {
+    "javascript": "function isPrime(x) {\n  if (x < 2) {\n    return false;\n  }\n  for (let d = 2; d * d <= x; d++) {\n    if (x % d === 0) {\n      return false;\n    }\n  }\n  return true;\n}\n\nconst n = Number(prompt());\nlet m = n + 1;\nwhile (!isPrime(m)) {\n  m++;\n}\nconsole.log(m);\n"
+   },
+   "starter": {
+    "javascript": "// Write isPrime(x), then find the first prime after N\n"
+   }
+  },
+  {
+   "id": "js-14-2-q11",
+   "display": "Assignment 14.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Number card",
+   "prompt": "Write a function for each check and print a card about a number.\nInput format: one line with an integer N.\nOutput format: seven lines.\nDigits: then the number of digits\nDigit sum: then the sum of the digits\nReverse: then the digits reversed (as a number)\nPalindrome: then Yes or No (does it read the same backwards?)\nArmstrong: then Yes or No\nPrime: then Yes or No\nPerfect: then Yes or No\nConstraints: 0 <= N <= 10^6.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "153\n",
+     "out": "Digits: 3\nDigit sum: 9\nReverse: 351\nPalindrome: No\nArmstrong: Yes\nPrime: No\nPerfect: No"
+    },
+    {
+     "in": "121\n",
+     "out": "Digits: 3\nDigit sum: 4\nReverse: 121\nPalindrome: Yes\nArmstrong: No\nPrime: No\nPerfect: No"
+    },
+    {
+     "in": "7\n",
+     "out": "Digits: 1\nDigit sum: 7\nReverse: 7\nPalindrome: Yes\nArmstrong: Yes\nPrime: Yes\nPerfect: No"
+    },
+    {
+     "in": "0\n",
+     "out": "Digits: 1\nDigit sum: 0\nReverse: 0\nPalindrome: Yes\nArmstrong: Yes\nPrime: No\nPerfect: No"
+    },
+    {
+     "in": "1000000\n",
+     "out": "Digits: 7\nDigit sum: 1\nReverse: 1\nPalindrome: No\nArmstrong: No\nPrime: No\nPerfect: No"
+    },
+    {
+     "in": "28\n",
+     "out": "Digits: 2\nDigit sum: 10\nReverse: 82\nPalindrome: No\nArmstrong: No\nPrime: No\nPerfect: Yes"
+    },
+    {
+     "in": "997\n",
+     "out": "Digits: 3\nDigit sum: 25\nReverse: 799\nPalindrome: No\nArmstrong: No\nPrime: Yes\nPerfect: No"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 digits adding to 9; 351 reversed; not a palindrome; 1 + 125 + 27 = 153, so Armstrong; 153 = 9 * 17, not prime; not perfect."
+    },
+    {
+     "test": 1,
+     "why": "121 reads the same backwards; 1 + 8 + 1 is 10, not 121; 121 = 11 * 11."
+    },
+    {
+     "test": 2,
+     "why": "A single digit is a palindrome and an Armstrong number, and 7 is prime."
+    }
+   ],
+   "hints": {
+    "idea": "Each line is a small problem you have already solved; give each one its own function.",
+    "approach": "Functions with return for digits, digitSum, reverse, isArmstrong, isPrime and isPerfect; one helper that turns true or false into Yes or No.",
+    "outline": "Write the six functions and yesNo. Read N. Print the seven lines, each calling the right function."
+   },
+   "tutorial": {
+    "steps": [
+     "Each function does one job and returns its answer.",
+     "Palindrome needs no new function: compare reverse(n) with n.",
+     "For 0, digits gives 1 because String(0).length is 1, and the loops give 0.",
+     "yesNo keeps the Yes and No printing in one place."
+    ],
+    "why": "Each check walks the digits or tries divisors up to the square root. O(sqrt N) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function digits(n) {\n  return String(n).length;\n}\n\nfunction digitSum(n) {\n  let s = 0;\n  while (n > 0) {\n    s += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return s;\n}\n\nfunction reverse(n) {\n  let rev = 0;\n  while (n > 0) {\n    rev = rev * 10 + n % 10;\n    n = Math.floor(n / 10);\n  }\n  return rev;\n}\n\nfunction isArmstrong(n) {\n  const k = digits(n);\n  let s = 0;\n  let m = n;\n  while (m > 0) {\n    s += (m % 10) ** k;\n    m = Math.floor(m / 10);\n  }\n  return s === n;\n}\n\nfunction isPrime(n) {\n  if (n < 2) {\n    return false;\n  }\n  for (let d = 2; d * d <= n; d++) {\n    if (n % d === 0) {\n      return false;\n    }\n  }\n  return true;\n}\n\nfunction isPerfect(n) {\n  if (n < 2) {\n    return false;\n  }\n  let s = 1;\n  for (let d = 2; d * d <= n; d++) {\n    if (n % d === 0) {\n      s += d;\n      if (d !== n / d) {\n        s += n / d;\n      }\n    }\n  }\n  return s === n;\n}\n\nconst yesNo = (ok) => (ok ? \"Yes\" : \"No\");\n\nconst n = Number(prompt());\nconsole.log(`Digits: ${digits(n)}`);\nconsole.log(`Digit sum: ${digitSum(n)}`);\nconsole.log(`Reverse: ${reverse(n)}`);\nconsole.log(`Palindrome: ${yesNo(reverse(n) === n)}`);\nconsole.log(`Armstrong: ${yesNo(isArmstrong(n))}`);\nconsole.log(`Prime: ${yesNo(isPrime(n))}`);\nconsole.log(`Perfect: ${yesNo(isPerfect(n))}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write one function per check, then print the seven card lines\n"
+   }
+  }
+ ]
+}

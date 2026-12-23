@@ -1,0 +1,1671 @@
+{
+ "lesson": "js-13-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A phone weather app sending a question to a server far away and getting back a small box of data: city Hyderabad, 31 degrees."
+  },
+  "example": "A weather app does not know the weather itself: it asks a weather service's server and shows what comes back. A railway app asks for your PNR status the same way.",
+  "name": "fetch and APIs",
+  "definition": "fetch(url) asks a server on the internet for data and gives a promise of the response; res.json() turns its body into an object.",
+  "usedIn": "Every app that shows live data: weather, cricket scores, train status, UPI payment history."
+ },
+ "questions": [
+  {
+   "id": "js-13-4-q1",
+   "display": "13.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Who is user n",
+   "prompt": "Read a user id. Fetch https://jsonplaceholder.typicode.com/users/ID (open /users/1 in a browser to see the shape). Print the name with the username in brackets, then Email: and the email.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "Leanne Graham (Bret)\nEmail: Sincere@april.biz",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/1": {
+       "id": 1,
+       "name": "Leanne Graham",
+       "username": "Bret",
+       "email": "Sincere@april.biz",
+       "address": {
+        "street": "Kulas Light",
+        "city": "Gwenborough"
+       }
+      }
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "Ervin Howell (Antonette)\nEmail: Shanna@melissa.tv",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/2": {
+       "id": 2,
+       "name": "Ervin Howell",
+       "username": "Antonette",
+       "email": "Shanna@melissa.tv",
+       "address": {
+        "street": "Victor Plains",
+        "city": "Wisokyburgh"
+       }
+      }
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "Clementina DuBuque (Moriah.Stanton)\nEmail: Rey.Padberg@karina.biz",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/10": {
+       "id": 10,
+       "name": "Clementina DuBuque",
+       "username": "Moriah.Stanton",
+       "email": "Rey.Padberg@karina.biz",
+       "address": {
+        "street": "Kattie Turnpike",
+        "city": "Lebsackbury"
+       }
+      }
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "Clementine Bauch (Samantha)\nEmail: Nathan@yesenia.net",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/3": {
+       "id": 3,
+       "name": "Clementine Bauch",
+       "username": "Samantha",
+       "email": "Nathan@yesenia.net",
+       "address": {
+        "street": "Douglas Extension",
+        "city": "McKenziehaven"
+       }
+      }
+     }
+    },
+    {
+     "in": "7\n",
+     "out": "Kurtis Weissnat (Elwyn.Skiles)\nEmail: Telly.Hoeger@billy.biz",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/7": {
+       "id": 7,
+       "name": "Kurtis Weissnat",
+       "username": "Elwyn.Skiles",
+       "email": "Telly.Hoeger@billy.biz",
+       "address": {
+        "street": "Rex Trail",
+        "city": "Howemouth"
+       }
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "User 1 is Leanne Graham, username Bret, email Sincere@april.biz."
+    },
+    {
+     "test": 1,
+     "why": "User 2 is Ervin Howell (Antonette)."
+    },
+    {
+     "test": 2,
+     "why": "Any id up to 10 works the same way."
+    }
+   ],
+   "hints": {
+    "idea": "Build the address from the id, then the usual two awaits.",
+    "approach": "A template literal for the URL, await fetch, await res.json().",
+    "outline": "Read the id. const res = await fetch(the URL); const u = await res.json(); print the two lines."
+   },
+   "tutorial": {
+    "steps": [
+     "The URL ends with /users/ and the id.",
+     "u.name, u.username and u.email are the fields.",
+     "Both fetch and res.json() need await."
+    ],
+    "why": "One request. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);\nconst u = await res.json();\nconsole.log(`${u.name} (${u.username})`);\nconsole.log(\"Email: \" + u.email);\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch that user\n// Print the name with the username, then the email\n"
+   }
+  },
+  {
+   "id": "js-13-4-q2",
+   "display": "13.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Is the todo done?",
+   "prompt": "Read a todo id. Fetch https://jsonplaceholder.typicode.com/todos/ID: an object with userId, id, title and completed (true or false). Print Todo, the id, : and the title, then Done when completed is true, else Not done yet. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "Todo 1: Buy notebooks\nNot done yet",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos/1": {
+       "userId": 1,
+       "id": 1,
+       "title": "Buy notebooks",
+       "completed": false
+      }
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "Todo 4: Pay hostel fees\nDone",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos/4": {
+       "userId": 1,
+       "id": 4,
+       "title": "Pay hostel fees",
+       "completed": true
+      }
+     }
+    },
+    {
+     "in": "200\n",
+     "out": "Todo 200: Book train ticket\nDone",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos/200": {
+       "userId": 10,
+       "id": 200,
+       "title": "Book train ticket",
+       "completed": true
+      }
+     }
+    },
+    {
+     "in": "57\n",
+     "out": "Todo 57: Call Amma\nNot done yet",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos/57": {
+       "userId": 3,
+       "id": 57,
+       "title": "Call Amma",
+       "completed": false
+      }
+     }
+    },
+    {
+     "in": "20\n",
+     "out": "Todo 20: Revise maths\nDone",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos/20": {
+       "userId": 1,
+       "id": 20,
+       "title": "Revise maths",
+       "completed": true
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Todo 1 is Buy notebooks, and completed is false: Not done yet."
+    },
+    {
+     "test": 1,
+     "why": "Todo 4 has completed true: Done."
+    },
+    {
+     "test": 2,
+     "why": "Any id: the title, then Done or Not done yet."
+    }
+   ],
+   "hints": {
+    "idea": "completed is already true or false: use it straight in an if.",
+    "approach": "await fetch, await res.json(), then if and else.",
+    "outline": "Read the id, fetch the todo, read its JSON. Print the title line. if (t.completed) print Done, else Not done yet."
+   },
+   "tutorial": {
+    "steps": [
+     "No need for === true: if (t.completed) is enough.",
+     "The URL ends with /todos/ and the id.",
+     "A ternary also works: t.completed ? \"Done\" : \"Not done yet\"."
+    ],
+    "why": "One request. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/todos/${id}`);\nconst t = await res.json();\nconsole.log(`Todo ${id}: ${t.title}`);\nif (t.completed) {\n  console.log(\"Done\");\n} else {\n  console.log(\"Not done yet\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch that todo\n// Print its title, then Done or Not done yet\n"
+   }
+  },
+  {
+   "id": "js-13-4-q3",
+   "display": "13.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Check the status",
+   "prompt": "Read a post id. Fetch https://jsonplaceholder.typicode.com/posts/ID. If res.ok is false, print Post, the id, : error and res.status (there are 100 posts; others answer 404). Else read the JSON and print Post, the id, : and the title. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "Post 1: Exam timetable is out",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/1": {
+       "userId": 1,
+       "id": 1,
+       "title": "Exam timetable is out",
+       "body": "The semester exams start on Monday so check the notice board for your room"
+      }
+     }
+    },
+    {
+     "in": "101\n",
+     "out": "Post 101: error 404",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/101": {
+       "status": 404,
+       "body": {}
+      }
+     }
+    },
+    {
+     "in": "42\n",
+     "out": "Post 42: Sports day on Friday",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/42": {
+       "userId": 5,
+       "id": 42,
+       "title": "Sports day on Friday",
+       "body": "All students meet at the ground at 8"
+      }
+     }
+    },
+    {
+     "in": "0\n",
+     "out": "Post 0: error 404",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/0": {
+       "status": 404,
+       "body": {}
+      }
+     }
+    },
+    {
+     "in": "100\n",
+     "out": "Post 100: Library open on Sunday",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/100": {
+       "userId": 10,
+       "id": 100,
+       "title": "Library open on Sunday",
+       "body": "The library stays open from 9 to 5"
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Post 1 exists (status 200): its title is printed."
+    },
+    {
+     "test": 1,
+     "why": "There is no post 101: status 404, so Post 101: error 404."
+    },
+    {
+     "test": 2,
+     "why": "Post 42 exists."
+    }
+   ],
+   "hints": {
+    "idea": "Check the response before reading its body.",
+    "approach": "if (!res.ok) with res.status, else await res.json().",
+    "outline": "Read the id and fetch. If not ok, print the error line. Else read the JSON and print the title line."
+   },
+   "tutorial": {
+    "steps": [
+     "fetch does not throw for a 404: res.ok tells you.",
+     "res.status is a number like 404.",
+     "Read the JSON only when res.ok is true."
+    ],
+    "why": "One request. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);\nif (!res.ok) {\n  console.log(`Post ${id}: error ${res.status}`);\n} else {\n  const p = await res.json();\n  console.log(`Post ${id}: ${p.title}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch the post\n// Print the error with the status, or the title\n"
+   }
+  },
+  {
+   "id": "js-13-4-q4",
+   "display": "13.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Words in a post",
+   "prompt": "Read a post id. Fetch https://jsonplaceholder.typicode.com/posts/ID: an object with userId, id, title and body. Print the title in capital letters, then Words: and the number of words in the body (words are separated by single spaces). The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "EXAM TIMETABLE IS OUT\nWords: 14",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/1": {
+       "userId": 1,
+       "id": 1,
+       "title": "Exam timetable is out",
+       "body": "The semester exams start on Monday so check the notice board for your room"
+      }
+     }
+    },
+    {
+     "in": "7\n",
+     "out": "HOLIDAY\nWords: 4",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/7": {
+       "userId": 1,
+       "id": 7,
+       "title": "Holiday",
+       "body": "College is closed tomorrow"
+      }
+     }
+    },
+    {
+     "in": "15\n",
+     "out": "LAB\nWords: 1",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/15": {
+       "userId": 2,
+       "id": 15,
+       "title": "Lab",
+       "body": "Bring"
+      }
+     }
+    },
+    {
+     "in": "33\n",
+     "out": "CANTEEN MENU\nWords: 8",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/33": {
+       "userId": 4,
+       "id": 33,
+       "title": "Canteen menu",
+       "body": "Idli vada dosa upma poori pongal and tea"
+      }
+     }
+    },
+    {
+     "in": "99\n",
+     "out": "RESULTS\nWords: 13",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/99": {
+       "userId": 10,
+       "id": 99,
+       "title": "Results",
+       "body": "Results of the first year are on the website from 5 pm today"
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "EXAM TIMETABLE IS OUT, and the body has 14 words."
+    },
+    {
+     "test": 1,
+     "why": "HOLIDAY; College is closed tomorrow has 4 words."
+    },
+    {
+     "test": 2,
+     "why": "A body of one word: Words: 1."
+    }
+   ],
+   "hints": {
+    "idea": "The body is a string: split it on spaces and count the parts.",
+    "approach": "toUpperCase() and split(\" \").length.",
+    "outline": "Read the id, fetch the post and read its JSON. Print p.title.toUpperCase(). Print Words: and p.body.split(\" \").length."
+   },
+   "tutorial": {
+    "steps": [
+     "split(\" \") gives an array of the words.",
+     "Its length is the count.",
+     "Both awaits are needed before you can use p."
+    ],
+    "why": "One request, then one pass over the body. O(n) time and O(n) memory for the body."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);\nconst p = await res.json();\nconsole.log(p.title.toUpperCase());\nconsole.log(\"Words: \" + p.body.split(\" \").length);\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch the post\n// Print the title in capitals and the number of words in the body\n"
+   }
+  },
+  {
+   "id": "js-13-4-q5",
+   "display": "13.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Todo count",
+   "prompt": "Read a user id. Fetch https://jsonplaceholder.typicode.com/todos?userId=ID: an array of todos. Print User, the id, : and how many are done of how many, like User 1: 2 of 5 done. Then print each todo that is not done, as - and its title, in the same order. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "User 1: 3 of 5 done\n- Pay hostel fees\n- Practise typing",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=1": [
+       {
+        "userId": 1,
+        "id": 1,
+        "title": "Buy notebooks",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 2,
+        "title": "Pay hostel fees",
+        "completed": false
+       },
+       {
+        "userId": 1,
+        "id": 3,
+        "title": "Finish lab record",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 4,
+        "title": "Read chapter 13",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 5,
+        "title": "Practise typing",
+        "completed": false
+       }
+      ]
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "User 2: 3 of 3 done",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=2": [
+       {
+        "userId": 2,
+        "id": 21,
+        "title": "Read chapter 13",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 22,
+        "title": "Practise typing",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 23,
+        "title": "Call Amma",
+        "completed": true
+       }
+      ]
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "User 3: 0 of 4 done\n- Submit assignment\n- Book train ticket\n- Revise maths\n- Clean the room",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=3": [
+       {
+        "userId": 3,
+        "id": 41,
+        "title": "Submit assignment",
+        "completed": false
+       },
+       {
+        "userId": 3,
+        "id": 42,
+        "title": "Book train ticket",
+        "completed": false
+       },
+       {
+        "userId": 3,
+        "id": 43,
+        "title": "Revise maths",
+        "completed": false
+       },
+       {
+        "userId": 3,
+        "id": 44,
+        "title": "Clean the room",
+        "completed": false
+       }
+      ]
+     }
+    },
+    {
+     "in": "99\n",
+     "out": "User 99: 0 of 0 done",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=99": []
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "User 10: 4 of 8 done\n- Finish lab record\n- Practise typing\n- Submit assignment\n- Revise maths",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=10": [
+       {
+        "userId": 10,
+        "id": 181,
+        "title": "Finish lab record",
+        "completed": false
+       },
+       {
+        "userId": 10,
+        "id": 182,
+        "title": "Read chapter 13",
+        "completed": true
+       },
+       {
+        "userId": 10,
+        "id": 183,
+        "title": "Practise typing",
+        "completed": false
+       },
+       {
+        "userId": 10,
+        "id": 184,
+        "title": "Call Amma",
+        "completed": true
+       },
+       {
+        "userId": 10,
+        "id": 185,
+        "title": "Submit assignment",
+        "completed": false
+       },
+       {
+        "userId": 10,
+        "id": 186,
+        "title": "Book train ticket",
+        "completed": true
+       },
+       {
+        "userId": 10,
+        "id": 187,
+        "title": "Revise maths",
+        "completed": false
+       },
+       {
+        "userId": 10,
+        "id": 188,
+        "title": "Clean the room",
+        "completed": true
+       }
+      ]
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Todos 1, 3 and 4 are done: 3 of 5. Pay hostel fees and Practise typing are not."
+    },
+    {
+     "test": 1,
+     "why": "All 3 done: no - lines."
+    },
+    {
+     "test": 2,
+     "why": "None done: 0 of 4, and all four titles."
+    }
+   ],
+   "hints": {
+    "idea": "The answer is an array of objects: loop over it.",
+    "approach": "filter for the done ones and the not-done ones (or one for..of loop with a counter).",
+    "outline": "Read the id and fetch with ?userId=ID. const list = await res.json(). Count the completed ones, print the count line, then print the title of each one that is not completed."
+   },
+   "tutorial": {
+    "steps": [
+     "list.filter((t) => t.completed).length counts the done ones.",
+     "An id with no todos answers an empty array: 0 of 0 done.",
+     "Keep the array order."
+    ],
+    "why": "One request and one pass. O(n) time and O(n) memory for the todos."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/todos?userId=${id}`);\nconst list = await res.json();\nconst done = list.filter((t) => t.completed).length;\nconsole.log(`User ${id}: ${done} of ${list.length} done`);\nfor (const t of list) {\n  if (!t.completed) {\n    console.log(\"- \" + t.title);\n  }\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch the todos of that user\n// Print how many are done, then the titles of the ones not done\n"
+   }
+  },
+  {
+   "id": "js-13-4-q6",
+   "display": "13.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "When the network fails",
+   "prompt": "Read a user id. Inside try: fetch https://jsonplaceholder.typicode.com/users/ID; if res.ok is false print No user and the id; else print the name, lives in and the city (address.city). If fetch throws (no network), catch prints Could not reach the server. In the tests, some have no answer for the address at all, which is just like having no network.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "Leanne Graham lives in Gwenborough",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/1": {
+       "id": 1,
+       "name": "Leanne Graham",
+       "username": "Bret",
+       "email": "Sincere@april.biz",
+       "address": {
+        "street": "Kulas Light",
+        "city": "Gwenborough"
+       }
+      }
+     }
+    },
+    {
+     "in": "11\n",
+     "out": "No user 11",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/11": {
+       "status": 404,
+       "body": {}
+      }
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "Could not reach the server",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/1": {
+       "userId": 1,
+       "id": 1,
+       "title": "Exam timetable is out",
+       "body": "Check the notice board"
+      }
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "Patricia Lebsack lives in South Elvis",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/4": {
+       "id": 4,
+       "name": "Patricia Lebsack",
+       "username": "Karianne",
+       "email": "Julianne.OConner@kory.org",
+       "address": {
+        "street": "Hoeger Mall",
+        "city": "South Elvis"
+       }
+      }
+     }
+    },
+    {
+     "in": "9\n",
+     "out": "Could not reach the server",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/1": {
+       "id": 1,
+       "name": "Leanne Graham",
+       "username": "Bret",
+       "email": "Sincere@april.biz",
+       "address": {
+        "street": "Kulas Light",
+        "city": "Gwenborough"
+       }
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "User 1 lives in Gwenborough."
+    },
+    {
+     "test": 1,
+     "why": "There are 10 users: 11 answers 404, so No user 11."
+    },
+    {
+     "test": 2,
+     "why": "This test has no answer for /users/5: fetch throws, catch prints Could not reach the server."
+    }
+   ],
+   "hints": {
+    "idea": "Two kinds of failure: an answer that is not ok, and no answer at all.",
+    "approach": "try and catch around the awaits, and if (!res.ok) inside.",
+    "outline": "Read the id. try { fetch; if not ok print No user; else read the JSON and print the city line } catch { print the server line }."
+   },
+   "tutorial": {
+    "steps": [
+     "catch (err) runs only when fetch throws.",
+     "A 404 does not reach catch: check res.ok.",
+     "u.address.city is an object inside the object."
+    ],
+    "why": "One request. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\ntry {\n  const res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);\n  if (!res.ok) {\n    console.log(\"No user \" + id);\n  } else {\n    const u = await res.json();\n    console.log(`${u.name} lives in ${u.address.city}`);\n  }\n} catch (err) {\n  console.log(\"Could not reach the server\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id; fetch the user inside try\n// Print the city, No user, or the server line in catch\n"
+   }
+  },
+  {
+   "id": "js-13-4-q7",
+   "display": "13.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Comments on a post",
+   "prompt": "Read a post id. Fetch https://jsonplaceholder.typicode.com/posts/ID/comments: an array of comments with postId, id, name, email and body. Print the number, comments on post and the id. Then each comment as its number from 1, a dot and the email. Last, print Longest: and the email of the comment with the longest body (the first one on a tie), or nothing more if there are no comments. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "3 comments on post 1\n1. asha@college.in\n2. ravi@college.in\n3. kiran@college.in\nLongest: ravi@college.in",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/1/comments": [
+       {
+        "postId": 1,
+        "id": 1,
+        "name": "Nice",
+        "email": "asha@college.in",
+        "body": "Thank you for this"
+       },
+       {
+        "postId": 1,
+        "id": 2,
+        "name": "Room",
+        "email": "ravi@college.in",
+        "body": "Which room is the maths exam in please"
+       },
+       {
+        "postId": 1,
+        "id": 3,
+        "name": "Ok",
+        "email": "kiran@college.in",
+        "body": "Got it"
+       }
+      ]
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "1 comments on post 2\n1. priya@mail.in\nLongest: priya@mail.in",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/2/comments": [
+       {
+        "postId": 2,
+        "id": 6,
+        "name": "Hi",
+        "email": "priya@mail.in",
+        "body": "Good"
+       }
+      ]
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "0 comments on post 3",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/3/comments": []
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "2 comments on post 4\n1. a@x.in\n2. b@x.in\nLongest: a@x.in",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/4/comments": [
+       {
+        "postId": 4,
+        "id": 16,
+        "name": "A",
+        "email": "a@x.in",
+        "body": "same"
+       },
+       {
+        "postId": 4,
+        "id": 17,
+        "name": "B",
+        "email": "b@x.in",
+        "body": "four"
+       }
+      ]
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "4 comments on post 5\n1. sai@x.in\n2. meena@x.in\n3. anil@x.in\n4. raju@x.in\nLongest: anil@x.in",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/5/comments": [
+       {
+        "postId": 5,
+        "id": 21,
+        "name": "A",
+        "email": "sai@x.in",
+        "body": "short"
+       },
+       {
+        "postId": 5,
+        "id": 22,
+        "name": "B",
+        "email": "meena@x.in",
+        "body": "a bit longer"
+       },
+       {
+        "postId": 5,
+        "id": 23,
+        "name": "C",
+        "email": "anil@x.in",
+        "body": "the longest comment of all"
+       },
+       {
+        "postId": 5,
+        "id": 24,
+        "name": "D",
+        "email": "raju@x.in",
+        "body": "tiny"
+       }
+      ]
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three comments; the body of ravi@college.in is the longest."
+    },
+    {
+     "test": 1,
+     "why": "One comment, so it is also the longest."
+    },
+    {
+     "test": 2,
+     "why": "No comments: only 0 comments on post 3."
+    }
+   ],
+   "hints": {
+    "idea": "Count with length, list with a loop, and keep the longest body seen so far.",
+    "approach": "A for loop with an index, and a let for the longest.",
+    "outline": "Read the id, fetch and read the array. Print the count line. Loop: print k + 1, a dot and the email; if the body is longer than the best so far, keep this comment. If there was any, print Longest."
+   },
+   "tutorial": {
+    "steps": [
+     "Use > (not >=) so the first one wins a tie.",
+     "Start the best as null, or as the first comment.",
+     "body.length is the body's length."
+    ],
+    "why": "One request and one pass. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}/comments`);\nconst list = await res.json();\nconsole.log(`${list.length} comments on post ${id}`);\nlet best = null;\nfor (let k = 0; k < list.length; k++) {\n  console.log(`${k + 1}. ${list[k].email}`);\n  if (best === null || list[k].body.length > best.body.length) {\n    best = list[k];\n  }\n}\nif (best !== null) {\n  console.log(\"Longest: \" + best.email);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch the comments of that post\n// Print the count, each email, and the email with the longest body\n"
+   }
+  },
+  {
+   "id": "js-13-4-q8",
+   "display": "13.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Post and its writer",
+   "prompt": "Read a post id. Fetch https://jsonplaceholder.typicode.com/posts/ID. If it is not ok, print No post and the id. Else use the post's userId to fetch https://jsonplaceholder.typicode.com/users/USERID, and print the title in double quotes, by and the user's name. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "\"Exam timetable is out\" by Leanne Graham",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/1": {
+       "userId": 1,
+       "id": 1,
+       "title": "Exam timetable is out",
+       "body": "The semester exams start on Monday so check the notice board for your room"
+      },
+      "https://jsonplaceholder.typicode.com/users/1": {
+       "id": 1,
+       "name": "Leanne Graham",
+       "username": "Bret",
+       "email": "Sincere@april.biz",
+       "address": {
+        "street": "Kulas Light",
+        "city": "Gwenborough"
+       }
+      }
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "\"Hostel wifi is back\" by Ervin Howell",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/12": {
+       "userId": 2,
+       "id": 12,
+       "title": "Hostel wifi is back",
+       "body": "Use your college id to log in"
+      },
+      "https://jsonplaceholder.typicode.com/users/2": {
+       "id": 2,
+       "name": "Ervin Howell",
+       "username": "Antonette",
+       "email": "Shanna@melissa.tv",
+       "address": {
+        "street": "Victor Plains",
+        "city": "Wisokyburgh"
+       }
+      }
+     }
+    },
+    {
+     "in": "500\n",
+     "out": "No post 500",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/500": {
+       "status": 404,
+       "body": {}
+      }
+     }
+    },
+    {
+     "in": "45\n",
+     "out": "\"Blood donation camp\" by Chelsey Dietrich",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/45": {
+       "userId": 5,
+       "id": 45,
+       "title": "Blood donation camp",
+       "body": "Room 12 from 10 to 4"
+      },
+      "https://jsonplaceholder.typicode.com/users/5": {
+       "id": 5,
+       "name": "Chelsey Dietrich",
+       "username": "Kamren",
+       "email": "Lucio_Hettinger@annie.ca",
+       "address": {
+        "street": "Skiles Walks",
+        "city": "Roscoeview"
+       }
+      }
+     }
+    },
+    {
+     "in": "99\n",
+     "out": "\"Results\" by Clementina DuBuque",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/99": {
+       "userId": 10,
+       "id": 99,
+       "title": "Results",
+       "body": "From 5 pm"
+      },
+      "https://jsonplaceholder.typicode.com/users/10": {
+       "id": 10,
+       "name": "Clementina DuBuque",
+       "username": "Moriah.Stanton",
+       "email": "Rey.Padberg@karina.biz",
+       "address": {
+        "street": "Kattie Turnpike",
+        "city": "Lebsackbury"
+       }
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Post 1 has userId 1, and user 1 is Leanne Graham."
+    },
+    {
+     "test": 1,
+     "why": "Post 12 was written by user 2, Ervin Howell."
+    },
+    {
+     "test": 2,
+     "why": "There is no post 500: No post 500, and no second fetch."
+    }
+   ],
+   "hints": {
+    "idea": "The second address depends on the first answer: fetch one after the other.",
+    "approach": "Two fetches with await, the second built from p.userId.",
+    "outline": "Read the id, fetch the post. If not ok, print No post. Else read it, fetch /users/ and p.userId, read the user and print the line."
+   },
+   "tutorial": {
+    "steps": [
+     "Write \\\" inside a double-quoted string, or use a template literal.",
+     "The second fetch must wait for the first: it needs p.userId.",
+     "Check res.ok before reading the post."
+    ],
+    "why": "Two requests one after another. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);\nif (!res.ok) {\n  console.log(\"No post \" + id);\n} else {\n  const p = await res.json();\n  const res2 = await fetch(`https://jsonplaceholder.typicode.com/users/${p.userId}`);\n  const u = await res2.json();\n  console.log(`\"${p.title}\" by ${u.name}`);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch the post\n// Then fetch its writer and print the title in quotes with the name\n"
+   }
+  },
+  {
+   "id": "js-13-4-q9",
+   "display": "13.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Todo leaderboard",
+   "prompt": "Read a line of user ids separated by spaces. Fetch https://jsonplaceholder.typicode.com/todos?userId=ID for all of them at the same time with Promise.all, and read every answer as JSON. Print User, the id, : and done of total done for each, in the input order. Then print Best: user and the id with the most done (the first one on a tie). If the network fails, print only Network error. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1 2 3\n",
+     "out": "User 1: 3 of 4 done\nUser 2: 5 of 5 done\nUser 3: 0 of 1 done\nBest: user 2",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=1": [
+       {
+        "userId": 1,
+        "id": 1,
+        "title": "Pay hostel fees",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 2,
+        "title": "Finish lab record",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 3,
+        "title": "Read chapter 13",
+        "completed": false
+       },
+       {
+        "userId": 1,
+        "id": 4,
+        "title": "Practise typing",
+        "completed": true
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=2": [
+       {
+        "userId": 2,
+        "id": 21,
+        "title": "Finish lab record",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 22,
+        "title": "Read chapter 13",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 23,
+        "title": "Practise typing",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 24,
+        "title": "Call Amma",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 25,
+        "title": "Submit assignment",
+        "completed": true
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=3": [
+       {
+        "userId": 3,
+        "id": 41,
+        "title": "Read chapter 13",
+        "completed": false
+       }
+      ]
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "User 5: 1 of 2 done\nBest: user 5",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=5": [
+       {
+        "userId": 5,
+        "id": 81,
+        "title": "Call Amma",
+        "completed": true
+       },
+       {
+        "userId": 5,
+        "id": 82,
+        "title": "Submit assignment",
+        "completed": false
+       }
+      ]
+     }
+    },
+    {
+     "in": "4 7\n",
+     "out": "User 4: 0 of 1 done\nUser 7: 1 of 1 done\nBest: user 7",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=4": [
+       {
+        "userId": 4,
+        "id": 61,
+        "title": "Practise typing",
+        "completed": false
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=7": [
+       {
+        "userId": 7,
+        "id": 121,
+        "title": "Book train ticket",
+        "completed": true
+       }
+      ]
+     }
+    },
+    {
+     "in": "9 10\n",
+     "out": "User 9: 2 of 2 done\nUser 10: 2 of 4 done\nBest: user 9",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=9": [
+       {
+        "userId": 9,
+        "id": 161,
+        "title": "Clean the room",
+        "completed": true
+       },
+       {
+        "userId": 9,
+        "id": 162,
+        "title": "Return library books",
+        "completed": true
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=10": [
+       {
+        "userId": 10,
+        "id": 181,
+        "title": "Return library books",
+        "completed": false
+       },
+       {
+        "userId": 10,
+        "id": 182,
+        "title": "Recharge phone",
+        "completed": false
+       },
+       {
+        "userId": 10,
+        "id": 183,
+        "title": "Buy notebooks",
+        "completed": true
+       },
+       {
+        "userId": 10,
+        "id": 184,
+        "title": "Pay hostel fees",
+        "completed": true
+       }
+      ]
+     }
+    },
+    {
+     "in": "1 2\n",
+     "out": "Network error",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=1": [
+       {
+        "userId": 1,
+        "id": 1,
+        "title": "Pay hostel fees",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 2,
+        "title": "Finish lab record",
+        "completed": false
+       }
+      ]
+     }
+    },
+    {
+     "in": "8 6 2\n",
+     "out": "User 8: 0 of 0 done\nUser 6: 0 of 3 done\nUser 2: 1 of 3 done\nBest: user 2",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/todos?userId=8": [],
+      "https://jsonplaceholder.typicode.com/todos?userId=6": [
+       {
+        "userId": 6,
+        "id": 101,
+        "title": "Submit assignment",
+        "completed": false
+       },
+       {
+        "userId": 6,
+        "id": 102,
+        "title": "Book train ticket",
+        "completed": false
+       },
+       {
+        "userId": 6,
+        "id": 103,
+        "title": "Revise maths",
+        "completed": false
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=2": [
+       {
+        "userId": 2,
+        "id": 21,
+        "title": "Finish lab record",
+        "completed": false
+       },
+       {
+        "userId": 2,
+        "id": 22,
+        "title": "Read chapter 13",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 23,
+        "title": "Practise typing",
+        "completed": false
+       }
+      ]
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "User 2 has 5 done, the most."
+    },
+    {
+     "test": 1,
+     "why": "One user: 1 of 2, and he is the best."
+    },
+    {
+     "test": 2,
+     "why": "User 7 has 1 done, user 4 none."
+    }
+   ],
+   "hints": {
+    "idea": "Ask for all users at once, then read all the bodies at once: two Promise.all calls.",
+    "approach": "map to build the fetch promises, Promise.all, then map((r) => r.json()) and Promise.all again; try and catch around it.",
+    "outline": "Split the ids. try { const answers = await Promise.all(ids.map(fetch of each URL)); const lists = await Promise.all(answers.map((r) => r.json())); loop to print and find the best } catch { Network error }."
+   },
+   "tutorial": {
+    "steps": [
+     "lists[k] belongs to ids[k]: Promise.all keeps the order.",
+     "Use > so the first best stays on a tie.",
+     "If any one fetch fails, Promise.all fails: one Network error line."
+    ],
+    "why": "All requests at once, then one pass over all todos. O(t) time and O(t) memory for t todos."
+   },
+   "solution": {
+    "javascript": "const ids = prompt().split(\" \");\ntry {\n  const answers = await Promise.all(ids.map((id) => fetch(`https://jsonplaceholder.typicode.com/todos?userId=${id}`)));\n  const lists = await Promise.all(answers.map((r) => r.json()));\n  let best = 0;\n  let bestDone = -1;\n  for (let k = 0; k < ids.length; k++) {\n    const done = lists[k].filter((t) => t.completed).length;\n    console.log(`User ${ids[k]}: ${done} of ${lists[k].length} done`);\n    if (done > bestDone) {\n      bestDone = done;\n      best = k;\n    }\n  }\n  console.log(\"Best: user \" + ids[best]);\n} catch (err) {\n  console.log(\"Network error\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the ids and fetch all their todos at the same time\n// Print each user's count and the best user, or Network error\n"
+   }
+  },
+  {
+   "id": "js-13-4-q10",
+   "display": "13.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "User summary",
+   "prompt": "Read a user id. Fetch these three together with Promise.all: /users/ID, /posts?userId=ID and /todos?userId=ID (each after https://jsonplaceholder.typicode.com). If the user answer is not ok, print No user and the id. Else print the name and the city in brackets; Posts: and the count, plus , longest: and the longest title when there are any (the first one on a tie); and Todos:, done of total done. If the network fails, print Network error. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "Leanne Graham (Gwenborough)\nPosts: 3, longest: Library open on Sunday\nTodos: 3 of 4 done",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/1": {
+       "id": 1,
+       "name": "Leanne Graham",
+       "username": "Bret",
+       "email": "Sincere@april.biz",
+       "address": {
+        "street": "Kulas Light",
+        "city": "Gwenborough"
+       }
+      },
+      "https://jsonplaceholder.typicode.com/posts?userId=1": [
+       {
+        "userId": 1,
+        "id": 1,
+        "title": "Exam timetable is out",
+        "body": "Text"
+       },
+       {
+        "userId": 1,
+        "id": 2,
+        "title": "Library open on Sunday",
+        "body": "Text"
+       },
+       {
+        "userId": 1,
+        "id": 3,
+        "title": "Fees",
+        "body": "Text"
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=1": [
+       {
+        "userId": 1,
+        "id": 1,
+        "title": "Buy notebooks",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 2,
+        "title": "Pay hostel fees",
+        "completed": false
+       },
+       {
+        "userId": 1,
+        "id": 3,
+        "title": "Finish lab record",
+        "completed": true
+       },
+       {
+        "userId": 1,
+        "id": 4,
+        "title": "Read chapter 13",
+        "completed": true
+       }
+      ]
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "Ervin Howell (Wisokyburgh)\nPosts: 0\nTodos: 2 of 2 done",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/2": {
+       "id": 2,
+       "name": "Ervin Howell",
+       "username": "Antonette",
+       "email": "Shanna@melissa.tv",
+       "address": {
+        "street": "Victor Plains",
+        "city": "Wisokyburgh"
+       }
+      },
+      "https://jsonplaceholder.typicode.com/posts?userId=2": [],
+      "https://jsonplaceholder.typicode.com/todos?userId=2": [
+       {
+        "userId": 2,
+        "id": 21,
+        "title": "Practise typing",
+        "completed": true
+       },
+       {
+        "userId": 2,
+        "id": 22,
+        "title": "Call Amma",
+        "completed": true
+       }
+      ]
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "No user 12",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/12": {
+       "status": 404,
+       "body": {}
+      },
+      "https://jsonplaceholder.typicode.com/posts?userId=12": [],
+      "https://jsonplaceholder.typicode.com/todos?userId=12": []
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "Network error",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/3": {
+       "id": 3,
+       "name": "Clementine Bauch",
+       "username": "Samantha",
+       "email": "Nathan@yesenia.net",
+       "address": {
+        "street": "Douglas Extension",
+        "city": "McKenziehaven"
+       }
+      }
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "Chelsey Dietrich (Roscoeview)\nPosts: 2, longest: Same\nTodos: 0 of 0 done",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/users/5": {
+       "id": 5,
+       "name": "Chelsey Dietrich",
+       "username": "Kamren",
+       "email": "Lucio_Hettinger@annie.ca",
+       "address": {
+        "street": "Skiles Walks",
+        "city": "Roscoeview"
+       }
+      },
+      "https://jsonplaceholder.typicode.com/posts?userId=5": [
+       {
+        "userId": 5,
+        "id": 41,
+        "title": "Same",
+        "body": "Text"
+       },
+       {
+        "userId": 5,
+        "id": 42,
+        "title": "Size",
+        "body": "Text"
+       }
+      ],
+      "https://jsonplaceholder.typicode.com/todos?userId=5": []
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Leanne Graham (Gwenborough); 3 posts, the longest title is Library open on Sunday (22 letters); 3 of 4 todos done."
+    },
+    {
+     "test": 1,
+     "why": "No posts: Posts: 0 and nothing more on that line."
+    },
+    {
+     "test": 2,
+     "why": "There is no user 12: No user 12."
+    }
+   ],
+   "hints": {
+    "idea": "Three requests that do not depend on each other can go together.",
+    "approach": "Promise.all of three fetches, then Promise.all of the bodies; if, a loop for the longest, filter for done; try and catch.",
+    "outline": "Read the id. try { get the three responses with Promise.all; if the first is not ok print No user; else read the three bodies with Promise.all and print the three lines } catch { Network error }."
+   },
+   "tutorial": {
+    "steps": [
+     "Check the user answer's ok before reading the bodies.",
+     "For the posts line, start with \"Posts: \" + count and add the longest part only when count > 0.",
+     "A test without some of the addresses means a network failure."
+    ],
+    "why": "Three requests together and one pass over the posts and todos. O(p + t) time and O(p + t) memory."
+   },
+   "solution": {
+    "javascript": "const id = prompt();\nconst base = \"https://jsonplaceholder.typicode.com\";\ntry {\n  const answers = await Promise.all([\n    fetch(`${base}/users/${id}`),\n    fetch(`${base}/posts?userId=${id}`),\n    fetch(`${base}/todos?userId=${id}`),\n  ]);\n  if (!answers[0].ok) {\n    console.log(\"No user \" + id);\n  } else {\n    const data = await Promise.all(answers.map((r) => r.json()));\n    const u = data[0];\n    const posts = data[1];\n    const todos = data[2];\n    console.log(`${u.name} (${u.address.city})`);\n    let line = \"Posts: \" + posts.length;\n    if (posts.length > 0) {\n      let longest = posts[0].title;\n      for (const p of posts) {\n        if (p.title.length > longest.length) {\n          longest = p.title;\n        }\n      }\n      line += \", longest: \" + longest;\n    }\n    console.log(line);\n    const done = todos.filter((t) => t.completed).length;\n    console.log(`Todos: ${done} of ${todos.length} done`);\n  }\n} catch (err) {\n  console.log(\"Network error\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the id and fetch the user, the posts and the todos together\n// Print the summary, No user, or Network error\n"
+   }
+  },
+  {
+   "id": "js-13-4-q11",
+   "display": "Assignment 13.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Notice board",
+   "prompt": "Read a line of post ids separated by spaces. Fetch https://jsonplaceholder.typicode.com/posts/ID for each, one after another, each inside its own try and catch. For a post that is ok print a running number (counting only shown posts), a dot, the title and the number of words in the body in brackets, like 1. Holiday (4 words). For a post that is not ok print Post, the id and : not found. If fetch throws print Post, the id and : network error. At the end print Shown, the count, of and how many ids. The tests answer with their own data, shaped like the real one.",
+   "type": "program",
+   "web": true,
+   "tests": [
+    {
+     "in": "1 101 7\n",
+     "out": "1. Exam timetable is out (6 words)\nPost 101: not found\n2. Holiday (4 words)\nShown 2 of 3",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/1": {
+       "userId": 1,
+       "id": 1,
+       "title": "Exam timetable is out",
+       "body": "The semester exams start on Monday"
+      },
+      "https://jsonplaceholder.typicode.com/posts/101": {
+       "status": 404,
+       "body": {}
+      },
+      "https://jsonplaceholder.typicode.com/posts/7": {
+       "userId": 1,
+       "id": 7,
+       "title": "Holiday",
+       "body": "College is closed tomorrow"
+      }
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "1. Sports day (6 words)\nShown 1 of 1",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/3": {
+       "userId": 1,
+       "id": 3,
+       "title": "Sports day",
+       "body": "All students meet at the ground"
+      }
+     }
+    },
+    {
+     "in": "5 6\n",
+     "out": "Post 5: not found\nPost 6: network error\nShown 0 of 2",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/5": {
+       "status": 404,
+       "body": {}
+      },
+      "https://jsonplaceholder.typicode.com/posts/8": {
+       "userId": 1,
+       "id": 8,
+       "title": "Not asked",
+       "body": "x"
+      }
+     }
+    },
+    {
+     "in": "2 4 9\n",
+     "out": "1. Canteen (4 words)\n2. Lab (1 words)\n3. Bus (6 words)\nShown 3 of 3",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/2": {
+       "userId": 1,
+       "id": 2,
+       "title": "Canteen",
+       "body": "Idli and vada today"
+      },
+      "https://jsonplaceholder.typicode.com/posts/4": {
+       "userId": 1,
+       "id": 4,
+       "title": "Lab",
+       "body": "Bring"
+      },
+      "https://jsonplaceholder.typicode.com/posts/9": {
+       "userId": 1,
+       "id": 9,
+       "title": "Bus",
+       "body": "The college bus leaves at 5"
+      }
+     }
+    },
+    {
+     "in": "10 0\n",
+     "out": "1. Results (4 words)\nPost 0: not found\nShown 1 of 2",
+     "fetch": {
+      "https://jsonplaceholder.typicode.com/posts/10": {
+       "userId": 1,
+       "id": 10,
+       "title": "Results",
+       "body": "Out at 5 pm"
+      },
+      "https://jsonplaceholder.typicode.com/posts/0": {
+       "status": 404,
+       "body": {}
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Post 1 has 6 words; there is no post 101; post 7 is shown as number 2."
+    },
+    {
+     "test": 1,
+     "why": "One post, shown."
+    },
+    {
+     "test": 2,
+     "why": "Post 5 is not found, and this test has no answer for post 6: network error. Shown 0 of 2."
+    }
+   ],
+   "hints": {
+    "idea": "Each post gets its own try, so one failure does not stop the rest.",
+    "approach": "A for..of loop over the ids, try and catch inside it, res.ok and a counter.",
+    "outline": "Split the ids. let shown = 0. For each id: try { fetch; if not ok print not found; else read it, add 1 to shown and print the line } catch { print network error }. Print the Shown line."
+   },
+   "tutorial": {
+    "steps": [
+     "Only shown posts are numbered: add 1 to shown before printing.",
+     "Words: body.split(\" \").length.",
+     "await inside a for..of loop goes one post at a time."
+    ],
+    "why": "One request per id, one after another. O(n) time and O(1) memory besides the ids."
+   },
+   "solution": {
+    "javascript": "const ids = prompt().split(\" \");\nlet shown = 0;\nfor (const id of ids) {\n  try {\n    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);\n    if (!res.ok) {\n      console.log(`Post ${id}: not found`);\n    } else {\n      const p = await res.json();\n      shown++;\n      console.log(`${shown}. ${p.title} (${p.body.split(\" \").length} words)`);\n    }\n  } catch (err) {\n    console.log(`Post ${id}: network error`);\n  }\n}\nconsole.log(`Shown ${shown} of ${ids.length}`);\n"
+   },
+   "starter": {
+    "javascript": "// Read the ids and fetch each post in turn, each in its own try\n// Print the shown posts, the failures, and the Shown line\n"
+   }
+  }
+ ]
+}

@@ -182,9 +182,23 @@ A problem:
 - Hints: idea (what to think about), approach (which tool), outline (the steps in words, not the code).
 - The assignment combines this lesson with earlier ones and uses only what was taught before. It is Medium or Hard.
 - Nothing random and nothing that depends on today's date in any test output.
-- Chapter 12 (a web page) and Chapter 13 (async): problems still read with `prompt()` and print with `console.log`
-  (the practice runner has no page and no network). Teach the page and fetch in the step-through and the cheat sheet;
-  make the problems the logic part (build the to-do list's text from the input, work out what a page would show).
+- Chapters 12 and 13 (web pages, async, fetch): a problem with `"web": true` runs on `lib/coding/harnessWebJs.js`.
+  - A page: `"files": { "index.html": "<h1 id=\"title\">...</h1> ..." }` (the body is enough; up to 3000 characters).
+    Each test's `in` is what the student does on the page after the script ran, one per line: `click #add`,
+    `type #item Milk` (the field's value, then an input event), `change #size L` (a select; `on` / `off` for a
+    checkbox), `press #item Enter` (keydown), `submit #form`. With `"outFile": "index.html"` the output ends with
+    `--- index.html ---` and the page as tidy lines (one element per line, indented two spaces a level, an element
+    with only text on one line, `style="color: red;"` and form values shown): run the solution to get them, never
+    write them by hand. A test may have its own `files` (another page). Without a page, `prompt()` reads as always.
+  - Timers run on a pretend clock (no waiting, in time order) and top-level `await` works.
+  - `fetch` answers only from `"fetch": { "https://jsonplaceholder.typicode.com/users/1": { ...JSON } }` (the
+    problem's, or a test's own); any other address fails with `TypeError: Failed to fetch`. A value
+    `{ "status": 404, "body": {} }` answers with that status. That one free public API (no key) is the only address
+    a problem or lesson may name: the lessons say students can open it in their own browser, the tests never need
+    the internet.
+  - The step-through of a Chapter 12 lesson: `programs.main.page` is its page, and each moment shows a second screen,
+    "page", with the page as it is then. Clicks happen after a program ends, so explain a handler in the step text and
+    keep the recorded program to what runs from top to bottom (it may call the handler function itself).
 
 ## 5. Chapter 0 exercises
 

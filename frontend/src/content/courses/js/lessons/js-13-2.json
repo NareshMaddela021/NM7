@@ -1,0 +1,360 @@
+{
+ "id": "js-13-2",
+ "course": "js",
+ "chapter": 13,
+ "n": 2,
+ "title": "Promises",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student makes a promise with new Promise, keeps it with resolve or breaks it with reject, handles it with then, catch and finally, and waits for several promises with Promise.all.",
+ "words": [
+  {
+   "te": "మాట ఇచ్చిన ఫలితం",
+   "en": "promise",
+   "meaning": "An object for a value that comes later: it is either kept with a value or broken with an error."
+  },
+  {
+   "te": "మాట నిలబెట్టడం",
+   "en": "resolve",
+   "meaning": "The function that keeps a promise and gives it its value."
+  },
+  {
+   "te": "మాట తప్పడం",
+   "en": "reject",
+   "meaning": "The function that breaks a promise and gives it an error."
+  },
+  {
+   "te": "తర్వాత చేసే పని",
+   "en": "then",
+   "meaning": "Leaves a function to run with the value once the promise is kept."
+  },
+  {
+   "te": "అన్నీ పూర్తయ్యే వరకు",
+   "en": "Promise.all",
+   "meaning": "Waits for every promise in an array and gives all their values, in the same order."
+  }
+ ],
+ "programs": {
+  "main": {
+   "code": "const cook = new Promise((resolve, reject) => {\n  setTimeout(() => resolve(\"Dosa\"), 1000);\n});\nconsole.log(\"Order taken\");\ncook\n  .then((food) => console.log(food + \" served\"))\n  .catch((err) => console.log(\"Sorry: \" + err.message));\nconsole.log(\"Next customer\");\n",
+   "input": ""
+  },
+  "trap": {
+   "code": "const cook = new Promise((resolve, reject) => {\n  setTimeout(() => console.log(\"Dosa\"), 1000);\n});\nconsole.log(\"Order taken\");\ncook\n  .then((food) => console.log(food + \" served\"))\n  .catch((err) => console.log(\"Sorry: \" + err.message));\nconsole.log(\"Next customer\");\n",
+   "input": ""
+  }
+ },
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A token at the dosa counter",
+   "trace": [
+    0,
+    0
+   ],
+   "text": "At a dosa counter the cook gives you a token: a promise that your dosa will come, or a sorry if it cannot. Lines 1 to 3 make such a promise with new Promise. Its function gets two functions to call: resolve, to keep the promise with a value, and reject, to break it with an error. Line 2 sets a timer: after 1000 milliseconds, call resolve with Dosa.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "result",
+   "title": "The program does not wait",
+   "trace": [
+    1,
+    1
+   ],
+   "text": "Line 4 prints Order taken. The promise is not kept yet: its timer is still waiting. In the list of names, cook is a Promise, a box whose value comes later.",
+   "frames": [
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken"
+       ],
+       "cur": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "animation",
+   "label": "guess",
+   "title": "then and catch",
+   "trace": [
+    2,
+    2
+   ],
+   "reveal": [
+    3,
+    3
+   ],
+   "text": "Lines 5 to 7 are one statement. cook.then(f) says: when the promise is kept, call f with its value. .catch(g) says: if the promise is broken, call g with the error. Then line 8 runs.",
+   "guess": {
+    "question": "What does the screen show after Order taken?",
+    "options": [
+     "Dosa served, then Next customer",
+     "Next customer, then Dosa served",
+     "Next customer, then Sorry: Dosa"
+    ],
+    "answer": 1,
+    "right": "Yes. then does not wait: it only leaves a function for later. Line 8 prints Next customer; after 1000 milliseconds resolve gives Dosa and the then function prints Dosa served.",
+    "wrong": "then only leaves a function for later, so line 8 prints Next customer first. After 1000 milliseconds the promise is kept with Dosa and the then function prints Dosa served. catch runs only if the promise is broken."
+   },
+   "frames": [
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken"
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken",
+        "Next customer",
+        "Dosa served"
+       ],
+       "cur": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "run": "trap",
+   "title": "Where students slip: never calling resolve",
+   "trace": [
+    0,
+    3
+   ],
+   "text": "Here the timer on line 2 prints Dosa but never calls resolve. The promise is never kept, so the then function never runs: Dosa served never appears, and no error says why. A promise moves on only when resolve or reject is called.",
+   "frames": [
+    {
+     "line": "L1",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": []
+      }
+     ]
+    },
+    {
+     "line": "L4",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken"
+       ],
+       "cur": 0
+      }
+     ]
+    },
+    {
+     "line": "L5",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken"
+       ]
+      }
+     ]
+    },
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken",
+        "Next customer",
+        "Dosa"
+       ],
+       "cur": 2
+      }
+     ]
+    }
+   ],
+   "bug": {
+    "key": "L2",
+    "text": {
+     "javascript": "  setTimeout(() => console.log(\"Dosa\"), 1000);"
+    }
+   }
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "promise, resolve, reject, then, Promise.all",
+   "trace": [
+    3,
+    3
+   ],
+   "text": "Now the names. A promise is an object for a value that comes later. new Promise((resolve, reject) => { ... }) makes one: resolve(value) keeps it, reject(error) breaks it. .then(f) runs f with the value, .catch(g) runs g with the error, .finally(h) runs h either way. What a then function returns goes to the next then. Promise.all([p1, p2]) waits for every promise and gives an array of their values in the same order; if one is broken, catch gets its error.",
+   "frames": [
+    {
+     "line": "L8",
+     "vars": [
+      [
+       "cook",
+       "Promise {}"
+      ]
+     ],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "screen",
+       "lines": [
+        "Order taken",
+        "Next customer",
+        "Dosa served"
+       ],
+       "cur": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "new Promise((resolve, reject) => { ... }) makes a promise: a value that comes later.",
+  "resolve(value) keeps the promise; reject(new Error(\"...\")) breaks it.",
+  ".then(f) runs f with the value; .catch(g) runs g with the error; .finally(h) runs either way.",
+  "then does not wait: the lines after it run at once.",
+  "Promise.all([p1, p2]) gives an array of all the values, in order, once every promise is kept.",
+  "Promise.resolve(x) is a promise that is already kept with x."
+ ],
+ "recap": [
+  "A promise is kept (resolve) or broken (reject).",
+  "then for the value, catch for the error, finally for both.",
+  "Promise.all waits for them all."
+ ],
+ "code": {
+  "javascript": [
+   [
+    "L1",
+    "const cook = new Promise((resolve, reject) => {"
+   ],
+   [
+    "L2",
+    "  setTimeout(() => resolve(\"Dosa\"), 1000);"
+   ],
+   [
+    "L3",
+    "});"
+   ],
+   [
+    "L4",
+    "console.log(\"Order taken\");"
+   ],
+   [
+    "L5",
+    "cook"
+   ],
+   [
+    "L6",
+    "  .then((food) => console.log(food + \" served\"))"
+   ],
+   [
+    "L7",
+    "  .catch((err) => console.log(\"Sorry: \" + err.message));"
+   ],
+   [
+    "L8",
+    "console.log(\"Next customer\");"
+   ]
+  ]
+ }
+}
