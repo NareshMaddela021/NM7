@@ -35,7 +35,7 @@ describe('the course shape', () => {
 });
 
 describe.each(FINISHED)('finished lesson %s', (id) => {
-  it('its course file: the intro card, 5 prompt challenges and 1 assignment', () => {
+  it('its course file: the intro card, 10 prompt challenges and 1 assignment', () => {
     expect(courseFileProblems(COURSE_FILES[id], id)).toEqual([]);
   });
   it('its step-through: 4 to 7 steps, one guess, one common mistake, the new words', () => {

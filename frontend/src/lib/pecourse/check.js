@@ -1,12 +1,12 @@
 // Prompt engineering course (slug pe): the rules every written piece keeps (content/courses/pe/WRITING.md). A
 // finished lesson has a step-through (content/courses/pe/lessons/<id>.json), extras (cheat sheet and 5 MCQs,
-// content/courses/pe/extras/<id>.json) and a course file (content/pecourse/lessons/<id>.json: the intro card, 5 prompt
+// content/courses/pe/extras/<id>.json) and a course file (content/pecourse/lessons/<id>.json: the intro card, 10 prompt
 // challenges and 1 assignment). content.test.js runs these on every finished lesson.
 import { PASS, scorePrompt, words, meets } from '../promptChallenges/scoring';
 import { framesOf } from './frames';
 import { lessonEntry, CHAPTERS } from './order';
 
-export const LEVELS = ['Easy', 'Easy', 'Medium', 'Medium', 'Hard'];
+export const LEVELS = ['Easy', 'Easy', 'Easy', 'Easy', 'Medium', 'Medium', 'Medium', 'Medium', 'Hard', 'Hard'];
 export const PRACTICE = LEVELS.length;
 export const STAGES = ['picture', 'prompt', 'name'];
 export const LABELS = ['concept', 'result', 'guess', 'mistake'];
@@ -117,7 +117,7 @@ export function introProblems(x) {
   return bad;
 }
 
-/** A finished lesson's course file: { lesson, finished, intro, questions } with 5 challenges and 1 assignment. */
+/** A finished lesson's course file: { lesson, finished, intro, questions } with 10 challenges and 1 assignment. */
 export function courseFileProblems(file, lessonId) {
   const bad = [];
   const entry = lessonEntry(lessonId);

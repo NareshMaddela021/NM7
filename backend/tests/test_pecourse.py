@@ -85,7 +85,7 @@ def test_the_catalog_follows_the_course_order():
     assert [c["lang"] for c in order["chapters"]] == ["prompt"] * 6 + ["python"] + ["prompt"] * 3
     assert course_module("pe") is P and P.RUN_LANGS == ("prompt", "python")
     for lesson, k in C.code_keys("pe")["lessons"].items():
-        assert len(k["practice"]) == 5 and k["assignment"] and k["assignment"] not in k["practice"], lesson
+        assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
 
 

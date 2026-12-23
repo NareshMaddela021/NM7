@@ -29,7 +29,7 @@ College students who have never used AI, from every branch (CSE and non-CSE), Te
 | Course order (chapters, lessons, numbers) | `content/pecourse/order.json` |
 | Step-through (Understand) and new words | `content/courses/pe/lessons/<id>.json` |
 | Cheat sheet and 5 MCQs | `content/courses/pe/extras/<id>.json` |
-| Intro card, 5 practice items, the assignment | `content/pecourse/lessons/<id>.json` |
+| Intro card, 10 practice items, the assignment | `content/pecourse/lessons/<id>.json` |
 | Chapter quiz of chapter n | `content/courses/pe/quizzes/pe-q<n>.json` (answers: `backend/app/lessons/quiz_keys.json`) |
 | Start here (0.1 and 0.2, two videos) | `content/pecourse/start/*.json` |
 
@@ -52,12 +52,12 @@ answer: use a different task than any practice item of the same lesson.
  "lesson": "pe-2-1", "finished": true,
  "intro": { "picture": { "caption": "..." }, "example": "an everyday example", "name": "what it is called",
             "definition": "one line", "usedIn": "where it is used" },
- "questions": [ 5 practice items, then 1 assignment ]
+ "questions": [ 10 practice items, then 1 assignment ]
 }
 ```
 
-- Ids `<lesson>-q1` to `-q5`, the assignment `<lesson>-q6`; display `2.1.1` ... `2.1.5`, the assignment
-  `Assignment 2.1`. Levels in order: Easy, Easy, Medium, Medium, Hard; the assignment is Medium or Hard and combines
+- Ids `<lesson>-q1` to `-q10`, the assignment `<lesson>-q11`; display `2.1.1` ... `2.1.10`, the assignment
+  `Assignment 2.1`. Levels in order: 4 Easy, 4 Medium, 2 Hard (as Python); the assignment is Medium or Hard and combines
   the lesson with earlier ones (2.1's asks for "use only these facts", from 1.5).
 - The pattern to copy is lesson 2.1 (`pe-2-1`, all three files).
 

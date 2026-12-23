@@ -42,7 +42,6 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
 NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript", "pe": "Prompt engineering"}  # the name in the file's note
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
-PRACTICE = {"pe": 5}  # practice items per finished lesson (10 in the other courses)
 
 
 class Paths:
@@ -62,7 +61,7 @@ class Paths:
         )
         # PLAN PY: the chapter with no assignment (Chapter 0, no code yet; the JavaScript course the same)
         self.no_assignment = {f"{course}-ch0"} if course in NO_CODE_CH0 else set()
-        self.practice = PRACTICE.get(course, 10)
+        self.practice = 10
 
 
 P = Paths()
