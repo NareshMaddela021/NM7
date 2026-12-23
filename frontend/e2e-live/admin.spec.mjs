@@ -17,8 +17,6 @@ test('admin console shows real data (no samples), and every action is saved and 
   const cust = email('cust');
   seed('customer', cust, 'Kiran Rao', PASSWORD);
   const order = seed('paid-order', cust, 'expert').id;
-  const ex = email('expert');
-  const expertId = seed('expert', ex, 'Ravi Kumar', PASSWORD, 'approved').id; // Admin's Experts page left (23 Dec 2026): seeded approved
 
   await adminLogin(page, owner, secret);
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
@@ -37,21 +35,20 @@ test('admin console shows real data (no samples), and every action is saved and 
   await page.getByRole('link', { name: 'Refunds & disputes' }).click();
   await expect(page.getByText('No refund requests waiting.')).toBeVisible();
 
-  // offer the paid order to the expert
+  // the order shows up (no expert assignment any more: Expert rewrite left on 23 Dec 2026)
   await page.getByRole('link', { name: 'Orders' }).click();
   await page.getByRole('button', { name: order }).click();
-  await page.getByLabel('Offer to an expert').selectOption(expertId);
-  await page.getByRole('button', { name: 'Offer order' }).click();
-  await expect(page.getByText('Offered to the expert')).toBeVisible();
+  await expect(page.getByLabel('Offer to an expert')).toHaveCount(0);
 
   // change a price; the public price list follows
   await closePanel(page);
   await page.getByRole('link', { name: 'Settings & prices' }).click();
-  await page.getByLabel('Expert rewrite price in rupees').fill('899');
+  await expect(page.getByLabel('Expert rewrite price in rupees')).toHaveCount(0); // not sold any more
+  await page.getByLabel('Fix it yourself price in rupees').fill('89');
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByText('Saved — new orders use these prices')).toBeVisible();
   const prices = await page.evaluate(async (api) => (await fetch(`${api}/api/public/prices`)).json(), API);
-  expect(prices.plans.expert.price).toBe(899);
+  expect(prices.plans.diy.price).toBe(89);
 
   // customer ticket → reply from the console → customer sees it
   const c = await browser.newContext();
@@ -76,7 +73,7 @@ test('admin console shows real data (no samples), and every action is saved and 
   // audit log lists what we did
   await closePanel(page);
   await page.getByRole('link', { name: 'Team and access' }).click();
-  for (const action of ['order.assigned', 'settings.changed', 'ticket.replied']) {
+  for (const action of ['settings.changed', 'ticket.replied']) {
     await expect(page.getByRole('cell', { name: actionWords(action), exact: true })).toBeVisible(); // plain words (Batch E item 48)
   }
 
