@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fileName, fileSlug, resumeFileName } from './fileName';
 import { qrFileName, qrPosterFileName } from './qr';
-import { bannerFileName } from './linkedin/pack';
 import { zipName } from './orgExport';
 import { pdfName } from './recruiter';
 
@@ -56,7 +55,5 @@ describe('fileName: one helper for every download', () => {
     expect(qrFileName('Stall 1', 'kiosk')).toBe('Stall_1_kiosk_QR.png');
     expect(resumeFileName('AsuraaX Resume')).toBe('AsuraaX_Resume.pdf');
     expect(resumeFileName('Asha Rao', { kind: 'Cover_Letter' })).toBe('Asha_Rao_Cover_Letter.pdf');
-    expect(bannerFileName('Ravi Kumar')).toBe('Ravi_Kumar_LinkedIn_Banner.png');
-    expect(bannerFileName('')).toBe('My_LinkedIn_Banner.png');
   });
 });

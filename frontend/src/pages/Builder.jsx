@@ -59,7 +59,6 @@ function startModeOf(search) {
   return START_MODES[q.get('start')] || null;
 }
 const isSampleDraft = (d) => d.personal?.name === INITIAL.personal.name && d.personal?.email === INITIAL.personal.email;
-import LinkedInNudge from './builder/LinkedInNudge';
 import ResumePreview from './builder/ResumePreview';
 import { sampleParts } from '../lib/readySample';
 import ProjectHelper from './builder/ProjectHelper';
@@ -147,7 +146,7 @@ function Start({ onNext, profilePct = null, resume = null, onContinue, customer 
 }
 
 /* ---------- Done ---------- */
-function Done({ name, score, onEdit, onDownload, onCover, pdfBusy, nudge }) {
+function Done({ name, score, onEdit, onDownload, onCover, pdfBusy }) {
   const [jobs, setJobs] = useState([]);
   const dash = useInDash();
   useEffect(() => { getMatchedJobs().then(setJobs); }, []);
@@ -164,7 +163,6 @@ function Done({ name, score, onEdit, onDownload, onCover, pdfBusy, nudge }) {
           <button type="button" className="btn btn-outline btn-lg" onClick={onCover}>Write a matching cover letter</button>
           <Link to={dash ? '/me/ats' : '/'} className="btn btn-outline btn-lg">Scan it against a job · free</Link>
           <button type="button" className="btn btn-ghost" onClick={onEdit}>Keep editing</button>
-          <LinkedInNudge show={nudge} />
         </div>
       </div>
       <div className="bld-done-jobs stack g12">
@@ -465,7 +463,6 @@ export default function Builder({ embedded = null }) {
   const sampleView = pview === 'sample' && tab !== 'cover';
   const sampleData = useMemo(() => ({ ...INITIAL, ...layoutOf(ds.preset) }), [ds.preset]);
   const noName = !real(d.personal?.name);
-  const [liNudge, setLiNudge] = useState(false); // "Check your LinkedIn for free" after a resume download
   const [fromSample, setFromSample] = useState(false); // "Downloading your resume, not the sample", for a few seconds
   useEffect(() => { if (!fromSample) return undefined; const t = setTimeout(() => setFromSample(false), 6000); return () => clearTimeout(t); }, [fromSample]);
   const downloadMine = (format) => {
@@ -479,7 +476,6 @@ export default function Builder({ embedded = null }) {
       const photoPng = format === 'docx' && d.showPhoto && photo && !cover ? await shapePhoto(photo, ds.photoShape || 'circle') : null;
       await exportFile({ data: d, design: ds, format, cover, photo, photoPng }); // asks the server first (account / plan)
       toast(`${cover ? 'Cover letter' : 'Resume'} ${format === 'docx' ? 'Word file' : 'PDF'} ready`);
-      if (!cover && !embedded) setLiNudge(true);
     } catch (e) {
       if (e instanceof DownloadBlocked) return; // the "create an account" / "unlock downloads" pop-up is open
       if (e?.code !== 'declined') toast(e?.code === 'unavailable' ? 'Downloads aren’t available in this view.' : 'Couldn’t create the PDF. Please try again.');
@@ -687,7 +683,7 @@ export default function Builder({ embedded = null }) {
         </div>
       )}
       {stage === 'templates' && <TemplatePicker d={d} ds={ds} suggest={suggest} photo={pp.photo} onPick={applyTemplate} initialView={changing ? 'mine' : undefined} onNext={() => { setChanging(false); setStage('build'); }} />}
-      {stage === 'done' && <Done name={d.personal.name} score={score} onEdit={() => setStage('build')} onDownload={(f) => download(f, 'resume')} onCover={() => { setTab('cover'); setStage('build'); }} pdfBusy={pdfBusy} nudge={liNudge} />}
+      {stage === 'done' && <Done name={d.personal.name} score={score} onEdit={() => setStage('build')} onDownload={(f) => download(f, 'resume')} onCover={() => { setTab('cover'); setStage('build'); }} pdfBusy={pdfBusy} />}
 
       {stage === 'build' && (
         <BuildMain embedded={!!embedded} className={`bld-main${embedded ? ' bld-embedded' : ' container-wide'}`}>
@@ -1000,7 +996,6 @@ export default function Builder({ embedded = null }) {
               </span>
             </div>
             {noName && <span className="xs muted bld-note" data-testid="need-name">Add your name to download</span>}
-            <LinkedInNudge show={liNudge} />
             {fromSample && <span role="status" className="small bld-note" data-testid="download-note" style={{ fontWeight: 600 }}>Downloading your resume, not the sample</span>}
             {tab !== 'cover' && hintBox}
             <div className="bld-desk">

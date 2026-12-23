@@ -175,7 +175,7 @@ test.describe('journey seeker', () => {
     const writes = await guard(page, { mode: 'block', allow: [/^POST \/api\/(track|events)\b/] });
     const { mode } = await (await request.get(`${API}/api/public/payment-mode`, { timeout: 60_000 })).json();
     r.note(`payment mode: ${mode}`);
-    for (const p of ['/me/upgrade', '/me/payments', '/me/orders', '/pricing', '/linkedin']) {
+    for (const p of ['/me/upgrade', '/me/payments', '/me/orders', '/pricing']) {
       await r.visit(page, p);
       if (mode === 'off') {
         const pay = await page.getByRole('button', { name: /^(Pay|Buy|Checkout)\b|₹\s?\d/ }).filter({ visible: true }).evaluateAll((bs) => bs.filter((b) => !b.disabled).map((b) => b.innerText.trim().slice(0, 40)));

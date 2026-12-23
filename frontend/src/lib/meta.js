@@ -27,7 +27,6 @@ export const ROUTE_META = [
   [/^\/reports\/?$/, 'Nm7 reports: fresher hiring in India, from our own job data', 'Monthly reports on fresher jobs posted on Nm7: top cities, roles, experience asked and salaries where stated, with the data to download.'],
   [/^\/reports\/fresher-hiring\/./, 'Fresher hiring report', 'A monthly report on fresher jobs posted on Nm7, from our own job data.'],
   [/^\/salaries(\/|$)/, 'Salary guide for freshers in India', 'Starting salaries by role, city and experience, from real jobs on Nm7 only.'],
-  [/^\/linkedin/, 'LinkedIn profile check and headlines, free', 'Get a free score for your LinkedIn profile with a fix for each section, or create a new profile with 5 headline options and a step-by-step guide in English, Telugu and Hindi.'],
   [/^\/college\/login/, 'College sign in', 'Sign in to your college’s Nm7 placement dashboard.'],
   [/^\/college\/signup/, 'Start free for your college', 'Start your college’s free Nm7 placement dashboard in 4 steps.'],
   [/^\/for-orgs/, 'Nm7 for Organizations: Colleges, Institutes, Job Fairs', 'Collect consent-based, ATS-safe resumes from your students or candidates, approve, print and share them with recruiters. Free plan, Drive and Campus plans.'],
