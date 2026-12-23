@@ -1,0 +1,78 @@
+{
+ "chapter": "js-ch11",
+ "finished": true,
+ "problem": {
+  "id": "js-ch11-grand",
+  "display": "Grand assignment 11",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "College library system",
+  "prompt": "Write Member, a student (name; titles []; fines 0; kind() Student; limit() 2; fine(days) is (days - 14) * 2 above 14 days, else 0; toString() like Ravi (Student): Godaan, fines 12, or no books), and Staff extends Member (kind() Staff; limit() is super.limit() + 3; fine() is 0). Write Book (title, copies, left) and Library; its methods throw Errors. Read n commands: book TITLE COPIES (adds to an existing title), student NAME, staff NAME, lend NAME TITLE (NAME took TITLE), return NAME TITLE DAYS (NAME returned TITLE, fine F rupees; F is added to the fines). Print each answer or Error: and the message, checked in order: NAME is already a member; No member NAME; No book TITLE; NAME already has TITLE; NAME has reached the limit of L; No copy of TITLE left; NAME does not have TITLE. Then print the members sorted by name, and Books: with TITLE left/copies joined by comma and space (or none).",
+  "type": "program",
+  "tests": [
+   {
+    "in": "9\nbook Gitanjali 2\nbook Godaan 1\nstudent Ravi\nstaff Asha\nlend Ravi Godaan\nlend Asha Godaan\nreturn Ravi Godaan 20\nlend Asha Godaan\nlend Kiran Gitanjali\n",
+    "out": "Ravi took Godaan\nError: No copy of Godaan left\nRavi returned Godaan, fine 12 rupees\nAsha took Godaan\nError: No member Kiran\nAsha (Staff): Godaan, fines 0\nRavi (Student): no books, fines 12\nBooks: Gitanjali 2/2, Godaan 0/1"
+   },
+   {
+    "in": "7\nbook A 5\nbook B 5\nbook C 5\nstudent Priya\nlend Priya A\nlend Priya B\nlend Priya C\n",
+    "out": "Priya took A\nPriya took B\nError: Priya has reached the limit of 2\nPriya (Student): A, B, fines 0\nBooks: A 4/5, B 4/5, C 5/5"
+   },
+   {
+    "in": "4\nstudent Meena\nstudent Meena\nlend Meena Kabir\nreturn Meena Kabir 3\n",
+    "out": "Error: Meena is already a member\nError: No book Kabir\nError: Meena does not have Kabir\nMeena (Student): no books, fines 0\nBooks: none"
+   },
+   {
+    "in": "10\nbook X 1\nbook Y 1\nbook Z 1\nbook W 1\nstaff Gopi\nlend Gopi X\nlend Gopi Y\nlend Gopi Z\nlend Gopi W\nreturn Gopi X 100\n",
+    "out": "Gopi took X\nGopi took Y\nGopi took Z\nGopi took W\nGopi returned X, fine 0 rupees\nGopi (Staff): Y, Z, W, fines 0\nBooks: X 1/1, Y 0/1, Z 0/1, W 0/1"
+   },
+   {
+    "in": "6\nbook Malgudi 1\nbook Malgudi 1\nstudent Anil\nlend Anil Malgudi\nlend Anil Malgudi\nreturn Anil Malgudi 14\n",
+    "out": "Anil took Malgudi\nError: Anil already has Malgudi\nAnil returned Malgudi, fine 0 rupees\nAnil (Student): no books, fines 0\nBooks: Malgudi 2/2"
+   },
+   {
+    "in": "0\n",
+    "out": "Books: none"
+   },
+   {
+    "in": "13\nbook P 1\nbook Q 1\nbook R 1\nbook S 1\nbook T 1\nbook U 1\nstaff Lata\nlend Lata P\nlend Lata Q\nlend Lata R\nlend Lata S\nlend Lata T\nlend Lata U\n",
+    "out": "Lata took P\nLata took Q\nLata took R\nLata took S\nLata took T\nError: Lata has reached the limit of 5\nLata (Staff): P, Q, R, S, T, fines 0\nBooks: P 0/1, Q 0/1, R 0/1, S 0/1, T 0/1, U 1/1"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Ravi takes the only Godaan, so Asha finds none left. Ravi returns it after 20 days: (20 - 14) * 2 = 12 rupees. Then Asha takes it. Kiran never joined."
+   },
+   {
+    "test": 1,
+    "why": "A student may hold 2 books, so the third lend is refused with the limit."
+   },
+   {
+    "test": 2,
+    "why": "Meena cannot join twice. Kabir is not a book of the library, and Meena does not have it."
+   }
+  ],
+  "hints": {
+   "idea": "Each class looks after its own rules: a Member knows its limit and fine, a Book its copies, the Library connects them and throws when a rule is broken.",
+   "approach": "Member and Staff extends Member (override kind, limit with super.limit(), fine); find, some, includes, indexOf and splice; throw in the methods and one try / catch per command; sort and map for the report.",
+   "outline": "Write the four classes. In Library: addBook, join (throws when the name is taken), member(name) (throws when missing), lend (checks in the given order, then left -= 1 and push), giveBack (throws when not held; splice, left += 1, add the fine). Read each command inside a try and print the answer or the error. Sort the members and print them, then the Books line."
+  },
+  "tutorial": {
+   "steps": [
+    "Staff limit() { return super.limit() + 3; } gives 5 without writing the number twice.",
+    "m.fine(days) uses the member's own class: a Staff object always gives 0.",
+    "A helper member(name) that throws No member NAME keeps lend and giveBack short.",
+    "Check the errors in the order given, so the right message is printed when two things are wrong.",
+    "The Books line uses map to make TITLE left/copies texts and join to put them together."
+   ],
+   "why": "Each command looks through the books and members, then one sort. O(n * n) time and O(n) memory."
+  },
+  "solution": {
+   "javascript": "class Member {\n  constructor(name) {\n    this.name = name;\n    this.titles = [];\n    this.fines = 0;\n  }\n  kind() {\n    return \"Student\";\n  }\n  limit() {\n    return 2;\n  }\n  fine(days) {\n    return days > 14 ? (days - 14) * 2 : 0;\n  }\n  toString() {\n    const books = this.titles.length === 0 ? \"no books\" : this.titles.join(\", \");\n    return `${this.name} (${this.kind()}): ${books}, fines ${this.fines}`;\n  }\n}\n\nclass Staff extends Member {\n  kind() {\n    return \"Staff\";\n  }\n  limit() {\n    return super.limit() + 3;\n  }\n  fine(days) {\n    return 0;\n  }\n}\n\nclass Book {\n  constructor(title, copies) {\n    this.title = title;\n    this.copies = copies;\n    this.left = copies;\n  }\n}\n\nclass Library {\n  constructor() {\n    this.books = [];\n    this.members = [];\n  }\n  addBook(title, copies) {\n    const b = this.books.find((x) => x.title === title);\n    if (b === undefined) {\n      this.books.push(new Book(title, copies));\n    } else {\n      b.copies += copies;\n      b.left += copies;\n    }\n  }\n  join(member) {\n    if (this.members.some((m) => m.name === member.name)) {\n      throw new Error(`${member.name} is already a member`);\n    }\n    this.members.push(member);\n  }\n  member(name) {\n    const m = this.members.find((x) => x.name === name);\n    if (m === undefined) {\n      throw new Error(`No member ${name}`);\n    }\n    return m;\n  }\n  lend(name, title) {\n    const m = this.member(name);\n    const b = this.books.find((x) => x.title === title);\n    if (b === undefined) {\n      throw new Error(`No book ${title}`);\n    }\n    if (m.titles.includes(title)) {\n      throw new Error(`${name} already has ${title}`);\n    }\n    if (m.titles.length === m.limit()) {\n      throw new Error(`${name} has reached the limit of ${m.limit()}`);\n    }\n    if (b.left === 0) {\n      throw new Error(`No copy of ${title} left`);\n    }\n    b.left -= 1;\n    m.titles.push(title);\n    return `${name} took ${title}`;\n  }\n  giveBack(name, title, days) {\n    const m = this.member(name);\n    const k = m.titles.indexOf(title);\n    if (k === -1) {\n      throw new Error(`${name} does not have ${title}`);\n    }\n    m.titles.splice(k, 1);\n    this.books.find((x) => x.title === title).left += 1;\n    const f = m.fine(days);\n    m.fines += f;\n    return `${name} returned ${title}, fine ${f} rupees`;\n  }\n}\n\nconst lib = new Library();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const c = prompt().split(\" \");\n  try {\n    if (c[0] === \"book\") {\n      lib.addBook(c[1], Number(c[2]));\n    } else if (c[0] === \"student\") {\n      lib.join(new Member(c[1]));\n    } else if (c[0] === \"staff\") {\n      lib.join(new Staff(c[1]));\n    } else if (c[0] === \"lend\") {\n      console.log(lib.lend(c[1], c[2]));\n    } else {\n      console.log(lib.giveBack(c[1], c[2], Number(c[3])));\n    }\n  } catch (err) {\n    console.log(`Error: ${err.message}`);\n  }\n}\nlib.members.sort((a, b) => (a.name < b.name ? -1 : 1));\nfor (const m of lib.members) {\n  console.log(`${m}`);\n}\nconst shelf = lib.books.map((b) => `${b.title} ${b.left}/${b.copies}`);\nconsole.log(`Books: ${shelf.length === 0 ? \"none\" : shelf.join(\", \")}`);\n"
+  },
+  "starter": {
+   "javascript": "// Write Member, Staff (extends Member), Book and Library (its methods throw on errors)\n// Run each command in a try; print the answer or Error: and the message\n// Then print the members sorted by name and the Books line\n"
+  }
+ }
+}

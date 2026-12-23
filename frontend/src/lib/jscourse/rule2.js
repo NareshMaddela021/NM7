@@ -56,7 +56,7 @@ export const TEACHES = [
   { id: 'filter', lesson: 'js-10-2', what: 'filter', re: /\.filter\s*\(/ },
   { id: 'reduce', lesson: 'js-10-3', what: 'reduce', re: /\.reduce\s*\(/ },
   { id: 'find', lesson: 'js-10-4', what: 'find, some and every', re: /\.(find|findIndex|some|every)\s*\(/ },
-  { id: 'spread', lesson: 'js-10-5', what: 'spread and destructuring', re: /\.\.\.|\b(const|let|var)\s*[[{]/ },
+  { id: 'spread', lesson: 'js-10-5', what: 'spread and destructuring', re: /\.\.\.(?=[\w$[{(])|\b(const|let|var)\s*[[{]/ },
   { id: 'class', lesson: 'js-11-1', what: 'classes (class, constructor, this, new)', re: new RegExp(`\\bclass\\b|\\bconstructor\\s*\\(|\\bthis\\b|\\bnew\\s+(?!(${BUILT_IN})\\b)[A-Z]`) },
   { id: 'extends', lesson: 'js-11-3', what: 'extends and super', re: /\b(extends|super)\b/ },
   { id: 'document', lesson: 'js-12-1', what: 'document and the web page', re: /\b(document|window)\b/ },

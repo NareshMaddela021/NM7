@@ -1,0 +1,74 @@
+{
+ "chapter": "js-ch10",
+ "finished": true,
+ "problem": {
+  "id": "js-ch10-grand",
+  "display": "Grand assignment 10",
+  "kind": "grand",
+  "level": "Hard",
+  "title": "Placement drive report",
+  "prompt": "A company visits the college. Read its rule on one line: the lowest CGPA allowed and the most backlogs allowed, like 7 0. Then read n and n lines, each a student's name, CGPA and number of backlogs, like Asha 8.5 0. A student is eligible with a CGPA of at least the lowest and backlogs of at most the most allowed. Print, each on its own line:\nStudents: all names, separated by a comma and a space.\nEligible: the eligible names the same way, or none.\nAverage CGPA of eligible: their average to 2 decimals, or - when nobody is eligible.\nHighest CGPA: the highest CGPA and, in brackets, the first student with it.\nFirst with backlogs: the first student with 1 or more backlogs, or none.\nEveryone eligible: yes or no.\nAnyone above 9: yes or no (a CGPA more than 9).\nUse map, filter, reduce, find, some, every, spread and destructuring.",
+  "type": "program",
+  "tests": [
+   {
+    "in": "7 0\n4\nAsha 8.5 0\nRavi 6.9 0\nPriya 9.2 1\nKiran 7 0\n",
+    "out": "Students: Asha, Ravi, Priya, Kiran\nEligible: Asha, Kiran\nAverage CGPA of eligible: 7.75\nHighest CGPA: 9.2 (Priya)\nFirst with backlogs: Priya\nEveryone eligible: no\nAnyone above 9: yes"
+   },
+   {
+    "in": "6 2\n3\nSai 7.5 2\nMeena 6 0\nArun 8.1 1\n",
+    "out": "Students: Sai, Meena, Arun\nEligible: Sai, Meena, Arun\nAverage CGPA of eligible: 7.20\nHighest CGPA: 8.1 (Arun)\nFirst with backlogs: Sai\nEveryone eligible: yes\nAnyone above 9: no"
+   },
+   {
+    "in": "9.5 0\n2\nGopi 9.1 0\nLata 8 3\n",
+    "out": "Students: Gopi, Lata\nEligible: none\nAverage CGPA of eligible: -\nHighest CGPA: 9.1 (Gopi)\nFirst with backlogs: Lata\nEveryone eligible: no\nAnyone above 9: yes"
+   },
+   {
+    "in": "5 1\n1\nNeha 9.8 0\n",
+    "out": "Students: Neha\nEligible: Neha\nAverage CGPA of eligible: 9.80\nHighest CGPA: 9.8 (Neha)\nFirst with backlogs: none\nEveryone eligible: yes\nAnyone above 9: yes"
+   },
+   {
+    "in": "7.5 0\n5\nBala 7.5 0\nAnil 9.6 0\nDivya 9.6 2\nEsha 7.4 0\nFarhan 8 1\n",
+    "out": "Students: Bala, Anil, Divya, Esha, Farhan\nEligible: Bala, Anil\nAverage CGPA of eligible: 8.55\nHighest CGPA: 9.6 (Anil)\nFirst with backlogs: Divya\nEveryone eligible: no\nAnyone above 9: yes"
+   }
+  ],
+  "examples": [
+   {
+    "test": 0,
+    "why": "Ravi is below 7 and Priya has a backlog, so Asha and Kiran are eligible: (8.5 + 7) / 2 = 7.75. Priya has the highest CGPA, 9.2, and is also the first with a backlog."
+   },
+   {
+    "test": 1,
+    "why": "Everyone meets 6 and 2 backlogs. Meena has 6 exactly, which is allowed. Nobody is above 9."
+   },
+   {
+    "test": 2,
+    "why": "Gopi is below 9.5 and Lata has backlogs: nobody is eligible, so the average is -."
+   }
+  ],
+  "hints": {
+   "idea": "Read the students into objects once, then answer each line with the one array method that fits it.",
+   "approach": "Destructuring to read; map for the names; filter for the eligible; reduce for the sum; Math.max with spread and find for the topper; find, every and some for the rest.",
+   "outline": "Destructure the rule. Read the students into objects { name, cgpa, backlogs }. Write isEligible(s) once. Print the names with map and join. Filter the eligible and print them or none. Sum their CGPAs with reduce and print the average or -. Get the highest CGPA with Math.max(...) and find its student. Find the first with backlogs. Print every and some as yes or no."
+  },
+  "tutorial": {
+   "steps": [
+    "const [minCgpa, maxBacklogs] = prompt().split(\" \").map(Number); reads the rule in one line.",
+    "One arrow function isEligible is used by both filter and every, so the rule is written once.",
+    "reduce((sum, s) => sum + s.cgpa, 0) adds the CGPAs; divide by the count and use toFixed(2).",
+    "Math.max(...students.map((s) => s.cgpa)) is the highest CGPA; find gives the first student with it.",
+    "find gives undefined when nobody has a backlog; print none then."
+   ],
+   "why": "Each method makes one pass over the students. O(n) time and O(n) memory for the objects and the new arrays."
+  },
+  "mistake": {
+   "text": "Writing Math.max(students.map((s) => s.cgpa)) without the dots.",
+   "why": "Math.max then gets one array, not the numbers, and gives NaN."
+  },
+  "solution": {
+   "javascript": "const [minCgpa, maxBacklogs] = prompt().split(\" \").map(Number);\nconst n = Number(prompt());\nconst students = [];\nfor (let i = 0; i < n; i++) {\n  const [name, cgpa, backlogs] = prompt().split(\" \");\n  students.push({ name: name, cgpa: Number(cgpa), backlogs: Number(backlogs) });\n}\nconst isEligible = (s) => s.cgpa >= minCgpa && s.backlogs <= maxBacklogs;\nconsole.log(\"Students: \" + students.map((s) => s.name).join(\", \"));\nconst eligible = students.filter(isEligible);\nif (eligible.length === 0) {\n  console.log(\"Eligible: none\");\n  console.log(\"Average CGPA of eligible: -\");\n} else {\n  console.log(\"Eligible: \" + eligible.map((s) => s.name).join(\", \"));\n  const sum = eligible.reduce((total, s) => total + s.cgpa, 0);\n  console.log(\"Average CGPA of eligible: \" + (sum / eligible.length).toFixed(2));\n}\nconst best = Math.max(...students.map((s) => s.cgpa));\nconst topper = students.find((s) => s.cgpa === best);\nconsole.log(\"Highest CGPA: \" + best + \" (\" + topper.name + \")\");\nconst withBacklog = students.find((s) => s.backlogs > 0);\nconsole.log(\"First with backlogs: \" + (withBacklog === undefined ? \"none\" : withBacklog.name));\nconsole.log(\"Everyone eligible: \" + (students.every(isEligible) ? \"yes\" : \"no\"));\nconsole.log(\"Anyone above 9: \" + (students.some((s) => s.cgpa > 9) ? \"yes\" : \"no\"));\n"
+  },
+  "starter": {
+   "javascript": "// Read the rule and the students\n// Print the seven report lines using the array methods of this chapter\n"
+  }
+ }
+}

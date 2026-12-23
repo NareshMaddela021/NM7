@@ -1,0 +1,738 @@
+{
+ "lesson": "js-11-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A passbook at a bank counter: it holds a name and a balance, and the clerk can deposit into it or print its page."
+  },
+  "example": "A TV remote does not only hold a channel number: it has buttons that change it. Pressing the volume button on Asha's remote does not change Ravi's TV.",
+  "name": "methods and this",
+  "definition": "A method is a function inside a class; when called as obj.method(), this inside it is obj, so it can read and change obj's fields.",
+  "usedIn": "deposit and withdraw on a bank account, add to cart in a shop, play and pause on a music player, every action in a game."
+ },
+ "questions": [
+  {
+   "id": "js-11-2-q1",
+   "display": "11.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Tally counter",
+   "prompt": "Write a class Counter whose constructor sets a field count to 0, with two methods: click() adds 1 to count, and reset() sets it back to 0. Read n, then n lines, each the word click or reset, and call that method on one Counter. At the end print Count: and the count.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nclick\nclick\nreset\nclick\n",
+     "out": "Count: 1"
+    },
+    {
+     "in": "3\nclick\nclick\nclick\n",
+     "out": "Count: 3"
+    },
+    {
+     "in": "0\n",
+     "out": "Count: 0"
+    },
+    {
+     "in": "2\nreset\nreset\n",
+     "out": "Count: 0"
+    },
+    {
+     "in": "6\nclick\nreset\nclick\nclick\nclick\nclick\n",
+     "out": "Count: 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two clicks make 2, reset makes 0, one more click makes 1."
+    },
+    {
+     "test": 1,
+     "why": "Three clicks: 3."
+    },
+    {
+     "test": 2,
+     "why": "No commands at all: the count stays at its start, 0."
+    }
+   ],
+   "hints": {
+    "idea": "The counter object remembers its count between calls; each method changes that one field.",
+    "approach": "A class with a constructor that sets this.count = 0 and two methods that change this.count.",
+    "outline": "Write the class. Make one counter. Read n, then for each line call c.click() or c.reset(). Print the count field."
+   },
+   "tutorial": {
+    "steps": [
+     "click() { this.count += 1; } changes the field of the counter it is called on.",
+     "reset() { this.count = 0; } puts it back.",
+     "One object is used for all the lines, so the count carries on."
+    ],
+    "why": "One method call per line. O(n) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Making a new Counter inside the loop.",
+    "why": "Then every line starts again from 0 and the count is never more than 1."
+   },
+   "solution": {
+    "javascript": "class Counter {\n  constructor() {\n    this.count = 0;\n  }\n  click() {\n    this.count += 1;\n  }\n  reset() {\n    this.count = 0;\n  }\n}\n\nconst c = new Counter();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  if (prompt() === \"click\") {\n    c.click();\n  } else {\n    c.reset();\n  }\n}\nconsole.log(`Count: ${c.count}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Counter with click() and reset()\n// Read the commands, call the methods, print the count\n"
+   }
+  },
+  {
+   "id": "js-11-2-q2",
+   "display": "11.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Area and perimeter",
+   "prompt": "Write a class Rectangle whose constructor stores w and h, with two methods: area() returns w * h, and perimeter() returns 2 * (w + h). Read one line with the width and the height. Print Area: and the area, then Perimeter: and the perimeter.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3 4\n",
+     "out": "Area: 12\nPerimeter: 14"
+    },
+    {
+     "in": "5 5\n",
+     "out": "Area: 25\nPerimeter: 20"
+    },
+    {
+     "in": "0 7\n",
+     "out": "Area: 0\nPerimeter: 14"
+    },
+    {
+     "in": "1 1\n",
+     "out": "Area: 1\nPerimeter: 4"
+    },
+    {
+     "in": "1000 2000\n",
+     "out": "Area: 2000000\nPerimeter: 6000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 * 4 = 12 and 2 * (3 + 4) = 14."
+    },
+    {
+     "test": 1,
+     "why": "A square of side 5: area 25, perimeter 20."
+    },
+    {
+     "test": 2,
+     "why": "A width of 0 gives area 0; the perimeter is still 2 * 7 = 14."
+    }
+   ],
+   "hints": {
+    "idea": "The methods work out their answers from the object's own fields.",
+    "approach": "Two methods that return this.w * this.h and 2 * (this.w + this.h).",
+    "outline": "Write the class. Split the line, make the rectangle with new. Print r.area() and r.perimeter()."
+   },
+   "tutorial": {
+    "steps": [
+     "A method with return gives an answer back, like a function.",
+     "Inside it, this.w and this.h are the fields of the rectangle it is called on.",
+     "Call it with brackets: r.area()."
+    ],
+    "why": "A few sums. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Writing r.area without brackets.",
+    "why": "That is the method itself, not its answer, and it prints as [Function: area]."
+   },
+   "solution": {
+    "javascript": "class Rectangle {\n  constructor(w, h) {\n    this.w = w;\n    this.h = h;\n  }\n  area() {\n    return this.w * this.h;\n  }\n  perimeter() {\n    return 2 * (this.w + this.h);\n  }\n}\n\nconst p = prompt().split(\" \");\nconst r = new Rectangle(Number(p[0]), Number(p[1]));\nconsole.log(`Area: ${r.area()}`);\nconsole.log(`Perimeter: ${r.perimeter()}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Rectangle with area() and perimeter()\n// Read the sides and print both\n"
+   }
+  },
+  {
+   "id": "js-11-2-q3",
+   "display": "11.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A book that prints itself",
+   "prompt": "Write a class Book whose constructor stores title, author and year, with two methods: toString() returns the title, by, the author and the year in round brackets, like Gitanjali by Tagore (1910), and kind() returns Classic for a year before 1950, else Modern. Read the title, the author and the year, each on its own line. Print `${book}`, then Kind: and book.kind().",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Gitanjali\nTagore\n1910\n",
+     "out": "Gitanjali by Tagore (1910)\nKind: Classic"
+    },
+    {
+     "in": "Wings of Fire\nA P J Abdul Kalam\n1999\n",
+     "out": "Wings of Fire by A P J Abdul Kalam (1999)\nKind: Modern"
+    },
+    {
+     "in": "Malgudi Days\nR K Narayan\n1943\n",
+     "out": "Malgudi Days by R K Narayan (1943)\nKind: Classic"
+    },
+    {
+     "in": "The Guide\nR K Narayan\n1950\n",
+     "out": "The Guide by R K Narayan (1950)\nKind: Modern"
+    },
+    {
+     "in": "Godaan\nPremchand\n1949\n",
+     "out": "Godaan by Premchand (1949)\nKind: Classic"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "toString builds Gitanjali by Tagore (1910); 1910 is before 1950, so Classic."
+    },
+    {
+     "test": 1,
+     "why": "An author with spaces is one line; 1999 is not before 1950: Modern."
+    },
+    {
+     "test": 2,
+     "why": "1943 is before 1950: Classic."
+    }
+   ],
+   "hints": {
+    "idea": "toString decides how the object looks in a template literal.",
+    "approach": "A toString method that returns a template literal made from this.title, this.author and this.year.",
+    "outline": "Write the class with toString and kind. Read the three lines (the year with Number). Make the book. Print `${book}` and Kind: with book.kind()."
+   },
+   "tutorial": {
+    "steps": [
+     "toString() { return `${this.title} by ${this.author} (${this.year})`; }",
+     "`${book}` calls book.toString() for you.",
+     "kind() uses this.year < 1950."
+    ],
+    "why": "One object. O(1) time and O(1) memory."
+   },
+   "mistake": {
+    "text": "Printing with console.log(book).",
+    "why": "That shows the fields, Book { title: 'Gitanjali', ... }, not your toString text."
+   },
+   "solution": {
+    "javascript": "class Book {\n  constructor(title, author, year) {\n    this.title = title;\n    this.author = author;\n    this.year = year;\n  }\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n  kind() {\n    return this.year < 1950 ? \"Classic\" : \"Modern\";\n  }\n}\n\nconst book = new Book(prompt(), prompt(), Number(prompt()));\nconsole.log(`${book}`);\nconsole.log(`Kind: ${book.kind()}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Book with toString() and kind()\n// Read the book and print it, then its kind\n"
+   }
+  },
+  {
+   "id": "js-11-2-q4",
+   "display": "11.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Wallet",
+   "prompt": "Write a class Wallet whose constructor stores owner and amount, with methods add(x), spend(x) and toString(). spend takes x away only when the wallet has at least x; otherwise the amount stays. toString returns the owner, a colon and the amount with rupees, like Asha: 450 rupees. Read the owner, the starting amount, an amount to add and an amount to spend, each on its own line. Call add and print `${w}`, then call spend and print `${w}` again.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n200\n300\n50\n",
+     "out": "Asha: 500 rupees\nAsha: 450 rupees"
+    },
+    {
+     "in": "Ravi\n0\n100\n100\n",
+     "out": "Ravi: 100 rupees\nRavi: 0 rupees"
+    },
+    {
+     "in": "Priya\n50\n0\n500\n",
+     "out": "Priya: 50 rupees\nPriya: 50 rupees"
+    },
+    {
+     "in": "Kiran\n0\n0\n0\n",
+     "out": "Kiran: 0 rupees\nKiran: 0 rupees"
+    },
+    {
+     "in": "Meena\n1000\n1000\n1999\n",
+     "out": "Meena: 2000 rupees\nMeena: 1 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "200 + 300 = 500, then 500 - 50 = 450."
+    },
+    {
+     "test": 1,
+     "why": "Ravi has exactly 100 after adding, so spending 100 is allowed and leaves 0."
+    },
+    {
+     "test": 2,
+     "why": "500 is more than the 50 in the wallet, so the spend is refused and the amount stays 50."
+    }
+   ],
+   "hints": {
+    "idea": "Methods change the amount; toString shows it the same way each time.",
+    "approach": "add and spend change this.amount; spend checks this.amount >= x first.",
+    "outline": "Write the class. Read the four lines. Make the wallet, call w.add(x) and print `${w}`, call w.spend(y) and print `${w}`."
+   },
+   "tutorial": {
+    "steps": [
+     "add(x) { this.amount += x; }",
+     "spend(x) changes the amount only if this.amount >= x.",
+     "The same toString is used for both lines."
+    ],
+    "why": "Two calls and two lines. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "class Wallet {\n  constructor(owner, amount) {\n    this.owner = owner;\n    this.amount = amount;\n  }\n  add(x) {\n    this.amount += x;\n  }\n  spend(x) {\n    if (this.amount >= x) {\n      this.amount -= x;\n    }\n  }\n  toString() {\n    return `${this.owner}: ${this.amount} rupees`;\n  }\n}\n\nconst w = new Wallet(prompt(), Number(prompt()));\nconst plus = Number(prompt());\nconst minus = Number(prompt());\nw.add(plus);\nconsole.log(`${w}`);\nw.spend(minus);\nconsole.log(`${w}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Wallet with add, spend and toString\n// Read the values, add, print, spend, print\n"
+   }
+  },
+  {
+   "id": "js-11-2-q5",
+   "display": "11.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Bank account",
+   "prompt": "Write a class Account with owner and balance, and methods deposit(x), withdraw(x) and toString(). withdraw takes the money and returns true when the balance is enough, else changes nothing and returns false. toString returns the owner, a colon and the balance with rupees. Read the owner, the balance, k, then k lines like deposit 100 or withdraw 50. Print Deposited 100, Withdrew 50 or Not enough for 50 for each line, and `${acc}` at the end.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n500\n3\ndeposit 300\nwithdraw 200\nwithdraw 700\n",
+     "out": "Deposited 300\nWithdrew 200\nNot enough for 700\nAsha: 600 rupees"
+    },
+    {
+     "in": "Ravi\n0\n1\nwithdraw 1\n",
+     "out": "Not enough for 1\nRavi: 0 rupees"
+    },
+    {
+     "in": "Priya\n100\n2\nwithdraw 100\ndeposit 0\n",
+     "out": "Withdrew 100\nDeposited 0\nPriya: 0 rupees"
+    },
+    {
+     "in": "Kiran\n1000\n0\n",
+     "out": "Kiran: 1000 rupees"
+    },
+    {
+     "in": "Meena\n50\n4\nwithdraw 60\ndeposit 10\nwithdraw 60\nwithdraw 1\n",
+     "out": "Not enough for 60\nDeposited 10\nWithdrew 60\nNot enough for 1\nMeena: 0 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "500 + 300 = 800, minus 200 is 600; 700 is more than 600, so it is refused."
+    },
+    {
+     "test": 1,
+     "why": "There is nothing to take out of 0."
+    },
+    {
+     "test": 2,
+     "why": "Taking out the whole 100 is allowed; then a deposit of 0 changes nothing."
+    }
+   ],
+   "hints": {
+    "idea": "The method decides and reports back with true or false; the main program prints the message.",
+    "approach": "withdraw returns true or false; an if on that answer picks the message.",
+    "outline": "Write the class. Read the owner, the balance and k. For each line split it into the word and the amount. For deposit call the method and print Deposited; for withdraw print Withdrew if acc.withdraw(x) is true, else Not enough for x. Print `${acc}`."
+   },
+   "tutorial": {
+    "steps": [
+     "withdraw(x) { if (this.balance < x) { return false; } this.balance -= x; return true; }",
+     "if (acc.withdraw(x)) both takes the money and checks the answer.",
+     "Each line works on the balance left by the lines before."
+    ],
+    "why": "One method call per line. O(k) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "class Account {\n  constructor(owner, balance) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(x) {\n    this.balance += x;\n  }\n  withdraw(x) {\n    if (this.balance < x) {\n      return false;\n    }\n    this.balance -= x;\n    return true;\n  }\n  toString() {\n    return `${this.owner}: ${this.balance} rupees`;\n  }\n}\n\nconst acc = new Account(prompt(), Number(prompt()));\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const p = prompt().split(\" \");\n  const x = Number(p[1]);\n  if (p[0] === \"deposit\") {\n    acc.deposit(x);\n    console.log(`Deposited ${x}`);\n  } else if (acc.withdraw(x)) {\n    console.log(`Withdrew ${x}`);\n  } else {\n    console.log(`Not enough for ${x}`);\n  }\n}\nconsole.log(`${acc}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Account with deposit, withdraw (true or false) and toString\n// Read the commands, print a message for each, then the account\n"
+   }
+  },
+  {
+   "id": "js-11-2-q6",
+   "display": "11.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Marks of one student",
+   "prompt": "Write a class Student whose constructor stores name and sets marks to an empty array, with methods add(m), average() (the sum divided by the number of marks, rounded down), best() (the highest mark) and toString(), which returns the name, a colon, the number of marks, then average and best, like Asha: 3 marks, average 81, best 90. Read a name, then one line of marks separated by spaces (at least one). Add each mark with add, then print `${s}`.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n80 75 90\n",
+     "out": "Asha: 3 marks, average 81, best 90"
+    },
+    {
+     "in": "Ravi\n50\n",
+     "out": "Ravi: 1 marks, average 50, best 50"
+    },
+    {
+     "in": "Priya\n100 99 98 97\n",
+     "out": "Priya: 4 marks, average 98, best 100"
+    },
+    {
+     "in": "Kiran\n0 0\n",
+     "out": "Kiran: 2 marks, average 0, best 0"
+    },
+    {
+     "in": "Meena\n1 2\n",
+     "out": "Meena: 2 marks, average 1, best 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The sum is 245; 245 / 3 is 81.6, rounded down 81. The highest is 90."
+    },
+    {
+     "test": 1,
+     "why": "One mark: it is both the average and the best."
+    },
+    {
+     "test": 2,
+     "why": "The sum is 394; 394 / 4 = 98.5, rounded down 98."
+    }
+   ],
+   "hints": {
+    "idea": "The object keeps an array as a field; the methods look at the whole array.",
+    "approach": "this.marks = [] in the constructor, push in add, reduce for the sum and Math.max with spread for the best.",
+    "outline": "Write the class and its four methods. Read the name and make the student. Split the marks line and call s.add(Number(m)) for each. Print `${s}`."
+   },
+   "tutorial": {
+    "steps": [
+     "add(m) { this.marks.push(m); }",
+     "this.marks.reduce((a, b) => a + b, 0) is the sum.",
+     "Math.max(...this.marks) is the best mark.",
+     "toString can call the other methods: this.average()."
+    ],
+    "why": "Each method looks at all n marks once. O(n) time and O(n) memory."
+   },
+   "mistake": {
+    "text": "Calling average without this inside toString: average().",
+    "why": "average is a method of the object, not a function on its own: ReferenceError. Write this.average()."
+   },
+   "solution": {
+    "javascript": "class Student {\n  constructor(name) {\n    this.name = name;\n    this.marks = [];\n  }\n  add(m) {\n    this.marks.push(m);\n  }\n  average() {\n    const sum = this.marks.reduce((a, b) => a + b, 0);\n    return Math.floor(sum / this.marks.length);\n  }\n  best() {\n    return Math.max(...this.marks);\n  }\n  toString() {\n    return `${this.name}: ${this.marks.length} marks, average ${this.average()}, best ${this.best()}`;\n  }\n}\n\nconst s = new Student(prompt());\nfor (const m of prompt().split(\" \")) {\n  s.add(Number(m));\n}\nconsole.log(`${s}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Student with add, average, best and toString\n// Read the name and the marks, then print the student\n"
+   }
+  },
+  {
+   "id": "js-11-2-q7",
+   "display": "11.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Shopping cart",
+   "prompt": "Write a class Cart whose constructor sets items to an empty array. add(name, price, qty) puts { name, price, qty } in items, or, if an item with that name is already there, adds qty to it. total() returns the sum of price * qty, count() the sum of the quantities, and toString() returns the count, items, the total and rupees, like 5 items, 270 rupees. Read n, then n lines, each a name, a price and a quantity. Print one line per item in the cart, like Pen: 3 x 10, then `${cart}`.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\nPen 10 3\nBook 120 2\nPen 10 2\n",
+     "out": "Pen: 5 x 10\nBook: 2 x 120\n7 items, 290 rupees"
+    },
+    {
+     "in": "1\nSoap 40 1\n",
+     "out": "Soap: 1 x 40\n1 items, 40 rupees"
+    },
+    {
+     "in": "0\n",
+     "out": "0 items, 0 rupees"
+    },
+    {
+     "in": "2\nTea 50 0\nMilk 25 4\n",
+     "out": "Tea: 0 x 50\nMilk: 4 x 25\n4 items, 100 rupees"
+    },
+    {
+     "in": "4\nA 1 1\nB 2 2\nA 1 1\nB 2 2\n",
+     "out": "A: 2 x 1\nB: 4 x 2\n6 items, 10 rupees"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen comes twice, so it is one item with 3 + 2 = 5. 5 * 10 + 2 * 120 = 290, and 7 items in all."
+    },
+    {
+     "test": 1,
+     "why": "One soap: 1 item, 40 rupees."
+    },
+    {
+     "test": 2,
+     "why": "An empty cart prints no item lines and 0 items, 0 rupees."
+    }
+   ],
+   "hints": {
+    "idea": "The cart object holds an array of plain objects and looks through it in its methods.",
+    "approach": "find (10.4) on this.items to see if the name is there; reduce for total and count.",
+    "outline": "Write the class. add: found = this.items.find(...); if found is undefined push a new object, else found.qty += qty. total and count with reduce. Read the lines and call add. Print each item, then `${cart}`."
+   },
+   "tutorial": {
+    "steps": [
+     "this.items.find((it) => it.name === name) looks for an item.",
+     "Changing found.qty changes the object inside the array.",
+     "toString can use this.count() and this.total()."
+    ],
+    "why": "Each add looks through the cart. O(n * n) time in the worst case and O(n) memory."
+   },
+   "solution": {
+    "javascript": "class Cart {\n  constructor() {\n    this.items = [];\n  }\n  add(name, price, qty) {\n    const found = this.items.find((it) => it.name === name);\n    if (found === undefined) {\n      this.items.push({ name: name, price: price, qty: qty });\n    } else {\n      found.qty += qty;\n    }\n  }\n  total() {\n    return this.items.reduce((s, it) => s + it.price * it.qty, 0);\n  }\n  count() {\n    return this.items.reduce((s, it) => s + it.qty, 0);\n  }\n  toString() {\n    return `${this.count()} items, ${this.total()} rupees`;\n  }\n}\n\nconst cart = new Cart();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const p = prompt().split(\" \");\n  cart.add(p[0], Number(p[1]), Number(p[2]));\n}\nfor (const it of cart.items) {\n  console.log(`${it.name}: ${it.qty} x ${it.price}`);\n}\nconsole.log(`${cart}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Cart with add, total, count and toString\n// Read the items, print each one, then the cart\n"
+   }
+  },
+  {
+   "id": "js-11-2-q8",
+   "display": "11.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Steps between two points",
+   "prompt": "Write a class Point whose constructor stores x and y, with methods distanceTo(other), which returns how many steps it takes to walk from this point to other along the grid (the difference in x plus the difference in y, both without a minus sign), and toString(), which returns (x, y). Read two lines, each with x and y. Print From, the first point, to, the second point, a colon and the steps, then steps, like From (1, 2) to (4, 6): 7 steps.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1 2\n4 6\n",
+     "out": "From (1, 2) to (4, 6): 7 steps"
+    },
+    {
+     "in": "0 0\n0 0\n",
+     "out": "From (0, 0) to (0, 0): 0 steps"
+    },
+    {
+     "in": "5 5\n2 1\n",
+     "out": "From (5, 5) to (2, 1): 7 steps"
+    },
+    {
+     "in": "-3 4\n3 -4\n",
+     "out": "From (-3, 4) to (3, -4): 14 steps"
+    },
+    {
+     "in": "1000 0\n0 1000\n",
+     "out": "From (1000, 0) to (0, 1000): 2000 steps"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 steps in x (1 to 4) and 4 in y (2 to 6): 7."
+    },
+    {
+     "test": 1,
+     "why": "The same point: 0 steps."
+    },
+    {
+     "test": 2,
+     "why": "From 5 to 2 is 3 steps and from 5 to 1 is 4: Math.abs removes the minus signs."
+    }
+   ],
+   "hints": {
+    "idea": "A method can take another object of the same class and read its fields too.",
+    "approach": "distanceTo(other) uses this.x and other.x, and Math.abs for the differences.",
+    "outline": "Write the class. Read two points. Print the line, using `${a}`, `${b}` and a.distanceTo(b)."
+   },
+   "tutorial": {
+    "steps": [
+     "Inside distanceTo, this is the point before the dot and other is the one in the brackets.",
+     "Math.abs(this.x - other.x) is the steps along x.",
+     "toString returns `(${this.x}, ${this.y})`."
+    ],
+    "why": "A few sums. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "class Point {\n  constructor(x, y) {\n    this.x = x;\n    this.y = y;\n  }\n  distanceTo(other) {\n    return Math.abs(this.x - other.x) + Math.abs(this.y - other.y);\n  }\n  toString() {\n    return `(${this.x}, ${this.y})`;\n  }\n}\n\nconst p = prompt().split(\" \");\nconst q = prompt().split(\" \");\nconst a = new Point(Number(p[0]), Number(p[1]));\nconst b = new Point(Number(q[0]), Number(q[1]));\nconsole.log(`From ${a} to ${b}: ${a.distanceTo(b)} steps`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Point with distanceTo(other) and toString()\n// Read two points and print the steps between them\n"
+   }
+  },
+  {
+   "id": "js-11-2-q9",
+   "display": "11.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "A stack of plates",
+   "prompt": "Write a class Stack that keeps its plates in an array field, with methods push(x), pop() (takes the top plate off and returns it, or returns Empty when there is none), peek() (returns the top plate without taking it, or Empty) and size(). Read n, then n commands: push and a word, pop, peek or size. Print the answer of every pop, peek and size; push prints nothing.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "6\npush red\npush blue\npeek\npop\nsize\npop\n",
+     "out": "blue\nblue\n1\nred"
+    },
+    {
+     "in": "2\npop\npeek\n",
+     "out": "Empty\nEmpty"
+    },
+    {
+     "in": "1\nsize\n",
+     "out": "0"
+    },
+    {
+     "in": "5\npush a\npush b\npush c\nsize\npop\n",
+     "out": "3\nc"
+    },
+    {
+     "in": "7\npush x\npop\npop\npush y\npush z\npeek\nsize\n",
+     "out": "x\nEmpty\nz\n2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "blue is on top; pop takes blue, leaving 1 plate; the next pop takes red."
+    },
+    {
+     "test": 1,
+     "why": "Nothing was pushed, so both answer Empty."
+    },
+    {
+     "test": 2,
+     "why": "An empty stack has size 0."
+    }
+   ],
+   "hints": {
+    "idea": "The last plate put on is the first taken off; the array's end is the top.",
+    "approach": "push and pop of arrays (6.3) inside the methods, and a check of this.items.length for Empty.",
+    "outline": "Write the class. For each command split the line; call the method and print its answer for pop, peek and size."
+   },
+   "tutorial": {
+    "steps": [
+     "pop() { if (this.items.length === 0) { return \"Empty\"; } return this.items.pop(); }",
+     "peek returns this.items[this.items.length - 1].",
+     "size returns this.items.length."
+    ],
+    "why": "Each command takes one step. O(n) time and O(n) memory."
+   },
+   "solution": {
+    "javascript": "class Stack {\n  constructor() {\n    this.items = [];\n  }\n  push(x) {\n    this.items.push(x);\n  }\n  pop() {\n    if (this.items.length === 0) {\n      return \"Empty\";\n    }\n    return this.items.pop();\n  }\n  peek() {\n    if (this.items.length === 0) {\n      return \"Empty\";\n    }\n    return this.items[this.items.length - 1];\n  }\n  size() {\n    return this.items.length;\n  }\n}\n\nconst s = new Stack();\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const p = prompt().split(\" \");\n  if (p[0] === \"push\") {\n    s.push(p[1]);\n  } else if (p[0] === \"pop\") {\n    console.log(s.pop());\n  } else if (p[0] === \"peek\") {\n    console.log(s.peek());\n  } else {\n    console.log(s.size());\n  }\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Stack with push, pop, peek and size\n// Read the commands and print the answers\n"
+   }
+  },
+  {
+   "id": "js-11-2-q10",
+   "display": "11.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Adding fractions",
+   "prompt": "Write a class Fraction whose constructor takes num and den (den above 0, num 0 or more) and stores them in lowest terms: divide both by their greatest common divisor. Give it add(other), which returns a new Fraction, num * other.den + other.num * den over den * other.den, and toString(), which returns num/den, or only num when den is 1. Read two lines, each a numerator and a denominator. Print the two fractions, a plus sign, an equals sign and their sum, like 1/2 + 1/3 = 5/6.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "1 2\n1 3\n",
+     "out": "1/2 + 1/3 = 5/6"
+    },
+    {
+     "in": "2 4\n1 4\n",
+     "out": "1/2 + 1/4 = 3/4"
+    },
+    {
+     "in": "1 2\n1 2\n",
+     "out": "1/2 + 1/2 = 1"
+    },
+    {
+     "in": "0 5\n3 7\n",
+     "out": "0 + 3/7 = 3/7"
+    },
+    {
+     "in": "6 3\n5 10\n",
+     "out": "2 + 1/2 = 5/2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1/2 + 1/3 = 3/6 + 2/6 = 5/6."
+    },
+    {
+     "test": 1,
+     "why": "2/4 is stored as 1/2; 1/2 + 1/4 = 6/8, which is 3/4 in lowest terms."
+    },
+    {
+     "test": 2,
+     "why": "1/2 + 1/2 = 4/4, which is 1/1 and prints as 1."
+    }
+   ],
+   "hints": {
+    "idea": "Do the reducing once, in the constructor; then every fraction made anywhere is already in lowest terms.",
+    "approach": "A gcd function (recursion from 8.6), the constructor divides by it, add returns new Fraction(...).",
+    "outline": "Write gcd(a, b): b is 0 gives a, else gcd(b, a % b). In the constructor, g = gcd(num, den), store num / g and den / g. add makes and returns a new Fraction. toString checks den === 1. Read and print."
+   },
+   "tutorial": {
+    "steps": [
+     "gcd(6, 8) is 2, so 6/8 becomes 3/4.",
+     "gcd(0, 5) is 5, so 0/5 becomes 0/1 and prints as 0.",
+     "add does not change this or other: it returns a new object.",
+     "Inside add, write this.num and other.den."
+    ],
+    "why": "gcd takes a few steps for small numbers. O(log n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function gcd(a, b) {\n  if (b === 0) {\n    return a;\n  }\n  return gcd(b, a % b);\n}\n\nclass Fraction {\n  constructor(num, den) {\n    const g = gcd(num, den);\n    this.num = num / g;\n    this.den = den / g;\n  }\n  add(other) {\n    return new Fraction(this.num * other.den + other.num * this.den, this.den * other.den);\n  }\n  toString() {\n    return this.den === 1 ? `${this.num}` : `${this.num}/${this.den}`;\n  }\n}\n\nconst p = prompt().split(\" \");\nconst q = prompt().split(\" \");\nconst a = new Fraction(Number(p[0]), Number(p[1]));\nconst b = new Fraction(Number(q[0]), Number(q[1]));\nconsole.log(`${a} + ${b} = ${a.add(b)}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write gcd and the class Fraction with add(other) and toString()\n// Read two fractions and print their sum\n"
+   }
+  },
+  {
+   "id": "js-11-2-q11",
+   "display": "Assignment 11.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Library card",
+   "prompt": "Write a class Card whose constructor stores name and limit and sets books to an empty array. borrow(title) returns NAME already has TITLE if the book is on the card, NAME cannot borrow TITLE: limit reached if the card holds limit books, else adds it and returns NAME borrowed TITLE. giveBack(title) removes it and returns NAME returned TITLE, or NAME does not have TITLE. toString() returns the name, a colon, the number of books, of and the limit, then books. Read the name, the limit, k, then k lines: borrow or return, a space and a title (a title may have spaces). Print each answer, then `${card}`, then Books: and the titles joined by a comma and a space, or Books: none.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\n2\n4\nborrow Gitanjali\nborrow Wings of Fire\nborrow Godaan\nreturn Gitanjali\n",
+     "out": "Asha borrowed Gitanjali\nAsha borrowed Wings of Fire\nAsha cannot borrow Godaan: limit reached\nAsha returned Gitanjali\nAsha: 1 of 2 books\nBooks: Wings of Fire"
+    },
+    {
+     "in": "Ravi\n1\n2\nreturn Godaan\nborrow Godaan\n",
+     "out": "Ravi does not have Godaan\nRavi borrowed Godaan\nRavi: 1 of 1 books\nBooks: Godaan"
+    },
+    {
+     "in": "Priya\n3\n0\n",
+     "out": "Priya: 0 of 3 books\nBooks: none"
+    },
+    {
+     "in": "Kiran\n2\n3\nborrow The Guide\nborrow The Guide\nreturn The Guide\n",
+     "out": "Kiran borrowed The Guide\nKiran already has The Guide\nKiran returned The Guide\nKiran: 0 of 2 books\nBooks: none"
+    },
+    {
+     "in": "Meena\n0\n1\nborrow Gitanjali\n",
+     "out": "Meena cannot borrow Gitanjali: limit reached\nMeena: 0 of 0 books\nBooks: none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The limit is 2, so Godaan is refused. Returning Gitanjali leaves only Wings of Fire."
+    },
+    {
+     "test": 1,
+     "why": "Ravi cannot return a book he does not have; then he borrows it."
+    },
+    {
+     "test": 2,
+     "why": "No commands: an empty card with 0 of 3 books."
+    }
+   ],
+   "hints": {
+    "idea": "The card object keeps its own list of books; every method looks at that list first.",
+    "approach": "includes, push, indexOf and splice on this.books; slice to take the title after the word.",
+    "outline": "Write the class and its three methods. Read the name, limit and k, make the card. For each line, word = the text before the first space and title = the rest (slice). Call borrow or giveBack and print the answer. Print `${card}` and the Books line."
+   },
+   "tutorial": {
+    "steps": [
+     "Check includes first, then the limit, then add.",
+     "The title is line.slice(word.length + 1): all the text after the first space.",
+     "giveBack: const k = this.books.indexOf(title); if k is -1 the book is not there; else this.books.splice(k, 1).",
+     "An empty books array prints Books: none."
+    ],
+    "why": "Each command looks through at most limit books. O(k * limit) time and O(limit) memory."
+   },
+   "solution": {
+    "javascript": "class Card {\n  constructor(name, limit) {\n    this.name = name;\n    this.limit = limit;\n    this.books = [];\n  }\n  borrow(title) {\n    if (this.books.includes(title)) {\n      return `${this.name} already has ${title}`;\n    }\n    if (this.books.length === this.limit) {\n      return `${this.name} cannot borrow ${title}: limit reached`;\n    }\n    this.books.push(title);\n    return `${this.name} borrowed ${title}`;\n  }\n  giveBack(title) {\n    const k = this.books.indexOf(title);\n    if (k === -1) {\n      return `${this.name} does not have ${title}`;\n    }\n    this.books.splice(k, 1);\n    return `${this.name} returned ${title}`;\n  }\n  toString() {\n    return `${this.name}: ${this.books.length} of ${this.limit} books`;\n  }\n}\n\nconst card = new Card(prompt(), Number(prompt()));\nconst k = Number(prompt());\nfor (let i = 0; i < k; i++) {\n  const line = prompt();\n  const word = line.split(\" \")[0];\n  const title = line.slice(word.length + 1);\n  console.log(word === \"borrow\" ? card.borrow(title) : card.giveBack(title));\n}\nconsole.log(`${card}`);\nconsole.log(`Books: ${card.books.length === 0 ? \"none\" : card.books.join(\", \")}`);\n"
+   },
+   "starter": {
+    "javascript": "// Write the class Card with borrow, giveBack and toString\n// Read the commands, print each answer, then the card and its books\n"
+   }
+  }
+ ]
+}

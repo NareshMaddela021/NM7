@@ -1,0 +1,756 @@
+{
+ "lesson": "js-9-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A bank clerk shaking her head at a withdrawal slip for more money than the account holds, and telling the customer why."
+  },
+  "example": "A railway booking form refuses an age of 250 and shows Age must be 0 to 120 instead of booking a ticket with nonsense in it.",
+  "name": "throw",
+  "definition": "throw makes an error on purpose, with a message, when a value makes no sense; the caller catches it with try and catch.",
+  "usedIn": "Checking form input, refusing a withdrawal larger than the balance, and any function that must not work on bad values."
+ },
+ "questions": [
+  {
+   "id": "js-9-3-q1",
+   "display": "9.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Check the age",
+   "prompt": "Write a function checkAge(age) that throws new Error(\"Age cannot be negative\") when age is below 0, and returns age otherwise. Read a whole number, and print Age saved: and the age, or Error: and the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "19\n",
+     "out": "Age saved: 19"
+    },
+    {
+     "in": "-3\n",
+     "out": "Error: Age cannot be negative"
+    },
+    {
+     "in": "0\n",
+     "out": "Age saved: 0"
+    },
+    {
+     "in": "-1\n",
+     "out": "Error: Age cannot be negative"
+    },
+    {
+     "in": "120\n",
+     "out": "Age saved: 120"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "19 is fine: checkAge returns it."
+    },
+    {
+     "test": 1,
+     "why": "-3 is below 0: the function throws and the catch prints the message."
+    },
+    {
+     "test": 2,
+     "why": "0 is not below 0, so it is saved."
+    }
+   ],
+   "hints": {
+    "idea": "The function only checks and throws; the reading and printing happen outside.",
+    "approach": "if (age < 0) throw new Error(...); then return age. Call it inside try.",
+    "outline": "Write checkAge. Read the age. In try: print Age saved: and checkAge(age). In catch: print Error: and err.message."
+   },
+   "tutorial": {
+    "steps": [
+     "checkAge throws when age < 0.",
+     "Otherwise it returns the same age.",
+     "The call is inside try, so the error is caught and its message printed."
+    ],
+    "why": "One check. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function checkAge(age) {\n  if (age < 0) {\n    throw new Error(\"Age cannot be negative\");\n  }\n  return age;\n}\n\nconst age = Number(prompt());\ntry {\n  console.log(\"Age saved: \" + checkAge(age));\n} catch (err) {\n  console.log(\"Error: \" + err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write checkAge(age)\n// Read the age, then try the call and catch the error\n"
+   }
+  },
+  {
+   "id": "js-9-3-q2",
+   "display": "9.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Withdraw money",
+   "prompt": "Write withdraw(balance, amount) that throws new Error(\"Not enough balance\") when amount is more than balance, and returns balance minus amount otherwise. Read the balance and the amount, one per line, and print Balance left: and the result, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "5000\n1200\n",
+     "out": "Balance left: 3800"
+    },
+    {
+     "in": "300\n500\n",
+     "out": "Not enough balance"
+    },
+    {
+     "in": "800\n800\n",
+     "out": "Balance left: 0"
+    },
+    {
+     "in": "0\n1\n",
+     "out": "Not enough balance"
+    },
+    {
+     "in": "100000\n0\n",
+     "out": "Balance left: 100000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5000 - 1200 is 3800."
+    },
+    {
+     "test": 1,
+     "why": "500 is more than 300: Not enough balance."
+    },
+    {
+     "test": 2,
+     "why": "Taking all 800 is allowed: 0 left."
+    }
+   ],
+   "hints": {
+    "idea": "Only more than the balance is refused; exactly the balance is fine.",
+    "approach": "if (amount > balance) throw, else return balance - amount.",
+    "outline": "Write withdraw. Read both numbers. In try print Balance left: and the call. In catch print err.message."
+   },
+   "tutorial": {
+    "steps": [
+     "amount > balance means not enough money: throw.",
+     "Otherwise return the new balance.",
+     "The catch prints only the message, Not enough balance."
+    ],
+    "why": "One check and one subtraction. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function withdraw(balance, amount) {\n  if (amount > balance) {\n    throw new Error(\"Not enough balance\");\n  }\n  return balance - amount;\n}\n\nconst balance = Number(prompt());\nconst amount = Number(prompt());\ntry {\n  console.log(\"Balance left: \" + withdraw(balance, amount));\n} catch (err) {\n  console.log(err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write withdraw(balance, amount)\n// Read the balance and the amount, try the call, print the result or the message\n"
+   }
+  },
+  {
+   "id": "js-9-3-q3",
+   "display": "9.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Body temperature",
+   "prompt": "Write checkTemp(t) that throws new Error(\"Not a body temperature\") when t is below 30 or above 45, and returns t otherwise. Read a temperature in Celsius (it may have a decimal point). Print Fever if it is 38 or more, else Normal, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "38.5\n",
+     "out": "Fever"
+    },
+    {
+     "in": "36.6\n",
+     "out": "Normal"
+    },
+    {
+     "in": "50\n",
+     "out": "Not a body temperature"
+    },
+    {
+     "in": "30\n",
+     "out": "Normal"
+    },
+    {
+     "in": "29.9\n",
+     "out": "Not a body temperature"
+    },
+    {
+     "in": "38\n",
+     "out": "Fever"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "38.5 is a body temperature and 38 or more: Fever."
+    },
+    {
+     "test": 1,
+     "why": "36.6 is below 38: Normal."
+    },
+    {
+     "test": 2,
+     "why": "50 is above 45, so checkTemp throws."
+    }
+   ],
+   "hints": {
+    "idea": "First check that the value makes sense, then decide Fever or Normal.",
+    "approach": "Throw when t < 30 || t > 45. Use the returned value for the Fever check.",
+    "outline": "Write checkTemp. In try: const t = checkTemp(Number(prompt())), then print Fever or Normal. In catch print err.message."
+   },
+   "tutorial": {
+    "steps": [
+     "Number() keeps the decimal point: 38.5 stays 38.5.",
+     "checkTemp throws outside 30 to 45.",
+     "The Fever check runs only when no error was thrown, because it is after the call inside try."
+    ],
+    "why": "Two checks. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function checkTemp(t) {\n  if (t < 30 || t > 45) {\n    throw new Error(\"Not a body temperature\");\n  }\n  return t;\n}\n\ntry {\n  const t = checkTemp(Number(prompt()));\n  if (t >= 38) {\n    console.log(\"Fever\");\n  } else {\n    console.log(\"Normal\");\n  }\n} catch (err) {\n  console.log(err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write checkTemp(t)\n// Read the temperature, check it, then print Fever, Normal or the message\n"
+   }
+  },
+  {
+   "id": "js-9-3-q4",
+   "display": "9.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "PIN check",
+   "prompt": "Write checkPin(pin) that throws new Error(\"PIN must be 4 digits\") unless pin has exactly 4 characters and every character is a digit 0 to 9. Read a PIN and print PIN saved, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4821\n",
+     "out": "PIN saved"
+    },
+    {
+     "in": "12a4\n",
+     "out": "PIN must be 4 digits"
+    },
+    {
+     "in": "123\n",
+     "out": "PIN must be 4 digits"
+    },
+    {
+     "in": "0000\n",
+     "out": "PIN saved"
+    },
+    {
+     "in": "12345\n",
+     "out": "PIN must be 4 digits"
+    },
+    {
+     "in": "\n",
+     "out": "PIN must be 4 digits"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 characters, all digits: saved."
+    },
+    {
+     "test": 1,
+     "why": "a is not a digit."
+    },
+    {
+     "test": 2,
+     "why": "Only 3 characters."
+    }
+   ],
+   "hints": {
+    "idea": "Two rules: the length is 4, and every character is a digit.",
+    "approach": "Check pin.length !== 4 first; then loop over the characters and test \"0123456789\".includes(ch).",
+    "outline": "In checkPin: throw if the length is not 4; for each character, throw if it is not a digit. Read the PIN; in try call checkPin and print PIN saved; in catch print the message."
+   },
+   "tutorial": {
+    "steps": [
+     "A length other than 4 throws at once.",
+     "for..of visits each character; one non-digit is enough to throw.",
+     "If nothing was thrown, the next line in try prints PIN saved."
+    ],
+    "why": "At most 4 characters are checked. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function checkPin(pin) {\n  if (pin.length !== 4) {\n    throw new Error(\"PIN must be 4 digits\");\n  }\n  for (const ch of pin) {\n    if (!\"0123456789\".includes(ch)) {\n      throw new Error(\"PIN must be 4 digits\");\n    }\n  }\n}\n\nconst pin = prompt();\ntry {\n  checkPin(pin);\n  console.log(\"PIN saved\");\n} catch (err) {\n  console.log(err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write checkPin(pin)\n// Read the PIN, try checkPin, print PIN saved or the message\n"
+   }
+  },
+  {
+   "id": "js-9-3-q5",
+   "display": "9.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Percentage",
+   "prompt": "Write percent(got, total) that throws new Error(\"Total cannot be zero\") when total is 0, throws new Error(\"Marks cannot be more than the total\") when got is more than total, and otherwise returns got * 100 / total. Read got and total, one per line, and print Percentage: and the result with 1 decimal place, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "45\n50\n",
+     "out": "Percentage: 90.0"
+    },
+    {
+     "in": "10\n0\n",
+     "out": "Total cannot be zero"
+    },
+    {
+     "in": "60\n50\n",
+     "out": "Marks cannot be more than the total"
+    },
+    {
+     "in": "0\n80\n",
+     "out": "Percentage: 0.0"
+    },
+    {
+     "in": "1\n3\n",
+     "out": "Percentage: 33.3"
+    },
+    {
+     "in": "0\n0\n",
+     "out": "Total cannot be zero"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "45 * 100 / 50 is 90, shown as 90.0."
+    },
+    {
+     "test": 1,
+     "why": "total is 0: the first check throws."
+    },
+    {
+     "test": 2,
+     "why": "60 is more than 50: the second check throws."
+    }
+   ],
+   "hints": {
+    "idea": "Check the rules in the order given: total first, then got.",
+    "approach": "Two if lines, each with its own throw; then return the sum.",
+    "outline": "Write percent. Read both numbers. In try print Percentage: and percent(got, total).toFixed(1). In catch print err.message."
+   },
+   "tutorial": {
+    "steps": [
+     "total === 0 throws first, so 0 out of 0 gives Total cannot be zero.",
+     "got > total throws next.",
+     "toFixed(1) shows one decimal place: 33.3."
+    ],
+    "why": "Two checks and one division. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function percent(got, total) {\n  if (total === 0) {\n    throw new Error(\"Total cannot be zero\");\n  }\n  if (got > total) {\n    throw new Error(\"Marks cannot be more than the total\");\n  }\n  return got * 100 / total;\n}\n\nconst got = Number(prompt());\nconst total = Number(prompt());\ntry {\n  console.log(\"Percentage: \" + percent(got, total).toFixed(1));\n} catch (err) {\n  console.log(err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write percent(got, total) with two throws\n// Read got and total, print Percentage: or the message\n"
+   }
+  },
+  {
+   "id": "js-9-3-q6",
+   "display": "9.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Time to minutes",
+   "prompt": "A time is written like 09:30. Write toMinutes(text) that splits it at the colon, throws new Error(\"Hour must be 0 to 23\") or new Error(\"Minutes must be 0 to 59\") when a part is out of range (hour first), and returns the minutes since midnight. Read a time (always digits, a colon and digits) and print Minutes: and the answer, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "09:30\n",
+     "out": "Minutes: 570"
+    },
+    {
+     "in": "24:10\n",
+     "out": "Hour must be 0 to 23"
+    },
+    {
+     "in": "12:75\n",
+     "out": "Minutes must be 0 to 59"
+    },
+    {
+     "in": "00:00\n",
+     "out": "Minutes: 0"
+    },
+    {
+     "in": "23:59\n",
+     "out": "Minutes: 1439"
+    },
+    {
+     "in": "25:99\n",
+     "out": "Hour must be 0 to 23"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "9 hours is 540 minutes, plus 30: 570."
+    },
+    {
+     "test": 1,
+     "why": "There is no hour 24."
+    },
+    {
+     "test": 2,
+     "why": "An hour has only 0 to 59 minutes."
+    }
+   ],
+   "hints": {
+    "idea": "Split the text, turn both parts into numbers, check, then work out the answer.",
+    "approach": "text.split(\":\") gives the two parts; Number() turns each into a number.",
+    "outline": "Split; hour and minute with Number(); throw if hour is outside 0 to 23, then if minute is outside 0 to 59; return hour * 60 + minute. Try the call and print the message in catch."
+   },
+   "tutorial": {
+    "steps": [
+     "\"09:30\".split(\":\") is [\"09\", \"30\"].",
+     "Number(\"09\") is 9.",
+     "The hour is checked first, so 25:99 gives the hour message.",
+     "9 * 60 + 30 = 570."
+    ],
+    "why": "A few steps on a short text. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function toMinutes(text) {\n  const parts = text.split(\":\");\n  const hour = Number(parts[0]);\n  const minute = Number(parts[1]);\n  if (hour < 0 || hour > 23) {\n    throw new Error(\"Hour must be 0 to 23\");\n  }\n  if (minute < 0 || minute > 59) {\n    throw new Error(\"Minutes must be 0 to 59\");\n  }\n  return hour * 60 + minute;\n}\n\ntry {\n  console.log(\"Minutes: \" + toMinutes(prompt()));\n} catch (err) {\n  console.log(err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write toMinutes(text)\n// Read a time and print Minutes: or the message\n"
+   }
+  },
+  {
+   "id": "js-9-3-q7",
+   "display": "9.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Check every age",
+   "prompt": "Write checkAge(age) that throws new Error(\"Age cannot be negative\") below 0 and new Error(\"Age too big\") above 120. Read n, then n ages. For each bad age print Line k: and the message (k counts from 1). At the end print Valid: and the number of good ages.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n20\n-1\n150\n",
+     "out": "Line 2: Age cannot be negative\nLine 3: Age too big\nValid: 1"
+    },
+    {
+     "in": "2\n0\n120\n",
+     "out": "Valid: 2"
+    },
+    {
+     "in": "1\n-5\n",
+     "out": "Line 1: Age cannot be negative\nValid: 0"
+    },
+    {
+     "in": "0\n",
+     "out": "Valid: 0"
+    },
+    {
+     "in": "4\n121\n30\n-30\n45\n",
+     "out": "Line 1: Age too big\nLine 3: Age cannot be negative\nValid: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "20 is fine. -1 is negative and 150 too big."
+    },
+    {
+     "test": 1,
+     "why": "0 and 120 are both allowed."
+    },
+    {
+     "test": 2,
+     "why": "One bad age, so Valid: 0."
+    }
+   ],
+   "hints": {
+    "idea": "One try and catch for each age, inside the loop, so one bad age does not stop the rest.",
+    "approach": "Count a good age only after checkAge returned, on the next line inside try.",
+    "outline": "For k from 1 to n: in try call checkAge(Number(prompt())) and add 1 to valid. In catch print Line k: and err.message. Then print Valid:."
+   },
+   "tutorial": {
+    "steps": [
+     "checkAge throws for each kind of bad age.",
+     "valid++ comes after the call in try, so it is skipped when the call throws.",
+     "The loop carries on after each catch."
+    ],
+    "why": "One check per age. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function checkAge(age) {\n  if (age < 0) {\n    throw new Error(\"Age cannot be negative\");\n  }\n  if (age > 120) {\n    throw new Error(\"Age too big\");\n  }\n  return age;\n}\n\nconst n = Number(prompt());\nlet valid = 0;\nfor (let k = 1; k <= n; k++) {\n  try {\n    checkAge(Number(prompt()));\n    valid++;\n  } catch (err) {\n    console.log(\"Line \" + k + \": \" + err.message);\n  }\n}\nconsole.log(\"Valid: \" + valid);\n"
+   },
+   "starter": {
+    "javascript": "// Write checkAge(age) with two throws\n// Read n, check each age, print Line k: and the message for bad ones\n// At the end print Valid:\n"
+   }
+  },
+  {
+   "id": "js-9-3-q8",
+   "display": "9.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Transfer money",
+   "prompt": "Accounts start as Asha 5000, Ravi 2000 and Priya 0 (an object). Write transfer(src, dst, amount) that throws new Error(\"No account named X\") for a name that is not in the object (src first, then dst), new Error(\"Amount must be more than 0\") for 0 or less, and new Error(\"Not enough money in X\") when src has less than amount; otherwise it moves the money. Read one line like Asha Ravi 1000. Print the two accounts like Asha: 4000 and Ravi: 3000, or the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Ravi 1000\n",
+     "out": "Asha: 4000\nRavi: 3000"
+    },
+    {
+     "in": "Ravi Kiran 500\n",
+     "out": "No account named Kiran"
+    },
+    {
+     "in": "Priya Asha 1\n",
+     "out": "Not enough money in Priya"
+    },
+    {
+     "in": "Ravi Asha 0\n",
+     "out": "Amount must be more than 0"
+    },
+    {
+     "in": "Ravi Priya 2000\n",
+     "out": "Ravi: 0\nPriya: 2000"
+    },
+    {
+     "in": "Sai Asha 10\n",
+     "out": "No account named Sai"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha has enough: 1000 moves from Asha to Ravi."
+    },
+    {
+     "test": 1,
+     "why": "Kiran is not an account."
+    },
+    {
+     "test": 2,
+     "why": "Priya has 0 rupees, less than 1."
+    }
+   ],
+   "hints": {
+    "idea": "Do every check before changing any account, so a refused transfer changes nothing.",
+    "approach": "accounts[name] === undefined means there is no such account.",
+    "outline": "In transfer: check src, then dst, then the amount, then the balance, each with its throw; then subtract and add. Split the line, try the call, print both accounts; in catch print the message."
+   },
+   "tutorial": {
+    "steps": [
+     "A name not in the object gives undefined: throw.",
+     "amount <= 0 is refused.",
+     "accounts[src] < amount is not enough money.",
+     "Only after all checks does the money move."
+    ],
+    "why": "A few checks. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const accounts = { Asha: 5000, Ravi: 2000, Priya: 0 };\n\nfunction transfer(src, dst, amount) {\n  if (accounts[src] === undefined) {\n    throw new Error(\"No account named \" + src);\n  }\n  if (accounts[dst] === undefined) {\n    throw new Error(\"No account named \" + dst);\n  }\n  if (amount <= 0) {\n    throw new Error(\"Amount must be more than 0\");\n  }\n  if (accounts[src] < amount) {\n    throw new Error(\"Not enough money in \" + src);\n  }\n  accounts[src] -= amount;\n  accounts[dst] += amount;\n}\n\nconst parts = prompt().split(\" \");\ntry {\n  transfer(parts[0], parts[1], Number(parts[2]));\n  console.log(parts[0] + \": \" + accounts[parts[0]]);\n  console.log(parts[1] + \": \" + accounts[parts[1]]);\n} catch (err) {\n  console.log(err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "const accounts = { Asha: 5000, Ravi: 2000, Priya: 0 };\n// Write transfer(src, dst, amount) with its four checks\n// Read the line, try the transfer, print both accounts or the message\n"
+   }
+  },
+  {
+   "id": "js-9-3-q9",
+   "display": "9.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Password rules",
+   "prompt": "Write checkPassword(p) that throws the first broken rule: new Error(\"Too short\") if it has fewer than 8 characters, new Error(\"Needs a digit\") if it has no digit, new Error(\"Needs a capital letter\") if it has no capital letter A to Z. Read n, then n passwords. Print OK for a good password, else the message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "4\nHello123\nabc\nhelloworld9\nPassword\n",
+     "out": "OK\nToo short\nNeeds a capital letter\nNeeds a digit"
+    },
+    {
+     "in": "1\nNagpur2024\n",
+     "out": "OK"
+    },
+    {
+     "in": "2\nA1\nabcdefgh\n",
+     "out": "Too short\nNeeds a digit"
+    },
+    {
+     "in": "1\nabcdefG1\n",
+     "out": "OK"
+    },
+    {
+     "in": "3\nABCDEFG1\n12345678\nshort1A\n",
+     "out": "OK\nNeeds a capital letter\nToo short"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hello123 is fine. abc is too short. helloworld9 has no capital. Password has no digit."
+    },
+    {
+     "test": 1,
+     "why": "Long enough, a digit and a capital: OK."
+    },
+    {
+     "test": 2,
+     "why": "A1 is too short; abcdefgh has no digit, which is checked before capitals."
+    }
+   ],
+   "hints": {
+    "idea": "Check the rules in order and throw at the first broken one.",
+    "approach": "Use two flags, hasDigit and hasCapital, set in one for..of loop. A capital is ch >= \"A\" && ch <= \"Z\".",
+    "outline": "In checkPassword: throw if the length is below 8; loop to set the flags; throw if !hasDigit, then if !hasCapital. In the loop over the n passwords: try the check and print OK; in catch print the message."
+   },
+   "tutorial": {
+    "steps": [
+     "Too short is checked first, so A1 gives Too short, not Needs a digit.",
+     "One loop sets both flags.",
+     "The digit rule is checked before the capital rule.",
+     "Each password has its own try, so every one is checked."
+    ],
+    "why": "Each character is looked at once. O(m) time for m characters and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function checkPassword(p) {\n  if (p.length < 8) {\n    throw new Error(\"Too short\");\n  }\n  let hasDigit = false;\n  let hasCapital = false;\n  for (const ch of p) {\n    if (\"0123456789\".includes(ch)) {\n      hasDigit = true;\n    }\n    if (ch >= \"A\" && ch <= \"Z\") {\n      hasCapital = true;\n    }\n  }\n  if (!hasDigit) {\n    throw new Error(\"Needs a digit\");\n  }\n  if (!hasCapital) {\n    throw new Error(\"Needs a capital letter\");\n  }\n}\n\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  try {\n    checkPassword(prompt());\n    console.log(\"OK\");\n  } catch (err) {\n    console.log(err.message);\n  }\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write checkPassword(p): throw the first broken rule\n// Read n passwords and print OK or the message for each\n"
+   }
+  },
+  {
+   "id": "js-9-3-q10",
+   "display": "9.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Train seats",
+   "prompt": "A coach has some seats, all free at the start. Write book(free, k) and cancel(free, total, k). Both throw new Error(\"Count must be at least 1\") when k is below 1. book throws new Error(\"Only X seats left\") when k is more than free, and returns free - k. cancel throws new Error(\"Cannot cancel more than booked\") when free + k would be more than total, and returns free + k. Read total, n, then n commands like book 3 or cancel 2 (always a word and a whole number). Print Booked k, Cancelled k, the message, or Unknown command. At the end print Free seats: and the number.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "10\n3\nbook 4\nbook 7\ncancel 2\n",
+     "out": "Booked 4\nOnly 6 seats left\nCancelled 2\nFree seats: 8"
+    },
+    {
+     "in": "5\n2\ncancel 1\nbook 0\n",
+     "out": "Cannot cancel more than booked\nCount must be at least 1\nFree seats: 5"
+    },
+    {
+     "in": "3\n3\nbook 3\nbook 1\nwait 1\n",
+     "out": "Booked 3\nOnly 0 seats left\nUnknown command\nFree seats: 0"
+    },
+    {
+     "in": "8\n0\n",
+     "out": "Free seats: 8"
+    },
+    {
+     "in": "6\n4\nbook 6\ncancel 6\nbook 2\ncancel 3\n",
+     "out": "Booked 6\nCancelled 6\nBooked 2\nCannot cancel more than booked\nFree seats: 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 booked leaves 6. 7 is more than 6. Cancelling 2 gives 8 free."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is booked, so nothing can be cancelled. 0 seats is not a count."
+    },
+    {
+     "test": 2,
+     "why": "All 3 booked, so 0 left. wait is not a command."
+    }
+   ],
+   "hints": {
+    "idea": "free changes only when a call returns; if it throws, free stays the same.",
+    "approach": "Two functions with their throws; in the loop, switch or else if on the word, all inside try.",
+    "outline": "Read total and set free to it. For each command: split it; in try call book or cancel and store the answer in free, print the line; for another word throw new Error(\"Unknown command\"). In catch print the message. Then print Free seats:."
+   },
+   "tutorial": {
+    "steps": [
+     "free = book(free, k) changes free only when book returns.",
+     "When book throws, the assignment never happens.",
+     "An unknown word throws its own error, so one catch prints every message.",
+     "The count is checked before the seats."
+    ],
+    "why": "One step per command. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function book(free, k) {\n  if (k < 1) {\n    throw new Error(\"Count must be at least 1\");\n  }\n  if (k > free) {\n    throw new Error(\"Only \" + free + \" seats left\");\n  }\n  return free - k;\n}\n\nfunction cancel(free, total, k) {\n  if (k < 1) {\n    throw new Error(\"Count must be at least 1\");\n  }\n  if (free + k > total) {\n    throw new Error(\"Cannot cancel more than booked\");\n  }\n  return free + k;\n}\n\nconst total = Number(prompt());\nlet free = total;\nconst n = Number(prompt());\nfor (let i = 0; i < n; i++) {\n  const parts = prompt().split(\" \");\n  const k = Number(parts[1]);\n  try {\n    if (parts[0] === \"book\") {\n      free = book(free, k);\n      console.log(\"Booked \" + k);\n    } else if (parts[0] === \"cancel\") {\n      free = cancel(free, total, k);\n      console.log(\"Cancelled \" + k);\n    } else {\n      throw new Error(\"Unknown command\");\n    }\n  } catch (err) {\n    console.log(err.message);\n  }\n}\nconsole.log(\"Free seats: \" + free);\n"
+   },
+   "starter": {
+    "javascript": "// Write book(free, k) and cancel(free, total, k)\n// Read total, n and the commands; print each result or message\n// At the end print Free seats:\n"
+   }
+  },
+  {
+   "id": "js-9-3-q11",
+   "display": "Assignment 9.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Registration form",
+   "prompt": "Read a name, an age and a phone number, one per line. Write checkName, checkAge and checkPhone, each throwing new Error with a message. name: \"Name cannot be empty\" if it is only spaces or empty, \"Name must be letters\" if it has anything but letters and spaces. age: \"Age must be a number\" if it is not all digits (or empty), \"Age must be 17 to 60\" if out of that range. phone: \"Phone must be 10 digits\" if it is not 10 digits, \"Phone must start with 6, 7, 8 or 9\" when the first digit is wrong. Check name, then age, then phone. Print Registered: and the name (without spaces around it), or Error: and the first message.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha Rani\n19\n9848012345\n",
+     "out": "Registered: Asha Rani"
+    },
+    {
+     "in": "Ravi\nnineteen\n9000011111\n",
+     "out": "Error: Age must be a number"
+    },
+    {
+     "in": "Priya\n20\n12345\n",
+     "out": "Error: Phone must be 10 digits"
+    },
+    {
+     "in": "  \n20\n9876543210\n",
+     "out": "Error: Name cannot be empty"
+    },
+    {
+     "in": "Kiran2\n20\n9876543210\n",
+     "out": "Error: Name must be letters"
+    },
+    {
+     "in": "Sai\n16\n9876543210\n",
+     "out": "Error: Age must be 17 to 60"
+    },
+    {
+     "in": "Meena\n60\n5876543210\n",
+     "out": "Error: Phone must start with 6, 7, 8 or 9"
+    },
+    {
+     "in": " Arjun \n17\n6000000000\n",
+     "out": "Registered: Arjun"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every field is fine: Registered: Asha Rani."
+    },
+    {
+     "test": 1,
+     "why": "nineteen is not digits: the age check throws."
+    },
+    {
+     "test": 2,
+     "why": "The phone has only 5 digits."
+    }
+   ],
+   "hints": {
+    "idea": "Three small functions, one rule list each. One try around all three calls: the first throw wins.",
+    "approach": "A helper allDigits(text) that loops over the characters is useful twice. A letter is between a and z or A and Z.",
+    "outline": "checkName trims and returns the name; checkAge and checkPhone only check. In try: const name = checkName(prompt()); then checkAge(prompt()); checkPhone(prompt()); print Registered:. In catch print Error: and the message."
+   },
+   "tutorial": {
+    "steps": [
+     "trim() removes the spaces around the name, so only spaces leaves the empty text.",
+     "allDigits(\"\") should be false, so an empty age is not a number.",
+     "The first function that throws stops the rest of the try block.",
+     "phone[0] is the first digit; \"6789\".includes(phone[0]) tests it."
+    ],
+    "why": "Each character is looked at once. O(m) time for m characters and O(1) memory."
+   },
+   "solution": {
+    "javascript": "function allDigits(text) {\n  if (text.length === 0) {\n    return false;\n  }\n  for (const ch of text) {\n    if (!\"0123456789\".includes(ch)) {\n      return false;\n    }\n  }\n  return true;\n}\n\nfunction checkName(text) {\n  const name = text.trim();\n  if (name === \"\") {\n    throw new Error(\"Name cannot be empty\");\n  }\n  for (const ch of name) {\n    const letter = (ch >= \"a\" && ch <= \"z\") || (ch >= \"A\" && ch <= \"Z\");\n    if (!letter && ch !== \" \") {\n      throw new Error(\"Name must be letters\");\n    }\n  }\n  return name;\n}\n\nfunction checkAge(text) {\n  if (!allDigits(text)) {\n    throw new Error(\"Age must be a number\");\n  }\n  const age = Number(text);\n  if (age < 17 || age > 60) {\n    throw new Error(\"Age must be 17 to 60\");\n  }\n}\n\nfunction checkPhone(phone) {\n  if (phone.length !== 10 || !allDigits(phone)) {\n    throw new Error(\"Phone must be 10 digits\");\n  }\n  if (!\"6789\".includes(phone[0])) {\n    throw new Error(\"Phone must start with 6, 7, 8 or 9\");\n  }\n}\n\ntry {\n  const name = checkName(prompt());\n  checkAge(prompt());\n  checkPhone(prompt());\n  console.log(\"Registered: \" + name);\n} catch (err) {\n  console.log(\"Error: \" + err.message);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Write checkName, checkAge and checkPhone, each throwing new Error with a message\n// Read the three lines, check them in order, print Registered: or Error: and the message\n"
+   }
+  }
+ ]
+}

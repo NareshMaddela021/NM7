@@ -1,0 +1,754 @@
+{
+ "lesson": "js-9-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A trapeze artist slips and falls into the net below, and the show goes on."
+  },
+  "example": "At a ticket counter the clerk tries your card. If the card fails, she does not close the counter: she asks for cash instead, and the queue keeps moving.",
+  "name": "try and catch",
+  "definition": "try runs lines that may fail; catch runs only when one fails, so the program carries on instead of stopping.",
+  "usedIn": "Reading what users type, reading JSON from files and servers, and any step that can fail while the rest of the app must keep working."
+ },
+ "questions": [
+  {
+   "id": "js-9-2-q1",
+   "display": "9.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Read a tea order",
+   "prompt": "Read one line of JSON like {\"item\": \"tea\", \"qty\": 2} and print the quantity, x and the item, like 2 x tea. If the line is not valid JSON, print Cannot read the order instead of stopping. Use try and catch.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"item\": \"tea\", \"qty\": 2}\n",
+     "out": "2 x tea"
+    },
+    {
+     "in": "{item: \"coffee\", qty: 1}\n",
+     "out": "Cannot read the order"
+    },
+    {
+     "in": "{\"item\": \"samosa\", \"qty\": 5}\n",
+     "out": "5 x samosa"
+    },
+    {
+     "in": "\n",
+     "out": "Cannot read the order"
+    },
+    {
+     "in": "{\"item\": \"vada\", \"qty\": 10\n",
+     "out": "Cannot read the order"
+    },
+    {
+     "in": "{\"qty\": 3, \"item\": \"idli\"}\n",
+     "out": "3 x idli"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Valid JSON: qty is 2 and item is tea."
+    },
+    {
+     "test": 1,
+     "why": "The keys have no double quotes, so JSON.parse fails and the catch prints the message."
+    },
+    {
+     "test": 2,
+     "why": "Valid JSON: 5 x samosa."
+    }
+   ],
+   "hints": {
+    "idea": "JSON.parse fails on text that is not valid JSON. Put it inside try.",
+    "approach": "try for the reading and printing, catch for the message.",
+    "outline": "Read the line. In try: parse it and print qty, x and item. In catch: print Cannot read the order."
+   },
+   "tutorial": {
+    "steps": [
+     "JSON.parse(line) gives an object when the text is valid JSON.",
+     "Print order.qty + \" x \" + order.item inside try.",
+     "Bad text, even an empty line, makes JSON.parse fail; the catch prints the message."
+    ],
+    "why": "One line is read and printed. O(1) time and O(1) memory for a short line."
+   },
+   "solution": {
+    "javascript": "const line = prompt();\ntry {\n  const order = JSON.parse(line);\n  console.log(order.qty + \" x \" + order.item);\n} catch (err) {\n  console.log(\"Cannot read the order\");\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the line\n// try: parse it and print qty x item\n// catch: print Cannot read the order\n"
+   }
+  },
+  {
+   "id": "js-9-2-q2",
+   "display": "9.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Stars for a rating",
+   "prompt": "Read a whole number n and print Stars: followed by n stars. repeat cannot make a negative number of copies: for a negative n it fails with a RangeError. Catch it and print Cannot draw: and the name of the error.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "Stars: ***"
+    },
+    {
+     "in": "-1\n",
+     "out": "Cannot draw: RangeError"
+    },
+    {
+     "in": "5\n",
+     "out": "Stars: *****"
+    },
+    {
+     "in": "0\n",
+     "out": "Stars: "
+    },
+    {
+     "in": "-10\n",
+     "out": "Cannot draw: RangeError"
+    },
+    {
+     "in": "12\n",
+     "out": "Stars: ************"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three stars after Stars: and a space."
+    },
+    {
+     "test": 1,
+     "why": "-1 copies is out of range, so err.name is RangeError."
+    },
+    {
+     "test": 2,
+     "why": "Five stars."
+    }
+   ],
+   "hints": {
+    "idea": "\"*\".repeat(n) fails for a negative n. Put it inside try.",
+    "approach": "In catch, err.name gives the kind of error.",
+    "outline": "Read n. In try print Stars: and the stars. In catch print Cannot draw: and err.name."
+   },
+   "tutorial": {
+    "steps": [
+     "\"*\".repeat(n) makes n stars when n is 0 or more.",
+     "A negative n gives a RangeError, and JavaScript jumps to catch.",
+     "err.name is the text RangeError."
+    ],
+    "why": "The stars are made once. O(n) time and O(n) memory for the text."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\ntry {\n  console.log(\"Stars: \" + \"*\".repeat(n));\n} catch (err) {\n  console.log(\"Cannot draw: \" + err.name);\n}\n"
+   },
+   "starter": {
+    "javascript": "const n = Number(prompt());\nconsole.log(\"Stars: \" + \"*\".repeat(n));\n"
+   }
+  },
+  {
+   "id": "js-9-2-q3",
+   "display": "9.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Name and city",
+   "prompt": "Read a name and a city, one per line, and print the name, from and the city, both in capital letters, like ASHA from PUNE. Some people type only their name: then the second prompt() gives null, and null.toUpperCase() is a TypeError. Catch it and print City missing. In every case print Thank you as the last line, using finally.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "Asha\nPune\n",
+     "out": "ASHA from PUNE\nThank you"
+    },
+    {
+     "in": "Ravi\n",
+     "out": "City missing\nThank you"
+    },
+    {
+     "in": "Priya\nHyderabad\n",
+     "out": "PRIYA from HYDERABAD\nThank you"
+    },
+    {
+     "in": "kiran\ngoa\n",
+     "out": "KIRAN from GOA\nThank you"
+    },
+    {
+     "in": "Sai\n\n",
+     "out": "SAI from \nThank you"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both lines are there: ASHA from PUNE, then Thank you."
+    },
+    {
+     "test": 1,
+     "why": "No second line: city is null, the catch prints City missing, and finally prints Thank you."
+    },
+    {
+     "test": 2,
+     "why": "PRIYA from HYDERABAD, then Thank you."
+    }
+   ],
+   "hints": {
+    "idea": "The failing call is city.toUpperCase() when city is null. Keep it inside try.",
+    "approach": "try, catch and finally: finally holds the line that must always be printed.",
+    "outline": "Read both. In try print the line in capitals. In catch print City missing. In finally print Thank you."
+   },
+   "tutorial": {
+    "steps": [
+     "prompt() gives null when no line is left.",
+     "null has no toUpperCase, so a TypeError jumps to catch.",
+     "finally prints Thank you after try or after catch.",
+     "An empty second line is not null: it gives an empty city, and no error."
+    ],
+    "why": "Two short lines. O(1) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const name = prompt();\nconst city = prompt();\ntry {\n  console.log(name.toUpperCase() + \" from \" + city.toUpperCase());\n} catch (err) {\n  console.log(\"City missing\");\n} finally {\n  console.log(\"Thank you\");\n}\n"
+   },
+   "starter": {
+    "javascript": "const name = prompt();\nconst city = prompt();\n// try, catch and finally\n"
+   }
+  },
+  {
+   "id": "js-9-2-q4",
+   "display": "9.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Sum of a JSON list",
+   "prompt": "Read one line holding a JSON array of numbers, like [10, 20, 30], and print Sum: and their sum. If the line is not valid JSON, print Not valid JSON: and the name of the error.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "[10, 20, 30]\n",
+     "out": "Sum: 60"
+    },
+    {
+     "in": "[10, 20, 30\n",
+     "out": "Not valid JSON: SyntaxError"
+    },
+    {
+     "in": "[5]\n",
+     "out": "Sum: 5"
+    },
+    {
+     "in": "[]\n",
+     "out": "Sum: 0"
+    },
+    {
+     "in": "10, 20\n",
+     "out": "Not valid JSON: SyntaxError"
+    },
+    {
+     "in": "[-4, 4, 100]\n",
+     "out": "Sum: 100"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 + 20 + 30 is 60."
+    },
+    {
+     "test": 1,
+     "why": "The closing bracket is missing: JSON.parse fails with a SyntaxError."
+    },
+    {
+     "test": 2,
+     "why": "One number: the sum is 5."
+    }
+   ],
+   "hints": {
+    "idea": "JSON.parse turns the text into an array. It fails on bad text, so it goes inside try.",
+    "approach": "A for loop adds up the array; err.name names the error.",
+    "outline": "In try: parse, add every number to sum, print Sum:. In catch: print Not valid JSON: and err.name."
+   },
+   "tutorial": {
+    "steps": [
+     "JSON.parse(\"[10, 20, 30]\") gives the array [10, 20, 30].",
+     "Add each number with a for loop.",
+     "For bad text, the catch prints SyntaxError.",
+     "The empty array [] gives Sum: 0."
+    ],
+    "why": "One pass over the numbers. O(n) time and O(n) memory for the array."
+   },
+   "solution": {
+    "javascript": "const line = prompt();\ntry {\n  const nums = JSON.parse(line);\n  let sum = 0;\n  for (let i = 0; i < nums.length; i++) {\n    sum += nums[i];\n  }\n  console.log(\"Sum: \" + sum);\n} catch (err) {\n  console.log(\"Not valid JSON: \" + err.name);\n}\n"
+   },
+   "starter": {
+    "javascript": "// Read the line\n// try: parse it, add the numbers, print Sum:\n// catch: print Not valid JSON: and err.name\n"
+   }
+  },
+  {
+   "id": "js-9-2-q5",
+   "display": "9.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Good lines only",
+   "prompt": "Read n, then n lines, each meant to be JSON like {\"item\": \"pen\", \"price\": 10}. For each valid line print the item, a colon and the price, like pen: 10. For a line that is not valid JSON print Line k: skipped (k counts from 1). At the end print Total: and the sum of the good prices, then Skipped: and how many lines were skipped.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n{\"item\": \"pen\", \"price\": 10}\n{item: \"book\"}\n{\"item\": \"bag\", \"price\": 250}\n",
+     "out": "pen: 10\nLine 2: skipped\nbag: 250\nTotal: 260\nSkipped: 1"
+    },
+    {
+     "in": "1\n{\"item\": \"ruler\", \"price\": 15}\n",
+     "out": "ruler: 15\nTotal: 15\nSkipped: 0"
+    },
+    {
+     "in": "2\nhello\n{\"item\": \"cap\", \"price\": 5}\n",
+     "out": "Line 1: skipped\ncap: 5\nTotal: 5\nSkipped: 1"
+    },
+    {
+     "in": "0\n",
+     "out": "Total: 0\nSkipped: 0"
+    },
+    {
+     "in": "2\n{\n{\"item\": \"ink\", \"price\": 0}\n",
+     "out": "Line 1: skipped\nink: 0\nTotal: 0\nSkipped: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pen and bag are valid. Line 2 has no double quotes on its keys, so it is skipped. 10 + 250 = 260."
+    },
+    {
+     "test": 1,
+     "why": "One good line: Total: 15, Skipped: 0."
+    },
+    {
+     "test": 2,
+     "why": "hello is not valid JSON, so line 1 is skipped. cap: 5 is good: Total: 5, Skipped: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Each line gets its own try and catch inside the loop, so one bad line does not stop the rest.",
+    "approach": "A for loop with k from 1 to n; a let for the total and one for the skipped count.",
+    "outline": "For each line: in try parse it, print item: price and add the price. In catch print Line k: skipped and add 1 to skipped. Then print both totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Put try and catch inside the loop body.",
+     "If JSON.parse fails, the lines after it in try do not run, so nothing is added.",
+     "The catch counts the skipped line and the loop goes on.",
+     "A line with only { is not valid JSON either, so it is skipped the same way."
+    ],
+    "why": "One pass over the lines. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const n = Number(prompt());\nlet total = 0;\nlet skipped = 0;\nfor (let k = 1; k <= n; k++) {\n  const line = prompt();\n  try {\n    const thing = JSON.parse(line);\n    console.log(thing.item + \": \" + thing.price);\n    total += thing.price;\n  } catch (err) {\n    console.log(\"Line \" + k + \": skipped\");\n    skipped++;\n  }\n}\nconsole.log(\"Total: \" + total);\nconsole.log(\"Skipped: \" + skipped);\n"
+   },
+   "starter": {
+    "javascript": "const n = Number(prompt());\n// For each line: try to parse it, print item: price and add the price\n// If it fails: print Line k: skipped\n// Then print Total: and Skipped:\n"
+   }
+  },
+  {
+   "id": "js-9-2-q6",
+   "display": "9.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Ask until it reads",
+   "prompt": "Read lines one by one until a line is valid JSON. For each line that is not, print Try again. When a valid line comes, print Got it on line and k, where k counts every line read, and stop. There is always a valid line at some point.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "hello\n[1, 2\n42\n",
+     "out": "Try again\nTry again\nGot it on line 3"
+    },
+    {
+     "in": "{\"a\": 1}\n",
+     "out": "Got it on line 1"
+    },
+    {
+     "in": "x\ny\n\"yes\"\n",
+     "out": "Try again\nTry again\nGot it on line 3"
+    },
+    {
+     "in": "abc\ntrue\nmore\n",
+     "out": "Try again\nGot it on line 2"
+    },
+    {
+     "in": "{\n}\n[]\n",
+     "out": "Try again\nTry again\nGot it on line 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hello and [1, 2 are not valid JSON. 42 is: Got it on line 3."
+    },
+    {
+     "test": 1,
+     "why": "The first line is valid: Got it on line 1."
+    },
+    {
+     "test": 2,
+     "why": "x and y fail; \"yes\" in double quotes is a valid JSON text."
+    }
+   ],
+   "hints": {
+    "idea": "Keep reading in a loop, and let try and catch decide whether to stop.",
+    "approach": "A while loop with a let done = false; set done to true inside try, after JSON.parse.",
+    "outline": "Start k at 0. While not done: read a line and add 1 to k. In try: parse it and set done. In catch: print Try again. After the loop print Got it on line k."
+   },
+   "tutorial": {
+    "steps": [
+     "A while loop runs until done is true.",
+     "If JSON.parse fails, the line done = true is skipped, and the catch prints Try again.",
+     "If it works, done becomes true and the loop ends.",
+     "true on its own line is valid JSON too."
+    ],
+    "why": "One check per line. O(n) time and O(1) memory for n lines."
+   },
+   "solution": {
+    "javascript": "let done = false;\nlet k = 0;\nwhile (!done) {\n  const line = prompt();\n  k++;\n  try {\n    JSON.parse(line);\n    done = true;\n  } catch (err) {\n    console.log(\"Try again\");\n  }\n}\nconsole.log(\"Got it on line \" + k);\n"
+   },
+   "starter": {
+    "javascript": "// Read lines until one is valid JSON\n// Print Try again for each bad line, then Got it on line k\n"
+   }
+  },
+  {
+   "id": "js-9-2-q7",
+   "display": "9.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Roll number lookup",
+   "prompt": "Read a JSON array of names in roll number order (roll 1 is the first), then a roll number. Print the name with that roll number in capital letters. If the first line is not valid JSON print Bad list. If there is no student with that roll number, names[roll - 1] is undefined, and undefined.toUpperCase() is a TypeError: print No student with roll number and the number. Use one try and decide with err.name.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "[\"Asha\", \"Ravi\", \"Priya\"]\n2\n",
+     "out": "RAVI"
+    },
+    {
+     "in": "[\"Asha\", \"Ravi\"]\n5\n",
+     "out": "No student with roll number 5"
+    },
+    {
+     "in": "[Asha, Ravi]\n1\n",
+     "out": "Bad list"
+    },
+    {
+     "in": "[\"kiran\"]\n1\n",
+     "out": "KIRAN"
+    },
+    {
+     "in": "[\"Asha\"]\n0\n",
+     "out": "No student with roll number 0"
+    },
+    {
+     "in": "[]\n1\n",
+     "out": "No student with roll number 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Roll 2 is names[1]: RAVI."
+    },
+    {
+     "test": 1,
+     "why": "There are only 2 names, so names[4] is undefined: a TypeError."
+    },
+    {
+     "test": 2,
+     "why": "The names have no double quotes: JSON.parse fails with a SyntaxError."
+    }
+   ],
+   "hints": {
+    "idea": "Two different errors can happen in the same try. err.name tells them apart.",
+    "approach": "In catch, if err.name === \"SyntaxError\" the list was bad; otherwise the roll number was.",
+    "outline": "In try: parse the list, read the roll, print names[roll - 1].toUpperCase(). In catch: check err.name and print the right message."
+   },
+   "tutorial": {
+    "steps": [
+     "JSON.parse fails on a bad list with a SyntaxError.",
+     "A roll number past the end, or 0, gives undefined, and toUpperCase on it gives a TypeError.",
+     "err.name says which one happened."
+    ],
+    "why": "One lookup. O(n) time and O(n) memory to read the list."
+   },
+   "solution": {
+    "javascript": "const line = prompt();\nconst roll = Number(prompt());\ntry {\n  const names = JSON.parse(line);\n  console.log(names[roll - 1].toUpperCase());\n} catch (err) {\n  if (err.name === \"SyntaxError\") {\n    console.log(\"Bad list\");\n  } else {\n    console.log(\"No student with roll number \" + roll);\n  }\n}\n"
+   },
+   "starter": {
+    "javascript": "const line = prompt();\nconst roll = Number(prompt());\n// try: parse the list and print the name in capitals\n// catch: use err.name to choose the message\n"
+   }
+  },
+  {
+   "id": "js-9-2-q8",
+   "display": "9.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Train fare table",
+   "prompt": "Read a JSON object of fares, like {\"Pune\": 450, \"Delhi\": 1200}, then a city, then a number of tickets. Print Total: and the fare times the tickets. If the first line is not valid JSON print Bad fare table. If the city is not in the table print No train to and the city. A missing key gives undefined without any error, so check it with an if.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "{\"Pune\": 450, \"Delhi\": 1200}\nDelhi\n2\n",
+     "out": "Total: 2400"
+    },
+    {
+     "in": "{\"Pune\": 450}\nGoa\n1\n",
+     "out": "No train to Goa"
+    },
+    {
+     "in": "{Pune: 450}\nPune\n1\n",
+     "out": "Bad fare table"
+    },
+    {
+     "in": "{\"Vizag\": 600, \"Guntur\": 150}\nGuntur\n0\n",
+     "out": "Total: 0"
+    },
+    {
+     "in": "{}\nPune\n3\n",
+     "out": "No train to Pune"
+    },
+    {
+     "in": "{\"Pune\": 450}\nPune\n10\n",
+     "out": "Total: 4500"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Delhi costs 1200, and 1200 * 2 is 2400."
+    },
+    {
+     "test": 1,
+     "why": "Goa is not a key, so fares.Goa is undefined: No train to Goa."
+    },
+    {
+     "test": 2,
+     "why": "Pune has no double quotes: JSON.parse fails, so Bad fare table."
+    }
+   ],
+   "hints": {
+    "idea": "Two different problems: bad JSON is an error (try and catch); a missing city is not an error, just undefined (an if).",
+    "approach": "Read all three lines first; then try JSON.parse, and inside try test fares[city] === undefined.",
+    "outline": "In try: parse, look up the fare, print No train to ... if it is undefined, else print Total:. In catch: print Bad fare table."
+   },
+   "tutorial": {
+    "steps": [
+     "fares[city] looks up the fare with the typed city as the key.",
+     "A missing key gives undefined; undefined * 2 would quietly give NaN, so test it first.",
+     "Only JSON.parse can throw an error here; the catch handles that."
+    ],
+    "why": "One lookup. O(1) time and O(k) memory for k cities in the table."
+   },
+   "mistake": {
+    "text": "Expecting catch to handle a missing city.",
+    "why": "fares[city] gives undefined without any error, so the catch never runs and the program prints Total: NaN."
+   },
+   "solution": {
+    "javascript": "const line = prompt();\nconst city = prompt();\nconst tickets = Number(prompt());\ntry {\n  const fares = JSON.parse(line);\n  if (fares[city] === undefined) {\n    console.log(\"No train to \" + city);\n  } else {\n    console.log(\"Total: \" + fares[city] * tickets);\n  }\n} catch (err) {\n  console.log(\"Bad fare table\");\n}\n"
+   },
+   "starter": {
+    "javascript": "const line = prompt();\nconst city = prompt();\nconst tickets = Number(prompt());\nconst fares = JSON.parse(line);\nconsole.log(\"Total: \" + fares[city] * tickets);\n"
+   }
+  },
+  {
+   "id": "js-9-2-q9",
+   "display": "9.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Marks register from JSON",
+   "prompt": "Read n, then n lines, each a student as JSON like {\"name\": \"Asha\", \"marks\": [80, 90]} (marks has at least one number when it is there). For each line print the name, average and the average with 1 decimal place, like Asha: average 85.0. If a line is not valid JSON print Line k: bad JSON. If it has no marks key, reading marks.length fails with a TypeError: print Line k: no marks. k counts from 1. At the end print Read: and the number of good lines, of and n.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n{\"name\": \"Asha\", \"marks\": [80, 90]}\n{\"name\": \"Ravi\"}\n{name: \"Priya\"}\n",
+     "out": "Asha: average 85.0\nLine 2: no marks\nLine 3: bad JSON\nRead: 1 of 3"
+    },
+    {
+     "in": "1\n{\"name\": \"Kiran\", \"marks\": [70, 75, 77]}\n",
+     "out": "Kiran: average 74.0\nRead: 1 of 1"
+    },
+    {
+     "in": "2\n{\"name\": \"Sai\", \"marks\": [100]}\n[1, 2\n",
+     "out": "Sai: average 100.0\nLine 2: bad JSON\nRead: 1 of 2"
+    },
+    {
+     "in": "0\n",
+     "out": "Read: 0 of 0"
+    },
+    {
+     "in": "2\n{\"marks\": [50], \"name\": \"Meena\"}\n{\"name\": \"Gopi\", \"marks\": [33, 34]}\n",
+     "out": "Meena: average 50.0\nGopi: average 33.5\nRead: 2 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha: (80 + 90) / 2 = 85.0. Ravi has no marks: TypeError. Priya's line has a key without double quotes: SyntaxError. Read: 1 of 3."
+    },
+    {
+     "test": 1,
+     "why": "(70 + 75 + 77) / 3 is 74.0."
+    },
+    {
+     "test": 2,
+     "why": "Sai: 100.0. Line 2 is cut off, so it is bad JSON."
+    }
+   ],
+   "hints": {
+    "idea": "One try per line inside the loop; err.name tells a bad line (SyntaxError) from a missing key (TypeError).",
+    "approach": "Write a function average(marks) that adds with a for loop and divides by marks.length; if marks is undefined, marks.length is the TypeError.",
+    "outline": "For k from 1 to n: in try parse the line, print name: average and add 1 to good. In catch print bad JSON or no marks, by err.name. Then print Read: good of n."
+   },
+   "tutorial": {
+    "steps": [
+     "average(student.marks) reads marks.length, which fails when marks is undefined.",
+     "A line that is not valid JSON fails earlier, at JSON.parse, with a SyntaxError.",
+     "Only when nothing failed does the good counter go up.",
+     "toFixed(1) gives one decimal place, like 85.0."
+    ],
+    "why": "Every mark is added once. O(m) time for m marks in all and O(1) memory beyond one line."
+   },
+   "solution": {
+    "javascript": "function average(marks) {\n  let sum = 0;\n  for (let i = 0; i < marks.length; i++) {\n    sum += marks[i];\n  }\n  return sum / marks.length;\n}\n\nconst n = Number(prompt());\nlet good = 0;\nfor (let k = 1; k <= n; k++) {\n  try {\n    const student = JSON.parse(prompt());\n    const avg = average(student.marks);\n    console.log(student.name + \": average \" + avg.toFixed(1));\n    good++;\n  } catch (err) {\n    if (err.name === \"SyntaxError\") {\n      console.log(\"Line \" + k + \": bad JSON\");\n    } else {\n      console.log(\"Line \" + k + \": no marks\");\n    }\n  }\n}\nconsole.log(\"Read: \" + good + \" of \" + n);\n"
+   },
+   "starter": {
+    "javascript": "// Write average(marks)\n// Read n, then for each line: try to parse it and print name: average\n// In catch use err.name: bad JSON or no marks\n// At the end print Read: good of n\n"
+   }
+  },
+  {
+   "id": "js-9-2-q10",
+   "display": "9.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Too deep for recursion",
+   "prompt": "Write a recursive function sumTo(n) that returns 1 + 2 + ... + n (0 for n = 0). Read n. Call sumTo(n) inside try and print Sum: and the answer. For a very large n, JavaScript runs out of room for waiting calls and gives RangeError (9.1). Catch it, print Too deep for recursion, then work out the sum with a for loop instead and print Sum: and that answer.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "10\n",
+     "out": "Sum: 55"
+    },
+    {
+     "in": "1000\n",
+     "out": "Sum: 500500"
+    },
+    {
+     "in": "1000000\n",
+     "out": "Too deep for recursion\nSum: 500000500000"
+    },
+    {
+     "in": "0\n",
+     "out": "Sum: 0"
+    },
+    {
+     "in": "1\n",
+     "out": "Sum: 1"
+    },
+    {
+     "in": "2000\n",
+     "out": "Sum: 2001000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 + 2 + ... + 10 is 55; 10 waiting calls is no problem."
+    },
+    {
+     "test": 1,
+     "why": "1000 waiting calls still fit: 500500."
+    },
+    {
+     "test": 2,
+     "why": "A million waiting calls do not fit: the RangeError is caught, and the loop gives 500000500000."
+    }
+   ],
+   "hints": {
+    "idea": "Recursion is fine for small n; a loop is safe for any n. try lets you use the first and fall back to the second.",
+    "approach": "catch (err) receives the RangeError; the loop goes inside catch.",
+    "outline": "In try: print Sum: and sumTo(n). In catch: print Too deep for recursion, add 1 to n with a for loop, print Sum: and the total."
+   },
+   "tutorial": {
+    "steps": [
+     "sumTo(0) is 0; sumTo(n) is n + sumTo(n - 1).",
+     "Every call waits for the one below it, so n calls wait at once.",
+     "JavaScript allows thousands of waiting calls, not a million: then a RangeError comes back to the try.",
+     "The loop needs no waiting calls, so it works for any n."
+    ],
+    "why": "Both ways add n numbers: O(n) time. Recursion needs O(n) memory for the waiting calls; the loop needs O(1)."
+   },
+   "solution": {
+    "javascript": "function sumTo(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n + sumTo(n - 1);\n}\n\nconst n = Number(prompt());\ntry {\n  console.log(\"Sum: \" + sumTo(n));\n} catch (err) {\n  console.log(\"Too deep for recursion\");\n  let total = 0;\n  for (let i = 1; i <= n; i++) {\n    total += i;\n  }\n  console.log(\"Sum: \" + total);\n}\n"
+   },
+   "starter": {
+    "javascript": "function sumTo(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n + sumTo(n - 1);\n}\n\nconst n = Number(prompt());\nconsole.log(\"Sum: \" + sumTo(n));\n"
+   }
+  },
+  {
+   "id": "js-9-2-q11",
+   "display": "Assignment 9.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Canteen orders",
+   "prompt": "The canteen prices are tea 10, coffee 15 and samosa 12 (keep them in an object). Read n, then n orders, each a JSON line like {\"item\": \"tea\", \"qty\": 2}. Write a function cost(order) that returns the price times the quantity. For each order print the item, x, the quantity, = and the cost, like tea x 2 = 20. If a line is not valid JSON print Order k: cannot read. If the item is not on the menu print Order k: no item and the item. k counts from 1. At the end print Total: and the sum, then Orders: and the good orders, of and n.",
+   "type": "program",
+   "tests": [
+    {
+     "in": "3\n{\"item\": \"tea\", \"qty\": 2}\n{\"item\": \"pizza\", \"qty\": 1}\n{\"item\": \"samosa\", \"qty\": 3}\n",
+     "out": "tea x 2 = 20\nOrder 2: no item pizza\nsamosa x 3 = 36\nTotal: 56\nOrders: 2 of 3"
+    },
+    {
+     "in": "1\n{item: tea}\n",
+     "out": "Order 1: cannot read\nTotal: 0\nOrders: 0 of 1"
+    },
+    {
+     "in": "2\n{\"item\": \"coffee\", \"qty\": 4}\n{\"item\": \"tea\", \"qty\": 1}\n",
+     "out": "coffee x 4 = 60\ntea x 1 = 10\nTotal: 70\nOrders: 2 of 2"
+    },
+    {
+     "in": "0\n",
+     "out": "Total: 0\nOrders: 0 of 0"
+    },
+    {
+     "in": "2\n{\"item\": \"Tea\", \"qty\": 1}\n{\"item\": \"tea\", \"qty\": 0}\n",
+     "out": "Order 1: no item Tea\ntea x 0 = 0\nTotal: 0\nOrders: 1 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "tea x 2 = 20 and samosa x 3 = 36. pizza is not on the menu. Total: 56, Orders: 2 of 3."
+    },
+    {
+     "test": 1,
+     "why": "The keys have no double quotes: cannot read. Total: 0, Orders: 0 of 1."
+    },
+    {
+     "test": 2,
+     "why": "coffee x 4 = 60 and tea x 1 = 10: Total: 70."
+    }
+   ],
+   "hints": {
+    "idea": "Two kinds of trouble: bad JSON is an error (catch it); an unknown item is just undefined in the price object (check it with if).",
+    "approach": "An object of prices, a function cost(order), and try and catch inside the loop.",
+    "outline": "For k from 1 to n: in try parse the line; if prices[order.item] is undefined print no item, else print the line, add the cost and count the order. In catch print cannot read. Then print the totals."
+   },
+   "tutorial": {
+    "steps": [
+     "const prices = { tea: 10, coffee: 15, samosa: 12 };",
+     "cost(order) returns prices[order.item] * order.qty.",
+     "JSON.parse fails on bad lines: the catch prints Order k: cannot read and the loop goes on.",
+     "Keys match exactly: Tea with a capital T is not on the menu."
+    ],
+    "why": "One pass over the orders. O(n) time and O(1) memory."
+   },
+   "solution": {
+    "javascript": "const prices = { tea: 10, coffee: 15, samosa: 12 };\n\nfunction cost(order) {\n  return prices[order.item] * order.qty;\n}\n\nconst n = Number(prompt());\nlet total = 0;\nlet good = 0;\nfor (let k = 1; k <= n; k++) {\n  try {\n    const order = JSON.parse(prompt());\n    if (prices[order.item] === undefined) {\n      console.log(\"Order \" + k + \": no item \" + order.item);\n    } else {\n      const c = cost(order);\n      console.log(order.item + \" x \" + order.qty + \" = \" + c);\n      total += c;\n      good++;\n    }\n  } catch (err) {\n    console.log(\"Order \" + k + \": cannot read\");\n  }\n}\nconsole.log(\"Total: \" + total);\nconsole.log(\"Orders: \" + good + \" of \" + n);\n"
+   },
+   "starter": {
+    "javascript": "const prices = { tea: 10, coffee: 15, samosa: 12 };\n// Write cost(order)\n// Read n, then each order: try to parse it, check the item, print the line\n// At the end print Total: and Orders: good of n\n"
+   }
+  }
+ ]
+}

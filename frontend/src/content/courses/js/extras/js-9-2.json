@@ -1,0 +1,98 @@
+{
+ "lesson": "js-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Put the line that may fail, and the lines that use its result, inside try.",
+   "catch (err) receives the error: err.name (SyntaxError, TypeError, RangeError...) and err.message.",
+   "After catch, the program carries on with the next line after the closing brace.",
+   "finally runs last, every time: after try when all went well, after catch when it did not.",
+   "No error, no catch: Number(\"abc\") gives NaN and a missing key gives undefined. Check those with if."
+  ],
+  "syntax": [
+   {
+    "code": "try {\n  const seat = JSON.parse(\"[12, 14\");\n  console.log(seat);\n} catch (e) {\n  console.log(\"Kind: \" + e.name);\n}",
+    "note": "Shows Kind: SyntaxError. The array has no closing bracket, so JSON.parse fails and the catch runs."
+   },
+   {
+    "code": "const train = null;\ntry {\n  console.log(train.length);\n} catch (e) {\n  console.log(e.name);\n}\nconsole.log(\"Still running\");",
+    "note": "Shows TypeError, then Still running: null has no length, and the caught error does not stop the program."
+   },
+   {
+    "code": "try {\n  console.log(\"Booking seat\");\n} catch (e) {\n  console.log(\"Failed\");\n} finally {\n  console.log(\"Counter closed\");\n}",
+    "note": "Shows Booking seat, then Counter closed. No error, so catch is skipped; finally always runs."
+   },
+   {
+    "code": "const km = Number(\"ten\");\nif (isNaN(km)) {\n  console.log(\"Type digits\");\n}",
+    "note": "Shows Type digits. Number() does not fail on bad text, it gives NaN, so try would catch nothing here."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling the risky line before the try block.",
+    "fix": "Only lines inside try { } are caught. Move the line inside."
+   },
+   {
+    "mistake": "Expecting catch to see Number(\"abc\").",
+    "fix": "It gives NaN without any error. Test it with isNaN() and an if."
+   },
+   {
+    "mistake": "Using a const made inside try after the closing brace.",
+    "fix": "It exists only inside the braces. Make it with let before try and set it inside."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A line inside try fails. What happens to the lines after it inside the same try block?",
+   "options": [
+    "They still run",
+    "They are skipped; JavaScript jumps to catch",
+    "The program stops"
+   ],
+   "answer": 1,
+   "explain": "At the first error JavaScript leaves the try block and runs the catch block."
+  },
+  {
+   "q": "JSON.parse(\"{bad\") fails inside try, and the catch prints err.name. What does it print?",
+   "options": [
+    "TypeError",
+    "ReferenceError",
+    "SyntaxError",
+    "JSONError"
+   ],
+   "answer": 2,
+   "explain": "Text that is not valid JSON gives a SyntaxError."
+  },
+  {
+   "q": "When does a finally block run?",
+   "options": [
+    "Only when there was an error",
+    "Only when there was no error",
+    "Every time, error or not"
+   ],
+   "answer": 2,
+   "explain": "finally runs after try or after catch, whichever ran."
+  },
+  {
+   "q": "try { const n = Number(\"abc\"); console.log(n); } catch (e) { console.log(\"Bad\"); } What is printed?",
+   "options": [
+    "NaN",
+    "Bad",
+    "Nothing",
+    "abc"
+   ],
+   "answer": 0,
+   "explain": "Number() of bad text gives NaN without an error, so catch does not run and NaN is printed."
+  },
+  {
+   "q": "Which is true about a caught error?",
+   "options": [
+    "The program carries on after the catch block",
+    "The program stops at the end of catch",
+    "JavaScript runs the try block again"
+   ],
+   "answer": 0,
+   "explain": "Once the catch block finishes, the program goes on with the next line after it."
+  }
+ ]
+}

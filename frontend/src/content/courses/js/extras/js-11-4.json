@@ -1,0 +1,86 @@
+{
+ "lesson": "js-11-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "List the things in the task (nouns): each one is a class. List what they do (verbs): those are methods.",
+   "A container class keeps its items in an array field and has methods to add, find and change them.",
+   "Push new Item(...) objects, not plain texts, so their fields are there later.",
+   "find returns the object in the array, or undefined; check for undefined before using it.",
+   "Give each class a toString so printing the report is one line per object."
+  ],
+  "syntax": [
+   {
+    "code": "class Seat {\n  constructor(no) {\n    this.no = no;\n    this.taken = false;\n  }\n}\nclass Hall {\n  constructor(n) {\n    this.seats = [];\n    for (let i = 1; i <= n; i++) {\n      this.seats.push(new Seat(i));\n    }\n  }\n  free() {\n    return this.seats.filter((s) => !s.taken).length;\n  }\n}\nconst hall = new Hall(5);\nhall.seats[0].taken = true;\nconsole.log(hall.free());",
+    "note": "Shows 4. The hall makes five Seat objects in its constructor; one is taken."
+   },
+   {
+    "code": "class Plant {\n  constructor(kind) {\n    this.kind = kind;\n    this.water = 0;\n  }\n}\nclass Garden {\n  constructor() {\n    this.plants = [];\n  }\n  plant(kind) {\n    this.plants.push(new Plant(kind));\n  }\n  pour(kind) {\n    const p = this.plants.find((x) => x.kind === kind);\n    if (p !== undefined) {\n      p.water += 1;\n    }\n  }\n}\nconst g = new Garden();\ng.plant(\"Tulsi\");\ng.pour(\"Tulsi\");\nconsole.log(g.plants[0].water);",
+    "note": "Shows 1. pour finds the Plant object and changes its field."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "this.plants.push(kind); pushing the text instead of new Plant(kind).",
+    "fix": "The array holds texts with no fields, so find on x.kind never matches. Push new Plant(kind)."
+   },
+   {
+    "mistake": "Using the result of find without checking it.",
+    "fix": "When nothing matches, find gives undefined, and undefined.water is a TypeError. Check p !== undefined first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "You are writing a program for a bus depot with buses and drivers. Which plan fits best?",
+   "options": [
+    "One long program with no classes",
+    "A class Bus, a class Driver and a class Depot that holds them",
+    "One class for every bus number"
+   ],
+   "answer": 1,
+   "explain": "Each kind of thing gets one class; the depot holds the objects. One class per bus number would repeat the same plan."
+  },
+  {
+   "q": "class Box { constructor() { this.items = []; } put(x) { this.items.push(x); } } const b = new Box(); b.put(\"pen\"); b.put(\"cap\"); What is b.items.length?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "undefined"
+   ],
+   "answer": 2,
+   "explain": "Each put adds one item to the same array field: 2 items."
+  },
+  {
+   "q": "const p = this.plants.find((x) => x.kind === \"Rose\"); p.water += 1; When does this stop with a TypeError?",
+   "options": [
+    "When there is no Rose in plants",
+    "When there are two Roses",
+    "Never"
+   ],
+   "answer": 0,
+   "explain": "With no match, find gives undefined, and reading water of undefined is a TypeError."
+  },
+  {
+   "q": "find returned a Book object and the code sets book.out = true. What changes?",
+   "options": [
+    "Only a copy; the book in the array stays the same",
+    "Every book in the array",
+    "Nothing, find results cannot be changed",
+    "The book object inside the array"
+   ],
+   "answer": 3,
+   "explain": "find gives back the object itself, not a copy, so the change is seen through the array too."
+  },
+  {
+   "q": "A Library class pushes plain titles: this.books.push(title). Later lend uses b.title. What happens?",
+   "options": [
+    "It works the same",
+    "b.title is undefined, so no book is ever found",
+    "JavaScript turns the text into a Book"
+   ],
+   "answer": 1,
+   "explain": "A text has no title field, so b.title is undefined and the search never matches."
+  }
+ ]
+}
