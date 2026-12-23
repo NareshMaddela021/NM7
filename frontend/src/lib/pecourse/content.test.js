@@ -23,6 +23,7 @@ describe('the course shape', () => {
     expect(CHAPTERS.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(lessonsInOrder()).toHaveLength(39);
     for (const c of CHAPTERS) c.lessons.forEach((l, k) => expect(l.display).toBe(`${c.n}.${k + 1}`));
+    expect(ORDER.exam).toEqual({ passPercent: 85, tries: 3, waitHours: 24 });
   });
 
   it('course.json lists the same chapters and lessons as order.json', () => {

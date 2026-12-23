@@ -87,21 +87,13 @@ describe('the Prompt engineering course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/pe/pe-8-1?part=practise', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-    await show('/me/courses/pe/pe-9-5?part=assignment', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-  });
-
   it('the course kit has no quick check and names its practice Prompt challenges', async () => {
     const { kitOf } = await import('../../../../lib/dsacourse/kits');
     const kit = kitOf('pe');
     expect(kit.quickCheckId).toBeNull();
     expect(kit.skipChapter).toBeNull();
     expect(kit.listName).toBe('Prompt challenges');
-    await show('/me/courses/pe/pe-8-2?part=practise', 'cm-soon');
-    expect(host.textContent).toContain('Prompt challenges · 8.2');
+    expect(kit.listName).toBe('Prompt challenges');
     expect(checks).toEqual([]);
   });
 });

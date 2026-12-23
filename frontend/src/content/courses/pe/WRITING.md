@@ -110,9 +110,37 @@ growing or changing and a sample of what an AI could answer (made up: nothing is
 
 ### A Python problem (Chapter 7 only)
 
-Exactly like a Python course problem (`content/courses/py/WRITING.md`, section 4), `"type": "program"`, run in the
-browser with Pyodide. The program may call `ask_ai(prompt)`, a stub that returns a canned answer: no real API, no
-key, no network.
+Chapter 7's 10 problems and assignment are small Python programs, run in the browser with Pyodide (the Python
+course's workspace). The program calls `ask_ai(prompt)`, a stub that returns a canned reply: no real AI, no key, no
+network. Students have never coded, so the Python stays tiny and grows by lesson:
+
+- 7.1: variables, text, `+`, `print()` and `ask_ai()`.
+- 7.2: adds `input()` and f-strings (a template with variables).
+- 7.3: adds a `for` loop over rows (read with `input()`, the count with `int()`), `if` / `else`, `==` and a counter.
+- Never `def`, `class`, `import`, `lambda`, `try`, `while` or `with` in the code (checked; words inside a prompt string or a comment are fine).
+
+```json
+{
+ "id": "pe-7-1-q1", "display": "7.1.1", "kind": "practice", "level": "Easy", "type": "program",
+ "title": "...", "prompt": "The task: what the program must do and print.",
+ "ai": [{ "when": ["notice", "canteen"], "say": "the canned reply" }],
+ "tests": [{ "in": "", "out": "what it prints" }, { "in": "...", "out": "...", "ai": [ ...its own replies ] }],
+ "examples": [{ "test": 0, "why": "..." }, { "test": 1, "why": "..." }, { "test": 2, "why": "..." }],
+ "hints": { "idea": "...", "approach": "...", "outline": "..." },
+ "tutorial": { "steps": ["2 to 6"], "why": "..." },
+ "solution": { "python": "..." }, "starter": { "python": "# a start that does not pass" },
+ "mistake": { "text": "...", "why": "..." }
+}
+```
+
+- `ask_ai(prompt)` returns the `say` of the first rule whose `when` words all appear in the prompt (any case),
+  else "(The practice AI did not understand this prompt. ...)". A test may give its own `ai` (a hidden test can make
+  the AI answer differently, so the program must really use the reply and not print a fixed text).
+- At least 5 tests, 3 of them examples. The solution passes all of them and the starter fails one
+  (`lib/pecourse/solutions.test.js` runs them in python3 with the same harness as the browser).
+- The step-through of a Chapter 7 lesson shows the program in `prompt` (one line each) with `"program": true`, and
+  what it prints in `answer`.
+- A cheat sheet example is Python and must not pass any problem of its lesson (checked).
 
 ## 4. Chapter quizzes and the exam
 

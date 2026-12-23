@@ -8,14 +8,14 @@ import { examplesFor } from './describe';
 
 /** The problem as the engines know it. */
 export const engineProblem = (q) => (q.type === 'program'
-  ? { id: q.id, kind: 'stdio', ...(q.files ? { files: q.files } : {}), ...(q.outFile ? { outFile: q.outFile } : {}), ...(q.web ? { web: true } : {}), ...(q.fetch ? { fetch: q.fetch } : {}) }
+  ? { id: q.id, kind: 'stdio', ...(q.files ? { files: q.files } : {}), ...(q.ai ? { ai: q.ai } : {}), ...(q.outFile ? { outFile: q.outFile } : {}), ...(q.web ? { web: true } : {}), ...(q.fetch ? { fetch: q.fetch } : {}) }
   : { id: q.id, fn: q.fn, params: q.params, returns: q.returns });
 
 /** The tests as engine cases: [{ args: [text...], expected: text }] (only: the test indexes to run, e.g. the examples). */
 export function engineCases(q, only = null) {
   const list = (q.tests || []).map((t, k) => [t, k]).filter(([, k]) => !only || only.includes(k));
   return list.map(([t]) => (q.type === 'program'
-    ? { args: [t.in], expected: t.out, ...(t.files || q.files ? { files: t.files || q.files } : {}), ...(t.fetch ? { fetch: t.fetch } : {}) }
+    ? { args: [t.in], expected: t.out, ...(t.files || q.files ? { files: t.files || q.files } : {}), ...(t.ai || q.ai ? { ai: t.ai || q.ai } : {}), ...(t.fetch ? { fetch: t.fetch } : {}) }
     : { args: t[0].map((a) => JSON.stringify(a)), expected: JSON.stringify(t[1]) }));
 }
 
@@ -24,8 +24,8 @@ export function engineCases(q, only = null) {
  * (so Run sends an example's data exactly as Submit does).
  */
 export const startCasesOf = (q) => examplesFor(q).map((e) => {
-  const { args, files, fetch } = engineCases(q, [e.test])[0];
-  return { args, ...(files ? { files } : {}), ...(fetch ? { fetch } : {}) };
+  const { args, files, fetch, ai } = engineCases(q, [e.test])[0];
+  return { args, ...(files ? { files } : {}), ...(fetch ? { fetch } : {}), ...(ai ? { ai } : {}) };
 });
 
 /** The example tests' indexes (Run checks these; Submit checks every test). */

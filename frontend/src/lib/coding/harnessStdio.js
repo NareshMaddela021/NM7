@@ -10,6 +10,9 @@
 // "--- name.txt ---", so it is checked like printed text; a missing file is an error. input() never prints its prompt here, so
 // input("Enter a number: ") and input() read the same; asking for more input than the test gives is an EOFError.
 // A program that calls exit() or sys.exit() just ends. Output is capped (a loop that never ends fills it quickly).
+// With "ai" (the Prompt engineering course, Chapter 7: [{"when": ["word", ...], "say": "reply"}]) the program can call
+// ask_ai(prompt): a stub that returns the first reply whose words all appear in the prompt (any case), else NO_MATCH.
+// No AI is called and nothing leaves the browser.
 export const HARNESS_STDIO = String.raw`
 import io as _nm7_io, json as _nm7_json, os as _nm7_os, sys as _nm7_sys, tempfile as _nm7_tmp, traceback as _nm7_tb
 
@@ -27,6 +30,19 @@ def _nm7_swhere(e):
     tail = _nm7_tb.format_exception_only(type(e), e)[-1].strip()
     mine = [f for f in _nm7_tb.extract_tb(e.__traceback__) if f.filename == "<code>"]
     return ("Line " + str(mine[-1].lineno) + ": " + tail) if mine else tail
+
+_NM7_AI_NO_MATCH = "(The practice AI did not understand this prompt. Check the words your prompt uses.)"
+
+def _nm7_ai(rules):
+    def ask_ai(prompt):
+        if not isinstance(prompt, str):
+            raise TypeError("ask_ai() needs the prompt as text, for example ask_ai(\"Write a notice\")")
+        low = prompt.lower()
+        for rule in rules:
+            if all(str(w).lower() in low for w in rule.get("when") or []):
+                return str(rule.get("say") or "")
+        return _NM7_AI_NO_MATCH
+    return ask_ai
 
 def _nm7_stdio(code, cases_json):
     try:
@@ -61,7 +77,10 @@ def _nm7_stdio(code, cases_json):
                     _nm7_sys.modules.pop(name[:-3], None)
             _nm7_sys.stdout, _nm7_sys.stdin = buf, src
             try:
-                exec(compiled, {"__name__": "__main__", "input": _input})
+                env = {"__name__": "__main__", "input": _input}
+                if case.get("ai") is not None:
+                    env["ask_ai"] = _nm7_ai(case.get("ai"))
+                exec(compiled, env)
             except SystemExit:
                 pass
             want = case.get("outFile")
