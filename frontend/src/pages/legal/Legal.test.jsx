@@ -98,9 +98,10 @@ describe('legal pages', () => {
     expect(out).toContain('Terms for companies and colleges');
     for (const p of ['Posting jobs', 'Never ask candidates for money', 'Candidate data: only for hiring', 'Never sell, rent or give candidate data', 'Drive days and colleges', 'Demo accounts', 'Job removal', 'Plans and payments']) expect(out).toContain(p);
   });
-  it('the footer links Company terms right after Expert terms', () => {
+  it('the footer links Company terms right after Delivery; no Expert terms (Expert rewrite left, 23 Dec 2026)', () => {
     const out = renderToStaticMarkup(<MemoryRouter><SiteFooter /></MemoryRouter>);
-    expect(out).toMatch(/<a href="\/expert-terms"[^>]*>Expert terms<\/a><a href="\/company-terms"[^>]*>Company terms<\/a>/);
+    expect(out).toMatch(/<a href="\/delivery-policy"[^>]*>Delivery<\/a><a href="\/company-terms"[^>]*>Company terms<\/a>/);
+    expect(out).not.toContain('Expert terms');
   });
   it('Refunds: company features are free and organization plans have their own rules', () => {
     const out = html(RefundPolicy);

@@ -9,7 +9,7 @@ import { PASSWORD, adminLogin, login, seed } from './helpers.mjs';
 import { SIZES, call, json } from './college.mjs';
 
 const OUT = process.env.SHOTS_DIR || 'shots';
-const ADMIN = ['', 'orders', 'refunds', 'payments', 'customers', 'quality', 'reports', 'settings', 'automation', 'team', 'orgs',
+const ADMIN = ['', 'orders', 'refunds', 'payments', 'customers', 'reports', 'settings', 'automation', 'team', 'orgs',
   'shared-resumes', 'plans', 'billing-settings', 'org-invoices', 'partners', 'codes', 'courses', 'college-groups', 'stories',
   'jobs', 'companies', 'auto-apply', 'skill-tests', 'learn-paths', 'joining-reports'];
 const EXPERT = ['', 'orders', 'snippets', 'performance', 'earnings', 'profile', 'help'];

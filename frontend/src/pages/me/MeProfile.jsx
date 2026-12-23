@@ -276,7 +276,7 @@ export default function MeProfile() {
       <Section id="exp" title="Experience" sub="Jobs, most recent first."><EntryList p={p} k="exp" /></Section>
       <Section id="intern" title="Internships" sub="They go into a resume’s Experience section."><EntryList p={p} k="intern" /></Section>
       <Section id="proj" title="Projects"><EntryList p={p} k="proj" /></Section>
-      <Section id="learnproj" title="Projects from learning paths" sub="Hands-on tasks you finished with proof and chose to show. Your expert sees them only if you share your Job Profile below.">
+      <Section id="learnproj" title="Projects from learning paths" sub="Hands-on tasks you finished with proof and chose to show.">
         <LearnProjects items={shown.items} filePath={(fid) => `/api/me/roadmap-proofs/file/${fid}`}
           empty={<span className="small muted" data-testid="learn-projects-empty">{shown.loading ? 'Loading…' : <>Nothing here yet. In <Link to="/me/learn">Learning paths</Link>, finish a hands-on task with proof and tick “Show on my Job Profile”.</>}</span>} />
       </Section>
@@ -302,12 +302,10 @@ export default function MeProfile() {
       <Section id="extra" title="Extracurricular" sub={`Clubs, volunteering, positions of responsibility. Goes into a resume’s “${EXTRA_TITLE}” section.`}><EntryList p={p} k="extra" /></Section>
       <Section id="hobbies" title="Hobbies"><LineEntries d={p} setD={setJobProfile} k="hobbies" item="Hobby" ideas={HOBBY_IDEAS} placeholder="e.g. Playing cricket" /></Section>
       <Section id="strengths" title="Strengths"><LineEntries d={p} setD={setJobProfile} k="strengths" item="Strength" ideas={STRENGTH_IDEAS} placeholder="e.g. Team player" /></Section>
-      <Section id="pinfo" title="Personal information" badge="Private" sub="Only used on resumes where you switch on “Personal Information”. Never sent to experts unless you allow it below."><ObjFields k="pinfo" fields={PINFO_FIELDS} p={p} /></Section>
+      <Section id="pinfo" title="Personal information" badge="Private" sub="Only used on resumes where you switch on “Personal Information”."><ObjFields k="pinfo" fields={PINFO_FIELDS} p={p} /></Section>
       <Section id="always" title="Always ask me" badge="Private" sub="Experience, CTC, notice period, relocation and work authorisation. Saved once, never guessed, always shown to you to confirm."><AlwaysAsk /></Section>
       <Section id="decl" title="Declaration"><ObjFields k="decl" fields={DECL_FIELDS} p={p} /></Section>
-      <Section id="privacy" title="Privacy" sub="Experts only see what you allow here.">
-        <label className="sh-check"><input type="checkbox" role="switch" checked={pr.privacy.experts} onChange={(e) => setPrivacy({ experts: e.target.checked, ...(e.target.checked ? {} : { personal: false }) })} />Let my expert see my Job Profile while they work on my order</label>
-        <label className="sh-check" style={{ paddingLeft: 28, opacity: pr.privacy.experts ? 1 : 0.5 }}><input type="checkbox" role="switch" disabled={!pr.privacy.experts} checked={pr.privacy.personal} onChange={(e) => setPrivacy({ personal: e.target.checked })} />…including my personal information</label>
+      <Section id="privacy" title="Privacy" sub="What your public profile shows.">
         <ShowActivity on={!!pr.privacy.activity} onChange={(v) => setPrivacy({ activity: v })}><ProfileActivity /></ShowActivity>
         <ShowBasicsCert on={!!pr.privacy.basicsCert} onChange={(v) => setPrivacy({ basicsCert: v })} />
         <ShowCourseCert on={!!pr.privacy.courseCert} onChange={(v) => setPrivacy({ courseCert: v })} />
