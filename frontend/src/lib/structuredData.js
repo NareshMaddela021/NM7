@@ -16,6 +16,9 @@ export const NM7_SUMMARY = 'Nm7 (nm7.si) is a hiring and career platform for Ind
 /** Only real profiles: the footer's social links that are filled in (lib/social.js). */
 export const sameAsLinks = (social = SOCIAL) => Object.values(social).map((u) => String(u || '').trim()).filter((u) => /^https:\/\//.test(u));
 
+/** The founder's own LinkedIn profile (public; given by him, Dec 2026). */
+export const FOUNDER_LINKEDIN = 'https://www.linkedin.com/in/naresh-maddela-54b943161';
+
 export function organizationJsonLd({ origin = ORIGIN, social = SOCIAL } = {}) {
   const sameAs = sameAsLinks(social);
   return {
@@ -23,6 +26,9 @@ export function organizationJsonLd({ origin = ORIGIN, social = SOCIAL } = {}) {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
     name: 'Nm7',
+    // the other ways people write the brand, so search engines and AI tools join them to this one company (and not to
+    // other businesses abroad that use the letters NM7)
+    alternateName: ['NM7', 'nm7.si', 'Nm7.si'],
     slogan: TAGLINE,
     legalName: LEGAL.company,
     url: `${origin}/`,
@@ -38,6 +44,8 @@ export function organizationJsonLd({ origin = ORIGIN, social = SOCIAL } = {}) {
       addressCountry: 'IN',
     },
     areaServed: { '@type': 'Country', name: 'India' },
+    founder: { '@type': 'Person', name: LEGAL.grievance.name, jobTitle: 'Founder and CEO', sameAs: [FOUNDER_LINKEDIN] },
+    knowsAbout: ['Hiring in India', 'Job search', 'Resume building', 'ATS-friendly resumes', 'Campus placements', 'Internships', 'Fresher jobs', 'Interview preparation', 'Coding practice'],
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: LEGAL.email, url: `${origin}/contact`, availableLanguage: ['English'] },
     ...(sameAs.length ? { sameAs } : {}),
   };

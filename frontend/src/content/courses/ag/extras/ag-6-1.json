@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Host = the AI app; client = its connection to one server; server = the program with the tools.",
+   "Request: {\"jsonrpc\": \"2.0\", \"id\": n, \"method\": ..., \"params\": {...}}; reply: same id, with result or error.",
+   "Notification: a method and no id, never answered (notifications/initialized).",
+   "Methods: initialize, tools/list, tools/call (params name and arguments), ping.",
+   "Error codes: -32700 not JSON, -32600 not a request, -32601 no such method, -32602 wrong params."
+  ],
+  "syntax": [
+   {
+    "code": "msg = {\"jsonrpc\": \"2.0\", \"id\": 5, \"method\": \"tools/call\",\n       \"params\": {\"name\": \"exams\", \"arguments\": {\"subject\": \"Maths\"}}}\ntext = json.dumps(msg)   # what travels to the server",
+    "note": "A tools/call request. The arguments must match the tool's inputSchema."
+   },
+   {
+    "code": "reply = {\"jsonrpc\": \"2.0\", \"id\": 5, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Maths exam: 10 March\"}], \"isError\": False}}\nif \"error\" in reply:\n    code, message = reply[\"error\"][\"code\"], reply[\"error\"][\"message\"]\nelse:\n    texts = [i[\"text\"] for i in reply[\"result\"][\"content\"] if i[\"type\"] == \"text\"]",
+    "note": "Read a reply: error first, then the text items of the content."
+   },
+   {
+    "code": "tool = {\"name\": \"fees\", \"description\": \"Total fee for one year of a course.\",\n        \"inputSchema\": {\"type\": \"object\",\n                        \"properties\": {\"course\": {\"type\": \"string\", \"description\": \"A course, like BTech.\"}},\n                        \"required\": [\"course\"]}}",
+    "note": "One tool as tools/list shows it: a name, a description for the LLM, and a JSON Schema for its arguments."
+   },
+   {
+    "code": "# read only (not run here): a host's list of MCP servers, as many AI apps keep it in their settings file\nCONFIG = {\"mcpServers\": {\n    \"college\": {\"command\": \"python\", \"args\": [\"college_server.py\"]},\n    \"library\": {\"command\": \"python\", \"args\": [\"library_server.py\"]},\n}}\n# the host starts each server as its own program and sends it one JSON-RPC message per line (stdio)",
+    "note": "In real life each server is a separate program. The host starts it and talks to it over stdio (or over HTTP for a server far away)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending the dict to the server instead of JSON text.",
+    "fix": "Send json.dumps(msg); read the reply with json.loads."
+   },
+   {
+    "mistake": "Reading reply[\"result\"] without checking for an error.",
+    "fix": "Check \"error\" in reply first; its code says what went wrong."
+   },
+   {
+    "mistake": "Giving a notification an id, or waiting for its reply.",
+    "fix": "A notification has no id and never gets a reply."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In MCP, what is the server?",
+   "options": [
+    "The AI app the student talks to",
+    "A program that offers tools to any MCP client",
+    "The LLM that picks the tools",
+    "A website the agent searches"
+   ],
+   "answer": 1,
+   "explain": "The server has the tools (timetable, fees ...). The host is the AI app, and its client sends the server messages."
+  },
+  {
+   "q": "Which message is a notification?",
+   "options": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}",
+    "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {}}",
+    "{\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}"
+   ],
+   "answer": 2,
+   "explain": "It has a method but no id, so nobody replies to it."
+  },
+  {
+   "q": "A client calls a tool the server does not have. What does the reply carry?",
+   "options": [
+    "An error with code -32602",
+    "A result with isError true",
+    "No reply at all",
+    "An error with code -32700"
+   ],
+   "answer": 0,
+   "explain": "An unknown tool means the params are wrong: a JSON-RPC error, -32602. -32700 is for text that is not JSON."
+  },
+  {
+   "q": "Why does every request carry an id?",
+   "options": [
+    "So the server can count its users",
+    "So the client can match each reply to its request",
+    "So the LLM knows which tool to pick"
+   ],
+   "answer": 1,
+   "explain": "The reply carries the same id. Replies can come late or out of order; the id links them."
+  },
+  {
+   "q": "What must happen before tools/list and tools/call?",
+   "options": [
+    "A ping",
+    "The handshake: initialize, its reply, then notifications/initialized",
+    "Nothing: tools/call can come first",
+    "The client sends its API key"
+   ],
+   "answer": 1,
+   "explain": "The handshake agrees on the protocol version and the capabilities, so both sides know what the other can do."
+  }
+ ]
+}

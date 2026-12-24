@@ -1,0 +1,102 @@
+{
+ "lesson": "ag-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Short-term memory = the history list, sent again on every call.",
+   "Words sent = the goal's words plus every content's words; keep it under the budget.",
+   "Trim oldest first and in pairs: del history[:2] keeps each reply next to its observation.",
+   "A window of the last n steps is history[-2 * n:].",
+   "Dropped facts live on as notes in the goal, or as a summary the model writes."
+  ],
+  "syntax": [
+   {
+    "code": "history = [{\"role\": \"assistant\", \"content\": \"{\\\"tool\\\": \\\"exam_date\\\"}\"}, {\"role\": \"tool\", \"content\": \"Maths exam: 10 March\"}]\nsize = sum(len(item[\"content\"].split()) for item in history)\nprint(size)  # 6",
+    "note": "Count words with split, not len of the text (that counts characters)."
+   },
+   {
+    "code": "while words(goal, history) > budget and history:\n    del history[:2]   # the oldest reply and its observation",
+    "note": "The trim loop: while, not if, because one step may not be enough."
+   },
+   {
+    "code": "steps = [\"a1\", \"t1\", \"a2\", \"t2\", \"a3\", \"t3\"]\nprint(steps[-2 * 2:])  # ['a2', 't2', 'a3', 't3']: the last 2 steps",
+    "note": "A window keeps the newest steps; slice an even number of items."
+   },
+   {
+    "code": "notes = [\"Maths exam: 10 March\"]\nsent = \"Plan my Monday\" + \" Notes: \" + \" | \".join(notes)\nprint(sent)",
+    "note": "The goal goes with every call, so notes added to it stay in memory."
+   },
+   {
+    "code": "# Read only (not run here): LangChain trims a message list the same way\nfrom langchain_core.messages import trim_messages\nshort = trim_messages(messages, max_tokens=300, token_counter=count_tokens,\n                      strategy=\"last\", start_on=\"human\", include_system=True)",
+    "note": "strategy=\"last\" keeps the newest messages; start_on makes sure the kept list never starts in the middle of a tool call and its result."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "del history[0]: dropping one item.",
+    "fix": "Drop whole steps, del history[:2], so no observation is left without its reply."
+   },
+   {
+    "mistake": "Dropping the newest step, history[-2:].",
+    "fix": "The newest result is what the model needs next. Drop the oldest."
+   },
+   {
+    "mistake": "Trimming without keeping notes, so the answer forgets early facts.",
+    "fix": "Keep each dropped observation as a note in what is sent, or ask for a short summary."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why does an agent send the whole history on every call?",
+   "options": [
+    "The API needs it for billing",
+    "The LLM remembers nothing between calls",
+    "To make the reply longer"
+   ],
+   "answer": 1,
+   "explain": "Each call starts fresh. History is the only way the model knows what it already did and saw."
+  },
+  {
+   "q": "The history is over the budget. Which trim is right?",
+   "options": [
+    "del history[0]",
+    "del history[-2:]",
+    "del history[:2]",
+    "history.clear() and start again"
+   ],
+   "answer": 2,
+   "explain": "history[:2] is the oldest reply and its observation. Dropping one item breaks the pair; dropping the end loses the newest result."
+  },
+  {
+   "q": "What does the model do when the goal and history are longer than its context window?",
+   "options": [
+    "Refuses the call with a too long error",
+    "Reads only the first part",
+    "Summarises the history itself"
+   ],
+   "answer": 0,
+   "explain": "A model does not trim for you. Your program must keep each call inside the limit, or catch the error and trim."
+  },
+  {
+   "q": "Old steps were dropped, and now the final answer has forgotten Monday's first class. What fixes it best?",
+   "options": [
+    "A smaller budget",
+    "Drop the newest steps instead",
+    "Never trim at all",
+    "Keep each dropped step's observation as a note in what is sent"
+   ],
+   "answer": 3,
+   "explain": "Notes keep the facts while the tool calls around them go, so the memory stays small and useful."
+  },
+  {
+   "q": "A window of the last 2 steps sends history[-4:]. What is the trade-off?",
+   "options": [
+    "Fewer words per call, but the model cannot see older steps",
+    "More words per call, but better answers",
+    "No change: the model sees everything anyway"
+   ],
+   "answer": 0,
+   "explain": "A window makes each call cheaper and faster, but anything older than the window is gone unless you keep notes."
+  }
+ ]
+}

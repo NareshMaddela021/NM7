@@ -2,20 +2,21 @@
 // (pages/me/courses/mode/dsa). What differs between them is here, one kit per course, never copied into the screens:
 //   brand          the course's name (titles, the cheat sheet PDF)
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
-//                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js,
+//                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js,
 //                  lib/stcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
-//                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/stcourse)
+//                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse,
+//                  /api/me/stcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
 //                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
-//                  AI product management)
+//                  AI product management, Data analysis)
 //   pythonOnly     every chapter is Python (the Python course): no language switch anywhere
 //   onlyLang       the one language of a one-language course (Python, JavaScript); null for DSA
 //   inputLabel     the Testcase box's label for a program's input (what input() or prompt() reads)
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges; AI product
 //                  management: Practice tasks)
 //   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>',
-//                  'ag:<id>', 'pm:<id>')
+//                  'ag:<id>', 'pm:<id>', 'da:<id>')
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
 import { loadMine, loadStart, sendCheck, sendGrand, sendResult } from './api';
 import { apiOf } from './apiOf';
@@ -25,6 +26,7 @@ import { PE_LOAD } from '../pecourse/load';
 import { GE_LOAD } from '../gecourse/load';
 import { AG_LOAD } from '../agcourse/load';
 import { PM_LOAD } from '../pmcourse/load';
+import { DA_LOAD } from '../dacourse/load';
 import { ST_LOAD } from '../stcourse/load';
 
 const PY_API = apiOf('pycourse');
@@ -33,6 +35,7 @@ const PE_API = apiOf('pecourse');
 const GE_API = apiOf('gecourse');
 const AG_API = apiOf('agcourse');
 const PM_API = apiOf('pmcourse');
+const DA_API = apiOf('dacourse');
 const ST_API = apiOf('stcourse');
 
 export const KITS = {
@@ -83,6 +86,13 @@ export const KITS = {
     listName: 'Practice tasks',
     load: PM_LOAD,
     api: PM_API,
+  },
+  // the Data analysis course: built like GenAI engineering; every practice item is Python with pandas in the browser
+  // (the problem's "packages": ["pandas"]), reading the problem's CSV files
+  da: {
+    id: 'da', brand: 'Data analysis with Python, step by step', kind: 'da', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
+    load: DA_LOAD,
+    api: DA_API,
   },
   // the Statistics course: built like GenAI engineering; every practice item is plain Python in the browser on small
   // lists of made-up college data (the statistics module and the standard library, no numpy or pandas)

@@ -1,0 +1,97 @@
+{
+ "lesson": "ag-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Long-term memory = a vector store of facts, kept between runs.",
+   "add(text, **fields) embeds and saves; search(query, k) gives the k closest, best first, with a score.",
+   "Recall: search with the goal or question, keep scores at or above a cut-off, add them to the prompt.",
+   "Memory tools let the model decide: remember(fact) saves, recall(query) searches.",
+   "Update changed facts by a key; save with store.save and load with store.load."
+  ],
+  "syntax": [
+   {
+    "code": "from memory import VectorStore\nstore = VectorStore()\nstore.add(\"Asha's hostel room is 12\", key=\"room\")\nprint(store.search(\"my hostel room\", 1)[0][\"score\"])  # 1.0",
+    "note": "A memory is a text, its vector and any extra fields you pass (like key)."
+   },
+   {
+    "code": "hits = [{\"text\": \"Bus route 9\", \"score\": 0.95}, {\"text\": \"Room 204\", \"score\": 0.3}]\nkept = [h[\"text\"] for h in hits if h[\"score\"] >= 0.5]\nprompt = \"Which bus?\" + \" Remembered: \" + \" | \".join(kept)",
+    "note": "Cut weak matches, then put what is left into the prompt."
+   },
+   {
+    "code": "old = [item for item in store.items if item.get(\"key\") == \"bus\"]\nif old:\n    store.items.remove(old[0])",
+    "note": "Before saving a changed fact, remove the old one with the same key."
+   },
+   {
+    "code": "# Read only (not run here): the same memory in Chroma\nimport chromadb\nclient = chromadb.PersistentClient(path=\"agent_memory\")\nmemory = client.get_or_create_collection(\"facts\")\nmemory.upsert(ids=[\"bus\"], documents=[\"Ravi's bus route is 14\"])\nfound = memory.query(query_texts=[\"Which bus do I take?\"], n_results=2)",
+    "note": "PersistentClient keeps memory on disk between runs; upsert with the same id replaces a changed fact."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Searching memory but sending only the question to the model.",
+    "fix": "Add the kept facts to the prompt, after Remembered: or a similar label."
+   },
+   {
+    "mistake": "Adding a changed fact next to the old one.",
+    "fix": "Remove or upsert the old memory by its key, so only the true fact is found."
+   },
+   {
+    "mistake": "Rebuilding memory from scratch on every run.",
+    "fix": "Save the store to a file and load it when it exists."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is the difference between short-term and long-term memory in an agent?",
+   "options": [
+    "Short-term is faster to type",
+    "Short-term is this task's history; long-term is facts kept across tasks and runs",
+    "Long-term memory is the model's training data"
+   ],
+   "answer": 1,
+   "explain": "History ends with the task. A vector store saved to disk keeps facts for every later task."
+  },
+  {
+   "q": "store.search(\"Which bus do I take?\", 2) returns the bus fact with score 0.95. What must happen before the model can use it?",
+   "options": [
+    "Nothing, the model reads the store",
+    "Save the store to a file",
+    "Put the fact's text into the prompt"
+   ],
+   "answer": 2,
+   "explain": "The model sees only what is sent. Retrieval finds the fact; your program must add it to the prompt."
+  },
+  {
+   "q": "Why keep only memories with a score of at least 0.5?",
+   "options": [
+    "Weak matches add words and noise to the prompt",
+    "search cannot return more",
+    "Scores below 0.5 are errors"
+   ],
+   "answer": 0,
+   "explain": "A memory that is only a little alike rarely helps and costs words on every call."
+  },
+  {
+   "q": "Ravi's bus changed from route 9 to route 14. What should the agent do with memory?",
+   "options": [
+    "Add the new fact; search will pick the newer one",
+    "Delete all of Ravi's memories",
+    "Ask Ravi every time",
+    "Replace the old bus memory with the new one"
+   ],
+   "answer": 3,
+   "explain": "Both facts would score the same and the older one wins the tie. Update by key so only the true fact stays."
+  },
+  {
+   "q": "The agent restarts every morning. How does it keep what it learned yesterday?",
+   "options": [
+    "It cannot",
+    "Save the store to a file (or a database) and load it at the start",
+    "Keep the history list from yesterday in the goal"
+   ],
+   "answer": 1,
+   "explain": "A saved store (memory.json here, a vector database in real apps) is what makes memory long-term."
+  }
+ ]
+}

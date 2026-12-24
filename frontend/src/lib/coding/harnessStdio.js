@@ -13,6 +13,22 @@
 // With "ai" (the Prompt engineering course, Chapter 7: [{"when": ["word", ...], "say": "reply"}]) the program can call
 // ask_ai(prompt): a stub that returns the first reply whose words all appear in the prompt (any case), else NO_MATCH.
 // No AI is called and nothing leaves the browser.
+// A problem with "packages" (the Data analysis course: ["pandas"]) has them loaded before the program runs
+// (engine-coding.js), from the packages nm7.si hosts (scripts/fetch-engines.mjs), then PACKAGE_SETUP runs once so
+// what pandas prints is the same everywhere: a fixed width and fixed limits, not the size of a terminal.
+/** The packages a course problem may ask for (anything else is ignored). */
+export const RUN_PACKAGES = ['pandas'];
+/** Python run once after a problem's packages load (and before the CI checker's runs, lib/dacourse/solutions.test.js). */
+export const PACKAGE_SETUP = {
+  pandas: String.raw`
+import pandas as _nm7_pd
+_nm7_pd.set_option("display.width", 100)
+_nm7_pd.set_option("display.max_columns", 20)
+_nm7_pd.set_option("display.max_rows", 60)
+_nm7_pd.set_option("display.max_colwidth", 50)
+del _nm7_pd
+`,
+};
 export const HARNESS_STDIO = String.raw`
 import io as _nm7_io, json as _nm7_json, os as _nm7_os, sys as _nm7_sys, tempfile as _nm7_tmp, traceback as _nm7_tb
 

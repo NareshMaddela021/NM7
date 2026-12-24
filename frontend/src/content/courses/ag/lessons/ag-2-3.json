@@ -1,0 +1,553 @@
+{
+ "id": "ag-2-3",
+ "course": "ag",
+ "chapter": 2,
+ "n": 3,
+ "title": "Knowing when to stop",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student replays recorded agent runs and stops them with rules: a final answer, a step limit, a token budget, a repeated call, no progress and enough facts.",
+ "words": [
+  {
+   "te": "ఆపే నియమం",
+   "en": "stop rule",
+   "meaning": "A check, made every step, that ends the agent's run and says why."
+  },
+  {
+   "te": "అడుగుల గరిష్ఠ పరిమితి",
+   "en": "step limit",
+   "meaning": "The most LLM calls a run may make (MAX_STEPS), so a stuck agent always stops."
+  },
+  {
+   "te": "మళ్లీ అదే పిలుపు",
+   "en": "repeated call",
+   "meaning": "The same tool with the same args as the step before: the agent is stuck."
+  },
+  {
+   "te": "ఖర్చు పరిమితి",
+   "en": "budget",
+   "meaning": "The most tokens (money) a run may use; the run stops when the total goes over it."
+  },
+  {
+   "te": "ముందుకు సాగకపోవడం",
+   "en": "no progress",
+   "meaning": "Steps that teach the agent nothing new: errors, or observations it has already seen."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A friend who keeps checking the same board",
+   "text": "Kiran asks a friend to find the hostel day notice. The friend checks the notice board, then checks it again, and again. A sensible friend stops: when he has the answer, after a few tries, or when he sees he keeps doing the same thing. An agent needs the same sense, written as stop rules. Here is a recording of an agent with no stop rules: every reply it got, in order. It asked for the same search four times before it answered.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from recording import GOAL, STEPS",
+    "",
+    "print(\"Goal:\", GOAL)",
+    "for step in STEPS:",
+    "    print(step[\"reply\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Goal: When is hostel day?",
+    "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+    "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+    "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+    "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+    "{\"final\": \"Hostel day is on 2 February.\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "print(\"Goal:\", GOAL)",
+        "for step in STEPS:",
+        "    print(step[\"reply\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Goal: When is hostel day?",
+        "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+        "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+        "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+        "{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}",
+        "{\"final\": \"Hostel day is on 2 February.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Two basic stop rules: the answer and a step limit",
+   "text": "Replaying the recording lets us try stop rules without calling any LLM. Each step is one LLM call. Rule 1: a final answer means the goal is done, so stop. Rule 2: a step limit. Before step k, if k is more than MAX_STEPS, stop. With MAX_STEPS = 3, the agent stops after three searches, before it wastes a fourth.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from recording import GOAL, STEPS",
+    "",
+    "MAX_STEPS = 3",
+    "for k, step in enumerate(STEPS, start=1):",
+    "    if k > MAX_STEPS:",
+    "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "        break",
+    "    action = json.loads(step[\"reply\"])",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Step 1: search_notices {\"query\": \"hostel day\"}",
+    "Step 2: search_notices {\"query\": \"hostel day\"}",
+    "Step 3: search_notices {\"query\": \"hostel day\"}",
+    "Stopped: no answer after 3 steps"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "MAX_STEPS = 3",
+        "for k, step in enumerate(STEPS, start=1):",
+        "    if k > MAX_STEPS:",
+        "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "        break",
+        "    action = json.loads(step[\"reply\"])",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: search_notices {\"query\": \"hostel day\"}",
+        "Step 2: search_notices {\"query\": \"hostel day\"}",
+        "Step 3: search_notices {\"query\": \"hostel day\"}",
+        "Stopped: no answer after 3 steps"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Rule 3: the same call twice",
+   "text": "A limit stops a stuck agent late. A better rule spots it early: the same tool with the same args as the step just before will give the same observation, so the agent is stuck. The program keeps the last call as (name, args as sorted JSON) and compares. Here the agent is stopped at step 2, not step 4.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from recording import GOAL, STEPS",
+    "",
+    "MAX_STEPS = 5",
+    "last = None",
+    "for k, step in enumerate(STEPS, start=1):",
+    "    if k > MAX_STEPS:",
+    "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "        break",
+    "    action = json.loads(step[\"reply\"])",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))",
+    "    if call == last:",
+    "        print(f\"Stopped: the agent repeated {action['tool']}\")",
+    "        break",
+    "    last = call",
+    "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Step 1: search_notices {\"query\": \"hostel day\"}",
+    "Stopped: the agent repeated search_notices"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "MAX_STEPS = 5",
+        "last = None",
+        "for k, step in enumerate(STEPS, start=1):",
+        "    if k > MAX_STEPS:",
+        "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "        break",
+        "    action = json.loads(step[\"reply\"])",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))",
+        "    if call == last:",
+        "        print(f\"Stopped: the agent repeated {action['tool']}\")",
+        "        break",
+        "    last = call",
+        "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: search_notices {\"query\": \"hostel day\"}",
+        "Stopped: the agent repeated search_notices"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A limit that is too small",
+   "text": "This agent checks Sunday, then Monday, then the Maths exam, and answers at step 4. MAX_STEPS is 3. Read the code and guess what happens.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from recording import GOAL, STEPS",
+    "",
+    "MAX_STEPS = 3",
+    "for k, step in enumerate(STEPS, start=1):",
+    "    if k > MAX_STEPS:",
+    "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "        break",
+    "    action = json.loads(step[\"reply\"])",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Sunday\"}",
+    "Step 2: get_timetable {\"day\": \"Monday\"}",
+    "Step 3: exam_date {\"subject\": \"Maths\"}",
+    "Stopped: no answer after 3 steps"
+   ],
+   "guess": {
+    "question": "The answer is in step 4, and MAX_STEPS is 3. What is printed last?",
+    "options": [
+     "Answer: and the final text",
+     "Stopped: no answer after 3 steps",
+     "An error, because step 4 is missing"
+    ],
+    "answer": 1,
+    "explain": "Step 4 is never asked. A limit that is too small cuts off good runs just before their answer. Pick it from real runs: a little above the steps your goals really need."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "MAX_STEPS = 3",
+        "for k, step in enumerate(STEPS, start=1):",
+        "    if k > MAX_STEPS:",
+        "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "        break",
+        "    action = json.loads(step[\"reply\"])",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "MAX_STEPS = 3",
+        "for k, step in enumerate(STEPS, start=1):",
+        "    if k > MAX_STEPS:",
+        "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "        break",
+        "    action = json.loads(step[\"reply\"])",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Sunday\"}",
+        "Step 2: get_timetable {\"day\": \"Monday\"}",
+        "Step 3: exam_date {\"subject\": \"Maths\"}",
+        "Stopped: no answer after 3 steps"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: comparing args without sort_keys",
+   "text": "Asha's repeat check uses json.dumps(args) without sort_keys=True. The LLM wrote the same args with the keys in another order: course then hostel, then hostel then course. The texts differ, so the check never fires, and the stuck agent makes all four calls: three of them wasted. With sort_keys=True both become the same text and the agent stops at step 2.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from recording import GOAL, STEPS",
+    "",
+    "MAX_STEPS = 5",
+    "last = None",
+    "for k, step in enumerate(STEPS, start=1):",
+    "    if k > MAX_STEPS:",
+    "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "        break",
+    "    action = json.loads(step[\"reply\"])",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    call = (action[\"tool\"], json.dumps(action[\"args\"]))",
+    "    if call == last:",
+    "        print(f\"Stopped: the agent repeated {action['tool']}\")",
+    "        break",
+    "    last = call",
+    "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}",
+    "Step 2: fee_calc {\"hostel\": true, \"course\": \"BTech\"}",
+    "Step 3: fee_calc {\"course\": \"BTech\", \"hostel\": true}",
+    "Step 4: fee_calc {\"hostel\": true, \"course\": \"BTech\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "MAX_STEPS = 5",
+        "last = None",
+        "for k, step in enumerate(STEPS, start=1):",
+        "    if k > MAX_STEPS:",
+        "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "        break",
+        "    action = json.loads(step[\"reply\"])",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    call = (action[\"tool\"], json.dumps(action[\"args\"]))",
+        "    if call == last:",
+        "        print(f\"Stopped: the agent repeated {action['tool']}\")",
+        "        break",
+        "    last = call",
+        "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}",
+        "Step 2: fee_calc {\"hostel\": true, \"course\": \"BTech\"}",
+        "Step 3: fee_calc {\"course\": \"BTech\", \"hostel\": true}",
+        "Step 4: fee_calc {\"hostel\": true, \"course\": \"BTech\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Knowing when to stop",
+   "text": "These are stop rules: a step limit, then, in one function, a final answer, a token budget and a repeated call. Here the budget of 700 tokens runs out at step 3. The first rule that fires ends the run and says why. Real agents add more: no progress (only errors, or nothing new) and enough facts for the goal. In 3.1 you put stop rules like these inside a live agent loop.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from recording import GOAL, STEPS",
+    "",
+    "MAX_STEPS = 5",
+    "BUDGET = 700",
+    "",
+    "def call_of(action):",
+    "    return (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))",
+    "",
+    "def stop_line(action, total, last):",
+    "    if \"final\" in action:",
+    "        return \"Answer: \" + action[\"final\"]",
+    "    if total > BUDGET:",
+    "        return f\"Stopped: budget used up ({total} of {BUDGET} tokens)\"",
+    "    if call_of(action) == last:",
+    "        return f\"Stopped: the agent repeated {action['tool']}\"",
+    "    return None",
+    "",
+    "total, last = 0, None",
+    "for k, step in enumerate(STEPS, start=1):",
+    "    if k > MAX_STEPS:",
+    "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "        break",
+    "    total += step[\"tokens\"]",
+    "    action = json.loads(step[\"reply\"])",
+    "    line = stop_line(action, total, last)",
+    "    if line:",
+    "        print(line)",
+    "        break",
+    "    last = call_of(action)",
+    "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")",
+    "print(\"Tokens:\", total)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Sunday\"}",
+    "Step 2: get_timetable {\"day\": \"Monday\"}",
+    "Stopped: budget used up (799 of 700 tokens)",
+    "Tokens: 799"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from recording import GOAL, STEPS",
+        "",
+        "MAX_STEPS = 5",
+        "BUDGET = 700",
+        "",
+        "def call_of(action):",
+        "    return (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))",
+        "",
+        "def stop_line(action, total, last):",
+        "    if \"final\" in action:",
+        "        return \"Answer: \" + action[\"final\"]",
+        "    if total > BUDGET:",
+        "        return f\"Stopped: budget used up ({total} of {BUDGET} tokens)\"",
+        "    if call_of(action) == last:",
+        "        return f\"Stopped: the agent repeated {action['tool']}\"",
+        "    return None",
+        "",
+        "total, last = 0, None",
+        "for k, step in enumerate(STEPS, start=1):",
+        "    if k > MAX_STEPS:",
+        "        print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "        break",
+        "    total += step[\"tokens\"]",
+        "    action = json.loads(step[\"reply\"])",
+        "    line = stop_line(action, total, last)",
+        "    if line:",
+        "        print(line)",
+        "        break",
+        "    last = call_of(action)",
+        "    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")",
+        "print(\"Tokens:\", total)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Sunday\"}",
+        "Step 2: get_timetable {\"day\": \"Monday\"}",
+        "Stopped: budget used up (799 of 700 tokens)",
+        "Tokens: 799"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Every agent needs stop rules; the first one that fires ends the run and says why.",
+  "A final answer stops the run: the goal is done.",
+  "A step limit and a token budget make sure a run always ends and never costs too much.",
+  "The same call twice in a row (name and sorted args) means the agent is stuck.",
+  "No progress (only errors or old observations) and enough facts are smarter stops."
+ ],
+ "recap": [
+  "Stop on the answer, the limit, the budget, a repeat, or no progress.",
+  "Compare calls with json.dumps(args, sort_keys=True).",
+  "Replay recorded runs to test stop rules without calling an LLM."
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Plan reply: {\"thought\": ..., \"plan\": [{\"step\": text, \"tool\": name, \"args\": {...}}, ...]}.",
+   "Number steps from 1: enumerate(steps, start=1).",
+   "Check the plan before running it: known tools, dict args, not too many steps.",
+   "Results go back as one observation: numbered lines joined by \"\\n\".",
+   "Re-plan after a failed step, or when a step needs an earlier result."
+  ],
+  "syntax": [
+   {
+    "code": "steps = [{\"step\": \"Find Monday's classes\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}]\nfor k, step in enumerate(steps, start=1):\n    print(f\"[ ] {k}. {step['step']}\")",
+    "note": "A plan is a list of dicts; show it as a checklist, numbered from 1."
+   },
+   {
+    "code": "observations = [\"Monday: 9:00 Maths\", \"Maths exam: 10 March\"]\nresults = \"\\n\".join(f\"{k}. {obs}\" for k, obs in enumerate(observations, start=1))\nprint(results)",
+    "note": "Many results become one numbered text: one observation in history."
+   },
+   {
+    "code": "key = (\"fee_calc\", json.dumps({\"hostel\": True, \"course\": \"BTech\"}, sort_keys=True))",
+    "note": "Same tool and same args, in any key order, give the same key: use it to spot a repeated step."
+   },
+   {
+    "code": "# How a real app asks a model for a plan (JSON output, GenAI engineering), read only (not run here)\nmessages = [\n    {\"role\": \"system\", \"content\": \"Break the goal into at most 4 steps. Reply only with JSON: \"\n                                  '{\"plan\": [{\"step\": text, \"tool\": name, \"args\": {...}}]}'},\n    {\"role\": \"user\", \"content\": goal},\n]",
+    "note": "Real planners ask for the plan in the prompt, with a limit on the steps, and check the JSON before any step runs."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Adding each step's observation to history as its own tool message.",
+    "fix": "Join the results into one text and add it once."
+   },
+   {
+    "mistake": "Running every step after one has failed, when later steps need it.",
+    "fix": "Stop at the error and re-plan with the results so far."
+   },
+   {
+    "mistake": "Trusting a plan's guesses about results it has not seen yet.",
+    "fix": "Re-plan after the step whose result later steps need, or use ReAct for them."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a plan reply hold?",
+   "options": [
+    "One tool call",
+    "A list of steps, each with a text and a tool call",
+    "The final answer only"
+   ],
+   "answer": 1,
+   "explain": "A plan breaks the goal into steps; each step is one tool call with a short text for people."
+  },
+  {
+   "q": "Why check a plan before running it?",
+   "options": [
+    "Mistakes like a made-up tool are cheapest to fix before anything runs",
+    "The tools need it",
+    "So the LLM can rest",
+    "Plans cannot be run otherwise"
+   ],
+   "answer": 0,
+   "explain": "A bad plan caught early costs nothing. Caught late, it may have run tools for nothing."
+  },
+  {
+   "q": "A plan has 3 steps. How do the results go back to the LLM?",
+   "options": [
+    "Three tool messages in a row",
+    "They do not: the LLM remembers them",
+    "As one observation: numbered lines joined by a newline"
+   ],
+   "answer": 2,
+   "explain": "History alternates reply and observation, so all the results go back together as one text."
+  },
+  {
+   "q": "Step 1 fails with an error, and step 2 needs its result. What is a good next move?",
+   "options": [
+    "Run step 2 anyway",
+    "Crash the program",
+    "Print the plan again",
+    "Stop and ask the LLM for a new plan, with the results so far"
+   ],
+   "answer": 3,
+   "explain": "Re-planning lets the LLM fix the failed step instead of building on a missing fact."
+  },
+  {
+   "q": "Compared with asking the LLM after every step (ReAct), what does planning first save?",
+   "options": [
+    "LLM calls: one plan, then many steps",
+    "Tool calls",
+    "Nothing at all",
+    "The final answer"
+   ],
+   "answer": 0,
+   "explain": "The LLM is asked once for the whole plan. The cost is that the plan cannot react to results until you re-plan."
+  }
+ ]
+}
