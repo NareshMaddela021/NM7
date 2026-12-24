@@ -1,0 +1,901 @@
+{
+ "lesson": "ge-10-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A question comes in; the cache answers it for free if it was asked before, else the LLM answers and it is paid for; every request writes one log line."
+  },
+  "example": "A canteen that writes down every order in a notebook knows at night what sold and what it cost; and the tea it makes in a big kettle serves many students without making each cup again.",
+  "name": "Cost, caching and logs",
+  "definition": "Pricing each LLM request, reusing paid answers from a cache keyed by the normalised question, and writing one log line per request to measure cost, hit rate and errors.",
+  "usedIn": "Every bot in production: to keep the bill under a budget, answer repeated questions fast, and find slow or failing requests."
+ },
+ "questions": [
+  {
+   "id": "ge-10-3-q1",
+   "display": "10.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What did each request cost?",
+   "prompt": "requests.csv has one row per LLM request: id, model, in (input tokens) and out (output tokens). prices.json gives rupees per 1000 tokens for each model, like {\"mini-chat\": {\"in\": 0.15, \"out\": 0.6}}: cost = in_tokens / 1000 x in price + out_tokens / 1000 x out price.\nFor each row print the id, the model and the cost, like r1 mini-chat: Rs 0.0118 (4 decimals). A model that is not in prices.json prints r5: unknown model big-chat and is left out of the totals.\nThen print Total: Rs (4 decimals) and Average: Rs per priced request (4 decimals), or No priced requests when there were none.",
+   "files": {
+    "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+    "requests.csv": "id,model,in,out\nr1,mini-chat,31,12\nr2,pro-chat,420,80\nr3,tiny-chat,200,40\nr4,mini-chat,1000,250\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "r1 mini-chat: Rs 0.0118\nr2 pro-chat: Rs 1.1100\nr3 tiny-chat: Rs 0.0180\nr4 mini-chat: Rs 0.3000\nTotal: Rs 1.4398\nAverage: Rs 0.3600"
+    },
+    {
+     "in": "",
+     "out": "q1 pro-chat: Rs 3.6000\nq2: unknown model big-chat\nq3 mini-chat: Rs 0.0315\nTotal: Rs 3.6315\nAverage: Rs 1.8157",
+     "files": {
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "requests.csv": "id,model,in,out\nq1,pro-chat,1200,300\nq2,big-chat,100,10\nq3,mini-chat,90,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "a tiny-chat: Rs 0.0015\nTotal: Rs 0.0015\nAverage: Rs 0.0015",
+     "files": {
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "requests.csv": "id,model,in,out\na,tiny-chat,10,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "x1 mini-chat: Rs 0.0000\nx2 mini-chat: Rs 0.3750\nx3 pro-chat: Rs 0.1350\nx4 pro-chat: Rs 0.1350\nTotal: Rs 0.6450\nAverage: Rs 0.1613",
+     "files": {
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "requests.csv": "id,model,in,out\nx1,mini-chat,0,0\nx2,mini-chat,500,500\nx3,pro-chat,50,10\nx4,pro-chat,50,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "n1: unknown model old-chat\nNo priced requests",
+     "files": {
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "requests.csv": "id,model,in,out\nn1,old-chat,10,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Output tokens cost 4 times input tokens here, and pro-chat costs 10 times mini-chat: the one pro-chat request is most of the bill."
+    },
+    {
+     "test": 1,
+     "why": "big-chat has no price: report it, do not guess a cost."
+    },
+    {
+     "test": 2,
+     "why": "One request: the total and the average are the same."
+    }
+   ],
+   "hints": {
+    "idea": "Two prices per model: one for the tokens you send, one for the tokens you get back.",
+    "approach": "p = prices[row[\"model\"]]; cost = int(row[\"in\"]) / 1000 * p[\"in\"] + int(row[\"out\"]) / 1000 * p[\"out\"].",
+    "outline": "for row in csv.DictReader(f): if model not in prices: print unknown; continue; cost = ...; print; costs.append(cost). Then sum(costs) and sum(costs) / len(costs)."
+   },
+   "tutorial": {
+    "steps": [
+     "Load prices.json and read requests.csv with csv.DictReader.",
+     "Skip (and report) a model with no price.",
+     "Compute each cost with the two prices and print it with :.4f.",
+     "Print the total and the average, or No priced requests."
+    ],
+    "why": "Every LLM bill is this sum. Knowing the cost of one request lets you answer the real question: can we give this bot to 2000 students for free?"
+   },
+   "solution": {
+    "python": "import csv\nimport json\n\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    prices = json.load(f)\ncosts = []\nwith open(\"requests.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        model = row[\"model\"]\n        if model not in prices:\n            print(f\"{row['id']}: unknown model {model}\")\n            continue\n        p = prices[model]\n        cost = int(row[\"in\"]) / 1000 * p[\"in\"] + int(row[\"out\"]) / 1000 * p[\"out\"]\n        print(f\"{row['id']} {model}: Rs {cost:.4f}\")\n        costs.append(cost)\nif costs:\n    print(f\"Total: Rs {sum(costs):.4f}\")\n    print(f\"Average: Rs {sum(costs) / len(costs):.4f}\")\nelse:\n    print(\"No priced requests\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport json\n\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    prices = json.load(f)\ntotal = 0\nwith open(\"requests.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        p = prices[row[\"model\"]]\n        cost = (int(row[\"in\"]) + int(row[\"out\"])) / 1000 * p[\"in\"]\n        print(f\"{row['id']} {row['model']}: Rs {cost:.4f}\")\n        total += cost\nprint(f\"Total: Rs {total:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Pricing all tokens at the input price.",
+    "why": "Output tokens usually cost several times more. A bot that writes long answers costs much more than the input count suggests."
+   }
+  },
+  {
+   "id": "ge-10-3-q2",
+   "display": "10.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The cache key",
+   "prompt": "A cache keeps answers so the same question is not paid for twice. But students type the same question in many ways. Make a cache key from a question: lowercase it, keep only the words (\" \".join(q.split()) removes extra spaces), and remove ?, . and ! from the end.\nThe input is questions, one per line, until end. For each print the key in quotes, like 'what is a deadlock'. Then print Different questions: and how many different keys there were, and Repeats: how many lines had a key seen before.",
+   "tests": [
+    {
+     "in": "What is a deadlock?\nwhat is a   deadlock\nWHAT IS A DEADLOCK??\nWhat is paging?\nend",
+     "out": "'what is a deadlock'\n'what is a deadlock'\n'what is a deadlock'\n'what is paging'\nDifferent questions: 2\nRepeats: 2"
+    },
+    {
+     "in": "Explain 3NF.\nexplain 3nf!\nExplain 2NF\nend",
+     "out": "'explain 3nf'\n'explain 3nf'\n'explain 2nf'\nDifferent questions: 2\nRepeats: 1"
+    },
+    {
+     "in": "  hello  \nend",
+     "out": "'hello'\nDifferent questions: 1\nRepeats: 0"
+    },
+    {
+     "in": "What is a join?\nWhat is a join? \nWhat is a joint?\nwhat is a join...\nend",
+     "out": "'what is a join'\n'what is a join'\n'what is a joint'\n'what is a join'\nDifferent questions: 2\nRepeats: 2"
+    },
+    {
+     "in": "end",
+     "out": "Different questions: 0\nRepeats: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three ways to type one question give one key; paging is new: 2 different, 2 repeats."
+    },
+    {
+     "test": 1,
+     "why": "Explain 3NF. and explain 3nf! are the same question; 2NF is not."
+    },
+    {
+     "test": 2,
+     "why": "Spaces at both ends go too."
+    }
+   ],
+   "hints": {
+    "idea": "Do the same steps to every question, in the same order, so equal questions give equal keys.",
+    "approach": "key = \" \".join(q.lower().split()).rstrip(\"?.!\"). A set remembers the keys seen.",
+    "outline": "seen = set(); repeats = 0; loop: key = ...; print(repr(key)); if key in seen: repeats += 1; seen.add(key). Then len(seen) and repeats."
+   },
+   "tutorial": {
+    "steps": [
+     "Write def cache_key(q): return \" \".join(q.lower().split()).rstrip(\"?.!\").",
+     "Loop over the input until end.",
+     "Print repr(key): the quotes show spaces at the ends, if any are left.",
+     "Count repeats with a set and print the two counts."
+    ],
+    "why": "The key decides how often the cache helps. Too strict (only exact text) and it almost never hits; too loose (only the first word) and different questions get the wrong cached answer."
+   },
+   "solution": {
+    "python": "def cache_key(q):\n    return \" \".join(q.lower().split()).rstrip(\"?.!\")\n\n\nseen = set()\nrepeats = 0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    key = cache_key(q)\n    print(repr(key))\n    if key in seen:\n        repeats += 1\n    seen.add(key)\nprint(\"Different questions:\", len(seen))\nprint(\"Repeats:\", repeats)\n"
+   },
+   "starter": {
+    "python": "seen = set()\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    key = q.lower()\n    print(repr(key))\n    seen.add(key)\nprint(\"Different questions:\", len(seen))\n"
+   },
+   "mistake": {
+    "text": "Using the question exactly as typed as the key.",
+    "why": "What is a deadlock? and what is a deadlock are then two keys, and the bot pays twice for the same answer."
+   }
+  },
+  {
+   "id": "ge-10-3-q3",
+   "display": "10.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A cache in front of the LLM",
+   "prompt": "llm.py is the practice client of 2.1 to 5.2: from llm import Client; client = Client(); response = client.chat.completions.create(model=..., messages=...); response.choices[0].message.content is the reply and response.usage has prompt_tokens and completion_tokens. Send messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}] with SYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\".\nThe input is questions, one per line, until end. Keep a dict cache from the key of 10.3.2 (lowercase, single spaces, no ?.! at the end) to the reply. If the key is in the cache, print hit: and the cached reply, with no LLM call. Else call mini-chat, save the reply under the key and print miss: and the reply.\nAt the end print LLM calls: and how many calls were made.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What is a deadlock?\nwhat is a deadlock\nWhat is paging?\nWHAT IS A DEADLOCK?\nend",
+     "out": "miss: A deadlock is when two processes wait for each other forever.\nhit: A deadlock is when two processes wait for each other forever.\nmiss: Paging cuts memory into equal pages and frames.\nhit: A deadlock is when two processes wait for each other forever.\nLLM calls: 2"
+    },
+    {
+     "in": "What is a primary key?\nWhat is a foreign key?\nend",
+     "out": "miss: A primary key is a column whose value is unique for every row.\nmiss: A foreign key points to the primary key of another table.\nLLM calls: 2"
+    },
+    {
+     "in": "Explain 3NF.\nexplain 3nf\nExplain 3NF!\nend",
+     "out": "miss: 3NF means no column depends on another non-key column.\nhit: 3NF means no column depends on another non-key column.\nhit: 3NF means no column depends on another non-key column.\nLLM calls: 1"
+    },
+    {
+     "in": "What is a thread?\nWhat is a  thread?\nWhat is a commit?\nwhat is a commit\nWhat is a list?\nend",
+     "out": "miss: A thread is a small part of a process that runs on its own.\nhit: A thread is a small part of a process that runs on its own.\nmiss: A commit saves the changes of a transaction for good.\nhit: A commit saves the changes of a transaction for good.\nmiss: A list keeps many values in order, like [1, 2, 3].\nLLM calls: 3"
+    },
+    {
+     "in": "What is a join\nend",
+     "out": "miss: A join puts the matching rows of two tables together.\nLLM calls: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second and fourth questions are the first one typed differently: served from the cache. Only 2 calls."
+    },
+    {
+     "test": 1,
+     "why": "Two different questions: two misses, two calls."
+    },
+    {
+     "test": 2,
+     "why": "Three ways of asking the same thing: one call."
+    }
+   ],
+   "hints": {
+    "idea": "Look in the cache before calling; save into it after calling.",
+    "approach": "if key in cache: reply = cache[key] (a hit). else: call, then cache[key] = reply.",
+    "outline": "cache = {}; calls = 0; loop: key = cache_key(q); if key in cache: print(\"hit:\", cache[key]) else: response = client.chat.completions.create(...); cache[key] = ...; calls += 1; print(\"miss:\", ...)"
+   },
+   "tutorial": {
+    "steps": [
+     "Make client = Client(), cache = {} and calls = 0.",
+     "Write cache_key as in 10.3.2.",
+     "For each question: a hit prints the cached reply.",
+     "A miss calls mini-chat with the system and user messages, saves the reply and adds 1 to calls.",
+     "Print LLM calls at the end."
+    ],
+    "why": "In a college bot many students ask the same few questions, often in the same week. A cache answers repeats in a few milliseconds for free, and the LLM is paid only for new questions."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\ncache = {}\ncalls = 0\n\n\ndef cache_key(q):\n    return \" \".join(q.lower().split()).rstrip(\"?.!\")\n\n\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    key = cache_key(q)\n    if key in cache:\n        print(\"hit:\", cache[key])\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n    cache[key] = response.choices[0].message.content\n    calls += 1\n    print(\"miss:\", cache[key])\nprint(\"LLM calls:\", calls)\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\ncache = {}\ncalls = 0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n    calls += 1\n    print(\"miss:\", response.choices[0].message.content)\nprint(\"LLM calls:\", calls)\n"
+   },
+   "mistake": {
+    "text": "Saving into the cache but never looking in it first.",
+    "why": "Then every question is still a call: the cache only fills memory. Check key in cache before calling."
+   }
+  },
+  {
+   "id": "ge-10-3-q4",
+   "display": "10.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Write a log line for every call",
+   "prompt": "llm.py is the practice client of 2.1 to 5.2: from llm import Client; client = Client(); response = client.chat.completions.create(model=..., messages=...); response.choices[0].message.content is the reply and response.usage has prompt_tokens and completion_tokens. Send messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}] with SYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\". prices.json gives rupees per 1000 tokens for each model, like {\"mini-chat\": {\"in\": 0.15, \"out\": 0.6}}: cost = in_tokens / 1000 x in price + out_tokens / 1000 x out price.\nThe input has a model name, then questions until end. For each question call the model and append one log line to log.txt (key=value pairs, one space apart):\nn=1 model=mini-chat in=21 out=11 cost=0.0097\nn counts from 1; in and out are usage.prompt_tokens and usage.completion_tokens; cost has 4 decimals. Print Bot: and the reply for each question.\nAt the end, read log.txt back and print every line of it.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+    "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "mini-chat\nWhat is a deadlock?\nWhat is a join?\nend",
+     "out": "Bot: A deadlock is when two processes wait for each other forever.\nBot: A join puts the matching rows of two tables together.\nn=1 model=mini-chat in=21 out=11 cost=0.0097\nn=2 model=mini-chat in=21 out=10 cost=0.0092"
+    },
+    {
+     "in": "pro-chat\nWhat is a primary key?\nend",
+     "out": "Bot: A primary key is a column whose value is unique for every row.\nn=1 model=pro-chat in=22 out=13 cost=0.1110"
+    },
+    {
+     "in": "tiny-chat\nWhat is paging?\nWhat is a thread?\nWhat is a commit?\nend",
+     "out": "Bot: Paging cuts memory into equal pages and frames.\nBot: A thread is a small part of a process that runs on its own.\nBot: A commit saves the changes of a transaction for good.\nn=1 model=tiny-chat in=20 out=8 cost=0.0026\nn=2 model=tiny-chat in=21 out=14 cost=0.0039\nn=3 model=tiny-chat in=21 out=10 cost=0.0031"
+    },
+    {
+     "in": "mini-chat\nExplain 3NF in one line please\nend",
+     "out": "Bot: 3NF means no column depends on another non-key column.\nn=1 model=mini-chat in=23 out=9 cost=0.0089"
+    },
+    {
+     "in": "pro-chat\nWhat is a list?\nWhat is a foreign key?\nend",
+     "out": "Bot: A list keeps many values in order, like [1, 2, 3].\nBot: A foreign key points to the primary key of another table.\nn=1 model=pro-chat in=21 out=11 cost=0.0975\nn=2 model=pro-chat in=22 out=11 cost=0.0990"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two calls, two log lines. The system message is in every call, so in is never tiny."
+    },
+    {
+     "test": 1,
+     "why": "pro-chat costs 10 times more for the same tokens: the log shows it."
+    },
+    {
+     "test": 2,
+     "why": "The log is written as the program runs and read back at the end, like a real log file."
+    }
+   ],
+   "hints": {
+    "idea": "Open the file in append mode (\"a\") and write one line, ending in \"\\n\", after each call.",
+    "approach": "u = response.usage; cost = u.prompt_tokens / 1000 * p[\"in\"] + u.completion_tokens / 1000 * p[\"out\"].",
+    "outline": "for n, q in enumerate(questions, start=1): response = ...; line = f\"n={n} model={model} in={u.prompt_tokens} out={u.completion_tokens} cost={cost:.4f}\"; with open(\"log.txt\", \"a\") as f: f.write(line + \"\\n\"). Then open and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Load prices.json; read the model name; make the client.",
+     "For each question: call, print Bot: and the reply.",
+     "Build the key=value line from response.usage and the prices.",
+     "Append it to log.txt with open(\"log.txt\", \"a\").",
+     "After end, open log.txt and print its lines."
+    ],
+    "why": "A log line per call is how you find out later what happened: which model, how many tokens, what it cost. key=value lines are easy for people to read and easy for a program (10.3.6) to add up."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    prices = json.load(f)\nclient = Client()\nmodel = input()\np = prices[model]\nn = 0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    n += 1\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=model, messages=messages)\n    print(\"Bot:\", response.choices[0].message.content)\n    u = response.usage\n    cost = u.prompt_tokens / 1000 * p[\"in\"] + u.completion_tokens / 1000 * p[\"out\"]\n    with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n        f.write(f\"n={n} model={model} in={u.prompt_tokens} out={u.completion_tokens} cost={cost:.4f}\\n\")\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    print(f.read().rstrip(\"\\n\"))\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\nmodel = input()\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=model, messages=messages)\n    print(\"Bot:\", response.choices[0].message.content)\n"
+   },
+   "mistake": {
+    "text": "Opening the log with \"w\" inside the loop.",
+    "why": "\"w\" empties the file every time, so only the last line is left. Use \"a\" (append) for a log."
+   }
+  },
+  {
+   "id": "ge-10-3-q5",
+   "display": "10.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Hit rate and money saved",
+   "prompt": "llm.py is the practice client of 2.1 to 5.2: from llm import Client; client = Client(); response = client.chat.completions.create(model=..., messages=...); response.choices[0].message.content is the reply and response.usage has prompt_tokens and completion_tokens. Send messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}] with SYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\". prices.json gives rupees per 1000 tokens for each model, like {\"mini-chat\": {\"in\": 0.15, \"out\": 0.6}}: cost = in_tokens / 1000 x in price + out_tokens / 1000 x out price.\nThe input is questions until end. Use mini-chat and the cache of 10.3.3, but keep the reply and its cost in the cache: cache[key] = (reply, cost). A miss pays the cost; a hit pays nothing and saves the cost of the cached answer.\nPrint each question's line as miss: Rs 0.0119 or hit: saved Rs 0.0119 (4 decimals). At the end print Requests: n, Hits: h, Hit rate: and h / n x 100 with 1 decimal and a %, Spent: Rs and Saved: Rs (4 decimals). With no requests print only Requests: 0.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+    "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "What is a deadlock?\nwhat is a deadlock\nWhat is paging?\nWhat is a deadlock\nWhat is paging\nend",
+     "out": "miss: Rs 0.0097\nhit: saved Rs 0.0097\nmiss: Rs 0.0078\nhit: saved Rs 0.0097\nhit: saved Rs 0.0078\nRequests: 5\nHits: 3\nHit rate: 60.0%\nSpent: Rs 0.0175\nSaved: Rs 0.0273"
+    },
+    {
+     "in": "What is a primary key?\nWhat is a foreign key?\nWhat is a join?\nend",
+     "out": "miss: Rs 0.0111\nmiss: Rs 0.0099\nmiss: Rs 0.0092\nRequests: 3\nHits: 0\nHit rate: 0.0%\nSpent: Rs 0.0301\nSaved: Rs 0.0000"
+    },
+    {
+     "in": "Explain 3NF\nExplain 3NF\nExplain 3NF\nExplain 3NF\nend",
+     "out": "miss: Rs 0.0082\nhit: saved Rs 0.0082\nhit: saved Rs 0.0082\nhit: saved Rs 0.0082\nRequests: 4\nHits: 3\nHit rate: 75.0%\nSpent: Rs 0.0082\nSaved: Rs 0.0247"
+    },
+    {
+     "in": "end",
+     "out": "Requests: 0"
+    },
+    {
+     "in": "What is a list?\nWhat is a commit?\nwhat is a list?\nend",
+     "out": "miss: Rs 0.0097\nmiss: Rs 0.0092\nhit: saved Rs 0.0097\nRequests: 3\nHits: 1\nHit rate: 33.3%\nSpent: Rs 0.0189\nSaved: Rs 0.0097"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 requests, 3 hits: a 60.0% hit rate, and the money saved is the cost of the repeated answers."
+    },
+    {
+     "test": 1,
+     "why": "No repeats: 0.0% hit rate, nothing saved. A cache costs nothing when it does not help."
+    },
+    {
+     "test": 2,
+     "why": "The same question 4 times: 1 paid call, 3 free answers."
+    }
+   ],
+   "hints": {
+    "idea": "Store the cost with the answer, so a hit knows how much it saved.",
+    "approach": "On a miss: cost from response.usage; spent += cost; cache[key] = (reply, cost). On a hit: reply, cost = cache[key]; saved += cost; hits += 1.",
+    "outline": "loop: n += 1; key; if key in cache: ...hit...; else: ...miss...; after: if n == 0: print(\"Requests: 0\") else: the six lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Load prices; make the client and the cache.",
+     "On a miss, call mini-chat, work out the cost, add it to spent, save (reply, cost).",
+     "On a hit, add the saved cost and count the hit.",
+     "Print the totals; guard the hit rate against 0 requests."
+    ],
+    "why": "Hit rate and money saved are the two numbers that tell you if a cache is worth it. A doubt desk before exams often has a high hit rate, because the whole class asks the same questions."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    p = json.load(f)[\"mini-chat\"]\nclient = Client()\ncache = {}\nn = hits = 0\nspent = saved = 0.0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    n += 1\n    key = \" \".join(q.lower().split()).rstrip(\"?.!\")\n    if key in cache:\n        reply, cost = cache[key]\n        hits += 1\n        saved += cost\n        print(f\"hit: saved Rs {cost:.4f}\")\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n    u = response.usage\n    cost = u.prompt_tokens / 1000 * p[\"in\"] + u.completion_tokens / 1000 * p[\"out\"]\n    spent += cost\n    cache[key] = (response.choices[0].message.content, cost)\n    print(f\"miss: Rs {cost:.4f}\")\nprint(\"Requests:\", n)\nif n:\n    print(\"Hits:\", hits)\n    print(f\"Hit rate: {hits / n * 100:.1f}%\")\n    print(f\"Spent: Rs {spent:.4f}\")\n    print(f\"Saved: Rs {saved:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\ncache = {}\nn = hits = 0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    n += 1\n    if q in cache:\n        hits += 1\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    cache[q] = client.chat.completions.create(model=\"mini-chat\", messages=messages)\nprint(\"Requests:\", n)\nprint(\"Hits:\", hits)\nprint(f\"Hit rate: {hits / n * 100:.1f}%\")\n"
+   },
+   "mistake": {
+    "text": "Working out the hit rate as hits / misses.",
+    "why": "The hit rate is hits out of all requests. 3 hits and 2 misses is 60 percent, not 150 percent."
+   }
+  },
+  {
+   "id": "ge-10-3-q6",
+   "display": "10.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which model costs the most?",
+   "prompt": "log.txt has one line per request, like:\n2026-01-05 10:00:01 model=mini-chat in=31 out=12 cost=0.0118 cache=miss ms=640 status=200\n(a date, a time, then key=value pairs). Skip blank lines.\nAdd up the log per model: the number of requests and the total cost. Print one line per model, the costliest first (the model seen first on a tie), like pro-chat: Rs 2.2500, 98.9%, requests: 2 (the share of all the cost has 1 decimal).\nThen print Total: Rs (4 decimals). If the total cost is 0, print the share as 0.0%.",
+   "files": {
+    "log.txt": "2026-01-05 10:00:01 model=mini-chat in=31 out=12 cost=0.0118 cache=miss ms=640 status=200\n2026-01-05 10:00:09 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=3 status=200\n2026-01-05 10:01:15 model=pro-chat in=420 out=80 cost=1.1100 cache=miss ms=2900 status=200\n2026-01-05 10:02:40 model=mini-chat in=28 out=0 cost=0.0000 cache=miss ms=30000 status=504\n2026-01-05 10:03:02 model=mini-chat in=35 out=14 cost=0.0136 cache=miss ms=710 status=200\n2026-01-05 10:03:30 model=pro-chat in=380 out=95 cost=1.1400 cache=miss ms=3100 status=200\n2026-01-05 10:04:11 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=4 status=200\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "pro-chat: Rs 2.2500, 98.9%, requests: 2\nmini-chat: Rs 0.0254, 1.1%, requests: 5\nTotal: Rs 2.2754"
+    },
+    {
+     "in": "",
+     "out": "mini-chat: Rs 0.0210, 86.4%, requests: 2\ntiny-chat: Rs 0.0033, 13.6%, requests: 3\nTotal: Rs 0.0243",
+     "files": {
+      "log.txt": "2026-01-06 09:00:00 model=tiny-chat in=25 out=10 cost=0.0033 cache=miss ms=300 status=200\n2026-01-06 09:00:05 model=tiny-chat in=0 out=0 cost=0.0000 cache=hit ms=2 status=200\n2026-01-06 09:00:07 model=tiny-chat in=0 out=0 cost=0.0000 cache=hit ms=2 status=200\n2026-01-06 09:01:00 model=mini-chat in=60 out=20 cost=0.0000 cache=miss ms=820 status=429\n2026-01-06 09:01:03 model=mini-chat in=60 out=20 cost=0.0210 cache=miss ms=790 status=200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "pro-chat: Rs 4.5150, 99.7%, requests: 3\nmini-chat: Rs 0.0150, 0.3%, requests: 1\nTotal: Rs 4.5300",
+     "files": {
+      "log.txt": "2026-01-07 18:30:00 model=pro-chat in=900 out=150 cost=2.2500 cache=miss ms=4200 status=200\n2026-01-07 18:31:00 model=pro-chat in=950 out=140 cost=2.2650 cache=miss ms=4400 status=200\n2026-01-07 18:32:00 model=mini-chat in=40 out=15 cost=0.0150 cache=miss ms=600 status=200\n2026-01-07 18:33:00 model=pro-chat in=880 out=0 cost=0.0000 cache=miss ms=30000 status=500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mini-chat: Rs 0.0117, 100.0%, requests: 4\nTotal: Rs 0.0117",
+     "files": {
+      "log.txt": "2026-01-08 11:00:00 model=mini-chat in=30 out=12 cost=0.0117 cache=miss ms=650 status=200\n2026-01-08 11:00:20 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=5 status=200\n2026-01-08 11:00:40 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=5 status=200\n2026-01-08 11:01:00 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=3 status=200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "pro-chat: Rs 0.2460, 91.4%, requests: 2\nmini-chat: Rs 0.0174, 6.5%, requests: 1\ntiny-chat: Rs 0.0058, 2.2%, requests: 1\nTotal: Rs 0.2692",
+     "files": {
+      "log.txt": "2026-01-09 14:00:00 model=mini-chat in=44 out=18 cost=0.0174 cache=miss ms=700 status=200\n\n2026-01-09 14:00:30 model=tiny-chat in=44 out=18 cost=0.0058 cache=miss ms=280 status=200\n2026-01-09 14:01:00 model=pro-chat in=44 out=30 cost=0.2460 cache=miss ms=2500 status=200\n2026-01-09 14:01:30 model=pro-chat in=44 out=0 cost=0.0000 cache=miss ms=900 status=429\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pro-chat made 2 of the 7 requests but is almost all of the cost."
+    },
+    {
+     "test": 1,
+     "why": "Hits and a failed call cost 0, but they still count as requests."
+    },
+    {
+     "test": 2,
+     "why": "One failed pro-chat call cost nothing; the other two were long and cost the most."
+    }
+   ],
+   "hints": {
+    "idea": "Turn each line into a dict of its key=value pairs, then add into two dicts keyed by model.",
+    "approach": "fields = dict(part.split(\"=\", 1) for part in line.split()[2:]) skips the date and time. Dicts keep the order models were first seen, and sorted is stable.",
+    "outline": "count, cost = {}, {}; for each line: f = ...; m = f[\"model\"]; count[m] = count.get(m, 0) + 1; cost[m] = cost.get(m, 0) + float(f[\"cost\"]). Then sorted(cost, key=lambda m: cost[m], reverse=True)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read log.txt and skip blank lines.",
+     "Parse the key=value parts after the date and time into a dict.",
+     "Count requests and add up the cost per model.",
+     "Sort the models by cost, costliest first, and print each with its share.",
+     "Print the total."
+    ],
+    "why": "When the bill is high, the first question is: which part of the app spends it? Usually one costly model on a few long requests is most of it, and that is where to put a cache or a cheaper model."
+   },
+   "solution": {
+    "python": "count, cost = {}, {}\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        if not line.strip():\n            continue\n        fields = dict(part.split(\"=\", 1) for part in line.split()[2:])\n        m = fields[\"model\"]\n        count[m] = count.get(m, 0) + 1\n        cost[m] = cost.get(m, 0) + float(fields[\"cost\"])\ntotal = sum(cost.values())\nfor m in sorted(cost, key=lambda m: cost[m], reverse=True):\n    share = cost[m] / total * 100 if total else 0\n    print(f\"{m}: Rs {cost[m]:.4f}, {share:.1f}%, requests: {count[m]}\")\nprint(f\"Total: Rs {total:.4f}\")\n"
+   },
+   "starter": {
+    "python": "cost = {}\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        fields = dict(part.split(\"=\", 1) for part in line.split()[2:])\n        cost[fields[\"model\"]] = float(fields[\"cost\"])\nfor m in cost:\n    print(f\"{m}: Rs {cost[m]:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing cost[m] = float(...) in place of adding.",
+    "why": "Each line then replaces the last one, and the total is the cost of one request per model, not all of them."
+   }
+  },
+  {
+   "id": "ge-10-3-q7",
+   "display": "10.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Slow and failed requests",
+   "prompt": "log.txt has one line per request, like:\n2026-01-05 10:00:01 model=mini-chat in=31 out=12 cost=0.0118 cache=miss ms=640 status=200\n(a date, a time, then key=value pairs). Skip blank lines.\nA status other than 200 is an error. Print Errors: e of n and the error rate with 1 decimal and a %, like Errors: 1 of 7 (14.3%).\nThen print Avg ms (hit): and Avg ms (miss): the average ms of the 200 requests with that cache value, with no decimals, or - when there are none.\nThen print Slowest: and the time (the second part of the line), model and ms of the 3 slowest requests, slowest first (the earlier on a tie), one per line, like Slowest: 10:02:40 mini-chat 30000 ms.",
+   "files": {
+    "log.txt": "2026-01-05 10:00:01 model=mini-chat in=31 out=12 cost=0.0118 cache=miss ms=640 status=200\n2026-01-05 10:00:09 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=3 status=200\n2026-01-05 10:01:15 model=pro-chat in=420 out=80 cost=1.1100 cache=miss ms=2900 status=200\n2026-01-05 10:02:40 model=mini-chat in=28 out=0 cost=0.0000 cache=miss ms=30000 status=504\n2026-01-05 10:03:02 model=mini-chat in=35 out=14 cost=0.0136 cache=miss ms=710 status=200\n2026-01-05 10:03:30 model=pro-chat in=380 out=95 cost=1.1400 cache=miss ms=3100 status=200\n2026-01-05 10:04:11 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=4 status=200\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Errors: 1 of 7 (14.3%)\nAvg ms (hit): 4\nAvg ms (miss): 1838\nSlowest: 10:02:40 mini-chat 30000 ms\nSlowest: 10:03:30 pro-chat 3100 ms\nSlowest: 10:01:15 pro-chat 2900 ms"
+    },
+    {
+     "in": "",
+     "out": "Errors: 1 of 5 (20.0%)\nAvg ms (hit): 2\nAvg ms (miss): 545\nSlowest: 09:01:00 mini-chat 820 ms\nSlowest: 09:01:03 mini-chat 790 ms\nSlowest: 09:00:00 tiny-chat 300 ms",
+     "files": {
+      "log.txt": "2026-01-06 09:00:00 model=tiny-chat in=25 out=10 cost=0.0033 cache=miss ms=300 status=200\n2026-01-06 09:00:05 model=tiny-chat in=0 out=0 cost=0.0000 cache=hit ms=2 status=200\n2026-01-06 09:00:07 model=tiny-chat in=0 out=0 cost=0.0000 cache=hit ms=2 status=200\n2026-01-06 09:01:00 model=mini-chat in=60 out=20 cost=0.0000 cache=miss ms=820 status=429\n2026-01-06 09:01:03 model=mini-chat in=60 out=20 cost=0.0210 cache=miss ms=790 status=200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Errors: 1 of 4 (25.0%)\nAvg ms (hit): -\nAvg ms (miss): 3067\nSlowest: 18:33:00 pro-chat 30000 ms\nSlowest: 18:31:00 pro-chat 4400 ms\nSlowest: 18:30:00 pro-chat 4200 ms",
+     "files": {
+      "log.txt": "2026-01-07 18:30:00 model=pro-chat in=900 out=150 cost=2.2500 cache=miss ms=4200 status=200\n2026-01-07 18:31:00 model=pro-chat in=950 out=140 cost=2.2650 cache=miss ms=4400 status=200\n2026-01-07 18:32:00 model=mini-chat in=40 out=15 cost=0.0150 cache=miss ms=600 status=200\n2026-01-07 18:33:00 model=pro-chat in=880 out=0 cost=0.0000 cache=miss ms=30000 status=500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Errors: 0 of 4 (0.0%)\nAvg ms (hit): 4\nAvg ms (miss): 650\nSlowest: 11:00:00 mini-chat 650 ms\nSlowest: 11:00:20 mini-chat 5 ms\nSlowest: 11:00:40 mini-chat 5 ms",
+     "files": {
+      "log.txt": "2026-01-08 11:00:00 model=mini-chat in=30 out=12 cost=0.0117 cache=miss ms=650 status=200\n2026-01-08 11:00:20 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=5 status=200\n2026-01-08 11:00:40 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=5 status=200\n2026-01-08 11:01:00 model=mini-chat in=0 out=0 cost=0.0000 cache=hit ms=3 status=200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Errors: 1 of 4 (25.0%)\nAvg ms (hit): -\nAvg ms (miss): 1160\nSlowest: 14:01:00 pro-chat 2500 ms\nSlowest: 14:01:30 pro-chat 900 ms\nSlowest: 14:00:00 mini-chat 700 ms",
+     "files": {
+      "log.txt": "2026-01-09 14:00:00 model=mini-chat in=44 out=18 cost=0.0174 cache=miss ms=700 status=200\n\n2026-01-09 14:00:30 model=tiny-chat in=44 out=18 cost=0.0058 cache=miss ms=280 status=200\n2026-01-09 14:01:00 model=pro-chat in=44 out=30 cost=0.2460 cache=miss ms=2500 status=200\n2026-01-09 14:01:30 model=pro-chat in=44 out=0 cost=0.0000 cache=miss ms=900 status=429\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One 504 (a timeout, 30000 ms) out of 7. Hits take a few ms, misses hundreds or thousands."
+    },
+    {
+     "test": 1,
+     "why": "A 429 is an error too. The failed call still took 820 ms, so it is the slowest here."
+    },
+    {
+     "test": 2,
+     "why": "No hits in this log: the hit average is -. The failed pro-chat call is the slowest."
+    }
+   ],
+   "hints": {
+    "idea": "Parse every line once into a dict (with the time), then answer each question with a filter over the list.",
+    "approach": "rows.append({**fields, \"time\": line.split()[1]}). sorted(rows, key=lambda r: int(r[\"ms\"]), reverse=True) keeps the earlier one first on a tie.",
+    "outline": "errors = [r for r in rows if r[\"status\"] != \"200\"]; for c in (\"hit\", \"miss\"): ms = [int(r[\"ms\"]) for r in rows if r[\"status\"] == \"200\" and r[\"cache\"] == c]; print the average or -; for r in sorted(...)[:3]: print."
+   },
+   "tutorial": {
+    "steps": [
+     "Parse the log into a list of dicts and keep the time of each line.",
+     "Count the errors and print them with the rate.",
+     "Average the ms of good hits and good misses (or -).",
+     "Sort by ms, slowest first, and print the top 3."
+    ],
+    "why": "Logs answer is the bot slow, and why? Errors and timeouts show a provider problem; the hit and miss times show what the cache gives users: an answer in milliseconds in place of seconds."
+   },
+   "solution": {
+    "python": "rows = []\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        if line.strip():\n            parts = line.split()\n            fields = dict(part.split(\"=\", 1) for part in parts[2:])\n            fields[\"time\"] = parts[1]\n            rows.append(fields)\nerrors = [r for r in rows if r[\"status\"] != \"200\"]\nprint(f\"Errors: {len(errors)} of {len(rows)} ({len(errors) / len(rows) * 100:.1f}%)\")\nfor c in (\"hit\", \"miss\"):\n    ms = [int(r[\"ms\"]) for r in rows if r[\"status\"] == \"200\" and r[\"cache\"] == c]\n    print(f\"Avg ms ({c}): {sum(ms) / len(ms):.0f}\" if ms else f\"Avg ms ({c}): -\")\nfor r in sorted(rows, key=lambda r: int(r[\"ms\"]), reverse=True)[:3]:\n    print(f\"Slowest: {r['time']} {r['model']} {r['ms']} ms\")\n"
+   },
+   "starter": {
+    "python": "rows = []\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        if line.strip():\n            parts = line.split()\n            fields = dict(part.split(\"=\", 1) for part in parts[2:])\n            fields[\"time\"] = parts[1]\n            rows.append(fields)\nerrors = [r for r in rows if r[\"status\"] == \"500\"]\nprint(f\"Errors: {len(errors)} of {len(rows)}\")\nfor r in sorted(rows, key=lambda r: r[\"ms\"], reverse=True)[:3]:\n    print(f\"Slowest: {r['time']} {r['model']} {r['ms']} ms\")\n"
+   },
+   "mistake": {
+    "text": "Sorting by r[\"ms\"] as text.",
+    "why": "Text sorts by its first character, so \"900\" comes before \"30000\". Turn ms into int before sorting."
+   }
+  },
+  {
+   "id": "ge-10-3-q8",
+   "display": "10.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Answers that go out of date",
+   "prompt": "llm.py is the practice client of 2.1 to 5.2: from llm import Client; client = Client(); response = client.chat.completions.create(model=..., messages=...); response.choices[0].message.content is the reply and response.usage has prompt_tokens and completion_tokens. Send messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}] with SYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\".\nCached answers can go stale (a notice changes), so each one lives for a while only. The first input line is the time to live in seconds. Then come requests until end, each a time in seconds and a question, like 120 What is paging?.\nUse mini-chat and the key of 10.3.2. Keep cache[key] = (reply, saved_at). If the key is cached and now - saved_at is less than the time to live, print hit: and the reply. If it is cached but too old, print expired:, call again and save the new reply with the new time. Else print miss: and call.\nAt the end print LLM calls: and the number of calls.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "60\n0 What is paging?\n30 what is paging\n70 What is paging?\n100 What is paging?\nend",
+     "out": "miss: Paging cuts memory into equal pages and frames.\nhit: Paging cuts memory into equal pages and frames.\nexpired: Paging cuts memory into equal pages and frames.\nhit: Paging cuts memory into equal pages and frames.\nLLM calls: 2"
+    },
+    {
+     "in": "300\n10 What is a deadlock?\n200 What is a thread?\n305 What is a deadlock\n310 What is a deadlock?\nend",
+     "out": "miss: A deadlock is when two processes wait for each other forever.\nmiss: A thread is a small part of a process that runs on its own.\nhit: A deadlock is when two processes wait for each other forever.\nexpired: A deadlock is when two processes wait for each other forever.\nLLM calls: 3"
+    },
+    {
+     "in": "10\n0 What is a join?\n10 What is a join?\nend",
+     "out": "miss: A join puts the matching rows of two tables together.\nexpired: A join puts the matching rows of two tables together.\nLLM calls: 2"
+    },
+    {
+     "in": "1000\n5 What is a commit?\n6 What is a list?\n900 what is a commit?\nend",
+     "out": "miss: A commit saves the changes of a transaction for good.\nmiss: A list keeps many values in order, like [1, 2, 3].\nhit: A commit saves the changes of a transaction for good.\nLLM calls: 2"
+    },
+    {
+     "in": "0\n1 What is 3NF?\n1 What is 3NF?\nend",
+     "out": "miss: 3NF means no column depends on another non-key column.\nexpired: 3NF means no column depends on another non-key column.\nLLM calls: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At 30 s the answer is 30 s old: a hit. At 70 s it is 70 s old, more than 60: expired, so a new call. At 100 s the new answer is only 30 s old."
+    },
+    {
+     "test": 1,
+     "why": "The deadlock answer saved at 10 s is 295 s old at 305 s: still a hit (less than 300). At 310 s it is 300 s old: expired."
+    },
+    {
+     "test": 2,
+     "why": "Exactly the time to live is too old: less than, not less than or equal."
+    }
+   ],
+   "hints": {
+    "idea": "Save the time with the answer; on every lookup, compare the age with the time to live.",
+    "approach": "now, q = line.split(\" \", 1); now = int(now). age = now - saved_at.",
+    "outline": "if key in cache and now - cache[key][1] < ttl: hit. else: print(\"expired:\" if key in cache else \"miss:\", ...) after calling; cache[key] = (reply, now); calls += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the time to live; make the client and the cache.",
+     "Split each request into the time and the question; make the key.",
+     "A fresh cached answer is a hit.",
+     "A cached but old answer is expired: call again and replace it. No answer is a miss.",
+     "Print the number of calls."
+    ],
+    "why": "A cache that never forgets serves old answers forever: last term's fee or exam date. A time to live (TTL) is the simple fix: short for things that change (notices), long for things that do not (what is a primary key)."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\nttl = int(input())\ncache = {}\ncalls = 0\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    now, q = line.split(\" \", 1)\n    now = int(now)\n    key = \" \".join(q.lower().split()).rstrip(\"?.!\")\n    if key in cache and now - cache[key][1] < ttl:\n        print(\"hit:\", cache[key][0])\n        continue\n    label = \"expired:\" if key in cache else \"miss:\"\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    reply = client.chat.completions.create(model=\"mini-chat\", messages=messages).choices[0].message.content\n    cache[key] = (reply, now)\n    calls += 1\n    print(label, reply)\nprint(\"LLM calls:\", calls)\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\nttl = int(input())\ncache = {}\ncalls = 0\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    now, q = line.split(\" \", 1)\n    key = \" \".join(q.lower().split()).rstrip(\"?.!\")\n    if key in cache:\n        print(\"hit:\", cache[key])\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    cache[key] = client.chat.completions.create(model=\"mini-chat\", messages=messages).choices[0].message.content\n    calls += 1\n    print(\"miss:\", cache[key])\nprint(\"LLM calls:\", calls)\n"
+   },
+   "mistake": {
+    "text": "Keeping the first saved_at when an expired answer is fetched again.",
+    "why": "Then the new answer looks old at once and every later request is expired too: the cache stops working."
+   }
+  },
+  {
+   "id": "ge-10-3-q9",
+   "display": "10.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken cache",
+   "prompt": "llm.py is the practice client of 2.1 to 5.2: from llm import Client; client = Client(); response = client.chat.completions.create(model=..., messages=...); response.choices[0].message.content is the reply and response.usage has prompt_tokens and completion_tokens. Send messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}] with SYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\". The client can raise RateLimitError (from llm); plan.json decides which calls fail.\nThe input is questions until end. This program should: make the key of 10.3.2; print hit: and the cached reply for a cached key, with no call; else call mini-chat once and print miss: and the reply, saving it; if the call raises RateLimitError, print error: busy, try again and save nothing. At the end print LLM calls: (calls made, failed ones too) and Cached: (the number of saved answers).\nThe starter runs, but its counts are wrong, the same question asked another way is never a hit, and after an error the question keeps getting the error from the cache. Fix it.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What is a deadlock?\nwhat is a deadlock\nend",
+     "out": "miss: A deadlock is when two processes wait for each other forever.\nhit: A deadlock is when two processes wait for each other forever.\nLLM calls: 1\nCached: 1"
+    },
+    {
+     "in": "What is paging?\nWhat is paging?\nWhat is paging\nend",
+     "out": "error: busy, try again\nmiss: Paging cuts memory into equal pages and frames.\nhit: Paging cuts memory into equal pages and frames.\nLLM calls: 2\nCached: 1",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "plan.json": "[\n \"rate_limit\"\n]\n"
+     }
+    },
+    {
+     "in": "What is a join?\nWhat is a thread?\nWhat is a join\nend",
+     "out": "miss: A join puts the matching rows of two tables together.\nerror: busy, try again\nhit: A join puts the matching rows of two tables together.\nLLM calls: 2\nCached: 1",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "plan.json": "[\n \"ok\",\n \"rate_limit\",\n \"ok\"\n]\n"
+     }
+    },
+    {
+     "in": "What is a commit?\nend",
+     "out": "error: busy, try again\nLLM calls: 1\nCached: 0",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "plan.json": "[\n \"rate_limit\"\n]\n"
+     }
+    },
+    {
+     "in": "Explain 3NF.\nexplain 3nf\nWhat is a list?\nWHAT IS A LIST?\nend",
+     "out": "miss: 3NF means no column depends on another non-key column.\nhit: 3NF means no column depends on another non-key column.\nmiss: A list keeps many values in order, like [1, 2, 3].\nhit: A list keeps many values in order, like [1, 2, 3].\nLLM calls: 2\nCached: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same question typed two ways: one call, one hit."
+    },
+    {
+     "test": 1,
+     "why": "The first call is rate limited: nothing is saved, so the second try calls again and works; the third is a hit. 2 calls."
+    },
+    {
+     "test": 2,
+     "why": "A failed thread question is not cached; join is still a hit."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: the key, what goes into the cache after an error, and where the call count goes up.",
+    "approach": "Read the starter line by line and ask: what is saved when the call fails? Is calls counted on hits? Is the key normalised?",
+    "outline": "key = \" \".join(q.lower().split()).rstrip(\"?.!\"); try: response = ...; except RateLimitError: calls += 1; print error; continue; calls += 1; cache[key] = reply."
+   },
+   "tutorial": {
+    "steps": [
+     "The key was q itself: use the normalised key of 10.3.2.",
+     "On RateLimitError the starter saved the error text in the cache, so the student got it again: save nothing, just print the error.",
+     "calls went up on hits too: count only real calls (failed ones count, they were made).",
+     "Cached is len(cache) at the end."
+    ],
+    "why": "Caching an error is a classic bug: one bad moment at the provider becomes a permanent wrong answer for that question. Cache only good answers."
+   },
+   "solution": {
+    "python": "from llm import Client, RateLimitError\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\ncache = {}\ncalls = 0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    key = \" \".join(q.lower().split()).rstrip(\"?.!\")\n    if key in cache:\n        print(\"hit:\", cache[key])\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    calls += 1\n    try:\n        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n    except RateLimitError:\n        print(\"error: busy, try again\")\n        continue\n    cache[key] = response.choices[0].message.content\n    print(\"miss:\", cache[key])\nprint(\"LLM calls:\", calls)\nprint(\"Cached:\", len(cache))\n"
+   },
+   "starter": {
+    "python": "from llm import Client, RateLimitError\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nclient = Client()\ncache = {}\ncalls = 0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    key = q\n    calls += 1\n    if key in cache:\n        print(\"hit:\", cache[key])\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    try:\n        response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n        cache[key] = response.choices[0].message.content\n    except RateLimitError:\n        cache[key] = \"error: busy, try again\"\n    print(\"miss:\", cache[key])\nprint(\"LLM calls:\", calls)\nprint(\"Cached:\", len(cache))\n"
+   },
+   "mistake": {
+    "text": "Putting the error message into the cache.",
+    "why": "Every later student who asks that question gets the error, for as long as the cache lives, even though the provider is fine again."
+   }
+  },
+  {
+   "id": "ge-10-3-q10",
+   "display": "10.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A daily budget guard",
+   "prompt": "llm.py is the practice client of 2.1 to 5.2: from llm import Client; client = Client(); response = client.chat.completions.create(model=..., messages=...); response.choices[0].message.content is the reply and response.usage has prompt_tokens and completion_tokens. Send messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}] with SYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\". prices.json gives rupees per 1000 tokens for each model, like {\"mini-chat\": {\"in\": 0.15, \"out\": 0.6}}: cost = in_tokens / 1000 x in price + out_tokens / 1000 x out price.\nThe first input line is today's budget in rupees; then questions until end. Use the cache of 10.3.3 and keep spent, the rupees paid so far.\nA cached key prints hit: and the reply (free, even over budget). Else, if spent is at least the budget, print refused: budget used up, try tomorrow. Else call pro-chat while spent is below 80 percent of the budget, mini-chat after that; add the cost, save the reply, print the model, cost and reply, like pro-chat Rs 0.0975: A list ...\nAt the end print Spent: Rs (4 decimals) of Rs budget (2 decimals).",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+    "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n"
+   },
+   "tests": [
+    {
+     "in": "0.3\nWhat is a deadlock?\nWhat is paging?\nWhat is a thread?\nwhat is a deadlock\nWhat is a join?\nWhat is a commit?\nend",
+     "out": "pro-chat Rs 0.0975: A deadlock is when two processes wait for each other forever.\npro-chat Rs 0.0780: Paging cuts memory into equal pages and frames.\npro-chat Rs 0.1155: A thread is a small part of a process that runs on its own.\nhit: A deadlock is when two processes wait for each other forever.\nmini-chat Rs 0.0092: A join puts the matching rows of two tables together.\nrefused: budget used up, try tomorrow\nSpent: Rs 0.3001 of Rs 0.30"
+    },
+    {
+     "in": "10\nWhat is a primary key?\nWhat is a foreign key?\nend",
+     "out": "pro-chat Rs 0.1110: A primary key is a column whose value is unique for every row.\npro-chat Rs 0.0990: A foreign key points to the primary key of another table.\nSpent: Rs 0.2100 of Rs 10.00"
+    },
+    {
+     "in": "0.1\nWhat is a list?\nWhat is a commit?\nWhat is a list?\nWhat is paging?\nend",
+     "out": "pro-chat Rs 0.0975: A list keeps many values in order, like [1, 2, 3].\nmini-chat Rs 0.0092: A commit saves the changes of a transaction for good.\nhit: A list keeps many values in order, like [1, 2, 3].\nrefused: budget used up, try tomorrow\nSpent: Rs 0.1067 of Rs 0.10"
+    },
+    {
+     "in": "0\nWhat is a join?\nend",
+     "out": "refused: budget used up, try tomorrow\nSpent: Rs 0.0000 of Rs 0.00"
+    },
+    {
+     "in": "0.2\nExplain 3NF\nWhat is paging?\nWhat is a thread?\nexplain 3nf\nWhat is a commit?\nend",
+     "out": "pro-chat Rs 0.0825: 3NF means no column depends on another non-key column.\npro-chat Rs 0.0780: Paging cuts memory into equal pages and frames.\nmini-chat Rs 0.0115: A thread is a small part of a process that runs on its own.\nhit: 3NF means no column depends on another non-key column.\nmini-chat Rs 0.0092: A commit saves the changes of a transaction for good.\nSpent: Rs 0.1812 of Rs 0.20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three pro-chat answers push spent past 80 percent of Rs 0.30, so the join uses mini-chat; then the budget is used up and the commit question is refused. The repeated deadlock question is still answered from the cache."
+    },
+    {
+     "test": 1,
+     "why": "A big budget: every answer uses pro-chat."
+    },
+    {
+     "test": 2,
+     "why": "One pro-chat call is past 80 percent, the next mini-chat call uses up the budget: paging is refused, but the cached list question is still answered."
+    }
+   ],
+   "hints": {
+    "idea": "Three checks, in order: the cache (always free), the budget (refuse), the 80 percent line (cheaper model).",
+    "approach": "model = \"pro-chat\" if spent < 0.8 * budget else \"mini-chat\". The cost uses that model's prices.",
+    "outline": "if key in cache: hit; elif spent >= budget: refused; else: model = ...; response = ...; cost = ...; spent += cost; cache[key] = reply; print(f\"{model} Rs {cost:.4f}: {reply}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the budget; load prices; make the client and the cache; spent = 0.",
+     "Check the cache first: hits are free.",
+     "Refuse when spent >= budget.",
+     "Pick pro-chat below 80 percent of the budget, else mini-chat; call and add the cost.",
+     "Print the spent line at the end."
+    ],
+    "why": "A budget guard turns a surprise bill into a planned one. Spending the good model while money is left and falling back to a cheaper one near the limit keeps the bot useful all day."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    prices = json.load(f)\nclient = Client()\nbudget = float(input())\ncache = {}\nspent = 0.0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    key = \" \".join(q.lower().split()).rstrip(\"?.!\")\n    if key in cache:\n        print(\"hit:\", cache[key])\n        continue\n    if spent >= budget:\n        print(\"refused: budget used up, try tomorrow\")\n        continue\n    model = \"pro-chat\" if spent < 0.8 * budget else \"mini-chat\"\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=model, messages=messages)\n    u = response.usage\n    p = prices[model]\n    cost = u.prompt_tokens / 1000 * p[\"in\"] + u.completion_tokens / 1000 * p[\"out\"]\n    spent += cost\n    cache[key] = response.choices[0].message.content\n    print(f\"{model} Rs {cost:.4f}: {cache[key]}\")\nprint(f\"Spent: Rs {spent:.4f} of Rs {budget:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    prices = json.load(f)\nclient = Client()\nbudget = float(input())\nspent = 0.0\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    if spent > budget:\n        print(\"refused: budget used up, try tomorrow\")\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = client.chat.completions.create(model=\"pro-chat\", messages=messages)\n    u = response.usage\n    cost = (u.prompt_tokens + u.completion_tokens) / 1000 * prices[\"pro-chat\"][\"in\"]\n    spent += cost\n    print(f\"pro-chat Rs {cost:.4f}: {response.choices[0].message.content}\")\nprint(f\"Spent: Rs {spent:.4f} of Rs {budget:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Checking the budget before the cache.",
+    "why": "Then a student who asks a question that is already cached is refused, though answering it costs nothing."
+   }
+  },
+  {
+   "id": "ge-10-3-q11",
+   "display": "Assignment 10.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A doubt desk with a cache, retries and a log",
+   "prompt": "Use llm.py, prices.json and SYSTEM as in 10.3.4, with mini-chat. The client raises RateLimitError and APITimeoutError (from llm); plan.json decides which calls fail.\nThe input is questions until end. A key in the cache of 10.3.3 is a hit (no call). Else try the call up to 3 times when it raises one of those errors (2.4). Print Bot: and the reply, or Bot: Sorry, the desk is busy. Try again soon. when all 3 tries fail. Cache only good replies.\nAppend one line per question to log.txt: n=1 cache=miss tries=2 cost=0.0097 status=200 (a hit: tries=0 cost=0.0000 status=200; all tries failed: status=503 cost=0.0000).\nAt the end read log.txt back (not your variables) and print Requests: n, Hit rate: (1 decimal) %, Calls: (the sum of tries), Errors: (status not 200), Spent: Rs (4 decimals) and Per answer: Rs, spent / the 200 requests (4 decimals).",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+    "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+    "plan.json": "[\n \"rate_limit\",\n \"ok\",\n \"ok\"\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What is a deadlock?\nwhat is a deadlock\nWhat is paging?\nend",
+     "out": "Bot: A deadlock is when two processes wait for each other forever.\nBot: A deadlock is when two processes wait for each other forever.\nBot: Paging cuts memory into equal pages and frames.\nRequests: 3\nHit rate: 33.3%\nCalls: 3\nErrors: 0\nSpent: Rs 0.0175\nPer answer: Rs 0.0058"
+    },
+    {
+     "in": "What is a join?\nWhat is a thread?\nWhat is a join\nend",
+     "out": "Bot: A join puts the matching rows of two tables together.\nBot: Sorry, the desk is busy. Try again soon.\nBot: A join puts the matching rows of two tables together.\nRequests: 3\nHit rate: 33.3%\nCalls: 4\nErrors: 1\nSpent: Rs 0.0092\nPer answer: Rs 0.0046",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "plan.json": "[\n \"ok\",\n \"timeout\",\n \"rate_limit\",\n \"timeout\"\n]\n"
+     }
+    },
+    {
+     "in": "What is a primary key?\nWhat is a foreign key?\nWhat is a primary key\nWHAT IS A FOREIGN KEY?\nend",
+     "out": "Bot: A primary key is a column whose value is unique for every row.\nBot: A foreign key points to the primary key of another table.\nBot: A primary key is a column whose value is unique for every row.\nBot: A foreign key points to the primary key of another table.\nRequests: 4\nHit rate: 50.0%\nCalls: 2\nErrors: 0\nSpent: Rs 0.0210\nPer answer: Rs 0.0053",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n"
+     }
+    },
+    {
+     "in": "What is a commit?\nWhat is a commit?\nend",
+     "out": "Bot: Sorry, the desk is busy. Try again soon.\nBot: A commit saves the changes of a transaction for good.\nRequests: 2\nHit rate: 0.0%\nCalls: 4\nErrors: 1\nSpent: Rs 0.0092\nPer answer: Rs 0.0092",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "plan.json": "[\n \"rate_limit\",\n \"rate_limit\",\n \"rate_limit\",\n \"ok\"\n]\n"
+     }
+    },
+    {
+     "in": "Explain 3NF\nWhat is a list?\nexplain 3nf.\nWhat is a list\nWhat is paging?\nend",
+     "out": "Bot: 3NF means no column depends on another non-key column.\nBot: A list keeps many values in order, like [1, 2, 3].\nBot: 3NF means no column depends on another non-key column.\nBot: A list keeps many values in order, like [1, 2, 3].\nBot: Paging cuts memory into equal pages and frames.\nRequests: 5\nHit rate: 40.0%\nCalls: 6\nErrors: 0\nSpent: Rs 0.0257\nPer answer: Rs 0.0051",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1 and 2.2. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"ask\": [words], \"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the\n# first rule whose \"ask\" words ALL appear in the newest message and whose \"when\" words ALL appear somewhere in the\n# conversation, written as lowercase lines \"role: content\". So a follow-up gets a good reply only when the earlier\n# turns it needs are in the messages sent: the model remembers nothing by itself. plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        last = messages[-1][\"content\"].lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r.get(\"when\", []))\n                     and all(w.lower() in last for w in r.get(\"ask\", []))),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"ask\": [\n   \"primary key\"\n  ],\n  \"say\": \"A primary key is a column whose value is unique for every row.\"\n },\n {\n  \"ask\": [\n   \"foreign key\"\n  ],\n  \"say\": \"A foreign key points to the primary key of another table.\"\n },\n {\n  \"ask\": [\n   \"deadlock\"\n  ],\n  \"say\": \"A deadlock is when two processes wait for each other forever.\"\n },\n {\n  \"ask\": [\n   \"paging\"\n  ],\n  \"say\": \"Paging cuts memory into equal pages and frames.\"\n },\n {\n  \"ask\": [\n   \"thread\"\n  ],\n  \"say\": \"A thread is a small part of a process that runs on its own.\"\n },\n {\n  \"ask\": [\n   \"3nf\"\n  ],\n  \"say\": \"3NF means no column depends on another non-key column.\"\n },\n {\n  \"ask\": [\n   \"join\"\n  ],\n  \"say\": \"A join puts the matching rows of two tables together.\"\n },\n {\n  \"ask\": [\n   \"list\"\n  ],\n  \"say\": \"A list keeps many values in order, like [1, 2, 3].\"\n },\n {\n  \"ask\": [\n   \"commit\"\n  ],\n  \"say\": \"A commit saves the changes of a transaction for good.\"\n }\n]\n",
+      "prices.json": "{\n \"mini-chat\": {\n  \"in\": 0.15,\n  \"out\": 0.6\n },\n \"pro-chat\": {\n  \"in\": 1.5,\n  \"out\": 6.0\n },\n \"tiny-chat\": {\n  \"in\": 0.05,\n  \"out\": 0.2\n }\n}\n",
+      "plan.json": "[\n \"ok\",\n \"timeout\",\n \"ok\",\n \"rate_limit\",\n \"rate_limit\",\n \"ok\"\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first call is rate limited, the second try works (tries=2). The repeat is a hit. 3 requests, 33.3% hits."
+    },
+    {
+     "test": 1,
+     "why": "The thread question fails 3 times: status 503, nothing cached. The join repeat is still a hit."
+    },
+    {
+     "test": 2,
+     "why": "Two new questions and two repeats: a 50.0% hit rate, and each paid answer costs about the same."
+    }
+   ],
+   "hints": {
+    "idea": "Three layers around one call: the cache (outside), the retry loop (inside), the log line (after). The summary reads only the log.",
+    "approach": "for attempt in range(1, 4): try: response = ...; break; except (RateLimitError, APITimeoutError): response = None. After the loop, response is None if all failed.",
+    "outline": "loop: key; if hit: log tries=0; else: tries loop; if response: cost, cache, log 200; else: log 503. After end: rows = [dict(p.split(\"=\") for p in line.split()) for line in open(\"log.txt\")]; the six lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Load prices; make the client and the cache; n = 0.",
+     "A hit prints the cached reply and logs tries=0.",
+     "A miss tries up to 3 times, catching RateLimitError and APITimeoutError; count the tries.",
+     "Success: cost, cache, Bot: reply, log status=200. Failure: the sorry reply, log status=503.",
+     "After end, read log.txt into dicts and print the six summary lines."
+    ],
+    "why": "This is how a real bot runs in production: a cache to save money, retries to ride out a busy provider, and a log that you can read the next morning to see the hit rate, the errors and the cost per answer. The summary reads the log because that is all you have after the program stops."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import Client, RateLimitError, APITimeoutError\n\nSYSTEM = \"You are the doubt desk of Sri Venkata College (a made-up college). Answer in one short line.\"\nwith open(\"prices.json\", encoding=\"utf-8\") as f:\n    p = json.load(f)[\"mini-chat\"]\nclient = Client()\ncache = {}\nn = 0\n\n\ndef log(text):\n    with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n        f.write(text + \"\\n\")\n\n\nwhile True:\n    q = input()\n    if q == \"end\":\n        break\n    n += 1\n    key = \" \".join(q.lower().split()).rstrip(\"?.!\")\n    if key in cache:\n        print(\"Bot:\", cache[key])\n        log(f\"n={n} cache=hit tries=0 cost=0.0000 status=200\")\n        continue\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": q}]\n    response = None\n    for tries in range(1, 4):\n        try:\n            response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n            break\n        except (RateLimitError, APITimeoutError):\n            pass\n    if response is None:\n        print(\"Bot: Sorry, the desk is busy. Try again soon.\")\n        log(f\"n={n} cache=miss tries={tries} cost=0.0000 status=503\")\n        continue\n    u = response.usage\n    cost = u.prompt_tokens / 1000 * p[\"in\"] + u.completion_tokens / 1000 * p[\"out\"]\n    cache[key] = response.choices[0].message.content\n    print(\"Bot:\", cache[key])\n    log(f\"n={n} cache=miss tries={tries} cost={cost:.4f} status=200\")\n\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    rows = [dict(part.split(\"=\", 1) for part in line.split()) for line in f if line.strip()]\ngood = [r for r in rows if r[\"status\"] == \"200\"]\nspent = sum(float(r[\"cost\"]) for r in rows)\nhits = sum(1 for r in rows if r[\"cache\"] == \"hit\")\nprint(\"Requests:\", len(rows))\nprint(f\"Hit rate: {hits / len(rows) * 100:.1f}%\")\nprint(\"Calls:\", sum(int(r[\"tries\"]) for r in rows))\nprint(\"Errors:\", len(rows) - len(good))\nprint(f\"Spent: Rs {spent:.4f}\")\nprint(f\"Per answer: Rs {spent / len(good):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import Client, RateLimitError, APITimeoutError\n\nclient = Client()\n# the cache, the retries, the log, then the summary from log.txt\n"
+   },
+   "mistake": {
+    "text": "Retrying with no limit.",
+    "why": "If the provider is down for an hour, the loop never ends and the student waits forever. Stop after a few tries and say so."
+   }
+  }
+ ]
+}

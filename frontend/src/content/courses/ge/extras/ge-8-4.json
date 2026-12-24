@@ -1,0 +1,93 @@
+{
+ "lesson": "ge-8-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "SELECT reads; INSERT, UPDATE, DELETE and DROP change data: a chat bot only ever runs SELECT.",
+   "The text-to-SQL prompt has the schema, the question and: reply with the SQL only.",
+   "Clean the reply (``` fences, extra lines) before checking it.",
+   "Check: one statement, starts with SELECT, only allowed tables; add a LIMIT.",
+   "Answer from the rows in <rows> tags; no rows means Not found in the database."
+  ],
+  "syntax": [
+   {
+    "code": "SELECT name, cgpa FROM students WHERE branch = 'CSE' AND year = 2 ORDER BY cgpa DESC LIMIT 5\nSELECT COUNT(*) FROM fees WHERE paid = 'no'\nSELECT AVG(cgpa) FROM students WHERE city = 'Guntur'",
+    "note": "SQL read by the lesson: columns or COUNT, AVG, SUM, MIN, MAX; FROM one table; WHERE with AND; ORDER BY; LIMIT. Text values go in single quotes."
+   },
+   {
+    "code": "sql = sql.strip()\nif sql.endswith(\";\"):\n    sql = sql[:-1].strip()\nsafe = \";\" not in sql and sql.lower().startswith(\"select\")",
+    "note": "Drop one final ;, then any ; left means a second statement. Check how it starts, not whether it mentions select."
+   },
+   {
+    "code": "# Real app, read only (not run here)\nconnection = sqlite3.connect(\"file:college.db?mode=ro\", uri=True)\nrows = connection.execute(sql).fetchall()",
+    "note": "Python's sqlite3 module (from the standard library) can open a database read-only, so even a missed DELETE cannot change it. The practice runner does not allow sqlite3, so db.py stands in for it."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Running the LLM's SQL and checking it afterwards, or never.",
+    "fix": "Check before run_sql: one statement, SELECT only, allowed tables."
+   },
+   {
+    "mistake": "Leaving the schema out of the text-to-SQL prompt.",
+    "fix": "Put schema() in the prompt so the LLM uses your real table and column names."
+   },
+   {
+    "mistake": "Asking the LLM to answer when the query returned no rows.",
+    "fix": "Say Not found in the database. yourself."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why does the text-to-SQL prompt include the schema?",
+   "options": [
+    "So the LLM uses the real table and column names",
+    "So the database runs faster",
+    "Because SQL needs it at the start of every query"
+   ],
+   "answer": 0,
+   "explain": "Without the schema the LLM guesses names like marks, and the database answers no such column."
+  },
+  {
+   "q": "The LLM writes: SELECT name FROM students; DROP TABLE fees. What should the program do?",
+   "options": [
+    "Run only the first part",
+    "Run it; the SELECT comes first",
+    "Block it: after one final ; is removed, a ; is still inside, so it has two statements"
+   ],
+   "answer": 2,
+   "explain": "A database runs every statement it is given. One statement, and only a SELECT, is the rule."
+  },
+  {
+   "q": "Which check is NOT safe?",
+   "options": [
+    "sql.lower().startswith(\"select\")",
+    "\"select\" in sql.lower()",
+    "\";\" not in sql after removing one final ;"
+   ],
+   "answer": 1,
+   "explain": "DELETE FROM fees ...; SELECT COUNT(*) FROM fees contains select but starts with DELETE."
+  },
+  {
+   "q": "The query returns no rows. What should the bot say?",
+   "options": [
+    "Ask the LLM to answer anyway",
+    "Run the query again",
+    "An error message",
+    "Not found in the database., without an LLM call"
+   ],
+   "answer": 3,
+   "explain": "No rows means no data to answer from. Asking the LLM would invite a guess."
+  },
+  {
+   "q": "Besides checking the SQL in code, what keeps a real college database safe from a chat bot?",
+   "options": [
+    "A longer prompt",
+    "Connecting with a read-only database user that can read only the allowed tables",
+    "A bigger LLM"
+   ],
+   "answer": 1,
+   "explain": "Least privilege: even if a check is missed, a read-only user cannot change or delete anything."
+  }
+ ]
+}

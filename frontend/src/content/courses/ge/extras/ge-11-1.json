@@ -1,0 +1,101 @@
+{
+ "lesson": "ge-11-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pipeline per doubt: cache key, cache, search, Not in the notes, prompt, model, check, retry, cache, log.",
+   "Labels travel with every chunk from the index to the answer: name and page, like dbms p2.",
+   "Two checks on a JSON answer: the model class (shape) and the sources (only pages that were sent).",
+   "Follow-ups need the earlier doubt for the search and the earlier turns for the model.",
+   "Cache only good answers; clear the cache when the notes change."
+  ],
+  "syntax": [
+   {
+    "code": "def label(pdf_name, page_number):\n    return f\"{pdf_name.removesuffix('.pdf')} p{page_number}\"\n\nprint(label(\"os.pdf\", 3))   # os p3",
+    "note": "One small function makes the same label everywhere: in the index, the prompt and the citation check."
+   },
+   {
+    "code": "import re\n\ntext = \"Commit saves changes [dbms p4]; see also [os p1].\"\nprint(re.findall(r\"\\[(\\w+ p\\d+)\\]\", text))   # ['dbms p4', 'os p1']",
+    "note": "Find the citations in an answer to check them against the sources that were in the prompt."
+   },
+   {
+    "code": "def is_follow_up(doubt, previous):\n    starts = (\"and\", \"what about\", \"why\", \"how\")\n    return previous is not None and doubt.lower().startswith(starts)",
+    "note": "A simple rule for short follow-ups. Real bots may ask the LLM to rewrite the doubt into a full question first."
+   },
+   {
+    "code": "stats = {\"doubts\": 0, \"hits\": 0, \"calls\": 0, \"spent\": 0.0}\n\ndef report(stats):\n    hit_rate = stats[\"hits\"] / stats[\"doubts\"] * 100 if stats[\"doubts\"] else 0\n    return f\"{stats['doubts']} doubts, {hit_rate:.0f}% from cache, Rs {stats['spent']:.2f}\"",
+    "note": "Keep a few counters while the bot runs; they become the GET /stats endpoint and the weekly report."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Showing a JSON answer because it passed the model class.",
+    "fix": "Also check that every cited source was in the prompt; retry once with the error."
+   },
+   {
+    "mistake": "Searching a follow-up like Why is it needed? on its own.",
+    "fix": "Search with the earlier doubt + the follow-up, and send the last turns to the model."
+   },
+   {
+    "mistake": "Caching Not in the notes or a failed answer.",
+    "fix": "Cache only good, checked answers, and clear the cache when the notes are updated."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the doubt-solver bot, what is the first thing done with a new doubt?",
+   "options": [
+    "Look up its cache key",
+    "Call the LLM",
+    "Embed every chunk of the notes",
+    "Write the log line"
+   ],
+   "answer": 0,
+   "explain": "A cache hit is free and instant, so it is checked first. The chunks were embedded once, at the start, not per doubt."
+  },
+  {
+   "q": "The search finds no chunk with a score of 0.5 or more. What should the bot do?",
+   "options": [
+    "Ask the LLM with an empty notes section",
+    "Lower the cut-off until something is found",
+    "Reply Not in the notes. without calling the LLM",
+    "Send the whole notes"
+   ],
+   "answer": 2,
+   "explain": "Nothing close means the notes do not cover it. A call would cost money and invite a guess from the model's memory."
+  },
+  {
+   "q": "The reply is {\"answer\": \"...\", \"sources\": [\"dbms p9\"]}, but only dbms p2 and dbms p3 were in the prompt. What now?",
+   "options": [
+    "Show it: the JSON is valid",
+    "Retry once, telling the model that dbms p9 is an unknown source",
+    "Remove the sources and show the answer",
+    "Cache it so the next student gets it fast"
+   ],
+   "answer": 1,
+   "explain": "A made-up source is a sign of a made-up answer. Treat it as an error, retry once with it, and give up (502) if it happens again."
+  },
+  {
+   "q": "A student asks What is normalisation?, then Why is it needed?. Why search with both together?",
+   "options": [
+    "It makes the search faster",
+    "The cache needs both",
+    "The model needs fewer tokens",
+    "Why is it needed? alone has no topic words, so it would find nothing"
+   ],
+   "answer": 3,
+   "explain": "A follow-up depends on the earlier doubt. Joined, the search finds the normalisation page; the history tells the model what it refers to."
+  },
+  {
+   "q": "Which part of the bot makes each answer checkable by a student?",
+   "options": [
+    "The labels like [dbms p2] that travel from the index to the answer",
+    "The cache",
+    "The cost log",
+    "The 422 status code"
+   ],
+   "answer": 0,
+   "explain": "The label is made at indexing time, put in the prompt, cited by the model and checked by your code, so the student can open that page."
+  }
+ ]
+}

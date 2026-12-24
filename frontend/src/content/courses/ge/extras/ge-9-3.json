@@ -1,0 +1,96 @@
+{
+ "lesson": "ge-9-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Facts that change: RAG. Fixed style with 100s of examples: fine-tuning. Otherwise: a better prompt with a few examples.",
+   "One example per line: {\"messages\": [system, user, assistant]}; roles are only system, user and assistant; the last is the assistant.",
+   "Remove copies before splitting, so no test question is also a training question.",
+   "Overfitting: train loss keeps falling while test loss rises. Stop at the lowest test loss.",
+   "LoRA numbers per matrix = 2 x hidden x rank; the base model stays frozen and the adapter is a small file."
+  ],
+  "syntax": [
+   {
+    "code": "# peft and transformers, read only (not run here)\nfrom transformers import AutoModelForCausalLM\nfrom peft import LoraConfig, get_peft_model\n\nmodel = AutoModelForCausalLM.from_pretrained(\"godavari-ai/nila-3b\")\nconfig = LoraConfig(r=8, lora_alpha=16, target_modules=[\"q_proj\", \"v_proj\"], task_type=\"CAUSAL_LM\")\nmodel = get_peft_model(model, config)\nmodel.print_trainable_parameters()",
+    "note": "r is the rank; target_modules are the weight matrices that get a LoRA pair. print_trainable_parameters shows how small the trained part is. The training loop itself is a few more lines (a Trainer and the training file)."
+   },
+   {
+    "code": "import json\n\nwith open(\"train.txt\", \"w\", encoding=\"utf-8\") as f:\n    for q, a in pairs:\n        record = {\"messages\": [{\"role\": \"user\", \"content\": q}, {\"role\": \"assistant\", \"content\": a}]}\n        f.write(json.dumps(record) + \"\\n\")",
+    "note": "Writing a JSON-lines file: one json.dumps per line and a newline after each. A real file is usually named .jsonl."
+   },
+   {
+    "code": "import random\n\nrng = random.Random(42)\nrng.shuffle(rows)\ncut = int(len(rows) * 0.8)\ntrain, test = rows[:cut], rows[cut:]",
+    "note": "A seeded shuffle gives the same split every run, so two training runs can be compared fairly."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fine-tuning to teach the model your college's facts.",
+    "fix": "Facts change and get mixed up; give them with RAG. Fine-tune for style and behaviour."
+   },
+   {
+    "mistake": "Scoring the tuned model on its training examples.",
+    "fix": "Score on the held-out test set only."
+   },
+   {
+    "mistake": "Writing training lines with str(dict) or by hand.",
+    "fix": "Use json.dumps, then check every line before the job starts."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The hostel rules change every month and the bot must answer from them. What should the team use?",
+   "options": [
+    "Fine-tuning every month",
+    "RAG over the current rules",
+    "A bigger model with no documents"
+   ],
+   "answer": 1,
+   "explain": "Facts that change belong in RAG: update the documents, not the model."
+  },
+  {
+   "q": "Which training line is valid JSON for a chat fine-tune?",
+   "options": [
+    "{'messages': [{'role': 'user', 'content': 'Hi'}]}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"Hi\"}, {\"role\": \"assistant\", \"content\": \"Hello\"}]}",
+    "messages: user Hi, assistant Hello",
+    "{\"messages\": [{\"role\": \"bot\", \"content\": \"Hello\"}]}"
+   ],
+   "answer": 1,
+   "explain": "JSON needs double quotes, and the roles are system, user and assistant, ending with the assistant's answer."
+  },
+  {
+   "q": "Train loss: 1.2, 0.8, 0.5, 0.3. Test loss: 1.3, 1.0, 1.1, 1.4. Which epoch's model do you keep?",
+   "options": [
+    "Epoch 4: lowest train loss",
+    "Epoch 1",
+    "Epoch 2: lowest test loss",
+    "Any of them"
+   ],
+   "answer": 2,
+   "explain": "After epoch 2 the test loss rises while the train loss falls: overfitting. Keep the epoch with the lowest test loss."
+  },
+  {
+   "q": "For one 4096 x 4096 matrix, how many numbers does LoRA with rank 16 train?",
+   "options": [
+    "131,072",
+    "16,777,216",
+    "65,536",
+    "4,096"
+   ],
+   "answer": 0,
+   "explain": "2 x 4096 x 16 = 131,072: two thin matrices, far fewer than the full 16,777,216."
+  },
+  {
+   "q": "The tuned model scores 100 percent on its training examples. What does that tell you?",
+   "options": [
+    "It is ready for users",
+    "Fine-tuning always works",
+    "It needs more epochs",
+    "Very little: score it on the test set"
+   ],
+   "answer": 3,
+   "explain": "A model can learn its examples by heart. Only questions it never saw show how it will do for real users."
+  }
+ ]
+}

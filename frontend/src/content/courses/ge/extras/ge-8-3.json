@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-8-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Faithfulness: every claim is in the context. Correctness: matches the expected answer. Relevance: answers the question asked.",
+   "Code checks first (numbers, shared words): free and instant.",
+   "An LLM judge for meaning: a fixed prompt, a fixed reply format, strict parsing.",
+   "A test set, run after every change; keep a change only if the scores go up.",
+   "A guardrail blocks a failed answer and shows the not-found reply instead."
+  ],
+  "syntax": [
+   {
+    "code": "known = set(re.findall(r\"\\d+(?:\\.\\d+)?\", context))\nbad = [n for n in re.findall(r\"\\d+(?:\\.\\d+)?\", answer) if n not in known]",
+    "note": "Whole numbers and decimals; a set compares whole numbers, so 350 does not match 3500."
+   },
+   {
+    "code": "claims = [p.strip() for p in answer.rstrip(\".\").split(\". \") if p.strip()]",
+    "note": "Split at a full stop and a space, so 7.20 am stays in one claim."
+   },
+   {
+    "code": "reply = ask_ai(judge_prompt).strip()\npassed = reply.upper().startswith(\"PASS\")",
+    "note": "Only a reply that starts with PASS passes; anything else counts as FAIL."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Checking number in context on the text.",
+    "fix": "Compare against the set of the context's numbers."
+   },
+   {
+    "mistake": "Trusting a judge reply that is not PASS or FAIL.",
+    "fix": "Treat an unclear reply as FAIL."
+   },
+   {
+    "mistake": "Changing the prompt or the search without re-running the test set.",
+    "fix": "Run the test set after every change and compare the scores."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The context says 80 percent attendance. The bot says 75 percent attendance. Which check catches this without any AI call?",
+   "options": [
+    "Counting the answer's words",
+    "Checking that every number in the answer is one of the context's numbers",
+    "Asking the student",
+    "Checking the answer's length"
+   ],
+   "answer": 1,
+   "explain": "75 is not one of the context's numbers. The word check alone would pass it, because almost all its words are in the context."
+  },
+  {
+   "q": "What does faithfulness measure?",
+   "options": [
+    "Whether the answer is short",
+    "Whether the user liked the answer",
+    "Whether every claim in the answer is backed by the context"
+   ],
+   "answer": 2,
+   "explain": "Faithful means grounded: nothing in the answer is invented beyond what the retrieved chunks say."
+  },
+  {
+   "q": "The LLM judge replies: I think it is fine. How should the program treat it?",
+   "options": [
+    "As FAIL, because it is not a clear PASS",
+    "As PASS, because it sounds positive",
+    "Ask the user"
+   ],
+   "answer": 0,
+   "explain": "Parse the judge strictly. A reply that does not follow the format has not really checked."
+  },
+  {
+   "q": "An answer is faithful to its context but wrong for the test set. Where is the bug most likely?",
+   "options": [
+    "In the LLM's memory",
+    "In the judge",
+    "In retrieval: the right chunk was not found, so the LLM faithfully said something else"
+   ],
+   "answer": 2,
+   "explain": "Faithful but wrong means the LLM used its context well, but the context was the wrong one."
+  },
+  {
+   "q": "Why run a test set after every change to the prompt or the chunk size?",
+   "options": [
+    "The rules say so",
+    "To see with a number whether the change made the bot better or worse",
+    "To train the LLM",
+    "To make the bot faster"
+   ],
+   "answer": 1,
+   "explain": "A change that fixes one question can break three others. The score shows the whole picture."
+  }
+ ]
+}

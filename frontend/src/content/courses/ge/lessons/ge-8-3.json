@@ -1,0 +1,424 @@
+{
+ "id": "ge-8-3",
+ "course": "ge",
+ "chapter": 8,
+ "n": 3,
+ "title": "Checking RAG answers",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student checks RAG answers claim by claim against the context (faithfulness), with code checks for numbers, an LLM judge and a test set.",
+ "words": [
+  {
+   "te": "ఆధారానికి కట్టుబడి ఉండటం",
+   "en": "faithfulness",
+   "meaning": "Every claim in the answer is backed by the context the LLM was given."
+  },
+  {
+   "te": "జవాబులోని ఒక వాదన",
+   "en": "claim",
+   "meaning": "One sentence of the answer that says one thing, which can be checked on its own."
+  },
+  {
+   "te": "తీర్పు చెప్పే ఎల్ఎల్ఎం",
+   "en": "LLM judge",
+   "meaning": "An LLM asked to check another answer, for example: PASS, or FAIL and the reason."
+  },
+  {
+   "te": "పరీక్ష ప్రశ్నల జాబితా",
+   "en": "test set",
+   "meaning": "Questions with the answers you expect, run after every change to see if the bot got better."
+  },
+  {
+   "te": "రక్షణ తనిఖీ",
+   "en": "guardrail",
+   "meaning": "A check that runs before the user sees an answer and blocks a bad one."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A fluent answer with one wrong number",
+   "text": "Before a notice goes on the board, the clerk checks every date and fee against the principal's order. A RAG answer needs the same check: it can sound sure and still have one invented detail. The cheapest check is code: every number in the answer must be one of the context's numbers. Here 75 is not, so this answer came partly from the LLM's memory.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "context = \"Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\"",
+    "answer = \"You need 75 percent attendance in each subject. Medical leave needs a doctor letter within 3 days.\"",
+    "known = set(re.findall(r\"\\d+(?:\\.\\d+)?\", context))",
+    "for number in re.findall(r\"\\d+(?:\\.\\d+)?\", answer):",
+    "    print(number, \"in the context\" if number in known else \"NOT in the context\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "75 NOT in the context",
+    "3 in the context"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "context = \"Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\"",
+        "answer = \"You need 75 percent attendance in each subject. Medical leave needs a doctor letter within 3 days.\"",
+        "known = set(re.findall(r\"\\d+(?:\\.\\d+)?\", context))",
+        "for number in re.findall(r\"\\d+(?:\\.\\d+)?\", answer):",
+        "    print(number, \"in the context\" if number in known else \"NOT in the context\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "75 NOT in the context",
+        "3 in the context"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Check claim by claim",
+   "text": "An answer has claims, one per sentence. Split it at a full stop and a space (so 7.20 am stays whole) and check each claim on its own. The support of a claim is the share of its meaningful words that the context also has. Both claims here share most words with the context, so the word check alone cannot see the wrong number.",
+   "program": true,
+   "prompt": [
+    "from search import words",
+    "",
+    "# context and answer from the last step",
+    "claims = [part.strip() for part in answer.rstrip(\".\").split(\". \") if part.strip()]",
+    "for claim in claims:",
+    "    w = words(claim)",
+    "    support = len(w & words(context)) / len(w)",
+    "    print(f\"{support:.2f} {claim}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "0.80 You need 75 percent attendance in each subject",
+    "1.00 Medical leave needs a doctor letter within 3 days"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from search import words",
+        "",
+        "# context and answer from the last step",
+        "claims = [part.strip() for part in answer.rstrip(\".\").split(\". \") if part.strip()]",
+        "for claim in claims:",
+        "    w = words(claim)",
+        "    support = len(w & words(context)) / len(w)",
+        "    print(f\"{support:.2f} {claim}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.80 You need 75 percent attendance in each subject",
+        "1.00 Medical leave needs a doctor letter within 3 days"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Faithfulness: supported claims out of all",
+   "text": "A claim is supported when its support is 0.7 or more and all its numbers are in the context. Faithfulness is supported claims out of all claims: here 1 of 2. A score below 1 means some part of the answer did not come from the documents.",
+   "program": true,
+   "prompt": [
+    "ok = 0",
+    "for claim in claims:",
+    "    w = words(claim)",
+    "    enough = len(w & words(context)) / len(w) >= 0.7",
+    "    nums = set(re.findall(r\"\\d+(?:\\.\\d+)?\", claim))",
+    "    if enough and nums <= known:",
+    "        ok += 1",
+    "print(f\"Faithfulness: {ok} of {len(claims)} claims\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Faithfulness: 1 of 2 claims"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "ok = 0",
+        "for claim in claims:",
+        "    w = words(claim)",
+        "    enough = len(w & words(context)) / len(w) >= 0.7",
+        "    nums = set(re.findall(r\"\\d+(?:\\.\\d+)?\", claim))",
+        "    if enough and nums <= known:",
+        "        ok += 1",
+        "print(f\"Faithfulness: {ok} of {len(claims)} claims\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Faithfulness: 1 of 2 claims"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "When the judge does not follow the format",
+   "text": "Word checks miss meaning, so apps also ask an LLM to judge: PASS, or FAIL and the reason. A judge is an LLM too, and it may not follow the format. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "context = \"The mess fee is 3500 rupees per month.\"",
+    "answer = \"The mess fee is 3500 rupees per month.\"",
+    "prompt = f\"You are a strict judge. Check if the answer uses only facts from the context.\\n<context>\\n{context}\\n</context>\\n<answer>\\n{answer}\\n</answer>\\nReply with PASS, or FAIL and the reason.\"",
+    "reply = ask_ai(prompt).strip()",
+    "print(\"Judge said:\", reply)",
+    "if reply.upper().startswith(\"PASS\"):",
+    "    print(\"PASS\")",
+    "else:",
+    "    print(\"Counted as FAIL\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Judge said: Looks fine to me.",
+    "Counted as FAIL"
+   ],
+   "guess": {
+    "question": "The judge replies Looks fine to me. What does the program print last?",
+    "options": [
+     "PASS",
+     "Counted as FAIL",
+     "An error"
+    ],
+    "answer": 1,
+    "explain": "The reply does not start with PASS, so the program does not trust it. Only an exact PASS passes; a rambling judge has not really checked anything."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "context = \"The mess fee is 3500 rupees per month.\"",
+        "answer = \"The mess fee is 3500 rupees per month.\"",
+        "prompt = f\"You are a strict judge. Check if the answer uses only facts from the context.\\n<context>\\n{context}\\n</context>\\n<answer>\\n{answer}\\n</answer>\\nReply with PASS, or FAIL and the reason.\"",
+        "reply = ask_ai(prompt).strip()",
+        "print(\"Judge said:\", reply)",
+        "if reply.upper().startswith(\"PASS\"):",
+        "    print(\"PASS\")",
+        "else:",
+        "    print(\"Counted as FAIL\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "context = \"The mess fee is 3500 rupees per month.\"",
+        "answer = \"The mess fee is 3500 rupees per month.\"",
+        "prompt = f\"You are a strict judge. Check if the answer uses only facts from the context.\\n<context>\\n{context}\\n</context>\\n<answer>\\n{answer}\\n</answer>\\nReply with PASS, or FAIL and the reason.\"",
+        "reply = ask_ai(prompt).strip()",
+        "print(\"Judge said:\", reply)",
+        "if reply.upper().startswith(\"PASS\"):",
+        "    print(\"PASS\")",
+        "else:",
+        "    print(\"Counted as FAIL\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Judge said: Looks fine to me.",
+        "Counted as FAIL"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: looking for a number inside the text",
+   "text": "number in context checks the text, letter by letter. 350 is inside 3500, so the wrong fee looks fine. Compare whole numbers: make a set of the context's numbers and check the answer's numbers against that set.",
+   "program": true,
+   "prompt": [
+    "context = \"The mess fee is 3500 rupees per month.\"",
+    "answer = \"The mess fee is 350 rupees per month.\"",
+    "for number in re.findall(r\"\\d+(?:\\.\\d+)?\", answer):",
+    "    print(number, \"in the context\" if number in context else \"NOT in the context\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "350 in the context"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "context = \"The mess fee is 3500 rupees per month.\"",
+        "answer = \"The mess fee is 350 rupees per month.\"",
+        "for number in re.findall(r\"\\d+(?:\\.\\d+)?\", answer):",
+        "    print(number, \"in the context\" if number in context else \"NOT in the context\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "350 in the context"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Checking RAG answers",
+   "text": "This is checking RAG answers. Faithfulness: is every claim in the context? Correctness: does it match the expected answer of a test set? Relevance: does it answer the question asked? Code checks are free; an LLM judge sees meaning but costs a call. Libraries like Ragas compute such scores for a whole test set. Run the test set after every change, and use a guardrail to block what fails before the student sees it.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "def numbers(text):",
+    "    return set(re.findall(r\"\\d+(?:\\.\\d+)?\", text))",
+    "",
+    "def check(expected, answer, context):",
+    "    correct = expected.lower() in answer.lower()",
+    "    faithful = numbers(answer) <= numbers(context)",
+    "    return correct, faithful",
+    "",
+    "tests = [",
+    "    (\"80 percent\", \"You need 80 percent attendance.\", \"Every student needs 80 percent attendance.\"),",
+    "    (\"9 pm\", \"The gate closes at 10 pm.\", \"The main gate closes at 9 pm.\"),",
+    "    (\"300 rupees\", \"Not found in the document.\", \"A late fee of 300 rupees is added.\"),",
+    "]",
+    "for expected, answer, context in tests:",
+    "    print(check(expected, answer, context))"
+   ],
+   "newLine": null,
+   "answer": [
+    "(True, True)",
+    "(False, False)",
+    "(False, True)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "def numbers(text):",
+        "    return set(re.findall(r\"\\d+(?:\\.\\d+)?\", text))",
+        "",
+        "def check(expected, answer, context):",
+        "    correct = expected.lower() in answer.lower()",
+        "    faithful = numbers(answer) <= numbers(context)",
+        "    return correct, faithful",
+        "",
+        "tests = [",
+        "    (\"80 percent\", \"You need 80 percent attendance.\", \"Every student needs 80 percent attendance.\"),",
+        "    (\"9 pm\", \"The gate closes at 10 pm.\", \"The main gate closes at 9 pm.\"),",
+        "    (\"300 rupees\", \"Not found in the document.\", \"A late fee of 300 rupees is added.\"),",
+        "]",
+        "for expected, answer, context in tests:",
+        "    print(check(expected, answer, context))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(True, True)",
+        "(False, False)",
+        "(False, True)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A RAG answer can be fluent and still have one invented detail; check it before trusting it.",
+  "Faithfulness: split the answer into claims and check each one against the context.",
+  "Numbers are checked by code: every number of the answer must be one of the context's numbers.",
+  "An LLM judge catches meaning; parse its reply strictly, and treat an unclear reply as FAIL.",
+  "A test set of questions with expected answers turns better or worse into a number."
+ ],
+ "recap": [
+  "Check claims, numbers and meaning; then score the bot on a test set.",
+  "Wrong but faithful points at retrieval; unfaithful points at the prompt or the model.",
+  "A guardrail shows Not found rather than a wrong fee or date."
+ ]
+}

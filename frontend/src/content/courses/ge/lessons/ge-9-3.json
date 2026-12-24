@@ -1,0 +1,457 @@
+{
+ "id": "ge-9-3",
+ "course": "ge",
+ "chapter": 9,
+ "n": 3,
+ "title": "Fine-tuning: when and how",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student decides between prompting, RAG and fine-tuning from the facts of a project, prepares and checks JSON-lines training data, splits it into train and test sets, and explains LoRA.",
+ "words": [
+  {
+   "te": "సూక్ష్మ శిక్షణ",
+   "en": "fine-tuning",
+   "meaning": "Training an existing model a little more on your own examples so it learns a style or behaviour."
+  },
+  {
+   "te": "శిక్షణ ఉదాహరణలు",
+   "en": "training data",
+   "meaning": "The examples a model learns from: here one JSON line per example, with system, user and assistant messages."
+  },
+  {
+   "te": "పరీక్ష ప్రశ్నల జాబితా",
+   "en": "test set",
+   "meaning": "Examples kept out of training, used only to check how the model does on questions it never saw."
+  },
+  {
+   "te": "ఒక పూర్తి చుట్టు",
+   "en": "epoch",
+   "meaning": "One pass of training over all the training examples."
+  },
+  {
+   "te": "అతిగా బట్టీ పట్టడం",
+   "en": "overfitting",
+   "meaning": "When a model learns its training examples by heart and gets worse on new questions."
+  },
+  {
+   "te": "చిన్న అదనపు బరువులు",
+   "en": "LoRA adapter",
+   "meaning": "A few small trained matrices added next to a frozen model; a cheap way to fine-tune."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three tools, cheapest first",
+   "text": "A new helpdesk worker first gets a sheet of rules (a prompt). To answer about this college, she looks things up in the handbook (RAG, 7.1). Only after weeks of seeing good replies does she answer in the office's own style without thinking: that is fine-tuning, training an existing model a little more on your own examples. Fine-tuning teaches a style or a behaviour, not facts. So the order is: prompt first, RAG for facts, fine-tune for a fixed style when you have many examples.",
+   "program": true,
+   "prompt": [
+    "def choose(facts, style, examples):",
+    "    if facts:",
+    "        return \"RAG\"",
+    "    if style and examples >= 100:",
+    "        return \"fine-tuning\"",
+    "    return \"prompting\"",
+    "",
+    "print(\"Hostel rules bot:\", choose(facts=True, style=False, examples=0))",
+    "print(\"Reply in our fixed format:\", choose(facts=False, style=True, examples=600))",
+    "print(\"Write a notice:\", choose(facts=False, style=False, examples=10))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Hostel rules bot: RAG",
+    "Reply in our fixed format: fine-tuning",
+    "Write a notice: prompting"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def choose(facts, style, examples):",
+        "    if facts:",
+        "        return \"RAG\"",
+        "    if style and examples >= 100:",
+        "        return \"fine-tuning\"",
+        "    return \"prompting\"",
+        "",
+        "print(\"Hostel rules bot:\", choose(facts=True, style=False, examples=0))",
+        "print(\"Reply in our fixed format:\", choose(facts=False, style=True, examples=600))",
+        "print(\"Write a notice:\", choose(facts=False, style=False, examples=10))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Hostel rules bot: RAG",
+        "Reply in our fixed format: fine-tuning",
+        "Write a notice: prompting"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A training example is one JSON line",
+   "text": "Training data is a file of examples, one per line, each a JSON object with the same messages as a chat (2.2): the system message, the user's question and the ideal answer. This is often called JSONL (JSON lines). In practice we keep it in train.txt. Always write it with json.dumps, never by hand.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "record = {\"messages\": [",
+    "    {\"role\": \"system\", \"content\": \"You are the college helpdesk. Answer in one short line.\"},",
+    "    {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"},",
+    "    {\"role\": \"assistant\", \"content\": \"At 9 pm.\"},",
+    "]}",
+    "print(json.dumps(record))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the college helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm.\"}]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "record = {\"messages\": [",
+        "    {\"role\": \"system\", \"content\": \"You are the college helpdesk. Answer in one short line.\"},",
+        "    {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"},",
+        "    {\"role\": \"assistant\", \"content\": \"At 9 pm.\"},",
+        "]}",
+        "print(json.dumps(record))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the college helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm.\"}]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Hold some examples back: train and test",
+   "text": "Before training, shuffle the examples with a fixed seed and keep 20 percent aside as the test set. The model trains only on the other 80 percent. Later you ask it the test questions, which it has never seen, to find out how good it really is.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import random",
+    "",
+    "with open(\"train.txt\", encoding=\"utf-8\") as f:",
+    "    rows = [json.loads(line) for line in f if line.strip()]",
+    "",
+    "random.Random(7).shuffle(rows)",
+    "cut = int(len(rows) * 0.8)",
+    "train, test = rows[:cut], rows[cut:]",
+    "print(\"Train:\", len(train), \"Test:\", len(test))",
+    "print(\"A test question:\", test[0][\"messages\"][-2][\"content\"])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Train: 16 Test: 4",
+    "A test question: What is the mess fee?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import random",
+        "",
+        "with open(\"train.txt\", encoding=\"utf-8\") as f:",
+        "    rows = [json.loads(line) for line in f if line.strip()]",
+        "",
+        "random.Random(7).shuffle(rows)",
+        "cut = int(len(rows) * 0.8)",
+        "train, test = rows[:cut], rows[cut:]",
+        "print(\"Train:\", len(train), \"Test:\", len(test))",
+        "print(\"A test question:\", test[0][\"messages\"][-2][\"content\"])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Train: 16 Test: 4",
+        "A test question: What is the mess fee?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "LoRA: train a little, not everything",
+   "text": "Full fine-tuning changes all 8 billion numbers of a model: it needs many GPUs. LoRA (low-rank adaptation) freezes them and, next to a weight matrix of hidden x hidden numbers, trains two thin matrices of hidden x rank and rank x hidden. The result is a small adapter file loaded on top of the base model. Read the code for one 4096 x 4096 matrix with rank 8 and guess the second line.",
+   "program": true,
+   "prompt": [
+    "hidden, rank = 4096, 8",
+    "full = hidden * hidden",
+    "lora = hidden * rank + rank * hidden",
+    "print(f\"Full matrix: {full:,} numbers\")",
+    "print(f\"LoRA trains: {lora:,} numbers\")",
+    "print(f\"That is {lora / full * 100:.2f}% of the matrix\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Full matrix: 16,777,216 numbers",
+    "LoRA trains: 65,536 numbers",
+    "That is 0.39% of the matrix"
+   ],
+   "guess": {
+    "question": "How many numbers does LoRA train for this matrix?",
+    "options": [
+     "16,777,216",
+     "65,536",
+     "8",
+     "4,096"
+    ],
+    "answer": 1,
+    "explain": "4096 x 8 + 8 x 4096 = 65,536: under half a percent of the 16,777,216 in the full matrix. That is why LoRA fits on one GPU."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hidden, rank = 4096, 8",
+        "full = hidden * hidden",
+        "lora = hidden * rank + rank * hidden",
+        "print(f\"Full matrix: {full:,} numbers\")",
+        "print(f\"LoRA trains: {lora:,} numbers\")",
+        "print(f\"That is {lora / full * 100:.2f}% of the matrix\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hidden, rank = 4096, 8",
+        "full = hidden * hidden",
+        "lora = hidden * rank + rank * hidden",
+        "print(f\"Full matrix: {full:,} numbers\")",
+        "print(f\"LoRA trains: {lora:,} numbers\")",
+        "print(f\"That is {lora / full * 100:.2f}% of the matrix\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Full matrix: 16,777,216 numbers",
+        "LoRA trains: 65,536 numbers",
+        "That is 0.39% of the matrix"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: testing on the training examples",
+   "text": "Kiran's tuned model is scored on the same 16 examples it trained on and gets 16 of 16. It looks perfect. Here tuned() stands in for a model that learned its examples by heart (overfitting): on the 4 held-out questions it fails every one. A score on training data says nothing about new questions. Always score on the test set.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import random",
+    "",
+    "with open(\"train.txt\", encoding=\"utf-8\") as f:",
+    "    rows = [json.loads(line) for line in f if line.strip()]",
+    "",
+    "random.Random(7).shuffle(rows)",
+    "train, test = rows[:16], rows[16:]",
+    "memory = {r[\"messages\"][-2][\"content\"]: r[\"messages\"][-1][\"content\"] for r in train}",
+    "",
+    "def tuned(question):",
+    "    return memory.get(question, \"Please contact the office.\")",
+    "",
+    "def score(rows):",
+    "    return sum(tuned(r[\"messages\"][-2][\"content\"]) == r[\"messages\"][-1][\"content\"] for r in rows)",
+    "",
+    "print(f\"Score on training examples: {score(train)} of {len(train)}\")",
+    "print(f\"Score on test examples: {score(test)} of {len(test)}\")"
+   ],
+   "newLine": 16,
+   "answer": [
+    "Score on training examples: 16 of 16",
+    "Score on test examples: 0 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import random",
+        "",
+        "with open(\"train.txt\", encoding=\"utf-8\") as f:",
+        "    rows = [json.loads(line) for line in f if line.strip()]",
+        "",
+        "random.Random(7).shuffle(rows)",
+        "train, test = rows[:16], rows[16:]",
+        "memory = {r[\"messages\"][-2][\"content\"]: r[\"messages\"][-1][\"content\"] for r in train}",
+        "",
+        "def tuned(question):",
+        "    return memory.get(question, \"Please contact the office.\")",
+        "",
+        "def score(rows):",
+        "    return sum(tuned(r[\"messages\"][-2][\"content\"]) == r[\"messages\"][-1][\"content\"] for r in rows)",
+        "",
+        "print(f\"Score on training examples: {score(train)} of {len(train)}\")",
+        "print(f\"Score on test examples: {score(test)} of {len(test)}\")"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Score on training examples: 16 of 16",
+        "Score on test examples: 0 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fine-tuning: when and how",
+   "text": "This is fine-tuning. When: a fixed style or behaviour, hundreds of good examples, and prompting and RAG already tried. How: write the examples as JSON lines, check every line, shuffle and split 80/20, train (usually with LoRA; the peft and transformers libraries do it, see the cheat sheet, read only), keep the epoch with the lowest test loss, and compare with a well-prompted base model on the test set.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import random",
+    "",
+    "with open(\"train.txt\", encoding=\"utf-8\") as f:",
+    "    rows = [json.loads(line) for line in f if line.strip()]",
+    "",
+    "ok = [r for r in rows if r[\"messages\"][-1][\"role\"] == \"assistant\"]",
+    "random.Random(7).shuffle(ok)",
+    "cut = int(len(ok) * 0.8)",
+    "print(f\"Checked: {len(ok)} of {len(rows)} lines are good\")",
+    "print(f\"Train: {cut}, Test: {len(ok) - cut}\")",
+    "print(\"Next: train with LoRA, then score on the test set\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "Checked: 20 of 20 lines are good",
+    "Train: 16, Test: 4",
+    "Next: train with LoRA, then score on the test set"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import random",
+        "",
+        "with open(\"train.txt\", encoding=\"utf-8\") as f:",
+        "    rows = [json.loads(line) for line in f if line.strip()]",
+        "",
+        "ok = [r for r in rows if r[\"messages\"][-1][\"role\"] == \"assistant\"]",
+        "random.Random(7).shuffle(ok)",
+        "cut = int(len(ok) * 0.8)",
+        "print(f\"Checked: {len(ok)} of {len(rows)} lines are good\")",
+        "print(f\"Train: {cut}, Test: {len(ok) - cut}\")",
+        "print(\"Next: train with LoRA, then score on the test set\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Checked: 20 of 20 lines are good",
+        "Train: 16, Test: 4",
+        "Next: train with LoRA, then score on the test set"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Try a better prompt first, use RAG for facts, and fine-tune only for a fixed style or behaviour with many examples.",
+  "Training data is one JSON object per line with the chat messages; write it with json.dumps and check every line.",
+  "Remove copies, shuffle with a fixed seed and keep 20 percent as a test set the model never trains on.",
+  "LoRA trains two thin matrices next to frozen weights: well under 1 percent of the numbers.",
+  "Keep the epoch with the lowest test loss and compare the tuned model with a well-prompted base model on the test set."
+ ],
+ "recap": [
+  "Prompt, then RAG, then fine-tune: each step costs more.",
+  "Clean JSON lines, a seeded 80/20 split, then train.",
+  "Judge a fine-tune only on the test set; a perfect training score means nothing."
+ ]
+}
