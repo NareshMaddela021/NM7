@@ -134,7 +134,7 @@ describe('This course includes and total hours', () => {
 
 describe('every course has its overview words', () => {
   it('an intro and 5 or 6 different What you\'ll learn points', async () => {
-    expect(LIVE.map((c) => c.id).sort()).toEqual(['ag', 'ai', 'aptitude', 'dsa', 'excel', 'ge', 'git', 'js', 'pe', 'pm', 'py', 'sql', 'st', 'web']);
+    expect(LIVE.map((c) => c.id).sort()).toEqual(['ag', 'ai', 'aptitude', 'da', 'dsa', 'excel', 'ge', 'git', 'js', 'pe', 'pm', 'py', 'sql', 'st', 'web']);
     for (const c of LIVE) {
       const w = await loadCourseWords(c.id);
       expect(w.intro?.length, c.id).toBeGreaterThan(80);

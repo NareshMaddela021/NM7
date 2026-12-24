@@ -1,0 +1,534 @@
+{
+ "id": "ag-5-3",
+ "course": "ag",
+ "chapter": 5,
+ "n": 3,
+ "title": "Human approval in the loop",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student pauses a graph before a risky node, shows the person what will happen, and resumes with their yes, no or edit.",
+ "words": [
+  {
+   "te": "మనిషి అనుమతి",
+   "en": "human approval",
+   "meaning": "A person says yes before the agent does something that cannot be undone."
+  },
+  {
+   "te": "మధ్యలో ఆపడం",
+   "en": "interrupt",
+   "meaning": "interrupt_before=[\"send\"]: the run stops just before that node and saves its state."
+  },
+  {
+   "te": "ఆగిన చోట నుంచి కొనసాగించడం",
+   "en": "resume",
+   "meaning": "Carry on a paused run from where it stopped, maybe with a change from the person."
+  },
+  {
+   "te": "ప్రమాదం ఉన్న పని",
+   "en": "risky action",
+   "meaning": "An action that changes things for real people: sending, booking, paying, deleting."
+  },
+  {
+   "te": "విడి విడి పరుగుల పేరు",
+   "en": "thread_id",
+   "meaning": "The name of one saved run, so many paused runs can wait at once."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Some steps need a signature",
+   "text": "Priya's class representative writes a notice, but the HOD signs it before it goes on the board. A graph that sends notices needs the same rule. Here there is no pause: invoke writes the draft and sends it to 310 first-year students at once. If the draft had a wrong date, it is too late: a sent notice cannot be taken back.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from office import send_notice, SENT",
+    "",
+    "def write(state):",
+    "    return {\"draft\": f\"Dear {state['group']} students, {state['text']}\"}",
+    "",
+    "def send(state):",
+    "    return {\"result\": send_notice(state[\"group\"], state[\"draft\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"write\", write)",
+    "graph.add_node(\"send\", send)",
+    "graph.add_edge(START, \"write\")",
+    "graph.add_edge(\"write\", \"send\")",
+    "graph.add_edge(\"send\", END)",
+    "app = graph.compile()",
+    "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+    "print(app.invoke(state)[\"result\"])",
+    "print(\"Sent:\", SENT)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "Sent to 310 students (first year)",
+    "Sent: ['first year: Dear first year students, Induction starts on Monday at 9:00.']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from office import send_notice, SENT",
+        "",
+        "def write(state):",
+        "    return {\"draft\": f\"Dear {state['group']} students, {state['text']}\"}",
+        "",
+        "def send(state):",
+        "    return {\"result\": send_notice(state[\"group\"], state[\"draft\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"write\", write)",
+        "graph.add_node(\"send\", send)",
+        "graph.add_edge(START, \"write\")",
+        "graph.add_edge(\"write\", \"send\")",
+        "graph.add_edge(\"send\", END)",
+        "app = graph.compile()",
+        "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+        "print(app.invoke(state)[\"result\"])",
+        "print(\"Sent:\", SENT)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sent to 310 students (first year)",
+        "Sent: ['first year: Dear first year students, Induction starts on Monday at 9:00.']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Pause before the risky node",
+   "text": "compile(interrupt_before=[\"send\"]) makes the run stop just before send. invoke returns early, and the state is saved. get_state() shows where it stopped: next is (\"send\",), and values has the draft ready for a person to read. Nothing was sent.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from office import send_notice, SENT",
+    "",
+    "def write(state):",
+    "    return {\"draft\": f\"Dear {state['group']} students, {state['text']}\"}",
+    "",
+    "def send(state):",
+    "    return {\"result\": send_notice(state[\"group\"], state[\"draft\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"write\", write)",
+    "graph.add_node(\"send\", send)",
+    "graph.add_edge(START, \"write\")",
+    "graph.add_edge(\"write\", \"send\")",
+    "graph.add_edge(\"send\", END)",
+    "app = graph.compile(interrupt_before=[\"send\"])",
+    "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+    "app.invoke(state)",
+    "snapshot = app.get_state()",
+    "print(\"Next:\", snapshot.next)",
+    "print(\"Draft:\", snapshot.values[\"draft\"])",
+    "print(\"Sent:\", SENT)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "Next: ('send',)",
+    "Draft: Dear first year students, Induction starts on Monday at 9:00.",
+    "Sent: []"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from office import send_notice, SENT",
+        "",
+        "def write(state):",
+        "    return {\"draft\": f\"Dear {state['group']} students, {state['text']}\"}",
+        "",
+        "def send(state):",
+        "    return {\"result\": send_notice(state[\"group\"], state[\"draft\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"write\", write)",
+        "graph.add_node(\"send\", send)",
+        "graph.add_edge(START, \"write\")",
+        "graph.add_edge(\"write\", \"send\")",
+        "graph.add_edge(\"send\", END)",
+        "app = graph.compile(interrupt_before=[\"send\"])",
+        "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+        "app.invoke(state)",
+        "snapshot = app.get_state()",
+        "print(\"Next:\", snapshot.next)",
+        "print(\"Draft:\", snapshot.values[\"draft\"])",
+        "print(\"Sent:\", SENT)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Next: ('send',)",
+        "Draft: Dear first year students, Induction starts on Monday at 9:00.",
+        "Sent: []"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The person says yes, and the run carries on",
+   "text": "The person's answer comes in with input(). resume() carries on from send, with the saved state, and gives the final state. After that, next is empty: the run is finished. If the answer is not yes, we simply do not resume, and the notice is never sent.",
+   "program": true,
+   "prompt": [
+    "# the same graph, paused before send",
+    "app = graph.compile(interrupt_before=[\"send\"])",
+    "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+    "app.invoke(state)",
+    "answer = input(\"Send it? \")",
+    "if answer == \"yes\":",
+    "    print(app.resume()[\"result\"])",
+    "else:",
+    "    print(\"Not sent\")",
+    "print(\"Next:\", app.get_state().next)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Sent to 310 students (first year)",
+    "Next: ()"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the same graph, paused before send",
+        "app = graph.compile(interrupt_before=[\"send\"])",
+        "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+        "app.invoke(state)",
+        "answer = input(\"Send it? \")",
+        "if answer == \"yes\":",
+        "    print(app.resume()[\"result\"])",
+        "else:",
+        "    print(\"Not sent\")",
+        "print(\"Next:\", app.get_state().next)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sent to 310 students (first year)",
+        "Next: ()"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: anything but no means yes",
+   "text": "Kiran checks answer != \"no\". The person typed wait, meaning not yet. wait is not no, so the notice went out to 310 students. A risky action must need a clear yes; everything else, a typo, an empty line, maybe, must leave it undone.",
+   "program": true,
+   "prompt": [
+    "# the same graph, paused before send",
+    "app = graph.compile(interrupt_before=[\"send\"])",
+    "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+    "app.invoke(state)",
+    "answer = input(\"Send it? \")",
+    "if answer != \"no\":",
+    "    print(app.resume()[\"result\"])",
+    "else:",
+    "    print(\"Not sent\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Sent to 310 students (first year)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the same graph, paused before send",
+        "app = graph.compile(interrupt_before=[\"send\"])",
+        "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+        "app.invoke(state)",
+        "answer = input(\"Send it? \")",
+        "if answer != \"no\":",
+        "    print(app.resume()[\"result\"])",
+        "else:",
+        "    print(\"Not sent\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sent to 310 students (first year)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The person fixes the draft",
+   "text": "Sometimes the draft is nearly right. resume(update) first merges update into the saved state, as if a node had returned it, then carries on. Here the person types edit: and a better text. Read the code and guess which text send uses.",
+   "program": true,
+   "prompt": [
+    "# the same graph, paused before send",
+    "app = graph.compile(interrupt_before=[\"send\"])",
+    "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+    "app.invoke(state)",
+    "answer = input(\"yes, no or edit: \")",
+    "if answer.startswith(\"edit:\"):",
+    "    print(app.resume({\"draft\": answer[5:].strip()})[\"result\"])",
+    "elif answer == \"yes\":",
+    "    print(app.resume()[\"result\"])",
+    "print(\"Sent:\", SENT)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Sent to 310 students (first year)",
+    "Sent: ['first year: Induction starts on Monday at 9:00 in the auditorium.']"
+   ],
+   "guess": {
+    "question": "The person typed edit: and a new text. What does send send?",
+    "options": [
+     "The old draft, because write already made it",
+     "The person's new text",
+     "Nothing: an edit is not a yes"
+    ],
+    "answer": 1,
+    "explain": "resume({\"draft\": ...}) puts the new text into the saved state before send runs, so send reads the person's text."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the same graph, paused before send",
+        "app = graph.compile(interrupt_before=[\"send\"])",
+        "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+        "app.invoke(state)",
+        "answer = input(\"yes, no or edit: \")",
+        "if answer.startswith(\"edit:\"):",
+        "    print(app.resume({\"draft\": answer[5:].strip()})[\"result\"])",
+        "elif answer == \"yes\":",
+        "    print(app.resume()[\"result\"])",
+        "print(\"Sent:\", SENT)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the same graph, paused before send",
+        "app = graph.compile(interrupt_before=[\"send\"])",
+        "state = {\"group\": \"first year\", \"text\": \"Induction starts on Monday at 9:00.\"}",
+        "app.invoke(state)",
+        "answer = input(\"yes, no or edit: \")",
+        "if answer.startswith(\"edit:\"):",
+        "    print(app.resume({\"draft\": answer[5:].strip()})[\"result\"])",
+        "elif answer == \"yes\":",
+        "    print(app.resume()[\"result\"])",
+        "print(\"Sent:\", SENT)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sent to 310 students (first year)",
+        "Sent: ['first year: Induction starts on Monday at 9:00 in the auditorium.']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Human approval in the loop",
+   "text": "This is human approval in the loop. The agent graph pauses before every tool. Each time, the program shows the call, reads the person's answer and resumes with {\"denied\": ...}. A no becomes an observation, so the LLM explains it instead of crashing. In real LangGraph you compile with a checkpointer and interrupt_before, and carry on with invoke(None, config) or Command(resume=...).",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import operator",
+    "from minigraph import StateGraph, START, END",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def agent(state):",
+    "    reply = ask_llm(state[\"goal\"], TOOLS, state[\"history\"])",
+    "    return {\"history\": [{\"role\": \"assistant\", \"content\": reply}]}",
+    "",
+    "def tools(state):",
+    "    action = json.loads(state[\"history\"][-1][\"content\"])",
+    "    if state[\"denied\"]:",
+    "        obs = \"Error: the person said no to this call\"",
+    "    else:",
+    "        obs = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+    "    return {\"history\": [{\"role\": \"tool\", \"content\": obs}], \"denied\": False}",
+    "",
+    "def route(state):",
+    "    return \"done\" if \"final\" in json.loads(state[\"history\"][-1][\"content\"]) else \"tool\"",
+    "",
+    "graph = StateGraph(dict, reducers={\"history\": operator.add})",
+    "graph.add_node(\"agent\", agent)",
+    "graph.add_node(\"tools\", tools)",
+    "graph.add_edge(START, \"agent\")",
+    "graph.add_conditional_edges(\"agent\", route, {\"tool\": \"tools\", \"done\": END})",
+    "graph.add_edge(\"tools\", \"agent\")",
+    "app = graph.compile(interrupt_before=[\"tools\"])",
+    "app.invoke({\"goal\": input(), \"history\": [], \"denied\": False})",
+    "while app.get_state().next:",
+    "    call = app.get_state().values[\"history\"][-1][\"content\"]",
+    "    line = input()",
+    "    print(\"Ask:\", call, \"-\", line)",
+    "    app.resume({\"denied\": line != \"yes\"})",
+    "print(\"Answer:\", json.loads(app.get_state().values[\"history\"][-1][\"content\"])[\"final\"])"
+   ],
+   "newLine": 27,
+   "answer": [
+    "Ask: {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}} - yes",
+    "Ask: {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}} - no",
+    "Answer: Your first Monday class is Maths. I did not look up its exam date, as you asked."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import operator",
+        "from minigraph import StateGraph, START, END",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def agent(state):",
+        "    reply = ask_llm(state[\"goal\"], TOOLS, state[\"history\"])",
+        "    return {\"history\": [{\"role\": \"assistant\", \"content\": reply}]}",
+        "",
+        "def tools(state):",
+        "    action = json.loads(state[\"history\"][-1][\"content\"])",
+        "    if state[\"denied\"]:",
+        "        obs = \"Error: the person said no to this call\"",
+        "    else:",
+        "        obs = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+        "    return {\"history\": [{\"role\": \"tool\", \"content\": obs}], \"denied\": False}",
+        "",
+        "def route(state):",
+        "    return \"done\" if \"final\" in json.loads(state[\"history\"][-1][\"content\"]) else \"tool\"",
+        "",
+        "graph = StateGraph(dict, reducers={\"history\": operator.add})",
+        "graph.add_node(\"agent\", agent)",
+        "graph.add_node(\"tools\", tools)",
+        "graph.add_edge(START, \"agent\")",
+        "graph.add_conditional_edges(\"agent\", route, {\"tool\": \"tools\", \"done\": END})",
+        "graph.add_edge(\"tools\", \"agent\")",
+        "app = graph.compile(interrupt_before=[\"tools\"])",
+        "app.invoke({\"goal\": input(), \"history\": [], \"denied\": False})",
+        "while app.get_state().next:",
+        "    call = app.get_state().values[\"history\"][-1][\"content\"]",
+        "    line = input()",
+        "    print(\"Ask:\", call, \"-\", line)",
+        "    app.resume({\"denied\": line != \"yes\"})",
+        "print(\"Answer:\", json.loads(app.get_state().values[\"history\"][-1][\"content\"])[\"final\"])"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ask: {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}} - yes",
+        "Ask: {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}} - no",
+        "Answer: Your first Monday class is Maths. I did not look up its exam date, as you asked."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Pause before risky nodes only: compile(interrupt_before=[\"send\"]).",
+  "get_state() shows the paused run: next is the node it will run, values is the state so far.",
+  "resume() carries on; resume(update) first merges the person's change, like an edited draft.",
+  "Only a clear yes runs the action; a no goes back to the LLM as an observation.",
+  "Each thread_id keeps its own paused run, so many requests can wait at once."
+ ],
+ "recap": [
+  "The agent prepares; the person decides; then the graph acts.",
+  "Test the no path: it is where approval bugs hide.",
+  "A refusal is information for the agent, not a crash."
+ ]
+}

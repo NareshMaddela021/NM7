@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-5-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "graph.add_node(name, fn, retry_policy=RetryPolicy(max_attempts=3, retry_on=TimeoutError)).",
+   "When the tries run out, the node's error is raised from invoke: catch it.",
+   "compile(checkpointer=JsonSaver(\"checkpoint.json\")) saves after every node; config picks the thread_id.",
+   "app.get_state(config).next shows where a run stopped; app.invoke(None, config) carries on.",
+   "Backoff: wait longer after each failure (1s, 2s, 4s ...), but never more than a cap."
+  ],
+  "syntax": [
+   {
+    "code": "retry = RetryPolicy(max_attempts=3, retry_on=TimeoutError)\ngraph.add_node(\"fetch\", fetch, retry_policy=retry)",
+    "note": "Only the errors in retry_on are retried; a ValueError is raised at once."
+   },
+   {
+    "code": "config = {\"configurable\": {\"thread_id\": \"21A01\"}}\nsnapshot = app.get_state(config)\nif snapshot.next:\n    print(\"stopped before\", snapshot.next[0])",
+    "note": "Look at the saved run before deciding to carry on or to start a new one."
+   },
+   {
+    "code": "wait = 1\nfor attempt in range(1, 5):\n    print(\"attempt\", attempt, \"then wait\", wait)\n    wait = min(wait * 2, 10)",
+    "note": "Backoff with a cap: 1, 2, 4, 8 seconds, never more than 10."
+   },
+   {
+    "code": "# Real LangGraph, read only (not run here)\nfrom langgraph.types import RetryPolicy\nfrom langgraph.checkpoint.sqlite import SqliteSaver\n\nbuilder.add_node(\"fetch\", fetch, retry_policy=RetryPolicy(max_attempts=3, initial_interval=1.0, backoff_factor=2.0))\nwith SqliteSaver.from_conn_string(\"checkpoints.db\") as saver:\n    graph = builder.compile(checkpointer=saver)\n    config = {\"configurable\": {\"thread_id\": \"21A01\"}}\n    try:\n        graph.invoke({\"roll\": \"21A01\"}, config)\n    except TimeoutError:\n        graph.invoke(None, config)   # carry on from the failed node",
+    "note": "The same ideas with a database file. LangGraph's RetryPolicy also waits between tries (initial_interval, backoff_factor)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Retrying every error (no retry_on).",
+    "fix": "retry_on=TimeoutError (or your busy error); a bad input fails the same way every time."
+   },
+   {
+    "mistake": "Sending an SMS and then doing more work in the same node.",
+    "fix": "Split it: one node sends, the next one saves. A retry repeats the whole node."
+   },
+   {
+    "mistake": "Calling invoke(state, config) again after a crash.",
+    "fix": "invoke(None, config) carries on; a new state starts over from START."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which error is worth retrying?",
+   "options": [
+    "ValueError: no student with roll number 21A99",
+    "TypeError from a bug in your node",
+    "TimeoutError: the server is busy",
+    "KeyError: 'marks'"
+   ],
+   "answer": 2,
+   "explain": "A busy server may answer next time. The others fail the same way on every try."
+  },
+  {
+   "q": "A node sends an SMS and then saves a record. Saving fails once and the node is retried. What happens?",
+   "options": [
+    "The SMS is sent twice",
+    "Only the save runs again",
+    "The retry is skipped"
+   ],
+   "answer": 0,
+   "explain": "A retry runs the whole node. Keep the SMS in its own node."
+  },
+  {
+   "q": "A run crashed at the notify node, with a checkpointer. How do you carry on?",
+   "options": [
+    "app.invoke(None, config): only notify and what comes after run",
+    "app.invoke({\"roll\": roll}, config) again",
+    "Delete the checkpoint and start over"
+   ],
+   "answer": 0,
+   "explain": "None means: carry on from the saved checkpoint. The finished nodes are not run again."
+  },
+  {
+   "q": "What does a checkpoint hold?",
+   "options": [
+    "Only the final answer",
+    "The state so far and the next node to run, for one thread",
+    "A copy of the graph's code",
+    "The error message"
+   ],
+   "answer": 1,
+   "explain": "With the state and the next node, the run can carry on from the same place later."
+  },
+  {
+   "q": "Why wait longer after each failed try (backoff)?",
+   "options": [
+    "To make the program slower on purpose",
+    "Because max_attempts needs it",
+    "So a busy server gets time to recover, while a cap keeps the total wait short"
+   ],
+   "answer": 2,
+   "explain": "Hammering a busy server keeps it busy. Growing waits give it room; the cap keeps the person from waiting forever."
+  }
+ ]
+}

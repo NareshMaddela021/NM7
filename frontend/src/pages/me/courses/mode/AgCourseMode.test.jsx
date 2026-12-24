@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 // The Agentic AI course in the course mode (/me/courses/ag/...), on the DSA course's screens like the GenAI engineering
 // course (GeCourseMode.test.jsx): Start here with its two videos and no quick check (no "No coding before?" note,
-// nothing to skip), Chapters 1 to 9 with Coding Practice in Python and no Grand Assignment, the sample lesson 3.1
-// written, and a lesson not written yet shows "coming soon".
+// nothing to skip), Chapters 1 to 9 with Coding Practice in Python and no Grand Assignment, every lesson written.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -88,11 +87,13 @@ describe('the Agentic AI course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/ag/ag-1-1?part=practise', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-    await show('/me/courses/ag/ag-9-2?part=assignment', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
+  it('the last lessons are written: 7.1 lists its problems and 9.2 has its assignment', async () => {
+    await show('/me/courses/ag/ag-7-1?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 7.1');
+    expect(host.textContent).toContain("The manager's task list");
+    await show('/me/courses/ag/ag-9-2?part=assignment', 'cm-asg-card');
+    expect(q('cm-asg-open').textContent).toContain('Open the assignment');
+    expect(q('cm-soon')).toBeNull();
   });
 
   it('the sample lesson 3.1: Coding Practice lists its 10 problems and the assignment', async () => {
@@ -110,8 +111,6 @@ describe('the Agentic AI course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/ag/ag-3-2?part=practise', 'cm-soon');
-    expect(host.textContent).toContain('Coding Practice · 3.2');
     expect(checks).toEqual([]);
   });
 });

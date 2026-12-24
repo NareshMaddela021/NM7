@@ -1,0 +1,482 @@
+{
+ "id": "ag-4-2",
+ "course": "ag",
+ "chapter": 4,
+ "n": 2,
+ "title": "Long-term memory with a vector store",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student saves facts in a vector store, finds the relevant ones by meaning, puts them into the prompt, keeps them up to date and saves them between runs.",
+ "words": [
+  {
+   "te": "దీర్ఘకాల జ్ఞాపకం",
+   "en": "long-term memory",
+   "meaning": "Facts an agent keeps across tasks and runs, not only during one task."
+  },
+  {
+   "te": "వెక్టర్ నిల్వ",
+   "en": "vector store",
+   "meaning": "A store of texts with their embeddings that finds the texts closest in meaning to a query."
+  },
+  {
+   "te": "అర్థం ద్వారా వెతకడం",
+   "en": "similarity search",
+   "meaning": "Ranking saved texts by how alike their embeddings are to the query's (cosine similarity)."
+  },
+  {
+   "te": "గుర్తుకు తెచ్చుకోవడం",
+   "en": "recall",
+   "meaning": "Searching memory and putting the best facts into the prompt."
+  },
+  {
+   "te": "పాతబడిన జ్ఞాపకం",
+   "en": "stale memory",
+   "meaning": "A saved fact that is no longer true, like an old bus route; replace it, do not pile up."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Cards you write once and find later",
+   "text": "In June Ravi tells his senior: my bus is route 9. In October he asks which bus to take. She does not replay the whole June chat; she pulls out the one card she wrote. Long-term memory works like that. Short-term history ends with the task, so the agent saves facts in a vector store (memory.py, like GenAI engineering 6.3) and later searches them by meaning.",
+   "program": true,
+   "prompt": [
+    "from memory import VectorStore",
+    "",
+    "store = VectorStore()",
+    "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+    "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+    "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+    "store.add(\"Ravi must pay a library fine of Rs 50\")",
+    "",
+    "hits = store.search(\"Which bus do I take?\", 1)",
+    "print(hits[0][\"text\"], hits[0][\"score\"])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Ravi's bus route is 9 and the bus leaves at 7 am 0.95"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from memory import VectorStore",
+        "",
+        "store = VectorStore()",
+        "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+        "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+        "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+        "store.add(\"Ravi must pay a library fine of Rs 50\")",
+        "",
+        "hits = store.search(\"Which bus do I take?\", 1)",
+        "print(hits[0][\"text\"], hits[0][\"score\"])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ravi's bus route is 9 and the bus leaves at 7 am 0.95"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Search by meaning, best first",
+   "text": "store.add embeds each fact: 9 numbers, one per topic (vectors.py). search embeds the question the same way and ranks the facts by cosine similarity. This question is about the library and fees (fine is a fees word), so the library fine fact comes back with 0.80. The bus, room and lunch facts share no topic with it, so they are left out.",
+   "program": true,
+   "prompt": [
+    "from memory import VectorStore",
+    "from vectors import embed, NAMES",
+    "",
+    "store = VectorStore()",
+    "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+    "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+    "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+    "store.add(\"Ravi must pay a library fine of Rs 50\")",
+    "",
+    "question = \"Is there a fine for the library book?\"",
+    "print(dict(zip(NAMES, embed(question))))",
+    "for hit in store.search(question, 4):",
+    "    print(f\"{hit['score']:.2f} {hit['text']}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "{'fees': 1, 'hostel': 0, 'exams': 0, 'attendance': 0, 'health': 0, 'library': 2, 'time': 0, 'transport': 0, 'food': 0}",
+    "0.80 Ravi must pay a library fine of Rs 50"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from memory import VectorStore",
+        "from vectors import embed, NAMES",
+        "",
+        "store = VectorStore()",
+        "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+        "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+        "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+        "store.add(\"Ravi must pay a library fine of Rs 50\")",
+        "",
+        "question = \"Is there a fine for the library book?\"",
+        "print(dict(zip(NAMES, embed(question))))",
+        "for hit in store.search(question, 4):",
+        "    print(f\"{hit['score']:.2f} {hit['text']}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'fees': 1, 'hostel': 0, 'exams': 0, 'attendance': 0, 'health': 0, 'library': 2, 'time': 0, 'transport': 0, 'food': 0}",
+        "0.80 Ravi must pay a library fine of Rs 50"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A fact the store cannot see",
+   "text": "Ravi's memory also has: Ravi plays chess every Sunday. The practice embedding knows only 9 topics (fees, hostel, exams, attendance, health, library, time, transport, food). Read the code and guess what the search for chess gives.",
+   "program": true,
+   "prompt": [
+    "from memory import VectorStore",
+    "",
+    "store = VectorStore()",
+    "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+    "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+    "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+    "store.add(\"Ravi must pay a library fine of Rs 50\")",
+    "store.add(\"Ravi plays chess every Sunday\")",
+    "",
+    "print(store.search(\"Do I play chess?\", 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "[]"
+   ],
+   "guess": {
+    "question": "What does store.search(\"Do I play chess?\", 2) give?",
+    "options": [
+     "The chess fact, score 1.0",
+     "An empty list",
+     "The two newest facts"
+    ],
+    "answer": 1,
+    "explain": "Chess and Sunday are none of the 9 topics, so the fact and the question are both all zeros: score 0, left out. Real embeddings know far more words, but retrieval can still miss a fact, so check what comes back."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from memory import VectorStore",
+        "",
+        "store = VectorStore()",
+        "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+        "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+        "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+        "store.add(\"Ravi must pay a library fine of Rs 50\")",
+        "store.add(\"Ravi plays chess every Sunday\")",
+        "",
+        "print(store.search(\"Do I play chess?\", 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from memory import VectorStore",
+        "",
+        "store = VectorStore()",
+        "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+        "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+        "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+        "store.add(\"Ravi must pay a library fine of Rs 50\")",
+        "store.add(\"Ravi plays chess every Sunday\")",
+        "",
+        "print(store.search(\"Do I play chess?\", 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Put what you found into the prompt",
+   "text": "Finding a fact is half the job; the model must see it. Search the question, keep the hits with a score of at least 0.5, and add them to the prompt after Remembered:. The practice LLM uses a fact only when it was sent, like a real model.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from memory import VectorStore",
+    "",
+    "store = VectorStore()",
+    "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+    "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+    "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+    "store.add(\"Ravi must pay a library fine of Rs 50\")",
+    "",
+    "question = \"Which bus do I take, and at what time?\"",
+    "found = [h[\"text\"] for h in store.search(question, 2) if h[\"score\"] >= 0.5]",
+    "prompt = question + \" Remembered: \" + \" | \".join(found)",
+    "print(\"Prompt:\", prompt)",
+    "print(json.loads(ask_llm(prompt, [], []))[\"final\"])"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Prompt: Which bus do I take, and at what time? Remembered: Ravi's bus route is 9 and the bus leaves at 7 am",
+    "Route 9, and the bus leaves at 7 am."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from memory import VectorStore",
+        "",
+        "store = VectorStore()",
+        "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+        "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+        "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+        "store.add(\"Ravi must pay a library fine of Rs 50\")",
+        "",
+        "question = \"Which bus do I take, and at what time?\"",
+        "found = [h[\"text\"] for h in store.search(question, 2) if h[\"score\"] >= 0.5]",
+        "prompt = question + \" Remembered: \" + \" | \".join(found)",
+        "print(\"Prompt:\", prompt)",
+        "print(json.loads(ask_llm(prompt, [], []))[\"final\"])"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Prompt: Which bus do I take, and at what time? Remembered: Ravi's bus route is 9 and the bus leaves at 7 am",
+        "Route 9, and the bus leaves at 7 am."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: piling up old facts",
+   "text": "Ravi changes his bus to route 14, and the program just adds the new fact. Now both bus facts are in memory with the same topics, so the same score, and on a tie the older one comes first. The agent would tell Ravi the old route. When a fact changes, replace the old memory (for example by a key like bus) instead of only adding.",
+   "program": true,
+   "prompt": [
+    "from memory import VectorStore",
+    "",
+    "store = VectorStore()",
+    "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+    "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+    "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+    "store.add(\"Ravi must pay a library fine of Rs 50\")",
+    "",
+    "# Ravi says: my bus is now route 14",
+    "store.add(\"Ravi's bus route is 14 and the bus leaves at 8 am\")",
+    "hits = store.search(\"Which bus do I take?\", 2)",
+    "for hit in hits:",
+    "    print(hit[\"score\"], hit[\"text\"])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "0.95 Ravi's bus route is 9 and the bus leaves at 7 am",
+    "0.95 Ravi's bus route is 14 and the bus leaves at 8 am"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from memory import VectorStore",
+        "",
+        "store = VectorStore()",
+        "store.add(\"Ravi's bus route is 9 and the bus leaves at 7 am\")",
+        "store.add(\"Ravi's hostel room is 204 and the warden is Mr Rao\")",
+        "store.add(\"Ravi is vegetarian and eats lunch in the mess\")",
+        "store.add(\"Ravi must pay a library fine of Rs 50\")",
+        "",
+        "# Ravi says: my bus is now route 14",
+        "store.add(\"Ravi's bus route is 14 and the bus leaves at 8 am\")",
+        "hits = store.search(\"Which bus do I take?\", 2)",
+        "for hit in hits:",
+        "    print(hit[\"score\"], hit[\"text\"])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.95 Ravi's bus route is 9 and the bus leaves at 7 am",
+        "0.95 Ravi's bus route is 14 and the bus leaves at 8 am"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Long-term memory with a vector store",
+   "text": "This is long-term memory: facts saved with their embeddings, kept in a file between runs, searched by meaning when a new task comes, and the best few put into the prompt. Short-term memory (4.1) holds this task's steps; long-term memory holds what the agent learned across tasks. Real agents use a vector database like Chroma in place of memory.py.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import os",
+    "from llm import ask_llm",
+    "from memory import VectorStore",
+    "",
+    "store = VectorStore()",
+    "if os.path.exists(\"memory.json\"):",
+    "    store.load(\"memory.json\")",
+    "else:",
+    "    with open(\"facts.txt\", encoding=\"utf-8\") as f:",
+    "        for line in f:",
+    "            if line.strip():",
+    "                store.add(line.strip())",
+    "question = input()",
+    "found = [h[\"text\"] for h in store.search(question, 2) if h[\"score\"] >= 0.5]",
+    "prompt = question + \" Remembered: \" + \" | \".join(found) if found else question",
+    "print(f\"Recalled: {len(found)}\")",
+    "print(\"Answer:\", json.loads(ask_llm(prompt, [], []))[\"final\"])",
+    "store.save(\"memory.json\")",
+    "print(f\"Saved {len(store.items)} memories to memory.json\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Recalled: 1",
+    "Answer: Avoid peanut food in the mess.",
+    "Saved 7 memories to memory.json"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import os",
+        "from llm import ask_llm",
+        "from memory import VectorStore",
+        "",
+        "store = VectorStore()",
+        "if os.path.exists(\"memory.json\"):",
+        "    store.load(\"memory.json\")",
+        "else:",
+        "    with open(\"facts.txt\", encoding=\"utf-8\") as f:",
+        "        for line in f:",
+        "            if line.strip():",
+        "                store.add(line.strip())",
+        "question = input()",
+        "found = [h[\"text\"] for h in store.search(question, 2) if h[\"score\"] >= 0.5]",
+        "prompt = question + \" Remembered: \" + \" | \".join(found) if found else question",
+        "print(f\"Recalled: {len(found)}\")",
+        "print(\"Answer:\", json.loads(ask_llm(prompt, [], []))[\"final\"])",
+        "store.save(\"memory.json\")",
+        "print(f\"Saved {len(store.items)} memories to memory.json\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Recalled: 1",
+        "Answer: Avoid peanut food in the mess.",
+        "Saved 7 memories to memory.json"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Short-term memory ends with the task; long-term memory is a store of facts kept between tasks and runs.",
+  "store.add(text) saves a fact with its embedding; store.search(query, k) finds the closest facts by meaning.",
+  "Keep only good matches (a score cut-off) and put them into the prompt: the model uses only what is sent.",
+  "When a fact changes, replace the old memory instead of adding a second one.",
+  "Save the store to a file and load it next time, so nothing learned is lost."
+ ],
+ "recap": [
+  "Write a fact once, find it later by meaning.",
+  "Found facts help only when they are in the prompt.",
+  "Keep memory true: update by key, save between runs."
+ ]
+}

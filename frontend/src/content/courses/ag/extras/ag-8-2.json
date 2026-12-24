@@ -1,0 +1,101 @@
+{
+ "lesson": "ag-8-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "ScriptedLLM(replies) gives fixed replies in order; pass it to run_agent(goal, llm) instead of a real model.",
+   "A case: goal, replies, expect (answer_has, tools, never, max_steps, calls).",
+   "Trajectory = [s[\"tool\"] for s in trace[\"steps\"]]; compare it as a list, in order.",
+   "Replay: the recorded replies again, then compare the new observations with the old ones.",
+   "Pass rate per case = passing runs / runs of that case; ship only when every case is high enough."
+  ],
+  "syntax": [
+   {
+    "code": "llm = ScriptedLLM([{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}, {\"final\": \"On {obs}.\"}])\ntrace = run_agent(\"When is the Maths exam?\", llm)\n# trace[\"steps\"], trace[\"answer\"], llm.calls",
+    "note": "A scripted LLM makes the run the same every time; {obs} is filled with the tool's real result."
+   },
+   {
+    "code": "got = [s[\"tool\"] for s in trace[\"steps\"]]\nif got != [\"get_timetable\", \"exam_date\"]:\n    problems.append(\"tools were \" + \", \".join(got))",
+    "note": "Lists compare in order and count repeats; sets do not."
+   },
+   {
+    "code": "try:\n    trace = run_agent(goal, ScriptedLLM(replies))\nexcept Exception as e:\n    problems = [f\"crashed ({type(e).__name__}: {e})\"]",
+    "note": "Put try around one case, so a crash is one FAIL line and the other cases still run."
+   },
+   {
+    "code": "rate = round(100 * 4 / 5)\nready = rate >= 80",
+    "note": "4 of 5 runs passed is 80%. Check each case's own rate, not only the total."
+   },
+   {
+    "code": "# read only (not run here): the same tests for pytest, which runs each case and reports each on its own\nimport pytest\n\n@pytest.mark.parametrize(\"case\", CASES, ids=lambda c: c[\"name\"])\ndef test_case(case):\n    trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))\n    assert trace[\"answer\"] is not None\n    assert [s[\"tool\"] for s in trace[\"steps\"]] == case[\"expect\"][\"tools\"]",
+    "note": "Real projects keep agent tests in a test framework and run them on every change."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "One ScriptedLLM for all cases.",
+    "fix": "Make a new one from each case's replies inside the loop."
+   },
+   {
+    "mistake": "Checking only the final answer.",
+    "fix": "Also check the tools in order, the args that matter and the number of steps."
+   },
+   {
+    "mistake": "Shipping after one passing run with a real LLM.",
+    "fix": "Run each case many times and require a pass rate."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why do agent tests use a scripted LLM instead of a real one?",
+   "options": [
+    "Scripted LLMs are smarter",
+    "The run is the same every time, free and fast, so a failure means the code changed",
+    "Real LLMs cannot call tools"
+   ],
+   "answer": 1,
+   "explain": "Fixed replies make each test repeatable. When it fails, you know your agent, tools or data changed, not the model's mood."
+  },
+  {
+   "q": "An agent answers a fee question correctly, but called search_notices three times before fee_calc. What does a trajectory check say?",
+   "options": [
+    "PASS, the answer is right",
+    "It cannot tell",
+    "The test crashed",
+    "FAIL, the tools were not the expected ones"
+   ],
+   "answer": 3,
+   "explain": "A trajectory check compares the path too. A right answer by a wasteful path is a problem to fix."
+  },
+  {
+   "q": "You replay a run recorded last month and step 1's observation is different today. What does that tell you?",
+   "options": [
+    "Something in the tools or their data changed since the recording",
+    "The LLM changed its mind",
+    "The recording is broken"
+   ],
+   "answer": 0,
+   "explain": "In a replay the LLM's replies are the same recorded ones, so a different observation comes from the tools or the data."
+  },
+  {
+   "q": "With a real LLM, a case passed 3 of 5 runs. The team needs 80%. What should they do?",
+   "options": [
+    "Ship, since it passed at least once",
+    "Not ship yet: 60% is below 80%",
+    "Delete the case"
+   ],
+   "answer": 1,
+   "explain": "One pass proves little with a model that varies. 3 of 5 is 60%, below the bar."
+  },
+  {
+   "q": "A case passed on the old agent and fails on the new one. What is it called?",
+   "options": [
+    "A fix",
+    "A replay",
+    "A regression"
+   ],
+   "answer": 2,
+   "explain": "A regression is something that worked before and broke with the change. One is enough to stop a release."
+  }
+ ]
+}

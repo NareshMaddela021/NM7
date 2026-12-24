@@ -1,0 +1,575 @@
+{
+ "id": "ag-5-4",
+ "course": "ag",
+ "chapter": 5,
+ "n": 4,
+ "title": "Retries and checkpoints",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student retries failing nodes only for errors that can pass, saves a checkpoint after every node, and carries on a crashed run from where it stopped.",
+ "words": [
+  {
+   "te": "మళ్లీ ప్రయత్నించడం",
+   "en": "retry",
+   "meaning": "Run a failing node again, a few times, for errors that may pass (busy, timeout)."
+  },
+  {
+   "te": "మళ్లీ ప్రయత్నించే నియమం",
+   "en": "retry policy",
+   "meaning": "How many tries in all (max_attempts) and for which errors (retry_on)."
+  },
+  {
+   "te": "మధ్యలో దాచిన స్థితి",
+   "en": "checkpoint",
+   "meaning": "The state and the next node, saved after every node, so a run can carry on later."
+  },
+  {
+   "te": "క్రాష్ తర్వాత ఆగిన చోట నుంచి కొనసాగించడం",
+   "en": "resume after a crash",
+   "meaning": "invoke(None, config): run again from the saved node, not from START."
+  },
+  {
+   "te": "రెండుసార్లు జరగకూడని పని",
+   "en": "side effect",
+   "meaning": "An action outside the program, like an SMS, that must not repeat on a retry."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A busy counter",
+   "text": "On result day the college server is busy. Kiran's first request times out, but the next one works. A graph node meets the same thing: server.get_marks raises TimeoutError once. With nothing to catch it, the whole run stops at that line, even though asking again would have worked.",
+   "program": true,
+   "prompt": [
+    "import server",
+    "from minigraph import StateGraph, START, END, RetryPolicy",
+    "",
+    "def marks(state):",
+    "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"marks\", marks)",
+    "graph.add_edge(START, \"marks\")",
+    "graph.add_edge(\"marks\", END)",
+    "final = graph.compile().invoke({\"roll\": \"21A01\"})",
+    "print(final[\"marks\"])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Line 5: TimeoutError: the server is busy (get_marks), try again"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import server",
+        "from minigraph import StateGraph, START, END, RetryPolicy",
+        "",
+        "def marks(state):",
+        "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"marks\", marks)",
+        "graph.add_edge(START, \"marks\")",
+        "graph.add_edge(\"marks\", END)",
+        "final = graph.compile().invoke({\"roll\": \"21A01\"})",
+        "print(final[\"marks\"])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 5: TimeoutError: the server is busy (get_marks), try again"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A retry policy on the node",
+   "text": "add_node(\"marks\", marks, retry_policy=RetryPolicy(max_attempts=3)) tells the graph: if this node raises, run it again, up to 3 tries in all. The first call fails, the second works. The node's code did not change; the graph does the retrying. server.calls shows both calls.",
+   "program": true,
+   "prompt": [
+    "import server",
+    "from minigraph import StateGraph, START, END, RetryPolicy",
+    "",
+    "def marks(state):",
+    "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"marks\", marks, retry_policy=RetryPolicy(max_attempts=3))",
+    "graph.add_edge(START, \"marks\")",
+    "graph.add_edge(\"marks\", END)",
+    "final = graph.compile().invoke({\"roll\": \"21A01\"})",
+    "print(final[\"marks\"])",
+    "print(\"Calls:\", server.calls[\"get_marks\"])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "21A01: Maths 78, Physics 64, Python 81",
+    "Calls: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import server",
+        "from minigraph import StateGraph, START, END, RetryPolicy",
+        "",
+        "def marks(state):",
+        "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"marks\", marks, retry_policy=RetryPolicy(max_attempts=3))",
+        "graph.add_edge(START, \"marks\")",
+        "graph.add_edge(\"marks\", END)",
+        "final = graph.compile().invoke({\"roll\": \"21A01\"})",
+        "print(final[\"marks\"])",
+        "print(\"Calls:\", server.calls[\"get_marks\"])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "21A01: Maths 78, Physics 64, Python 81",
+        "Calls: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A wrong roll number",
+   "text": "Now Ravi types a roll number that does not exist. get_marks raises ValueError, and the node still has RetryPolicy(max_attempts=3) with no retry_on. Read the code and guess how many calls reach the server.",
+   "program": true,
+   "prompt": [
+    "import server",
+    "from minigraph import StateGraph, START, END, RetryPolicy",
+    "",
+    "def marks(state):",
+    "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"marks\", marks, retry_policy=RetryPolicy(max_attempts=3))",
+    "graph.add_edge(START, \"marks\")",
+    "graph.add_edge(\"marks\", END)",
+    "try:",
+    "    graph.compile().invoke({\"roll\": \"21A99\"})",
+    "except ValueError as e:",
+    "    print(\"Error:\", e)",
+    "print(\"Calls:\", server.calls[\"get_marks\"])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Error: no student with roll number 21A99",
+    "Calls: 3"
+   ],
+   "guess": {
+    "question": "21A99 does not exist and the policy retries every error. How many calls?",
+    "options": [
+     "1: a ValueError is never retried",
+     "3: every error is retried until max_attempts",
+     "It retries forever"
+    ],
+    "answer": 1,
+    "explain": "Without retry_on, every error is retried, so the same ValueError comes back 3 times. retry_on=TimeoutError would stop after 1 call: retry only errors that can pass."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import server",
+        "from minigraph import StateGraph, START, END, RetryPolicy",
+        "",
+        "def marks(state):",
+        "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"marks\", marks, retry_policy=RetryPolicy(max_attempts=3))",
+        "graph.add_edge(START, \"marks\")",
+        "graph.add_edge(\"marks\", END)",
+        "try:",
+        "    graph.compile().invoke({\"roll\": \"21A99\"})",
+        "except ValueError as e:",
+        "    print(\"Error:\", e)",
+        "print(\"Calls:\", server.calls[\"get_marks\"])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import server",
+        "from minigraph import StateGraph, START, END, RetryPolicy",
+        "",
+        "def marks(state):",
+        "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"marks\", marks, retry_policy=RetryPolicy(max_attempts=3))",
+        "graph.add_edge(START, \"marks\")",
+        "graph.add_edge(\"marks\", END)",
+        "try:",
+        "    graph.compile().invoke({\"roll\": \"21A99\"})",
+        "except ValueError as e:",
+        "    print(\"Error:\", e)",
+        "print(\"Calls:\", server.calls[\"get_marks\"])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Error: no student with roll number 21A99",
+        "Calls: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a retry that sends twice",
+   "text": "Asha's notify node sends the SMS, then saves the result. Saving is busy once, so the retry runs the whole node again, and the parent gets the SMS twice. A retry repeats everything in the node. Put each action that cannot be undone in its own node, with nothing after it that can fail.",
+   "program": true,
+   "prompt": [
+    "import server",
+    "from minigraph import StateGraph, START, END, RetryPolicy",
+    "",
+    "def notify(state):",
+    "    server.send_sms(state[\"roll\"], \"21A01 passed, total 223\")",
+    "    server.save_result(state[\"roll\"], \"pass\")",
+    "    return {\"done\": True}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"notify\", notify, retry_policy=RetryPolicy(max_attempts=3))",
+    "graph.add_edge(START, \"notify\")",
+    "graph.add_edge(\"notify\", END)",
+    "graph.compile().invoke({\"roll\": \"21A01\"})",
+    "for line in server.SMS:",
+    "    print(\"SMS\", line)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "SMS 9000000011: 21A01 passed, total 223",
+    "SMS 9000000011: 21A01 passed, total 223"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import server",
+        "from minigraph import StateGraph, START, END, RetryPolicy",
+        "",
+        "def notify(state):",
+        "    server.send_sms(state[\"roll\"], \"21A01 passed, total 223\")",
+        "    server.save_result(state[\"roll\"], \"pass\")",
+        "    return {\"done\": True}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"notify\", notify, retry_policy=RetryPolicy(max_attempts=3))",
+        "graph.add_edge(START, \"notify\")",
+        "graph.add_edge(\"notify\", END)",
+        "graph.compile().invoke({\"roll\": \"21A01\"})",
+        "for line in server.SMS:",
+        "    print(\"SMS\", line)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SMS 9000000011: 21A01 passed, total 223",
+        "SMS 9000000011: 21A01 passed, total 223"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A checkpoint after every node",
+   "text": "compile(checkpointer=JsonSaver(\"checkpoint.json\")) saves the state and the next node after every node, under a thread_id. send_sms is busy, notify has no retry, so the run crashes; next shows it stopped at notify. stream(None, config) carries on from there: only notify runs, and get_marks was called just once.",
+   "program": true,
+   "prompt": [
+    "import server",
+    "from minigraph import StateGraph, START, END, JsonSaver",
+    "",
+    "def marks(state):",
+    "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+    "",
+    "def grade(state):",
+    "    marks = [int(p.rsplit(\" \", 1)[1]) for p in state[\"marks\"].split(\": \", 1)[1].split(\", \")]",
+    "    return {\"total\": sum(marks)}",
+    "",
+    "def notify(state):",
+    "    return {\"sms\": server.send_sms(state[\"roll\"], f\"Total {state['total']}\")}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"marks\", marks)",
+    "graph.add_node(\"grade\", grade)",
+    "graph.add_node(\"notify\", notify)",
+    "graph.add_edge(START, \"marks\")",
+    "graph.add_edge(\"marks\", \"grade\")",
+    "graph.add_edge(\"grade\", \"notify\")",
+    "graph.add_edge(\"notify\", END)",
+    "app = graph.compile(checkpointer=JsonSaver(\"checkpoint.json\"))",
+    "config = {\"configurable\": {\"thread_id\": \"21A01\"}}",
+    "try:",
+    "    app.invoke({\"roll\": \"21A01\"}, config)",
+    "except TimeoutError as e:",
+    "    print(\"Crashed:\", e)",
+    "    print(\"Next:\", app.get_state(config).next)",
+    "for update in app.stream(None, config):",
+    "    print(\"Ran:\", list(update))",
+    "print(\"get_marks calls:\", server.calls[\"get_marks\"])"
+   ],
+   "newLine": 21,
+   "answer": [
+    "Crashed: the server is busy (send_sms), try again",
+    "Next: ('notify',)",
+    "Ran: ['notify']",
+    "get_marks calls: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import server",
+        "from minigraph import StateGraph, START, END, JsonSaver",
+        "",
+        "def marks(state):",
+        "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+        "",
+        "def grade(state):",
+        "    marks = [int(p.rsplit(\" \", 1)[1]) for p in state[\"marks\"].split(\": \", 1)[1].split(\", \")]",
+        "    return {\"total\": sum(marks)}",
+        "",
+        "def notify(state):",
+        "    return {\"sms\": server.send_sms(state[\"roll\"], f\"Total {state['total']}\")}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"marks\", marks)",
+        "graph.add_node(\"grade\", grade)",
+        "graph.add_node(\"notify\", notify)",
+        "graph.add_edge(START, \"marks\")",
+        "graph.add_edge(\"marks\", \"grade\")",
+        "graph.add_edge(\"grade\", \"notify\")",
+        "graph.add_edge(\"notify\", END)",
+        "app = graph.compile(checkpointer=JsonSaver(\"checkpoint.json\"))",
+        "config = {\"configurable\": {\"thread_id\": \"21A01\"}}",
+        "try:",
+        "    app.invoke({\"roll\": \"21A01\"}, config)",
+        "except TimeoutError as e:",
+        "    print(\"Crashed:\", e)",
+        "    print(\"Next:\", app.get_state(config).next)",
+        "for update in app.stream(None, config):",
+        "    print(\"Ran:\", list(update))",
+        "print(\"get_marks calls:\", server.calls[\"get_marks\"])"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Crashed: the server is busy (send_sms), try again",
+        "Next: ('notify',)",
+        "Ran: ['notify']",
+        "get_marks calls: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Retries and checkpoints",
+   "text": "This is retries and checkpoints. Retries, only for errors that can pass, fix short blips inside one run. When they run out, the checkpoint keeps every finished node, and invoke(None, config) carries on from the one that failed. The file is plain JSON you can open. In real LangGraph: add_node(..., retry_policy=RetryPolicy(...)) and a checkpointer like SqliteSaver or PostgresSaver.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import server",
+    "from minigraph import StateGraph, START, END, RetryPolicy, JsonSaver",
+    "",
+    "def marks(state):",
+    "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+    "",
+    "def grade(state):",
+    "    marks = [int(p.rsplit(\" \", 1)[1]) for p in state[\"marks\"].split(\": \", 1)[1].split(\", \")]",
+    "    return {\"total\": sum(marks)}",
+    "",
+    "def notify(state):",
+    "    return {\"sms\": server.send_sms(state[\"roll\"], f\"Total {state['total']}\")}",
+    "",
+    "retry = RetryPolicy(max_attempts=2, retry_on=TimeoutError)",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"marks\", marks, retry_policy=retry)",
+    "graph.add_node(\"grade\", grade)",
+    "graph.add_node(\"notify\", notify, retry_policy=retry)",
+    "graph.add_edge(START, \"marks\")",
+    "graph.add_edge(\"marks\", \"grade\")",
+    "graph.add_edge(\"grade\", \"notify\")",
+    "graph.add_edge(\"notify\", END)",
+    "app = graph.compile(checkpointer=JsonSaver(\"checkpoint.json\"))",
+    "roll = input()",
+    "config = {\"configurable\": {\"thread_id\": roll}}",
+    "state = {\"roll\": roll}",
+    "for run in range(1, 4):",
+    "    try:",
+    "        app.invoke(state, config)",
+    "        print(f\"Run {run}: finished\")",
+    "        break",
+    "    except TimeoutError:",
+    "        print(f\"Run {run}: stopped at {app.get_state(config).next[0]}\")",
+    "        state = None",
+    "print(json.load(open(\"checkpoint.json\"))[roll][\"values\"])"
+   ],
+   "newLine": 27,
+   "answer": [
+    "Run 1: stopped at notify",
+    "Run 2: finished",
+    "{'roll': '21A01', 'marks': '21A01: Maths 78, Physics 64, Python 81', 'total': 223, 'sms': 'SMS sent to 9000000011'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import server",
+        "from minigraph import StateGraph, START, END, RetryPolicy, JsonSaver",
+        "",
+        "def marks(state):",
+        "    return {\"marks\": server.get_marks(state[\"roll\"])}",
+        "",
+        "def grade(state):",
+        "    marks = [int(p.rsplit(\" \", 1)[1]) for p in state[\"marks\"].split(\": \", 1)[1].split(\", \")]",
+        "    return {\"total\": sum(marks)}",
+        "",
+        "def notify(state):",
+        "    return {\"sms\": server.send_sms(state[\"roll\"], f\"Total {state['total']}\")}",
+        "",
+        "retry = RetryPolicy(max_attempts=2, retry_on=TimeoutError)",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"marks\", marks, retry_policy=retry)",
+        "graph.add_node(\"grade\", grade)",
+        "graph.add_node(\"notify\", notify, retry_policy=retry)",
+        "graph.add_edge(START, \"marks\")",
+        "graph.add_edge(\"marks\", \"grade\")",
+        "graph.add_edge(\"grade\", \"notify\")",
+        "graph.add_edge(\"notify\", END)",
+        "app = graph.compile(checkpointer=JsonSaver(\"checkpoint.json\"))",
+        "roll = input()",
+        "config = {\"configurable\": {\"thread_id\": roll}}",
+        "state = {\"roll\": roll}",
+        "for run in range(1, 4):",
+        "    try:",
+        "        app.invoke(state, config)",
+        "        print(f\"Run {run}: finished\")",
+        "        break",
+        "    except TimeoutError:",
+        "        print(f\"Run {run}: stopped at {app.get_state(config).next[0]}\")",
+        "        state = None",
+        "print(json.load(open(\"checkpoint.json\"))[roll][\"values\"])"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Run 1: stopped at notify",
+        "Run 2: finished",
+        "{'roll': '21A01', 'marks': '21A01: Maths 78, Physics 64, Python 81', 'total': 223, 'sms': 'SMS sent to 9000000011'}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "RetryPolicy(max_attempts=3, retry_on=TimeoutError) on a node retries only errors that can pass.",
+  "A retry runs the whole node again: keep each side effect (SMS, payment) alone in its node.",
+  "A checkpointer saves the state and the next node after every node, per thread_id.",
+  "After a crash, invoke(None, config) carries on from the failed node; finished nodes do not run again.",
+  "Read the checkpoint before starting, so a finished run is never done twice."
+ ],
+ "recap": [
+  "Retries for blips, checkpoints for crashes.",
+  "The node is the unit of retry and of saving.",
+  "Carry on with None; start fresh only when nothing is saved."
+ ]
+}

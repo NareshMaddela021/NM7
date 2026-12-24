@@ -198,7 +198,6 @@ export const FAQ = [
   ['Students', [
     ['Do students pay for internships or projects?', 'No. Students never pay anything. Some internships and projects are unpaid; they are always shown as Unpaid.'],
     [en('faq.seeker.3.q'), en('faq.seeker.3.a')],
-    [en('faq.seeker.2.q'), en('faq.seeker.2.a')],
   ]],
 ];
 

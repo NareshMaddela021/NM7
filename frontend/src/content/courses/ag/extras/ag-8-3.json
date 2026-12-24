@@ -1,0 +1,102 @@
+{
+ "lesson": "ag-8-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "cost = tokens_in / 1000 x in price + tokens_out / 1000 x out price (prices per 1000 tokens).",
+   "Time = clock.now() after - clock.now() before; time the LLM and each tool apart.",
+   "Log line: json.dumps({\"step\", \"tool\", \"llm_ms\", \"tool_ms\", \"tokens_in\", \"tokens_out\", \"cost\", \"ok\"}).",
+   "Reading logs: sums for totals, max with a key for the slowest or costliest step, a dict to group by tool.",
+   "Budget guard: add each call's cost and stop when spent passes the budget; or estimate before calling."
+  ],
+  "syntax": [
+   {
+    "code": "usage = {\"in\": 121, \"out\": 13}\nprice = {\"in\": 0.15, \"out\": 0.6}\ncost = usage[\"in\"] / 1000 * price[\"in\"] + usage[\"out\"] / 1000 * price[\"out\"]",
+    "note": "121 tokens read and 13 written cost about Rs 0.026 at these made-up prices."
+   },
+   {
+    "code": "start = clock.now()\nresult = FUNCTIONS[\"exam_date\"](subject=\"Maths\")\ntook = clock.now() - start",
+    "note": "Read the clock before and after the work, never after only."
+   },
+   {
+    "code": "line = json.dumps({\"step\": 1, \"tool\": None, \"llm_ms\": 640, \"ok\": True})\n# '{\"step\": 1, \"tool\": null, \"llm_ms\": 640, \"ok\": true}'\nrow = json.loads(line)",
+    "note": "json.dumps writes a log line; json.loads reads it back into a dict."
+   },
+   {
+    "code": "slow = max(rows, key=lambda r: r[\"llm_ms\"] + r[\"tool_ms\"])\nstats.setdefault(name, [0, 0])",
+    "note": "max with a key finds the slowest step (the first on a tie); setdefault starts a group."
+   },
+   {
+    "code": "# read only (not run here): LangChain chat models report the tokens of each reply\nreply = model.invoke(messages)\nusage = reply.usage_metadata  # like {\"input_tokens\": 121, \"output_tokens\": 13, \"total_tokens\": 134}\ncost = usage[\"input_tokens\"] / 1000 * PRICE_IN + usage[\"output_tokens\"] / 1000 * PRICE_OUT\nlogger.info(json.dumps({\"step\": step, \"tokens\": usage[\"total_tokens\"], \"cost\": round(cost, 4)}))",
+    "note": "Real libraries give the same numbers; you still add them up, log them and guard the budget."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Multiplying tokens by a price per 1000 tokens.",
+    "fix": "Divide the tokens by 1000 first."
+   },
+   {
+    "mistake": "print(log) for log lines.",
+    "fix": "print(json.dumps(log)) so the line is real JSON."
+   },
+   {
+    "mistake": "Checking the budget only after the run.",
+    "fix": "Check it on every step, before the next tool or call."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A call read 2000 tokens and wrote 100. Prices: in Rs 0.15, out Rs 0.6 per 1000 tokens. What did it cost?",
+   "options": [
+    "Rs 0.36",
+    "Rs 360",
+    "Rs 0.30",
+    "Rs 0.06"
+   ],
+   "answer": 0,
+   "explain": "2000 / 1000 x 0.15 = 0.30, plus 100 / 1000 x 0.6 = 0.06: Rs 0.36."
+  },
+  {
+   "q": "A step's LLM call took 700 ms and its search took 1500 ms. What should you speed up first?",
+   "options": [
+    "The LLM call",
+    "The search tool",
+    "Neither: 2200 ms is fast"
+   ],
+   "answer": 1,
+   "explain": "Measure, then fix the biggest part. Here the tool takes twice as long as the model."
+  },
+  {
+   "q": "Why write log lines with json.dumps instead of print(dict)?",
+   "options": [
+    "json.dumps is faster",
+    "print cannot show dicts",
+    "It writes real JSON that a program can read back",
+    "To hide the data"
+   ],
+   "answer": 2,
+   "explain": "print(dict) gives single quotes, True and None, which is not JSON. json.dumps gives lines json.loads can read."
+  },
+  {
+   "q": "A stuck agent keeps calling search_notices. What stops it from spending too much?",
+   "options": [
+    "A log line for each step",
+    "A budget guard inside the loop",
+    "Reading the log the next day"
+   ],
+   "answer": 1,
+   "explain": "Logs tell you afterwards what happened. Only a guard that checks the money on every step stops the run while it happens."
+  },
+  {
+   "q": "When is a budget guard checked?",
+   "options": [
+    "Once, after the run ends",
+    "Only when there is an error",
+    "On every step, before the next tool or LLM call"
+   ],
+   "answer": 2,
+   "explain": "After the run, the money is already spent. The guard must run on every step."
+  }
+ ]
+}

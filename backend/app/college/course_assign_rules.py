@@ -49,6 +49,7 @@ COURSE_NAMES = {
     "ge": "GenAI engineering",
     "ag": "Agentic AI",
     "pm": "AI product management",
+    "da": "Data analysis",
     "st": "Statistics",
     "aptitude": "Aptitude",
     "excel": "Excel",

@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Default: one agent with a short list of well described tools.",
+   "Team calls = manager calls + every worker's steps; one agent often needs about half.",
+   "Cost = calls x price; time = calls x seconds (one by one); chance = p ** failure points.",
+   "Parallel time = (manager + slowest worker) x seconds; the calls stay the same.",
+   "Choose a team for: more answers, more than about 8 tools, separate data, parallel work, an independent review."
+  ],
+  "syntax": [
+   {
+    "code": "calls, price, seconds, p = 6, 0.5, 1.5, 0.97\nprint(calls * price, calls * seconds, round(p ** calls * 100, 1))",
+    "note": "Calls into rupees, seconds and the chance of a clean run. It prints 3.0 9.0 83.3."
+   },
+   {
+    "code": "manager, workers, seconds = 2, [3, 4, 3], 2\nprint((manager + sum(workers)) * seconds, (manager + max(workers)) * seconds)",
+    "note": "One by one against at the same time: 24 and 12 seconds. Still 12 calls either way."
+   },
+   {
+    "code": "count = {}\nfor name in [\"search\", \"renew\", \"search\"]:\n    count[name] = count.get(name, 0) + 1\nprint([n for n in count if count[n] > 1])",
+    "note": "Find tool names that clash before merging workers into one agent. It prints ['search']."
+   },
+   {
+    "code": "# One agent with every tool in LangGraph, read only (not run here)\nfrom langgraph.prebuilt import create_react_agent\nagent = create_react_agent(model, tools=[fee_calc, exam_date, get_timetable, search_notices])\nresult = agent.invoke({\"messages\": [(\"user\", \"BTech fee with hostel and the Maths exam date?\")]})",
+    "note": "The single-agent design in a framework: one ready agent loop with all the tools. Try this before building a supervisor and workers."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Building a team because it sounds more powerful.",
+    "fix": "Measure one agent first; add agents only when the numbers or a clear reason say so."
+   },
+   {
+    "mistake": "Thinking parallel workers make a team cheaper.",
+    "fix": "They save waiting time only; every worker's calls are still paid for."
+   },
+   {
+    "mistake": "Joining workers' tools when two share a name.",
+    "fix": "Rename the clashing tools (library_search, notices_search) and say which is which in the descriptions."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A goal needs two look-ups. One agent makes 3 calls; a manager with two workers makes 6. Both answer correctly. Which design should the college use?",
+   "options": [
+    "The team: more agents check more",
+    "Either: calls do not matter",
+    "One agent: same answer, half the calls, cost and time"
+   ],
+   "answer": 2,
+   "explain": "The team's extra calls bought nothing here. Answers first, then calls: one agent wins."
+  },
+  {
+   "q": "Each call works 97% of the time. About how often does a run of 8 calls work with no failure?",
+   "options": [
+    "78%",
+    "97%",
+    "92%",
+    "8%"
+   ],
+   "answer": 0,
+   "explain": "0.97 ** 8 is about 0.78. Chances multiply, so more calls and handoffs mean more ways to fail."
+  },
+  {
+   "q": "Four independent workers run at the same time. What changes compared with running them one by one?",
+   "options": [
+    "The number of calls goes down",
+    "The waiting time goes down; the calls stay the same",
+    "Nothing at all"
+   ],
+   "answer": 1,
+   "explain": "Parallel saves time: the team waits only for its slowest worker. Every worker's calls are still made and paid for."
+  },
+  {
+   "q": "Which of these is a good reason to use a team instead of one agent?",
+   "options": [
+    "The goal needs two tools",
+    "The team sounds smarter",
+    "Every agent should have one tool",
+    "The writer's notice must be checked by someone other than the writer"
+   ],
+   "answer": 3,
+   "explain": "An independent review is a job one agent cannot do for itself. Two tools fit one agent easily."
+  },
+  {
+   "q": "You merge the library and notices workers into one agent. Both have a tool called search. What should you do?",
+   "options": [
+    "Keep both as search",
+    "Rename them, like library_search and notices_search, with clear descriptions",
+    "Drop one of them"
+   ],
+   "answer": 1,
+   "explain": "Tool names must be unique, or the program runs the wrong function. Clear names and descriptions let the LLM pick the right one."
+  }
+ ]
+}

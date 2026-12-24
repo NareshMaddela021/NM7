@@ -150,7 +150,7 @@ def compare(expected, got):
 
 def harness():
     text = HARNESS_JS.read_text(encoding="utf-8")
-    m = re.search(r"String\.raw`(.*?)`;", text, re.S)
+    m = re.search(r"HARNESS_STDIO = String\.raw`(.*?)`;", text, re.S)  # the harness, not PACKAGE_SETUP above it
     if not m:
         raise SystemExit(f"could not read the harness from {HARNESS_JS}")
     return m.group(1)

@@ -1,0 +1,516 @@
+{
+ "id": "ag-6-3",
+ "course": "ag",
+ "chapter": 6,
+ "n": 3,
+ "title": "Building a small MCP server",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a small MCP server: tools registered with a decorator, inputSchema from type hints, replies to initialize, tools/list and tools/call, and proper JSON-RPC errors.",
+ "words": [
+  {
+   "te": "నమోదు చేసే డెకరేటర్",
+   "en": "decorator",
+   "meaning": "A function written as @name above a def; it gets that function, can record it, and gives it back."
+  },
+  {
+   "te": "టైప్ సూచన",
+   "en": "type hint",
+   "meaning": "The : str or : int after a parameter; a server turns it into the inputSchema type."
+  },
+  {
+   "te": "ఇన్‌పుట్ నియమాల పట్టిక",
+   "en": "inputSchema",
+   "meaning": "The JSON Schema of a tool's arguments: properties with types, and the required names."
+  },
+  {
+   "te": "తప్పు సంకేత సంఖ్య",
+   "en": "error code",
+   "meaning": "The number in a JSON-RPC error: -32700, -32600, -32601 or -32602, the same on every server."
+  },
+  {
+   "te": "లైన్ల ద్వారా మాటలు",
+   "en": "stdio transport",
+   "meaning": "Messages as lines of text: the server reads requests from input and prints replies."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A counter that answers slips",
+   "text": "Kiran works the canteen counter. Each slip that comes in has a token number; he reads it, does the job, and hands back an answer with the same token. A stdio MCP server is that counter: it reads one JSON-RPC message per line, works out the reply, and prints one reply line with the same id. This one knows only ping; any other method gets error -32601, Method not found. Every server you build in this lesson grows from this loop.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import sys",
+    "",
+    "for line in sys.stdin:",
+    "    msg = json.loads(line)",
+    "    reply = {\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"]}",
+    "    if msg[\"method\"] == \"ping\":",
+    "        reply[\"result\"] = {}",
+    "    else:",
+    "        reply[\"error\"] = {\"code\": -32601, \"message\": \"Method not found: \" + msg[\"method\"]}",
+    "    print(json.dumps(reply))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {}}",
+    "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32601, \"message\": \"Method not found: tools/list\"}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import sys",
+        "",
+        "for line in sys.stdin:",
+        "    msg = json.loads(line)",
+        "    reply = {\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"]}",
+        "    if msg[\"method\"] == \"ping\":",
+        "        reply[\"result\"] = {}",
+        "    else:",
+        "        reply[\"error\"] = {\"code\": -32601, \"message\": \"Method not found: \" + msg[\"method\"]}",
+        "    print(json.dumps(reply))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {}}",
+        "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32601, \"message\": \"Method not found: tools/list\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A decorator registers a tool",
+   "text": "A server needs to know its tools by name. A decorator does it: @tool above def exams runs tool(exams), which stores the function in TOOLS under its name and gives it back unchanged, so exams still works as a normal function. params_of(exams) (minimcp.py) reads the parameters and their type hints: subject is a str, and it is required. That is all a server needs to build the inputSchema for tools/list.",
+   "program": true,
+   "prompt": [
+    "from minimcp import params_of",
+    "from tools import exam_date",
+    "",
+    "TOOLS = {}",
+    "",
+    "def tool(fn):",
+    "    TOOLS[fn.__name__] = fn",
+    "    return fn",
+    "",
+    "@tool",
+    "def exams(subject: str) -> str:",
+    "    \"\"\"The exam date of one subject.\"\"\"",
+    "    return exam_date(subject)",
+    "",
+    "print(list(TOOLS))",
+    "print(params_of(exams))",
+    "print(exams(\"Maths\"))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "['exams']",
+    "[{'name': 'subject', 'type': <class 'str'>, 'required': True}]",
+    "Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minimcp import params_of",
+        "from tools import exam_date",
+        "",
+        "TOOLS = {}",
+        "",
+        "def tool(fn):",
+        "    TOOLS[fn.__name__] = fn",
+        "    return fn",
+        "",
+        "@tool",
+        "def exams(subject: str) -> str:",
+        "    \"\"\"The exam date of one subject.\"\"\"",
+        "    return exam_date(subject)",
+        "",
+        "print(list(TOOLS))",
+        "print(params_of(exams))",
+        "print(exams(\"Maths\"))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['exams']",
+        "[{'name': 'subject', 'type': <class 'str'>, 'required': True}]",
+        "Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Answer tools/call",
+   "text": "For tools/call the server looks the tool up by name and runs it with the arguments. Its text goes into a content item with isError false. If the tool raises ValueError, as exam_date does for a subject with no exam, the server does not crash: the error message goes into the content with isError true, so the client's agent can tell the LLM.",
+   "program": true,
+   "prompt": [
+    "# imports, TOOLS, tool() and exams as before",
+    "for line in sys.stdin:",
+    "    msg = json.loads(line)",
+    "    name, args = msg[\"params\"][\"name\"], msg[\"params\"][\"arguments\"]",
+    "    try:",
+    "        text, failed = TOOLS[name](**args), False",
+    "    except ValueError as e:",
+    "        text, failed = str(e), True",
+    "    result = {\"content\": [{\"type\": \"text\", \"text\": text}], \"isError\": failed}",
+    "    print(json.dumps({\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"], \"result\": result}))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Python exam: 14 March\"}], \"isError\": false}}",
+    "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"no exam found for Biology\"}], \"isError\": true}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# imports, TOOLS, tool() and exams as before",
+        "for line in sys.stdin:",
+        "    msg = json.loads(line)",
+        "    name, args = msg[\"params\"][\"name\"], msg[\"params\"][\"arguments\"]",
+        "    try:",
+        "        text, failed = TOOLS[name](**args), False",
+        "    except ValueError as e:",
+        "        text, failed = str(e), True",
+        "    result = {\"content\": [{\"type\": \"text\", \"text\": text}], \"isError\": failed}",
+        "    print(json.dumps({\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"], \"result\": result}))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Python exam: 14 March\"}], \"isError\": false}}",
+        "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"no exam found for Biology\"}], \"isError\": true}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "hostel is the text no",
+   "text": "Now add fees, with hostel: bool. A client sends hostel as the text no instead of false. This server has no argument check yet. Read fee_calc's rule in tools.py: if hostel is true, add the hostel fee. Guess the reply.",
+   "program": true,
+   "prompt": [
+    "# imports, TOOLS, tool() and the tools/call loop as before",
+    "@tool",
+    "def fees(course: str, hostel: bool = False) -> str:",
+    "    \"\"\"Total fee for one year of a course.\"\"\"",
+    "    return fee_calc(course, hostel)",
+    ""
+   ],
+   "newLine": 2,
+   "answer": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"BTech fee with hostel: Rs 145000\"}], \"isError\": false}}"
+   ],
+   "guess": {
+    "question": "fees is called with hostel = \"no\". What comes back?",
+    "options": [
+     "An error: hostel must be boolean",
+     "The fee without hostel",
+     "The fee with hostel, a wrong answer with no error"
+    ],
+    "answer": 2,
+    "explain": "In Python any non-empty text is true, even \"no\". With no check against the schema, the tool quietly gives a wrong fee. So a server checks the arguments first and replies -32602 Invalid params: hostel must be boolean."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# imports, TOOLS, tool() and the tools/call loop as before",
+        "@tool",
+        "def fees(course: str, hostel: bool = False) -> str:",
+        "    \"\"\"Total fee for one year of a course.\"\"\"",
+        "    return fee_calc(course, hostel)",
+        ""
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# imports, TOOLS, tool() and the tools/call loop as before",
+        "@tool",
+        "def fees(course: str, hostel: bool = False) -> str:",
+        "    \"\"\"Total fee for one year of a course.\"\"\"",
+        "    return fee_calc(course, hostel)",
+        ""
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"BTech fee with hostel: Rs 145000\"}], \"isError\": false}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the decorator forgets return",
+   "text": "Priya's tool() stores the function but does not give it back. @tool means exams = tool(exams), so exams becomes None. TOOLS still has the function, so the server seems fine, but any code that calls exams directly crashes, and in a bigger server the tests that use it break. A decorator must always return the function (or a function to use in its place).",
+   "program": true,
+   "prompt": [
+    "from tools import exam_date",
+    "",
+    "TOOLS = {}",
+    "",
+    "def tool(fn):",
+    "    TOOLS[fn.__name__] = fn",
+    "",
+    "@tool",
+    "def exams(subject: str) -> str:",
+    "    \"\"\"The exam date of one subject.\"\"\"",
+    "    return exam_date(subject)",
+    "",
+    "print(list(TOOLS))",
+    "print(exams(\"Maths\"))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "['exams']",
+    "Line 14: TypeError: 'NoneType' object is not callable"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from tools import exam_date",
+        "",
+        "TOOLS = {}",
+        "",
+        "def tool(fn):",
+        "    TOOLS[fn.__name__] = fn",
+        "",
+        "@tool",
+        "def exams(subject: str) -> str:",
+        "    \"\"\"The exam date of one subject.\"\"\"",
+        "    return exam_date(subject)",
+        "",
+        "print(list(TOOLS))",
+        "print(exams(\"Maths\"))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['exams']",
+        "Line 14: TypeError: 'NoneType' object is not callable"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A small MCP server",
+   "text": "This is an MCP server in under 40 lines: a Server with a tool() decorator, an inputSchema built from type hints, and handle(text) for initialize, tools/list and tools/call. The full one (6.3.9) adds checks and every error code. Because handle takes and gives JSON text, the minimcp Client works with it, just as a real client talks to a real server. With the MCP SDK, FastMCP does all of handle for you: @mcp.tool() and mcp.run().",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minimcp import Client, params_of",
+    "from tools import exam_date",
+    "",
+    "TYPES = {str: \"string\", int: \"integer\", float: \"number\", bool: \"boolean\"}",
+    "",
+    "class Server:",
+    "    def __init__(self, name):",
+    "        self.name, self.tools = name, {}",
+    "    def tool(self):",
+    "        def register(fn):",
+    "            self.tools[fn.__name__] = fn",
+    "            return fn",
+    "        return register",
+    "    def handle(self, text):",
+    "        msg = json.loads(text)",
+    "        if \"id\" not in msg:",
+    "            return None",
+    "        m, p, out = msg[\"method\"], msg.get(\"params\", {}), {\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"]}",
+    "        if m == \"initialize\":",
+    "            out[\"result\"] = {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": self.name, \"version\": \"1.0.0\"}}",
+    "        elif m == \"tools/list\":",
+    "            out[\"result\"] = {\"tools\": [{\"name\": n, \"description\": f.__doc__, \"inputSchema\": {\"type\": \"object\", \"properties\": {x[\"name\"]: {\"type\": TYPES[x[\"type\"]]} for x in params_of(f)}, \"required\": [x[\"name\"] for x in params_of(f) if x[\"required\"]]}} for n, f in self.tools.items()]}",
+    "        elif m == \"tools/call\" and p[\"name\"] in self.tools:",
+    "            out[\"result\"] = {\"content\": [{\"type\": \"text\", \"text\": self.tools[p[\"name\"]](**p[\"arguments\"])}], \"isError\": False}",
+    "        else:",
+    "            out[\"error\"] = {\"code\": -32601, \"message\": f\"Method not found: {m}\"}",
+    "        return json.dumps(out)",
+    "",
+    "server = Server(\"campus-helpdesk\")",
+    "",
+    "@server.tool()",
+    "def exams(subject: str) -> str:",
+    "    \"\"\"The exam date of one subject.\"\"\"",
+    "    return exam_date(subject)",
+    "",
+    "client = Client(server)",
+    "print(client.initialize()[\"serverInfo\"])",
+    "print(client.list_tools())",
+    "print(client.call_tool(\"exams\", {\"subject\": input()}))"
+   ],
+   "newLine": 31,
+   "answer": [
+    "{'name': 'campus-helpdesk', 'version': '1.0.0'}",
+    "[{'name': 'exams', 'description': 'The exam date of one subject.', 'inputSchema': {'type': 'object', 'properties': {'subject': {'type': 'string'}}, 'required': ['subject']}}]",
+    "{'content': [{'type': 'text', 'text': 'Physics exam: 12 March'}], 'isError': False}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import Client, params_of",
+        "from tools import exam_date",
+        "",
+        "TYPES = {str: \"string\", int: \"integer\", float: \"number\", bool: \"boolean\"}",
+        "",
+        "class Server:",
+        "    def __init__(self, name):",
+        "        self.name, self.tools = name, {}",
+        "    def tool(self):",
+        "        def register(fn):",
+        "            self.tools[fn.__name__] = fn",
+        "            return fn",
+        "        return register",
+        "    def handle(self, text):",
+        "        msg = json.loads(text)",
+        "        if \"id\" not in msg:",
+        "            return None",
+        "        m, p, out = msg[\"method\"], msg.get(\"params\", {}), {\"jsonrpc\": \"2.0\", \"id\": msg[\"id\"]}",
+        "        if m == \"initialize\":",
+        "            out[\"result\"] = {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": self.name, \"version\": \"1.0.0\"}}",
+        "        elif m == \"tools/list\":",
+        "            out[\"result\"] = {\"tools\": [{\"name\": n, \"description\": f.__doc__, \"inputSchema\": {\"type\": \"object\", \"properties\": {x[\"name\"]: {\"type\": TYPES[x[\"type\"]]} for x in params_of(f)}, \"required\": [x[\"name\"] for x in params_of(f) if x[\"required\"]]}} for n, f in self.tools.items()]}",
+        "        elif m == \"tools/call\" and p[\"name\"] in self.tools:",
+        "            out[\"result\"] = {\"content\": [{\"type\": \"text\", \"text\": self.tools[p[\"name\"]](**p[\"arguments\"])}], \"isError\": False}",
+        "        else:",
+        "            out[\"error\"] = {\"code\": -32601, \"message\": f\"Method not found: {m}\"}",
+        "        return json.dumps(out)",
+        "",
+        "server = Server(\"campus-helpdesk\")",
+        "",
+        "@server.tool()",
+        "def exams(subject: str) -> str:",
+        "    \"\"\"The exam date of one subject.\"\"\"",
+        "    return exam_date(subject)",
+        "",
+        "client = Client(server)",
+        "print(client.initialize()[\"serverInfo\"])",
+        "print(client.list_tools())",
+        "print(client.call_tool(\"exams\", {\"subject\": input()}))"
+       ],
+       "cur": 31
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'name': 'campus-helpdesk', 'version': '1.0.0'}",
+        "[{'name': 'exams', 'description': 'The exam date of one subject.', 'inputSchema': {'type': 'object', 'properties': {'subject': {'type': 'string'}}, 'required': ['subject']}}]",
+        "{'content': [{'type': 'text', 'text': 'Physics exam: 12 March'}], 'isError': False}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A stdio server reads one JSON message per line and prints one reply line with the same id.",
+  "A decorator registers each tool; its name, docstring and type hints become the tool's name, description and inputSchema.",
+  "tools/call: unknown tool or bad arguments are errors (-32602); a tool's own ValueError is a result with isError true.",
+  "Notifications get no reply; unknown methods get -32601; broken lines get -32700 or -32600.",
+  "Check arguments against the schema before running a tool: Python will not stop hostel = \"no\"."
+ ],
+ "recap": [
+  "Server = decorator for tools + handle(text) for messages.",
+  "Build replies in one place, so jsonrpc and the id are always right.",
+  "Any MCP client, yours or a real host, can now use your tools."
+ ]
+}
