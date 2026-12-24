@@ -69,7 +69,8 @@ export const JS_STORE = createLocalStore('nm7-jscourse-v1'); // the JavaScript c
 export const PE_STORE = createLocalStore('nm7-pecourse-v1'); // the Prompt engineering course
 export const GE_STORE = createLocalStore('nm7-gecourse-v1'); // the GenAI engineering course
 export const AG_STORE = createLocalStore('nm7-agcourse-v1'); // the Agentic AI course
-const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE, ge: GE_STORE, ag: AG_STORE };
+export const PM_STORE = createLocalStore('nm7-pmcourse-v1'); // the AI product management course
+const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE, ge: GE_STORE, ag: AG_STORE, pm: PM_STORE };
 export const storeOf = (courseId) => STORES[courseId] || SQL;
 
 /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */

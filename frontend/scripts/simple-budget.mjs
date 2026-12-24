@@ -72,7 +72,9 @@ export const LESSON_BUDGET = 94 * 1024;
 export const EXCEL_BUDGET = 22 * 1024;
 // the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
 // /me layout and the course words that every /me page and lesson share)
-export const COURSE_PAGE_BUDGET = 101 * 1024;
+// 24 Dec 2026: 103 KB for AI product management with GenAI engineering and Agentic AI (the three courses' titles,
+// chapters and card words on the Courses list and the course menu; measured 101.7 KB with all three)
+export const COURSE_PAGE_BUDGET = 103 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {
