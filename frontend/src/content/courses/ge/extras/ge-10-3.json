@@ -1,0 +1,101 @@
+{
+ "lesson": "ge-10-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Output tokens often cost several times input tokens; long answers are the costly part.",
+   "Cache order: make the key, look in the cache, call only on a miss, save only a good reply.",
+   "A time to live (TTL) makes cached answers expire: short for notices, long for definitions.",
+   "Log every request: time, model, tokens, cost, cache hit or miss, ms, status.",
+   "Watch four numbers: cost per answer, hit rate, error rate and the slowest requests."
+  ],
+  "syntax": [
+   {
+    "code": "def request_cost(tokens_in, tokens_out, price):\n    return tokens_in / 1000 * price[\"in\"] + tokens_out / 1000 * price[\"out\"]\n\nprint(f\"{request_cost(500, 100, {'in': 0.15, 'out': 0.6}):.4f}\")   # 0.1350",
+    "note": "Two prices per 1000 tokens: one for what you send, one for what comes back."
+   },
+   {
+    "code": "def cache_key(question):\n    return \" \".join(question.lower().split()).rstrip(\"?.!\")\n\nprint(cache_key(\"  What is  a JOIN?? \"))   # what is a join",
+    "note": "Make every way of typing one question give the same key."
+   },
+   {
+    "code": "import time\n\nstarted = time.time()\n# ... the LLM call ...\nms = round((time.time() - started) * 1000)\nline = f\"model=mini-chat in=31 out=12 cost=0.0119 cache=miss ms={ms} status=200\"\nwith open(\"app_log.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(line + \"\\n\")",
+    "note": "Time each call and append one key=value line. Mode \"a\" adds to the end of the file."
+   },
+   {
+    "code": "line = \"model=pro-chat cost=1.1100 ms=2900 status=200\"\nfields = dict(part.split(\"=\", 1) for part in line.split())\nprint(float(fields[\"cost\"]), int(fields[\"ms\"]))   # 1.11 2900",
+    "note": "Reading a log line back: split on spaces, then each part on the first =. The values are text; convert them."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using the question exactly as typed as the cache key.",
+    "fix": "Normalise it: lowercase, single spaces, no ?.! at the end."
+   },
+   {
+    "mistake": "Saving an error reply in the cache.",
+    "fix": "Save only good answers; on an error, return the error but cache nothing."
+   },
+   {
+    "mistake": "Opening the log with \"w\" for every line.",
+    "fix": "Use \"a\" (append), or the file keeps only the last line."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "mini-chat costs Rs 0.15 per 1000 input tokens and Rs 0.6 per 1000 output tokens. A request has 1000 input and 500 output tokens. What does it cost?",
+   "options": [
+    "Rs 0.75",
+    "Rs 0.45",
+    "Rs 0.225",
+    "Rs 0.30"
+   ],
+   "answer": 1,
+   "explain": "1000 / 1000 x 0.15 + 500 / 1000 x 0.6 = 0.15 + 0.30 = Rs 0.45."
+  },
+  {
+   "q": "Which cache key makes What is a JOIN? and what is a join hit the same entry?",
+   "options": [
+    "The question as typed",
+    "The first word of the question",
+    "\" \".join(q.lower().split()).rstrip(\"?.!\")",
+    "len(q)"
+   ],
+   "answer": 2,
+   "explain": "Lowercase, single spaces and no end punctuation turn both into what is a join. The first word or the length would mix up different questions."
+  },
+  {
+   "q": "In one day the bot had 200 requests and 150 were answered from the cache. What is the hit rate?",
+   "options": [
+    "75 percent",
+    "150 percent",
+    "25 percent",
+    "300 percent"
+   ],
+   "answer": 0,
+   "explain": "Hits divided by all requests: 150 / 200 = 0.75, so 75 percent."
+  },
+  {
+   "q": "The provider was busy and one call failed. What should the cache keep for that question?",
+   "options": [
+    "The error message, so the next student knows",
+    "Nothing",
+    "An empty answer",
+    "The answer to the last question"
+   ],
+   "answer": 1,
+   "explain": "Cache only good answers. A cached error would be served to every later student even after the provider is fine again."
+  },
+  {
+   "q": "Your log shows 2 requests at 30000 ms with status 504, and all hits at under 10 ms. What do the 504 lines tell you?",
+   "options": [
+    "The cache is too small",
+    "The prompts are too short",
+    "Hits are too slow",
+    "Calls to the provider timed out; retries or a fallback model may help"
+   ],
+   "answer": 3,
+   "explain": "504 with a long time means the call timed out. Retries (2.4) or a second model help; the cache is working fine."
+  }
+ ]
+}

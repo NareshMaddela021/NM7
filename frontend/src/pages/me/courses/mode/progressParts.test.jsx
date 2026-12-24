@@ -138,6 +138,10 @@ describe('E16: the MCQ reveals answers only after a pass or 3 attempts', () => {
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/jscourse/start/js-start-check.json')).toBe(true);
     // and the Prompt engineering course's lesson MCQs (it has no quick check)
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/pe/extras/pe-2-1.json')).toBe(true);
+    // and the GenAI engineering course's (no quick check either)
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/ge/extras/ge-7-2.json')).toBe(true);
+    // and the Agentic AI course's
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/ag/extras/ag-3-1.json')).toBe(true);
     // and the AI product management course's (no quick check either)
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/pm/extras/pm-3-2.json')).toBe(true);
     const check = JSON.parse(withoutQuizKey(readFileSync(join(dir, '../../../dsacourse/start/dsa-start-check.json'), 'utf8')));

@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Row = id + document + metadata + vector. Ids are unique.",
+   "add (new ids only), upsert (add or replace), get (by id or filter), delete (by id), count.",
+   "query(query_texts=[q], n_results=k, where={...}) gives dict of lists of lists: take [0] for the first question.",
+   "Distances: smaller is closer; similarity = 1 - distance for cosine distance.",
+   "Filter before ranking; keep a cut-off on similarity so poor matches are not shown."
+  ],
+  "syntax": [
+   {
+    "code": "# Chroma, read only (not run here)\nimport chromadb\n\nclient = chromadb.PersistentClient(path=\"db\")   # kept on disk\ncol = client.get_or_create_collection(\"notices\", metadata={\"hnsw:space\": \"cosine\"})\ncol.add(ids=[\"n1\"], documents=[\"The hostel gate closes at 9 pm.\"], metadatas=[{\"source\": \"hostel\"}])\nres = col.query(query_texts=[\"Gate time?\"], n_results=2, where={\"source\": \"hostel\"})",
+    "note": "The real Chroma calls match minichroma.py. PersistentClient keeps the data in a folder, so a restart does not embed everything again."
+   },
+   {
+    "code": "res = collection.query(query_texts=[question], n_results=3)\nfor row_id, doc, dist in zip(res[\"ids\"][0], res[\"documents\"][0], res[\"distances\"][0]):\n    print(row_id, round(1 - dist, 3), doc)",
+    "note": "Read the first inner list of each key together with zip; 1 - dist is the similarity."
+   },
+   {
+    "code": "if collection.get(ids=[row_id])[\"ids\"]:\n    collection.delete(ids=[row_id])\nelse:\n    print(\"no row\", row_id)",
+    "note": "get gives empty lists for a missing id: check before you use [0]."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using add with an id that exists to change a notice.",
+    "fix": "Use upsert; add refuses repeats, and a new id would leave the old text searchable."
+   },
+   {
+    "mistake": "Looping over res[\"documents\"] without [0].",
+    "fix": "The outer list is one entry per question; take res[\"documents\"][0]."
+   },
+   {
+    "mistake": "Filtering after taking the top k.",
+    "fix": "Pass where to the query (or filter first in your own store), then rank."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a vector database keep for each row?",
+   "options": [
+    "Only the vector",
+    "An id, the document, its metadata and its vector",
+    "Only the text",
+    "The question and the answer"
+   ],
+   "answer": 1,
+   "explain": "The id finds the row, the document is shown or sent on, metadata is used for filters and sources, and the vector is used for search."
+  },
+  {
+   "q": "The fee notice with id n4 changed. Which call is right?",
+   "options": [
+    "add(ids=[\"n4\"], ...)",
+    "upsert(ids=[\"n4\"], ...)",
+    "add(ids=[\"n4-new\"], ...)"
+   ],
+   "answer": 1,
+   "explain": "upsert replaces the row with that id. add refuses an existing id, and a new id leaves the old notice in the search."
+  },
+  {
+   "q": "A query gives distances [0.05, 0.62]. Which row is closer to the question, and what is its similarity?",
+   "options": [
+    "The second; 0.62",
+    "The first; 0.95",
+    "The first; 0.05"
+   ],
+   "answer": 1,
+   "explain": "Smaller distance is closer. With cosine distance, similarity = 1 - 0.05 = 0.95."
+  },
+  {
+   "q": "res = col.query(query_texts=[q], n_results=2). How do you get the list of the 2 documents?",
+   "options": [
+    "res[\"documents\"]",
+    "res[\"documents\"][0]",
+    "res[0][\"documents\"]",
+    "res.documents"
+   ],
+   "answer": 1,
+   "explain": "Every value has one inner list per question text; the first question's documents are res[\"documents\"][0]."
+  },
+  {
+   "q": "Why apply the where filter before ranking, not after taking the top k?",
+   "options": [
+    "Filtering after can leave fewer than k results, or none, even when matching rows exist",
+    "Filtering before is always slower",
+    "It does not matter"
+   ],
+   "answer": 0,
+   "explain": "The top k might all come from other sources; filtering them afterwards throws away rows you wanted."
+  }
+ ]
+}

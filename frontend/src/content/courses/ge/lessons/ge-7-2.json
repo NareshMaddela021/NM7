@@ -1,0 +1,448 @@
+{
+ "id": "ge-7-2",
+ "course": "ge",
+ "chapter": 7,
+ "n": 2,
+ "title": "Chat with a PDF",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a program that loads a PDF, splits and indexes it once, finds the chunks closest to a question and makes the LLM answer only from them.",
+ "words": [
+  {
+   "te": "పీడీఎఫ్ చదివే సాధనం",
+   "en": "PDF loader",
+   "meaning": "Code that opens a PDF and gives back the text of each page, like the pypdf library."
+  },
+  {
+   "te": "ముందుగా సిద్ధం చేయడం",
+   "en": "indexing",
+   "meaning": "Loading a PDF, cutting it into chunks and keeping them in a store, once, before any question comes."
+  },
+  {
+   "te": "ఆధారంతో కూడిన ప్రాంప్ట్",
+   "en": "grounded prompt",
+   "meaning": "A prompt that gives the LLM the found chunks and tells it to answer only from them."
+  },
+  {
+   "te": "దొరకలేదు అనే జవాబు",
+   "en": "not-found reply",
+   "meaning": "What the bot says when the PDF does not have the answer, in place of a guess."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ask a senior, not the whole handbook",
+   "text": "Asha has the 40-page college handbook and one question: how much attendance do I need? She does not read 40 pages. She asks a senior, who opens the right page, reads it and answers from it. Chat with a PDF works the same way. First, a PDF loader turns the PDF into a list of page texts. In a real app the pypdf library does this (PdfReader, then extract_text() on each page; not run here). In practice, load_pdf from pdf.py gives the same list.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "",
+    "pages = load_pdf(\"handbook.pdf\")",
+    "print(f\"Pages: {len(pages)}\")",
+    "print(pages[1])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Pages: 40",
+    "Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "",
+        "pages = load_pdf(\"handbook.pdf\")",
+        "print(f\"Pages: {len(pages)}\")",
+        "print(pages[1])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Pages: 40",
+        "Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Index once: split the pages and store the chunks",
+   "text": "A whole page is too long, and 40 pages are far too long, for one prompt. So we cut each page into chunks of 40 words (6.4) and keep every chunk, with its page number, in a vector store (6.3). This is indexing. It is done once, when the PDF is uploaded, not for every question. A real app uses a text splitter, an embedding model and a store like Chroma; the practice VectorStore in store.py has the same add and search.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "from store import VectorStore",
+    "",
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+    "    words = page.split()",
+    "    for start in range(0, len(words), 40):",
+    "        db.add(\" \".join(words[start:start + 40]), number)",
+    "",
+    "print(f\"Chunks in the store: {len(db.items)}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Chunks in the store: 118"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "from store import VectorStore",
+        "",
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+        "    words = page.split()",
+        "    for start in range(0, len(words), 40):",
+        "        db.add(\" \".join(words[start:start + 40]), number)",
+        "",
+        "print(f\"Chunks in the store: {len(db.items)}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Chunks in the store: 118"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Retrieve: the chunks closest to the question",
+   "text": "Now a question comes. db.search(question, k=2) gives the 2 chunks closest to it, best first, each with its page. This is the retrieve box of 7.1. Look at the output: both chunks are from the attendance page, out of 118 chunks. A real store compares embeddings (6.2); the practice one counts shared meaningful words. Either way, only a few small chunks go forward.",
+   "program": true,
+   "prompt": [
+    "# db is the store from the last step",
+    "question = \"How much attendance do I need to write the exams?\"",
+    "hits = db.search(question, k=2)",
+    "for hit in hits:",
+    "    print(f\"[page {hit['page']}] {hit['text'][:60]}...\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[page 2] Attendance rules. Every student needs 80 percent attendan...",
+    "[page 2] Students below 65 percent attendance must repeat the seme..."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# db is the store from the last step",
+        "question = \"How much attendance do I need to write the exams?\"",
+        "hits = db.search(question, k=2)",
+        "for hit in hits:",
+        "    print(f\"[page {hit['page']}] {hit['text'][:60]}...\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[page 2] Attendance rules. Every student needs 80 percent attendan...",
+        "[page 2] Students below 65 percent attendance must repeat the seme..."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Augment and generate: the grounded prompt",
+   "text": "We join the found chunks into context and put them inside <context> tags. The first line is the rule that makes the prompt grounded: answer using only the context, and if the answer is not there, say Not found in the document. Then ask_ai(prompt) answers. The answer has this college's number, 80 percent, because it was in the prompt.",
+   "program": true,
+   "prompt": [
+    "# hits are the 2 chunks from the last step",
+    "context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "print(ask_ai(prompt))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "You need 80 percent attendance in each subject to write the semester exams."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# hits are the 2 chunks from the last step",
+        "context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "You need 80 percent attendance in each subject to write the semester exams."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A question the PDF cannot answer",
+   "text": "Ravi asks: Is there a swimming pool on campus? The handbook never talks about a pool, so db.search finds no close chunk and gives an empty list. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "question = \"Is there a swimming pool on campus?\"",
+    "hits = db.search(question, k=2)",
+    "if not hits:",
+    "    print(\"Not found in the document.\")",
+    "else:",
+    "    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+    "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "    print(ask_ai(prompt))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Not found in the document."
+   ],
+   "guess": {
+    "question": "hits is an empty list. What does the program print?",
+    "options": [
+     "Yes, the campus has a pool.",
+     "Not found in the document.",
+     "An error, because hits is empty"
+    ],
+    "answer": 1,
+    "explain": "if not hits is true for an empty list, so the program gives the not-found reply itself. It does not even call the LLM, which saves money and stops a guess."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "question = \"Is there a swimming pool on campus?\"",
+        "hits = db.search(question, k=2)",
+        "if not hits:",
+        "    print(\"Not found in the document.\")",
+        "else:",
+        "    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+        "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "    print(ask_ai(prompt))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "question = \"Is there a swimming pool on campus?\"",
+        "hits = db.search(question, k=2)",
+        "if not hits:",
+        "    print(\"Not found in the document.\")",
+        "else:",
+        "    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+        "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "    print(ask_ai(prompt))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Not found in the document."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the chunks never reach the prompt",
+   "text": "Here the search found the right chunks, but the prompt has only the question. The LLM never sees the handbook, so it answers from its own memory: many colleges need 75 percent, but this one needs 80. The answer sounds sure and is wrong. Always put the context in the prompt, and print the prompt once to check it.",
+   "program": true,
+   "prompt": [
+    "question = \"How much attendance do I need to write the exams?\"",
+    "hits = db.search(question, k=2)",
+    "prompt = f\"Answer this question: {question}\"",
+    "print(ask_ai(prompt))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Most colleges need 75 percent attendance to write the exams."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "question = \"How much attendance do I need to write the exams?\"",
+        "hits = db.search(question, k=2)",
+        "prompt = f\"Answer this question: {question}\"",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Most colleges need 75 percent attendance to write the exams."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Chat with a PDF",
+   "text": "This is chat with a PDF: RAG (7.1) on a PDF. Index once: load the pages, cut them into chunks, store them. For each question: retrieve the closest chunks, put them in a grounded prompt, let the LLM answer, and say Not found in the document. when nothing matches. In a real app pypdf, a text splitter, an embedding model, a store like Chroma and an LLM API take the place of the stubs; LangChain joins them in a few lines. Your logic stays the same.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "from store import VectorStore",
+    "",
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+    "    words = page.split()",
+    "    for start in range(0, len(words), 40):",
+    "        db.add(\" \".join(words[start:start + 40]), number)",
+    "",
+    "question = input()",
+    "hits = db.search(question, k=2)",
+    "if not hits:",
+    "    print(\"Not found in the document.\")",
+    "else:",
+    "    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+    "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "    print(ask_ai(prompt))"
+   ],
+   "newLine": null,
+   "answer": [
+    "The hall ticket is given 5 days before the first exam."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "from store import VectorStore",
+        "",
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+        "    words = page.split()",
+        "    for start in range(0, len(words), 40):",
+        "        db.add(\" \".join(words[start:start + 40]), number)",
+        "",
+        "question = input()",
+        "hits = db.search(question, k=2)",
+        "if not hits:",
+        "    print(\"Not found in the document.\")",
+        "else:",
+        "    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+        "    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "    print(ask_ai(prompt))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The hall ticket is given 5 days before the first exam."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A PDF loader turns a PDF into a list of page texts (pypdf in a real app, load_pdf in practice).",
+  "Index once: cut the pages into chunks, keep each with its page number in a vector store.",
+  "For each question, search the store for the few closest chunks (k = 2 or 3), not the whole PDF.",
+  "The grounded prompt puts the chunks inside <context> tags and says: answer only from the context.",
+  "When the search finds nothing close, reply Not found in the document. without calling the LLM."
+ ],
+ "recap": [
+  "Load, split, store once; then retrieve, augment, generate for every question.",
+  "The LLM answers from the PDF only because the chunks are in the prompt.",
+  "Print the chunks and the prompt to find RAG bugs: the program runs even when it is wrong."
+ ]
+}

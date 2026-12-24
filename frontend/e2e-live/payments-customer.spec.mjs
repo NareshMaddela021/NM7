@@ -1,6 +1,6 @@
 // Razorpay payments, customer side, on a desktop and a 390 px phone, against the real API (the test API has no
 // Razorpay keys, so payments are Off; "on" is mocked for the page and Razorpay's window is stood in):
-//   Off:       "Payments coming soon" on every pay button (checkout, LinkedIn pack, student pass, Upgrade & add-ons,
+//   Off:       "Payments coming soon" on every pay button (checkout, student pass, Upgrade & add-ons,
 //              My orders Pay now), no Pay button, no order made, no WhatsApp anywhere; the old WhatsApp order endpoint
 //              is gone (404)
 //   Checkout:  the optional "Need a GST invoice for your company?" section checks the GSTIN in the page and shows the
@@ -66,25 +66,21 @@ for (const [label, opts] of SIZES) {
       await expect(form.getByTestId('checkout-gst')).toHaveCount(0);
       await expect(page.locator('main')).not.toContainText('WhatsApp');
       await noSideways(page, opts);
-      await page.goto('/linkedin?path=fix');
-      await expect(page.getByTestId('li-pack-soon')).toHaveText('Payments coming soon');
-      await expect(page.getByTestId('li-pack-buy')).toHaveCount(0);
       // the student pass and Upgrade & add-ons
       await page.goto('/me?pass=1');
       await expect(page.getByTestId('pass-offer').getByTestId('pass-soon')).toHaveText('Payments coming soon');
       await page.goto('/me/upgrade');
       await expect(page.getByTestId('up-pay-soon').first()).toHaveText('Payments coming soon');
-      await expect(page.getByTestId('up-li-pack')).toContainText('Payments coming soon');
       await expect(page.getByRole('button', { name: /^Get .* · ₹/ })).toHaveCount(0);
       // an unpaid order: Pay now says so too
-      const order = seed('customer-order', mail, 'linkedin_pack');
+      const order = seed('customer-order', mail, 'interview_pack');
       await page.goto('/me/orders');
       const row = page.getByRole('listitem').filter({ hasText: order.orderId });
       await expect(row.getByTestId('pay-now')).toHaveText('Payments coming soon');
       await expect(row.getByTestId('pay-now')).toBeDisabled();
       await expect(page.locator('main')).not.toContainText(/pay (on|via|through) whatsapp|paid on whatsapp/i);
       expect(orderCalls).toEqual([]); // nothing tried to make or pay an order
-      const r = await call(page, '/api/orders/whatsapp', { method: 'POST', body: JSON.stringify({ planId: 'linkedin_pack' }) });
+      const r = await call(page, '/api/orders/whatsapp', { method: 'POST', body: JSON.stringify({ planId: 'interview_pack' }) });
       expect([404, 405]).toContain(r.status);
       expect((await call(page, '/api/public/payment-mode')).body.mode).toBe('off');
       // the refund policy: Razorpay only
@@ -158,7 +154,7 @@ for (const [label, opts] of SIZES) {
       const mail = await signIn(page, `pay-mine-${label}`, 'Kiran Rao');
       await paymentsOn(page);
       await closingRazorpay(page);
-      const order = seed('customer-order', mail, 'linkedin_pack');
+      const order = seed('customer-order', mail, 'interview_pack');
       let asked = 0;
       await page.route(`**/api/orders/${order.orderId}/pay`, (r) => { asked += 1; return r.fulfill({ status: 200, json: order }); });
 
@@ -169,7 +165,7 @@ for (const [label, opts] of SIZES) {
       await expect(page).not.toHaveURL(/pay=/);
       const row = page.getByRole('listitem').filter({ hasText: order.orderId });
       await expect(row).toContainText('Waiting for payment');
-      await expect(row.getByTestId('pay-now')).toHaveText(/Pay now · ₹149/);
+      await expect(row.getByTestId('pay-now')).toHaveText(/Pay now · ₹99/);
       await noSideways(page, opts);
       await page.reload();
       await expect(row.getByTestId('pay-now')).toBeVisible();

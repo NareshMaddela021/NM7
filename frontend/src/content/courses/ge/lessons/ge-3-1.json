@@ -1,0 +1,437 @@
+{
+ "id": "ge-3-1",
+ "course": "ge",
+ "chapter": 3,
+ "n": 1,
+ "title": "Pydantic models",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student writes Pydantic models with typed fields, defaults and limits, and handles ValidationError when data does not fit.",
+ "words": [
+  {
+   "te": "డేటా నమూనా తరగతి",
+   "en": "model",
+   "meaning": "A class whose fields have types; making an object from it checks the data."
+  },
+  {
+   "te": "క్షేత్రం",
+   "en": "field",
+   "meaning": "One named piece of a model, like name: str or marks: int."
+  },
+  {
+   "te": "సరిచూడటం",
+   "en": "validation",
+   "meaning": "Checking that data has the right fields, types and limits, and converting it where it can."
+  },
+  {
+   "te": "సరిచూడటంలో లోపం",
+   "en": "ValidationError",
+   "meaning": "The error raised when data does not fit a model; e.errors() lists every problem."
+  },
+  {
+   "te": "ముందే ఇచ్చిన విలువ",
+   "en": "default",
+   "meaning": "The value a field gets when the data leaves it out, like city: str = \"Guntur\"."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A form with typed boxes",
+   "text": "Data from a form, a CSV file or an LLM is often text, and sometimes wrong. Here marks came as the text \"85\". Python cannot add 5 to a text, so the program stops. The college office solves this with a printed form: the marks box takes only a number from 0 to 100. A Pydantic model is that form, in code.",
+   "program": true,
+   "prompt": [
+    "data = {\"name\": \"Asha\", \"marks\": \"85\"}",
+    "print(data[\"marks\"] + 5)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Line 2: TypeError: can only concatenate str (not \"int\") to str"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "data = {\"name\": \"Asha\", \"marks\": \"85\"}",
+        "print(data[\"marks\"] + 5)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 2: TypeError: can only concatenate str (not \"int\") to str"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A model: a class with typed fields",
+   "text": "Write a class that inherits BaseModel and give each field a type. Making Student(**data) checks every field and converts what it can: the text \"85\" becomes the number 85. Now s.marks + 5 works. Real code says from pydantic import BaseModel (pip install pydantic); here minipydantic.py, the practice Pydantic, has the same names.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel",
+    "",
+    "class Student(BaseModel):",
+    "    name: str",
+    "    marks: int",
+    "",
+    "data = {\"name\": \"Asha\", \"marks\": \"85\"}",
+    "s = Student(**data)",
+    "print(s.marks + 5)",
+    "print(repr(s))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "90",
+    "Student(name='Asha', marks=85)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel",
+        "",
+        "class Student(BaseModel):",
+        "    name: str",
+        "    marks: int",
+        "",
+        "data = {\"name\": \"Asha\", \"marks\": \"85\"}",
+        "s = Student(**data)",
+        "print(s.marks + 5)",
+        "print(repr(s))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "90",
+        "Student(name='Asha', marks=85)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Defaults, limits and dumping",
+   "text": "A value after = is a default: city is Guntur when the data leaves it out. Field(ge=0, le=100) adds limits: greater than or equal to 0, less than or equal to 100 (also gt, lt, min_length, max_length). model_dump() gives the model back as a dict, and model_dump_json() as compact JSON text.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Student(BaseModel):",
+    "    name: str",
+    "    marks: int = Field(ge=0, le=100)",
+    "    city: str = \"Guntur\"",
+    "",
+    "s = Student(name=\"Asha\", marks=85)",
+    "print(s.model_dump())",
+    "print(s.model_dump_json())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "{'name': 'Asha', 'marks': 85, 'city': 'Guntur'}",
+    "{\"name\":\"Asha\",\"marks\":85,\"city\":\"Guntur\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Student(BaseModel):",
+        "    name: str",
+        "    marks: int = Field(ge=0, le=100)",
+        "    city: str = \"Guntur\"",
+        "",
+        "s = Student(name=\"Asha\", marks=85)",
+        "print(s.model_dump())",
+        "print(s.model_dump_json())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'name': 'Asha', 'marks': 85, 'city': 'Guntur'}",
+        "{\"name\":\"Asha\",\"marks\":85,\"city\":\"Guntur\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Marks out of range",
+   "text": "Ravi's marks are typed as \"105\". The text turns into a number fine, but the limit is le=100. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Student(BaseModel):",
+    "    name: str",
+    "    marks: int = Field(ge=0, le=100)",
+    "    city: str = \"Guntur\"",
+    "",
+    "try:",
+    "    s = Student(name=\"Ravi\", marks=\"105\")",
+    "    print(s.name, s.marks)",
+    "except ValidationError as e:",
+    "    print(e)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1 validation error for Student",
+    "marks",
+    "  Input should be less than or equal to 100"
+   ],
+   "guess": {
+    "question": "What does the program print?",
+    "options": [
+     "Ravi 105",
+     "1 validation error for Student, then marks and the reason",
+     "TypeError: marks must be an int"
+    ],
+    "answer": 1,
+    "explain": "The model checks the limits as well as the type. It raises ValidationError, and printing it shows the model, the field and the reason. Real Pydantic adds the input value and the error type in brackets."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Student(BaseModel):",
+        "    name: str",
+        "    marks: int = Field(ge=0, le=100)",
+        "    city: str = \"Guntur\"",
+        "",
+        "try:",
+        "    s = Student(name=\"Ravi\", marks=\"105\")",
+        "    print(s.name, s.marks)",
+        "except ValidationError as e:",
+        "    print(e)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Student(BaseModel):",
+        "    name: str",
+        "    marks: int = Field(ge=0, le=100)",
+        "    city: str = \"Guntur\"",
+        "",
+        "try:",
+        "    s = Student(name=\"Ravi\", marks=\"105\")",
+        "    print(s.name, s.marks)",
+        "except ValidationError as e:",
+        "    print(e)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 validation error for Student",
+        "marks",
+        "  Input should be less than or equal to 100"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: values without field names",
+   "text": "Asha writes Student(\"Asha\", 85), like calling a normal function. A model takes keyword arguments only: Student(name=\"Asha\", marks=85), or Student(**data) for a dict. Without names it cannot know which value is which field, so it stops with TypeError.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Student(BaseModel):",
+    "    name: str",
+    "    marks: int = Field(ge=0, le=100)",
+    "    city: str = \"Guntur\"",
+    "",
+    "s = Student(\"Asha\", 85)",
+    "print(s.marks)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Line 8: TypeError: BaseModel.__init__() takes 1 positional argument but 3 were given"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Student(BaseModel):",
+        "    name: str",
+        "    marks: int = Field(ge=0, le=100)",
+        "    city: str = \"Guntur\"",
+        "",
+        "s = Student(\"Asha\", 85)",
+        "print(s.marks)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 8: TypeError: BaseModel.__init__() takes 1 positional argument but 3 were given"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pydantic models",
+   "text": "These are Pydantic models: classes with typed fields that check, convert and fill in defaults when an object is made. model_validate(dict) checks a dict, like one from json.loads; model_validate_json(text) reads JSON text directly. On bad data, ValidationError lists every problem in e.errors(), each with loc (where) and msg (why). Next, 3.2 uses exactly this to check what an LLM writes.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Student(BaseModel):",
+    "    name: str",
+    "    marks: int = Field(ge=0, le=100)",
+    "    city: str = \"Guntur\"",
+    "",
+    "import json",
+    "",
+    "data = json.loads(input())",
+    "try:",
+    "    s = Student.model_validate(data)",
+    "    print(\"Saved:\", s.model_dump())",
+    "except ValidationError as e:",
+    "    for err in e.errors():",
+    "        print(err[\"loc\"], err[\"msg\"])"
+   ],
+   "newLine": null,
+   "answer": [
+    "('marks',) Input should be a valid integer, unable to parse string as an integer"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Student(BaseModel):",
+        "    name: str",
+        "    marks: int = Field(ge=0, le=100)",
+        "    city: str = \"Guntur\"",
+        "",
+        "import json",
+        "",
+        "data = json.loads(input())",
+        "try:",
+        "    s = Student.model_validate(data)",
+        "    print(\"Saved:\", s.model_dump())",
+        "except ValidationError as e:",
+        "    for err in e.errors():",
+        "        print(err[\"loc\"], err[\"msg\"])"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "('marks',) Input should be a valid integer, unable to parse string as an integer"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model is a class that inherits BaseModel, with one typed field per line (name: str, marks: int).",
+  "Making an object checks every field and converts what it can (\"85\" becomes 85).",
+  "Defaults (city: str = \"Guntur\") fill missing fields; Field(ge=0, le=100) adds limits.",
+  "Bad data raises ValidationError; e.errors() gives every problem with its loc and msg.",
+  "model_validate(dict), model_validate_json(text), model_dump() and model_dump_json() move data in and out."
+ ],
+ "recap": [
+  "Say once what good data looks like; the model checks it every time.",
+  "Catch ValidationError and show every error, so the data is fixed in one go.",
+  "Optional fields (str | None = None), lists (list[str]) and models inside models cover most real data."
+ ]
+}

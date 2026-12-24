@@ -239,7 +239,6 @@ const AccessibilityPage = lazy(() => import('./pages/Accessibility'));
 const Templates = lazy(() => import('./pages/Templates'));
 const ReadyList = named(() => import('./pages/ready/ReadyResumes'), 'ReadyList'); // ready resumes for freshers
 const ReadyFlow = named(() => import('./pages/ready/ReadyResumes'), 'ReadyFlow');
-const LinkedInPage = lazy(() => import('./pages/linkedin/LinkedIn'));
 const Partners = lazy(() => import('./pages/partners/Partners'));
 const PartnerHome = lazy(() => import('./pages/partners/PartnerHome'));
 const kioskPages = () => import('./pages/kiosk/Kiosk');
@@ -515,7 +514,7 @@ export default function App() {
         <Route path="/templates" element={<Templates />} />
         <Route path="/ready-resumes" element={<ReadyList />} />
         <Route path="/ready-resumes/:id" element={<ReadyFlow />} />
-        <Route path="/linkedin" element={<LinkedInPage />} />
+        <Route path="/linkedin" element={<Navigate to="/me" replace />} />{/* LinkedIn services left (23 Dec 2026) */}
         <Route path="/jobs" element={<DashRedirect><JobsList /></DashRedirect>} />
         <Route path="/jobs/in/:city" element={<LandingPage />} />
         <Route path="/jobs/:slug" element={<JobOrLanding />} />
@@ -599,6 +598,8 @@ export default function App() {
           <Route path="practice-courses/py/videos" element={<AdminLessonVideos course="py" />} />
           <Route path="practice-courses/js/videos" element={<AdminLessonVideos course="js" />} />
           <Route path="practice-courses/pe/videos" element={<AdminLessonVideos course="pe" />} />
+          <Route path="practice-courses/ge/videos" element={<AdminLessonVideos course="ge" />} />
+          <Route path="practice-courses/ag/videos" element={<AdminLessonVideos course="ag" />} />
           <Route path="practice-courses/pm/videos" element={<AdminLessonVideos course="pm" />} />
           <Route path="prep-packs" element={<ADMIN.PrepPacks />} />
           <Route path="demo-college" element={<AdminDemoCollege />} />
@@ -653,6 +654,8 @@ export default function App() {
           {['courses/py', 'courses/py/exam', 'courses/py/start/:item', 'courses/py/grand/:chapter', 'courses/py/quiz/:chapter', 'courses/py/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="py" />} />)}
           {['courses/js', 'courses/js/exam', 'courses/js/start/:item', 'courses/js/grand/:chapter', 'courses/js/quiz/:chapter', 'courses/js/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="js" />} />)}
           {['courses/pe', 'courses/pe/exam', 'courses/pe/start/:item', 'courses/pe/quiz/:chapter', 'courses/pe/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="pe" />} />)}
+          {['courses/ge', 'courses/ge/exam', 'courses/ge/start/:item', 'courses/ge/quiz/:chapter', 'courses/ge/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="ge" />} />)}
+          {['courses/ag', 'courses/ag/exam', 'courses/ag/start/:item', 'courses/ag/quiz/:chapter', 'courses/ag/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="ag" />} />)}
           {['courses/pm', 'courses/pm/exam', 'courses/pm/start/:item', 'courses/pm/quiz/:chapter', 'courses/pm/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="pm" />} />)}
           <Route path="courses/:course" element={<MeCourse />} />
           <Route path="courses/:course/exam" element={<MeCourseExam />} />

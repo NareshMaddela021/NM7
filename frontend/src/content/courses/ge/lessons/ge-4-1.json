@@ -1,0 +1,406 @@
+{
+ "id": "ge-4-1",
+ "course": "ge",
+ "chapter": 4,
+ "n": 1,
+ "title": "What LangChain is",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student knows LangChain's pieces (chat models, message objects, prompts, parsers, chains), calls a model piece with invoke and reads the AIMessage it gives.",
+ "words": [
+  {
+   "te": "లాంగ్‌చెయిన్ లైబ్రరీ",
+   "en": "LangChain",
+   "meaning": "A Python library of ready pieces (models, prompts, parsers) that join together to build LLM apps."
+  },
+  {
+   "te": "చాట్ మోడల్ భాగం",
+   "en": "chat model",
+   "meaning": "The piece that sends messages to an LLM and gives back an AIMessage."
+  },
+  {
+   "te": "సందేశ వస్తువు",
+   "en": "message object",
+   "meaning": "SystemMessage, HumanMessage or AIMessage: a message as an object with .content, in place of a dict."
+  },
+  {
+   "te": "జవాబును మార్చే భాగం",
+   "en": "output parser",
+   "meaning": "A piece that turns the model's reply into text or data your program can use."
+  },
+  {
+   "te": "పిలిచే పద్ధతి",
+   "en": "invoke",
+   "meaning": "The one method every piece has: give it an input, get an output."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A box of parts with the same plug",
+   "text": "An LLM app always does the same few jobs: make a prompt, call a model, read the reply. LangChain is a Python library with a ready piece for each job, and every piece has the same plug: invoke(input) gives an output. In a real app the model piece is ChatOpenAI or ChatOllama (read only, not run here). In practice, FakeChatModel from minichain.py plays that part, with no key and no network.",
+   "program": true,
+   "prompt": [
+    "from minichain import FakeChatModel",
+    "",
+    "model = FakeChatModel(model=\"mini-chat\")",
+    "reply = model.invoke(\"What is the full form of LLM?\")",
+    "print(reply.content)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "LLM stands for Large Language Model."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel",
+        "",
+        "model = FakeChatModel(model=\"mini-chat\")",
+        "reply = model.invoke(\"What is the full form of LLM?\")",
+        "print(reply.content)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "LLM stands for Large Language Model."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Messages are objects",
+   "text": "In 2.2 a message was a dict with role and content. LangChain uses objects: SystemMessage for the rules, HumanMessage for the person, AIMessage for the model. The model's reply is an AIMessage too: its text is reply.content, and reply.usage_metadata has the token counts (1.5).",
+   "program": true,
+   "prompt": [
+    "from minichain import FakeChatModel, SystemMessage, HumanMessage",
+    "",
+    "model = FakeChatModel()",
+    "messages = [",
+    "    SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"),",
+    "    HumanMessage(\"What time is dinner?\"),",
+    "]",
+    "reply = model.invoke(messages)",
+    "print(reply)",
+    "print(reply.usage_metadata)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "AIMessage(content='Dinner is from 7 pm to 9 pm.')",
+    "{'input_tokens': 19, 'output_tokens': 8, 'total_tokens': 27}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel, SystemMessage, HumanMessage",
+        "",
+        "model = FakeChatModel()",
+        "messages = [",
+        "    SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"),",
+        "    HumanMessage(\"What time is dinner?\"),",
+        "]",
+        "reply = model.invoke(messages)",
+        "print(reply)",
+        "print(reply.usage_metadata)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AIMessage(content='Dinner is from 7 pm to 9 pm.')",
+        "{'input_tokens': 19, 'output_tokens': 8, 'total_tokens': 27}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A parser turns the reply into text",
+   "text": "A parser is the third kind of piece. StrOutputParser takes an AIMessage and gives its text, a plain str. Look at the output: the model gives an AIMessage, the parser gives a str. In 4.4 other parsers give lists and dicts. Note that the parser is called with invoke too.",
+   "program": true,
+   "prompt": [
+    "from minichain import FakeChatModel, SystemMessage, HumanMessage, StrOutputParser",
+    "",
+    "model = FakeChatModel()",
+    "parser = StrOutputParser()",
+    "messages = [SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"), HumanMessage(\"What time is dinner?\")]",
+    "reply = model.invoke(messages)",
+    "text = parser.invoke(reply)",
+    "print(type(reply).__name__, type(text).__name__)",
+    "print(text)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "AIMessage str",
+    "Dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel, SystemMessage, HumanMessage, StrOutputParser",
+        "",
+        "model = FakeChatModel()",
+        "parser = StrOutputParser()",
+        "messages = [SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"), HumanMessage(\"What time is dinner?\")]",
+        "reply = model.invoke(messages)",
+        "text = parser.invoke(reply)",
+        "print(type(reply).__name__, type(text).__name__)",
+        "print(text)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AIMessage str",
+        "Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Swap the model piece",
+   "text": "Here the same messages go to two models. Only the model name changes; the messages and the invoke line stay the same.",
+   "program": true,
+   "prompt": [
+    "from minichain import FakeChatModel, SystemMessage, HumanMessage",
+    "",
+    "messages = [SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"), HumanMessage(\"What time is dinner?\")]",
+    "for name in [\"mini-chat\", \"pro-chat\"]:",
+    "    model = FakeChatModel(model=name)",
+    "    reply = model.invoke(messages)",
+    "    print(name, \"->\", reply.content)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "mini-chat -> Dinner is from 7 pm to 9 pm.",
+    "pro-chat -> Dinner is served from 7 pm to 9 pm in the main mess."
+   ],
+   "guess": {
+    "question": "What must change in the code to use another model?",
+    "options": [
+     "Only the model piece (here its name)",
+     "The messages and the invoke call too",
+     "Everything: each model has its own way to call it"
+    ],
+    "answer": 0,
+    "explain": "Every chat model piece has invoke and takes the same messages, so you swap one piece and keep the rest. That is the main reason to use LangChain."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel, SystemMessage, HumanMessage",
+        "",
+        "messages = [SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"), HumanMessage(\"What time is dinner?\")]",
+        "for name in [\"mini-chat\", \"pro-chat\"]:",
+        "    model = FakeChatModel(model=name)",
+        "    reply = model.invoke(messages)",
+        "    print(name, \"->\", reply.content)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel, SystemMessage, HumanMessage",
+        "",
+        "messages = [SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"), HumanMessage(\"What time is dinner?\")]",
+        "for name in [\"mini-chat\", \"pro-chat\"]:",
+        "    model = FakeChatModel(model=name)",
+        "    reply = model.invoke(messages)",
+        "    print(name, \"->\", reply.content)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mini-chat -> Dinner is from 7 pm to 9 pm.",
+        "pro-chat -> Dinner is served from 7 pm to 9 pm in the main mess."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the rules as a HumanMessage",
+   "text": "The rules were put in a HumanMessage, so the model thinks the student said them. It treats the rules as chat, not as orders, and gives a general guess instead of this hostel's dinner time. Rules always go in a SystemMessage, first in the list.",
+   "program": true,
+   "prompt": [
+    "from minichain import FakeChatModel, HumanMessage",
+    "",
+    "model = FakeChatModel()",
+    "messages = [",
+    "    HumanMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"),",
+    "    HumanMessage(\"What time is dinner?\"),",
+    "]",
+    "print(model.invoke(messages).content)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Dinner time depends on your hostel. Many hostels serve dinner from 7.30 pm to 9.30 pm, but please check the notice board."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel, HumanMessage",
+        "",
+        "model = FakeChatModel()",
+        "messages = [",
+        "    HumanMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"),",
+        "    HumanMessage(\"What time is dinner?\"),",
+        "]",
+        "print(model.invoke(messages).content)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinner time depends on your hostel. Many hostels serve dinner from 7.30 pm to 9.30 pm, but please check the notice board."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "LangChain",
+   "text": "This is LangChain: pieces with one plug. Chat models (ChatOpenAI, ChatOllama, FakeChatModel here) take messages and give an AIMessage. Message objects hold the roles. Parsers turn replies into text or data. Prompt templates (4.2) make the messages, and chains (4.3) join the pieces with |. Your program decides what goes in and what to do with the answer.",
+   "program": true,
+   "prompt": [
+    "from minichain import FakeChatModel, SystemMessage, HumanMessage, StrOutputParser",
+    "",
+    "model = FakeChatModel()",
+    "parser = StrOutputParser()",
+    "rules = SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\")",
+    "question = HumanMessage(input())",
+    "reply = model.invoke([rules, question])",
+    "print(\"Bot:\", parser.invoke(reply))"
+   ],
+   "newLine": null,
+   "answer": [
+    "Bot: The main gate closes at 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import FakeChatModel, SystemMessage, HumanMessage, StrOutputParser",
+        "",
+        "model = FakeChatModel()",
+        "parser = StrOutputParser()",
+        "rules = SystemMessage(\"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\")",
+        "question = HumanMessage(input())",
+        "reply = model.invoke([rules, question])",
+        "print(\"Bot:\", parser.invoke(reply))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: The main gate closes at 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "LangChain is a Python library of pieces for LLM apps: chat models, messages, prompt templates, parsers and chains.",
+  "Every piece has invoke(input) (and batch(list)), so pieces fit together and can be swapped.",
+  "SystemMessage, HumanMessage and AIMessage are the system, user and assistant roles as objects.",
+  "A chat model's invoke gives an AIMessage: the text is .content, the token counts are .usage_metadata.",
+  "StrOutputParser turns an AIMessage into plain text."
+ ],
+ "recap": [
+  "Model, messages, parser: each a piece with invoke.",
+  "Change the model by changing one piece; the rest of the code stays.",
+  "Print reply.content, not the AIMessage object."
+ ]
+}

@@ -264,7 +264,7 @@ class CodeCourse:
 
 
 def course_module(course: str):
-    """The module of a code course (dsacourse, pycourse, jscourse, pecourse or pmcourse), or None for another course."""
+    """The module of a code course (dsacourse, pycourse, jscourse, pecourse, gecourse, agcourse, pmcourse), or None."""
     if course == "dsa":
         from app.lessons import dsacourse
 
@@ -281,6 +281,14 @@ def course_module(course: str):
         from app.lessons import pecourse
 
         return pecourse
+    if course == "ge":
+        from app.lessons import gecourse
+
+        return gecourse
+    if course == "ag":
+        from app.lessons import agcourse
+
+        return agcourse
     if course == "pm":
         from app.lessons import pmcourse
 

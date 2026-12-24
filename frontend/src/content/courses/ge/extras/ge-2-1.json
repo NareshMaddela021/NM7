@@ -1,0 +1,95 @@
+{
+ "lesson": "ge-2-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Key: in .env as LLM_API_KEY=..., read with os.environ (a small helper library loads .env); never in code, never printed whole.",
+   "Request: client.chat.completions.create(model=\"name\", messages=[{\"role\": \"user\", \"content\": text}]).",
+   "Answer: response.choices[0].message.content; finish_reason is stop or length.",
+   "Bill: response.usage.prompt_tokens, completion_tokens, total_tokens.",
+   "Errors: 401 means a bad key, 404 a wrong model name, a TypeError a wrong messages shape."
+  ],
+  "syntax": [
+   {
+    "code": "# The key lives in the .env file (env.txt in practice), never in the code\n# .env has one line:  LLM_API_KEY=your-key-here\nimport os\nfrom llm import Client\n\nclient = Client()                                   # reads LLM_API_KEY from .env or the environment\nclient = Client(api_key=os.environ[\"LLM_API_KEY\"])  # the same, written out",
+    "note": "A real client library reads the key the same way; a small helper library loads the .env file into the environment. Keep .env out of git so the key is never shared."
+   },
+   {
+    "code": "response = client.chat.completions.create(\n    model=\"mini-chat\",\n    messages=[{\"role\": \"user\", \"content\": \"What is RAG?\"}],\n    max_tokens=100,\n    temperature=0.2,\n)\ntext = response.choices[0].message.content",
+    "note": "model and messages are needed; max_tokens caps the answer and temperature (1.3) sets how random it is."
+   },
+   {
+    "code": "u = response.usage\ncost = u.prompt_tokens / 1000 * price_in + u.completion_tokens / 1000 * price_out",
+    "note": "The cost of one call from its real token counts and the price list (1.5)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing the key in the code, Client(api_key=\"sk-...\").",
+    "fix": "Put it in .env, add .env to .gitignore, and read it from the environment."
+   },
+   {
+    "mistake": "print(response) to see the answer.",
+    "fix": "Print response.choices[0].message.content."
+   },
+   {
+    "mistake": "Sending messages as a plain string.",
+    "fix": "Send a list of dicts: [{\"role\": \"user\", \"content\": question}]."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Where should the API key of a project live?",
+   "options": [
+    "In the code, next to the client",
+    "In a .env file or environment variable that is never shared",
+    "In the prompt",
+    "In a comment at the top of the file"
+   ],
+   "answer": 1,
+   "explain": "A key in code leaks when the code is shared. Keep it in .env (not uploaded) and read it from the environment."
+  },
+  {
+   "q": "Which expression gives the answer text of a response?",
+   "options": [
+    "response.text",
+    "response[\"answer\"]",
+    "response.usage.content",
+    "response.choices[0].message.content"
+   ],
+   "answer": 3,
+   "explain": "The response holds a list of choices; the first choice's message has the content."
+  },
+  {
+   "q": "A call returns finish_reason \"length\". What happened?",
+   "options": [
+    "The answer hit max_tokens and was cut",
+    "The model refused to answer",
+    "The key is wrong"
+   ],
+   "answer": 0,
+   "explain": "length means the answer reached the max_tokens limit. stop means it ended on its own."
+  },
+  {
+   "q": "Which part of the response tells you what the call will cost?",
+   "options": [
+    "response.model",
+    "response.choices",
+    "response.usage",
+    "response.id"
+   ],
+   "answer": 2,
+   "explain": "usage has prompt_tokens, completion_tokens and total_tokens; with the price list (1.5) they give the cost."
+  },
+  {
+   "q": "The API answers 404 Not found: there is no model named 'Mini-Chat'. What is the fix?",
+   "options": [
+    "Get a new API key",
+    "Use the exact model name, mini-chat",
+    "Send messages as a string"
+   ],
+   "answer": 1,
+   "explain": "Model names are exact text. 401 would be a key problem; a wrong messages shape gives a TypeError."
+  }
+ ]
+}

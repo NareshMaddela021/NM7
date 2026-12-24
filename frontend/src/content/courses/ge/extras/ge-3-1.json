@@ -1,0 +1,99 @@
+{
+ "lesson": "ge-3-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "class Name(BaseModel): one typed field per line; real code imports from pydantic.",
+   "No default means required; x: int = 1 has a default; x: str | None = None may be missing.",
+   "Field(ge=, le=, gt=, lt=, min_length=, max_length=, description=) adds limits and a description.",
+   "ValidationError: e.errors() is a list of {loc, msg, type}; e.error_count() counts them.",
+   "Fields the model does not know are dropped; each object gets its own copy of a list default."
+  ],
+  "syntax": [
+   {
+    "code": "# Real library, read only (not run here)\nfrom pydantic import BaseModel, Field, ValidationError\n\n\nclass Order(BaseModel):\n    item: str\n    qty: int = Field(default=1, ge=1)\n    note: str | None = None",
+    "note": "The same class works with real Pydantic and with the practice minipydantic: only the import changes."
+   },
+   {
+    "code": "try:\n    order = Order.model_validate({\"item\": \"samosa\", \"qty\": \"0\"})\nexcept ValidationError as e:\n    for err in e.errors():\n        print(err[\"loc\"], err[\"msg\"])",
+    "note": "loc is a tuple like (\"qty\",), or (\"address\", \"pin\") for a model inside a model, or (\"items\", 2) for item 2 of a list."
+   },
+   {
+    "code": "order = Order.model_validate_json('{\"item\": \"tea\"}')\nprint(order.model_dump())       # {'item': 'tea', 'qty': 1, 'note': None}\nprint(order.model_dump_json())  # {\"item\":\"tea\",\"qty\":1,\"note\":null}",
+    "note": "JSON text in, model in the middle, dict or JSON out."
+   },
+   {
+    "code": "class Item(BaseModel):\n    name: str\n    price: float\n\n\nclass Bill(BaseModel):\n    table: int\n    items: list[Item] = Field(min_length=1)",
+    "note": "A model can hold other models and lists of them; every level is checked."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Making a model with values only: Student(\"Asha\", 85).",
+    "fix": "Use field names: Student(name=\"Asha\", marks=85), or Student(**data) for a dict."
+   },
+   {
+    "mistake": "Typing a field as str because the input is text.",
+    "fix": "Write the type you want (int, float, bool); the model converts the text."
+   },
+   {
+    "mistake": "Printing only the first error.",
+    "fix": "Loop over e.errors() so every problem is fixed in one go."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "class Student(BaseModel): name: str and marks: int. What is Student(name=\"Asha\", marks=\"85\").marks?",
+   "options": [
+    "The text \"85\"",
+    "The number 85",
+    "A ValidationError",
+    "None"
+   ],
+   "answer": 1,
+   "explain": "The model converts the text \"85\" to the int 85, because the field's type is int."
+  },
+  {
+   "q": "Which field is required?",
+   "options": [
+    "city: str = \"Guntur\"",
+    "phone: str | None = None",
+    "roll: str",
+    "seats: int = Field(default=1, ge=1)"
+   ],
+   "answer": 2,
+   "explain": "A field with no default is required. The others have a default, so they may be missing."
+  },
+  {
+   "q": "marks: int = Field(ge=0, le=100). What happens with marks=-3?",
+   "options": [
+    "ValidationError: Input should be greater than or equal to 0",
+    "marks becomes 0",
+    "marks becomes 3"
+   ],
+   "answer": 0,
+   "explain": "ge=0 means greater than or equal to 0. The model does not fix the value; it raises ValidationError."
+  },
+  {
+   "q": "An Applicant has address: Address, and Address has pin: int. The pin is \"abc\". What is the error's loc?",
+   "options": [
+    "(\"pin\",)",
+    "(\"Applicant\",)",
+    "(\"address\", \"abc\")",
+    "(\"address\", \"pin\")"
+   ],
+   "answer": 3,
+   "explain": "loc is the path to the bad value: the address field, then its pin field."
+  },
+  {
+   "q": "You have JSON text from an API. Which call reads and checks it in one step?",
+   "options": [
+    "Student.model_dump_json(text)",
+    "Student.model_validate_json(text)",
+    "json.dumps(text)"
+   ],
+   "answer": 1,
+   "explain": "model_validate_json parses the JSON and validates it. model_dump_json goes the other way, from a model to JSON."
+  }
+ ]
+}

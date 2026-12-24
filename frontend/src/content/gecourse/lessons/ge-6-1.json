@@ -1,0 +1,966 @@
+{
+ "lesson": "ge-6-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Ten college notices go into an embedding model one by one; out come ten lists of numbers, all the same length, saved in a file for later."
+  },
+  "example": "A librarian gives every book a shelf code once, when it arrives. Later, finding a book is quick because the codes are already there; nobody re-codes the whole library for each student.",
+  "name": "Making embeddings",
+  "definition": "Turning each text into a vector with an embedding model, in batches, once, and keeping the vectors with their texts and the model's name.",
+  "usedIn": "The indexing step of every search by meaning, RAG bot, duplicate finder and recommendation system."
+ },
+ "questions": [
+  {
+   "id": "ge-6-1-q1",
+   "display": "6.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Embed one sentence",
+   "prompt": "vectors.py is the practice embedding model: embed(text) gives a list of 9 numbers, one for each topic (fees, hostel, exams, attendance, health, library, time, transport, food).\nThe input is one sentence. Print Vector: and its embedding, then Dimensions: and how many numbers it has, then Topic words: and the sum of the numbers (how many topic words the sentence has).",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n"
+   },
+   "tests": [
+    {
+     "in": "When is the exam fee due?",
+     "out": "Vector: [1, 0, 1, 0, 0, 0, 0, 0, 0]\nDimensions: 9\nTopic words: 2"
+    },
+    {
+     "in": "Hostel gate closes at 9 pm",
+     "out": "Vector: [0, 2, 0, 0, 0, 0, 2, 0, 0]\nDimensions: 9\nTopic words: 4"
+    },
+    {
+     "in": "Who won the cricket match?",
+     "out": "Vector: [0, 0, 0, 0, 0, 0, 0, 0, 0]\nDimensions: 9\nTopic words: 0"
+    },
+    {
+     "in": "Mess lunch and dinner timings",
+     "out": "Vector: [0, 0, 0, 0, 0, 0, 1, 0, 3]\nDimensions: 9\nTopic words: 4"
+    },
+    {
+     "in": "Medical leave needs a doctor letter",
+     "out": "Vector: [0, 0, 0, 1, 3, 0, 0, 0, 0]\nDimensions: 9\nTopic words: 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exam is an exams word and fee a fees word, so two numbers are 1."
+    },
+    {
+     "test": 1,
+     "why": "Hostel and gate are hostel words; closes and pm are time words."
+    },
+    {
+     "test": 2,
+     "why": "No topic words at all: every number is 0, but there are still 9 of them."
+    }
+   ],
+   "hints": {
+    "idea": "embed gives a plain Python list, so len and sum work on it.",
+    "approach": "from vectors import embed, then v = embed(input()).",
+    "outline": "v = embed(input()); print(f\"Vector: {v}\"); print(f\"Dimensions: {len(v)}\"); print(f\"Topic words: {sum(v)}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "from vectors import embed.",
+     "v = embed(input()): a list of 9 numbers.",
+     "len(v) is the number of dimensions; it is 9 for every text.",
+     "sum(v) adds the counts."
+    ],
+    "why": "Making an embedding is one function call: text in, a list of numbers out. A real model (6.1 cheat sheet) gives 384 or more numbers, but you use them the same way: as a plain list."
+   },
+   "solution": {
+    "python": "from vectors import embed\n\nv = embed(input())\nprint(f\"Vector: {v}\")\nprint(f\"Dimensions: {len(v)}\")\nprint(f\"Topic words: {sum(v)}\")\n"
+   },
+   "starter": {
+    "python": "from vectors import embed\n\ntext = input()\n# make the embedding and print the three lines\n"
+   },
+   "mistake": {
+    "text": "Expecting a shorter vector for a short sentence.",
+    "why": "A model always gives the same number of dimensions. A short text only has smaller (or zero) numbers."
+   }
+  },
+  {
+   "id": "ge-6-1-q2",
+   "display": "6.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Name the topics in a vector",
+   "prompt": "An embedding is just numbers, so it helps to see what they stand for. vectors.py has embed(text) and NAMES, the 9 topic names in the same order as the numbers.\nThe input is one sentence. For each topic whose number is not 0, in the order of NAMES, print the name and the number, like exams: 2. If every number is 0, print No topic words: the model cannot place this text.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n"
+   },
+   "tests": [
+    {
+     "in": "Exam hall ticket and exam fee",
+     "out": "fees: 1\nexams: 4"
+    },
+    {
+     "in": "Library books borrow and return timings",
+     "out": "library: 4\ntime: 1"
+    },
+    {
+     "in": "Annual day dance practice",
+     "out": "No topic words: the model cannot place this text."
+    },
+    {
+     "in": "Bus route 4 stop near the hostel gate at 7 am",
+     "out": "hostel: 2\ntime: 1\ntransport: 3"
+    },
+    {
+     "in": "Sick? Go to the doctor, then pay the medical fee",
+     "out": "fees: 2\nhealth: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exam, hall, ticket and exam make exams: 4; fee makes fees: 1."
+    },
+    {
+     "test": 1,
+     "why": "Four library words and one time word."
+    },
+    {
+     "test": 2,
+     "why": "Nothing to show: say so in place of printing nothing."
+    }
+   ],
+   "hints": {
+    "idea": "NAMES and the vector line up: NAMES[0] goes with v[0].",
+    "approach": "zip(NAMES, v) gives (name, number) pairs.",
+    "outline": "v = embed(input()); shown = [(n, x) for n, x in zip(NAMES, v) if x]; print each, or the no-topic line when shown is empty."
+   },
+   "tutorial": {
+    "steps": [
+     "from vectors import embed, NAMES.",
+     "v = embed(input()).",
+     "Loop over zip(NAMES, v) and keep the pairs whose number is not 0.",
+     "Print them; if none, print the no-topic line."
+    ],
+    "why": "In this toy model every dimension has a name, so you can read the vector. In a real model the dimensions are learned and have no names; you only compare whole vectors."
+   },
+   "solution": {
+    "python": "from vectors import embed, NAMES\n\nv = embed(input())\nshown = [(name, number) for name, number in zip(NAMES, v) if number]\nfor name, number in shown:\n    print(f\"{name}: {number}\")\nif not shown:\n    print(\"No topic words: the model cannot place this text.\")\n"
+   },
+   "starter": {
+    "python": "from vectors import embed, NAMES\n\nv = embed(input())\nfor name, number in zip(NAMES, v):\n    print(f\"{name}: {number}\")\n"
+   },
+   "mistake": {
+    "text": "Printing all 9 topics, zeros included.",
+    "why": "The task asks only for the topics the text has; the zeros hide the answer."
+   }
+  },
+  {
+   "id": "ge-6-1-q3",
+   "display": "6.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Embed every notice",
+   "prompt": "notices.txt has one notice per line. Embed each line with embed(text) from vectors.py (skip empty lines).\nPrint each as its number (from 1), a colon and its vector, like 1: [3, 0, 1, 0, 0, 0, 0, 0, 0]. Then print Embedded: N texts, 9 numbers each.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1: [3, 0, 1, 0, 0, 0, 0, 0, 0]\n2: [0, 0, 3, 0, 0, 0, 0, 0, 0]\n3: [0, 0, 0, 0, 0, 1, 3, 0, 0]\n4: [0, 3, 0, 1, 0, 0, 3, 0, 0]\nEmbedded: 4 texts, 9 numbers each"
+    },
+    {
+     "in": "",
+     "out": "1: [1, 0, 0, 0, 0, 0, 0, 1, 0]\n2: [0, 0, 0, 0, 0, 0, 2, 0, 2]\n3: [0, 0, 0, 1, 3, 0, 0, 0, 0]\n4: [0, 0, 2, 0, 0, 0, 0, 0, 0]\n5: [0, 3, 0, 0, 0, 0, 0, 0, 0]\n6: [0, 0, 0, 0, 0, 3, 1, 0, 0]\nEmbedded: 6 texts, 9 numbers each",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1: [0, 0, 2, 0, 0, 0, 0, 0, 0]\n2: [0, 0, 0, 0, 0, 0, 0, 0, 1]\nEmbedded: 2 texts, 9 numbers each",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Exam marks are out.\n\nThe mess is closed on Sunday.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1: [2, 0, 1, 0, 0, 0, 0, 0, 0]\n2: [0, 0, 0, 0, 0, 0, 1, 3, 0]\n3: [0, 0, 0, 0, 0, 1, 2, 0, 0]\n4: [0, 0, 0, 0, 0, 0, 0, 0, 0]\nEmbedded: 4 texts, 9 numbers each",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1: [0, 0, 1, 2, 0, 0, 0, 0, 0]\n2: [0, 0, 0, 0, 0, 0, 2, 0, 3]\n3: [0, 0, 0, 0, 0, 0, 0, 3, 0]\n4: [0, 1, 0, 0, 2, 0, 0, 0, 0]\n5: [1, 0, 0, 0, 0, 3, 0, 0, 0]\n6: [0, 0, 0, 0, 0, 0, 0, 0, 0]\nEmbedded: 6 texts, 9 numbers each",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Students below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four notices, four vectors, all with 9 numbers."
+    },
+    {
+     "test": 1,
+     "why": "Another file: the program reads whatever notices.txt has."
+    },
+    {
+     "test": 2,
+     "why": "The empty line in the middle is skipped, so there are 2 texts, not 3."
+    }
+   ],
+   "hints": {
+    "idea": "Read the lines, drop the empty ones, then embed each.",
+    "approach": "texts = [line.strip() for line in f if line.strip()].",
+    "outline": "with open(\"notices.txt\") as f: texts = [...]; for n, text in enumerate(texts, start=1): print(f\"{n}: {embed(text)}\"); print the count line."
+   },
+   "tutorial": {
+    "steps": [
+     "Open notices.txt and keep the stripped lines that are not empty.",
+     "Loop with enumerate(texts, start=1).",
+     "Print the number and embed(text).",
+     "After the loop print Embedded: with len(texts)."
+    ],
+    "why": "Before any search, every document is embedded once. This loop is the indexing step of a search engine or a RAG bot, in its simplest form."
+   },
+   "solution": {
+    "python": "from vectors import embed\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nfor number, text in enumerate(texts, start=1):\n    print(f\"{number}: {embed(text)}\")\nprint(f\"Embedded: {len(texts)} texts, 9 numbers each\")\n"
+   },
+   "starter": {
+    "python": "from vectors import embed\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = f.read().split(\"\\n\")\nfor number, text in enumerate(texts, start=1):\n    print(f\"{number}: {embed(text)}\")\nprint(f\"Embedded: {len(texts)} texts, 9 numbers each\")\n"
+   },
+   "mistake": {
+    "text": "Embedding empty lines too.",
+    "why": "An empty line gives a vector of zeros that matches nothing and wastes a call; the count is wrong too."
+   }
+  },
+  {
+   "id": "ge-6-1-q4",
+   "display": "6.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One batch call to the embedding API",
+   "prompt": "A real embedding API takes a list of texts in one call. embedapi.py is the practice API: client = Client(), then client.embeddings.create(model=\"mini-embed\", input=texts) gives a response with .model, .data (one item per text, each with .index and .embedding) and .usage.total_tokens.\nRead the lines of notices.txt (up to 8, no empty lines) and embed them all in one call. Print Model: and the model, then each item as its index, a colon and its embedding, like 0: [1, 0, ...], then Tokens: and the total tokens.",
+   "files": {
+    "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Model: mini-embed\n0: [3, 0, 1, 0, 0, 0, 0, 0, 0]\n1: [0, 0, 3, 0, 0, 0, 0, 0, 0]\n2: [0, 0, 0, 0, 0, 1, 3, 0, 0]\nTokens: 38"
+    },
+    {
+     "in": "",
+     "out": "Model: mini-embed\n0: [1, 0, 0, 0, 0, 0, 0, 1, 0]\n1: [0, 0, 0, 0, 0, 0, 2, 0, 2]\n2: [0, 0, 0, 1, 3, 0, 0, 0, 0]\n3: [0, 0, 2, 0, 0, 0, 0, 0, 0]\n4: [0, 3, 0, 0, 0, 0, 0, 0, 0]\n5: [0, 0, 0, 0, 0, 3, 1, 0, 0]\nTokens: 48",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Model: mini-embed\n0: [3, 0, 1, 0, 0, 0, 0, 0, 0]\n1: [0, 0, 3, 0, 0, 0, 0, 0, 0]\n2: [0, 0, 0, 0, 0, 1, 3, 0, 0]\n3: [0, 3, 0, 1, 0, 0, 3, 0, 0]\n4: [0, 0, 1, 2, 0, 0, 0, 0, 0]\n5: [0, 0, 0, 0, 0, 0, 2, 0, 3]\n6: [0, 0, 0, 0, 0, 0, 0, 3, 0]\n7: [0, 1, 0, 0, 2, 0, 0, 0, 0]\nTokens: 91",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Model: mini-embed\n0: [2, 0, 1, 0, 0, 0, 0, 0, 0]\n1: [0, 0, 0, 0, 0, 0, 1, 3, 0]\n2: [0, 0, 0, 0, 0, 1, 2, 0, 0]\n3: [0, 0, 0, 0, 0, 0, 0, 0, 0]\nTokens: 33",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Model: mini-embed\n0: [0, 0, 2, 0, 0, 0, 0, 0, 0]\nTokens: 4",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "Exam marks are out.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three notices, one call, three items with index 0, 1 and 2."
+    },
+    {
+     "test": 1,
+     "why": "Six texts in one call; the tokens are the words of all six."
+    },
+    {
+     "test": 2,
+     "why": "Eight texts is the most one call takes here."
+    }
+   ],
+   "hints": {
+    "idea": "The response keeps the texts in order; item.index tells which text an item belongs to.",
+    "approach": "from embedapi import Client; response = client.embeddings.create(model=\"mini-embed\", input=texts).",
+    "outline": "client = Client(); response = ...; print(f\"Model: {response.model}\"); for item in response.data: print(f\"{item.index}: {item.embedding}\"); print the tokens."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the non-empty lines of notices.txt into texts.",
+     "client = Client().",
+     "response = client.embeddings.create(model=\"mini-embed\", input=texts).",
+     "Print response.model, each item.index and item.embedding, then response.usage.total_tokens."
+    ],
+    "why": "One call for many texts is faster and uses fewer requests than one call per text. The response shape (data, index, embedding, usage) is the same as a real OpenAI-style API."
+   },
+   "solution": {
+    "python": "from embedapi import Client\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nclient = Client()\nresponse = client.embeddings.create(model=\"mini-embed\", input=texts)\nprint(f\"Model: {response.model}\")\nfor item in response.data:\n    print(f\"{item.index}: {item.embedding}\")\nprint(f\"Tokens: {response.usage.total_tokens}\")\n"
+   },
+   "starter": {
+    "python": "from embedapi import Client\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nclient = Client()\nresponse = client.embeddings.create(model=\"mini-embed\", input=texts)\nprint(f\"Model: {response.model}\")\nprint(response.data[0].embedding)\n"
+   },
+   "mistake": {
+    "text": "Reading only response.data[0].",
+    "why": "That is the first text only. A batch call gives one item per text; loop over response.data."
+   }
+  },
+  {
+   "id": "ge-6-1-q5",
+   "display": "6.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Save the embeddings to a file",
+   "prompt": "Embedding costs time and money, so we save the vectors once and load them later. Read the non-empty lines of notices.txt and embed each with embed(text) from vectors.py.\nWrite embeddings.json with json.dump: a dict {\"model\": \"mini-embed\", \"items\": [{\"text\": ..., \"vector\": [...]}, ...]}. Then open embeddings.json again, load it, and print Saved: N items (model mini-embed), then for each item whose vector is not all zeros, its text, a tab and the sum of its vector. Last, print Zero vectors: and how many items have all zeros.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Saved: 10 items (model mini-embed)\nThe exam fee is 1200 rupees and must be paid by 20 November.\t4\nHall tickets for the semester exams are given at the exam cell.\t3\nThe library is open from 8 am to 8 pm on working days.\t4\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\t7\nStudents below 75 percent attendance cannot write the exams.\t3\nThe mess serves breakfast from 7 am and dinner from 7 pm.\t5\nBus route 4 now starts from the railway station stop.\t3\nA doctor visits the medical room every Monday.\t3\nReturn library books before the semester ends to avoid a fine.\t4\nZero vectors: 1"
+    },
+    {
+     "in": "",
+     "out": "Saved: 4 items (model mini-embed)\nRevaluation fee is 500 rupees per paper.\t3\nBus route 9 starts at 7 am from the old bus stand.\t4\nThe library closes at 5 pm on Saturday.\t3\nZero vectors: 1",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Saved: 6 items (model mini-embed)\nThe bus pass costs 9000 rupees per year.\t2\nLunch in the mess is from 12 pm to 2 pm.\t4\nMedical leave needs a doctor letter.\t4\nExam marks are out on Friday.\t2\nThe warden checks every hostel room on Sunday.\t3\nBorrow up to 3 library books at a time.\t4\nZero vectors: 0",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Saved: 2 items (model mini-embed)\nZero vectors: 2",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Dance club meets on Friday.\nCricket on Sunday.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Saved: 5 items (model mini-embed)\nThe library is open from 8 am to 8 pm on working days.\t4\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\t7\nStudents below 75 percent attendance cannot write the exams.\t3\nThe mess serves breakfast from 7 am and dinner from 7 pm.\t5\nBus route 4 now starts from the railway station stop.\t3\nZero vectors: 0",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ten notices are saved; the cricket notice has no topic words, so it is the one zero vector."
+    },
+    {
+     "test": 1,
+     "why": "Dance club has no topic words either."
+    },
+    {
+     "test": 2,
+     "why": "Six notices, all placed: Zero vectors: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Build the dict, json.dump it, then json.load it back: what you print comes from the file.",
+    "approach": "with open(\"embeddings.json\", \"w\") as f: json.dump(data, f); later with open(...) as f: data = json.load(f).",
+    "outline": "items = [{\"text\": t, \"vector\": embed(t)} for t in texts]; dump; load; print the Saved line; loop and print text, tab, sum; count the all-zero ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts; make items as a list of dicts with text and vector.",
+     "json.dump({\"model\": \"mini-embed\", \"items\": items}, f) into embeddings.json.",
+     "Open the file again and json.load it.",
+     "Print the Saved line; print text and sum for the non-zero vectors.",
+     "Count the vectors where sum(vector) == 0 and print Zero vectors:."
+    ],
+    "why": "A real app embeds its documents once and keeps the vectors in a file or a vector database (6.3). Saving the model name too tells you later which model made them."
+   },
+   "solution": {
+    "python": "import json\nfrom vectors import embed\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nitems = [{\"text\": text, \"vector\": embed(text)} for text in texts]\nwith open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump({\"model\": \"mini-embed\", \"items\": items}, f)\n\nwith open(\"embeddings.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nprint(f\"Saved: {len(data['items'])} items (model {data['model']})\")\nzero = 0\nfor item in data[\"items\"]:\n    if sum(item[\"vector\"]) == 0:\n        zero += 1\n    else:\n        print(f\"{item['text']}\\t{sum(item['vector'])}\")\nprint(f\"Zero vectors: {zero}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom vectors import embed\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nitems = [{\"text\": text, \"vector\": embed(text)} for text in texts]\n# save to embeddings.json, load it back and print\n"
+   },
+   "mistake": {
+    "text": "Saving only the vectors, without the texts or the model name.",
+    "why": "A vector alone does not say which notice it is, and you cannot tell later which model made it."
+   }
+  },
+  {
+   "id": "ge-6-1-q6",
+   "display": "6.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Batches of 8 and the bill",
+   "prompt": "The practice API takes at most 8 texts per call. The input is the price in rupees for 1000 tokens (like 0.02). Read the non-empty lines of notices.txt and send them in batches of 8 (the last batch may be smaller) with client.embeddings.create(model=\"mini-embed\", input=batch) from embedapi.py.\nFor each batch print Batch N: T texts, K tokens (K is response.usage.total_tokens). Then print Calls:, Tokens: (the total) and Cost: Rs and the cost (tokens / 1000 x price) with 5 decimals.",
+   "files": {
+    "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "0.02",
+     "out": "Batch 1: 8 texts, 91 tokens\nBatch 2: 2 texts, 20 tokens\nCalls: 2\nTokens: 111\nCost: Rs 0.00222"
+    },
+    {
+     "in": "0.1",
+     "out": "Batch 1: 6 texts, 48 tokens\nCalls: 1\nTokens: 48\nCost: Rs 0.00480",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "0.02",
+     "out": "Batch 1: 8 texts, 91 tokens\nBatch 2: 8 texts, 68 tokens\nCalls: 2\nTokens: 159\nCost: Rs 0.00318",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "0.05",
+     "out": "Batch 1: 8 texts, 67 tokens\nBatch 2: 2 texts, 14 tokens\nCalls: 2\nTokens: 81\nCost: Rs 0.00405",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "1.5",
+     "out": "Batch 1: 8 texts, 91 tokens\nBatch 2: 8 texts, 68 tokens\nBatch 3: 4 texts, 33 tokens\nCalls: 3\nTokens: 192\nCost: Rs 0.28800",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 notices: a batch of 8 and a batch of 2."
+    },
+    {
+     "test": 1,
+     "why": "6 notices fit in one call."
+    },
+    {
+     "test": 2,
+     "why": "16 notices: exactly two full batches; no empty third call."
+    }
+   ],
+   "hints": {
+    "idea": "texts[start:start + 8] for start = 0, 8, 16 ... gives the batches.",
+    "approach": "range(0, len(texts), 8) gives the starts; add response.usage.total_tokens to a total.",
+    "outline": "for n, start in enumerate(range(0, len(texts), 8), start=1): batch = texts[start:start + 8]; response = ...; print; total += tokens. Then the three summary lines."
+   },
+   "tutorial": {
+    "steps": [
+     "price = float(input()); read the texts.",
+     "Loop over range(0, len(texts), 8) with a batch number.",
+     "batch = texts[start:start + 8]; call create and add the tokens.",
+     "Print the batch line.",
+     "Print Calls:, Tokens: and Cost: Rs with f\"{cost:.5f}\"."
+    ],
+    "why": "Real APIs limit how many texts one call may have. Batching keeps the number of calls small, and the token count gives the bill (1.5): embedding is cheap per text but adds up over thousands of pages."
+   },
+   "solution": {
+    "python": "from embedapi import Client\n\nprice = float(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nclient = Client()\ntotal = 0\ncalls = 0\nfor number, start in enumerate(range(0, len(texts), 8), start=1):\n    batch = texts[start:start + 8]\n    response = client.embeddings.create(model=\"mini-embed\", input=batch)\n    calls += 1\n    total += response.usage.total_tokens\n    print(f\"Batch {number}: {len(batch)} texts, {response.usage.total_tokens} tokens\")\nprint(f\"Calls: {calls}\")\nprint(f\"Tokens: {total}\")\nprint(f\"Cost: Rs {total / 1000 * price:.5f}\")\n"
+   },
+   "starter": {
+    "python": "from embedapi import Client\n\nprice = float(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nclient = Client()\nresponse = client.embeddings.create(model=\"mini-embed\", input=texts)\nprint(f\"Batch 1: {len(texts)} texts, {response.usage.total_tokens} tokens\")\n"
+   },
+   "mistake": {
+    "text": "Sending every text in one call.",
+    "why": "With more than 8 texts the API answers 400 Bad request. Cut the list into batches first."
+   }
+  },
+  {
+   "id": "ge-6-1-q7",
+   "display": "6.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The main topic of each notice",
+   "prompt": "Read the non-empty lines of notices.txt and embed each with embed(text) from vectors.py. NAMES has the topic names in the same order.\nFor each notice print its main topic (the name of its biggest number; on a tie the topic that comes first in NAMES), then | and the notice, like exams | Hall tickets for ... If its vector is all zeros, print none | and the notice.\nLast, print Placed: P of N (P is how many have a main topic).",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "fees | The exam fee is 1200 rupees and must be paid by 20 November.\nexams | Hall tickets for the semester exams are given at the exam cell.\ntime | The library is open from 8 am to 8 pm on working days.\nhostel | The hostel gate closes at 9 pm and visitors must leave by 6 pm.\nattendance | Students below 75 percent attendance cannot write the exams.\nfood | The mess serves breakfast from 7 am and dinner from 7 pm.\ntransport | Bus route 4 now starts from the railway station stop.\nhealth | A doctor visits the medical room every Monday.\nlibrary | Return library books before the semester ends to avoid a fine.\nnone | Cricket practice is on the main ground on Sunday.\nPlaced: 9 of 10"
+    },
+    {
+     "in": "",
+     "out": "fees | The bus pass costs 9000 rupees per year.\ntime | Lunch in the mess is from 12 pm to 2 pm.\nhealth | Medical leave needs a doctor letter.\nexams | Exam marks are out on Friday.\nhostel | The warden checks every hostel room on Sunday.\nlibrary | Borrow up to 3 library books at a time.\nPlaced: 6 of 6",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fees | Revaluation fee is 500 rupees per paper.\ntransport | Bus route 9 starts at 7 am from the old bus stand.\ntime | The library closes at 5 pm on Saturday.\nnone | Dance club meets in the auditorium.\nPlaced: 3 of 4",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "food | Hostel mess food is cold.\nfees | Library fine paid.\nPlaced: 2 of 2",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Hostel mess food is cold.\nLibrary fine paid.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "none | Annual day on Friday.\nPlaced: 0 of 1",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Annual day on Friday.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The hostel gate notice has 3 hostel and 3 time words: on the tie, hostel comes first in NAMES."
+    },
+    {
+     "test": 1,
+     "why": "Six notices, all placed."
+    },
+    {
+     "test": 2,
+     "why": "The dance club notice has no topic words: none."
+    }
+   ],
+   "hints": {
+    "idea": "max(v) is the biggest number; v.index(max(v)) is its first position.",
+    "approach": "If max(v) == 0 the vector is all zeros (counts are never negative).",
+    "outline": "for text in texts: v = embed(text); if max(v) == 0: none; else NAMES[v.index(max(v))]; count the placed ones."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the texts.",
+     "v = embed(text); biggest = max(v).",
+     "If biggest is 0, the topic is none; else NAMES[v.index(biggest)].",
+     "Print topic | text and count the placed ones.",
+     "Print Placed: P of N."
+    ],
+    "why": "Looking at your vectors finds problems early: texts the model cannot place will never be found by a search. With a real model you check this by testing searches, since its dimensions have no names."
+   },
+   "solution": {
+    "python": "from vectors import embed, NAMES\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nplaced = 0\nfor text in texts:\n    v = embed(text)\n    biggest = max(v)\n    if biggest == 0:\n        print(f\"none | {text}\")\n    else:\n        placed += 1\n        print(f\"{NAMES[v.index(biggest)]} | {text}\")\nprint(f\"Placed: {placed} of {len(texts)}\")\n"
+   },
+   "starter": {
+    "python": "from vectors import embed, NAMES\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nfor text in texts:\n    v = embed(text)\n    print(f\"{NAMES[v.index(max(v))]} | {text}\")\n"
+   },
+   "mistake": {
+    "text": "Using NAMES[v.index(max(v))] for every text.",
+    "why": "For an all-zero vector max is 0 and index gives 0, so the notice is wrongly called fees."
+   }
+  },
+  {
+   "id": "ge-6-1-q8",
+   "display": "6.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same model or nothing",
+   "prompt": "store.json holds saved embeddings: {\"model\": ..., \"items\": [{\"text\", \"vector\"}, ...]}. The input has two lines: a model name, then a question. Embed the question with client.embeddings.create(model=name, input=[question]) from embedapi.py.\nIf the name is not the store's model, print Model mismatch: the store uses X, the question uses Y. and stop. Else print Closest: and the text of the item nearest to the question by straight-line distance (math.dist, 1.1; on a tie the first), then Distance: rounded to 2 places.",
+   "files": {
+    "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+    "store.json": "{\n \"model\": \"mini-embed\",\n \"items\": [\n  {\n   \"text\": \"The exam fee is 1200 rupees and must be paid by 20 November.\",\n   \"vector\": [\n    3,\n    0,\n    1,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Hall tickets for the semester exams are given at the exam cell.\",\n   \"vector\": [\n    0,\n    0,\n    3,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The library is open from 8 am to 8 pm on working days.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    1,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    1,\n    0,\n    0,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Students below 75 percent attendance cannot write the exams.\",\n   \"vector\": [\n    0,\n    0,\n    1,\n    2,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The mess serves breakfast from 7 am and dinner from 7 pm.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    2,\n    0,\n    3\n   ]\n  }\n ]\n}"
+   },
+   "tests": [
+    {
+     "in": "mini-embed\nWhen is the exam fee due?",
+     "out": "Closest: The exam fee is 1200 rupees and must be paid by 20 November.\nDistance: 2.0"
+    },
+    {
+     "in": "tiny-embed\nWhen is the exam fee due?",
+     "out": "Model mismatch: the store uses mini-embed, the question uses tiny-embed."
+    },
+    {
+     "in": "tiny-embed\nDo I need a doctor letter for medical leave?",
+     "out": "Closest: Medical leave needs a doctor letter.\nDistance: 0.0",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "store.json": "{\n \"model\": \"tiny-embed\",\n \"items\": [\n  {\n   \"text\": \"The bus pass costs 9000 rupees per year.\",\n   \"vector\": [\n    1,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Lunch in the mess is from 12 pm to 2 pm.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Medical leave needs a doctor letter.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    1,\n    3\n   ]\n  },\n  {\n   \"text\": \"Exam marks are out on Friday.\",\n   \"vector\": [\n    0,\n    0,\n    2,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The warden checks every hostel room on Sunday.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Borrow up to 3 library books at a time.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  }\n ]\n}"
+     }
+    },
+    {
+     "in": "mini-embed\nWhat time is breakfast in the mess?",
+     "out": "Closest: The mess serves breakfast from 7 am and dinner from 7 pm.\nDistance: 1.41"
+    },
+    {
+     "in": "mini-embed\nIs there a medical room in the hostel?",
+     "out": "Model mismatch: the store uses tiny-embed, the question uses mini-embed.",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "store.json": "{\n \"model\": \"tiny-embed\",\n \"items\": [\n  {\n   \"text\": \"The bus pass costs 9000 rupees per year.\",\n   \"vector\": [\n    1,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Lunch in the mess is from 12 pm to 2 pm.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Medical leave needs a doctor letter.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    1,\n    3\n   ]\n  },\n  {\n   \"text\": \"Exam marks are out on Friday.\",\n   \"vector\": [\n    0,\n    0,\n    2,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The warden checks every hostel room on Sunday.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Borrow up to 3 library books at a time.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  }\n ]\n}"
+     }
+    },
+    {
+     "in": "tiny-embed\nWho checks the hostel rooms?",
+     "out": "Closest: The warden checks every hostel room on Sunday.\nDistance: 1.0",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "store.json": "{\n \"model\": \"tiny-embed\",\n \"items\": [\n  {\n   \"text\": \"The bus pass costs 9000 rupees per year.\",\n   \"vector\": [\n    1,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Lunch in the mess is from 12 pm to 2 pm.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Medical leave needs a doctor letter.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    1,\n    3\n   ]\n  },\n  {\n   \"text\": \"Exam marks are out on Friday.\",\n   \"vector\": [\n    0,\n    0,\n    2,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The warden checks every hostel room on Sunday.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Borrow up to 3 library books at a time.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  }\n ]\n}"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same model: the exam fee notice is nearest."
+    },
+    {
+     "test": 1,
+     "why": "tiny-embed gives 5 numbers and the store has 9: comparing them means nothing (math.dist even stops with an error)."
+    },
+    {
+     "test": 2,
+     "why": "A store made with tiny-embed works with tiny-embed questions."
+    }
+   ],
+   "hints": {
+    "idea": "Check the model name before you compare any numbers.",
+    "approach": "data = json.load(f); if name != data[\"model\"]: print and stop.",
+    "outline": "q = client.embeddings.create(model=name, input=[question]).data[0].embedding; best = min(data[\"items\"], key=lambda item: math.dist(q, item[\"vector\"]))."
+   },
+   "tutorial": {
+    "steps": [
+     "Load store.json; read the model name and the question.",
+     "If the names differ, print the mismatch line and stop.",
+     "Embed the question: response.data[0].embedding.",
+     "min over the items with key math.dist(q, item[\"vector\"]) finds the nearest.",
+     "Print Closest: and Distance: rounded to 2."
+    ],
+    "why": "Vectors from two models live on two different maps. Even when the sizes match, the numbers mean different things, so a search gives nonsense. Save the model name with the vectors and check it."
+   },
+   "solution": {
+    "python": "import json\nimport math\nfrom embedapi import Client\n\nwith open(\"store.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nname = input()\nquestion = input()\nif name != data[\"model\"]:\n    print(f\"Model mismatch: the store uses {data['model']}, the question uses {name}.\")\nelse:\n    client = Client()\n    q = client.embeddings.create(model=name, input=[question]).data[0].embedding\n    best = min(data[\"items\"], key=lambda item: math.dist(q, item[\"vector\"]))\n    print(f\"Closest: {best['text']}\")\n    print(f\"Distance: {round(math.dist(q, best['vector']), 2)}\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport math\nfrom embedapi import Client\n\nwith open(\"store.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nname = input()\nquestion = input()\nclient = Client()\nq = client.embeddings.create(model=name, input=[question]).data[0].embedding\nbest = min(data[\"items\"], key=lambda item: math.dist(q, item[\"vector\"]))\nprint(f\"Closest: {best['text']}\")\nprint(f\"Distance: {round(math.dist(q, best['vector']), 2)}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing without checking the model.",
+    "why": "Two models give vectors with different sizes or meanings; the search stops with an error or, worse, quietly gives a wrong answer."
+   }
+  },
+  {
+   "id": "ge-6-1-q9",
+   "display": "6.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken embedding cache",
+   "prompt": "This program should embed each question only once. The input is questions, one per line, until end. Two questions are the same when they match after strip() and lower(). For each question print new: or cache: and its vector (from embed in vectors.py, or from the cache). At the end print Embed calls: N.\nThe starter runs but the cache never helps and the count is wrong. Find the bugs and fix them.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n"
+   },
+   "tests": [
+    {
+     "in": "When is the exam?\nwhen is the exam?\nMess timings\nend",
+     "out": "new: [0, 0, 1, 0, 0, 0, 0, 0, 0]\ncache: [0, 0, 1, 0, 0, 0, 0, 0, 0]\nnew: [0, 0, 0, 0, 0, 0, 1, 0, 1]\nEmbed calls: 2"
+    },
+    {
+     "in": "Library fine\nLibrary fine\nLIBRARY FINE\nBus route\nend",
+     "out": "new: [1, 0, 0, 0, 0, 1, 0, 0, 0]\ncache: [1, 0, 0, 0, 0, 1, 0, 0, 0]\ncache: [1, 0, 0, 0, 0, 1, 0, 0, 0]\nnew: [0, 0, 0, 0, 0, 0, 0, 2, 0]\nEmbed calls: 2"
+    },
+    {
+     "in": "end",
+     "out": "Embed calls: 0"
+    },
+    {
+     "in": "  hostel gate  \nHostel gate\nMess food\nmess FOOD\nhostel gate\nend",
+     "out": "new: [0, 2, 0, 0, 0, 0, 0, 0, 0]\ncache: [0, 2, 0, 0, 0, 0, 0, 0, 0]\nnew: [0, 0, 0, 0, 0, 0, 0, 0, 2]\ncache: [0, 0, 0, 0, 0, 0, 0, 0, 2]\ncache: [0, 2, 0, 0, 0, 0, 0, 0, 0]\nEmbed calls: 2"
+    },
+    {
+     "in": "Exam fee\nBus pass\nMedical leave\nend",
+     "out": "new: [1, 0, 1, 0, 0, 0, 0, 0, 0]\nnew: [0, 0, 0, 0, 0, 0, 0, 1, 0]\nnew: [0, 0, 0, 1, 1, 0, 0, 0, 0]\nEmbed calls: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second question is the first in small letters: it comes from the cache."
+    },
+    {
+     "test": 1,
+     "why": "Three ways of writing the same question, one embed call."
+    },
+    {
+     "test": 2,
+     "why": "No questions: no calls, and the program still ends cleanly."
+    }
+   ],
+   "hints": {
+    "idea": "The cache key must be the cleaned text, both when you look and when you store.",
+    "approach": "key = question.strip().lower(); look with key in cache, store with cache[key] = vector, count only real embed calls.",
+    "outline": "while True: q = input(); if q == \"end\": break; key = ...; if key in cache: cache line; else: cache[key] = embed(q); calls += 1; new line."
+   },
+   "tutorial": {
+    "steps": [
+     "Run the starter on test 1: every line says new.",
+     "It looks in cache.values() (the vectors), not in the keys.",
+     "It stores the raw text as the key, so HOSTEL and hostel differ.",
+     "It counts a call for every question, cached or not.",
+     "Use one key = strip().lower() for both look-up and store, and add 1 only after a real embed call."
+    ],
+    "why": "A cache keyed by the exact text misses near copies, and a wrong look-up makes it useless. Embedding caches save real money when many users ask the same questions."
+   },
+   "solution": {
+    "python": "from vectors import embed\n\ncache = {}\ncalls = 0\nwhile True:\n    question = input()\n    if question == \"end\":\n        break\n    key = question.strip().lower()\n    if key in cache:\n        print(f\"cache: {cache[key]}\")\n    else:\n        cache[key] = embed(question)\n        calls += 1\n        print(f\"new: {cache[key]}\")\nprint(f\"Embed calls: {calls}\")\n"
+   },
+   "starter": {
+    "python": "from vectors import embed\n\ncache = {}\ncalls = 0\nwhile True:\n    question = input()\n    if question == \"end\":\n        break\n    key = question.strip().lower()\n    calls += 1\n    if key in cache.values():\n        print(f\"cache: {cache[key]}\")\n    else:\n        cache[question] = embed(question)\n        print(f\"new: {cache[question]}\")\nprint(f\"Embed calls: {calls}\")\n"
+   },
+   "mistake": {
+    "text": "Looking up with one key and storing with another.",
+    "why": "The cache fills up but no look-up ever matches, so every question is embedded again."
+   }
+  },
+  {
+   "id": "ge-6-1-q10",
+   "display": "6.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Update the saved embeddings",
+   "prompt": "embeddings.json was saved last week: {\"model\": \"mini-embed\", \"items\": [{\"text\", \"vector\"}, ...]}. notices.txt is the notice board today (non-empty lines). Make the file match today's board while embedding as little as possible:\na notice already in the file keeps its saved vector (reused), a new notice is embedded with embed(text) from vectors.py, and a saved notice that is not on the board any more is removed.\nWrite the new file (items in the order of notices.txt) and print one line per notice, reused: or new: and the text. Then print Reused: R, Embedded: E, Removed: D.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "embeddings.json": "{\n \"model\": \"mini-embed\",\n \"items\": [\n  {\n   \"text\": \"The exam fee is 1200 rupees and must be paid by 20 November.\",\n   \"vector\": [\n    3,\n    0,\n    1,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Hall tickets for the semester exams are given at the exam cell.\",\n   \"vector\": [\n    0,\n    0,\n    3,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The library is open from 8 am to 8 pm on working days.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    1,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    1,\n    0,\n    0,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Students below 75 percent attendance cannot write the exams.\",\n   \"vector\": [\n    0,\n    0,\n    1,\n    2,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  }\n ]\n}",
+    "notices.txt": "The library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "reused: The library is open from 8 am to 8 pm on working days.\nreused: The hostel gate closes at 9 pm and visitors must leave by 6 pm.\nreused: Students below 75 percent attendance cannot write the exams.\nnew: The mess serves breakfast from 7 am and dinner from 7 pm.\nnew: Bus route 4 now starts from the railway station stop.\nnew: A doctor visits the medical room every Monday.\nReused: 3, Embedded: 3, Removed: 2"
+    },
+    {
+     "in": "",
+     "out": "reused: Borrow up to 3 library books at a time.\nreused: The warden checks every hostel room on Sunday.\nreused: Exam marks are out on Friday.\nreused: Medical leave needs a doctor letter.\nreused: Lunch in the mess is from 12 pm to 2 pm.\nreused: The bus pass costs 9000 rupees per year.\nReused: 6, Embedded: 0, Removed: 0",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "embeddings.json": "{\n \"model\": \"mini-embed\",\n \"items\": [\n  {\n   \"text\": \"The bus pass costs 9000 rupees per year.\",\n   \"vector\": [\n    1,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    1,\n    0\n   ]\n  },\n  {\n   \"text\": \"Lunch in the mess is from 12 pm to 2 pm.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    2,\n    0,\n    2\n   ]\n  },\n  {\n   \"text\": \"Medical leave needs a doctor letter.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    1,\n    3,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Exam marks are out on Friday.\",\n   \"vector\": [\n    0,\n    0,\n    2,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The warden checks every hostel room on Sunday.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Borrow up to 3 library books at a time.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    3,\n    1,\n    0,\n    0\n   ]\n  }\n ]\n}",
+      "notices.txt": "Borrow up to 3 library books at a time.\nThe warden checks every hostel room on Sunday.\nExam marks are out on Friday.\nMedical leave needs a doctor letter.\nLunch in the mess is from 12 pm to 2 pm.\nThe bus pass costs 9000 rupees per year.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "new: Revaluation fee is 500 rupees per paper.\nnew: Bus route 9 starts at 7 am from the old bus stand.\nnew: The library closes at 5 pm on Saturday.\nnew: Dance club meets in the auditorium.\nReused: 0, Embedded: 4, Removed: 5",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "embeddings.json": "{\n \"model\": \"mini-embed\",\n \"items\": [\n  {\n   \"text\": \"The exam fee is 1200 rupees and must be paid by 20 November.\",\n   \"vector\": [\n    3,\n    0,\n    1,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Hall tickets for the semester exams are given at the exam cell.\",\n   \"vector\": [\n    0,\n    0,\n    3,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The library is open from 8 am to 8 pm on working days.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    1,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    1,\n    0,\n    0,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Students below 75 percent attendance cannot write the exams.\",\n   \"vector\": [\n    0,\n    0,\n    1,\n    2,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  }\n ]\n}",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "reused: The bus pass costs 9000 rupees per year.\nreused: Lunch in the mess is from 12 pm to 2 pm.\nnew: Revaluation fee is 500 rupees per paper.\nreused: The warden checks every hostel room on Sunday.\nreused: Borrow up to 3 library books at a time.\nReused: 4, Embedded: 1, Removed: 2",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "embeddings.json": "{\n \"model\": \"mini-embed\",\n \"items\": [\n  {\n   \"text\": \"The bus pass costs 9000 rupees per year.\",\n   \"vector\": [\n    1,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    1,\n    0\n   ]\n  },\n  {\n   \"text\": \"Lunch in the mess is from 12 pm to 2 pm.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    2,\n    0,\n    2\n   ]\n  },\n  {\n   \"text\": \"Medical leave needs a doctor letter.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    1,\n    3,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Exam marks are out on Friday.\",\n   \"vector\": [\n    0,\n    0,\n    2,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The warden checks every hostel room on Sunday.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Borrow up to 3 library books at a time.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    3,\n    1,\n    0,\n    0\n   ]\n  }\n ]\n}",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nRevaluation fee is 500 rupees per paper.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "reused: The exam fee is 1200 rupees and must be paid by 20 November.\nreused: Hall tickets for the semester exams are given at the exam cell.\nreused: The library is open from 8 am to 8 pm on working days.\nreused: The hostel gate closes at 9 pm and visitors must leave by 6 pm.\nreused: Students below 75 percent attendance cannot write the exams.\nnew: The bus pass costs 9000 rupees per year.\nReused: 5, Embedded: 1, Removed: 0",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "embeddings.json": "{\n \"model\": \"mini-embed\",\n \"items\": [\n  {\n   \"text\": \"The exam fee is 1200 rupees and must be paid by 20 November.\",\n   \"vector\": [\n    3,\n    0,\n    1,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Hall tickets for the semester exams are given at the exam cell.\",\n   \"vector\": [\n    0,\n    0,\n    3,\n    0,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The library is open from 8 am to 8 pm on working days.\",\n   \"vector\": [\n    0,\n    0,\n    0,\n    0,\n    0,\n    1,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\",\n   \"vector\": [\n    0,\n    3,\n    0,\n    1,\n    0,\n    0,\n    3,\n    0,\n    0\n   ]\n  },\n  {\n   \"text\": \"Students below 75 percent attendance cannot write the exams.\",\n   \"vector\": [\n    0,\n    0,\n    1,\n    2,\n    0,\n    0,\n    0,\n    0,\n    0\n   ]\n  }\n ]\n}",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe bus pass costs 9000 rupees per year.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three notices were saved before; three are new; two old ones are gone."
+    },
+    {
+     "test": 1,
+     "why": "The same six notices in a new order: nothing to embed, nothing removed."
+    },
+    {
+     "test": 2,
+     "why": "A whole new board: every old item is removed."
+    }
+   ],
+   "hints": {
+    "idea": "Make a dict from text to saved vector; then go over today's notices.",
+    "approach": "old = {item[\"text\"]: item[\"vector\"] for item in data[\"items\"]}; removed = the old texts not in today's list.",
+    "outline": "for text in texts: if text in old: reuse; else embed; build items; removed = len([t for t in old if t not in texts]); json.dump; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Load embeddings.json and make old = {text: vector}.",
+     "Read today's notices.",
+     "For each: reuse old[text] if there, else embed(text); print the line and count.",
+     "Removed: the old texts not on today's board.",
+     "Write the new file with json.dump, then print the summary line."
+    ],
+    "why": "Real document sets change every day. Re-embedding everything is slow and costs money; updating only what changed is what indexing jobs do."
+   },
+   "solution": {
+    "python": "import json\nfrom vectors import embed\n\nwith open(\"embeddings.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\nold = {item[\"text\"]: item[\"vector\"] for item in data[\"items\"]}\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\n\nitems = []\nreused = embedded = 0\nfor text in texts:\n    if text in old:\n        vector = old[text]\n        reused += 1\n        print(f\"reused: {text}\")\n    else:\n        vector = embed(text)\n        embedded += 1\n        print(f\"new: {text}\")\n    items.append({\"text\": text, \"vector\": vector})\nremoved = len([text for text in old if text not in texts])\nwith open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump({\"model\": data[\"model\"], \"items\": items}, f)\nprint(f\"Reused: {reused}, Embedded: {embedded}, Removed: {removed}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom vectors import embed\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    texts = [line.strip() for line in f if line.strip()]\nitems = [{\"text\": text, \"vector\": embed(text)} for text in texts]\nfor text in texts:\n    print(f\"new: {text}\")\nwith open(\"embeddings.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump({\"model\": \"mini-embed\", \"items\": items}, f)\nprint(f\"Reused: 0, Embedded: {len(texts)}, Removed: 0\")\n"
+   },
+   "mistake": {
+    "text": "Embedding the whole board again every day.",
+    "why": "It works, but with thousands of pages it wastes hours and money; the saved vectors are still right for unchanged text."
+   }
+  },
+  {
+   "id": "ge-6-1-q11",
+   "display": "Assignment 6.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Embed the notice board, safely",
+   "prompt": "Join 6.1 with 2.4 (retries) and 1.5 (cost). The input has two lines: a model name and the price in rupees per 1000 tokens. Read notices.txt: skip empty lines and repeats (same after strip() and lower(); keep the first).\nSend the texts in batches of 8 with client.embeddings.create(model=name, input=batch) from embedapi.py. A RateLimitError (429) is retried: up to 3 tries per batch, printing Batch N: busy, trying again (try T) before each retry, and Batch N: gave up after 3 tries if all fail. A BadRequestError is never retried: print Bad request: and the error, and stop.\nAfter each good batch print Batch N: T texts, K tokens. At the end print Embedded: E of U texts (U = texts after repeats are dropped) and Tokens: K, Cost: Rs C (5 decimals).",
+   "files": {
+    "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+   },
+   "tests": [
+    {
+     "in": "mini-embed\n0.02",
+     "out": "Batch 1: 8 texts, 91 tokens\nBatch 2: 8 texts, 68 tokens\nEmbedded: 16 of 16 texts\nTokens: 159, Cost: Rs 0.00318"
+    },
+    {
+     "in": "mini-embed\n0.1",
+     "out": "Batch 1: 8 texts, 91 tokens\nBatch 2: busy, trying again (try 2)\nBatch 2: 8 texts, 68 tokens\nEmbedded: 16 of 16 texts\nTokens: 159, Cost: Rs 0.01590",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n",
+      "busy.txt": "2\n"
+     }
+    },
+    {
+     "in": "big-embed\n0.02",
+     "out": "Bad request: 404 Not found: there is no model named 'big-embed'. Models: mini-embed, tiny-embed",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+     }
+    },
+    {
+     "in": "mini-embed\n0.02",
+     "out": "Batch 1: busy, trying again (try 2)\nBatch 1: busy, trying again (try 3)\nBatch 1: gave up after 3 tries\nBatch 2: 2 texts, 14 tokens\nEmbedded: 2 of 10 texts\nTokens: 14, Cost: Rs 0.00028",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n",
+      "busy.txt": "1 2 3\n"
+     }
+    },
+    {
+     "in": "tiny-embed\n0.5",
+     "out": "Batch 1: busy, trying again (try 2)\nBatch 1: 8 texts, 91 tokens\nBatch 2: busy, trying again (try 2)\nBatch 2: busy, trying again (try 3)\nBatch 2: 8 texts, 72 tokens\nBatch 3: 4 texts, 29 tokens\nEmbedded: 20 of 20 texts\nTokens: 192, Cost: Rs 0.09600",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n",
+      "busy.txt": "1 3 4\n"
+     }
+    },
+    {
+     "in": "mini-embed\n0.02",
+     "out": "Batch 1: 8 texts, 64 tokens\nBatch 2: 2 texts, 17 tokens\nEmbedded: 10 of 10 texts\nTokens: 81, Cost: Rs 0.00162",
+     "files": {
+      "embedapi.py": "# Practice embedding API (in place of an OpenAI-style client's embeddings.create). It never goes online.\n# The shape is the real one: client = Client(), then client.embeddings.create(model=..., input=[texts]).\n# mini-embed gives the 9 topic counts of vectors.py; tiny-embed gives only the first 5 of them.\n# A token here is one word (text.split()). The key check of 2.1 is left out to keep the practice short.\nimport os\nimport re\n\nMODELS = {\"mini-embed\": 9, \"tiny-embed\": 5}\nMAX_BATCH = 8\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\nclass RateLimitError(Exception):\n    \"\"\"429: too many calls in a short time. Wait and try the same call again.\"\"\"\n\n\nclass BadRequestError(Exception):\n    \"\"\"400 or 404: the call itself is wrong. Trying again gives the same error.\"\"\"\n\n\ndef _vector(text, size):\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS][:size]\n\n\ndef _busy_calls():\n    \"\"\"Call numbers that get a 429 (from busy.txt, if the folder has one): a stand-in for a busy server.\"\"\"\n    if not os.path.exists(\"busy.txt\"):\n        return set()\n    with open(\"busy.txt\", encoding=\"utf-8\") as f:\n        return {int(n) for n in f.read().split()}\n\n\nclass Embedding:\n    def __init__(self, index, embedding):\n        self.index, self.embedding = index, embedding\n\n    def __repr__(self):\n        return f\"Embedding(index={self.index}, embedding={self.embedding})\"\n\n\nclass Usage:\n    def __init__(self, tokens):\n        self.prompt_tokens = self.total_tokens = tokens\n\n    def __repr__(self):\n        return f\"Usage(total_tokens={self.total_tokens})\"\n\n\nclass Response:\n    def __init__(self, model, data, usage):\n        self.model, self.data, self.usage = model, data, usage\n\n    def __repr__(self):\n        return f\"Response(model={self.model!r}, data={self.data!r}, usage={self.usage!r})\"\n\n\nclass _Embeddings:\n    def __init__(self):\n        self.calls = 0\n\n    def create(self, model, input):\n        \"\"\"One call: the embedding of every text in input (a list of up to 8 texts, or one text).\"\"\"\n        if model not in MODELS:\n            raise BadRequestError(f\"404 Not found: there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n        texts = [input] if isinstance(input, str) else list(input)\n        if not texts or len(texts) > MAX_BATCH:\n            raise BadRequestError(f\"400 Bad request: send 1 to {MAX_BATCH} texts in one call, not {len(texts)}\")\n        self.calls += 1\n        if self.calls in _busy_calls():\n            raise RateLimitError(\"429 Too many requests: wait a little and try again\")\n        data = [Embedding(n, _vector(t, MODELS[model])) for n, t in enumerate(texts)]\n        return Response(model, data, Usage(sum(len(t.split()) for t in texts)))\n\n\nclass Client:\n    def __init__(self):\n        self.embeddings = _Embeddings()\n",
+      "notices.txt": "REVALUATION FEE IS 500 RUPEES PER PAPER.\nBUS ROUTE 9 STARTS AT 7 AM FROM THE OLD BUS STAND.\nTHE LIBRARY CLOSES AT 5 PM ON SATURDAY.\nDANCE CLUB MEETS IN THE AUDITORIUM.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "16 texts, 2 full batches, no trouble."
+    },
+    {
+     "test": 1,
+     "why": "Call 2 is busy: batch 2 is tried again and works on try 2."
+    },
+    {
+     "test": 2,
+     "why": "There is no model big-embed: a bad request is never retried."
+    }
+   ],
+   "hints": {
+    "idea": "Two loops: one over the batches, and inside it a retry loop of up to 3 tries.",
+    "approach": "try: response = client.embeddings.create(...) except RateLimitError: retry; except BadRequestError as e: print and stop. Keep a set of seen keys for the repeats.",
+    "outline": "texts (no repeats); for n, start in enumerate(range(0, len(texts), 8), start=1): for attempt in 1..3: try call; break on success; on 429 print busy if attempt < 3 else gave up. Count embedded texts and tokens."
+   },
+   "tutorial": {
+    "steps": [
+     "Read name and price; read notices.txt, dropping empty lines and repeats (seen set of strip().lower()).",
+     "Cut the texts into batches of 8.",
+     "For each batch, try up to 3 times; on RateLimitError print the busy line, or the gave-up line after the third try.",
+     "On BadRequestError print Bad request: and the error and stop the whole program (sys.exit or a flag).",
+     "After a good call add len(batch) and the tokens; at the end print the two summary lines."
+    ],
+    "why": "Indexing a real document set makes many embedding calls. Busy servers answer 429 now and then: retrying makes the job finish. A bad model name will never work, so retrying it only wastes time. Dropping repeats and counting tokens keeps the bill small and known."
+   },
+   "solution": {
+    "python": "import sys\nfrom embedapi import Client, RateLimitError, BadRequestError\n\nname = input()\nprice = float(input())\ntexts, seen = [], set()\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        text = line.strip()\n        if text and text.lower() not in seen:\n            seen.add(text.lower())\n            texts.append(text)\n\nclient = Client()\nembedded = tokens = 0\nfor number, start in enumerate(range(0, len(texts), 8), start=1):\n    batch = texts[start:start + 8]\n    for attempt in range(1, 4):\n        try:\n            response = client.embeddings.create(model=name, input=batch)\n        except BadRequestError as e:\n            print(f\"Bad request: {e}\")\n            sys.exit()\n        except RateLimitError:\n            if attempt < 3:\n                print(f\"Batch {number}: busy, trying again (try {attempt + 1})\")\n            else:\n                print(f\"Batch {number}: gave up after 3 tries\")\n            continue\n        embedded += len(batch)\n        tokens += response.usage.total_tokens\n        print(f\"Batch {number}: {len(batch)} texts, {response.usage.total_tokens} tokens\")\n        break\nprint(f\"Embedded: {embedded} of {len(texts)} texts\")\nprint(f\"Tokens: {tokens}, Cost: Rs {tokens / 1000 * price:.5f}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Retrying every error, the bad model name too.",
+    "why": "A 400 or 404 is the same on every try; only a 429 (busy) is worth trying again."
+   }
+  }
+ ]
+}

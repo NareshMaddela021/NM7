@@ -1,0 +1,421 @@
+{
+ "id": "ge-2-1",
+ "course": "ge",
+ "chapter": 2,
+ "n": 1,
+ "title": "Your first API call",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student makes a client with a key from the .env file, sends a model name and a messages list, and reads the answer text and the token usage out of the response object.",
+ "words": [
+  {
+   "te": "క్లయింట్",
+   "en": "client",
+   "meaning": "The object in your program that talks to the LLM API for you; it holds the key."
+  },
+  {
+   "te": "రహస్య తాళం చెవి",
+   "en": "API key",
+   "meaning": "A secret text that proves the request is yours, so the company can bill you. It lives in the .env file, never in code."
+  },
+  {
+   "te": "సందేశాల జాబితా",
+   "en": "messages list",
+   "meaning": "What you send: a list of dicts, each with a role and content, like [{\"role\": \"user\", \"content\": \"Hi\"}]."
+  },
+  {
+   "te": "జవాబు వస్తువు",
+   "en": "response object",
+   "meaning": "What comes back: the model's name, choices with the answer text, and usage with the token counts."
+  },
+  {
+   "te": "వాడిన టోకెన్ల లెక్క",
+   "en": "usage",
+   "meaning": "The tokens a call used: prompt_tokens in, completion_tokens out and total_tokens; you are billed for these."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A slip in the help desk box",
+   "text": "Kiran writes a question on a slip, writes the desk's name on top and drops it in the help desk box. A reply slip comes back with the answer. An API call is the same: your program (the client) sends a request with a model name and the question, and gets back a response with the answer. llm.py is the practice client; it has the same create call as a real OpenAI-style client library, without going online.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "response = client.chat.completions.create(",
+    "    model=\"mini-chat\",",
+    "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+    ")",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Hyderabad."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "response = client.chat.completions.create(",
+        "    model=\"mini-chat\",",
+        "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+        ")",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Hyderabad."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The key: from the .env file, never in code",
+   "text": "Client() needs the API key the company gave you; it proves the request is yours and sets who pays. The key lives in a .env file (env.txt here) that is never shared or uploaded: LLM_API_KEY=sk-... A real program reads it with os.environ[\"LLM_API_KEY\"], after a small helper library loads .env. Print only a masked form, never the whole key.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "key = client.api_key",
+    "print(\"Key loaded:\", key[:4] + \"*\" * (len(key) - 4))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Key loaded: sk-p**************"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "key = client.api_key",
+        "print(\"Key loaded:\", key[:4] + \"*\" * (len(key) - 4))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Key loaded: sk-p**************"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Inside the response",
+   "text": "The response is an object, not a plain text. response.model says which model answered. response.choices is a list; choices[0].message.content is the answer and choices[0].finish_reason is stop when the answer ended on its own. response.usage has the tokens you pay for (1.5); the practice API counts one token per word.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "response = client.chat.completions.create(",
+    "    model=\"mini-chat\",",
+    "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+    ")",
+    "print(response.model)",
+    "print(response.choices[0].finish_reason)",
+    "u = response.usage",
+    "print(u.prompt_tokens, u.completion_tokens, u.total_tokens)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "mini-chat",
+    "stop",
+    "6 1 7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "response = client.chat.completions.create(",
+        "    model=\"mini-chat\",",
+        "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+        ")",
+        "print(response.model)",
+        "print(response.choices[0].finish_reason)",
+        "u = response.usage",
+        "print(u.prompt_tokens, u.completion_tokens, u.total_tokens)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mini-chat",
+        "stop",
+        "6 1 7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A bigger model and max_tokens",
+   "text": "pro-chat writes longer answers. max_tokens caps how many tokens the answer may have; a longer answer is cut. Its full answer here is The capital of Telangana is Hyderabad, also its largest city. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "response = client.chat.completions.create(",
+    "    model=\"pro-chat\",",
+    "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+    "    max_tokens=5,",
+    ")",
+    "print(response.choices[0].message.content)",
+    "print(response.choices[0].finish_reason)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "The capital of Telangana is",
+    "length"
+   ],
+   "guess": {
+    "question": "The full answer has 10 tokens and max_tokens is 5. What is printed?",
+    "options": [
+     "The whole answer, then stop",
+     "The capital of Telangana is, then length",
+     "An error: the answer is too long"
+    ],
+    "answer": 1,
+    "explain": "The answer is cut after 5 tokens, and finish_reason is length instead of stop. Check it, or users get half sentences."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "response = client.chat.completions.create(",
+        "    model=\"pro-chat\",",
+        "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+        "    max_tokens=5,",
+        ")",
+        "print(response.choices[0].message.content)",
+        "print(response.choices[0].finish_reason)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "response = client.chat.completions.create(",
+        "    model=\"pro-chat\",",
+        "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+        "    max_tokens=5,",
+        ")",
+        "print(response.choices[0].message.content)",
+        "print(response.choices[0].finish_reason)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The capital of Telangana is",
+        "length"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: printing the whole response",
+   "text": "Ravi prints response and gets a long line of objects instead of the answer. The answer is deep inside: response.choices[0].message.content. Another common mistake: writing the key in the code, like Client(api_key=\"sk-...\"). Anyone who sees the code can spend your money; keep it in .env.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "response = client.chat.completions.create(",
+    "    model=\"mini-chat\",",
+    "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+    ")",
+    "print(response)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Response(id='resp-1', model='mini-chat', choices=[Choice(index=0, message=Message(role='assistant', content='Hyderabad.'), finish_reason='stop')], usage=Usage(prompt_tokens=6, completion_tokens=1, total_tokens=7))"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "response = client.chat.completions.create(",
+        "    model=\"mini-chat\",",
+        "    messages=[{\"role\": \"user\", \"content\": \"What is the capital of Telangana?\"}],",
+        ")",
+        "print(response)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Response(id='resp-1', model='mini-chat', choices=[Choice(index=0, message=Message(role='assistant', content='Hyderabad.'), finish_reason='stop')], usage=Usage(prompt_tokens=6, completion_tokens=1, total_tokens=7))"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Your first API call",
+   "text": "This is an LLM API call. Make one client (it reads the key from .env), send create(model=..., messages=[{\"role\": \"user\", \"content\": question}]), and read the answer at response.choices[0].message.content and the bill at response.usage. Every LLM app in this course, from a chatbot to RAG, is built on this call. The next lesson (2.2) adds more roles to the messages list.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "question = \"What is a token?\"",
+    "response = client.chat.completions.create(",
+    "    model=\"mini-chat\",",
+    "    messages=[{\"role\": \"user\", \"content\": question}],",
+    ")",
+    "print(\"Answer:\", response.choices[0].message.content)",
+    "print(\"Tokens:\", response.usage.total_tokens)"
+   ],
+   "newLine": null,
+   "answer": [
+    "Answer: A small piece of text.",
+    "Tokens: 9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "question = \"What is a token?\"",
+        "response = client.chat.completions.create(",
+        "    model=\"mini-chat\",",
+        "    messages=[{\"role\": \"user\", \"content\": question}],",
+        ")",
+        "print(\"Answer:\", response.choices[0].message.content)",
+        "print(\"Tokens:\", response.usage.total_tokens)"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: A small piece of text.",
+        "Tokens: 9"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Make one client; it needs the API key, read from the .env file or an environment variable, never written in code.",
+  "create(model=..., messages=[...]) sends the request; messages is a list of dicts with role and content.",
+  "The answer text is response.choices[0].message.content; print(response) shows the whole object.",
+  "response.usage has prompt_tokens, completion_tokens and total_tokens: what you are billed for.",
+  "max_tokens caps the answer length; finish_reason is length when the answer was cut."
+ ],
+ "recap": [
+  "Client with a key from .env, create with a model and messages, read choices[0].message.content.",
+  "usage tells you what each call costs; finish_reason tells you if the answer was cut.",
+  "Model names are exact, and the error messages say what is wrong: read them."
+ ]
+}

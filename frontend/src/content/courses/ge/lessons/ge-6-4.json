@@ -1,0 +1,456 @@
+{
+ "id": "ge-6-4",
+ "course": "ge",
+ "chapter": 6,
+ "n": 4,
+ "title": "Splitting documents into chunks",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student splits documents into chunks by words, characters, sentences and paragraphs, with a size limit and overlap, keeping each chunk's source.",
+ "words": [
+  {
+   "te": "ముక్క",
+   "en": "chunk",
+   "meaning": "A small piece of a document, embedded and stored on its own."
+  },
+  {
+   "te": "ముక్క పరిమాణం",
+   "en": "chunk size",
+   "meaning": "The most words (or characters) one chunk may have."
+  },
+  {
+   "te": "పక్క ముక్కలతో పంచుకునే భాగం",
+   "en": "overlap",
+   "meaning": "The words a chunk repeats from the end of the chunk before it."
+  },
+  {
+   "te": "పాఠాన్ని విడగొట్టే సాధనం",
+   "en": "text splitter",
+   "meaning": "Code that cuts text into chunks by a rule, like LangChain's splitters."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One vector for a whole book is a blur",
+   "text": "The handbook has 145 words about attendance, exams, the library and the hostel. One embedding of all of it mixes every topic into one blurry vector: it is a little close to every question and very close to none. And a whole document is often too long for a prompt. So we cut documents into chunks: small pieces, each about one thing, each with its own vector.",
+   "program": true,
+   "prompt": [
+    "from vectors import embed",
+    "",
+    "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+    "    words = f.read().split()",
+    "print(f\"Words: {len(words)}\")",
+    "print(embed(\" \".join(words)))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Words: 145",
+    "[4, 1, 12, 7, 3, 6, 4, 0, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from vectors import embed",
+        "",
+        "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+        "    words = f.read().split()",
+        "print(f\"Words: {len(words)}\")",
+        "print(embed(\" \".join(words)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Words: 145",
+        "[4, 1, 12, 7, 3, 6, 4, 0, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fixed-size chunks",
+   "text": "The simplest splitter: every 20 words is a chunk. range(0, len(words), 20) gives the starts 0, 20, 40 ...; a slice takes 20 words from each start; the last chunk may be shorter. Each chunk now has a clear topic, so its vector is sharp.",
+   "program": true,
+   "prompt": [
+    "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+    "    words = f.read().split()",
+    "size = 20",
+    "chunks = [\" \".join(words[start:start + size]) for start in range(0, len(words), size)]",
+    "print(f\"Chunks: {len(chunks)}\")",
+    "print(chunks[1])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Chunks: 8",
+    "Keep it with you for the whole year. Attendance rules. Every student needs 80 percent attendance in each subject to"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+        "    words = f.read().split()",
+        "size = 20",
+        "chunks = [\" \".join(words[start:start + size]) for start in range(0, len(words), size)]",
+        "print(f\"Chunks: {len(chunks)}\")",
+        "print(chunks[1])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Chunks: 8",
+        "Keep it with you for the whole year. Attendance rules. Every student needs 80 percent attendance in each subject to"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A rule cut in two",
+   "text": "Here is one sentence cut into chunks of 4 words with no overlap. The rule is: every student needs 80 percent attendance. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "sentence = \"Every student needs 80 percent attendance in each subject to write the exams.\"",
+    "words = sentence.split()",
+    "chunks = [\" \".join(words[s:s + 4]) for s in range(0, len(words), 4)]",
+    "for chunk in chunks:",
+    "    print(chunk)",
+    "print([(\"80\" in c and \"attendance\" in c) for c in chunks])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Every student needs 80",
+    "percent attendance in each",
+    "subject to write the",
+    "exams.",
+    "[False, False, False, False]"
+   ],
+   "guess": {
+    "question": "Is there a chunk with both 80 and attendance?",
+    "options": [
+     "Yes, the first chunk",
+     "No: 80 is in one chunk and attendance in the next",
+     "Yes, the second chunk"
+    ],
+    "answer": 1,
+    "explain": "The cut falls after 80, so chunk 1 says needs 80 and chunk 2 says percent attendance. Neither chunk holds the whole rule. You cannot choose where cuts fall, which is why splitters add overlap."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sentence = \"Every student needs 80 percent attendance in each subject to write the exams.\"",
+        "words = sentence.split()",
+        "chunks = [\" \".join(words[s:s + 4]) for s in range(0, len(words), 4)]",
+        "for chunk in chunks:",
+        "    print(chunk)",
+        "print([(\"80\" in c and \"attendance\" in c) for c in chunks])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sentence = \"Every student needs 80 percent attendance in each subject to write the exams.\"",
+        "words = sentence.split()",
+        "chunks = [\" \".join(words[s:s + 4]) for s in range(0, len(words), 4)]",
+        "for chunk in chunks:",
+        "    print(chunk)",
+        "print([(\"80\" in c and \"attendance\" in c) for c in chunks])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Every student needs 80",
+        "percent attendance in each",
+        "subject to write the",
+        "exams.",
+        "[False, False, False, False]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Overlap: neighbours share a few words",
+   "text": "With overlap, each chunk starts size - overlap words after the one before, so the last words of one chunk are the first words of the next. A rule cut at one edge is whole in the other chunk. Stop after the chunk that reaches the last word, or you get extra chunks that are only the tail. 7.2 uses chunks of 20 with an overlap of 5.",
+   "program": true,
+   "prompt": [
+    "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+    "    words = f.read().split()",
+    "size, overlap = 20, 5",
+    "step = size - overlap",
+    "starts = []",
+    "for start in range(0, len(words), step):",
+    "    starts.append(start + 1)",
+    "    if start + size >= len(words):",
+    "        break",
+    "print(f\"Chunks: {len(starts)}, they start at words {starts}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Chunks: 10, they start at words [1, 16, 31, 46, 61, 76, 91, 106, 121, 136]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+        "    words = f.read().split()",
+        "size, overlap = 20, 5",
+        "step = size - overlap",
+        "starts = []",
+        "for start in range(0, len(words), step):",
+        "    starts.append(start + 1)",
+        "    if start + size >= len(words):",
+        "        break",
+        "print(f\"Chunks: {len(starts)}, they start at words {starts}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Chunks: 10, they start at words [1, 16, 31, 46, 61, 76, 91, 106, 121, 136]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: chunks that cross sections",
+   "text": "Ravi joins two documents into one list of words and then chunks it. One chunk now holds the end of the college handbook and the start of the hostel rules: two topics, one blurry vector, and no single source to cite. Chunk each document (or section, or page) on its own, and keep its name with each chunk.",
+   "program": true,
+   "prompt": [
+    "words = []",
+    "for name in [\"handbook.txt\", \"hostel.txt\"]:",
+    "    with open(name, encoding=\"utf-8\") as f:",
+    "        words += f.read().split()",
+    "chunks = [\" \".join(words[s:s + 20]) for s in range(0, len(words), 20)]",
+    "print(chunks[7])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "8 pm on working days. Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = []",
+        "for name in [\"handbook.txt\", \"hostel.txt\"]:",
+        "    with open(name, encoding=\"utf-8\") as f:",
+        "        words += f.read().split()",
+        "chunks = [\" \".join(words[s:s + 20]) for s in range(0, len(words), 20)]",
+        "print(chunks[7])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "8 pm on working days. Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Paragraphs first, then size",
+   "text": "Writers already cut text into paragraphs, one idea each. A better splitter keeps whole paragraphs and packs them up to a size limit; only a paragraph that is too long by itself is cut. Libraries go further: paragraphs, then sentences, then words, then merge small pieces (LangChain's RecursiveCharacterTextSplitter).",
+   "program": true,
+   "prompt": [
+    "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+    "    paragraphs = [p.split() for p in f.read().split(\"\\n\\n\") if p.strip()]",
+    "limit = 70",
+    "chunks, current = [], []",
+    "for p in paragraphs:",
+    "    if current and len(current) + len(p) > limit:",
+    "        chunks.append(current)",
+    "        current = []",
+    "    current = current + p",
+    "chunks.append(current)",
+    "print([len(c) for c in chunks])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "[65, 42, 38]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "with open(\"handbook.txt\", encoding=\"utf-8\") as f:",
+        "    paragraphs = [p.split() for p in f.read().split(\"\\n\\n\") if p.strip()]",
+        "limit = 70",
+        "chunks, current = [], []",
+        "for p in paragraphs:",
+        "    if current and len(current) + len(p) > limit:",
+        "        chunks.append(current)",
+        "        current = []",
+        "    current = current + p",
+        "chunks.append(current)",
+        "print([len(c) for c in chunks])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[65, 42, 38]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Chunking",
+   "text": "This is chunking (text splitting): cut each document into small pieces by words, characters, sentences or paragraphs, with a size limit and some overlap, never across documents, and keep each chunk's source. Then embed each chunk (6.1) and store it (6.3). Chunk size is a trade: small chunks are precise but miss context; big ones carry context but blur. A few hundred characters with 10 to 20 percent overlap is a common start.",
+   "program": true,
+   "prompt": [
+    "chunks = []",
+    "for name in [\"handbook.txt\", \"hostel.txt\"]:",
+    "    with open(name, encoding=\"utf-8\") as f:",
+    "        words = f.read().split()",
+    "    for start in range(0, len(words), 15):",
+    "        chunks.append({\"source\": name, \"text\": \" \".join(words[start:start + 20])})",
+    "        if start + 20 >= len(words):",
+    "            break",
+    "print(len(chunks), chunks[0][\"source\"], chunks[-1][\"source\"])"
+   ],
+   "newLine": null,
+   "answer": [
+    "18 handbook.txt hostel.txt"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "chunks = []",
+        "for name in [\"handbook.txt\", \"hostel.txt\"]:",
+        "    with open(name, encoding=\"utf-8\") as f:",
+        "        words = f.read().split()",
+        "    for start in range(0, len(words), 15):",
+        "        chunks.append({\"source\": name, \"text\": \" \".join(words[start:start + 20])})",
+        "        if start + 20 >= len(words):",
+        "            break",
+        "print(len(chunks), chunks[0][\"source\"], chunks[-1][\"source\"])"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "18 handbook.txt hostel.txt"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Chunks make sharp vectors and short prompts; one vector for a whole document is a blur.",
+  "Fixed size: range(0, len(words), size) and slices; the last chunk may be shorter.",
+  "Overlap: start every size - overlap words and stop after the chunk that reaches the end; overlap must be smaller than size.",
+  "Natural cuts (paragraphs, sentences) keep ideas whole; pack them up to a size limit.",
+  "Never chunk across documents; keep each chunk's source (and page or position)."
+ ],
+ "recap": [
+  "Cut, then embed, then store.",
+  "Size and overlap are a trade between precision and context.",
+  "Natural cuts first, a size limit always, the source with every chunk."
+ ]
+}
