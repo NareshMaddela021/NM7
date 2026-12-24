@@ -1,6 +1,6 @@
 // The job readiness score (Phase 4, E5) on a desktop and a 390 px phone, against the real API: "You are 55% ready"
-// on the simple home, the big ring with up to 3 things left (each one button to the exact place), the small card on
-// the full dashboard, recomputed after a change; Admin's weights must add up to 100.
+// on the simple home, the big ring with up to 3 things left (each one button to the exact place), the score on the
+// full dashboard's My progress, recomputed after a change; Admin's weights must add up to 100.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { PASSWORD, adminLogin, seed } from './helpers.mjs';
@@ -35,11 +35,11 @@ for (const [label, opts] of SIZES) {
       await call(page, `/api/me/resumes/${rs[0].id}`, json('PATCH', { data: { ...STRONG, certs: [{ name: 'Excel basics', issuer: 'NPTEL', issueDate: '2025-01' }] } }));
       await page.goto('/me/simple');
       await expect(page.getByTestId('sx-ready-link')).toHaveText(/You are 65% ready/);
-      // the full dashboard: a small card with the next thing
+      // the full dashboard; since PR D1 the job readiness score is on My progress (This week), not on Home
       await page.getByTestId('sx-to-full').click();
-      await expect(page.getByTestId('readiness-card')).toContainText('Job readiness'); // the dashboard's one main score
-      await expect(page.getByTestId('readiness-score')).toHaveText('65%');
-      await expect(page.getByTestId('readiness-next')).toHaveText(/Next: Choose the jobs you want/);
+      await expect(page).toHaveURL(/\/me$/);
+      await page.goto('/me/progress');
+      await expect(page.getByTestId('pr-week').locator('.mstat', { hasText: 'Job readiness' }).locator('.mstat-v')).toHaveText('65%');
       // Admin → Settings: the points must add up to 100
       const owner = `ready-owner-${label}-${Date.now().toString(36)}@nm7.si`;
       const { secret } = seed('admin', owner, 'owner', PASSWORD);

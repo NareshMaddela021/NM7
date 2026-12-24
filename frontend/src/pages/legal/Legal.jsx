@@ -77,7 +77,7 @@ const companyTermsLink = <Link key="ct" to="/company-terms">Terms for companies 
 const helperLink = <Link key="ph" to="/privacy#extension">Privacy Policy, section “Nm7 Apply helper”</Link>;
 
 // While Admin > Settings > Pricing visible is off nothing is sold: the pages say so instead of listing prices.
-const FREE_SERVICES = 'PDF and Word downloads, every template, AI line fixes, the live ATS score, cover letters, share links, and the Tailor, Interview and LinkedIn packs: free for now, with a fair daily limit on AI use per person.';
+const FREE_SERVICES = 'PDF and Word downloads, every template, AI line fixes, the live ATS score, cover letters, share links, and the Tailor and Interview packs: free for now, with a fair daily limit on AI use per person.';
 const NOTHING_SOLD = 'Nm7 is not selling anything right now. If we start charging again, we will show the price and its refund rules before you pay.';
 
 export function Terms() {

@@ -41,7 +41,7 @@ def test_score_maths_and_things_left():
     # Admin's weights
     w = {"resume": 0, "score": 0, "linkedin": 50, "interview": 0, "skills": 0, "certs": 50}
     assert compute(inputs(linkedin=False), w)["score"] == 50
-    assert compute(inputs(linkedin=False), w)["left"] == [{"key": "linkedin", "path": "/linkedin", "points": 50}]
+    assert compute(inputs(linkedin=False), w)["left"] == [{"key": "linkedin", "path": "/me/profile", "points": 50}]
 
 
 def test_role_skills_from_live_jobs():
