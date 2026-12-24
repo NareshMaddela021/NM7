@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Review request: Goal, Draft, then Evidence: numbered tool observations.",
+   "Reviewer reply: {\"verdict\": \"approve\" | \"revise\", \"reasons\": [text, ...]}; check it is valid before acting on it.",
+   "Evidence is the record your program kept, never the writer's own list.",
+   "Feedback to the writer: Reviewer: revise. Reasons: r1; r2, as a role tool item in its history.",
+   "Stop on approve, on a round limit, or when the same reasons come twice."
+  ],
+  "syntax": [
+   {
+    "code": "lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]\nrequest = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+    "note": "What a reviewer needs: what was asked, what was written, and what the tools really said."
+   },
+   {
+    "code": "review = {\"verdict\": \"revise\", \"reasons\": [\"The fee should be Rs 145000\"]}\nfeedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])\nhistory.append({\"role\": \"tool\", \"content\": feedback})",
+    "note": "To the writer, the reviewer's reasons are one more observation."
+   },
+   {
+    "code": "known = set(re.findall(r\"\\d+\", \"BTech fee with hostel: Rs 145000\"))\nprint([n for n in re.findall(r\"\\d+\", \"Pay Rs 85000\") if n not in known])",
+    "note": "A plain code check before the LLM reviewer: numbers in the draft must be in the evidence. It prints ['85000']."
+   },
+   {
+    "code": "# A writer and a reviewer in LangGraph, read only (not run here)\ngraph = StateGraph(NoticeState)\ngraph.add_node(\"write\", writer_agent)\ngraph.add_node(\"review\", reviewer_agent)\ngraph.add_edge(START, \"write\")\ngraph.add_edge(\"write\", \"review\")\ngraph.add_conditional_edges(\"review\", lambda s: \"done\" if s[\"verdict\"] == \"approve\" or s[\"round\"] >= 3 else \"again\", {\"again\": \"write\", \"done\": END})\napp = graph.compile()",
+    "note": "The same loop as a graph (Chapter 5): review routes back to write until approve or the round limit."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending the reviewer only the draft, or the writer's own evidence list.",
+    "fix": "Send the observations your program kept from the tools."
+   },
+   {
+    "mistake": "Telling the writer only to try again.",
+    "fix": "Send the reasons, so it knows what to fix."
+   },
+   {
+    "mistake": "A review loop with no round limit.",
+    "fix": "for rnd in range(1, max_rounds + 1), and stop early when the same reasons come twice."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What must a reviewer agent get to check a fee notice properly?",
+   "options": [
+    "Only the draft",
+    "The goal, the draft and the evidence from the tools",
+    "The writer's own list of what it saw",
+    "The writer's role"
+   ],
+   "answer": 1,
+   "explain": "Without the evidence, the reviewer can only judge how the draft sounds, not whether its facts are true."
+  },
+  {
+   "q": "The writer's reply says it saw \"BTech fee: Rs 85000\", but fee_calc really gave Rs 145000. What should the reviewer be shown?",
+   "options": [
+    "The real observation, Rs 145000",
+    "The writer's claim, Rs 85000",
+    "Both, and the reviewer picks one"
+   ],
+   "answer": 0,
+   "explain": "The agent being checked must not choose what its checker sees. Your program kept the real record: use it."
+  },
+  {
+   "q": "The reviewer replies {\"verdict\": \"maybe\", \"reasons\": []}. What should the program do?",
+   "options": [
+    "Treat it as approve",
+    "Treat it as revise",
+    "Stop the program",
+    "Treat it as a bad review: the verdict must be approve or revise"
+   ],
+   "answer": 3,
+   "explain": "An agent's reply is another agent's input. Check its shape before acting on it, as with tool arguments."
+  },
+  {
+   "q": "Why run a plain code check (numbers must be in the evidence) before the LLM reviewer?",
+   "options": [
+    "Code checks are smarter than LLMs",
+    "It is free, never misses a made-up number, and saves a reviewer call",
+    "The LLM reviewer cannot read numbers"
+   ],
+   "answer": 1,
+   "explain": "Cheap, exact checks go first. The LLM reviewer then judges what code cannot, like tone or missing details."
+  },
+  {
+   "q": "The reviewer gives the same reasons in round 2 as in round 1. What does that tell you?",
+   "options": [
+    "The reviewer is broken",
+    "The draft is now approved",
+    "The writer is not fixing them: stop and let a person look",
+    "Add more rounds"
+   ],
+   "answer": 2,
+   "explain": "More rounds would only repeat the same exchange and cost more calls. The same reasons twice is a stop sign."
+  }
+ ]
+}

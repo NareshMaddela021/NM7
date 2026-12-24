@@ -1,0 +1,688 @@
+{
+ "id": "ag-7-2",
+ "course": "ag",
+ "chapter": 7,
+ "n": 2,
+ "title": "Agents that review each other",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student builds a writer and reviewer loop: the reviewer gets the draft with the real evidence, replies with a verdict and reasons as JSON, and the writer revises until approved or a round limit.",
+ "words": [
+  {
+   "te": "సరిచూసే ఏజెంట్",
+   "en": "reviewer agent",
+   "meaning": "An agent whose job is to check another agent's work and reply approve or revise."
+  },
+  {
+   "te": "తీర్పు",
+   "en": "verdict",
+   "meaning": "The reviewer's decision: approve or revise, sent as JSON with reasons."
+  },
+  {
+   "te": "రుజువు",
+   "en": "evidence",
+   "meaning": "What the tools really gave back, kept by your program, to check a draft against."
+  },
+  {
+   "te": "మళ్లీ రాయడం",
+   "en": "revise",
+   "meaning": "Write the draft again, using the reviewer's reasons."
+  },
+  {
+   "te": "రౌండ్ల పరిమితి",
+   "en": "round limit",
+   "meaning": "The most write-and-review rounds allowed, so two agents cannot go back and forth forever."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A notice checked before it goes up",
+   "text": "Priya writes the fee notice for her class. Before it goes on the board, Kiran, the class representative, checks every number against the college circular and hands it back with notes. In a team of agents, the reviewer is Kiran: another agent, with role=\"reviewer\". It gets the goal, the draft and the evidence, the facts the tools gave, and replies with JSON: a verdict, approve or revise, and its reasons. Here the draft says Rs 85000, but the evidence says Rs 145000.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "",
+    "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+    "draft = \"Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February.\"",
+    "evidence = [\"BTech fee with hostel: Rs 145000\", \"Fee due date is 15 February\"]",
+    "lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+    "request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+    "print(ask_llm(request, [], [], role=\"reviewer\"))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "{\"verdict\": \"revise\", \"reasons\": [\"The draft says Rs 85000, but the evidence says Rs 145000\"]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "",
+        "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+        "draft = \"Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February.\"",
+        "evidence = [\"BTech fee with hostel: Rs 145000\", \"Fee due date is 15 February\"]",
+        "lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+        "request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+        "print(ask_llm(request, [], [], role=\"reviewer\"))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"verdict\": \"revise\", \"reasons\": [\"The draft says Rs 85000, but the evidence says Rs 145000\"]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Evidence comes from the tools, not from the writer",
+   "text": "The writer is an agent with tools, role=\"writer\". next_draft() is its agent loop. Every observation the tools give back also goes into the evidence list, kept by your program. That list is the record of what is true. Look at the draft: the writer saw Rs 145000 from fee_calc and still wrote Rs 85000. LLMs make mistakes like this, which is why a check against the record helps.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+    "history, evidence = [], []",
+    "",
+    "def next_draft():",
+    "    for step in range(5):",
+    "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+    "        history.append({\"role\": \"assistant\", \"content\": reply})",
+    "        action = json.loads(reply)",
+    "        if \"final\" in action:",
+    "            return action[\"final\"]",
+    "        try:",
+    "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "        except Exception as e:",
+    "            observation = f\"Error: {e}\"",
+    "        evidence.append(observation)",
+    "        history.append({\"role\": \"tool\", \"content\": observation})",
+    "",
+    "print(\"Draft:\", next_draft())",
+    "print(\"Evidence:\", evidence)"
+   ],
+   "newLine": 18,
+   "answer": [
+    "Draft: Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February.",
+    "Evidence: ['BTech fee with hostel: Rs 145000', 'Fee due date is 15 February']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+        "history, evidence = [], []",
+        "",
+        "def next_draft():",
+        "    for step in range(5):",
+        "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        evidence.append(observation)",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "",
+        "print(\"Draft:\", next_draft())",
+        "print(\"Evidence:\", evidence)"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Draft: Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February.",
+        "Evidence: ['BTech fee with hostel: Rs 145000', 'Fee due date is 15 February']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Write, review, revise",
+   "text": "Now the loop between the two agents. Each round the writer gives a draft, and the reviewer checks it against all the evidence. On revise, the reasons go back to the writer as an observation in its history, so its next draft can fix exactly what was wrong. Round 1 is sent back for the fee; round 2 is approved. The for loop is the round limit.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+    "history, evidence = [], []",
+    "",
+    "def next_draft():",
+    "    for step in range(5):",
+    "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+    "        history.append({\"role\": \"assistant\", \"content\": reply})",
+    "        action = json.loads(reply)",
+    "        if \"final\" in action:",
+    "            return action[\"final\"]",
+    "        try:",
+    "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "        except Exception as e:",
+    "            observation = f\"Error: {e}\"",
+    "        evidence.append(observation)",
+    "        history.append({\"role\": \"tool\", \"content\": observation})",
+    "",
+    "for rnd in range(1, 4):",
+    "    draft = next_draft()",
+    "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+    "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+    "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+    "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+    "    if review[\"verdict\"] == \"approve\":",
+    "        print(\"Approved:\", draft)",
+    "        break",
+    "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+    "    history.append({\"role\": \"tool\", \"content\": feedback})",
+    "else:",
+    "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+   ],
+   "newLine": 30,
+   "answer": [
+    "Round 1: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+    "Round 2: approve - Every fact in the draft matches the evidence",
+    "Approved: Dear Asha, your BTech fee with hostel is Rs 145000. Please pay by 15 February."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+        "history, evidence = [], []",
+        "",
+        "def next_draft():",
+        "    for step in range(5):",
+        "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        evidence.append(observation)",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "",
+        "for rnd in range(1, 4):",
+        "    draft = next_draft()",
+        "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+        "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+        "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+        "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+        "    if review[\"verdict\"] == \"approve\":",
+        "        print(\"Approved:\", draft)",
+        "        break",
+        "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+        "    history.append({\"role\": \"tool\", \"content\": feedback})",
+        "else:",
+        "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+       ],
+       "cur": 30
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Round 1: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+        "Round 2: approve - Every fact in the draft matches the evidence",
+        "Approved: Dear Asha, your BTech fee with hostel is Rs 145000. Please pay by 15 February."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A writer that never fixes it",
+   "text": "This time the writer ignores the reasons and sends the same wrong fee every round. The reviewer keeps saying revise. The code is the same. Guess how it ends.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+    "history, evidence = [], []",
+    "",
+    "def next_draft():",
+    "    for step in range(5):",
+    "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+    "        history.append({\"role\": \"assistant\", \"content\": reply})",
+    "        action = json.loads(reply)",
+    "        if \"final\" in action:",
+    "            return action[\"final\"]",
+    "        try:",
+    "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "        except Exception as e:",
+    "            observation = f\"Error: {e}\"",
+    "        evidence.append(observation)",
+    "        history.append({\"role\": \"tool\", \"content\": observation})",
+    "",
+    "for rnd in range(1, 4):",
+    "    draft = next_draft()",
+    "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+    "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+    "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+    "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+    "    if review[\"verdict\"] == \"approve\":",
+    "        print(\"Approved:\", draft)",
+    "        break",
+    "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+    "    history.append({\"role\": \"tool\", \"content\": feedback})",
+    "else:",
+    "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+   ],
+   "newLine": 21,
+   "answer": [
+    "Round 1: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+    "Round 2: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+    "Round 3: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+    "Not approved after 3 rounds. Last draft: Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February."
+   ],
+   "guess": {
+    "question": "The writer sends the same wrong draft every time. What does the program print last?",
+    "options": [
+     "Approved after 3 rounds anyway",
+     "It keeps going until the writer fixes it",
+     "Not approved after 3 rounds, with the last draft"
+    ],
+    "answer": 2,
+    "explain": "range(1, 4) gives three rounds. No break happens, so the for loop's else prints the Not approved line. Two agents can disagree forever; the round limit makes sure they stop."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+        "history, evidence = [], []",
+        "",
+        "def next_draft():",
+        "    for step in range(5):",
+        "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        evidence.append(observation)",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "",
+        "for rnd in range(1, 4):",
+        "    draft = next_draft()",
+        "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+        "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+        "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+        "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+        "    if review[\"verdict\"] == \"approve\":",
+        "        print(\"Approved:\", draft)",
+        "        break",
+        "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+        "    history.append({\"role\": \"tool\", \"content\": feedback})",
+        "else:",
+        "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+        "history, evidence = [], []",
+        "",
+        "def next_draft():",
+        "    for step in range(5):",
+        "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        evidence.append(observation)",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "",
+        "for rnd in range(1, 4):",
+        "    draft = next_draft()",
+        "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+        "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+        "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+        "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+        "    if review[\"verdict\"] == \"approve\":",
+        "        print(\"Approved:\", draft)",
+        "        break",
+        "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+        "    history.append({\"role\": \"tool\", \"content\": feedback})",
+        "else:",
+        "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Round 1: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+        "Round 2: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+        "Round 3: revise - The draft says Rs 85000, but the evidence says Rs 145000",
+        "Not approved after 3 rounds. Last draft: Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the reviewer sees the writer's story",
+   "text": "Here the writer's final reply also lists what it says it saw, and the program sends the reviewer that list (claimed) instead of the real evidence. The writer misread the fee as Rs 85000, so its claim and its draft agree, and the reviewer approves a wrong notice. A reviewer checking the writer's own story is checking the writer against itself. The fix: build the Evidence lines from the observations your program kept.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+    "history, evidence = [], []",
+    "",
+    "def next_draft():",
+    "    for step in range(5):",
+    "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+    "        history.append({\"role\": \"assistant\", \"content\": reply})",
+    "        action = json.loads(reply)",
+    "        if \"final\" in action:",
+    "            return action[\"final\"], action[\"evidence\"]",
+    "        try:",
+    "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "        except Exception as e:",
+    "            observation = f\"Error: {e}\"",
+    "        evidence.append(observation)",
+    "        history.append({\"role\": \"tool\", \"content\": observation})",
+    "",
+    "for rnd in range(1, 4):",
+    "    draft, claimed = next_draft()",
+    "    lines = [f\"{k}. {e}\" for k, e in enumerate(claimed, start=1)]",
+    "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+    "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+    "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+    "    if review[\"verdict\"] == \"approve\":",
+    "        print(\"Approved:\", draft)",
+    "        break",
+    "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+    "    history.append({\"role\": \"tool\", \"content\": feedback})",
+    "else:",
+    "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+   ],
+   "newLine": 23,
+   "answer": [
+    "Round 1: approve - Every fact matches the evidence",
+    "Approved: Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"Write a fee reminder for Asha: BTech with hostel\"",
+        "history, evidence = [], []",
+        "",
+        "def next_draft():",
+        "    for step in range(5):",
+        "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"], action[\"evidence\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        evidence.append(observation)",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "",
+        "for rnd in range(1, 4):",
+        "    draft, claimed = next_draft()",
+        "    lines = [f\"{k}. {e}\" for k, e in enumerate(claimed, start=1)]",
+        "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+        "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+        "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+        "    if review[\"verdict\"] == \"approve\":",
+        "        print(\"Approved:\", draft)",
+        "        break",
+        "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+        "    history.append({\"role\": \"tool\", \"content\": feedback})",
+        "else:",
+        "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+       ],
+       "cur": 23
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Round 1: approve - Every fact matches the evidence",
+        "Approved: Dear Asha, your BTech fee with hostel is Rs 85000. Please pay by 15 February."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Agents that review each other",
+   "text": "This is a writer and reviewer pair, also called an evaluator and optimizer loop. One agent makes, another checks against the evidence and gives a verdict with reasons, and the reasons drive the next try, until approve or the round limit. Here it is with another college: the BBA fee with the hostel. Plain code checks can go first, and you can add more reviewers, each with its own role.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = input()",
+    "history, evidence = [], []",
+    "",
+    "def next_draft():",
+    "    for step in range(5):",
+    "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+    "        history.append({\"role\": \"assistant\", \"content\": reply})",
+    "        action = json.loads(reply)",
+    "        if \"final\" in action:",
+    "            return action[\"final\"]",
+    "        try:",
+    "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "        except Exception as e:",
+    "            observation = f\"Error: {e}\"",
+    "        evidence.append(observation)",
+    "        history.append({\"role\": \"tool\", \"content\": observation})",
+    "",
+    "for rnd in range(1, 4):",
+    "    draft = next_draft()",
+    "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+    "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+    "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+    "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+    "    if review[\"verdict\"] == \"approve\":",
+    "        print(\"Approved:\", draft)",
+    "        break",
+    "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+    "    history.append({\"role\": \"tool\", \"content\": feedback})",
+    "else:",
+    "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+   ],
+   "newLine": 24,
+   "answer": [
+    "Round 1: revise - Rs 56000 is the fee without the hostel; the evidence says Rs 104000",
+    "Round 2: approve - Every fact in the draft matches the evidence",
+    "Approved: Kiran, your BBA fee with hostel is Rs 104000. Pay by 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = input()",
+        "history, evidence = [], []",
+        "",
+        "def next_draft():",
+        "    for step in range(5):",
+        "        reply = ask_llm(goal, TOOLS, history, role=\"writer\")",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        evidence.append(observation)",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "",
+        "for rnd in range(1, 4):",
+        "    draft = next_draft()",
+        "    lines = [f\"{k}. {e}\" for k, e in enumerate(evidence, start=1)]",
+        "    request = f\"Goal: {goal}\\nDraft: {draft}\\nEvidence:\\n\" + \"\\n\".join(lines)",
+        "    review = json.loads(ask_llm(request, [], [], role=\"reviewer\"))",
+        "    print(f\"Round {rnd}: {review['verdict']} - \" + \"; \".join(review[\"reasons\"]))",
+        "    if review[\"verdict\"] == \"approve\":",
+        "        print(\"Approved:\", draft)",
+        "        break",
+        "    feedback = \"Reviewer: revise. Reasons: \" + \"; \".join(review[\"reasons\"])",
+        "    history.append({\"role\": \"tool\", \"content\": feedback})",
+        "else:",
+        "    print(\"Not approved after 3 rounds. Last draft:\", draft)"
+       ],
+       "cur": 24
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Round 1: revise - Rs 56000 is the fee without the hostel; the evidence says Rs 104000",
+        "Round 2: approve - Every fact in the draft matches the evidence",
+        "Approved: Kiran, your BBA fee with hostel is Rs 104000. Pay by 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The reviewer is another agent (its own role) that replies {\"verdict\": \"approve\" or \"revise\", \"reasons\": [...]}.",
+  "Send it the goal, the draft and the evidence: the tool results your program kept.",
+  "Never let the writer choose what the reviewer sees: its own claims can be wrong.",
+  "On revise, the reasons go back to the writer as an observation.",
+  "Limit the rounds, check the reviewer's reply, and stop when the same reasons come twice."
+ ],
+ "recap": [
+  "Write, review against evidence, revise: a loop between two agents.",
+  "Cheap code checks first, the LLM reviewer second.",
+  "A round limit ends every disagreement."
+ ]
+}

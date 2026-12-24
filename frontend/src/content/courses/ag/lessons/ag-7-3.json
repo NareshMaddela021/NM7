@@ -1,0 +1,444 @@
+{
+ "id": "ag-7-3",
+ "course": "ag",
+ "chapter": 7,
+ "n": 3,
+ "title": "When one agent is enough",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student compares one agent with a team of agents using numbers (calls, cost, time, failure points) and turns a needless team back into one agent with the same tools.",
+ "words": [
+  {
+   "te": "అదనపు ఖర్చు",
+   "en": "overhead",
+   "meaning": "The calls a team spends on planning, handoffs and extra answers, not on the work itself."
+  },
+  {
+   "te": "విఫలమయ్యే చోటు",
+   "en": "failure point",
+   "meaning": "A call or handoff that can go wrong; more of them means a run fails more often."
+  },
+  {
+   "te": "ఒకేసారి నడపడం",
+   "en": "parallel",
+   "meaning": "Running independent workers at the same time: it saves waiting time, not calls."
+  },
+  {
+   "te": "రెండు విధానాల పోలిక",
+   "en": "design comparison",
+   "meaning": "Running both designs on the same goals and comparing answers, calls, cost and time."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One good clerk or a committee?",
+   "text": "Asha wants her BTech fee and her Maths exam date. A college could send her question to a committee: a head who splits it, a fees clerk and an exam clerk, then the head again. Or one clerk with the fee list and the exam list answers it. team.py now has both designs for the same office: run_team(goal) and run_agent(goal). Each gives back the answer and the number of LLM calls. Same facts, half the calls.",
+   "program": true,
+   "prompt": [
+    "from team import run_team, run_agent",
+    "",
+    "goal = \"BTech fee with hostel, and when is the Maths exam?\"",
+    "team_answer, team_calls = run_team(goal)",
+    "agent_answer, agent_calls = run_agent(goal)",
+    "print(\"Team:\", team_calls, \"calls\")",
+    "print(\"One agent:\", agent_calls, \"calls\")",
+    "print(\"Same facts?\", \"145000\" in team_answer and \"145000\" in agent_answer)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Team: 6 calls",
+    "One agent: 3 calls",
+    "Same facts? True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from team import run_team, run_agent",
+        "",
+        "goal = \"BTech fee with hostel, and when is the Maths exam?\"",
+        "team_answer, team_calls = run_team(goal)",
+        "agent_answer, agent_calls = run_agent(goal)",
+        "print(\"Team:\", team_calls, \"calls\")",
+        "print(\"One agent:\", agent_calls, \"calls\")",
+        "print(\"Same facts?\", \"145000\" in team_answer and \"145000\" in agent_answer)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Team: 6 calls",
+        "One agent: 3 calls",
+        "Same facts? True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Where the extra calls go",
+   "text": "llm.role_calls counts the calls of each role. The team spends 2 on the manager (plan, then answer) and 2 on each worker (a tool call, then a final answer). One agent calls two tools and answers: 3. The workers did no work the single agent could not do: the overhead is the planning, the handoffs and each worker's own final answer.",
+   "program": true,
+   "prompt": [
+    "import llm",
+    "from team import run_team, run_agent",
+    "",
+    "goal = \"BTech fee with hostel, and when is the Maths exam?\"",
+    "run_team(goal)",
+    "print(\"Team:\", llm.role_calls)",
+    "llm.role_calls.clear()",
+    "run_agent(goal)",
+    "print(\"One agent:\", llm.role_calls)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Team: {'manager': 2, 'fees': 2, 'exams': 2}",
+    "One agent: {'agent': 3}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import llm",
+        "from team import run_team, run_agent",
+        "",
+        "goal = \"BTech fee with hostel, and when is the Maths exam?\"",
+        "run_team(goal)",
+        "print(\"Team:\", llm.role_calls)",
+        "llm.role_calls.clear()",
+        "run_agent(goal)",
+        "print(\"One agent:\", llm.role_calls)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Team: {'manager': 2, 'fees': 2, 'exams': 2}",
+        "One agent: {'agent': 3}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Calls become money, time and risk",
+   "text": "Turn the calls into numbers a person can weigh. Cost is calls times the price of a call. Time is calls times the seconds of a call, when they run one after another. Each call is also a place to fail: if one works 97% of the time, k calls in a row work p ** k of the time. Twice the calls means twice the cost and time, and a lower chance that everything goes right.",
+   "program": true,
+   "prompt": [
+    "price, seconds, p = 0.5, 1.5, 0.97",
+    "",
+    "for name, calls in ((\"Team\", 6), (\"One agent\", 3)):",
+    "    cost = calls * price",
+    "    time = calls * seconds",
+    "    chance = p ** calls * 100",
+    "    print(f\"{name}: Rs {cost:.2f}, {time:.1f} s, works {chance:.1f}%\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Team: Rs 3.00, 9.0 s, works 83.3%",
+    "One agent: Rs 1.50, 4.5 s, works 91.3%"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "price, seconds, p = 0.5, 1.5, 0.97",
+        "",
+        "for name, calls in ((\"Team\", 6), (\"One agent\", 3)):",
+        "    cost = calls * price",
+        "    time = calls * seconds",
+        "    chance = p ** calls * 100",
+        "    print(f\"{name}: Rs {cost:.2f}, {time:.1f} s, works {chance:.1f}%\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Team: Rs 3.00, 9.0 s, works 83.3%",
+        "One agent: Rs 1.50, 4.5 s, works 91.3%"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Workers at the same time",
+   "text": "Workers that do not need each other's results can run at the same time. Then the team waits only for the manager and its slowest worker. Here are the numbers of this goal: the manager makes 2 calls, the two workers 2 each, one agent 3, and a call takes 1.5 seconds. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "seconds = 1.5",
+    "manager, workers = 2, [2, 2]",
+    "agent = 3",
+    "",
+    "one_by_one = (manager + sum(workers)) * seconds",
+    "at_once = (manager + max(workers)) * seconds",
+    "print(\"Team, one by one:\", one_by_one, \"s\")",
+    "print(\"Team, at the same time:\", at_once, \"s\")",
+    "print(\"One agent:\", agent * seconds, \"s\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Team, one by one: 9.0 s",
+    "Team, at the same time: 6.0 s",
+    "One agent: 4.5 s"
+   ],
+   "guess": {
+    "question": "With both workers running at the same time, is the team faster than one agent here?",
+    "options": [
+     "Yes: running at the same time always wins",
+     "No: 6.0 s against 4.5 s, and it still makes 6 calls",
+     "They take the same time"
+    ],
+    "answer": 1,
+    "explain": "(2 + 2) x 1.5 = 6.0 s for the team, 3 x 1.5 = 4.5 s for one agent. Parallel workers pay off only when there are many independent tasks; they never cut the number of calls."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "seconds = 1.5",
+        "manager, workers = 2, [2, 2]",
+        "agent = 3",
+        "",
+        "one_by_one = (manager + sum(workers)) * seconds",
+        "at_once = (manager + max(workers)) * seconds",
+        "print(\"Team, one by one:\", one_by_one, \"s\")",
+        "print(\"Team, at the same time:\", at_once, \"s\")",
+        "print(\"One agent:\", agent * seconds, \"s\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "seconds = 1.5",
+        "manager, workers = 2, [2, 2]",
+        "agent = 3",
+        "",
+        "one_by_one = (manager + sum(workers)) * seconds",
+        "at_once = (manager + max(workers)) * seconds",
+        "print(\"Team, one by one:\", one_by_one, \"s\")",
+        "print(\"Team, at the same time:\", at_once, \"s\")",
+        "print(\"One agent:\", agent * seconds, \"s\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Team, one by one: 9.0 s",
+        "Team, at the same time: 6.0 s",
+        "One agent: 4.5 s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: merging tools that share a name",
+   "text": "To turn a team back into one agent, you join the workers' tools. Here the library worker and the notices worker each have a tool named search. Joined as they are, the list has two tools called search, and the dict keeps only the last function. The agent asks for search to find a Python book, and the program searches the notices instead. The fix: rename tools that clash, like library_search and notices_search, and say in each description which one it is.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from kits import KITS",
+    "",
+    "tools, functions = [], {}",
+    "for kit in KITS.values():",
+    "    tools += kit[\"tools\"]",
+    "    functions.update(kit[\"functions\"])",
+    "print(\"Tools:\", [t[\"name\"] for t in tools])",
+    "action = json.loads(ask_llm(\"Is there a Python book?\", tools, [], role=\"agent\"))",
+    "print(action[\"tool\"], \"->\", functions[action[\"tool\"]](**action[\"args\"]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Tools: ['search', 'renew', 'search']",
+    "search -> No notices match python"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from kits import KITS",
+        "",
+        "tools, functions = [], {}",
+        "for kit in KITS.values():",
+        "    tools += kit[\"tools\"]",
+        "    functions.update(kit[\"functions\"])",
+        "print(\"Tools:\", [t[\"name\"] for t in tools])",
+        "action = json.loads(ask_llm(\"Is there a Python book?\", tools, [], role=\"agent\"))",
+        "print(action[\"tool\"], \"->\", functions[action[\"tool\"]](**action[\"args\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Tools: ['search', 'renew', 'search']",
+        "search -> No notices match python"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "When one agent is enough",
+   "text": "This is how to decide when one agent is enough: run both designs on real goals and compare answers first, then calls, money, time and the chance of failure. Start with one agent and good tools. Add agents only when they buy something: more goals answered, too many tools for one list, data that must stay apart, work that can run at the same time, or an independent check.",
+   "program": true,
+   "prompt": [
+    "from team import WORKERS, run_team, run_agent",
+    "",
+    "price, seconds, p = 0.5, 1.5, 0.97",
+    "goal = input()",
+    "report = {}",
+    "for name, run in ((\"Team\", run_team), (\"One agent\", run_agent)):",
+    "    answer, calls = run(goal)",
+    "    ok = not answer.startswith((\"Sorry\", \"Stopped\"))",
+    "    report[name] = (ok, calls)",
+    "    print(f\"{name}: answered {ok}, {calls} calls, Rs {calls * price:.2f}, {calls * seconds:.1f} s, works {p ** calls * 100:.1f}%\")",
+    "team, agent = report[\"Team\"], report[\"One agent\"]",
+    "if team[0] and not agent[0]:",
+    "    print(\"Decision: team - it answers, one agent does not\")",
+    "elif agent[1] <= team[1]:",
+    "    print(\"Decision: one agent\")",
+    "else:",
+    "    print(\"Decision: team\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Team: answered True, 6 calls, Rs 3.00, 9.0 s, works 83.3%",
+    "One agent: answered True, 3 calls, Rs 1.50, 4.5 s, works 91.3%",
+    "Decision: one agent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from team import WORKERS, run_team, run_agent",
+        "",
+        "price, seconds, p = 0.5, 1.5, 0.97",
+        "goal = input()",
+        "report = {}",
+        "for name, run in ((\"Team\", run_team), (\"One agent\", run_agent)):",
+        "    answer, calls = run(goal)",
+        "    ok = not answer.startswith((\"Sorry\", \"Stopped\"))",
+        "    report[name] = (ok, calls)",
+        "    print(f\"{name}: answered {ok}, {calls} calls, Rs {calls * price:.2f}, {calls * seconds:.1f} s, works {p ** calls * 100:.1f}%\")",
+        "team, agent = report[\"Team\"], report[\"One agent\"]",
+        "if team[0] and not agent[0]:",
+        "    print(\"Decision: team - it answers, one agent does not\")",
+        "elif agent[1] <= team[1]:",
+        "    print(\"Decision: one agent\")",
+        "else:",
+        "    print(\"Decision: team\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Team: answered True, 6 calls, Rs 3.00, 9.0 s, works 83.3%",
+        "One agent: answered True, 3 calls, Rs 1.50, 4.5 s, works 91.3%",
+        "Decision: one agent"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Start with one agent and good tools; add agents only for a reason.",
+  "A team adds calls: the manager's plan and answer, and each worker's own final answer.",
+  "Cost and time grow with calls; the chance that all goes right is p ** calls.",
+  "Parallel workers save time, never calls.",
+  "To merge a team into one agent, join the tools and rename any that share a name."
+ ],
+ "recap": [
+  "Measure both designs on the same goals before you decide.",
+  "Answers first, then calls, money, time and risk.",
+  "Good reasons for a team: too many tools, data kept apart, parallel work, an independent check."
+ ]
+}

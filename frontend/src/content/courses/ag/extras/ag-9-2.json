@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "The agent loop in one line: ask the LLM, run the tool it picks, send the result back, repeat until final or a stop.",
+   "Schema checklist: snake_case name, a description of 20 or more characters, a type and description per argument, required names that exist.",
+   "Cost per call grows with the history: call k reads the first call's tokens plus k - 1 times what each step adds.",
+   "Two kinds of loops: the same error again (fix the error message) and the same good result again (fix the history).",
+   "A test checks tools called, tools never called, steps used and facts in the answer."
+  ],
+  "syntax": [
+   {
+    "code": "import re\nprint(re.fullmatch(r\"[a-z][a-z0-9_]*\", \"exam_date\") is not None)  # True\nprint(re.fullmatch(r\"[a-z][a-z0-9_]*\", \"ExamDate\") is not None)   # False",
+    "note": "A quick snake_case check for a tool name."
+   },
+   {
+    "code": "calls = [\"a\", \"b\", \"a\"]\nfirst_repeat = next((k for k, c in enumerate(calls) if c in calls[:k]), None)\nprint(first_repeat)  # 2: the third call repeats an earlier one",
+    "note": "The first repeated call in a list, or None when there is no loop."
+   },
+   {
+    "code": "answer = \"Maths exam: 10 March. All the best!\"\nprint(\"10 march\" in answer.lower())  # True: test the fact, not the sentence",
+    "note": "Agent tests look for facts in any case, because the wording changes from run to run."
+   },
+   {
+    "code": "# The same tool schema for a real SDK, read only (not run here)\ntools = [{\"type\": \"function\", \"function\": {\n    \"name\": \"exam_date\",\n    \"description\": \"The exam date of one subject. Not for class times.\",\n    \"parameters\": {\"type\": \"object\", \"properties\": {\"subject\": {\"type\": \"string\"}}, \"required\": [\"subject\"]},\n}}]",
+    "note": "Real function-calling APIs wrap the same name, description and parameters in their own envelope."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Explaining agents only in words, with no run or code to point at.",
+    "fix": "Walk through a short trace: each act, each observation, and why the loop stopped."
+   },
+   {
+    "mistake": "Picking a multi-agent design because it sounds advanced.",
+    "fix": "Compare success, calls and cost per task; prefer the simpler design when the values are close."
+   },
+   {
+    "mistake": "Fixing a looping agent by lowering the step limit.",
+    "fix": "Find the cause in the log (a bad error message or a missing observation) and add a repeated-call stop."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "An interviewer asks: who runs the tool in an agent? What is the best answer?",
+   "options": [
+    "The LLM runs it on its servers",
+    "The program runs it, using the name and args from the LLM's reply",
+    "The tool runs itself when named"
+   ],
+   "answer": 1,
+   "explain": "The LLM only writes text: which tool and which args. The program runs the tool and sends the observation back."
+  },
+  {
+   "q": "A schema has the argument hostel with no type. What is the likely effect?",
+   "options": [
+    "None: the LLM always guesses right",
+    "The tool is never shown",
+    "The LLM may send true, \"yes\" or 1, and the tool may fail"
+   ],
+   "answer": 2,
+   "explain": "Types tell the model exactly what to send. Without one, it guesses, and the program must handle every guess."
+  },
+  {
+   "q": "A log shows the same call fail with the same error three times. What fix helps most?",
+   "options": [
+    "Make the error say what to send instead, and stop on a repeated call",
+    "Raise the step limit",
+    "Remove the tool",
+    "Hide errors from the LLM"
+   ],
+   "answer": 0,
+   "explain": "The LLM repeats because the error does not tell it what to change. A clearer error and a repeat stop end the loop."
+  },
+  {
+   "q": "A team of 4 agents succeeds 3% more often than one agent but needs 3 times the calls. With these numbers, what do you choose?",
+   "options": [
+    "The team: more agents is always better",
+    "Work out value per task; here one agent is likely better",
+    "Whichever is newer"
+   ],
+   "answer": 1,
+   "explain": "3% more success rarely pays for 3 times the calls. Compare value per task, and prefer the simpler design when it is close."
+  },
+  {
+   "q": "Why test an agent with a scripted LLM that gives fixed replies?",
+   "options": [
+    "Scripted LLMs are smarter",
+    "It hides bugs in the agent",
+    "It removes the need for a step limit",
+    "The same replies every run, so a change in the result points at your code, with no cost or key"
+   ],
+   "answer": 3,
+   "explain": "A scripted model makes the test repeatable and free. Any new failure comes from a change in the agent's code."
+  }
+ ]
+}
