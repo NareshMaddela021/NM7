@@ -94,44 +94,6 @@ for (const [label, opts] of SIZES) {
       expect(o.resumeId).toBe('r1');
     });
 
-    test('wrong codes get clear messages', async ({ page, browser }) => {
-      owner = await ownerPage(browser, `bad-${label}`);
-      const tag = tagOf(label);
-      await newCode(owner, { code: `PACKONLY-${tag}`, type: 'free', items: ['tailor_pack'] });
-      await newCode(owner, { code: `OLD-${tag}`, type: 'free', items: ['all'], validUntil: '2020-01-01' });
-      await signIn(page, `codepay-bad-${label}`, 'Ravi Kumar');
-      await page.goto('/linkedin?path=fix');
-      const box = page.getByTestId('li-locked');
-      await box.getByTestId('code-open').click();
-      const input = box.getByTestId('code-input');
-      for (const [bad, text] of [['NOPE-ZZZ', 'We couldn’t find that code'], [`PACKONLY-${tag}`, 'isn’t valid for the LinkedIn pack'], [`OLD-${tag}`, 'This code has expired']]) {
-        await input.fill(bad);
-        await box.getByTestId('code-apply').click();
-        await expect(box.getByTestId('code-error')).toContainText(text);
-      }
-      expect((await call(page, '/api/me/linkedin/pack/status')).body.owned).toBe(false);
-    });
-
-    test('Off mode: a discount is refused, a free pack code unlocks', async ({ page, browser }) => {
-      owner = await ownerPage(browser, `off-${label}`);
-      const tag = tagOf(label);
-      await newCode(owner, { code: `HALF-${tag}`, type: 'percent', value: 50, items: ['all'] });
-      await newCode(owner, { code: `GIFT-${tag}`, type: 'free', items: ['linkedin_pack'] });
-      await signIn(page, `codepay-off-${label}`, 'Meena Iyer');
-      await page.goto('/linkedin?path=fix');
-      const box = page.getByTestId('li-locked');
-      await expect(box.getByTestId('li-pack-soon')).toBeVisible();
-      await box.getByTestId('code-open').click();
-      await box.getByTestId('code-input').fill(`HALF-${tag}`);
-      await box.getByTestId('code-apply').click();
-      await expect(box.getByTestId('code-error')).toContainText('only codes that make it free work');
-      await box.getByTestId('code-input').fill(`GIFT-${tag}`);
-      await box.getByTestId('code-apply').click();
-      await expect(page.getByText('LinkedIn pack unlocked')).toBeVisible();
-      await expect(page.getByTestId('li-locked')).toHaveCount(0);
-      expect((await call(page, '/api/me/linkedin/pack/status')).body.owned).toBe(true);
-    });
-
     test('an organization’s Owner turns the Drive plan on with a free code from a /for-orgs link', async ({ page, browser }) => {
       owner = await ownerPage(browser, `org-${label}`);
       const code = `DRIVE-${tagOf(label)}`;

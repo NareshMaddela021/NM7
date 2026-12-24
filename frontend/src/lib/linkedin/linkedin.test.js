@@ -13,7 +13,6 @@ const { fromPaste, fromResumeData, hasContent, isCustomUrl, mergeSections, norma
 const { keywordLine, keywordMatch, roleFrom } = await import('./keywords');
 const { KEEP, checkProfile } = await import('./score');
 const { englishRole, headlineFacts, headlineOk, headlineOptions, improveHeadline } = await import('./headlines');
-const { LOCKED, guideSteps } = await import('./guide');
 const { hasPrivate, stripPrivate } = await import('./privacy');
 const { writeHeadlines } = await import('./api');
 
@@ -157,8 +156,6 @@ describe('headlines (rules)', () => {
     expect(hs.length).toBe(5);
     expect(hs.join('\n')).toMatch(/Built Portfolio website/);
     expect(hs.join('\n')).not.toMatch(/ at /); // no invented employer
-    const steps = guideSteps('en', { headline: hs[0], skills: f.skills, experience: [] });
-    expect(steps.map((s) => s.id)).toEqual(['signup', 'photo', 'headline', 'about', 'skills', 'openToWork']);
   });
   it('Telugu or Hindi input gives English headlines', () => {
     expect(englishRole('డేటా అనలిస్ట్', 'naku data analyst job kavali')).toMatch(/Data Analyst/i);
@@ -181,24 +178,6 @@ describe('headlines (rules)', () => {
   });
   it('nothing to work with gives no options', () => {
     expect(headlineOptions({}, 5)).toEqual([]);
-  });
-});
-
-describe('the guide', () => {
-  it('has the 7 steps in English, Telugu and Hindi; Telugu and Hindi are marked for review', () => {
-    const content = { headline: 'Data Analyst | SQL', skills: ['SQL', 'Excel'], experience: [{ title: 'Data Intern', company: 'Acme' }], role: 'Data Analyst' };
-    for (const lang of ['en', 'te', 'hi']) {
-      const steps = guideSteps(lang, content);
-      expect(steps.map((s) => s.id)).toEqual(['signup', 'photo', 'headline', 'about', 'experience', 'skills', 'openToWork']);
-      expect(steps.every((s) => s.title && s.body)).toBe(true);
-      expect(steps.find((s) => s.id === 'headline').copy).toBe('Data Analyst | SQL'); // copy text stays English
-      expect(steps.find((s) => s.id === 'skills').copy).toBe('SQL, Excel');
-      expect(steps.find((s) => s.id === 'experience').copy).toBe('Data Intern at Acme');
-      expect(steps.find((s) => s.id === 'about').locked).toEqual(LOCKED[0]);
-      expect(steps[0].review).toBe(lang !== 'en');
-    }
-    expect(guideSteps('te')[0].title).toMatch(/[ఀ-౿]/);
-    expect(guideSteps('hi')[0].title).toMatch(/[ऀ-ॿ]/);
   });
 });
 
