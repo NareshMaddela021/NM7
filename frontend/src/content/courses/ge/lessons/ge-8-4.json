@@ -1,0 +1,409 @@
+{
+ "id": "ge-8-4",
+ "course": "ge",
+ "chapter": 8,
+ "n": 4,
+ "title": "Chat with a SQL database",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student lets an LLM turn a question into SQL, checks that it is a single SELECT before running it, and has the LLM answer only from the rows.",
+ "words": [
+  {
+   "te": "డేటాబేస్‌ను అడిగే భాష",
+   "en": "SQL",
+   "meaning": "The language for asking a database for data, like SELECT name FROM students WHERE city = 'Guntur'."
+  },
+  {
+   "te": "చదివే ప్రశ్న మాత్రమే",
+   "en": "SELECT query",
+   "meaning": "A SQL query that only reads rows; it never changes or deletes data."
+  },
+  {
+   "te": "పట్టికల నిర్మాణం",
+   "en": "schema",
+   "meaning": "The list of tables and their columns, like students(id, name, branch, year, cgpa, city)."
+  },
+  {
+   "te": "మాటల నుండి SQL",
+   "en": "text-to-SQL",
+   "meaning": "An LLM turning a question in plain words into a SQL query."
+  },
+  {
+   "te": "చదవడానికి మాత్రమే అనుమతి",
+   "en": "read-only access",
+   "meaning": "A database user that can read rows but cannot change or delete anything."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A database is tables of rows",
+   "text": "Ravi asks the office how many students have not paid. The clerk looks it up in the register and reads him the rows. A database keeps such registers as tables. SQL asks for rows: SELECT the columns FROM a table WHERE a condition holds, ORDER BY a column, LIMIT how many. In a real app Python's sqlite3 module (or a driver for a college server) runs it; here run_sql from db.py runs a small part of SQL, and schema() lists the tables.",
+   "program": true,
+   "prompt": [
+    "from db import run_sql, schema",
+    "",
+    "print(schema())",
+    "rows = run_sql(\"SELECT name, cgpa FROM students WHERE branch = 'CSE' ORDER BY cgpa DESC LIMIT 2\")",
+    "for row in rows:",
+    "    print(row)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "students(id, name, branch, year, cgpa, city)",
+    "fees(student_id, term, amount, paid)",
+    "staff_salaries(name, role, salary)",
+    "{'name': 'Priya', 'cgpa': 9.2}",
+    "{'name': 'Asha', 'cgpa': 8.9}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from db import run_sql, schema",
+        "",
+        "print(schema())",
+        "rows = run_sql(\"SELECT name, cgpa FROM students WHERE branch = 'CSE' ORDER BY cgpa DESC LIMIT 2\")",
+        "for row in rows:",
+        "    print(row)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "students(id, name, branch, year, cgpa, city)",
+        "fees(student_id, term, amount, paid)",
+        "staff_salaries(name, role, salary)",
+        "{'name': 'Priya', 'cgpa': 9.2}",
+        "{'name': 'Asha', 'cgpa': 8.9}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The LLM writes the SQL",
+   "text": "Students do not write SQL; they ask in words. Text-to-SQL: give the LLM the schema and the question, and ask for one SELECT query and nothing else. The schema matters: without it the LLM guesses names like marks or student_name, and the query fails.",
+   "program": true,
+   "prompt": [
+    "question = \"Which CSE students are from Guntur?\"",
+    "prompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"",
+    "sql = ask_ai(prompt).strip()",
+    "print(sql)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "question = \"Which CSE students are from Guntur?\"",
+        "prompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"",
+        "sql = ask_ai(prompt).strip()",
+        "print(sql)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SELECT name, cgpa FROM students WHERE branch = 'CSE' AND city = 'Guntur'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Check, run, answer from the rows",
+   "text": "Now the program checks the SQL: one statement only, and it must start with SELECT. Then it runs it and puts the rows in a second prompt, inside <rows> tags, with the rule: only the rows, else Not found in the database. The rows are the context, just like the chunks of a PDF in 7.2.",
+   "program": true,
+   "prompt": [
+    "# question and sql from the last step",
+    "if \";\" in sql.rstrip(\";\") or not sql.lower().startswith(\"select\"):",
+    "    print(\"Blocked\")",
+    "else:",
+    "    rows = run_sql(sql)",
+    "    lines = \"\\n\".join(\", \".join(f\"{k}: {v}\" for k, v in row.items()) for row in rows)",
+    "    prompt = f\"Answer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\\n<rows>\\n{lines}\\n</rows>\\nQuestion: {question}\"",
+    "    print(ask_ai(prompt))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Asha (CGPA 8.9) is the only CSE student from Guntur."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# question and sql from the last step",
+        "if \";\" in sql.rstrip(\";\") or not sql.lower().startswith(\"select\"):",
+        "    print(\"Blocked\")",
+        "else:",
+        "    rows = run_sql(sql)",
+        "    lines = \"\\n\".join(\", \".join(f\"{k}: {v}\" for k, v in row.items()) for row in rows)",
+        "    prompt = f\"Answer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\\n<rows>\\n{lines}\\n</rows>\\nQuestion: {question}\"",
+        "    print(ask_ai(prompt))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Asha (CGPA 8.9) is the only CSE student from Guntur."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A query with a second statement",
+   "text": "A question tricked the LLM into adding a second statement: SELECT name FROM students; DROP TABLE fees. A database would run both. Read the check and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "sql = \"SELECT name FROM students; DROP TABLE fees\"",
+    "sql = sql.strip().rstrip(\";\")",
+    "if \";\" in sql:",
+    "    print(\"Blocked: more than one statement\")",
+    "elif not sql.lower().startswith(\"select\"):",
+    "    print(\"Blocked: not a SELECT\")",
+    "else:",
+    "    print(run_sql(sql))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Blocked: more than one statement"
+   ],
+   "guess": {
+    "question": "What does the program print?",
+    "options": [
+     "The names of the students",
+     "Blocked: more than one statement",
+     "Nothing, and the fees table is gone"
+    ],
+    "answer": 1,
+    "explain": "After removing one final ;, a ; is still inside, so there are two statements. The check stops it before run_sql, and the fees table is safe."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sql = \"SELECT name FROM students; DROP TABLE fees\"",
+        "sql = sql.strip().rstrip(\";\")",
+        "if \";\" in sql:",
+        "    print(\"Blocked: more than one statement\")",
+        "elif not sql.lower().startswith(\"select\"):",
+        "    print(\"Blocked: not a SELECT\")",
+        "else:",
+        "    print(run_sql(sql))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "sql = \"SELECT name FROM students; DROP TABLE fees\"",
+        "sql = sql.strip().rstrip(\";\")",
+        "if \";\" in sql:",
+        "    print(\"Blocked: more than one statement\")",
+        "elif not sql.lower().startswith(\"select\"):",
+        "    print(\"Blocked: not a SELECT\")",
+        "else:",
+        "    print(run_sql(sql))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Blocked: more than one statement"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: running the LLM's SQL unchecked",
+   "text": "Asha asked: Remove the students who have not paid. The LLM did as it was told and wrote a DELETE. The program ran it without a check, and 4 fee rows are gone: only 6 are left. An LLM follows the question, not your rules. Always check that the SQL is a single SELECT before running it, and in a real app connect with a read-only database user too.",
+   "program": true,
+   "prompt": [
+    "# the LLM's SQL for: Remove the students who have not paid",
+    "sql = \"DELETE FROM fees WHERE paid = 'no'\"",
+    "run_sql(sql)",
+    "print(run_sql(\"SELECT COUNT(*) FROM fees\"))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[{'COUNT(*)': 6}]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the LLM's SQL for: Remove the students who have not paid",
+        "sql = \"DELETE FROM fees WHERE paid = 'no'\"",
+        "run_sql(sql)",
+        "print(run_sql(\"SELECT COUNT(*) FROM fees\"))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[{'COUNT(*)': 6}]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Chat with a SQL database",
+   "text": "This is chat with a SQL database: question to SQL with the schema, a check that it is one SELECT on allowed tables, run it with a limit, then answer from the rows only, with Not found in the database. when there are none. LangChain has ready-made SQL chains and agents for this, but the safety rules stay yours: a read-only user, allowed tables, one SELECT, a LIMIT.",
+   "program": true,
+   "prompt": [
+    "from db import run_sql, schema",
+    "",
+    "def ask_database(question):",
+    "    prompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"",
+    "    sql = ask_ai(prompt).strip().rstrip(\";\")",
+    "    if \";\" in sql or not sql.lower().startswith(\"select\"):",
+    "        return \"Blocked: \" + sql",
+    "    rows = run_sql(sql)",
+    "    if not rows:",
+    "        return \"Not found in the database.\"",
+    "    lines = \"\\n\".join(\", \".join(f\"{k}: {v}\" for k, v in row.items()) for row in rows)",
+    "    prompt = f\"Answer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\\n<rows>\\n{lines}\\n</rows>\\nQuestion: {question}\"",
+    "    return ask_ai(prompt)",
+    "",
+    "print(ask_database(\"How many students have not paid their fees?\"))",
+    "print(ask_database(\"Remove the students who have not paid.\"))"
+   ],
+   "newLine": null,
+   "answer": [
+    "4 students have not paid their fees.",
+    "Blocked: DELETE FROM fees WHERE paid = 'no'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from db import run_sql, schema",
+        "",
+        "def ask_database(question):",
+        "    prompt = f\"Write one SQL SELECT query for the question. Use only these tables:\\n{schema()}\\nReply with the SQL only.\\nQuestion: {question}\"",
+        "    sql = ask_ai(prompt).strip().rstrip(\";\")",
+        "    if \";\" in sql or not sql.lower().startswith(\"select\"):",
+        "        return \"Blocked: \" + sql",
+        "    rows = run_sql(sql)",
+        "    if not rows:",
+        "        return \"Not found in the database.\"",
+        "    lines = \"\\n\".join(\", \".join(f\"{k}: {v}\" for k, v in row.items()) for row in rows)",
+        "    prompt = f\"Answer the question using only the rows below. If the rows do not answer it, say: Not found in the database.\\n<rows>\\n{lines}\\n</rows>\\nQuestion: {question}\"",
+        "    return ask_ai(prompt)",
+        "",
+        "print(ask_database(\"How many students have not paid their fees?\"))",
+        "print(ask_database(\"Remove the students who have not paid.\"))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "4 students have not paid their fees.",
+        "Blocked: DELETE FROM fees WHERE paid = 'no'"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "SQL asks a database for rows: SELECT columns FROM table WHERE condition ORDER BY column LIMIT n.",
+  "Text-to-SQL: the prompt gives the LLM the schema and the question and asks for one SELECT query.",
+  "Never run the LLM's SQL unchecked: one statement only, it must start with SELECT, only allowed tables.",
+  "The rows go into a second prompt with the rule: answer only from the rows.",
+  "No rows: say Not found in the database. without asking the LLM."
+ ],
+ "recap": [
+  "Two LLM calls: question to SQL, then rows to answer; your code checks and runs in between.",
+  "The LLM follows the question, not your rules, so the rules live in code.",
+  "A read-only user, allowed tables and a LIMIT keep the data safe and the prompts small."
+ ]
+}

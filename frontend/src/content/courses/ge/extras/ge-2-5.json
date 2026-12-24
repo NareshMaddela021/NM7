@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-2-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Terminal: ollama pull nila:3b (download once), ollama list (what is pulled), ollama run nila:3b (chat), ollama serve (start the server).",
+   "Python: the cloud client code of 2.1 with a pulled model name; no key; the answer is response.choices[0].message.content.",
+   "Speed: tokens per second = usage.completion_tokens / seconds the answer took.",
+   "A model fits when its size in GB plus about 2 GB is at most the laptop's RAM.",
+   "Local is free, offline and private; cloud models are usually bigger, better and faster."
+  ],
+  "syntax": [
+   {
+    "code": "from local_llm import Client\n\nclient = Client()  # no key: the server is your own laptop\nresponse = client.chat.completions.create(model=\"nila:3b\", messages=[\n    {\"role\": \"user\", \"content\": \"Explain a loop in one line.\"},\n])\nprint(response.choices[0].message.content)",
+    "note": "The same code as the cloud client of 2.1; only the model name is one you pulled. A real client is pointed at localhost port 11434 (path /v1), and the key can be any text."
+   },
+   {
+    "code": "stream = client.chat.completions.create(model=\"nila:3b\", messages=messages, stream=True)\nfor chunk in stream:\n    text = chunk.choices[0].delta.content\n    if text is not None:\n        print(text, end=\"\", flush=True)\nprint()",
+    "note": "stream=True gives the answer piece by piece, as in 2.3. Useful because a laptop model is slow."
+   },
+   {
+    "code": "# Ollama's own Python library, read only (not run here): another shape\nimport ollama\n\nresponse = ollama.chat(model=\"nila:3b\", messages=messages)\nprint(response[\"message\"][\"content\"])",
+    "note": "Ollama also has its own small library that gives a dict. This course uses the cloud shape everywhere, so one program works with a cloud model and a local one."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading response[\"message\"][\"content\"] from client.chat.completions.create.",
+    "fix": "That dict shape belongs to Ollama's own library. With Client(), read response.choices[0].message.content."
+   },
+   {
+    "mistake": "Calling a model that was never pulled, or forgetting to start the app.",
+    "fix": "Run ollama pull <name> once and keep Ollama running; catch NotFoundError and APIConnectionError with clear messages."
+   },
+   {
+    "mistake": "Pulling the biggest model on an 8 GB laptop.",
+    "fix": "Check size plus about 2 GB against the RAM; start with a 1 to 3 GB model."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does ollama pull nila:3b do?",
+   "options": [
+    "Asks nila:3b a question",
+    "Downloads the nila:3b model to your laptop once",
+    "Creates an API key for nila:3b",
+    "Uploads your notes to a server"
+   ],
+   "answer": 1,
+   "explain": "pull downloads the model's weights. After that the model runs on your laptop with no internet."
+  },
+  {
+   "q": "Your 2.1 program works with mini-chat in the cloud. What must change to use nila:3b on your laptop through Ollama?",
+   "options": [
+    "Everything: local models need a new messages format",
+    "Only an API key",
+    "The client talks to the laptop and the model name is nila:3b; the rest stays"
+   ],
+   "answer": 2,
+   "explain": "Ollama answers in the same cloud shape. Point the client at the local server and use a pulled model name; no key is needed."
+  },
+  {
+   "q": "A college must not send student records outside its own computers. Why is a local model a good fit?",
+   "options": [
+    "The data never leaves the machine and no key or account is needed",
+    "Local models are always smarter",
+    "Local models need no RAM"
+   ],
+   "answer": 0,
+   "explain": "Privacy is the main reason to run locally. Local models are usually smaller, and they still need memory."
+  },
+  {
+   "q": "An answer has usage.completion_tokens 30 and took 1500 ms. How fast was the model?",
+   "options": [
+    "30 tokens per second",
+    "20 tokens per second",
+    "45 tokens per second",
+    "0.02 tokens per second"
+   ],
+   "answer": 1,
+   "explain": "1500 ms is 1.5 seconds, and 30 / 1.5 = 20 tokens per second."
+  },
+  {
+   "q": "The call raises APIConnectionError. What is the most likely fix?",
+   "options": [
+    "Run ollama pull with the model name",
+    "Add an API key",
+    "Start the Ollama app, for example with ollama serve"
+   ],
+   "answer": 2,
+   "explain": "APIConnectionError means nothing answered at localhost port 11434. A missing model gives NotFoundError instead."
+  }
+ ]
+}

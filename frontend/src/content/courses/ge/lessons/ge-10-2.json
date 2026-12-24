@@ -1,0 +1,419 @@
+{
+ "id": "ge-10-2",
+ "course": "ge",
+ "chapter": 10,
+ "n": 2,
+ "title": "Deploying to Hugging Face Spaces",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student gets a bot ready for a Hugging Face Space: the README card, the app file, pinned requirements, keys as secrets (never in code) and the right hardware.",
+ "words": [
+  {
+   "te": "స్పేస్ (యాప్‌కు ఇల్లు)",
+   "en": "Space",
+   "meaning": "A place on Hugging Face that runs your app from its files and gives it a public web address."
+  },
+  {
+   "te": "అమలులో పెట్టడం",
+   "en": "deploy",
+   "meaning": "Putting your app on a server so other people can use it, not only your laptop."
+  },
+  {
+   "te": "అవసరమైన ప్యాకేజీల జాబితా",
+   "en": "requirements.txt",
+   "meaning": "The file that lists the Python packages (and versions) the server must install."
+  },
+  {
+   "te": "రహస్య విలువ",
+   "en": "secret",
+   "meaning": "A hidden setting, like an API key, that the code reads with os.environ and nobody can see."
+  },
+  {
+   "te": "హార్డ్‌వేర్ ఎంపిక",
+   "en": "hardware",
+   "meaning": "The machine the Space runs on: free CPU or a paid machine with more memory or a GPU."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Your bot needs a home",
+   "text": "Your doubt bot works on your laptop. To share it with your class you deploy it: put it on a server that is always reachable. A Hugging Face Space is a free, simple place for that. A Space is a folder of files (the app, requirements.txt, README.md) plus settings (secrets, variables, hardware). You upload the files (or push them with git) and the Space installs the packages and starts the app. In practice a Space is described by space.json.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "with open(\"space.json\", encoding=\"utf-8\") as f:",
+    "    space = json.load(f)",
+    "print(space[\"name\"])",
+    "for name in sorted(space[\"files\"]):",
+    "    print(\"file:\", name)",
+    "print(\"hardware:\", space[\"settings\"][\"hardware\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "asha/doubt-desk",
+    "file: README.md",
+    "file: app.py",
+    "file: notes.pdf",
+    "file: rag.py",
+    "file: requirements.txt",
+    "hardware: cpu-basic"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "with open(\"space.json\", encoding=\"utf-8\") as f:",
+        "    space = json.load(f)",
+        "print(space[\"name\"])",
+        "for name in sorted(space[\"files\"]):",
+        "    print(\"file:\", name)",
+        "print(\"hardware:\", space[\"settings\"][\"hardware\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "asha/doubt-desk",
+        "file: README.md",
+        "file: app.py",
+        "file: notes.pdf",
+        "file: rag.py",
+        "file: requirements.txt",
+        "hardware: cpu-basic"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The card at the top of README.md",
+   "text": "README.md starts with a card between two --- lines. sdk says what kind of app it is: streamlit, gradio, or docker (for anything else, like a FastAPI server). app_file says which file to start (app.py if it is missing). A wrong sdk or app_file and the Space fails before your code runs.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "with open(\"space.json\", encoding=\"utf-8\") as f:",
+    "    space = json.load(f)",
+    "lines = space[\"files\"][\"README.md\"].split(\"\\n\")",
+    "end = lines.index(\"---\", 1)",
+    "for line in lines[1:end]:",
+    "    print(line)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "title: Doubt Desk",
+    "colorFrom: blue",
+    "colorTo: green",
+    "sdk: streamlit",
+    "sdk_version: 1.40.0",
+    "app_file: app.py",
+    "pinned: false"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "with open(\"space.json\", encoding=\"utf-8\") as f:",
+        "    space = json.load(f)",
+        "lines = space[\"files\"][\"README.md\"].split(\"\\n\")",
+        "end = lines.index(\"---\", 1)",
+        "for line in lines[1:end]:",
+        "    print(line)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "title: Doubt Desk",
+        "colorFrom: blue",
+        "colorTo: green",
+        "sdk: streamlit",
+        "sdk_version: 1.40.0",
+        "app_file: app.py",
+        "pinned: false"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Everything the code imports must be in requirements.txt",
+   "text": "The Space starts from an empty machine and installs only what requirements.txt lists. Here rag.py imports pypdf, but the file lists only streamlit. On your laptop pypdf was installed long ago, so it worked; on the Space it fails with ModuleNotFoundError. Pin versions with == (pypdf==5.1.0) so a rebuild gives the same packages you tested.",
+   "program": true,
+   "prompt": [
+    "import json, re",
+    "",
+    "with open(\"space.json\", encoding=\"utf-8\") as f:",
+    "    files = json.load(f)[\"files\"]",
+    "required = {line.split(\"==\")[0] for line in files[\"requirements.txt\"].split()}",
+    "for line in files[\"rag.py\"].split(\"\\n\"):",
+    "    m = re.match(r\"(?:from|import) (\\w+)\", line)",
+    "    if m and m.group(1) not in (\"json\", \"math\", \"os\"):",
+    "        print(m.group(1), \"listed\" if m.group(1) in required else \"MISSING\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "pypdf MISSING"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json, re",
+        "",
+        "with open(\"space.json\", encoding=\"utf-8\") as f:",
+        "    files = json.load(f)[\"files\"]",
+        "required = {line.split(\"==\")[0] for line in files[\"requirements.txt\"].split()}",
+        "for line in files[\"rag.py\"].split(\"\\n\"):",
+        "    m = re.match(r\"(?:from|import) (\\w+)\", line)",
+        "    if m and m.group(1) not in (\"json\", \"math\", \"os\"):",
+        "        print(m.group(1), \"listed\" if m.group(1) in required else \"MISSING\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pypdf MISSING"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A key written in the code",
+   "text": "Kiran's app.py has KEY = \"sk-live-...\" so that it works at once. The Space is public. This scan finds the line. Guess what can happen after he uploads it.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "with open(\"space.json\", encoding=\"utf-8\") as f:",
+    "    files = json.load(f)[\"files\"]",
+    "for number, line in enumerate(files[\"app.py\"].split(\"\\n\"), start=1):",
+    "    if '\"sk-' in line:",
+    "        print(f\"app.py line {number}: key in code\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "app.py line 5: key in code"
+   ],
+   "guess": {
+    "question": "The Space is public and app.py has the key in it. Who can use Kiran's key?",
+    "options": [
+     "Nobody: Hugging Face hides keys",
+     "Only people Kiran invites",
+     "Anyone who opens the Files tab, or a bot that scans public code"
+    ],
+    "answer": 2,
+    "explain": "The files of a public Space are public. Bots scan for keys and use them within minutes, on Kiran's bill. The key must go in Settings as a secret, and the code reads os.environ[\"LLM_API_KEY\"]."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "with open(\"space.json\", encoding=\"utf-8\") as f:",
+        "    files = json.load(f)[\"files\"]",
+        "for number, line in enumerate(files[\"app.py\"].split(\"\\n\"), start=1):",
+        "    if '\"sk-' in line:",
+        "        print(f\"app.py line {number}: key in code\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "with open(\"space.json\", encoding=\"utf-8\") as f:",
+        "    files = json.load(f)[\"files\"]",
+        "for number, line in enumerate(files[\"app.py\"].split(\"\\n\"), start=1):",
+        "    if '\"sk-' in line:",
+        "        print(f\"app.py line {number}: key in code\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "app.py line 5: key in code"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the secret is never added",
+   "text": "Asha removed the key from the code and reads os.environ[\"LLM_API_KEY\"], well done. But she forgot to add the secret in the Space settings. The app crashes at start, and the Space shows Runtime error with a KeyError in the log. Add every name the code reads in Settings, Variables and secrets: keys as secrets, the rest (like MODEL) as variables.",
+   "program": true,
+   "prompt": [
+    "import os",
+    "",
+    "# the Space has no secret named LLM_API_KEY yet",
+    "KEY = os.environ[\"LLM_API_KEY\"]",
+    "print(\"Doubt Desk is running\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Line 4: KeyError: 'LLM_API_KEY'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import os",
+        "",
+        "# the Space has no secret named LLM_API_KEY yet",
+        "KEY = os.environ[\"LLM_API_KEY\"]",
+        "print(\"Doubt Desk is running\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 4: KeyError: 'LLM_API_KEY'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Deploying to Hugging Face Spaces",
+   "text": "This is deploying to Hugging Face Spaces: a README card that names the sdk and app file, an app file, a pinned requirements.txt, keys as secrets read with os.environ (with a clear message when one is missing), and hardware that fits: the free CPU machine for a bot that calls an LLM API, a paid GPU only to run a big open model yourself. Free Spaces sleep when nobody uses them and wake on the next visit.",
+   "program": true,
+   "prompt": [
+    "import os",
+    "",
+    "KEY = os.environ.get(\"LLM_API_KEY\")",
+    "if not KEY:",
+    "    raise SystemExit(\"LLM_API_KEY is not set: add it in Settings, Variables and secrets, as a secret\")",
+    "MODEL = os.environ.get(\"MODEL\", \"mini-chat\")",
+    "print(\"Doubt Desk is running with\", MODEL)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Doubt Desk is running with mini-chat"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import os",
+        "",
+        "KEY = os.environ.get(\"LLM_API_KEY\")",
+        "if not KEY:",
+        "    raise SystemExit(\"LLM_API_KEY is not set: add it in Settings, Variables and secrets, as a secret\")",
+        "MODEL = os.environ.get(\"MODEL\", \"mini-chat\")",
+        "print(\"Doubt Desk is running with\", MODEL)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Doubt Desk is running with mini-chat"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A Space = files (README.md card, app file, requirements.txt) + settings (secrets, variables, hardware).",
+  "The README card's sdk (streamlit, gradio, docker) and app_file tell the Space how to start.",
+  "requirements.txt must list every package the code imports; pin versions with ==.",
+  "Never write a key in code: add it as a secret and read os.environ[\"NAME\"]. Variables are public.",
+  "Pick hardware by memory and cost: free CPU for API bots, a GPU only for big local models."
+ ],
+ "recap": [
+  "Check the card, the app file, the requirements and the secrets before you upload.",
+  "Read the build log from the top: the first error line says what to fix.",
+  "A smoke test (start the app, call /health) finds what file checks cannot."
+ ]
+}

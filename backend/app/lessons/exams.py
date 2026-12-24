@@ -206,9 +206,11 @@ def _chapter_of(course: str, lesson: str) -> str:
 
 
 # PLAN PY: chapters with no grand assignment (Python chapter 0, Before you code, has no Python)
-# (and JavaScript chapter 0, the same; the Prompt engineering and AI product management courses have no grand
-# assignments at all)
-NO_GRAND = frozenset({"py-ch0", "js-ch0", *(f"pe-ch{n}" for n in range(1, 11)), *(f"pm-ch{n}" for n in range(1, 10))})
+# (and JavaScript chapter 0, the same; the Prompt engineering course has no grand assignments at all)
+# (nor has the GenAI engineering course, chapters 1 to 11, nor the Agentic AI course, chapters 1 to 9,
+# nor the AI product management course, chapters 1 to 9)
+NO_GRAND = frozenset({"py-ch0", "js-ch0", *(f"pe-ch{n}" for n in range(1, 11)), *(f"ge-ch{n}" for n in range(1, 12))})
+NO_GRAND = NO_GRAND | {f"ag-ch{n}" for n in range(1, 10)} | {f"pm-ch{n}" for n in range(1, 10)}
 
 
 def chapter_items(

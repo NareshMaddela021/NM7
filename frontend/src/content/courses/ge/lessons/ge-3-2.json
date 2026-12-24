@@ -1,0 +1,450 @@
+{
+ "id": "ge-3-2",
+ "course": "ge",
+ "chapter": 3,
+ "n": 2,
+ "title": "Validated LLM output",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student asks an LLM for JSON, cleans and parses the reply, checks it with a Pydantic model and retries with the error message, a set number of times.",
+ "words": [
+  {
+   "te": "నిర్మాణం ఉన్న జవాబు",
+   "en": "structured output",
+   "meaning": "An LLM answer in a fixed shape, like JSON with named keys, that a program can read."
+  },
+  {
+   "te": "జేసన్‌ను చదవడం",
+   "en": "parsing",
+   "meaning": "Turning JSON text into Python dicts and lists with json.loads."
+  },
+  {
+   "te": "కోడ్ కంచెలు",
+   "en": "code fences",
+   "meaning": "The ``` lines an LLM often puts around JSON; they must be removed before parsing."
+  },
+  {
+   "te": "లోపంతో మళ్లీ అడగడం",
+   "en": "retry with the error",
+   "meaning": "Asking the LLM again with the validation error in the prompt, so it can fix that part."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ask for a shape, not a sentence",
+   "text": "Asha's program must save college events into a list. A sentence like Sports day is on 12 January is easy to read for people but hard for code. So the prompt asks for JSON with named keys and says what each key holds. The LLM's answer is then text in JSON form, which one line of Python can read.",
+   "prompt": [
+    "Return only JSON with the keys name, date and seats (a whole number, at least 1).",
+    "Text: Sports day is on 12 January at the main ground, 300 places."
+   ],
+   "newLine": 0,
+   "answer": [
+    "{\"name\": \"Sports day\", \"date\": \"12 January\", \"seats\": 300}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "What is sent",
+       "lines": [
+        "Return only JSON with the keys name, date and seats (a whole number, at least 1).",
+        "Text: Sports day is on 12 January at the main ground, 300 places."
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "LLM answer (a sample)",
+       "lines": [
+        "{\"name\": \"Sports day\", \"date\": \"12 January\", \"seats\": 300}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Parse the reply with json.loads",
+   "text": "The reply is still text. json.loads turns it into a dict, so data[\"seats\"] is a real number you can add to, sort by or save. In a real app the reply comes from the API call of 2.1; in practice ask_ai gives it.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "text = \"Sports day is on 12 January at the main ground, 300 places.\"",
+    "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+    "reply = ask_ai(prompt)",
+    "data = json.loads(reply)",
+    "print(data[\"name\"], \"has\", data[\"seats\"], \"seats\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Sports day has 300 seats"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "text = \"Sports day is on 12 January at the main ground, 300 places.\"",
+        "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+        "reply = ask_ai(prompt)",
+        "data = json.loads(reply)",
+        "print(data[\"name\"], \"has\", data[\"seats\"], \"seats\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sports day has 300 seats"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Check it with a model",
+   "text": "JSON that parses can still be wrong: here the LLM left out seats. The Event model of 3.1 catches it. model_validate_json parses and checks in one call, and the ValidationError says exactly what is wrong.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Event(BaseModel):",
+    "    name: str",
+    "    date: str",
+    "    seats: int = Field(ge=1)",
+    "",
+    "text = \"Coding workshop on 9 March for 40 students.\"",
+    "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+    "try:",
+    "    event = Event.model_validate_json(ask_ai(prompt))",
+    "except ValidationError as e:",
+    "    print(e)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "1 validation error for Event",
+    "seats",
+    "  Field required"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Event(BaseModel):",
+        "    name: str",
+        "    date: str",
+        "    seats: int = Field(ge=1)",
+        "",
+        "text = \"Coding workshop on 9 March for 40 students.\"",
+        "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+        "try:",
+        "    event = Event.model_validate_json(ask_ai(prompt))",
+        "except ValidationError as e:",
+        "    print(e)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 validation error for Event",
+        "seats",
+        "  Field required"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A reply in code fences",
+   "text": "For the quiz notice, the LLM wraps its JSON in ```json and ``` lines, as models often do. Read the code and guess what happens.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "text = \"Quiz contest on 5 February, 60 seats.\"",
+    "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+    "reply = ask_ai(prompt)",
+    "data = json.loads(reply)",
+    "print(data[\"name\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Line 6: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "guess": {
+    "question": "The reply starts with ```json. What does json.loads(reply) do?",
+    "options": [
+     "Reads the JSON and prints Quiz contest",
+     "Raises JSONDecodeError: Expecting value",
+     "Returns None"
+    ],
+    "answer": 1,
+    "explain": "The first character is a backtick, which is not JSON. Clean the reply first: cut from the first { to the last }, or drop the fence lines."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "text = \"Quiz contest on 5 February, 60 seats.\"",
+        "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+        "reply = ask_ai(prompt)",
+        "data = json.loads(reply)",
+        "print(data[\"name\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "text = \"Quiz contest on 5 February, 60 seats.\"",
+        "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+        "reply = ask_ai(prompt)",
+        "data = json.loads(reply)",
+        "print(data[\"name\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 6: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: retrying with the same prompt",
+   "text": "Ravi adds a retry loop, but every try sends the same prompt. The LLM gets no hint, gives the same answer, and all three tries fail the same way: three paid calls for nothing. The fix: put the error in the next prompt.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Event(BaseModel):",
+    "    name: str",
+    "    date: str",
+    "    seats: int = Field(ge=1)",
+    "",
+    "text = \"Coding workshop on 9 March for 40 students.\"",
+    "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+    "for attempt in range(1, 4):",
+    "    try:",
+    "        event = Event.model_validate_json(ask_ai(prompt))",
+    "        break",
+    "    except ValidationError as e:",
+    "        print(f\"Try {attempt} failed:\", e.errors()[0][\"msg\"])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "Try 1 failed: Field required",
+    "Try 2 failed: Field required",
+    "Try 3 failed: Field required"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Event(BaseModel):",
+        "    name: str",
+        "    date: str",
+        "    seats: int = Field(ge=1)",
+        "",
+        "text = \"Coding workshop on 9 March for 40 students.\"",
+        "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+        "for attempt in range(1, 4):",
+        "    try:",
+        "        event = Event.model_validate_json(ask_ai(prompt))",
+        "        break",
+        "    except ValidationError as e:",
+        "        print(f\"Try {attempt} failed:\", e.errors()[0][\"msg\"])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Try 1 failed: Field required",
+        "Try 2 failed: Field required",
+        "Try 3 failed: Field required"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Validated LLM output",
+   "text": "This is validated LLM output: ask for JSON with named keys, clean the reply, parse and check it with a model, and when it fails, ask again with the error message, at most a few times. Here the first reply had no seats; the error went into the second prompt, and the second reply fits. Real SDKs and LangChain (4.4) offer this too, but the steps underneath are these.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Event(BaseModel):",
+    "    name: str",
+    "    date: str",
+    "    seats: int = Field(ge=1)",
+    "",
+    "def clean(reply):",
+    "    start, end = reply.find(\"{\"), reply.rfind(\"}\")",
+    "    return reply[start:end + 1] if start != -1 and end > start else reply",
+    "",
+    "def ask_json(base, Model, tries=3):",
+    "    prompt = base",
+    "    for attempt in range(1, tries + 1):",
+    "        try:",
+    "            return Model.model_validate_json(clean(ask_ai(prompt)))",
+    "        except ValidationError as e:",
+    "            first = e.errors()[0]",
+    "            err = \".\".join(str(p) for p in first[\"loc\"]) + \": \" + first[\"msg\"]",
+    "            print(f\"Try {attempt} failed: {err}\")",
+    "            prompt = base + f\"\\nYour last answer was not valid: {err}. Return only the corrected JSON.\"",
+    "    return None",
+    "",
+    "text = input()",
+    "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+    "print(ask_json(prompt, Event))"
+   ],
+   "newLine": null,
+   "answer": [
+    "Try 1 failed: seats: Field required",
+    "name='Coding workshop' date='9 March' seats=40"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Event(BaseModel):",
+        "    name: str",
+        "    date: str",
+        "    seats: int = Field(ge=1)",
+        "",
+        "def clean(reply):",
+        "    start, end = reply.find(\"{\"), reply.rfind(\"}\")",
+        "    return reply[start:end + 1] if start != -1 and end > start else reply",
+        "",
+        "def ask_json(base, Model, tries=3):",
+        "    prompt = base",
+        "    for attempt in range(1, tries + 1):",
+        "        try:",
+        "            return Model.model_validate_json(clean(ask_ai(prompt)))",
+        "        except ValidationError as e:",
+        "            first = e.errors()[0]",
+        "            err = \".\".join(str(p) for p in first[\"loc\"]) + \": \" + first[\"msg\"]",
+        "            print(f\"Try {attempt} failed: {err}\")",
+        "            prompt = base + f\"\\nYour last answer was not valid: {err}. Return only the corrected JSON.\"",
+        "    return None",
+        "",
+        "text = input()",
+        "prompt = \"Return only JSON with the keys name, date and seats (a whole number, at least 1).\\nText: \" + text",
+        "print(ask_json(prompt, Event))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Try 1 failed: seats: Field required",
+        "name='Coding workshop' date='9 March' seats=40"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Ask for JSON with named keys and say what each key holds (type, range, allowed values).",
+  "Clean the reply before parsing: cut from the first { to the last }, or drop ``` fence lines.",
+  "Parsing is not checking: validate with a model (model_validate_json) to catch missing keys and bad values.",
+  "On failure, retry with the error message in the prompt, and stop after a few tries.",
+  "What still fails goes to a human or is logged, never silently saved."
+ ],
+ "recap": [
+  "Clean, parse, check: three gates between an LLM's text and your data.",
+  "The validation error is the best hint for the next try.",
+  "Limit the tries and count every call: each one costs money."
+ ]
+}

@@ -1,0 +1,481 @@
+{
+ "id": "ge-3-3",
+ "course": "ge",
+ "chapter": 3,
+ "n": 3,
+ "title": "Function calling basics",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student describes Python functions as tools, reads the model's tool call, runs the function and sends the result back so the model can answer from real data.",
+ "words": [
+  {
+   "te": "పరికరం",
+   "en": "tool",
+   "meaning": "A function your program offers the model, described by a name, a description and parameters."
+  },
+  {
+   "te": "పరికరం వివరణ",
+   "en": "tool schema",
+   "meaning": "The JSON that tells the model a tool's name, what it does and which arguments it takes."
+  },
+  {
+   "te": "పరికరాన్ని పిలవమనే అభ్యర్థన",
+   "en": "tool call",
+   "meaning": "The model's reply asking your program to run a tool with given arguments; it has an id."
+  },
+  {
+   "te": "పరికరం ఫలితం",
+   "en": "tool result",
+   "meaning": "What the function gave back, sent to the model as a tool message with the call's id."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The clerk and the railway system",
+   "text": "Ravi asks: Is 12727 on time? A model cannot know today's train status; it would guess. At the enquiry counter the clerk does not guess: she types the number into the system and reads the screen. Function calling works the same way. With the question we send a list of tools, and the model replies with a tool call: which function to run and with what arguments. It runs nothing itself.",
+   "prompt": [
+    "Tools you may call:",
+    "  get_train_status(train_no: string): Get the running status and platform of a train.",
+    "  get_fare(from_station, to_station, travel_class): Get the fare in rupees for one seat.",
+    "",
+    "User: Is 12727 on time?"
+   ],
+   "newLine": 4,
+   "answer": [
+    "tool_calls: get_train_status",
+    "arguments: {\"train_no\": \"12727\"}",
+    "content: None"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "What is sent",
+       "lines": [
+        "Tools you may call:",
+        "  get_train_status(train_no: string): Get the running status and platform of a train.",
+        "  get_fare(from_station, to_station, travel_class): Get the fare in rupees for one seat.",
+        "",
+        "User: Is 12727 on time?"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "LLM answer (a sample)",
+       "lines": [
+        "tool_calls: get_train_status",
+        "arguments: {\"train_no\": \"12727\"}",
+        "content: None"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Describe the tool, read the call",
+   "text": "A tool is a schema: a name, a description and parameters (the JSON schema of 3.1). We pass tools=[tool] with the messages. The reply's message has content None and tool_calls: each call has an id, a function name and arguments as JSON text. The practice Client in llm.py has the same shape as the client of 2.1 and needs no key.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "",
+    "tool = {\"type\": \"function\", \"function\": {",
+    "    \"name\": \"get_train_status\",",
+    "    \"description\": \"Get the running status and platform of a train.\",",
+    "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+    "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+    "call = message.tool_calls[0]",
+    "print(call.id, call.function.name, call.function.arguments)",
+    "print(message.content)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "call_1 get_train_status {\"train_no\": \"12727\"}",
+    "None"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "",
+        "tool = {\"type\": \"function\", \"function\": {",
+        "    \"name\": \"get_train_status\",",
+        "    \"description\": \"Get the running status and platform of a train.\",",
+        "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+        "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "call = message.tool_calls[0]",
+        "print(call.id, call.function.name, call.function.arguments)",
+        "print(message.content)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "call_1 get_train_status {\"train_no\": \"12727\"}",
+        "None"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Run the function the model chose",
+   "text": "Our program runs the function. A dict TOOLS maps each tool name to its Python function, so only functions you chose can ever run. json.loads turns the arguments text into a dict, and ** passes each key as a keyword argument.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from railway import get_train_status, get_fare",
+    "",
+    "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+    "name = \"get_train_status\"",
+    "arguments = '{\"train_no\": \"12727\"}'",
+    "args = json.loads(arguments)",
+    "result = TOOLS[name](**args)",
+    "print(result)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "12727 Godavari Express is on time, platform 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from railway import get_train_status, get_fare",
+        "",
+        "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+        "name = \"get_train_status\"",
+        "arguments = '{\"train_no\": \"12727\"}'",
+        "args = json.loads(arguments)",
+        "result = TOOLS[name](**args)",
+        "print(result)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "12727 Godavari Express is on time, platform 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Send the result back",
+   "text": "Now we add the assistant message (with its tool call) to messages, then a tool message with the result and the call's id, and ask the model again with the same tools. Read the code and guess the answer.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "from railway import get_train_status, get_fare",
+    "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+    "",
+    "tool = {\"type\": \"function\", \"function\": {",
+    "    \"name\": \"get_train_status\",",
+    "    \"description\": \"Get the running status and platform of a train.\",",
+    "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+    "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+    "messages.append(message)",
+    "for call in message.tool_calls:",
+    "    result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+    "    messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+    "final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+    "print(final.content)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "Train 12727 Godavari Express is on time, platform 2."
+   ],
+   "guess": {
+    "question": "What does the last line print?",
+    "options": [
+     "12727 Godavari Express is on time, platform 2",
+     "A sentence written by the model that uses the tool result",
+     "Another tool call"
+    ],
+    "answer": 1,
+    "explain": "With the result in messages, the model has what it needed and answers in text. The facts come from your function; the sentence comes from the model."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "from railway import get_train_status, get_fare",
+        "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+        "",
+        "tool = {\"type\": \"function\", \"function\": {",
+        "    \"name\": \"get_train_status\",",
+        "    \"description\": \"Get the running status and platform of a train.\",",
+        "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+        "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "messages.append(message)",
+        "for call in message.tool_calls:",
+        "    result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+        "    messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+        "final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "print(final.content)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "from railway import get_train_status, get_fare",
+        "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+        "",
+        "tool = {\"type\": \"function\", \"function\": {",
+        "    \"name\": \"get_train_status\",",
+        "    \"description\": \"Get the running status and platform of a train.\",",
+        "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+        "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "messages.append(message)",
+        "for call in message.tool_calls:",
+        "    result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+        "    messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+        "final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "print(final.content)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Train 12727 Godavari Express is on time, platform 2."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the tool message answers nothing",
+   "text": "Asha sends the tool message but forgets to add the assistant message with the tool call before it. The API checks that every tool message answers a tool call in the message just before, so it rejects the request with a 400 error. Always append the assistant message first, then one tool message per call id.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "from railway import get_train_status, get_fare",
+    "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+    "",
+    "tool = {\"type\": \"function\", \"function\": {",
+    "    \"name\": \"get_train_status\",",
+    "    \"description\": \"Get the running status and platform of a train.\",",
+    "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+    "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+    "for call in message.tool_calls:",
+    "    result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+    "    messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+    "final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+    "print(final.content)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Line 16: llm.BadRequestError: messages[1]: a 'tool' message must answer a tool_call_id of the assistant message just before it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "from railway import get_train_status, get_fare",
+        "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+        "",
+        "tool = {\"type\": \"function\", \"function\": {",
+        "    \"name\": \"get_train_status\",",
+        "    \"description\": \"Get the running status and platform of a train.\",",
+        "    \"parameters\": {\"type\": \"object\", \"properties\": {\"train_no\": {\"type\": \"string\"}}, \"required\": [\"train_no\"]}}}",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"Is 12727 on time?\"}]",
+        "message = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "for call in message.tool_calls:",
+        "    result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+        "    messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+        "final = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[tool]).choices[0].message",
+        "print(final.content)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 16: llm.BadRequestError: messages[1]: a 'tool' message must answer a tool_call_id of the assistant message just before it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Function calling",
+   "text": "This is function calling: describe tools, let the model choose one and its arguments, run it in your program, send the result back with the call's id, and let the model answer. If the model answers in text, there is nothing to run. Next steps: check the arguments before running, handle errors as results, and loop for several rounds with a limit.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "from railway import get_train_status, get_fare",
+    "",
+    "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+    "tools = json.load(open(\"tools.json\"))",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": input()}]",
+    "",
+    "def ask():",
+    "    return client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message",
+    "",
+    "message = ask()",
+    "if message.tool_calls:",
+    "    messages.append(message)",
+    "    for call in message.tool_calls:",
+    "        result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+    "        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+    "    message = ask()",
+    "print(message.content)"
+   ],
+   "newLine": null,
+   "answer": [
+    "One 3A seat from Vijayawada to Hyderabad costs Rs 429."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "from railway import get_train_status, get_fare",
+        "",
+        "TOOLS = {\"get_train_status\": get_train_status, \"get_fare\": get_fare}",
+        "tools = json.load(open(\"tools.json\"))",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": input()}]",
+        "",
+        "def ask():",
+        "    return client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=tools).choices[0].message",
+        "",
+        "message = ask()",
+        "if message.tool_calls:",
+        "    messages.append(message)",
+        "    for call in message.tool_calls:",
+        "        result = TOOLS[call.function.name](**json.loads(call.function.arguments))",
+        "        messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": str(result)})",
+        "    message = ask()",
+        "print(message.content)"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "One 3A seat from Vijayawada to Hyderabad costs Rs 429."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A tool schema has a type, and a function with a name, a description and parameters (a JSON schema).",
+  "The model replies with tool_calls (name, arguments as JSON text, id) or with plain text; check which.",
+  "Your program runs the function: a dict from names to functions, json.loads, then **args.",
+  "Send back the assistant message, then one tool message per call with its tool_call_id and the result as text.",
+  "Ask again; the model writes the answer from the real result."
+ ],
+ "recap": [
+  "The model chooses; your program runs. Only the functions in your dict can run.",
+  "Every tool call needs exactly one tool message with its id.",
+  "Check arguments, turn errors into results and limit the rounds."
+ ]
+}

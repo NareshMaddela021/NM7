@@ -46,6 +46,8 @@ COURSE_NAMES = {
     "py": "Python",
     "js": "JavaScript",
     "pe": "Prompt engineering",
+    "ge": "GenAI engineering",
+    "ag": "Agentic AI",
     "pm": "AI product management",
     "aptitude": "Aptitude",
     "excel": "Excel",

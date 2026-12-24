@@ -1,0 +1,498 @@
+{
+ "id": "ge-11-1",
+ "course": "ge",
+ "chapter": 11,
+ "n": 1,
+ "title": "Capstone: doubt-solver bot",
+ "minutes": 10,
+ "video": null,
+ "goal": "The student builds a complete doubt-solver bot for a college: notes indexed with sources, search by meaning, a grounded prompt, a checked JSON answer, history, a cache, a cost log and an API endpoint.",
+ "words": [
+  {
+   "te": "చివరి ప్రాజెక్ట్",
+   "en": "capstone",
+   "meaning": "The final project that joins everything a course taught into one working program."
+  },
+  {
+   "te": "సందేహ పరిష్కార బాట్",
+   "en": "doubt-solver bot",
+   "meaning": "A bot that answers students' study doubts from the college's own notes, with sources."
+  },
+  {
+   "te": "ఆధార సూచన",
+   "en": "citation",
+   "meaning": "The source of a fact written with the answer, like [dbms p2], so a student can check it."
+  },
+  {
+   "te": "తదుపరి ప్రశ్న",
+   "en": "follow-up",
+   "meaning": "A short question like And 2NF? that makes sense only with the question before it."
+  },
+  {
+   "te": "పైప్‌లైన్",
+   "en": "pipeline",
+   "meaning": "The steps a request goes through in order: cache, search, prompt, model, check, log."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The doubt solver: everything you built, in one bot",
+   "text": "Exams are near. Asha has a doubt about foreign keys at 11 pm and no one to ask. The college wants a doubt-solver bot that answers from its own second-year notes, says which page each answer comes from, and costs little. This capstone joins the whole course. Step one is the index (6.4, 7.2): load every PDF, cut each page into overlapping chunks, and label each chunk with its PDF and page, like dbms p2.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "",
+    "names = [\"dbms.pdf\", \"os.pdf\", \"python.pdf\"]",
+    "chunks = []",
+    "for name in names:",
+    "    for number, page in enumerate(load_pdf(name), start=1):",
+    "        words = page.split()",
+    "        for start in range(0, len(words), 15):",
+    "            chunks.append((f\"{name[:-4]} p{number}\", \" \".join(words[start:start + 25])))",
+    "            if start + 25 >= len(words):",
+    "                break",
+    "print(\"Chunks:\", len(chunks))",
+    "print(chunks[3])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Chunks: 23",
+    "('dbms p2', 'the roll number in a students table. A foreign key is a column that points to the primary key of another table, like the roll')"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "",
+        "names = [\"dbms.pdf\", \"os.pdf\", \"python.pdf\"]",
+        "chunks = []",
+        "for name in names:",
+        "    for number, page in enumerate(load_pdf(name), start=1):",
+        "        words = page.split()",
+        "        for start in range(0, len(words), 15):",
+        "            chunks.append((f\"{name[:-4]} p{number}\", \" \".join(words[start:start + 25])))",
+        "            if start + 25 >= len(words):",
+        "                break",
+        "print(\"Chunks:\", len(chunks))",
+        "print(chunks[3])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Chunks: 23",
+        "('dbms p2', 'the roll number in a students table. A foreign key is a column that points to the primary key of another table, like the roll')"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Search the notes by meaning",
+   "text": "Each chunk gets an embedding (6.1), once. A doubt is embedded too, and the chunks are ranked by cosine similarity (6.2). The best chunks come from the keys page, with their labels. In the bot, chunks below 0.5 are dropped, so a doubt the notes do not cover finds nothing and costs nothing.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "",
+    "names = [\"dbms.pdf\", \"os.pdf\", \"python.pdf\"]",
+    "chunks = []",
+    "for name in names:",
+    "    for number, page in enumerate(load_pdf(name), start=1):",
+    "        words = page.split()",
+    "        for start in range(0, len(words), 15):",
+    "            chunks.append((f\"{name[:-4]} p{number}\", \" \".join(words[start:start + 25])))",
+    "            if start + 25 >= len(words):",
+    "                break",
+    "",
+    "import math",
+    "from vectors import embed",
+    "vectors = [embed(text) for _, text in chunks]",
+    "",
+    "def cosine(a, b):",
+    "    dot = sum(x * y for x, y in zip(a, b))",
+    "    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))",
+    "    return dot / (na * nb) if na and nb else 0",
+    "",
+    "q = embed(\"What is a foreign key?\")",
+    "best = sorted(zip(vectors, chunks), key=lambda vc: cosine(q, vc[0]), reverse=True)[:2]",
+    "for v, (label, text) in best:",
+    "    print(f\"[{label}] {cosine(q, v):.2f} {text[:40]}...\")"
+   ],
+   "newLine": 15,
+   "answer": [
+    "[dbms p2] 0.89 Keys. A primary key is a column whose va...",
+    "[dbms p2] 0.80 the roll number in a students table. A f..."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "",
+        "names = [\"dbms.pdf\", \"os.pdf\", \"python.pdf\"]",
+        "chunks = []",
+        "for name in names:",
+        "    for number, page in enumerate(load_pdf(name), start=1):",
+        "        words = page.split()",
+        "        for start in range(0, len(words), 15):",
+        "            chunks.append((f\"{name[:-4]} p{number}\", \" \".join(words[start:start + 25])))",
+        "            if start + 25 >= len(words):",
+        "                break",
+        "",
+        "import math",
+        "from vectors import embed",
+        "vectors = [embed(text) for _, text in chunks]",
+        "",
+        "def cosine(a, b):",
+        "    dot = sum(x * y for x, y in zip(a, b))",
+        "    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))",
+        "    return dot / (na * nb) if na and nb else 0",
+        "",
+        "q = embed(\"What is a foreign key?\")",
+        "best = sorted(zip(vectors, chunks), key=lambda vc: cosine(q, vc[0]), reverse=True)[:2]",
+        "for v, (label, text) in best:",
+        "    print(f\"[{label}] {cosine(q, v):.2f} {text[:40]}...\")"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[dbms p2] 0.89 Keys. A primary key is a column whose va...",
+        "[dbms p2] 0.80 the roll number in a students table. A f..."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A grounded prompt that asks for citations",
+   "text": "The found chunks go into the prompt with their labels in square brackets (7.2, 7.3). The rule is the grounded prompt of 7.2 with the citation rule of 7.3, in the bot's own words: doubt for question, notes for context, and Not in the notes for Not found in the document. The model can now write [dbms p2], and a student can open page 2 to check.",
+   "program": true,
+   "prompt": [
+    "hits = [(\"dbms p2\", \"A foreign key is a column that points to the primary key of another table.\")]",
+    "RULE = \"Answer the doubt using only the notes below. Cite the source of each fact in square brackets, like [dbms p2]. If the notes do not have the answer, say: Not in the notes.\"",
+    "lines = [f\"[{label}] {text}\" for label, text in hits]",
+    "prompt = \"\\n\".join([RULE, \"<notes>\"] + lines + [\"</notes>\", \"Doubt: What is a foreign key?\"])",
+    "print(prompt)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Answer the doubt using only the notes below. Cite the source of each fact in square brackets, like [dbms p2]. If the notes do not have the answer, say: Not in the notes.",
+    "<notes>",
+    "[dbms p2] A foreign key is a column that points to the primary key of another table.",
+    "</notes>",
+    "Doubt: What is a foreign key?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hits = [(\"dbms p2\", \"A foreign key is a column that points to the primary key of another table.\")]",
+        "RULE = \"Answer the doubt using only the notes below. Cite the source of each fact in square brackets, like [dbms p2]. If the notes do not have the answer, say: Not in the notes.\"",
+        "lines = [f\"[{label}] {text}\" for label, text in hits]",
+        "prompt = \"\\n\".join([RULE, \"<notes>\"] + lines + [\"</notes>\", \"Doubt: What is a foreign key?\"])",
+        "print(prompt)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer the doubt using only the notes below. Cite the source of each fact in square brackets, like [dbms p2]. If the notes do not have the answer, say: Not in the notes.",
+        "<notes>",
+        "[dbms p2] A foreign key is a column that points to the primary key of another table.",
+        "</notes>",
+        "Doubt: What is a foreign key?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Valid JSON, wrong source",
+   "text": "The bot asks for JSON with answer and sources (3.2) and checks it with a model class (3.1). This reply is valid JSON with both fields. But only dbms p2 was in the prompt. Guess what the two checks say.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minipydantic import BaseModel, Field, ValidationError",
+    "",
+    "class Answer(BaseModel):",
+    "    answer: str = Field(min_length=1)",
+    "    sources: list[str]",
+    "",
+    "given = [\"dbms p2\"]",
+    "reply = '{\"answer\": \"It points to another table [dbms p5].\", \"sources\": [\"dbms p5\"]}'",
+    "ans = Answer.model_validate_json(reply)",
+    "bad = [s for s in ans.sources if s not in given]",
+    "print(\"Valid JSON:\", ans.answer)",
+    "print(\"Unknown sources:\", bad)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Valid JSON: It points to another table [dbms p5].",
+    "Unknown sources: ['dbms p5']"
+   ],
+   "guess": {
+    "question": "The reply passes the Answer model. Is it safe to show?",
+    "options": [
+     "Yes: it passed the model, so it is correct",
+     "No: it cites dbms p5, which was never in the notes, so retry with that error",
+     "No: JSON answers can never be trusted"
+    ],
+    "answer": 1,
+    "explain": "The model class checks the shape, not the facts. Your own rule, every source must be one of the hits, catches a made-up page. Then retry once with the error, as in 3.2."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Answer(BaseModel):",
+        "    answer: str = Field(min_length=1)",
+        "    sources: list[str]",
+        "",
+        "given = [\"dbms p2\"]",
+        "reply = '{\"answer\": \"It points to another table [dbms p5].\", \"sources\": [\"dbms p5\"]}'",
+        "ans = Answer.model_validate_json(reply)",
+        "bad = [s for s in ans.sources if s not in given]",
+        "print(\"Valid JSON:\", ans.answer)",
+        "print(\"Unknown sources:\", bad)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minipydantic import BaseModel, Field, ValidationError",
+        "",
+        "class Answer(BaseModel):",
+        "    answer: str = Field(min_length=1)",
+        "    sources: list[str]",
+        "",
+        "given = [\"dbms p2\"]",
+        "reply = '{\"answer\": \"It points to another table [dbms p5].\", \"sources\": [\"dbms p5\"]}'",
+        "ans = Answer.model_validate_json(reply)",
+        "bad = [s for s in ans.sources if s not in given]",
+        "print(\"Valid JSON:\", ans.answer)",
+        "print(\"Unknown sources:\", bad)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Valid JSON: It points to another table [dbms p5].",
+        "Unknown sources: ['dbms p5']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: caching Not in the notes",
+   "text": "The cache (10.3) saves money, but here it also saved Not in the notes. The next day the teacher adds a page about triggers, and the bot still says Not in the notes for that doubt, from the cache, without even searching. Cache only good, checked answers, and clear the cache when the notes change.",
+   "program": true,
+   "prompt": [
+    "cache = {}",
+    "",
+    "def answer(doubt):",
+    "    key = \" \".join(doubt.lower().split()).rstrip(\"?.!\")",
+    "    if key in cache:",
+    "        return cache[key] + \" (cached)\"",
+    "    reply = \"Not in the notes.\"  # the search found nothing close",
+    "    cache[key] = reply",
+    "    return reply",
+    "",
+    "print(answer(\"What is a trigger?\"))",
+    "# the teacher adds a trigger page to the notes the next day",
+    "print(answer(\"what is a trigger\"))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Not in the notes.",
+    "Not in the notes. (cached)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "cache = {}",
+        "",
+        "def answer(doubt):",
+        "    key = \" \".join(doubt.lower().split()).rstrip(\"?.!\")",
+        "    if key in cache:",
+        "        return cache[key] + \" (cached)\"",
+        "    reply = \"Not in the notes.\"  # the search found nothing close",
+        "    cache[key] = reply",
+        "    return reply",
+        "",
+        "print(answer(\"What is a trigger?\"))",
+        "# the teacher adds a trigger page to the notes the next day",
+        "print(answer(\"what is a trigger\"))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Not in the notes.",
+        "Not in the notes. (cached)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Capstone: doubt-solver bot",
+   "text": "This is the doubt-solver bot: one request goes through a pipeline of parts you built. Cache (10.3), search by meaning with sources (6, 7), a grounded prompt (7.2), a JSON answer checked with a model and one retry (3), the chat history trimmed for follow-ups (5), a cost log (10.3), all behind POST /doubt (10.1) and ready for a Space (10.2). The ten practice problems are the parts; the assignment wires them together. This outline is read only (not run here).",
+   "program": true,
+   "prompt": [
+    "# The doubt-solver bot, one request (each line is a part of 11.1)",
+    "def solve(question):",
+    "    key = cache_key(question)          # 10.3",
+    "    if key in cache:",
+    "        return cache[key]",
+    "    hits = search(question)            # parts 2 and 5",
+    "    if not hits:",
+    "        return {\"answer\": \"Not in the notes.\", \"sources\": []}",
+    "    prompt = grounded_prompt(hits, question)  # part 3",
+    "    answer = ask_and_check(prompt, hits)      # part 6: JSON, check, one retry",
+    "    log_cost()                         # part 8",
+    "    cache[key] = answer",
+    "    return answer",
+    "",
+    "# behind POST /doubt (10.1), deployed on a Space (10.2)"
+   ],
+   "newLine": null,
+   "answer": [
+    "solve(\"What is a foreign key?\")",
+    "-> {\"answer\": \"A foreign key points to the primary key of another table [dbms p2].\", \"sources\": [\"dbms p2\"]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# The doubt-solver bot, one request (each line is a part of 11.1)",
+        "def solve(question):",
+        "    key = cache_key(question)          # 10.3",
+        "    if key in cache:",
+        "        return cache[key]",
+        "    hits = search(question)            # parts 2 and 5",
+        "    if not hits:",
+        "        return {\"answer\": \"Not in the notes.\", \"sources\": []}",
+        "    prompt = grounded_prompt(hits, question)  # part 3",
+        "    answer = ask_and_check(prompt, hits)      # part 6: JSON, check, one retry",
+        "    log_cost()                         # part 8",
+        "    cache[key] = answer",
+        "    return answer",
+        "",
+        "# behind POST /doubt (10.1), deployed on a Space (10.2)"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "solve(\"What is a foreign key?\")",
+        "-> {\"answer\": \"A foreign key points to the primary key of another table [dbms p2].\", \"sources\": [\"dbms p2\"]}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Index once: load the PDFs, cut pages into overlapping chunks, label each chunk (dbms p2), embed it.",
+  "Per doubt: cache, search (cut-off 0.5, top 2), grounded prompt with labels, JSON answer, check, log.",
+  "Check the answer twice: the model class for the shape, your own rule for the sources.",
+  "Follow-ups: search with the earlier doubt too, and send the last turns of the history.",
+  "Never pay for nothing: no close chunk means Not in the notes with no call; repeats come from the cache."
+ ],
+ "recap": [
+  "A GenAI product is a pipeline of small parts, each one testable on its own.",
+  "Sources make answers checkable; checks and retries make them safe to show.",
+  "Cost, cache and logs decide if the bot can stay free for every student."
+ ]
+}

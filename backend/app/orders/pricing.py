@@ -11,7 +11,7 @@ PLANS: dict[str, tuple[str, int]] = {
     # job search (app/jobsearch/access.py): self-serve, unlocked at once
     "tailor_pack": ("Tailor pack", 49_00),  # unlimited job matches, tailored copies, AI rewrites, cover letters
     "interview_pack": ("Interview pack", 99_00),  # the full interview prep pack and practice mode
-    # 12 months of downloads + Tailor, Interview and LinkedIn packs (app/me/student_pass.py)
+    # 12 months of downloads + Tailor and Interview packs (app/me/student_pass.py) (app/me/student_pass.py)
     "annual_pass": ("Annual student pass", 199_00),
 }
 ADDONS: dict[str, tuple[str, int]] = {
@@ -21,7 +21,7 @@ ADDONS: dict[str, tuple[str, int]] = {
 }
 # Expert rewrite and Career Launch are not sold any more (owner, 23 Dec 2026). Their PLANS entries stay so earlier
 # orders keep their names; new orders, upgrades and codes for them are refused (409 plan_retired).
-RETIRED = ("launch", "expert")
+RETIRED = ("launch", "expert", "linkedin_pack")  # LinkedIn pack: no longer sold (owner, 23 Dec 2026)
 SELF_SERVE = ("diy", "linkedin_pack", "tailor_pack", "interview_pack", "annual_pass")  # paid → done at once, no expert
 DELIVERY_HOURS = 48
 CURRENCY = "INR"

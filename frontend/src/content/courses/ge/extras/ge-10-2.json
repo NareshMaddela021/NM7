@@ -1,0 +1,101 @@
+{
+ "lesson": "ge-10-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Files of a Space: README.md (card), the app file, requirements.txt, and any data files the app opens.",
+   "Card keys: title, sdk (streamlit, gradio or docker), app_file (default app.py).",
+   "Pin packages with ==. Every import that is not the standard library or your own file needs a line.",
+   "Settings: Secrets are hidden (keys, tokens); Variables are public (model name, theme). Both arrive in os.environ.",
+   "Build error: a package problem. Runtime error: the app crashed at start (missing secret, file or memory)."
+  ],
+  "syntax": [
+   {
+    "code": "# The card at the top of README.md (text, not Python)\ncard = \"\"\"---\ntitle: Doubt Desk\nsdk: streamlit\nsdk_version: 1.40.0\napp_file: app.py\npinned: false\n---\"\"\"",
+    "note": "The lines between the two --- are key: value settings for the Space. A FastAPI app uses sdk: docker with a Dockerfile."
+   },
+   {
+    "code": "import os\n\nKEY = os.environ.get(\"LLM_API_KEY\")\nif not KEY:\n    raise SystemExit(\"Add LLM_API_KEY as a secret in the Space settings\")\nMODEL = os.environ.get(\"MODEL\", \"mini-chat\")",
+    "note": "Read keys and settings from the environment. A clear message beats a KeyError in the log. A default makes a variable optional."
+   },
+   {
+    "code": "# requirements.txt (text)\n# streamlit==1.40.0\n# pypdf==5.1.0\n# Import name vs package name:\nPACKAGE = {\"sklearn\": \"scikit-learn\", \"PIL\": \"pillow\", \"yaml\": \"pyyaml\", \"dotenv\": \"python-dotenv\"}",
+    "note": "One package per line, pinned. Some packages are imported under another name, so check both when a module is missing."
+   },
+   {
+    "code": "def memory_gb(billions, bits):\n    return billions * (bits / 8) * 1.2   # bytes per parameter x 1.2, as in 9.2\n\nprint(memory_gb(7, 16))   # about 16.8: too big for a 16 GB machine\nprint(memory_gb(7, 4))    # about 4.2: fits the free CPU machine",
+    "note": "The memory sum of 9.2: billions x bytes per parameter (bits / 8) x 1.2 for the time it runs. Fewer bits per weight need far less memory."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing an API key in app.py (or uploading a .env file).",
+    "fix": "Add it as a secret in the Space settings and read os.environ[\"NAME\"]."
+   },
+   {
+    "mistake": "Forgetting a package because it was already installed on your laptop.",
+    "fix": "List every import in requirements.txt; test in a fresh virtual environment before you upload."
+   },
+   {
+    "mistake": "Paying for a GPU for a bot that only calls an LLM API.",
+    "fix": "The free CPU machine is enough; a GPU is for running a big model on the Space itself."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Where should a Space keep its LLM API key?",
+   "options": [
+    "In app.py, as a normal variable",
+    "In a Variable in the Space settings",
+    "In a Secret in the Space settings, read with os.environ",
+    "In README.md, inside the card"
+   ],
+   "answer": 2,
+   "explain": "Secrets are hidden and arrive in os.environ. Files and Variables of a public Space can be read by anyone."
+  },
+  {
+   "q": "The Space log shows ModuleNotFoundError: No module named 'pypdf'. The app worked on your laptop. What is the fix?",
+   "options": [
+    "Add pypdf (pinned) to requirements.txt",
+    "Pick bigger hardware",
+    "Rename app.py to main.py",
+    "Add pypdf as a secret"
+   ],
+   "answer": 0,
+   "explain": "The Space installs only what requirements.txt lists. Your laptop had pypdf from before, so you never noticed."
+  },
+  {
+   "q": "What does app_file in the README card do?",
+   "options": [
+    "Lists the packages to install",
+    "Names the file the Space starts",
+    "Sets the hardware",
+    "Hides the file from visitors"
+   ],
+   "answer": 1,
+   "explain": "app_file names the file to run (app.py when it is missing). If that file is not there, the Space fails to start."
+  },
+  {
+   "q": "A RAG bot reads notes and calls an LLM API for every answer. Which hardware fits best?",
+   "options": [
+    "The biggest GPU, for speed",
+    "A GPU, because it is an AI app",
+    "Two machines, one for the API",
+    "The free CPU machine"
+   ],
+   "answer": 3,
+   "explain": "The heavy model runs at the API provider. The Space only searches notes and makes a web request, which a CPU does fine."
+  },
+  {
+   "q": "Why pin versions in requirements.txt (pypdf==5.1.0) and not just write pypdf?",
+   "options": [
+    "A pinned package installs faster",
+    "A rebuild later installs the same versions you tested, so a new release cannot break the app",
+    "Hugging Face refuses lines without a version",
+    "It makes the Space private"
+   ],
+   "answer": 1,
+   "explain": "A Space can rebuild any time. Without a pin it gets the newest version, which may change how the library works."
+  }
+ ]
+}

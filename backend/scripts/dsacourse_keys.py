@@ -24,6 +24,10 @@ the file is out of date.
                                                                         into jscourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course pe  (the Prompt engineering course,
                                                                         content/pecourse/ into pecourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course ge  (the GenAI engineering course,
+                                                                        content/gecourse/ into gecourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course ag  (the Agentic AI course, content/agcourse/
+                                                                        into agcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course pm  (the AI product management course,
                                                                         content/pmcourse/ into pmcourse_keys.json)
 
@@ -35,6 +39,10 @@ practice items, then exactly one assignment. A prompt question ("type": "prompt"
 score a prompt again (app/lessons/pecourse.py): "type", its must-haves' id and concepts, and refTokens; a Python one
 (Chapter 7) the same as the Python course's. The AI product management course the same way, every question a prompt
 question (a prompt or a short written task, scored alike).
+
+The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
+per finished lesson), and every question is a Python program, so nothing extra is carried. The Agentic AI course
+is the same.
 """
 
 import json
@@ -43,13 +51,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
-NAMES = {
-    "dsa": "DSA",
-    "py": "Python",
-    "js": "JavaScript",
-    "pe": "Prompt engineering",
-    "pm": "AI product management",
-}  # the course's name in the file's note
+# the name in the file's note
+NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript", "pe": "Prompt engineering", "ge": "GenAI engineering"}
+NAMES["ag"] = "Agentic AI"
+NAMES["pm"] = "AI product management"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 

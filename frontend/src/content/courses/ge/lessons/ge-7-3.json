@@ -1,0 +1,455 @@
+{
+ "id": "ge-7-3",
+ "course": "ge",
+ "chapter": 7,
+ "n": 3,
+ "title": "Showing sources",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student keeps the file and page with every chunk, labels the chunks in the prompt, asks the LLM to cite them and shows only real, cited sources under the answer.",
+ "words": [
+  {
+   "te": "అదనపు వివరాలు",
+   "en": "metadata",
+   "meaning": "Extra facts kept with a chunk, like the file it came from and its page number."
+  },
+  {
+   "te": "మూలం గుర్తు",
+   "en": "source label",
+   "meaning": "A short tag like [handbook p3] that names the file and page of a chunk."
+  },
+  {
+   "te": "ఆధార సూచన",
+   "en": "citation",
+   "meaning": "A source label written after a fact in the answer, showing where the fact came from."
+  },
+  {
+   "te": "కల్పిత ఆధారం",
+   "en": "made-up citation",
+   "meaning": "A label the LLM writes for a page it was never given; it looks real but is not."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "An answer you cannot check",
+   "text": "The bot of 7.2 answers Asha: you need 80 percent attendance. Her friend says it is 75. Who is right? The answer does not say where it came from, so Asha has to search the whole handbook herself. A good RAG bot shows its sources: the file and the page of every fact, like a project report that names the book and page it read.",
+   "program": true,
+   "prompt": [
+    "# db holds the handbook pages, as in 7.2",
+    "question = \"How much attendance is needed for the exams?\"",
+    "hits = db.search(question, k=2)",
+    "context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "print(ask_ai(prompt))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "You need 80 percent attendance in each subject to write the semester exams."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# db holds the handbook pages, as in 7.2",
+        "question = \"How much attendance is needed for the exams?\"",
+        "hits = db.search(question, k=2)",
+        "context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "You need 80 percent attendance in each subject to write the semester exams."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Keep the source with every chunk",
+   "text": "The fix starts at index time. The store of 7.2 kept only a page number with each chunk: add(text, page). This lesson's store.py is a small upgrade: add(text, metadata) keeps a whole metadata dict (6.3), here the source (the file name without .pdf) and the page, counted from 1, and search gives each hit back with its metadata. The text alone cannot tell you its page later, so this is the only moment to save it. A real loader does the same: LangChain keeps source and page in each document's metadata.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "from store import VectorStore",
+    "",
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+    "    db.add(page, {\"source\": \"handbook\", \"page\": number})",
+    "",
+    "print(db.items[1][\"metadata\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "{'source': 'handbook', 'page': 2}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "from store import VectorStore",
+        "",
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+        "    db.add(page, {\"source\": \"handbook\", \"page\": number})",
+        "",
+        "print(db.items[1][\"metadata\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'source': 'handbook', 'page': 2}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Labels in the context",
+   "text": "The search gives back each hit with its metadata. We turn the metadata into a short label, [handbook p2], and put it in front of the chunk text in the context. Now the LLM can see which page each piece of text is from.",
+   "program": true,
+   "prompt": [
+    "# db is the store from the last step",
+    "question = \"How much attendance is needed for the exams?\"",
+    "hits = db.search(question, k=2)",
+    "parts = []",
+    "for hit in hits:",
+    "    label = f\"[{hit['metadata']['source']} p{hit['metadata']['page']}]\"",
+    "    parts.append(f\"{label} {hit['text']}\")",
+    "context = \"\\n\\n\".join(parts)",
+    "print(context)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[handbook p1] Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.",
+    "",
+    "[handbook p2] Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# db is the store from the last step",
+        "question = \"How much attendance is needed for the exams?\"",
+        "hits = db.search(question, k=2)",
+        "parts = []",
+        "for hit in hits:",
+        "    label = f\"[{hit['metadata']['source']} p{hit['metadata']['page']}]\"",
+        "    parts.append(f\"{label} {hit['text']}\")",
+        "context = \"\\n\\n\".join(parts)",
+        "print(context)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[handbook p1] Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.",
+        "",
+        "[handbook p2] Attendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Ask the LLM to cite",
+   "text": "One more line in the prompt: after each fact, write the label of the chunk it came from. The example label, [notes p1], is made up on purpose, so it never looks like a real page. The LLM copies the label of the chunk that holds the fact.",
+   "program": true,
+   "prompt": [
+    "# context has the labelled chunks from the last step",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\nAfter each fact, write the label of the chunk it came from, like [notes p1].\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "reply = ask_ai(prompt)",
+    "print(reply)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "You need 80 percent attendance in each subject [handbook p2]."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# context has the labelled chunks from the last step",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\nAfter each fact, write the label of the chunk it came from, like [notes p1].\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "reply = ask_ai(prompt)",
+        "print(reply)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "You need 80 percent attendance in each subject [handbook p2]."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which pages go in the Sources line?",
+   "text": "The search gave two chunks: handbook p1 and handbook p2. The reply cites one label. The program finds the labels in the reply with re.findall and builds the Sources line from them. Guess what it prints.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "# reply is the answer from the last step",
+    "cited = re.findall(r\"\\[(\\w+) p(\\d+)\\]\", reply)",
+    "labels = [f\"{source} p{page}\" for source, page in cited]",
+    "print(\"Sources: \" + \", \".join(labels))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Sources: handbook p2"
+   ],
+   "guess": {
+    "question": "Two pages were searched, and the reply is: You need 80 percent attendance in each subject [handbook p2]. What is printed?",
+    "options": [
+     "Sources: handbook p1, handbook p2",
+     "Sources: handbook p2",
+     "Sources: none"
+    ],
+    "answer": 1,
+    "explain": "The Sources line comes from what the reply cites, not from what was searched. Page 1 was in the context but holds no fact of the answer."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "# reply is the answer from the last step",
+        "cited = re.findall(r\"\\[(\\w+) p(\\d+)\\]\", reply)",
+        "labels = [f\"{source} p{page}\" for source, page in cited]",
+        "print(\"Sources: \" + \", \".join(labels))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "# reply is the answer from the last step",
+        "cited = re.findall(r\"\\[(\\w+) p(\\d+)\\]\", reply)",
+        "labels = [f\"{source} p{page}\" for source, page in cited]",
+        "print(\"Sources: \" + \", \".join(labels))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sources: handbook p2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: pages counted from 0",
+   "text": "Here enumerate has no start=1, so the first page is page 0 and the attendance page is labelled p1. The LLM copies the label it sees and cites [handbook p1]. Asha opens page 1, finds the cover page and stops trusting the bot. A wrong source is worse than none. Number pages from 1 where the metadata is made. (Real PDF loaders often count from 0: add 1 before you show a page.)",
+   "program": true,
+   "prompt": [
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"handbook.pdf\")):",
+    "    db.add(page, {\"source\": \"handbook\", \"page\": number})",
+    "# ... the same search, labels and prompt as before ...",
+    "print(ask_ai(prompt))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "You need 80 percent attendance in each subject [handbook p1]."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"handbook.pdf\")):",
+        "    db.add(page, {\"source\": \"handbook\", \"page\": number})",
+        "# ... the same search, labels and prompt as before ...",
+        "print(ask_ai(prompt))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "You need 80 percent attendance in each subject [handbook p1]."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Showing sources (citations)",
+   "text": "This is showing sources. Keep the source and page with every chunk (metadata), put a label in front of each chunk in the context, ask the LLM to write the label after each fact, and show only the labels the reply cites. Check that each cited label was really in the context: a label the LLM made up is a fake source. The same idea works for any document: a file and a page, a web page (7.4) or a row of a table.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from pdf import load_pdf",
+    "from store import VectorStore",
+    "",
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+    "    db.add(page, {\"source\": \"handbook\", \"page\": number})",
+    "",
+    "question = input()",
+    "hits = db.search(question, k=2)",
+    "parts = []",
+    "for hit in hits:",
+    "    label = f\"[{hit['metadata']['source']} p{hit['metadata']['page']}]\"",
+    "    parts.append(f\"{label} {hit['text']}\")",
+    "context = \"\\n\\n\".join(parts)",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\nAfter each fact, write the label of the chunk it came from, like [notes p1].\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "reply = ask_ai(prompt)",
+    "print(reply)",
+    "cited = re.findall(r\"\\[(\\w+) p(\\d+)\\]\", reply)",
+    "print(\"Sources: \" + \", \".join(f\"{s} p{p}\" for s, p in cited))"
+   ],
+   "newLine": null,
+   "answer": [
+    "You need 80 percent attendance in each subject [handbook p2].",
+    "Sources: handbook p2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from pdf import load_pdf",
+        "from store import VectorStore",
+        "",
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+        "    db.add(page, {\"source\": \"handbook\", \"page\": number})",
+        "",
+        "question = input()",
+        "hits = db.search(question, k=2)",
+        "parts = []",
+        "for hit in hits:",
+        "    label = f\"[{hit['metadata']['source']} p{hit['metadata']['page']}]\"",
+        "    parts.append(f\"{label} {hit['text']}\")",
+        "context = \"\\n\\n\".join(parts)",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\nAfter each fact, write the label of the chunk it came from, like [notes p1].\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "reply = ask_ai(prompt)",
+        "print(reply)",
+        "cited = re.findall(r\"\\[(\\w+) p(\\d+)\\]\", reply)",
+        "print(\"Sources: \" + \", \".join(f\"{s} p{p}\" for s, p in cited))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "You need 80 percent attendance in each subject [handbook p2].",
+        "Sources: handbook p2"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An answer without sources cannot be checked; show the file and page of every fact.",
+  "Keep the source and page (from 1) with every chunk at index time: the text alone cannot tell you later.",
+  "Put a label like [handbook p2] in front of each chunk in the context, and ask the LLM to cite after each fact.",
+  "Build the Sources line from the labels the reply cites, not from everything that was searched.",
+  "Check each cited label against the hits; a label that was not in the context is made up."
+ ],
+ "recap": [
+  "Metadata in, labels in the context, citations in the answer, checked sources out.",
+  "Page numbers are made right once, where the metadata is made.",
+  "Never show a source the LLM was not given."
+ ]
+}

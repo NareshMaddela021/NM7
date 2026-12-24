@@ -1,0 +1,468 @@
+{
+ "id": "ge-9-1",
+ "course": "ge",
+ "chapter": 9,
+ "n": 1,
+ "title": "The Hub and models",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student finds open models on the Hub by task, reads a model card's header in code and checks licence, size and languages before choosing a model.",
+ "words": [
+  {
+   "te": "మోడల్‌ల గ్రంథాలయం",
+   "en": "model hub",
+   "meaning": "A website where open models are shared, like the Hugging Face Hub; you search it by task."
+  },
+  {
+   "te": "మోడల్ పరిచయ పత్రం",
+   "en": "model card",
+   "meaning": "The README of a model: its task, size, licence, languages, what it is for and its limits."
+  },
+  {
+   "te": "మోడల్ గుర్తింపు పేరు",
+   "en": "model id",
+   "meaning": "The owner and the model name joined by a slash, like godavari-ai/nila-3b; code uses it to download the model."
+  },
+  {
+   "te": "పని రకం",
+   "en": "task",
+   "meaning": "The job a model does, like text-generation, translation, summarization or feature-extraction (embeddings)."
+  },
+  {
+   "te": "పరామితులు",
+   "en": "parameters",
+   "meaning": "The learned numbers inside a model; 3B means 3 billion. More parameters: bigger, slower, often better."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A library of models",
+   "text": "Open models live on the Hugging Face Hub: a big website where labs and people share models, like a library shares books. Each model has an id: the owner, a slash and the model name, like godavari-ai/nila-3b. You search by task (text-generation, translation, feature-extraction for embeddings) and look at the most downloaded first. In a real program huggingface_hub.list_models(task=..., sort=\"downloads\") does this (read only, not run here). In practice, list_models from hub.py gives the same list.",
+   "program": true,
+   "prompt": [
+    "from hub import list_models",
+    "",
+    "models = list_models(task=\"text-generation\")",
+    "for m in models[:3]:",
+    "    print(m[\"id\"], \"-\", m[\"downloads\"], \"downloads\")",
+    "print(f\"Text-generation models: {len(models)}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "krishna-labs/kavya-8b - 91000 downloads",
+    "godavari-ai/nila-3b - 52000 downloads",
+    "deccan-nlp/megha-70b - 40000 downloads",
+    "Text-generation models: 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import list_models",
+        "",
+        "models = list_models(task=\"text-generation\")",
+        "for m in models[:3]:",
+        "    print(m[\"id\"], \"-\", m[\"downloads\"], \"downloads\")",
+        "print(f\"Text-generation models: {len(models)}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "krishna-labs/kavya-8b - 91000 downloads",
+        "godavari-ai/nila-3b - 52000 downloads",
+        "deccan-nlp/megha-70b - 40000 downloads",
+        "Text-generation models: 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Every model has a card",
+   "text": "Before you borrow a book you read the back cover. A model's back cover is its model card: a README file with a header between two --- lines (task, licence, parameters, languages), then a title, what the model is for and its limits. model_card(id) gives the card text. Here are the first lines of Nila-3B's card.",
+   "program": true,
+   "prompt": [
+    "from hub import model_card",
+    "",
+    "card = model_card(\"godavari-ai/nila-3b\")",
+    "for line in card.split(\"\\n\")[:8]:",
+    "    print(line)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "---",
+    "model: godavari-ai/nila-3b",
+    "task: text-generation",
+    "licence: open-commercial",
+    "parameters: 3B",
+    "languages: en, te",
+    "---",
+    "# Nila-3B"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import model_card",
+        "",
+        "card = model_card(\"godavari-ai/nila-3b\")",
+        "for line in card.split(\"\\n\")[:8]:",
+        "    print(line)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "---",
+        "model: godavari-ai/nila-3b",
+        "task: text-generation",
+        "licence: open-commercial",
+        "parameters: 3B",
+        "languages: en, te",
+        "---",
+        "# Nila-3B"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The header, as a dict",
+   "text": "People read the whole card; code reads the header. Each header line is key: value. Split on the first colon only and keep both parts in a dict. Now info[\"licence\"] and info[\"parameters\"] are ready for checks, for one model or for a hundred.",
+   "program": true,
+   "prompt": [
+    "from hub import model_card",
+    "",
+    "def parse_card(text):",
+    "    lines = text.split(\"\\n\")",
+    "    end = lines.index(\"---\", 1)",
+    "    info = {}",
+    "    for line in lines[1:end]:",
+    "        key, value = line.split(\":\", 1)",
+    "        info[key.strip()] = value.strip()",
+    "    return info",
+    "",
+    "info = parse_card(model_card(\"godavari-ai/nila-3b\"))",
+    "print(info)",
+    "print(\"Licence:\", info[\"licence\"])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "{'model': 'godavari-ai/nila-3b', 'task': 'text-generation', 'licence': 'open-commercial', 'parameters': '3B', 'languages': 'en, te'}",
+    "Licence: open-commercial"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import model_card",
+        "",
+        "def parse_card(text):",
+        "    lines = text.split(\"\\n\")",
+        "    end = lines.index(\"---\", 1)",
+        "    info = {}",
+        "    for line in lines[1:end]:",
+        "        key, value = line.split(\":\", 1)",
+        "        info[key.strip()] = value.strip()",
+        "    return info",
+        "",
+        "info = parse_card(model_card(\"godavari-ai/nila-3b\"))",
+        "print(info)",
+        "print(\"Licence:\", info[\"licence\"])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'model': 'godavari-ai/nila-3b', 'task': 'text-generation', 'licence': 'open-commercial', 'parameters': '3B', 'languages': 'en, te'}",
+        "Licence: open-commercial"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which models may Kiran use?",
+   "text": "Kiran is building an exam-tips app to sell, on a laptop GPU that can hold at most an 8B model. The card gives the size as text like 8B or 110M, so to_number turns it into a real number first. Only open-commercial allows a business app. Read the code and guess how many models it prints.",
+   "program": true,
+   "prompt": [
+    "from hub import list_models, model_card",
+    "",
+    "# parse_card is the function from the last step",
+    "def to_number(size):",
+    "    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]",
+    "    return round(float(size[:-1]) * unit)",
+    "",
+    "for m in list_models(task=\"text-generation\"):",
+    "    info = parse_card(model_card(m[\"id\"]))",
+    "    small = to_number(info[\"parameters\"]) <= to_number(\"8B\")",
+    "    if small and info[\"licence\"] == \"open-commercial\":",
+    "        print(m[\"id\"], info[\"parameters\"])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "krishna-labs/kavya-8b 8B",
+    "godavari-ai/nila-3b 3B"
+   ],
+   "guess": {
+    "question": "Five text-generation models: Kavya-8B, Nila-3B, Megha-70B (research-only), Kiran-1B (non-commercial), Tara-13B (research-only). How many lines print?",
+    "options": [
+     "1",
+     "2",
+     "3",
+     "5"
+    ],
+    "answer": 1,
+    "explain": "Kavya-8B and Nila-3B are both small enough and open-commercial. Kiran-1B is small but non-commercial; Megha and Tara are too big and research-only."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import list_models, model_card",
+        "",
+        "# parse_card is the function from the last step",
+        "def to_number(size):",
+        "    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]",
+        "    return round(float(size[:-1]) * unit)",
+        "",
+        "for m in list_models(task=\"text-generation\"):",
+        "    info = parse_card(model_card(m[\"id\"]))",
+        "    small = to_number(info[\"parameters\"]) <= to_number(\"8B\")",
+        "    if small and info[\"licence\"] == \"open-commercial\":",
+        "        print(m[\"id\"], info[\"parameters\"])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import list_models, model_card",
+        "",
+        "# parse_card is the function from the last step",
+        "def to_number(size):",
+        "    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]",
+        "    return round(float(size[:-1]) * unit)",
+        "",
+        "for m in list_models(task=\"text-generation\"):",
+        "    info = parse_card(model_card(m[\"id\"]))",
+        "    small = to_number(info[\"parameters\"]) <= to_number(\"8B\")",
+        "    if small and info[\"licence\"] == \"open-commercial\":",
+        "        print(m[\"id\"], info[\"parameters\"])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "krishna-labs/kavya-8b 8B",
+        "godavari-ai/nila-3b 3B"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: sizes sorted as text",
+   "text": "Asha wants the models smallest first and sorts the size text. Text is compared letter by letter, so \"13B\" comes before \"3B\" (1 is before 3) and \"70B\" before \"8B\". The list looks sorted and is wrong. Turn sizes into numbers (to_number) before you sort or compare them.",
+   "program": true,
+   "prompt": [
+    "from hub import list_models, model_card",
+    "",
+    "# parse_card is the function from step 3",
+    "rows = []",
+    "for m in list_models(task=\"text-generation\"):",
+    "    size = parse_card(model_card(m[\"id\"]))[\"parameters\"]",
+    "    rows.append((size, m[\"id\"]))",
+    "for size, model_id in sorted(rows):",
+    "    print(size, model_id)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "13B tara-research/tara-13b",
+    "1B kiran-ai/kiran-1b",
+    "3B godavari-ai/nila-3b",
+    "70B deccan-nlp/megha-70b",
+    "8B krishna-labs/kavya-8b"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import list_models, model_card",
+        "",
+        "# parse_card is the function from step 3",
+        "rows = []",
+        "for m in list_models(task=\"text-generation\"):",
+        "    size = parse_card(model_card(m[\"id\"]))[\"parameters\"]",
+        "    rows.append((size, m[\"id\"]))",
+        "for size, model_id in sorted(rows):",
+        "    print(size, model_id)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "13B tara-research/tara-13b",
+        "1B kiran-ai/kiran-1b",
+        "3B godavari-ai/nila-3b",
+        "70B deccan-nlp/megha-70b",
+        "8B krishna-labs/kavya-8b"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The Hub and model cards",
+   "text": "This is the Hub and its model cards. Find models by task, read each card's header in code, and check the licence, the size (as a number) and the languages before you download gigabytes. The real Hub and huggingface_hub work the same way; only the list is longer. The shortlist below is the first step of every open-model project; 9.2 runs the model you pick.",
+   "program": true,
+   "prompt": [
+    "from hub import list_models, model_card",
+    "",
+    "# parse_card and to_number are the functions from steps 3 and 4",
+    "def shortlist(task, code, max_size, business):",
+    "    picks = []",
+    "    for m in list_models(task=task):",
+    "        info = parse_card(model_card(m[\"id\"]))",
+    "        langs = [x.strip() for x in info[\"languages\"].split(\",\")]",
+    "        if to_number(info[\"parameters\"]) > to_number(max_size) or code not in langs:",
+    "            continue",
+    "        if business and info[\"licence\"] != \"open-commercial\":",
+    "            continue",
+    "        picks.append(m[\"id\"])",
+    "    return picks",
+    "",
+    "print(shortlist(\"text-generation\", \"te\", \"8B\", business=True))"
+   ],
+   "newLine": null,
+   "answer": [
+    "['krishna-labs/kavya-8b', 'godavari-ai/nila-3b']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from hub import list_models, model_card",
+        "",
+        "# parse_card and to_number are the functions from steps 3 and 4",
+        "def shortlist(task, code, max_size, business):",
+        "    picks = []",
+        "    for m in list_models(task=task):",
+        "        info = parse_card(model_card(m[\"id\"]))",
+        "        langs = [x.strip() for x in info[\"languages\"].split(\",\")]",
+        "        if to_number(info[\"parameters\"]) > to_number(max_size) or code not in langs:",
+        "            continue",
+        "        if business and info[\"licence\"] != \"open-commercial\":",
+        "            continue",
+        "        picks.append(m[\"id\"])",
+        "    return picks",
+        "",
+        "print(shortlist(\"text-generation\", \"te\", \"8B\", business=True))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['krishna-labs/kavya-8b', 'godavari-ai/nila-3b']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The Hub shares open models; each has an owner/name id, like godavari-ai/nila-3b.",
+  "Search by task first (text-generation, translation, feature-extraction), then look at the most used models.",
+  "The model card's header (between --- lines) has the task, licence, parameters and languages; read it in code.",
+  "Only a licence that allows business use (open-commercial here) is fine for an app you sell; non-commercial is a no.",
+  "Sizes like 3B and 110M are text: turn them into numbers before you compare or sort."
+ ],
+ "recap": [
+  "Find by task, read the card, check licence, size and languages, then download.",
+  "Compare whole licences and real numbers, never parts of text.",
+  "A shortlist with the reason each model was dropped helps the team decide."
+ ]
+}
