@@ -3146,6 +3146,72 @@
         "answer": 1,
         "why": "Code an LLM wrote is untrusted. Check it, then run it only in a sandbox with limits; its error goes back as the observation."
       }
+    ],
+    "ag-q4": [
+      {
+        "answer": 1,
+        "why": "A step is a pair. Dropping one item leaves an observation with no reply before it, and a model never trims for you: a call over its window is refused."
+      },
+      {
+        "answer": 0,
+        "why": "The tool calls go, the facts stay: notes (or a short summary) are far fewer words than the whole steps."
+      },
+      {
+        "answer": 2,
+        "why": "The LLM remembers nothing between calls. The store finds the closest facts by similarity, and the model can use only what is sent."
+      },
+      {
+        "answer": 3,
+        "why": "Both bus facts score the same, and on a tie the older one may come first. When a fact changes, replace the old memory, for example by a key like bus."
+      },
+      {
+        "answer": 0,
+        "why": "A profile is stored and sent to the model again and again. Preferences are fine; OTPs, passwords, PINs, Aadhaar and phone numbers are never saved."
+      }
+    ],
+    "ag-q5": [
+      {
+        "answer": 1,
+        "why": "Each node gets a copy of the state. Returning None means no change, so return {\"classes\": ...}."
+      },
+      {
+        "answer": 0,
+        "why": "Without a reducer the second value takes the place of the first. operator.add joins the lists, so the log grows."
+      },
+      {
+        "answer": 2,
+        "why": "A risky action needs a clear yes. A typo, an empty line, maybe or wait must leave it undone."
+      },
+      {
+        "answer": 3,
+        "why": "Retry only errors that can pass, like a busy server. The others fail the same way every time, so report them at once."
+      },
+      {
+        "answer": 1,
+        "why": "The checkpoint keeps the state and the next node after every node, so the run carries on from the node that failed."
+      }
+    ],
+    "ag-q6": [
+      {
+        "answer": 1,
+        "why": "A notification has no id, so nobody replies to it. A request has an id, and its reply carries the same id."
+      },
+      {
+        "answer": 3,
+        "why": "The handshake comes first: initialize (protocol version and clientInfo), the server's reply, then notifications/initialized."
+      },
+      {
+        "answer": 0,
+        "why": "The LLM never talks to the server. Your program turns tools/list into the tool list that ask_llm gets."
+      },
+      {
+        "answer": 2,
+        "why": "A protocol error is an observation too, like a tool error. With it, the LLM can pick a tool the server has."
+      },
+      {
+        "answer": 0,
+        "why": "A tool that failed is still a result: isError true tells the client, and the message goes back to the LLM. Error codes are for bad messages and unknown tools."
+      }
     ]
   }
 }

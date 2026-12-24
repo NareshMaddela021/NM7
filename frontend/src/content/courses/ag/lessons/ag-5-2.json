@@ -1,0 +1,633 @@
+{
+ "id": "ag-5-2",
+ "course": "ag",
+ "chapter": 5,
+ "n": 2,
+ "title": "State and branching",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student routes a graph with conditional edges and a map, keeps growing lists with reducers, and builds the agent loop as an agent-tools graph.",
+ "words": [
+  {
+   "te": "దారి ఎంచుకునే ఫంక్షన్",
+   "en": "router",
+   "meaning": "A function that reads the state and returns the next node (or a label for it)."
+  },
+  {
+   "te": "షరతుతో కూడిన దారులు",
+   "en": "conditional edges",
+   "meaning": "add_conditional_edges(node, router, map): the next node is picked while the graph runs."
+  },
+  {
+   "te": "కలిపే నియమం",
+   "en": "reducer",
+   "meaning": "How a node's update joins the old value, like operator.add to add lists."
+  },
+  {
+   "te": "మళ్లీ వెనక్కి వచ్చే దారి",
+   "en": "cycle",
+   "meaning": "An edge back to an earlier node, so steps repeat until a router says done."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A signboard at the fork",
+   "text": "At the college gate the watchman asks one question and sends you left or right. A graph does this with a router: a plain function that reads the state and returns the name of the next node. add_conditional_edges(START, route) puts it right after START. On Sunday the holiday node runs and the timetable tool is never called; on Monday, timetable runs.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable",
+    "",
+    "def holiday(state):",
+    "    return {\"reply\": \"Sunday is a holiday. Rest well!\"}",
+    "",
+    "def timetable(state):",
+    "    return {\"reply\": get_timetable(state[\"day\"])}",
+    "",
+    "def route(state):",
+    "    if state[\"day\"] == \"Sunday\":",
+    "        return \"holiday\"",
+    "    return \"timetable\"",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"holiday\", holiday)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_conditional_edges(START, route)",
+    "graph.add_edge(\"holiday\", END)",
+    "graph.add_edge(\"timetable\", END)",
+    "app = graph.compile()",
+    "print(app.invoke({\"day\": \"Sunday\"}))",
+    "print(app.invoke({\"day\": \"Monday\"}))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "{'day': 'Sunday', 'reply': 'Sunday is a holiday. Rest well!'}",
+    "{'day': 'Monday', 'reply': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable",
+        "",
+        "def holiday(state):",
+        "    return {\"reply\": \"Sunday is a holiday. Rest well!\"}",
+        "",
+        "def timetable(state):",
+        "    return {\"reply\": get_timetable(state[\"day\"])}",
+        "",
+        "def route(state):",
+        "    if state[\"day\"] == \"Sunday\":",
+        "        return \"holiday\"",
+        "    return \"timetable\"",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"holiday\", holiday)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_conditional_edges(START, route)",
+        "graph.add_edge(\"holiday\", END)",
+        "graph.add_edge(\"timetable\", END)",
+        "app = graph.compile()",
+        "print(app.invoke({\"day\": \"Sunday\"}))",
+        "print(app.invoke({\"day\": \"Monday\"}))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'day': 'Sunday', 'reply': 'Sunday is a holiday. Rest well!'}",
+        "{'day': 'Monday', 'reply': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A reducer adds instead of replacing",
+   "text": "Both nodes return a key called log. Normally the second value would take the place of the first. reducers={\"log\": operator.add} tells the graph to add the lists: [a] + [b]. Each node returns only its new line, and the log grows across the run. Agents keep their message history the same way.",
+   "program": true,
+   "prompt": [
+    "import operator",
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable, exam_date",
+    "",
+    "def timetable(state):",
+    "    return {\"log\": [get_timetable(state[\"day\"])]}",
+    "",
+    "def exam(state):",
+    "    return {\"log\": [exam_date(state[\"subject\"])]}",
+    "",
+    "graph = StateGraph(dict, reducers={\"log\": operator.add})",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_node(\"exam\", exam)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", \"exam\")",
+    "graph.add_edge(\"exam\", END)",
+    "final = graph.compile().invoke({\"day\": \"Monday\", \"subject\": \"Maths\", \"log\": []})",
+    "for line in final[\"log\"]:",
+    "    print(line)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import operator",
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    return {\"log\": [get_timetable(state[\"day\"])]}",
+        "",
+        "def exam(state):",
+        "    return {\"log\": [exam_date(state[\"subject\"])]}",
+        "",
+        "graph = StateGraph(dict, reducers={\"log\": operator.add})",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_node(\"exam\", exam)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", \"exam\")",
+        "graph.add_edge(\"exam\", END)",
+        "final = graph.compile().invoke({\"day\": \"Monday\", \"subject\": \"Maths\", \"log\": []})",
+        "for line in final[\"log\"]:",
+        "    print(line)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A label the map does not know",
+   "text": "Ravi adds a map to the conditional edges: {\"rest\": \"holiday\", \"work\": \"timetable\"}. But he did not change route, which still returns the node names holiday and timetable. compile() passes. Guess what happens when the graph runs on Monday.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable",
+    "",
+    "def holiday(state):",
+    "    return {\"reply\": \"Sunday is a holiday. Rest well!\"}",
+    "",
+    "def timetable(state):",
+    "    return {\"reply\": get_timetable(state[\"day\"])}",
+    "",
+    "def route(state):",
+    "    if state[\"day\"] == \"Sunday\":",
+    "        return \"holiday\"",
+    "    return \"timetable\"",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"holiday\", holiday)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_conditional_edges(START, route, {\"rest\": \"holiday\", \"work\": \"timetable\"})",
+    "graph.add_edge(\"holiday\", END)",
+    "graph.add_edge(\"timetable\", END)",
+    "app = graph.compile()",
+    "print(app.invoke({\"day\": \"Monday\"}))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "Line 22: ValueError: the router after START gave 'timetable': it must be one of rest, work"
+   ],
+   "guess": {
+    "question": "route returns \"timetable\", but the map's keys are rest and work. What happens?",
+    "options": [
+     "timetable runs anyway",
+     "The run stops with ValueError naming the keys rest and work",
+     "compile() refuses the graph"
+    ],
+    "answer": 1,
+    "explain": "The router's answer is looked up in the map at run time. timetable is not a key, so minigraph raises ValueError. LangGraph fails the same way. With a map, return its keys: rest or work."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable",
+        "",
+        "def holiday(state):",
+        "    return {\"reply\": \"Sunday is a holiday. Rest well!\"}",
+        "",
+        "def timetable(state):",
+        "    return {\"reply\": get_timetable(state[\"day\"])}",
+        "",
+        "def route(state):",
+        "    if state[\"day\"] == \"Sunday\":",
+        "        return \"holiday\"",
+        "    return \"timetable\"",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"holiday\", holiday)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_conditional_edges(START, route, {\"rest\": \"holiday\", \"work\": \"timetable\"})",
+        "graph.add_edge(\"holiday\", END)",
+        "graph.add_edge(\"timetable\", END)",
+        "app = graph.compile()",
+        "print(app.invoke({\"day\": \"Monday\"}))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable",
+        "",
+        "def holiday(state):",
+        "    return {\"reply\": \"Sunday is a holiday. Rest well!\"}",
+        "",
+        "def timetable(state):",
+        "    return {\"reply\": get_timetable(state[\"day\"])}",
+        "",
+        "def route(state):",
+        "    if state[\"day\"] == \"Sunday\":",
+        "        return \"holiday\"",
+        "    return \"timetable\"",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"holiday\", holiday)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_conditional_edges(START, route, {\"rest\": \"holiday\", \"work\": \"timetable\"})",
+        "graph.add_edge(\"holiday\", END)",
+        "graph.add_edge(\"timetable\", END)",
+        "app = graph.compile()",
+        "print(app.invoke({\"day\": \"Monday\"}))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 22: ValueError: the router after START gave 'timetable': it must be one of rest, work"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a list key with no reducer",
+   "text": "Asha forgets the reducer. Each node returns {\"log\": [one line]}, so exam's list takes the place of timetable's, and the Monday timetable is lost. No error, just a wrong answer. Any key that should grow (log, messages, sources) needs reducers={key: operator.add}.",
+   "program": true,
+   "prompt": [
+    "import operator",
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable, exam_date",
+    "",
+    "def timetable(state):",
+    "    return {\"log\": [get_timetable(state[\"day\"])]}",
+    "",
+    "def exam(state):",
+    "    return {\"log\": [exam_date(state[\"subject\"])]}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_node(\"exam\", exam)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", \"exam\")",
+    "graph.add_edge(\"exam\", END)",
+    "final = graph.compile().invoke({\"day\": \"Monday\", \"subject\": \"Maths\", \"log\": []})",
+    "for line in final[\"log\"]:",
+    "    print(line)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import operator",
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    return {\"log\": [get_timetable(state[\"day\"])]}",
+        "",
+        "def exam(state):",
+        "    return {\"log\": [exam_date(state[\"subject\"])]}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_node(\"exam\", exam)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", \"exam\")",
+        "graph.add_edge(\"exam\", END)",
+        "final = graph.compile().invoke({\"day\": \"Monday\", \"subject\": \"Maths\", \"log\": []})",
+        "for line in final[\"log\"]:",
+        "    print(line)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The agent loop is a graph with a cycle",
+   "text": "Put it together. agent asks the LLM; route reads its reply: final means done (END), else tool. tools runs the tool and the edge from tools goes back to agent: a cycle with one way out. history has the add reducer, so every reply and observation is kept in order. stream shows each node and what it added.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import operator",
+    "from minigraph import StateGraph, START, END",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def agent(state):",
+    "    reply = ask_llm(state[\"goal\"], TOOLS, state[\"history\"])",
+    "    return {\"history\": [{\"role\": \"assistant\", \"content\": reply}]}",
+    "",
+    "def tools(state):",
+    "    action = json.loads(state[\"history\"][-1][\"content\"])",
+    "    try:",
+    "        observation = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    return {\"history\": [{\"role\": \"tool\", \"content\": observation}]}",
+    "",
+    "def route(state):",
+    "    action = json.loads(state[\"history\"][-1][\"content\"])",
+    "    return \"done\" if \"final\" in action else \"tool\"",
+    "",
+    "graph = StateGraph(dict, reducers={\"history\": operator.add})",
+    "graph.add_node(\"agent\", agent)",
+    "graph.add_node(\"tools\", tools)",
+    "graph.add_edge(START, \"agent\")",
+    "graph.add_conditional_edges(\"agent\", route, {\"tool\": \"tools\", \"done\": END})",
+    "graph.add_edge(\"tools\", \"agent\")",
+    "app = graph.compile()",
+    "",
+    "goal = \"When is my first Monday class's exam?\"",
+    "for update in app.stream({\"goal\": goal, \"history\": []}):",
+    "    for name, change in update.items():",
+    "        print(name, change[\"history\"][0][\"content\"])"
+   ],
+   "newLine": 27,
+   "answer": [
+    "agent {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}",
+    "tools Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "agent {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}",
+    "tools Maths exam: 10 March",
+    "agent {\"final\": \"Your first Monday class is Maths. Its exam is on 10 March.\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import operator",
+        "from minigraph import StateGraph, START, END",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def agent(state):",
+        "    reply = ask_llm(state[\"goal\"], TOOLS, state[\"history\"])",
+        "    return {\"history\": [{\"role\": \"assistant\", \"content\": reply}]}",
+        "",
+        "def tools(state):",
+        "    action = json.loads(state[\"history\"][-1][\"content\"])",
+        "    try:",
+        "        observation = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    return {\"history\": [{\"role\": \"tool\", \"content\": observation}]}",
+        "",
+        "def route(state):",
+        "    action = json.loads(state[\"history\"][-1][\"content\"])",
+        "    return \"done\" if \"final\" in action else \"tool\"",
+        "",
+        "graph = StateGraph(dict, reducers={\"history\": operator.add})",
+        "graph.add_node(\"agent\", agent)",
+        "graph.add_node(\"tools\", tools)",
+        "graph.add_edge(START, \"agent\")",
+        "graph.add_conditional_edges(\"agent\", route, {\"tool\": \"tools\", \"done\": END})",
+        "graph.add_edge(\"tools\", \"agent\")",
+        "app = graph.compile()",
+        "",
+        "goal = \"When is my first Monday class's exam?\"",
+        "for update in app.stream({\"goal\": goal, \"history\": []}):",
+        "    for name, change in update.items():",
+        "        print(name, change[\"history\"][0][\"content\"])"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "agent {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}",
+        "tools Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "agent {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}",
+        "tools Maths exam: 10 March",
+        "agent {\"final\": \"Your first Monday class is Maths. Its exam is on 10 March.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "State and branching",
+   "text": "This is state and branching. The state carries everything; reducers say how updates join it. Routers pick the next node, with a map from labels to nodes, and a loop is just a branch that points back. This agent-and-tools graph is the shape LangGraph's prebuilt agents use. Here Sunday's error goes back to the LLM as an observation, and the LLM answers with it.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import operator",
+    "from minigraph import StateGraph, START, END",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def agent(state):",
+    "    reply = ask_llm(state[\"goal\"], TOOLS, state[\"history\"])",
+    "    return {\"history\": [{\"role\": \"assistant\", \"content\": reply}]}",
+    "",
+    "def tools(state):",
+    "    action = json.loads(state[\"history\"][-1][\"content\"])",
+    "    try:",
+    "        observation = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    return {\"history\": [{\"role\": \"tool\", \"content\": observation}]}",
+    "",
+    "def route(state):",
+    "    action = json.loads(state[\"history\"][-1][\"content\"])",
+    "    return \"done\" if \"final\" in action else \"tool\"",
+    "",
+    "graph = StateGraph(dict, reducers={\"history\": operator.add})",
+    "graph.add_node(\"agent\", agent)",
+    "graph.add_node(\"tools\", tools)",
+    "graph.add_edge(START, \"agent\")",
+    "graph.add_conditional_edges(\"agent\", route, {\"tool\": \"tools\", \"done\": END})",
+    "graph.add_edge(\"tools\", \"agent\")",
+    "app = graph.compile()",
+    "",
+    "final = app.invoke({\"goal\": input(), \"history\": []})",
+    "for item in final[\"history\"]:",
+    "    print(item[\"role\"] + \":\", item[\"content\"])"
+   ],
+   "newLine": 30,
+   "answer": [
+    "assistant: {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}",
+    "tool: Error: Sunday is a holiday: no classes",
+    "assistant: {\"final\": \"Sunday is a holiday, so you have no classes.\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import operator",
+        "from minigraph import StateGraph, START, END",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def agent(state):",
+        "    reply = ask_llm(state[\"goal\"], TOOLS, state[\"history\"])",
+        "    return {\"history\": [{\"role\": \"assistant\", \"content\": reply}]}",
+        "",
+        "def tools(state):",
+        "    action = json.loads(state[\"history\"][-1][\"content\"])",
+        "    try:",
+        "        observation = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    return {\"history\": [{\"role\": \"tool\", \"content\": observation}]}",
+        "",
+        "def route(state):",
+        "    action = json.loads(state[\"history\"][-1][\"content\"])",
+        "    return \"done\" if \"final\" in action else \"tool\"",
+        "",
+        "graph = StateGraph(dict, reducers={\"history\": operator.add})",
+        "graph.add_node(\"agent\", agent)",
+        "graph.add_node(\"tools\", tools)",
+        "graph.add_edge(START, \"agent\")",
+        "graph.add_conditional_edges(\"agent\", route, {\"tool\": \"tools\", \"done\": END})",
+        "graph.add_edge(\"tools\", \"agent\")",
+        "app = graph.compile()",
+        "",
+        "final = app.invoke({\"goal\": input(), \"history\": []})",
+        "for item in final[\"history\"]:",
+        "    print(item[\"role\"] + \":\", item[\"content\"])"
+       ],
+       "cur": 30
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "assistant: {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}",
+        "tool: Error: Sunday is a holiday: no classes",
+        "assistant: {\"final\": \"Sunday is a holiday, so you have no classes.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A router reads the state and returns the next node's name, or a label that the map turns into one.",
+  "add_conditional_edges(node, router, map) replaces add_edge for that node: one way out, picked at run time.",
+  "Keys that should grow need a reducer: reducers={\"history\": operator.add}.",
+  "A cycle (tools back to agent) is how a graph loops; the router's done label is its way out.",
+  "Clean an LLM's label before routing, and always have a default branch."
+ ],
+ "recap": [
+  "Nodes do the work, routers make the choices, reducers keep the history.",
+  "The agent loop is two nodes and one conditional edge.",
+  "Every loop needs a way out you can see in the graph."
+ ]
+}

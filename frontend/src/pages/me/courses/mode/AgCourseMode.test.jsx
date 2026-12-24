@@ -89,7 +89,7 @@ describe('the Agentic AI course in the course mode', () => {
   });
 
   it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/ag/ag-4-1?part=practise', 'cm-soon');
+    await show('/me/courses/ag/ag-7-1?part=practise', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
     await show('/me/courses/ag/ag-9-2?part=assignment', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
@@ -110,8 +110,8 @@ describe('the Agentic AI course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/ag/ag-4-1?part=practise', 'cm-soon');
-    expect(host.textContent).toContain('Coding Practice · 4.1');
+    await show('/me/courses/ag/ag-7-1?part=practise', 'cm-soon');
+    expect(host.textContent).toContain('Coding Practice · 7.1');
     expect(checks).toEqual([]);
   });
 });
