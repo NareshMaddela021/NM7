@@ -1,0 +1,403 @@
+{
+ "id": "st-1-3",
+ "course": "st",
+ "chapter": 1,
+ "n": 3,
+ "title": "Percentiles and quartiles",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student finds sorted positions, percentile ranks, percentiles, quartiles and the IQR by hand and with statistics.quantiles, always stating the method.",
+ "words": [
+  {
+   "te": "క్రమ స్థానం",
+   "en": "sorted position",
+   "meaning": "The place of a value in the list sorted from smallest to biggest; position 1 is the smallest."
+  },
+  {
+   "te": "శాతాంశం",
+   "en": "percentile",
+   "meaning": "A value with a given percent of the sorted data at or below it, like the 90th percentile."
+  },
+  {
+   "te": "శాతాంశ స్థానం",
+   "en": "percentile rank",
+   "meaning": "The percent of the data strictly below one value."
+  },
+  {
+   "te": "చతుర్థాంశం",
+   "en": "quartile",
+   "meaning": "Q1, Q2 and Q3: the 25th, 50th and 75th percentiles, which cut the data into four parts."
+  },
+  {
+   "te": "అంతర చతుర్థాంశ పరిధి",
+   "en": "interquartile range",
+   "meaning": "IQR = Q3 - Q1: the spread of the middle half of the data."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Is 72 a good mark?",
+   "text": "A mark alone does not say how good it is. Sort the class's marks and look at the place of 72 in the list. Then count how many marks are strictly below it: 4 of the 8. That percent, 50, is Asha's percentile rank: half the class scored below her.",
+   "program": true,
+   "prompt": [
+    "marks = [45, 61, 72, 88, 90, 55, 67, 80]",
+    "s = sorted(marks)",
+    "print(s)",
+    "print(\"Position of 72:\", s.index(72) + 1, \"of\", len(s))",
+    "below = sum(1 for m in marks if m < 72)",
+    "print(\"Below 72:\", below)",
+    "print(\"Percentile rank:\", below / len(marks) * 100)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[45, 55, 61, 67, 72, 80, 88, 90]",
+    "Position of 72: 5 of 8",
+    "Below 72: 4",
+    "Percentile rank: 50.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "marks = [45, 61, 72, 88, 90, 55, 67, 80]",
+        "s = sorted(marks)",
+        "print(s)",
+        "print(\"Position of 72:\", s.index(72) + 1, \"of\", len(s))",
+        "below = sum(1 for m in marks if m < 72)",
+        "print(\"Below 72:\", below)",
+        "print(\"Percentile rank:\", below / len(marks) * 100)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[45, 55, 61, 67, 72, 80, 88, 90]",
+        "Position of 72: 5 of 8",
+        "Below 72: 4",
+        "Percentile rank: 50.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The p-th percentile",
+   "text": "Now the other way round: which mark has p percent of the class at or below it? One simple rule, the nearest rank, takes the value at position ceil(p / 100 * n) in the sorted list. math.ceil() rounds up. Positions start at 1, so the index is the position minus 1.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "marks = [45, 61, 72, 88, 90, 55, 67, 80, 50, 70]",
+    "s = sorted(marks)",
+    "for p in [25, 50, 90]:",
+    "    pos = math.ceil(p * len(s) / 100)",
+    "    print(f\"P{p}: position {pos}, value {s[pos - 1]}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "P25: position 3, value 55",
+    "P50: position 5, value 67",
+    "P90: position 9, value 88"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "marks = [45, 61, 72, 88, 90, 55, 67, 80, 50, 70]",
+        "s = sorted(marks)",
+        "for p in [25, 50, 90]:",
+        "    pos = math.ceil(p * len(s) / 100)",
+        "    print(f\"P{p}: position {pos}, value {s[pos - 1]}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P25: position 3, value 55",
+        "P50: position 5, value 67",
+        "P90: position 9, value 88"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Quartiles cut the data in four",
+   "text": "Quartiles are three special percentiles: Q1 (25th), Q2 (50th) and Q3 (75th). They cut the sorted data into four equal parts. statistics.quantiles() works them out; we always say which method, here \"inclusive\". Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "marks = [10, 20, 30, 40, 50]",
+    "q = statistics.quantiles(marks, n=4, method=\"inclusive\")",
+    "print(\"Quartiles:\", q)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Quartiles: [20.0, 30.0, 40.0]"
+   ],
+   "guess": {
+    "question": "What three numbers does it print?",
+    "options": [
+     "[20.0, 30.0, 40.0]",
+     "[25.0, 50.0, 75.0]",
+     "[12.5, 25.0, 37.5]"
+    ],
+    "answer": 0,
+    "explain": "Quartiles are values of the data, not the percents 25, 50 and 75. With 5 sorted marks they land on the 2nd, 3rd and 4th: 20, 30 and 40. Q2 is always the median."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "marks = [10, 20, 30, 40, 50]",
+        "q = statistics.quantiles(marks, n=4, method=\"inclusive\")",
+        "print(\"Quartiles:\", q)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "marks = [10, 20, 30, 40, 50]",
+        "q = statistics.quantiles(marks, n=4, method=\"inclusive\")",
+        "print(\"Quartiles:\", q)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Quartiles: [20.0, 30.0, 40.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The IQR: spread of the middle half",
+   "text": "The interquartile range (IQR) is Q3 - Q1: how spread out the middle half of the data is. One 1500 rupee bill makes the range huge, but the IQR hardly notices it, because it ignores the top and bottom quarters.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+    "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")",
+    "print(\"Q1:\", q1, \"Q3:\", q3)",
+    "print(\"IQR:\", q3 - q1)",
+    "print(\"Range:\", max(bills) - min(bills))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Q1: 48.75 Q3: 66.25",
+    "IQR: 17.5",
+    "Range: 1460"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+        "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")",
+        "print(\"Q1:\", q1, \"Q3:\", q3)",
+        "print(\"IQR:\", q3 - q1)",
+        "print(\"Range:\", max(bills) - min(bills))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Q1: 48.75 Q3: 66.25",
+        "IQR: 17.5",
+        "Range: 1460"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: not saying the method",
+   "text": "Kiran left out method= and got different quartiles from Priya for the same data. There is more than one fair way to work out quartiles, and tools differ. Python's default is \"exclusive\"; we use \"inclusive\". Neither is wrong; the mistake is not saying which one you used.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "data = [1, 2, 3, 4, 5, 6, 7, 8]",
+    "print(\"default:  \", statistics.quantiles(data, n=4))",
+    "print(\"inclusive:\", statistics.quantiles(data, n=4, method=\"inclusive\"))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "default:   [2.25, 4.5, 6.75]",
+    "inclusive: [2.75, 4.5, 6.25]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "data = [1, 2, 3, 4, 5, 6, 7, 8]",
+        "print(\"default:  \", statistics.quantiles(data, n=4))",
+        "print(\"inclusive:\", statistics.quantiles(data, n=4, method=\"inclusive\"))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "default:   [2.25, 4.5, 6.75]",
+        "inclusive: [2.75, 4.5, 6.25]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Percentiles and quartiles",
+   "text": "A percentile is a value with a given percent of the sorted data below it; a percentile rank is the percent below one value. Quartiles Q1, Q2 and Q3 are the 25th, 50th and 75th percentiles, and IQR = Q3 - Q1. statistics.quantiles() with n=10 gives the 10th to 90th percentiles.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "marks = [45, 61, 72, 88, 90, 55, 67, 80, 50, 70]",
+    "q1, q2, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")",
+    "print(\"Q1, Q2, Q3:\", q1, q2, q3)",
+    "print(\"IQR:\", q3 - q1)",
+    "cuts = statistics.quantiles(marks, n=10, method=\"inclusive\")",
+    "print(\"90th percentile:\", cuts[8])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Q1, Q2, Q3: 56.5 68.5 78.0",
+    "IQR: 21.5",
+    "90th percentile: 88.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "marks = [45, 61, 72, 88, 90, 55, 67, 80, 50, 70]",
+        "q1, q2, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")",
+        "print(\"Q1, Q2, Q3:\", q1, q2, q3)",
+        "print(\"IQR:\", q3 - q1)",
+        "cuts = statistics.quantiles(marks, n=10, method=\"inclusive\")",
+        "print(\"90th percentile:\", cuts[8])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Q1, Q2, Q3: 56.5 68.5 78.0",
+        "IQR: 21.5",
+        "90th percentile: 88.2"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Sort first: position k is s[k - 1].",
+  "Percentile rank = percent of values strictly below; the p-th percentile = the value with p percent at or below it.",
+  "Q1, Q2 and Q3 cut the sorted data into four; Q2 is the median.",
+  "IQR = Q3 - Q1, the spread of the middle half; one extreme value barely moves it.",
+  "statistics.quantiles(x, n=4, method=\"inclusive\"): always say which method you used."
+ ],
+ "recap": [
+  "Where a value stands is its place in the sorted data: its percentile rank.",
+  "Quartiles cut the data into four; the IQR is the width of the middle half.",
+  "Different methods give different quartiles, so always state the method."
+ ]
+}

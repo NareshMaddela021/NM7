@@ -1,0 +1,826 @@
+{
+ "lesson": "st-1-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Canteen bills on a number line: most sit between 40 and 70 rupees, two fences mark the normal zone, and one 1500 rupee bill sits far outside it."
+  },
+  "example": "The canteen's bills are 40, 45, 50, 55, 60, 65, 70 and one of 1500 rupees for a birthday treat. Is 1500 a mistake, a special case or normal? First we need a fair rule for far from the rest.",
+  "name": "Outliers",
+  "definition": "An outlier is a value far from the rest. Rule: outside the fences Q1 - 1.5 x IQR and Q3 + 1.5 x IQR; another check: how many sd it is from the mean.",
+  "usedIn": "Cleaning data before analysis, catching typing mistakes, fraud and broken meters, and choosing whether to report the mean or the median."
+ },
+ "questions": [
+  {
+   "id": "st-1-4-q1",
+   "display": "1.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fences for canteen bills",
+   "prompt": "Fences are the lines beyond which a value counts as an outlier. The input is one line of canteen bills in rupees (at least 2).\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print Q1:, Q3:, IQR:, Lower fence: and Upper fence: on five lines. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "40 45 50 55 60 65 70 1500",
+     "out": "Q1: 48.75\nQ3: 66.25\nIQR: 17.50\nLower fence: 22.50\nUpper fence: 92.50"
+    },
+    {
+     "in": "10 20",
+     "out": "Q1: 12.50\nQ3: 17.50\nIQR: 5.00\nLower fence: 5.00\nUpper fence: 25.00"
+    },
+    {
+     "in": "50 50 50 50",
+     "out": "Q1: 50.00\nQ3: 50.00\nIQR: 0.00\nLower fence: 50.00\nUpper fence: 50.00"
+    },
+    {
+     "in": "12 5 30 8 9 15 22",
+     "out": "Q1: 8.50\nQ3: 18.50\nIQR: 10.00\nLower fence: -6.50\nUpper fence: 33.50"
+    },
+    {
+     "in": "60 2 18 25 33 9 11 7",
+     "out": "Q1: 8.50\nQ3: 27.00\nIQR: 18.50\nLower fence: -19.25\nUpper fence: 54.75"
+    },
+    {
+     "in": "35.5 60 48.25 70 52 41",
+     "out": "Q1: 42.81\nQ3: 58.00\nIQR: 15.19\nLower fence: 20.03\nUpper fence: 80.78"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1 48.75 and Q3 66.25, so IQR 17.50. 1.5 x 17.50 = 26.25: the fences are 22.50 and 92.50. 1500 is far beyond."
+    },
+    {
+     "test": 1,
+     "why": "Q1 12.50, Q3 17.50, IQR 5.00: the fences are 5.00 and 25.00."
+    },
+    {
+     "test": 2,
+     "why": "Every bill is 50: the IQR is 0, so both fences are 50.00."
+    }
+   ],
+   "hints": {
+    "idea": "Fences sit 1.5 IQRs outside the middle half: below Q1 and above Q3.",
+    "approach": "Get Q1 and Q3 from statistics.quantiles(..., method=\"inclusive\"), then IQR, then the two fences.",
+    "outline": "q1, q2, q3 = quantiles(...); iqr = q3 - q1; low = q1 - 1.5 * iqr; high = q3 + 1.5 * iqr; print all five."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the bills as floats.",
+     "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\").",
+     "iqr = q3 - q1.",
+     "Lower fence = q1 - 1.5 * iqr; upper fence = q3 + 1.5 * iqr.",
+     "Print the five lines with :.2f."
+    ],
+    "why": "The fences grow with the spread of the middle half, so a value has to be unusual for this data to fall outside. One huge value does not move Q1 and Q3 much, so it cannot hide itself."
+   },
+   "solution": {
+    "python": "import statistics\n\nbills = [float(x) for x in input().split()]\nq1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")\niqr = q3 - q1\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {iqr:.2f}\")\nprint(f\"Lower fence: {q1 - 1.5 * iqr:.2f}\")\nprint(f\"Upper fence: {q3 + 1.5 * iqr:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nbills = [float(x) for x in input().split()]\nq1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")\niqr = q3 - q1\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {iqr:.2f}\")\nprint(f\"Lower fence: {q1 - iqr:.2f}\")\nprint(f\"Upper fence: {q3 + iqr:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using Q1 - IQR and Q3 + IQR.",
+    "why": "The rule is 1.5 times the IQR. With 1 x IQR, ordinary values near the edges are called outliers too."
+   }
+  },
+  {
+   "id": "st-1-4-q2",
+   "display": "1.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Spot the outliers",
+   "prompt": "The input is one line of numbers (at least 2), like bus delays in minutes.\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print Fences: and the lower and upper fence with exactly 2 decimals, separated by a space. Then print Outliers: and the outliers as typed, in the input order, separated by spaces, or Outliers: none.",
+   "tests": [
+    {
+     "in": "40 45 50 55 60 65 70 1500",
+     "out": "Fences: 22.50 92.50\nOutliers: 1500"
+    },
+    {
+     "in": "10 20 30 40 70",
+     "out": "Fences: -10.00 70.00\nOutliers: none"
+    },
+    {
+     "in": "7 7 7 7 7 8",
+     "out": "Fences: 7.00 7.00\nOutliers: 8"
+    },
+    {
+     "in": "50 52 48 51 49 50",
+     "out": "Fences: 47.00 53.00\nOutliers: none"
+    },
+    {
+     "in": "2 60 61 62 63 64 65",
+     "out": "Fences: 56.00 68.00\nOutliers: 2"
+    },
+    {
+     "in": "1 50 52 54 55 56 58 200",
+     "out": "Fences: 44.00 64.00\nOutliers: 1 200"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fences are 22.50 and 92.50: only 1500 is outside."
+    },
+    {
+     "test": 1,
+     "why": "Q1 20, Q3 40, so the upper fence is exactly 70. 70 is on the fence, not beyond it: no outliers."
+    },
+    {
+     "test": 2,
+     "why": "Q1 and Q3 are both 7, so the IQR is 0 and both fences are 7. The 8 is above the upper fence: an outlier."
+    }
+   ],
+   "hints": {
+    "idea": "Work out the fences, then keep every value that is strictly outside them.",
+    "approach": "Keep the typed parts and the floats side by side; zip() them and keep the parts whose value is < low or > high.",
+    "outline": "fences as in the lesson; out = [p for p, v in zip(parts, values) if v < low or v > high]; print it or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the line; keep the parts and their floats.",
+     "Work out Q1, Q3, the IQR and the two fences; print them.",
+     "Keep the parts whose value is below the lower fence or above the upper fence.",
+     "Print Outliers: and them joined by spaces, or none."
+    ],
+    "why": "Checking both sides matters: a bill of 2 rupees in a list of 60s is as strange as a bill of 1500. The strict < and > keep values that sit exactly on a fence."
+   },
+   "solution": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nout = [p for p, v in zip(parts, values) if v < low or v > high]\nprint(\"Outliers:\", \" \".join(out) if out else \"none\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nout = [p for p, v in zip(parts, values) if v <= low or v >= high]\nprint(\"Outliers:\", \" \".join(out) if out else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Using <= and >=, so values on a fence count as outliers.",
+    "why": "The rule says beyond the fences. With <= and >=, a class where everyone scored 7 would call every value an outlier."
+   }
+  },
+  {
+   "id": "st-1-4-q3",
+   "display": "1.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many sd from the mean",
+   "prompt": "Another way to judge a value: how many standard deviations it is from the mean, abs(x - mean) / sd. The input is two lines: the data (the whole group, so use statistics.pstdev(); at least two different values), then one value x.\nPrint Mean: and SD: with exactly 2 decimals. Then print Distance: and the distance with exactly 2 decimals, then sd above the mean if x is bigger than the mean, sd below the mean if smaller, or sd, on the mean if equal. Like Distance: 1.41 sd above the mean.",
+   "tests": [
+    {
+     "in": "60 70 80 65 75\n85",
+     "out": "Mean: 70.00\nSD: 7.07\nDistance: 2.12 sd above the mean"
+    },
+    {
+     "in": "60 70 80 65 75\n55",
+     "out": "Mean: 70.00\nSD: 7.07\nDistance: 2.12 sd below the mean"
+    },
+    {
+     "in": "60 70 80 65 75\n70",
+     "out": "Mean: 70.00\nSD: 7.07\nDistance: 0.00 sd, on the mean"
+    },
+    {
+     "in": "2 4 4 4 5 5 7 9\n9",
+     "out": "Mean: 5.00\nSD: 2.00\nDistance: 2.00 sd above the mean"
+    },
+    {
+     "in": "10 30\n40",
+     "out": "Mean: 20.00\nSD: 10.00\nDistance: 2.00 sd above the mean"
+    },
+    {
+     "in": "40 45 50 55 60 65 70 1500\n1500",
+     "out": "Mean: 235.62\nSD: 477.98\nDistance: 2.65 sd above the mean"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mean is 70 and the sd 7.07. 85 is 15 above the mean: 15 / 7.07 = 2.12 sd above."
+    },
+    {
+     "test": 1,
+     "why": "55 is 15 below the mean: the same distance, 2.12 sd, but below."
+    },
+    {
+     "test": 2,
+     "why": "70 is the mean itself: 0.00 sd."
+    }
+   ],
+   "hints": {
+    "idea": "Distance in sd = abs(x - mean) / sd; the side says whether x is above or below.",
+    "approach": "Work out the mean and statistics.pstdev(), divide the gap by the sd, then pick the words with if / elif / else.",
+    "outline": "mean, sd; dist = abs(x - mean) / sd; side from comparing x and mean; print Distance with :.2f and the side."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the data and x.",
+     "mean = statistics.mean(data); sd = statistics.pstdev(data); print both.",
+     "dist = abs(x - mean) / sd.",
+     "Pick the words: above, below or on the mean.",
+     "Print Distance: with :.2f and the words."
+    ],
+    "why": "\"2 sd above the mean\" means the same thing for marks, bills or delays, whatever the units. Values more than 2 or 3 sd away are rare, so this is a second way to spot outliers."
+   },
+   "solution": {
+    "python": "import statistics\n\ndata = [float(v) for v in input().split()]\nx = float(input())\nmean = statistics.mean(data)\nsd = statistics.pstdev(data)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\ndist = abs(x - mean) / sd\nif x > mean:\n    side = \"sd above the mean\"\nelif x < mean:\n    side = \"sd below the mean\"\nelse:\n    side = \"sd, on the mean\"\nprint(f\"Distance: {dist:.2f} {side}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ndata = [float(v) for v in input().split()]\nx = float(input())\nmean = statistics.mean(data)\nsd = statistics.pstdev(data)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(f\"Distance: {(x - mean) / sd:.2f} sd above the mean\")\n"
+   },
+   "mistake": {
+    "text": "Printing (x - mean) / sd without abs() and calling it above.",
+    "why": "For 55 that prints -2.12 sd above the mean, which is confusing. Use the distance and say the side in words."
+   }
+  },
+  {
+   "id": "st-1-4-q4",
+   "display": "1.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "With and without the biggest bill",
+   "prompt": "How much does one big value move the mean and the median? The input is one line of bills (at least 2). Remove one copy of the biggest bill.\nPrint, with exactly 2 decimals: Mean with: x, without: y. Median with: x, without: y. Mean moved: and abs(mean with - mean without). Median moved: and the same for the median.",
+   "tests": [
+    {
+     "in": "60 45 80 45 120 70 1500",
+     "out": "Mean with: 274.29, without: 70.00\nMedian with: 70.00, without: 65.00\nMean moved: 204.29\nMedian moved: 5.00"
+    },
+    {
+     "in": "50 50 50",
+     "out": "Mean with: 50.00, without: 50.00\nMedian with: 50.00, without: 50.00\nMean moved: 0.00\nMedian moved: 0.00"
+    },
+    {
+     "in": "10 20",
+     "out": "Mean with: 15.00, without: 10.00\nMedian with: 15.00, without: 10.00\nMean moved: 5.00\nMedian moved: 5.00"
+    },
+    {
+     "in": "35 40 38 42 37 39",
+     "out": "Mean with: 38.50, without: 37.80\nMedian with: 38.50, without: 38.00\nMean moved: 0.70\nMedian moved: 0.50"
+    },
+    {
+     "in": "5 100 100",
+     "out": "Mean with: 68.33, without: 52.50\nMedian with: 100.00, without: 52.50\nMean moved: 15.83\nMedian moved: 47.50"
+    },
+    {
+     "in": "22 24 23 25 21 24 23 90 95",
+     "out": "Mean with: 38.56, without: 31.50\nMedian with: 24.00, without: 23.50\nMean moved: 7.06\nMedian moved: 0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Without the 1500, the mean falls from 274.29 to 70.00, a move of 204.29. The median only moves from 70 to 65."
+    },
+    {
+     "test": 1,
+     "why": "All bills are 50: removing one copy changes nothing."
+    },
+    {
+     "test": 2,
+     "why": "Two bills: without the 20, only 10 is left, so both the mean and the median become 10, a move of 5.00."
+    }
+   ],
+   "hints": {
+    "idea": "Make a copy of the list, remove one copy of the max, and compare the mean and median of both lists.",
+    "approach": "list(bills) makes a copy; .remove(max(rest)) removes only the first copy of the biggest value.",
+    "outline": "rest = list(bills); rest.remove(max(rest)); mean and median of both; print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the bills as floats.",
+     "rest = list(bills); rest.remove(max(rest)).",
+     "Work out statistics.mean() and statistics.median() of both lists.",
+     "Print the with and without lines, then both moves with abs()."
+    ],
+    "why": "This is the whole point of outliers: one value can drag the mean a long way while the median barely moves. That is why reports with outliers quote the median."
+   },
+   "solution": {
+    "python": "import statistics\n\nbills = [float(x) for x in input().split()]\nrest = list(bills)\nrest.remove(max(rest))\nm1, m2 = statistics.mean(bills), statistics.mean(rest)\nd1, d2 = statistics.median(bills), statistics.median(rest)\nprint(f\"Mean with: {m1:.2f}, without: {m2:.2f}\")\nprint(f\"Median with: {d1:.2f}, without: {d2:.2f}\")\nprint(f\"Mean moved: {abs(m1 - m2):.2f}\")\nprint(f\"Median moved: {abs(d1 - d2):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nbills = [float(x) for x in input().split()]\nrest = [b for b in bills if b != max(bills)]\nm1, m2 = statistics.mean(bills), statistics.mean(rest)\nprint(f\"Mean with: {m1:.2f}, without: {m2:.2f}\")\nprint(f\"Mean moved: {abs(m1 - m2):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Removing every value equal to the max with a list comprehension.",
+    "why": "In 5 100 100 that removes both 100s. The task removes one copy; list.remove() does exactly that."
+   }
+  },
+  {
+   "id": "st-1-4-q5",
+   "display": "1.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Clean the data",
+   "prompt": "Remove the outliers and see what changes. The input is one line of numbers (at least 2).\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print Removed: and the outliers as typed, in the input order, separated by spaces (or Removed: none). Then Kept: k of n. Then Mean: x before, y after and Median: x before, y after, each number with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "40 45 50 55 60 65 70 1500",
+     "out": "Removed: 1500\nKept: 7 of 8\nMean: 235.62 before, 55.00 after\nMedian: 57.50 before, 55.00 after"
+    },
+    {
+     "in": "50 52 48 51 49 50",
+     "out": "Removed: none\nKept: 6 of 6\nMean: 50.00 before, 50.00 after\nMedian: 50.00 before, 50.00 after"
+    },
+    {
+     "in": "2 60 61 62 63 64 65 300",
+     "out": "Removed: 2 300\nKept: 6 of 8\nMean: 84.62 before, 62.50 after\nMedian: 62.50 before, 62.50 after"
+    },
+    {
+     "in": "10 20",
+     "out": "Removed: none\nKept: 2 of 2\nMean: 15.00 before, 15.00 after\nMedian: 15.00 before, 15.00 after"
+    },
+    {
+     "in": "22 24 23 25 21 24 23 90 95",
+     "out": "Removed: 90 95\nKept: 7 of 9\nMean: 38.56 before, 23.14 after\nMedian: 24.00 before, 23.00 after"
+    },
+    {
+     "in": "0.5 30 31 29 32 30 28 31",
+     "out": "Removed: 0.5\nKept: 7 of 8\nMean: 26.44 before, 30.14 after\nMedian: 30.00 before, 30.00 after"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1500 is the only outlier. Without it the mean falls from 235.62 to 55.00; the median only from 57.50 to 55.00."
+    },
+    {
+     "test": 1,
+     "why": "No value is outside the fences, so nothing is removed and nothing changes."
+    },
+    {
+     "test": 2,
+     "why": "Outliers on both sides: 2 and 300. Removing both moves the mean from 84.62 to 62.50."
+    }
+   ],
+   "hints": {
+    "idea": "Split the values into two groups with the fences: outside (removed) and inside (kept).",
+    "approach": "Two list comprehensions over the same fences: one keeps the typed parts outside, one keeps the floats inside.",
+    "outline": "fences; removed = parts outside; kept = values with low <= v <= high; print Removed, Kept, and mean and median before and after."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the parts and their floats.",
+     "Work out the fences.",
+     "removed = the typed parts outside the fences; kept = the values inside.",
+     "Print Removed (or none) and Kept: k of n.",
+     "Print the mean and the median of values and of kept."
+    ],
+    "why": "Analysts often report both: with and without the outliers. If the answer changes a lot, the outliers matter and must be checked, not quietly deleted."
+   },
+   "solution": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nremoved = [p for p, v in zip(parts, values) if v < low or v > high]\nkept = [v for v in values if low <= v <= high]\nprint(\"Removed:\", \" \".join(removed) if removed else \"none\")\nprint(f\"Kept: {len(kept)} of {len(values)}\")\nprint(f\"Mean: {statistics.mean(values):.2f} before, {statistics.mean(kept):.2f} after\")\nprint(f\"Median: {statistics.median(values):.2f} before, {statistics.median(kept):.2f} after\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nkept = sorted(values)[:-1]\nprint(\"Removed:\", parts[values.index(max(values))])\nprint(f\"Kept: {len(kept)} of {len(values)}\")\nprint(f\"Mean: {statistics.mean(values):.2f} before, {statistics.mean(kept):.2f} after\")\nprint(f\"Median: {statistics.median(values):.2f} before, {statistics.median(kept):.2f} after\")\n"
+   },
+   "mistake": {
+    "text": "Always dropping the single biggest value.",
+    "why": "Outliers can be on both sides, there can be several, and sometimes there are none. Let the fences decide."
+   }
+  },
+  {
+   "id": "st-1-4-q6",
+   "display": "1.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "More than 2 sd away",
+   "prompt": "A second rule for outliers: a value more than 2 standard deviations from the mean. The input is one line of numbers, the whole group (use statistics.pstdev(); at least two different values).\nPrint Mean: and SD: with exactly 2 decimals. Then, for each value whose distance abs(x - mean) / sd is more than 2, in the input order, print a line like 1500: 2.65 sd above (the value as typed, the distance with exactly 2 decimals, then above or below). If there is none, print None more than 2 sd away.",
+   "tests": [
+    {
+     "in": "40 45 50 55 60 65 70 1500",
+     "out": "Mean: 235.62\nSD: 477.98\n1500: 2.65 sd above"
+    },
+    {
+     "in": "60 70 80 65 75",
+     "out": "Mean: 70.00\nSD: 7.07\nNone more than 2 sd away"
+    },
+    {
+     "in": "50 51 49 50 52 48 50 51 49 10",
+     "out": "Mean: 46.00\nSD: 12.05\n10: 2.99 sd below"
+    },
+    {
+     "in": "10 30",
+     "out": "Mean: 20.00\nSD: 10.00\nNone more than 2 sd away"
+    },
+    {
+     "in": "5 6 5 7 6 5 6 40 6 5 7 6",
+     "out": "Mean: 8.67\nSD: 9.47\n40: 3.31 sd above"
+    },
+    {
+     "in": "100 101 99 100 102 98 100 101 99 100 0 200",
+     "out": "Mean: 100.00\nSD: 40.84\n0: 2.45 sd below\n200: 2.45 sd above"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The 1500 is 2.65 sd above the mean of 235.62. Every other bill is within 2 sd."
+    },
+    {
+     "test": 1,
+     "why": "The marks are close together: no value is more than 2 sd from the mean."
+    },
+    {
+     "test": 2,
+     "why": "The 10 is far below the other values, which are all near 50: 2.99 sd below."
+    }
+   ],
+   "hints": {
+    "idea": "Distance in sd = abs(x - mean) / sd; flag the values whose distance is more than 2.",
+    "approach": "Work out the mean and pstdev once, loop over the typed parts and their floats, and remember whether you printed anything.",
+    "outline": "mean, sd; for p, v in zip(parts, values): dist = abs(v - mean) / sd; if dist > 2: print p, dist, above or below; else the None line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the parts and their floats.",
+     "Print the mean and statistics.pstdev().",
+     "For each value, dist = abs(v - mean) / sd.",
+     "If dist > 2, print the value, the distance and above or below; set found = True.",
+     "After the loop, if nothing was found, print the None line."
+    ],
+    "why": "The 2 sd rule is quick and works for any units. But the outliers themselves pull the mean and blow up the sd, so in small data or with several outliers it can miss them; the fences do not have that problem."
+   },
+   "solution": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nmean = statistics.mean(values)\nsd = statistics.pstdev(values)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nfound = False\nfor p, v in zip(parts, values):\n    dist = abs(v - mean) / sd\n    if dist > 2:\n        found = True\n        print(f\"{p}: {dist:.2f} sd {'above' if v > mean else 'below'}\")\nif not found:\n    print(\"None more than 2 sd away\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nmean = statistics.mean(values)\nsd = statistics.pstdev(values)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nfound = False\nfor p, v in zip(parts, values):\n    if abs(v - mean) > 2:\n        found = True\n        print(f\"{p}: {abs(v - mean):.2f} sd above\")\nif not found:\n    print(\"None more than 2 sd away\")\n"
+   },
+   "mistake": {
+    "text": "Checking abs(x - mean) > 2, in the data's own units.",
+    "why": "That is 2 rupees or 2 marks, not 2 standard deviations. Divide the gap by the sd first."
+   }
+  },
+  {
+   "id": "st-1-4-q7",
+   "display": "1.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Low and high rooms",
+   "prompt": "The hostel noted each room's electricity use this month. The first line is n (at least 2). Each of the next n lines is a room and its units, like B12 140.\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print Fences: and the two fences with exactly 2 decimals separated by a space. Then Low: and the rooms below the lower fence, and High: and the rooms above the upper fence, each in the input order joined by a comma and a space, or none.",
+   "tests": [
+    {
+     "in": "8\nA1 140\nA2 150\nA3 135\nA4 145\nA5 600\nA6 138\nA7 142\nA8 148",
+     "out": "Fences: 126.00 162.00\nLow: none\nHigh: A5"
+    },
+    {
+     "in": "6\nB1 120\nB2 5\nB3 118\nB4 125\nB5 122\nB6 119",
+     "out": "Fences: 113.38 126.38\nLow: B2\nHigh: none"
+    },
+    {
+     "in": "3\nC1 100\nC2 110\nC3 105",
+     "out": "Fences: 95.00 115.00\nLow: none\nHigh: none"
+    },
+    {
+     "in": "9\nD1 80\nD2 82\nD3 0\nD4 85\nD5 79\nD6 81\nD7 400\nD8 83\nD9 2",
+     "out": "Fences: 73.00 89.00\nLow: D3, D9\nHigh: D7"
+    },
+    {
+     "in": "5\nE1 60\nE2 60\nE3 60\nE4 60\nE5 61",
+     "out": "Fences: 60.00 60.00\nLow: none\nHigh: E5"
+    },
+    {
+     "in": "4\nF1 10.5\nF2 300\nF3 12\nF4 11",
+     "out": "Fences: -98.81 193.69\nLow: none\nHigh: F2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fences are 126.00 and 162.00. Only A5 (600) is above; no room is below."
+    },
+    {
+     "test": 1,
+     "why": "B2 used only 5 units, far below the lower fence of 113.38: maybe the room was empty, or the meter is broken."
+    },
+    {
+     "test": 2,
+     "why": "Three close values: no room is outside the fences."
+    }
+   ],
+   "hints": {
+    "idea": "The same fences, checked on each side separately.",
+    "approach": "Keep the room names and units in two lists. Two list comprehensions: one for u < low, one for u > high.",
+    "outline": "read n rooms; fences from the units; lows = rooms with u < low; highs = rooms with u > high; print both or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each room and its units into two lists.",
+     "Work out the fences from the units and print them.",
+     "lows = the rooms below the lower fence; highs = the rooms above the upper fence.",
+     "Print Low and High, joined by \", \", or none."
+    ],
+    "why": "Low and high outliers usually have different causes: a high one may be a heater left on, a low one an empty room or a broken meter. Reporting them apart tells the warden what to check."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrooms, units = [], []\nfor _ in range(n):\n    room, u = input().split()\n    rooms.append(room)\n    units.append(float(u))\nq1, q2, q3 = statistics.quantiles(units, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nlows = [r for r, u in zip(rooms, units) if u < low]\nhighs = [r for r, u in zip(rooms, units) if u > high]\nprint(\"Low:\", \", \".join(lows) if lows else \"none\")\nprint(\"High:\", \", \".join(highs) if highs else \"none\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nrooms, units = [], []\nfor _ in range(n):\n    room, u = input().split()\n    rooms.append(room)\n    units.append(float(u))\nq1, q2, q3 = statistics.quantiles(units, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nhighs = [r for r, u in zip(rooms, units) if u > high]\nprint(\"Low: none\")\nprint(\"High:\", \", \".join(highs) if highs else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Looking only for very high values.",
+    "why": "A value far below the rest is just as unusual. In the second example the warden would miss room B2."
+   }
+  },
+  {
+   "id": "st-1-4-q8",
+   "display": "1.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which average to report",
+   "prompt": "The input is one line of numbers (at least 2), like placement salaries in thousands.\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print Outliers: and how many there are. Then Mean: and Median: with exactly 2 decimals. If there is at least one outlier, print Report: median and IQR, then IQR: with exactly 2 decimals. If there is none, print Report: mean and SD, then SD: and statistics.pstdev() with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "25 28 30 27 26 29 250",
+     "out": "Outliers: 1\nMean: 59.29\nMedian: 28.00\nReport: median and IQR\nIQR: 3.00"
+    },
+    {
+     "in": "25 28 30 27 26 29",
+     "out": "Outliers: 0\nMean: 27.50\nMedian: 27.50\nReport: mean and SD\nSD: 1.71"
+    },
+    {
+     "in": "18 20 19 21 60 2",
+     "out": "Outliers: 2\nMean: 23.33\nMedian: 19.50\nReport: median and IQR\nIQR: 2.50"
+    },
+    {
+     "in": "40 40",
+     "out": "Outliers: 0\nMean: 40.00\nMedian: 40.00\nReport: mean and SD\nSD: 0.00"
+    },
+    {
+     "in": "22 24 23 25 21 24 23 90 95",
+     "out": "Outliers: 2\nMean: 38.56\nMedian: 24.00\nReport: median and IQR\nIQR: 2.00"
+    },
+    {
+     "in": "30 32 31 33 34 35 36 31",
+     "out": "Outliers: 0\nMean: 32.75\nMedian: 32.50\nReport: mean and SD\nSD: 1.98"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "250 is an outlier: the mean (59.29) describes nobody, so report the median 28.00 and the IQR 3.00."
+    },
+    {
+     "test": 1,
+     "why": "No outliers: the mean and the sd describe the data well."
+    },
+    {
+     "test": 2,
+     "why": "Two outliers, 2 and 60: report the median and the IQR."
+    }
+   ],
+   "hints": {
+    "idea": "Outliers decide the pair: mean with sd when the data is clean, median with IQR when it is not.",
+    "approach": "Count the values outside the fences, print both averages, then pick the pair with if / else.",
+    "outline": "fences; count = values outside; print count, mean, median; count > 0: Report median and IQR; else Report mean and SD."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the values.",
+     "Work out Q1, Q3, the IQR and the fences.",
+     "Count the values outside the fences; print the count.",
+     "Print the mean and the median.",
+     "Print the right Report line and its spread."
+    ],
+    "why": "The mean and the sd are both pulled by outliers; the median and the IQR are not. So they go in pairs: a centre and a spread that react to outliers the same way."
+   },
+   "solution": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\ncount = sum(1 for v in values if v < low or v > high)\nprint(\"Outliers:\", count)\nprint(f\"Mean: {statistics.mean(values):.2f}\")\nprint(f\"Median: {statistics.median(values):.2f}\")\nif count > 0:\n    print(\"Report: median and IQR\")\n    print(f\"IQR: {iqr:.2f}\")\nelse:\n    print(\"Report: mean and SD\")\n    print(f\"SD: {statistics.pstdev(values):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\nprint(\"Outliers: 0\")\nprint(f\"Mean: {statistics.mean(values):.2f}\")\nprint(f\"Median: {statistics.median(values):.2f}\")\nprint(\"Report: mean and SD\")\nprint(f\"SD: {statistics.pstdev(values):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reporting the median with the sd.",
+    "why": "The sd is pulled by the outlier just like the mean. Pair the median with the IQR, which also ignores the extremes."
+   }
+  },
+  {
+   "id": "st-1-4-q9",
+   "display": "1.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken outlier finder",
+   "prompt": "Ravi wrote an outlier finder for bus delays, but it gives wrong answers. The starter is his program: fix it. The input is one line of delays (at least 2).\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print Outliers: and the outliers as typed, in the input order, separated by spaces (or Outliers: none). Then Clean: and the other values as typed, in the input order, separated by spaces.",
+   "tests": [
+    {
+     "in": "5 8 9 12 15 22 90",
+     "out": "Outliers: 90\nClean: 5 8 9 12 15 22"
+    },
+    {
+     "in": "10 12 11 13 12",
+     "out": "Outliers: none\nClean: 10 12 11 13 12"
+    },
+    {
+     "in": "1 40 41 42 43 44 45 46 200 210",
+     "out": "Outliers: 1 200 210\nClean: 40 41 42 43 44 45 46"
+    },
+    {
+     "in": "7 7 7 7 8 8",
+     "out": "Outliers: none\nClean: 7 7 7 7 8 8"
+    },
+    {
+     "in": "3 100",
+     "out": "Outliers: none\nClean: 3 100"
+    },
+    {
+     "in": "12 14 13 60 15 13 14 70 12",
+     "out": "Outliers: 60 70\nClean: 12 14 13 15 13 14 12"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fences are -6.50 and 33.50 (inclusive quartiles 8.50 and 18.50). Only 90 is outside."
+    },
+    {
+     "test": 1,
+     "why": "No delay is outside the fences: Outliers: none, and every value is clean."
+    },
+    {
+     "test": 2,
+     "why": "Three outliers: 1 below, 200 and 210 above. They are printed as typed, in the input order."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: the default method in place of \"inclusive\", 1.5 x Q1 and 1.5 x Q3 in place of 1.5 x IQR, and removing items from the list while looping over it.",
+    "approach": "Fix fences(): method=\"inclusive\" and IQR = q3 - q1. Then build two new lists with list comprehensions, never removing from the list you loop over.",
+    "outline": "fences returns q1 - 1.5 * iqr, q3 + 1.5 * iqr; out = parts outside; clean = parts inside; print both, as typed."
+   },
+   "tutorial": {
+    "steps": [
+     "Add method=\"inclusive\" to statistics.quantiles().",
+     "Work out iqr = q3 - q1 and use it for both fences.",
+     "Replace the loop with remove() by two list comprehensions: out and clean.",
+     "Use the typed parts, not str() of the floats, so 90 prints as 90, not 90.0.",
+     "Print Outliers (or none) and Clean."
+    ],
+    "why": "Removing from a list while looping over it skips the next item, so two outliers in a row are missed. Bugs like this hide until the data has two outliers, which is why the hidden tests do."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef fences(values):\n    q1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\n    iqr = q3 - q1\n    return q1 - 1.5 * iqr, q3 + 1.5 * iqr\n\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nlow, high = fences(values)\nout = [p for p, v in zip(parts, values) if v < low or v > high]\nclean = [p for p, v in zip(parts, values) if low <= v <= high]\nprint(\"Outliers:\", \" \".join(out) if out else \"none\")\nprint(\"Clean:\", \" \".join(clean))\n"
+   },
+   "starter": {
+    "python": "import statistics\n\n\ndef fences(values):\n    q1, q2, q3 = statistics.quantiles(values, n=4)\n    return q1 - 1.5 * q1, q3 + 1.5 * q3\n\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nlow, high = fences(values)\nout = []\nfor v in values:\n    if v < low or v > high:\n        out.append(v)\n        values.remove(v)\nprint(\"Outliers:\", \" \".join(str(v) for v in out) if out else \"none\")\nprint(\"Clean:\", \" \".join(str(v) for v in values))\n"
+   },
+   "mistake": {
+    "text": "Fixing the fences but keeping values.remove() inside the loop.",
+    "why": "After a remove, every later item shifts one place left and the loop skips one. With 200 and 210 next to each other, 210 is never checked."
+   }
+  },
+  {
+   "id": "st-1-4-q10",
+   "display": "1.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two rules, one report",
+   "prompt": "Compare the two outlier rules on the same data. The input is one line of numbers (at least two different values; the whole group, so use statistics.pstdev()).\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. The sd rule flags a value whose distance abs(x - mean) / sd is more than 2. Print Fences: low high and Mean: m, SD: s, all with exactly 2 decimals. Then, for each value flagged by at least one rule, in the input order, print the value as typed and fence and 2 sd, fence only, or 2 sd only, like 1500: fence and 2 sd. If no rule flags anything, print No outliers by either rule.",
+   "tests": [
+    {
+     "in": "40 45 50 55 60 65 70 1500",
+     "out": "Fences: 22.50 92.50\nMean: 235.62, SD: 477.98\n1500: fence and 2 sd"
+    },
+    {
+     "in": "50 55 60 52 58 54 900 950",
+     "out": "Fences: -271.25 594.75\nMean: 272.38, SD: 377.01\n900: fence only\n950: fence only"
+    },
+    {
+     "in": "60 70 80 65 75",
+     "out": "Fences: 50.00 90.00\nMean: 70.00, SD: 7.07\nNo outliers by either rule"
+    },
+    {
+     "in": "100 101 99 100 102 98 100 101 99 100 0 200",
+     "out": "Fences: 96.00 104.00\nMean: 100.00, SD: 40.84\n0: fence and 2 sd\n200: fence and 2 sd"
+    },
+    {
+     "in": "10 30",
+     "out": "Fences: 0.00 40.00\nMean: 20.00, SD: 10.00\nNo outliers by either rule"
+    },
+    {
+     "in": "5 6 5 7 6 5 6 40 6 5 7 6 15",
+     "out": "Fences: 2.00 10.00\nMean: 9.15, SD: 9.26\n40: fence and 2 sd\n15: fence only"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1500 is beyond the upper fence and 2.65 sd above the mean: both rules agree."
+    },
+    {
+     "test": 1,
+     "why": "900 and 950 pull the mean up to 272.38 and the sd up to 377.01, so neither is 2 sd away. The fences still catch both: fence only."
+    },
+    {
+     "test": 2,
+     "why": "Close marks: neither rule flags anything."
+    }
+   ],
+   "hints": {
+    "idea": "Work out both rules once, then for each value combine two True / False answers into one of three labels.",
+    "approach": "by_fence = v < low or v > high; by_sd = abs(v - mean) / sd > 2. An if / elif chain picks the label; skip the value when both are False.",
+    "outline": "fences, mean, pstdev; print the two lines; loop with zip(parts, values); print the label; track whether anything was printed."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the parts and their floats.",
+     "Work out the fences, the mean and statistics.pstdev(); print the two lines.",
+     "For each value, find by_fence and by_sd.",
+     "Print fence and 2 sd, fence only, or 2 sd only; skip it when neither.",
+     "If nothing was printed, print No outliers by either rule."
+    ],
+    "why": "The rules can disagree. Big outliers pull the mean and blow up the sd, so they can hide from the sd rule (the second example). The fences use quartiles, which the outliers barely move."
+   },
+   "solution": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nmean = statistics.mean(values)\nsd = statistics.pstdev(values)\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nprint(f\"Mean: {mean:.2f}, SD: {sd:.2f}\")\nany_found = False\nfor p, v in zip(parts, values):\n    by_fence = v < low or v > high\n    by_sd = abs(v - mean) / sd > 2\n    if by_fence and by_sd:\n        print(f\"{p}: fence and 2 sd\")\n    elif by_fence:\n        print(f\"{p}: fence only\")\n    elif by_sd:\n        print(f\"{p}: 2 sd only\")\n    else:\n        continue\n    any_found = True\nif not any_found:\n    print(\"No outliers by either rule\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nvalues = [float(x) for x in parts]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nfor p, v in zip(parts, values):\n    if v < low or v > high:\n        print(f\"{p}: fence and 2 sd\")\n"
+   },
+   "mistake": {
+    "text": "Trusting the 2 sd rule alone.",
+    "why": "With two big values, as in 900 and 950, the sd grows so much that neither looks far away. Check with the fences as well."
+   }
+  },
+  {
+   "id": "st-1-4-q11",
+   "display": "Assignment 1.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel electricity report",
+   "prompt": "Write the hostel warden's monthly report. It joins the mean, median and sd (1.1, 1.2), quartiles (1.3) and outliers (1.4). The first line is n (at least 2). Each of the next n lines is a room and its units, like B12 140. The rooms are the whole hostel, so use statistics.pstdev().\nUse the 1.5 x IQR rule: Q1 and Q3 from statistics.quantiles(values, n=4, method=\"inclusive\"), IQR = Q3 - Q1, lower fence = Q1 - 1.5 * IQR, upper fence = Q3 + 1.5 * IQR. A value is an outlier only if it is strictly below the lower fence or strictly above the upper fence. Print, every number with exactly 2 decimals: Rooms: n. Mean:, Median: and SD:. Q1:, Q3: and IQR:. Fences: low high. Outliers: and how many. For each outlier, in the input order, a line like B12: 600.00 units, 2.61 sd above the mean (the distance abs(x - mean) / sd, and above or below). Then Without outliers: mean x, median y, sd z (the same numbers for the other rooms). Last, Report: median if there is at least one outlier, else Report: mean.",
+   "tests": [
+    {
+     "in": "8\nA1 140\nA2 150\nA3 135\nA4 145\nA5 600\nA6 138\nA7 142\nA8 148",
+     "out": "Rooms: 8\nMean: 199.75\nMedian: 143.50\nSD: 151.35\nQ1: 139.50\nQ3: 148.50\nIQR: 9.00\nFences: 126.00 162.00\nOutliers: 1\nA5: 600.00 units, 2.64 sd above the mean\nWithout outliers: mean 142.57, median 142.00, sd 5.01\nReport: median"
+    },
+    {
+     "in": "5\nB1 120\nB2 118\nB3 125\nB4 122\nB5 119",
+     "out": "Rooms: 5\nMean: 120.80\nMedian: 120.00\nSD: 2.48\nQ1: 119.00\nQ3: 122.00\nIQR: 3.00\nFences: 114.50 126.50\nOutliers: 0\nWithout outliers: mean 120.80, median 120.00, sd 2.48\nReport: mean"
+    },
+    {
+     "in": "9\nD1 80\nD2 82\nD3 0\nD4 85\nD5 79\nD6 81\nD7 400\nD8 83\nD9 2",
+     "out": "Rooms: 9\nMean: 99.11\nMedian: 81.00\nSD: 111.37\nQ1: 79.00\nQ3: 83.00\nIQR: 4.00\nFences: 73.00 89.00\nOutliers: 3\nD3: 0.00 units, 0.89 sd below the mean\nD7: 400.00 units, 2.70 sd above the mean\nD9: 2.00 units, 0.87 sd below the mean\nWithout outliers: mean 81.67, median 81.50, sd 1.97\nReport: median"
+    },
+    {
+     "in": "2\nC1 90\nC2 110",
+     "out": "Rooms: 2\nMean: 100.00\nMedian: 100.00\nSD: 10.00\nQ1: 95.00\nQ3: 105.00\nIQR: 10.00\nFences: 80.00 120.00\nOutliers: 0\nWithout outliers: mean 100.00, median 100.00, sd 10.00\nReport: mean"
+    },
+    {
+     "in": "6\nE1 60\nE2 60\nE3 60\nE4 60\nE5 60\nE6 61",
+     "out": "Rooms: 6\nMean: 60.17\nMedian: 60.00\nSD: 0.37\nQ1: 60.00\nQ3: 60.00\nIQR: 0.00\nFences: 60.00 60.00\nOutliers: 1\nE6: 61.00 units, 2.24 sd above the mean\nWithout outliers: mean 60.00, median 60.00, sd 0.00\nReport: median"
+    },
+    {
+     "in": "10\nF1 210.5\nF2 198\nF3 205\nF4 950\nF5 202\nF6 207\nF7 199\nF8 15\nF9 204\nF10 201",
+     "out": "Rooms: 10\nMean: 259.15\nMedian: 203.00\nSD: 237.05\nQ1: 199.50\nQ3: 206.50\nIQR: 7.00\nFences: 189.00 217.00\nOutliers: 2\nF4: 950.00 units, 2.91 sd above the mean\nF8: 15.00 units, 1.03 sd below the mean\nWithout outliers: mean 203.31, median 203.00, sd 3.91\nReport: median"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A5 used 600 units, far above the upper fence of 162.00 and 2.64 sd above the mean. Without it the mean drops from 199.75 to 142.57, so report the median."
+    },
+    {
+     "test": 1,
+     "why": "Every room is inside the fences: no outlier lines, the clean numbers equal the full ones, and the mean is fine to report."
+    },
+    {
+     "test": 2,
+     "why": "Three outliers: D3 and D9 below (empty rooms?) and D7 above. They are listed in the input order."
+    }
+   ],
+   "hints": {
+    "idea": "One pass to read, then the full numbers, the fences, the outlier lines and the same numbers again without the outliers.",
+    "approach": "Keep rooms and units in two lists. Build out (room, units) pairs outside the fences and kept units inside them with list comprehensions.",
+    "outline": "read; mean, median, pstdev, quartiles, fences; print them; out and kept; one line per outlier with its distance in sd; the without line; Report."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each room and its units into two lists.",
+     "Print Rooms, Mean, Median and SD (statistics.pstdev).",
+     "Print Q1, Q3, IQR (inclusive quartiles) and the fences.",
+     "Print Outliers: and the count, then one line per outlier with abs(u - mean) / sd and above or below.",
+     "Print the mean, median and sd of the kept rooms, then Report: median or mean."
+    ],
+    "why": "This is the full describing-data toolkit in one report: centre, spread, position and outliers. The warden sees which rooms to check and what a normal room uses, with and without them."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrooms, units = [], []\nfor _ in range(n):\n    room, u = input().split()\n    rooms.append(room)\n    units.append(float(u))\nmean = statistics.mean(units)\nsd = statistics.pstdev(units)\nq1, q2, q3 = statistics.quantiles(units, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nprint(\"Rooms:\", n)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"Median: {statistics.median(units):.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {iqr:.2f}\")\nprint(f\"Fences: {low:.2f} {high:.2f}\")\nout = [(r, u) for r, u in zip(rooms, units) if u < low or u > high]\nkept = [u for u in units if low <= u <= high]\nprint(\"Outliers:\", len(out))\nfor r, u in out:\n    side = \"above\" if u > mean else \"below\"\n    print(f\"{r}: {u:.2f} units, {abs(u - mean) / sd:.2f} sd {side} the mean\")\nprint(f\"Without outliers: mean {statistics.mean(kept):.2f}, median {statistics.median(kept):.2f}, sd {statistics.pstdev(kept):.2f}\")\nprint(\"Report:\", \"median\" if out else \"mean\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nunits = []\nfor _ in range(n):\n    room, u = input().split()\n    units.append(float(u))\nprint(\"Rooms:\", n)\nprint(f\"Mean: {statistics.mean(units):.2f}\")\n# the median, sd, quartiles, fences, outlier lines, the clean numbers and the report\n"
+   },
+   "mistake": {
+    "text": "Deleting the outlier rooms and reporting only the clean numbers.",
+    "why": "An outlier may be the most important finding: a heater left on or a broken meter. Report it, and give the numbers both with and without it."
+   }
+  }
+ ]
+}

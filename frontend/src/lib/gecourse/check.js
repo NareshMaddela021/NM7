@@ -29,7 +29,7 @@ const NO_LINKS = /https?:|www\.|\.com\b/i;
 const TELUGU = /[\u0C00-\u0C7F]/;
 
 /** The standard-library modules a program may import (Pyodide has them without loading anything). */
-export const STDLIB = new Set(['json', 're', 'math', 'time', 'random', 'collections', 'itertools', 'functools', 'string', 'datetime', 'dataclasses', 'typing', 'statistics', 'textwrap', 'csv', 'io', 'hashlib', 'heapq', 'bisect', 'enum', 'abc', 'copy', 'operator', 'unicodedata', 'difflib', 'sys', 'os']);
+export const STDLIB = new Set(['json', 're', 'math', 'time', 'random', 'collections', 'itertools', 'functools', 'string', 'datetime', 'dataclasses', 'typing', 'statistics', 'fractions', 'textwrap', 'csv', 'io', 'hashlib', 'heapq', 'bisect', 'enum', 'abc', 'copy', 'operator', 'unicodedata', 'difflib', 'sys', 'os']);
 /** The code only: text inside quotes and comments emptied (a prompt may say "import" or "from"). */
 export const codeOnly = (code) => String(code || '').split('\n').map((l) => l.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '$1$1').replace(/#.*$/, '')).join('\n');
 /** The top-level modules a program imports ("from pdf import load_pdf" and "import json, re" give pdf, json, re). */

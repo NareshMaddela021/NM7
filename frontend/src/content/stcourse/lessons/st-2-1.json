@@ -1,0 +1,822 @@
+{
+ "lesson": "st-2-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Marks of a class grouped into bins 40-50, 50-60 and so on, each bin drawn as a row of # signs: the longest row is where most students scored."
+  },
+  "example": "Thirty students wrote a test. Reading thirty marks tells you little. Count how many scored in the 40s, the 50s, the 60s, draw each count as a bar, and in one look you see where most marks are and how far they spread.",
+  "name": "Histogram",
+  "definition": "A chart of one numeric variable: the values are grouped into equal-width bins, and each bin's count is drawn as a bar.",
+  "usedIn": "The first look at any numeric column: marks, salaries, delivery times, bill sizes, website load times, customer ages."
+ },
+ "questions": [
+  {
+   "id": "st-2-1-q1",
+   "display": "2.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Marks in bins of 10",
+   "prompt": "The input is one line: the marks of a class in a test, whole numbers from 0 to 99, separated by spaces.\nCount how many marks fall in each bin of width 10: 0-10, 10-20, and so on up to 90-100. A bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. Print all 10 bins in order, one per line, like 40-50: 3, even when a bin has 0 marks.",
+   "tests": [
+    {
+     "in": "45 72 38 91 66 72 55 49 83 60",
+     "out": "0-10: 0\n10-20: 0\n20-30: 0\n30-40: 1\n40-50: 2\n50-60: 1\n60-70: 2\n70-80: 2\n80-90: 1\n90-100: 1"
+    },
+    {
+     "in": "10 20 30 40 50 60 70 80 90 0",
+     "out": "0-10: 1\n10-20: 1\n20-30: 1\n30-40: 1\n40-50: 1\n50-60: 1\n60-70: 1\n70-80: 1\n80-90: 1\n90-100: 1"
+    },
+    {
+     "in": "99 99 99",
+     "out": "0-10: 0\n10-20: 0\n20-30: 0\n30-40: 0\n40-50: 0\n50-60: 0\n60-70: 0\n70-80: 0\n80-90: 0\n90-100: 3"
+    },
+    {
+     "in": "7",
+     "out": "0-10: 1\n10-20: 0\n20-30: 0\n30-40: 0\n40-50: 0\n50-60: 0\n60-70: 0\n70-80: 0\n80-90: 0\n90-100: 0"
+    },
+    {
+     "in": "35 41 48 52 57 59 63 64 68 71 76 88",
+     "out": "0-10: 0\n10-20: 0\n20-30: 0\n30-40: 1\n40-50: 2\n50-60: 3\n60-70: 3\n70-80: 2\n80-90: 1\n90-100: 0"
+    },
+    {
+     "in": "0 9 10 19 50 59 90 99",
+     "out": "0-10: 2\n10-20: 2\n20-30: 0\n30-40: 0\n40-50: 0\n50-60: 2\n60-70: 0\n70-80: 0\n80-90: 0\n90-100: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "45 and 49 go in 40-50, 72 and 72 in 70-80, and so on. Bins with no marks, like 0-10, still print 0."
+    },
+    {
+     "test": 1,
+     "why": "Each mark sits exactly on the start of a bin, so it goes in that bin: one mark per bin."
+    },
+    {
+     "test": 2,
+     "why": "All three 99s go in the last bin, 90-100. The other nine bins print 0."
+    }
+   ],
+   "hints": {
+    "idea": "m // 10 is the bin number: 45 // 10 = 4, so 45 is in bin 4, which is 40-50.",
+    "approach": "Keep a list of 10 counts, one per bin, all starting at 0. Add 1 to counts[m // 10] for every mark.",
+    "outline": "counts = [0] * 10; for m in marks: counts[m // 10] += 1; for k in range(10): print the bin k*10 to k*10+10 and counts[k]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks as whole numbers.",
+     "Make counts = [0] * 10.",
+     "For each mark, add 1 to counts[m // 10].",
+     "Loop k from 0 to 9 and print f\"{k * 10}-{k * 10 + 10}: {counts[k]}\"."
+    ],
+    "why": "Counting values per bin is the whole work of a histogram. The picture is only these counts drawn as bars. Time is one pass over the marks; memory is 10 counts."
+   },
+   "solution": {
+    "python": "marks = [int(x) for x in input().split()]\ncounts = [0] * 10\nfor m in marks:\n    counts[m // 10] += 1\nfor k in range(10):\n    print(f\"{k * 10}-{k * 10 + 10}: {counts[k]}\")\n"
+   },
+   "starter": {
+    "python": "marks = [int(x) for x in input().split()]\ncounts = [0] * 10\n# add 1 to the right bin for every mark\nfor k in range(10):\n    print(f\"{k * 10}-{k * 10 + 10}: {counts[k]}\")\n"
+   },
+   "mistake": {
+    "text": "Putting 50 in the 40-50 bin.",
+    "why": "Each bin starts at its low edge and stops just before its high edge, so 50 starts the 50-60 bin. m // 10 does this for you."
+   }
+  },
+  {
+   "id": "st-2-1-q2",
+   "display": "2.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Bars from counts",
+   "prompt": "A histogram draws each count as a bar. The first line is n. Each of the next n lines is a bin label and a count, like 40-50 3.\nPrint one line per bin, in the same order: the label, a space, a | and a space, then one # for each item in the bin, like 40-50 | ###. A bin with count 0 prints only its label and the |.",
+   "tests": [
+    {
+     "in": "4\n0-50 2\n50-100 5\n100-150 3\n150-200 1",
+     "out": "0-50 | ##\n50-100 | #####\n100-150 | ###\n150-200 | #"
+    },
+    {
+     "in": "3\n10-20 0\n20-30 4\n30-40 0",
+     "out": "10-20 | \n20-30 | ####\n30-40 | "
+    },
+    {
+     "in": "1\n60-70 7",
+     "out": "60-70 | #######"
+    },
+    {
+     "in": "5\nMon 3\nTue 6\nWed 2\nThu 6\nFri 1",
+     "out": "Mon | ###\nTue | ######\nWed | ##\nThu | ######\nFri | #"
+    },
+    {
+     "in": "2\n0-5 10\n5-10 1",
+     "out": "0-5 | ##########\n5-10 | #"
+    },
+    {
+     "in": "6\n40-45 1\n45-50 2\n50-55 4\n55-60 4\n60-65 2\n65-70 1",
+     "out": "40-45 | #\n45-50 | ##\n50-55 | ####\n55-60 | ####\n60-65 | ##\n65-70 | #"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each count becomes that many # signs: 2 gives ##, 5 gives #####."
+    },
+    {
+     "test": 1,
+     "why": "A count of 0 gives an empty bar: only the label and the | are printed."
+    },
+    {
+     "test": 2,
+     "why": "One bin with 7 items: a bar of 7 # signs."
+    }
+   ],
+   "hints": {
+    "idea": "\"#\" * 3 is \"###\": multiplying a string repeats it.",
+    "approach": "Read each line, split it into the label and the count, and print the label, | and \"#\" * count.",
+    "outline": "for each of n lines: label, count = input().split(); print(label, \"|\", \"#\" * int(count))."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()).",
+     "For each line, split it into label and count.",
+     "Turn the count into an int.",
+     "print(label, \"|\", \"#\" * int(count)); print puts one space between the parts."
+    ],
+    "why": "A text bar is the simplest chart: a longer bar means a bigger count, and you can see it at a glance. Time is one pass; memory is one line at a time."
+   },
+   "solution": {
+    "python": "n = int(input())\nfor _ in range(n):\n    label, count = input().split()\n    print(label, \"|\", \"#\" * int(count))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    label, count = input().split()\n    print(label, \"|\", count)\n"
+   },
+   "mistake": {
+    "text": "Printing the count as a number, like 40-50 | 3.",
+    "why": "That is a table, not a chart. The point of a histogram is that you see the size of each count as a length."
+   }
+  },
+  {
+   "id": "st-2-1-q3",
+   "display": "2.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which bin is it in?",
+   "prompt": "The first line is start and width, the first bin's start and every bin's width, like 0 10. The second line is some values (they may have decimals), each at least start.\nA bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. The bin of a value x starts at lo = start + width * int((x - start) // width). For each value, in the order given, print the value exactly as typed, a colon and its bin, like 72: 70-80.",
+   "tests": [
+    {
+     "in": "0 10\n72 45 50 99.5",
+     "out": "72: 70-80\n45: 40-50\n50: 50-60\n99.5: 90-100"
+    },
+    {
+     "in": "100 25\n100 124.9 125 180",
+     "out": "100: 100-125\n124.9: 100-125\n125: 125-150\n180: 175-200"
+    },
+    {
+     "in": "5 5\n5 9.99 10",
+     "out": "5: 5-10\n9.99: 5-10\n10: 10-15"
+    },
+    {
+     "in": "0 20\n0",
+     "out": "0: 0-20"
+    },
+    {
+     "in": "30 15\n44 45 46 89.5 90",
+     "out": "44: 30-45\n45: 45-60\n46: 45-60\n89.5: 75-90\n90: 90-105"
+    },
+    {
+     "in": "10 3\n10 12 13 15.5 21",
+     "out": "10: 10-13\n12: 10-13\n13: 13-16\n15.5: 13-16\n21: 19-22"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "72 is from 70 up to 80. 50 is exactly an edge, so it starts the 50-60 bin. 99.5 is still under 100."
+    },
+    {
+     "test": 1,
+     "why": "Bins start at 100 and are 25 wide: 100-125, 125-150, 150-175, 175-200. 124.9 is just under 125, 125 starts the next bin."
+    },
+    {
+     "test": 2,
+     "why": "Width 5 from 5: 9.99 is in 5-10, and 10 starts 10-15."
+    }
+   ],
+   "hints": {
+    "idea": "(x - start) // width counts how many whole bins fit before x.",
+    "approach": "That count times width, plus start, is where x's bin begins. The bin ends at lo + width.",
+    "outline": "start, width from line 1; for each part: x = float(part); lo = start + width * int((x - start) // width); print part, lo and lo + width."
+   },
+   "tutorial": {
+    "steps": [
+     "Read start and width as ints.",
+     "Loop over the parts of the second line, keeping the typed text.",
+     "x = float(part) so decimals work.",
+     "lo = start + width * int((x - start) // width).",
+     "Print f\"{part}: {lo}-{lo + width}\"."
+    ],
+    "why": "This one line of arithmetic is what every histogram tool does for each value. It works for any start and any width. Time is one step per value; memory is constant."
+   },
+   "solution": {
+    "python": "start, width = map(int, input().split())\nfor part in input().split():\n    x = float(part)\n    lo = start + width * int((x - start) // width)\n    print(f\"{part}: {lo}-{lo + width}\")\n"
+   },
+   "starter": {
+    "python": "start, width = map(int, input().split())\nfor part in input().split():\n    x = float(part)\n    lo = int(x)\n    print(f\"{part}: {lo}-{lo + width}\")\n"
+   },
+   "mistake": {
+    "text": "Using x // width without subtracting start first.",
+    "why": "With start 5 and width 5 that happens to work, but with start 30 and width 15, 44 // 15 * 15 = 30 is right while 50 // 15 * 15 = 45 is not a bin edge at all. Subtract start, then add it back."
+   }
+  },
+  {
+   "id": "st-2-1-q4",
+   "display": "2.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The tallest bar",
+   "prompt": "The input is one line: how many minutes late the college bus was each day, whole numbers from 0 up.\nUse bins of width 5 starting at 0: 0-5, 5-10, 10-15 and so on. A bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. Print Bins: and how many bins there are from 0-5 up to the bin of the biggest delay. Then print Tallest bar: the bin with the most days and its count, like Tallest bar: 5-10 (count 4). On a tie, print the lowest bin.",
+   "tests": [
+    {
+     "in": "3 7 8 12 6 9 2 21",
+     "out": "Bins: 5\nTallest bar: 5-10 (count 4)"
+    },
+    {
+     "in": "0 4 5 9",
+     "out": "Bins: 2\nTallest bar: 0-5 (count 2)"
+    },
+    {
+     "in": "10",
+     "out": "Bins: 3\nTallest bar: 10-15 (count 1)"
+    },
+    {
+     "in": "1 2 3 4 0 17 18",
+     "out": "Bins: 4\nTallest bar: 0-5 (count 5)"
+    },
+    {
+     "in": "14 11 12 3 13 26 10 5",
+     "out": "Bins: 6\nTallest bar: 10-15 (count 5)"
+    },
+    {
+     "in": "0 0 0 0",
+     "out": "Bins: 1\nTallest bar: 0-5 (count 4)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest delay, 21, is in 20-25, so there are 5 bins. 7, 8, 6 and 9 are in 5-10: 4 days, the tallest bar."
+    },
+    {
+     "test": 1,
+     "why": "0 and 4 are in 0-5, 5 and 9 in 5-10: a tie at 2, so the lower bin, 0-5, wins."
+    },
+    {
+     "test": 2,
+     "why": "One day, 10 minutes late: bins 0-5, 5-10 and 10-15, and only 10-15 has a day."
+    }
+   ],
+   "hints": {
+    "idea": "The tallest bar is the bin with the biggest count, like the modal class in 1.1.",
+    "approach": "Count with d // 5 as the bin number. counts.index(max(counts)) gives the first, so lowest, biggest bin.",
+    "outline": "nbins = max(delays) // 5 + 1; counts = [0] * nbins; count; best = counts.index(max(counts)); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the delays.",
+     "nbins = max(delays) // 5 + 1: the bin of the biggest delay, plus one.",
+     "counts = [0] * nbins, then counts[d // 5] += 1 for every delay.",
+     "best = counts.index(max(counts)): index() finds the first match, so ties go to the lowest bin.",
+     "Print Bins: and the Tallest bar line with best * 5 and best * 5 + 5."
+    ],
+    "why": "The tallest bar shows where most values sit: on most days the bus is 5 to 10 minutes late. Time is one pass over the days plus one over the bins; memory is one count per bin."
+   },
+   "solution": {
+    "python": "delays = [int(x) for x in input().split()]\nnbins = max(delays) // 5 + 1\ncounts = [0] * nbins\nfor d in delays:\n    counts[d // 5] += 1\nbest = counts.index(max(counts))\nprint(\"Bins:\", nbins)\nprint(f\"Tallest bar: {best * 5}-{best * 5 + 5} (count {counts[best]})\")\n"
+   },
+   "starter": {
+    "python": "delays = [int(x) for x in input().split()]\nnbins = max(delays) // 5 + 1\nprint(\"Bins:\", nbins)\nprint(f\"Tallest bar: 0-5 (count {len(delays)})\")\n"
+   },
+   "mistake": {
+    "text": "Taking the most common single delay (the mode) instead of the busiest bin.",
+    "why": "7, 8, 6 and 9 are all different, so no single value is common, but together they make the 5-10 bar the tallest. A histogram groups nearby values."
+   }
+  },
+  {
+   "id": "st-2-1-q5",
+   "display": "2.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A histogram of canteen bills",
+   "prompt": "The first line is start and width, like 0 50. The second line is the canteen bills of one day in rupees (they may have paise), each at least start.\nA bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. The bin of a value x starts at lo = start + width * int((x - start) // width). Print every bin from the one at start up to the bin of the biggest bill, including empty bins in between, one per line, like 50-100 | ####: the bin, a space, a |, a space and one # per bill.",
+   "tests": [
+    {
+     "in": "0 50\n60 45 80 45 120 70 45 90 65 80",
+     "out": "0-50 | ###\n50-100 | ######\n100-150 | #"
+    },
+    {
+     "in": "0 50\n30 40 210",
+     "out": "0-50 | ##\n50-100 | \n100-150 | \n150-200 | \n200-250 | #"
+    },
+    {
+     "in": "20 20\n25",
+     "out": "20-40 | #"
+    },
+    {
+     "in": "0 25\n10 30 35 60 62 70 74 99.5 100",
+     "out": "0-25 | #\n25-50 | ##\n50-75 | ####\n75-100 | #\n100-125 | #"
+    },
+    {
+     "in": "100 10\n100 105 109.5 110 140",
+     "out": "100-110 | ###\n110-120 | #\n120-130 | \n130-140 | \n140-150 | #"
+    },
+    {
+     "in": "0 100\n45 55.5 150 260 380",
+     "out": "0-100 | ##\n100-200 | #\n200-300 | #\n300-400 | #"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "45 three times is in 0-50; 60 to 90 (6 bills) in 50-100; 120 in 100-150. Three bars."
+    },
+    {
+     "test": 1,
+     "why": "The biggest bill, 210, is in 200-250, so five bins print. 50-100, 100-150 and 150-200 are empty but still shown."
+    },
+    {
+     "test": 2,
+     "why": "Bins start at 20 and are 20 wide: 25 is in 20-40, the only bin."
+    }
+   ],
+   "hints": {
+    "idea": "Count per bin, then print every bin from the first to the last, even empty ones.",
+    "approach": "The number of bins is the bin number of the biggest bill, plus one. Use a list of counts indexed by bin number.",
+    "outline": "nbins = int((max - start) // width) + 1; counts[int((b - start) // width)] += 1; for k in range(nbins): lo = start + k * width; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read start, width and the bills.",
+     "nbins = int((max(bills) - start) // width) + 1.",
+     "counts = [0] * nbins; for each bill add 1 to counts[int((b - start) // width)].",
+     "For k in range(nbins), lo = start + k * width; print the bin, | and \"#\" * counts[k]."
+    ],
+    "why": "An empty bin is information: nobody spent between 50 and 200. Leaving it out would squeeze the bars together and hide the gap. Time is one pass over the bills and one over the bins; memory is one count per bin."
+   },
+   "solution": {
+    "python": "start, width = map(int, input().split())\nbills = [float(x) for x in input().split()]\nnbins = int((max(bills) - start) // width) + 1\ncounts = [0] * nbins\nfor b in bills:\n    counts[int((b - start) // width)] += 1\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width}\", \"|\", \"#\" * counts[k])\n"
+   },
+   "starter": {
+    "python": "start, width = map(int, input().split())\nbills = [float(x) for x in input().split()]\ncounts = {}\nfor b in bills:\n    lo = start + width * int((b - start) // width)\n    counts[lo] = counts.get(lo, 0) + 1\nfor lo in sorted(counts):\n    print(f\"{lo}-{lo + width}\", \"|\", \"#\" * counts[lo])\n"
+   },
+   "mistake": {
+    "text": "Looping only over the bins that have bills (the keys of a dict).",
+    "why": "Empty bins disappear, so 30 40 210 would look like two bars side by side, with no gap. Loop over every bin number."
+   }
+  },
+  {
+   "id": "st-2-1-q6",
+   "display": "2.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose the number of bins",
+   "prompt": "Some tools ask for the number of bins k, not the width. The first line is k. The second line is hostel room electricity units for a month (not all equal).\nwidth = (max - min) / k, and bin i (from 0) goes from min + i * width to min + (i + 1) * width. A value x goes in bin int((x - min) / width), except the biggest value, which would get bin k: put it in the last bin, k - 1. Print one line per bin like 40.0-52.5 | ###, the edges with exactly 1 decimal (f\"{x:.1f}\").",
+   "tests": [
+    {
+     "in": "4\n40 45 52 60 61 65 70 80",
+     "out": "40.0-50.0 | ##\n50.0-60.0 | #\n60.0-70.0 | ###\n70.0-80.0 | ##"
+    },
+    {
+     "in": "2\n10 20",
+     "out": "10.0-15.0 | #\n15.0-20.0 | #"
+    },
+    {
+     "in": "3\n5 6 7 8 9 10 11",
+     "out": "5.0-7.0 | ##\n7.0-9.0 | ##\n9.0-11.0 | ###"
+    },
+    {
+     "in": "5\n100 101 102 103 150",
+     "out": "100.0-110.0 | ####\n110.0-120.0 | \n120.0-130.0 | \n130.0-140.0 | \n140.0-150.0 | #"
+    },
+    {
+     "in": "1\n12 30 18",
+     "out": "12.0-30.0 | ###"
+    },
+    {
+     "in": "4\n0 2.5 2.5 5 7.5 10 10",
+     "out": "0.0-2.5 | #\n2.5-5.0 | ##\n5.0-7.5 | #\n7.5-10.0 | ###"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "min 40, max 80, so width 40 / 4 = 10: 40-50, 50-60, 60-70, 70-80. 80 is the biggest, so it goes in the last bin."
+    },
+    {
+     "test": 1,
+     "why": "Width 5. 10 is in the first bin; 20 would be bin 2, but it is the biggest, so it goes in the last bin, 15.0-20.0."
+    },
+    {
+     "test": 2,
+     "why": "Width 6 / 3 = 2. 5 and 6 in the first bin, 7 and 8 in the second, 9, 10 and 11 in the last."
+    }
+   ],
+   "hints": {
+    "idea": "Fixing k fixes the width: (max - min) / k. The only odd case is the maximum itself.",
+    "approach": "int((x - min) / width) gives the bin; min(..., k - 1) pulls the maximum into the last bin.",
+    "outline": "width = (max - min) / k; i = min(int((u - low) / width), k - 1); counts[i] += 1; print each bin's edges with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and the units.",
+     "low, high = min, max; width = (high - low) / k.",
+     "For each value, i = min(int((u - low) / width), k - 1); add 1 to counts[i].",
+     "For each bin, a = low + i * width; print a and a + width with :.1f, then the bar."
+    ],
+    "why": "Spreadsheet and plotting tools work this way: you pick how many bars, they work out the width. The last bin must include the maximum, or the biggest value is lost. Time is one pass; memory is k counts."
+   },
+   "solution": {
+    "python": "k = int(input())\nunits = [float(x) for x in input().split()]\nlow, high = min(units), max(units)\nwidth = (high - low) / k\ncounts = [0] * k\nfor u in units:\n    i = min(int((u - low) / width), k - 1)\n    counts[i] += 1\nfor i in range(k):\n    a = low + i * width\n    print(f\"{a:.1f}-{a + width:.1f}\", \"|\", \"#\" * counts[i])\n"
+   },
+   "starter": {
+    "python": "k = int(input())\nunits = [float(x) for x in input().split()]\nlow, high = min(units), max(units)\nwidth = (high - low) / k\ncounts = [0] * k\nfor u in units:\n    i = int((u - low) / width)\n    if i < k:\n        counts[i] += 1\nfor i in range(k):\n    a = low + i * width\n    print(f\"{a:.1f}-{a + width:.1f}\", \"|\", \"#\" * counts[i])\n"
+   },
+   "mistake": {
+    "text": "Letting the biggest value get bin number k.",
+    "why": "There is no bin k: it either crashes or the maximum is dropped, so the bars add up to one less than the data."
+   }
+  },
+  {
+   "id": "st-2-1-q7",
+   "display": "2.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Counts as percentages",
+   "prompt": "When two groups have different sizes, compare percentages, not counts. The first line is start and width. The second line is placement salaries in thousands per month, each at least start.\nA bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. The bin of a value x starts at lo = start + width * int((x - start) // width). For every bin from start up to the bin of the biggest salary, empty ones included, print a line like 20-30: 4 (40.0%), the count and its share of all salaries with exactly 1 decimal. Then print Total: and the number of salaries.",
+   "tests": [
+    {
+     "in": "20 10\n22 25 28 31 33 35 38 41 45 60",
+     "out": "20-30: 3 (30.0%)\n30-40: 4 (40.0%)\n40-50: 2 (20.0%)\n50-60: 0 (0.0%)\n60-70: 1 (10.0%)\nTotal: 10"
+    },
+    {
+     "in": "0 50\n10 20 30",
+     "out": "0-50: 3 (100.0%)\nTotal: 3"
+    },
+    {
+     "in": "20 5\n21 21 22 23 29 31",
+     "out": "20-25: 4 (66.7%)\n25-30: 1 (16.7%)\n30-35: 1 (16.7%)\nTotal: 6"
+    },
+    {
+     "in": "10 10\n15",
+     "out": "10-20: 1 (100.0%)\nTotal: 1"
+    },
+    {
+     "in": "25 25\n26 30 49 51 75 99 100",
+     "out": "25-50: 3 (42.9%)\n50-75: 1 (14.3%)\n75-100: 2 (28.6%)\n100-125: 1 (14.3%)\nTotal: 7"
+    },
+    {
+     "in": "0 30\n29.5 30 59.5 60 89.5 120",
+     "out": "0-30: 1 (16.7%)\n30-60: 2 (33.3%)\n60-90: 2 (33.3%)\n90-120: 0 (0.0%)\n120-150: 1 (16.7%)\nTotal: 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 salaries: 3 in 20-30 is 30.0%, 4 in 30-40 is 40.0%. 50-60 is empty, 0.0%, and 60 starts 60-70."
+    },
+    {
+     "test": 1,
+     "why": "All 3 salaries are in 0-50: 100.0%."
+    },
+    {
+     "test": 2,
+     "why": "6 salaries: 4 in 20-25 is 66.666...%, printed 66.7%. 25-30 has 1 (16.7%), 30-35 has 1."
+    }
+   ],
+   "hints": {
+    "idea": "Share = count / total x 100.",
+    "approach": "Make the same counts as a histogram, then divide each by len(salaries).",
+    "outline": "count per bin; for each bin print count and 100 * count / n with :.1f and a % sign; print Total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read start, width and the salaries.",
+     "Count per bin from start to the bin of the maximum.",
+     "For each bin print f\"{lo}-{lo + width}: {c} ({100 * c / n:.1f}%)\".",
+     "Print Total: and n."
+    ],
+    "why": "A histogram of percentages (a relative frequency histogram) lets you compare a class of 30 with a class of 120 on the same scale. Time is one pass; memory is one count per bin."
+   },
+   "solution": {
+    "python": "start, width = map(int, input().split())\nsal = [float(x) for x in input().split()]\nnbins = int((max(sal) - start) // width) + 1\ncounts = [0] * nbins\nfor s in sal:\n    counts[int((s - start) // width)] += 1\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width}: {counts[k]} ({100 * counts[k] / len(sal):.1f}%)\")\nprint(\"Total:\", len(sal))\n"
+   },
+   "starter": {
+    "python": "start, width = map(int, input().split())\nsal = [float(x) for x in input().split()]\nnbins = int((max(sal) - start) // width) + 1\ncounts = [0] * nbins\nfor s in sal:\n    counts[int((s - start) // width)] += 1\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width}: {counts[k]} ({counts[k]:.1f}%)\")\nprint(\"Total:\", len(sal))\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of bins instead of the number of salaries.",
+    "why": "The shares must add up to 100% of the people, so divide by how many salaries there are."
+   }
+  },
+  {
+   "id": "st-2-1-q8",
+   "display": "2.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which way does the tail go?",
+   "prompt": "The first line is start and width. The second line is how many minutes students waited at the canteen counter, each at least start.\nPrint the histogram (every bin from start to the bin of the biggest wait, empty ones included) as lines like 0-5 | ###. A bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. Then print Mean: and Median: with exactly 2 decimals. Then the shape: if mean - median is more than 5% of the range (max - min), print Shape: long tail on the right; if median - mean is more than 5% of the range, print Shape: long tail on the left; else Shape: about symmetric.",
+   "tests": [
+    {
+     "in": "0 5\n2 3 3 4 6 7 8 12 25",
+     "out": "0-5 | ####\n5-10 | ###\n10-15 | #\n15-20 | \n20-25 | \n25-30 | #\nMean: 7.78\nMedian: 6.00\nShape: long tail on the right"
+    },
+    {
+     "in": "0 5\n1 6 7 8 11 12 13 14",
+     "out": "0-5 | #\n5-10 | ###\n10-15 | ####\nMean: 9.00\nMedian: 9.50\nShape: about symmetric"
+    },
+    {
+     "in": "10 10\n15 25 25 35",
+     "out": "10-20 | #\n20-30 | ##\n30-40 | #\nMean: 25.00\nMedian: 25.00\nShape: about symmetric"
+    },
+    {
+     "in": "0 10\n5",
+     "out": "0-10 | #\nMean: 5.00\nMedian: 5.00\nShape: about symmetric"
+    },
+    {
+     "in": "0 2\n1 1 2 2 2 3 3 3 3 4 9 11",
+     "out": "0-2 | ##\n2-4 | #######\n4-6 | #\n6-8 | \n8-10 | #\n10-12 | #\nMean: 3.67\nMedian: 3.00\nShape: long tail on the right"
+    },
+    {
+     "in": "50 10\n55 72 88 89 91 92 94 96",
+     "out": "50-60 | #\n60-70 | \n70-80 | #\n80-90 | ##\n90-100 | ####\nMean: 84.62\nMedian: 90.00\nShape: long tail on the left"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Most waits are under 10, and 25 sits far out on the right. Mean 7.78 is above median 6.00 by 1.78, more than 5% of the range 23 (1.15): a tail on the right."
+    },
+    {
+     "test": 1,
+     "why": "Waits from 1 to 14 with the 1 alone on the left: mean 9.00, median 9.50. The gap 0.50 is not more than 5% of 13 (0.65), so about symmetric."
+    },
+    {
+     "test": 2,
+     "why": "15, 25, 25, 35: one bar each side of the middle. Mean and median are both 25: about symmetric."
+    }
+   ],
+   "hints": {
+    "idea": "A long tail on the right pulls the mean above the median (1.1); a tail on the left pulls it below.",
+    "approach": "Draw the histogram as before, then compare mean - median with 5% of max - min, both ways.",
+    "outline": "histogram; mean, median from statistics; gap = 0.05 * (max - min); right if mean - median > gap, left if median - mean > gap, else symmetric."
+   },
+   "tutorial": {
+    "steps": [
+     "Count and print the histogram, empty bins included.",
+     "mean = statistics.mean(w), median = statistics.median(w); print both.",
+     "gap = 0.05 * (max(w) - min(w)).",
+     "Compare mean - median and median - mean with gap and print the shape."
+    ],
+    "why": "Analysts look at the shape first: a long right tail (waits, salaries, bills) tells you to report the median. The numbers confirm what the bars show. Time is one pass plus the sort inside median(); memory is the list."
+   },
+   "solution": {
+    "python": "import statistics\n\nstart, width = map(int, input().split())\nw = [float(x) for x in input().split()]\nnbins = int((max(w) - start) // width) + 1\ncounts = [0] * nbins\nfor x in w:\n    counts[int((x - start) // width)] += 1\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width}\", \"|\", \"#\" * counts[k])\nmean = statistics.mean(w)\nmedian = statistics.median(w)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"Median: {median:.2f}\")\ngap = 0.05 * (max(w) - min(w))\nif mean - median > gap:\n    print(\"Shape: long tail on the right\")\nelif median - mean > gap:\n    print(\"Shape: long tail on the left\")\nelse:\n    print(\"Shape: about symmetric\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nstart, width = map(int, input().split())\nw = [float(x) for x in input().split()]\nnbins = int((max(w) - start) // width) + 1\ncounts = [0] * nbins\nfor x in w:\n    counts[int((x - start) // width)] += 1\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width}\", \"|\", \"#\" * counts[k])\nprint(f\"Mean: {statistics.mean(w):.2f}\")\nprint(f\"Median: {statistics.median(w):.2f}\")\nprint(\"Shape: about symmetric\")\n"
+   },
+   "mistake": {
+    "text": "Calling the shape by where the tallest bar is: tall bars on the left means a left tail.",
+    "why": "It is the other way round. Tall bars on the left with a few values stretching right is a long tail on the right. The tail is where the few far values are."
+   }
+  },
+  {
+   "id": "st-2-1-q9",
+   "display": "2.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Standing bars",
+   "prompt": "Draw the histogram with bars standing up. The first line is start and width; the second line is marks, each at least start.\nA bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. Count every bin from start to the bin of the biggest mark, empty ones included. Let top be the biggest count. Print top rows, from level top down to level 1: in each row, one character per bin, # if that bin's count is at least the level, else a dot, with one space between characters. Then print Bins: and the start of every bin, separated by spaces.",
+   "tests": [
+    {
+     "in": "40 10\n45 52 58 61 63 67 72 75 91",
+     "out": ". . # . . .\n. # # # . .\n# # # # . #\nBins: 40 50 60 70 80 90"
+    },
+    {
+     "in": "0 25\n10 80",
+     "out": "# . . #\nBins: 0 25 50 75"
+    },
+    {
+     "in": "50 5\n52",
+     "out": "#\nBins: 50"
+    },
+    {
+     "in": "0 10\n5 15 15 25 25 25 35 35 45",
+     "out": ". . # . .\n. # # # .\n# # # # #\nBins: 0 10 20 30 40"
+    },
+    {
+     "in": "60 20\n61 62 63 64 99.5",
+     "out": "# .\n# .\n# .\n# #\nBins: 60 80"
+    },
+    {
+     "in": "30 10\n35 35 35 65 65",
+     "out": "# . . .\n# . . #\n# . . #\nBins: 30 40 50 60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts 1, 2, 3, 2, 0, 1 for bins 40 to 90. The tallest is 3, so 3 rows: row 3 has only 60-70, row 1 has every bin with a mark."
+    },
+    {
+     "test": 1,
+     "why": "10 is in 0-25 and 80 in 75-100; 25-50 and 50-75 are empty. One row: # . . #."
+    },
+    {
+     "test": 2,
+     "why": "One mark: one bin, one row, a single #."
+    }
+   ],
+   "hints": {
+    "idea": "Row by row from the top: a bin shows # in a row when its bar reaches that high.",
+    "approach": "Count as before. Loop level from max(counts) down to 1, and build each row with a # or a dot per bin.",
+    "outline": "for level in range(max(counts), 0, -1): print(\" \".join(\"#\" if c >= level else \".\" for c in counts)); then the Bins line."
+   },
+   "tutorial": {
+    "steps": [
+     "Count per bin from start to the bin of the maximum.",
+     "top = max(counts).",
+     "For level in range(top, 0, -1), print the bins as # (count >= level) or ., joined by spaces.",
+     "Print Bins: and start + k * width for every k."
+    ],
+    "why": "This is how a histogram looks in a report: bars standing on a line. Printing goes top to bottom, so you must think from the tallest level down. Time is bins x top; memory is one count per bin."
+   },
+   "solution": {
+    "python": "start, width = map(int, input().split())\nmarks = [float(x) for x in input().split()]\nnbins = int((max(marks) - start) // width) + 1\ncounts = [0] * nbins\nfor m in marks:\n    counts[int((m - start) // width)] += 1\nfor level in range(max(counts), 0, -1):\n    print(\" \".join(\"#\" if c >= level else \".\" for c in counts))\nprint(\"Bins:\", \" \".join(str(start + k * width) for k in range(nbins)))\n"
+   },
+   "starter": {
+    "python": "start, width = map(int, input().split())\nmarks = [float(x) for x in input().split()]\nnbins = int((max(marks) - start) // width) + 1\ncounts = [0] * nbins\nfor m in marks:\n    counts[int((m - start) // width)] += 1\nfor level in range(1, max(counts) + 1):\n    print(\" \".join(\"#\" if c >= level else \".\" for c in counts))\nprint(\"Bins:\", \" \".join(str(start + k * width) for k in range(nbins)))\n"
+   },
+   "mistake": {
+    "text": "Looping the levels from 1 up to the top.",
+    "why": "The rows come out upside down: the bars hang from the ceiling. The first row printed is the top of the picture, so start at the biggest level."
+   }
+  },
+  {
+   "id": "st-2-1-q10",
+   "display": "2.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two sections side by side",
+   "prompt": "Compare the marks of sections A and B on the same bins. Line 1 is start and width; line 2 is section A's marks; line 3 is section B's. Every mark is at least start.\nA bin lo-hi holds every value from lo up to, but not including, hi: with width 10, 40 and 49.5 go in 40-50, but 50 goes in 50-60. Use every bin from start to the bin of the biggest mark in either section. Let L be the length of the longest bin label (like 90-100) and wa the biggest count in A. Print one line per bin: the label padded to L, then | A, a space, A's bar padded with spaces to wa, then | B, a space and B's bar, like 40-50 | A ##  | B #. Last, print Tallest: A and A's tallest bin, then B and B's, like Tallest: A 60-70, B 70-80 (the lowest bin on a tie).",
+   "tests": [
+    {
+     "in": "40 10\n45 52 58 61 63 67 72\n55 68 71 74 77 85 92 95",
+     "out": "40-50  | A #   | B \n50-60  | A ##  | B #\n60-70  | A ### | B #\n70-80  | A #   | B ###\n80-90  | A     | B #\n90-100 | A     | B ##\nTallest: A 60-70, B 70-80"
+    },
+    {
+     "in": "0 50\n10 20 30\n60 70",
+     "out": "0-50   | A ### | B \n50-100 | A     | B ##\nTallest: A 0-50, B 50-100"
+    },
+    {
+     "in": "80 10\n85\n95",
+     "out": "80-90  | A # | B \n90-100 | A   | B #\nTallest: A 80-90, B 90-100"
+    },
+    {
+     "in": "0 20\n5 15 25 35 45 55\n10 10 10 10",
+     "out": "0-20  | A ## | B ####\n20-40 | A ## | B \n40-60 | A ## | B \nTallest: A 0-20, B 0-20"
+    },
+    {
+     "in": "50 25\n55 60 65 120\n99.5 100 101 102",
+     "out": "50-75   | A ### | B \n75-100  | A     | B #\n100-125 | A #   | B ###\nTallest: A 50-75, B 100-125"
+    },
+    {
+     "in": "90 5\n91 92\n93 94",
+     "out": "90-95 | A ## | B ##\nTallest: A 90-95, B 90-95"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Labels 40-50 to 90-100, so L is 6 and shorter labels get a space. A's tallest count is 3 (60-70), so A's bars are padded to 3. B is tallest in 70-80."
+    },
+    {
+     "test": 1,
+     "why": "Bins 0-50 and 50-100. A has 3 in the first, B has 2 in the second. wa is 3, so A's empty bar is 3 spaces."
+    },
+    {
+     "test": 2,
+     "why": "A has 85 in 80-90, B has 95 in 90-100. Each section is tallest in its own bin."
+    }
+   ],
+   "hints": {
+    "idea": "Same bins for both sections, so the bars line up and you can compare them row by row.",
+    "approach": "Find the bins from the biggest mark of a + b. Count each section with one helper. Pad with f-strings: f\"{text:<{n}}\" fills to n characters.",
+    "outline": "nbins from max(a + b); ca, cb = count(a), count(b); L = longest label; wa = max(ca); print each row with :<L and :<wa; Tallest from index(max())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read start, width and both lines.",
+     "nbins = int((max(a + b) - start) // width) + 1; count each section with the same bins.",
+     "labels for every bin; L = max(len(label)); wa = max(ca).",
+     "For each bin print f\"{label:<{L}} | A {bar_a:<{wa}} | B {bar_b}\".",
+     "Print Tallest: with labels[ca.index(max(ca))] and the same for B."
+    ],
+    "why": "Comparing two groups only works on the same bins: different bins make the bars mean different things. Padding keeps the columns straight so the eye can compare. Time is one pass over both sections; memory is two lists of counts."
+   },
+   "solution": {
+    "python": "start, width = map(int, input().split())\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nnbins = int((max(a + b) - start) // width) + 1\n\n\ndef count(marks):\n    c = [0] * nbins\n    for m in marks:\n        c[int((m - start) // width)] += 1\n    return c\n\n\nca, cb = count(a), count(b)\nlabels = [f\"{start + k * width}-{start + k * width + width}\" for k in range(nbins)]\nL = max(len(s) for s in labels)\nwa = max(ca)\nfor k in range(nbins):\n    print(f\"{labels[k]:<{L}} | A {'#' * ca[k]:<{wa}} | B {'#' * cb[k]}\")\nprint(f\"Tallest: A {labels[ca.index(max(ca))]}, B {labels[cb.index(max(cb))]}\")\n"
+   },
+   "starter": {
+    "python": "start, width = map(int, input().split())\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nnbins = int((max(a + b) - start) // width) + 1\n\n\ndef count(marks):\n    c = [0] * nbins\n    for m in marks:\n        c[int((m - start) // width)] += 1\n    return c\n\n\nca, cb = count(a), count(b)\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width} | A {'#' * ca[k]} | B {'#' * cb[k]}\")\n"
+   },
+   "mistake": {
+    "text": "Making each section's bins from its own maximum.",
+    "why": "Then the sections have different numbers of rows and a row means different marks in each. Both must use the bins of the combined data."
+   }
+  },
+  {
+   "id": "st-2-1-q11",
+   "display": "Assignment 2.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Placement salary report with a histogram",
+   "prompt": "Write a placement report that joins 1.1 to 1.4 with the histogram (2.1). Line 1 is the bin width; line 2 is the monthly salaries in thousands (whole numbers).\nPrint, in order: Count: n. Mean:, Median: and SD: (statistics.pstdev, the population sd) with exactly 2 decimals. Q1 and Q3 come from statistics.quantiles(salaries, n=4, method=\"inclusive\"); a salary is an outlier if it is below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR. Print Outliers: and the outliers from small to big separated by spaces, or Outliers: none. Print Typical: median if there is an outlier, else Typical: mean. Then the histogram: bins start at width x (min // width) and run up to the bin of the biggest salary, empty ones included, each line like 20-30 | ###. A bin lo-hi holds lo up to, but not including, hi.",
+   "tests": [
+    {
+     "in": "10\n25 28 30 27 26 29 32 35 41 90",
+     "out": "Count: 10\nMean: 36.30\nMedian: 29.50\nSD: 18.46\nOutliers: 90\nTypical: median\n20-30 | #####\n30-40 | ###\n40-50 | #\n50-60 | \n60-70 | \n70-80 | \n80-90 | \n90-100 | #"
+    },
+    {
+     "in": "5\n20 22 24 26 28 30",
+     "out": "Count: 6\nMean: 25.00\nMedian: 25.00\nSD: 3.42\nOutliers: none\nTypical: mean\n20-25 | ###\n25-30 | ##\n30-35 | #"
+    },
+    {
+     "in": "10\n42 45 48 51 55",
+     "out": "Count: 5\nMean: 48.20\nMedian: 48.00\nSD: 4.53\nOutliers: none\nTypical: mean\n40-50 | ###\n50-60 | ##"
+    },
+    {
+     "in": "20\n15 18 22 25 25 28 31 34 150 160",
+     "out": "Count: 10\nMean: 50.80\nMedian: 26.50\nSD: 52.42\nOutliers: 150 160\nTypical: median\n0-20 | ##\n20-40 | ######\n40-60 | \n60-80 | \n80-100 | \n100-120 | \n120-140 | \n140-160 | #\n160-180 | #"
+    },
+    {
+     "in": "4\n30 31",
+     "out": "Count: 2\nMean: 30.50\nMedian: 30.50\nSD: 0.50\nOutliers: none\nTypical: mean\n28-32 | ##"
+    },
+    {
+     "in": "10\n33 35 36 38 40 41 44 47 52 58 61",
+     "out": "Count: 11\nMean: 44.09\nMedian: 41.00\nSD: 8.97\nOutliers: none\nTypical: mean\n30-40 | ####\n40-50 | ####\n50-60 | ##\n60-70 | #"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1 27.25 and Q3 34.25 give fences 16.75 and 44.75, so 90 is an outlier: report the median. Bins start at 20; 50-60 to 80-90 are empty."
+    },
+    {
+     "test": 1,
+     "why": "Evenly spread salaries: no outliers, so the mean is typical. Bins start at 20 (5 x (20 // 5))."
+    },
+    {
+     "test": 2,
+     "why": "Five salaries in the 40s and 50s: no outliers. Bins start at 40 (10 x 4)."
+    }
+   ],
+   "hints": {
+    "idea": "Each part is a lesson you already know: averages (1.1), sd (1.2), quartiles (1.3), fences (1.4), bins (2.1).",
+    "approach": "Work out the numbers with the statistics module, then count bins starting at width * (min // width).",
+    "outline": "mean, median, pstdev; q1, _, q3 = quantiles(s, n=4, method=\"inclusive\"); fences; outliers; typical; start, nbins, counts; print bars."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the width and the salaries.",
+     "Print Count, Mean, Median and SD (pstdev) with :.2f.",
+     "q1, q2, q3 = statistics.quantiles(s, n=4, method=\"inclusive\"); fences at q1 - 1.5 * iqr and q3 + 1.5 * iqr.",
+     "Print the sorted outliers (or none) and Typical: median if any, else mean.",
+     "start = width * (min(s) // width); count per bin up to the bin of max(s); print every bar."
+    ],
+    "why": "A real report gives the numbers and the picture together. The histogram shows the long tail that the outlier check finds and that makes the median the honest typical salary. Time is a sort for the quartiles plus one pass; memory is the list and the counts."
+   },
+   "solution": {
+    "python": "import statistics\n\nwidth = int(input())\ns = [int(x) for x in input().split()]\nmean = statistics.mean(s)\nmedian = statistics.median(s)\nsd = statistics.pstdev(s)\nq1, q2, q3 = statistics.quantiles(s, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nout = sorted(x for x in s if x < low or x > high)\nprint(\"Count:\", len(s))\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"Median: {median:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(\"Outliers:\", \" \".join(map(str, out)) if out else \"none\")\nprint(\"Typical:\", \"median\" if out else \"mean\")\nstart = width * (min(s) // width)\nnbins = (max(s) - start) // width + 1\ncounts = [0] * nbins\nfor x in s:\n    counts[(x - start) // width] += 1\nfor k in range(nbins):\n    lo = start + k * width\n    print(f\"{lo}-{lo + width}\", \"|\", \"#\" * counts[k])\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nwidth = int(input())\ns = [int(x) for x in input().split()]\nprint(\"Count:\", len(s))\nprint(f\"Mean: {statistics.mean(s):.2f}\")\nprint(f\"Median: {statistics.median(s):.2f}\")\n# the sd, the outliers, the typical value and the histogram\n"
+   },
+   "mistake": {
+    "text": "Starting the bins at 0 for salaries in the 20s to 90s.",
+    "why": "You get empty bars 0-10 and 10-20 that only waste space. Start at the bin that holds the smallest salary: width * (min // width)."
+   }
+  }
+ ]
+}

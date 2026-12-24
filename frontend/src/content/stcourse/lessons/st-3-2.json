@@ -1,0 +1,824 @@
+{
+ "lesson": "st-3-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A two-way table of 100 students: rows hostel and day, columns pass and fail. Covering every row but hostel leaves 40 students, and 30 of them passed: P(pass | hostel) = 30/40."
+  },
+  "example": "70 of 100 students passed the exam. But of the 40 hostellers, 30 passed. Knowing a student stays in the hostel changes the chance of passing from 0.70 to 0.75.",
+  "name": "Conditional probability",
+  "definition": "The probability of A when we already know B happened, written P(A | B): the count of A and B together divided by the count of B.",
+  "usedIn": "Every 'by group' report: pass rate by section, click rate by device, default rate by income band, and checking whether two things are related or independent."
+ },
+ "questions": [
+  {
+   "id": "st-3-2-q1",
+   "display": "3.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pass rate among hostellers",
+   "prompt": "The first line is n. Each of the next n lines is a student: name, stay (hostel or day) and result (pass or fail), like Asha hostel pass.\nPrint P(pass | hostel): and the probability that a student passed, given that the student stays in the hostel: the hostellers who passed divided by all the hostellers. Print every probability with exactly 2 decimals (f\"{p:.2f}\"), like 0.25. If there are no hostellers, print P(pass | hostel): none.",
+   "tests": [
+    {
+     "in": "5\nAsha hostel pass\nRavi day fail\nPriya hostel fail\nKiran hostel pass\nDivya day pass",
+     "out": "P(pass | hostel): 0.67"
+    },
+    {
+     "in": "3\nAnil day pass\nMeena day fail\nRaju day pass",
+     "out": "P(pass | hostel): none"
+    },
+    {
+     "in": "4\nSita hostel pass\nVamsi hostel pass\nRekha day fail\nArjun day fail",
+     "out": "P(pass | hostel): 1.00"
+    },
+    {
+     "in": "1\nNaveen hostel fail",
+     "out": "P(pass | hostel): 0.00"
+    },
+    {
+     "in": "8\nHari hostel pass\nUma day pass\nTeja hostel fail\nRani hostel pass\nBala day fail\nJaya hostel pass\nMohan day pass\nLatha hostel fail",
+     "out": "P(pass | hostel): 0.60"
+    },
+    {
+     "in": "6\nPavan day pass\nSirisha hostel fail\nKavya day pass\nGopi hostel fail\nRaju hostel pass\nMeena day fail",
+     "out": "P(pass | hostel): 0.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 hostellers (Asha, Priya, Kiran); 2 of them passed: 2 / 3 = 0.67. Only the hostellers count."
+    },
+    {
+     "test": 1,
+     "why": "Nobody stays in the hostel, so there is no group to look at: none."
+    },
+    {
+     "test": 2,
+     "why": "Both hostellers passed: 2 / 2 = 1.00, even though half the class failed."
+    }
+   ],
+   "hints": {
+    "idea": "'Given hostel' means: look only at the hostellers. They are the new total.",
+    "approach": "Count the hostellers, and among them the ones who passed. Divide the second by the first.",
+    "outline": "loop: if stay == hostel: hostel += 1; if also pass: hostel_pass += 1. Then none or hostel_pass / hostel."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each student, if the stay is hostel, add 1 to hostel; if the result is also pass, add 1 to hostel_pass.",
+     "If hostel is 0, print the none line.",
+     "Else print hostel_pass / hostel with :.2f."
+    ],
+    "why": "A conditional probability shrinks the world to one group. The question is not 'how many passed' but 'how many of the hostellers passed'."
+   },
+   "solution": {
+    "python": "n = int(input())\nhostel = 0\nhostel_pass = 0\nfor _ in range(n):\n    name, stay, result = input().split()\n    if stay == \"hostel\":\n        hostel += 1\n        if result == \"pass\":\n            hostel_pass += 1\nif hostel == 0:\n    print(\"P(pass | hostel): none\")\nelse:\n    print(f\"P(pass | hostel): {hostel_pass / hostel:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nhostel_pass = 0\nfor _ in range(n):\n    name, stay, result = input().split()\n    if stay == \"hostel\" and result == \"pass\":\n        hostel_pass += 1\nprint(f\"P(pass | hostel): {hostel_pass / n:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by n, all the students.",
+    "why": "hostel_pass / n is P(hostel and pass), the share of the whole class who are hostellers and passed. Given hostel, divide by the hostellers only."
+   }
+  },
+  {
+   "id": "st-3-2-q2",
+   "display": "3.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the two-way table",
+   "prompt": "A two-way table counts data by two categories at once. The first line is n. Each of the next n lines is a student's branch and whether they got placed (yes or no), like CSE yes.\nPrint the header line branch yes no total, then one line per branch in alphabetical order with its counts, like CSE 3 1 4, then a last line Total with the column totals, like Total 5 3 8. Separate everything with single spaces.",
+   "tests": [
+    {
+     "in": "8\nCSE yes\nECE no\nCSE yes\nMech no\nECE yes\nCSE no\nMech yes\nCSE yes",
+     "out": "branch yes no total\nCSE 3 1 4\nECE 1 1 2\nMech 1 1 2\nTotal 5 3 8"
+    },
+    {
+     "in": "3\nIT yes\nIT yes\nIT yes",
+     "out": "branch yes no total\nIT 3 0 3\nTotal 3 0 3"
+    },
+    {
+     "in": "4\nMech no\nCSE no\nMech no\nCSE yes",
+     "out": "branch yes no total\nCSE 1 1 2\nMech 0 2 2\nTotal 1 3 4"
+    },
+    {
+     "in": "1\nAIML no",
+     "out": "branch yes no total\nAIML 0 1 1\nTotal 0 1 1"
+    },
+    {
+     "in": "9\nECE yes\nCSE yes\nAIML no\nECE no\nAIML yes\nCSE no\nECE yes\nCSE yes\nAIML no",
+     "out": "branch yes no total\nAIML 1 2 3\nCSE 2 1 3\nECE 2 1 3\nTotal 5 4 9"
+    },
+    {
+     "in": "5\nMech no\nMech no\nCivil yes\nMech yes\nCivil no",
+     "out": "branch yes no total\nCivil 1 1 2\nMech 1 2 3\nTotal 2 3 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE has 3 yes and 1 no, ECE 1 and 1, Mech 1 and 1. The column totals are 5 yes and 3 no, 8 students."
+    },
+    {
+     "test": 1,
+     "why": "One branch, all placed: IT 3 0 3, and the total is the same."
+    },
+    {
+     "test": 2,
+     "why": "Nobody from Mech got placed: Mech 0 2 2. A zero still prints."
+    }
+   ],
+   "hints": {
+    "idea": "Each row is a branch, each column a result; each cell counts the students with both.",
+    "approach": "A dict from branch to a small dict {\"yes\": 0, \"no\": 0}; add 1 to the right cell for every line.",
+    "outline": "table.setdefault(branch, {\"yes\": 0, \"no\": 0})[placed] += 1; print the header; loop over sorted(table); print the totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line, get the branch's row with setdefault and add 1 to row[placed].",
+     "Print the header line.",
+     "For each branch in sorted order print its yes, no and their sum; add to the column totals.",
+     "Print the Total line."
+    ],
+    "why": "Every conditional probability in this lesson is read off a table like this. Building it right is half the work."
+   },
+   "solution": {
+    "python": "n = int(input())\ntable = {}\nfor _ in range(n):\n    branch, placed = input().split()\n    row = table.setdefault(branch, {\"yes\": 0, \"no\": 0})\n    row[placed] += 1\nprint(\"branch yes no total\")\nyes = no = 0\nfor branch in sorted(table):\n    row = table[branch]\n    print(branch, row[\"yes\"], row[\"no\"], row[\"yes\"] + row[\"no\"])\n    yes += row[\"yes\"]\n    no += row[\"no\"]\nprint(\"Total\", yes, no, yes + no)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntable = {}\nfor _ in range(n):\n    branch, placed = input().split()\n    table[branch] = table.get(branch, 0) + 1\nprint(\"branch yes no total\")\nfor branch in sorted(table):\n    print(branch, table[branch])\n"
+   },
+   "mistake": {
+    "text": "Counting only students per branch, with no yes and no columns.",
+    "why": "That is a one-way count. A two-way table needs both categories, so each branch has a count for yes and a count for no."
+   }
+  },
+  {
+   "id": "st-3-2-q3",
+   "display": "3.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "From a table to a chance",
+   "prompt": "The exam cell gives a two-way table of counts. The first line is two whole numbers: hostellers who passed and hostellers who failed. The second line: day scholars who passed and day scholars who failed. Each row has at least one student.\nPrint P(pass | hostel):, P(pass | day): and P(pass): (for all students together), each with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "30 10\n40 20",
+     "out": "P(pass | hostel): 0.75\nP(pass | day): 0.67\nP(pass): 0.70"
+    },
+    {
+     "in": "5 5\n5 5",
+     "out": "P(pass | hostel): 0.50\nP(pass | day): 0.50\nP(pass): 0.50"
+    },
+    {
+     "in": "12 0\n3 9",
+     "out": "P(pass | hostel): 1.00\nP(pass | day): 0.25\nP(pass): 0.62"
+    },
+    {
+     "in": "1 0\n0 1",
+     "out": "P(pass | hostel): 1.00\nP(pass | day): 0.00\nP(pass): 0.50"
+    },
+    {
+     "in": "45 15\n28 12",
+     "out": "P(pass | hostel): 0.75\nP(pass | day): 0.70\nP(pass): 0.73"
+    },
+    {
+     "in": "8 32\n18 22",
+     "out": "P(pass | hostel): 0.20\nP(pass | day): 0.45\nP(pass): 0.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hostel row: 30 of 40 passed = 0.75. Day row: 40 of 60 = 0.67. All: 70 of 100 = 0.70."
+    },
+    {
+     "test": 1,
+     "why": "Every row is half and half, so all three are 0.50."
+    },
+    {
+     "test": 2,
+     "why": "All 12 hostellers passed (1.00), but only 3 of 12 day scholars (0.25). Overall 15 of 24 = 0.62 (0.625)."
+    }
+   ],
+   "hints": {
+    "idea": "Given hostel: use only the hostel row. Its total is hostel passed + hostel failed.",
+    "approach": "Divide a cell by its row total for each conditional probability, and the pass column total by the grand total for P(pass).",
+    "outline": "hp / (hp + hf); dp / (dp + df); (hp + dp) / (hp + hf + dp + df)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two rows.",
+     "P(pass | hostel) = hp / (hp + hf).",
+     "P(pass | day) = dp / (dp + df).",
+     "P(pass) = (hp + dp) / all four added.",
+     "Print the three with :.2f."
+    ],
+    "why": "Comparing P(pass | hostel) with P(pass | day) is how you see whether staying in the hostel goes with passing."
+   },
+   "solution": {
+    "python": "hp, hf = map(int, input().split())\ndp, df = map(int, input().split())\nprint(f\"P(pass | hostel): {hp / (hp + hf):.2f}\")\nprint(f\"P(pass | day): {dp / (dp + df):.2f}\")\nprint(f\"P(pass): {(hp + dp) / (hp + hf + dp + df):.2f}\")\n"
+   },
+   "starter": {
+    "python": "hp, hf = map(int, input().split())\ndp, df = map(int, input().split())\ntotal = hp + hf + dp + df\nprint(f\"P(pass | hostel): {hp / total:.2f}\")\nprint(f\"P(pass | day): {dp / total:.2f}\")\nprint(f\"P(pass): {(hp + dp) / total:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing every cell by the grand total.",
+    "why": "hp / total is P(hostel and pass). The condition 'given hostel' means only the hostel row is the total."
+   }
+  },
+  {
+   "id": "st-3-2-q4",
+   "display": "3.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "And versus given",
+   "prompt": "Ravi noted each day whether it rained and whether his bus was late. The first line is n. Each of the next n lines is two words, rain or dry, then late or ontime, like rain late.\nPrint P(rain and late): (days that were rainy and late, out of all days), then P(late | rain): (of the rainy days, the share that were late). Print every probability with exactly 2 decimals (f\"{p:.2f}\"), like 0.25. If there was no rainy day, print P(late | rain): none for the second line.",
+   "tests": [
+    {
+     "in": "6\nrain late\ndry ontime\nrain late\ndry late\nrain ontime\ndry ontime",
+     "out": "P(rain and late): 0.33\nP(late | rain): 0.67"
+    },
+    {
+     "in": "3\ndry late\ndry ontime\ndry late",
+     "out": "P(rain and late): 0.00\nP(late | rain): none"
+    },
+    {
+     "in": "4\nrain late\nrain late\ndry ontime\ndry ontime",
+     "out": "P(rain and late): 0.50\nP(late | rain): 1.00"
+    },
+    {
+     "in": "1\nrain ontime",
+     "out": "P(rain and late): 0.00\nP(late | rain): 0.00"
+    },
+    {
+     "in": "10\nrain late\ndry ontime\ndry ontime\nrain late\ndry late\nrain ontime\ndry ontime\nrain late\ndry ontime\ndry ontime",
+     "out": "P(rain and late): 0.30\nP(late | rain): 0.75"
+    },
+    {
+     "in": "5\nrain ontime\nrain late\nrain ontime\nrain ontime\ndry late",
+     "out": "P(rain and late): 0.20\nP(late | rain): 0.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 of the 6 days were rainy and late: 0.33. Of the 3 rainy days, 2 were late: 0.67."
+    },
+    {
+     "test": 1,
+     "why": "No rainy day: the 'and' event never happened (0.00) and 'given rain' has no days to look at."
+    },
+    {
+     "test": 2,
+     "why": "2 of 4 days were rainy and late (0.50), and both rainy days were late (1.00)."
+    }
+   ],
+   "hints": {
+    "idea": "Both use the same count (rainy and late days). Only the total changes: all days, or rainy days.",
+    "approach": "Count the rainy days and, among them, the late ones. Divide that count by n, then by the rainy days.",
+    "outline": "rain, both counters; print both / n; print both / rain, or none when rain is 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each day, if it rained add 1 to rain; if it was also late add 1 to both.",
+     "Print both / n for the 'and' line.",
+     "Print both / rain for the 'given' line, or none if rain is 0."
+    ],
+    "why": "'And' and 'given' sound alike but answer different questions: how common is a rainy late day, and how risky is a rainy day."
+   },
+   "solution": {
+    "python": "n = int(input())\nrain = both = 0\nfor _ in range(n):\n    weather, bus = input().split()\n    if weather == \"rain\":\n        rain += 1\n        if bus == \"late\":\n            both += 1\nprint(f\"P(rain and late): {both / n:.2f}\")\nprint(f\"P(late | rain): {both / rain:.2f}\" if rain else \"P(late | rain): none\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nboth = 0\nfor _ in range(n):\n    weather, bus = input().split()\n    if weather == \"rain\" and bus == \"late\":\n        both += 1\nprint(f\"P(rain and late): {both / n:.2f}\")\nprint(f\"P(late | rain): {both / n:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the same number for both lines.",
+    "why": "P(rain and late) divides by every day; P(late | rain) divides by rainy days only. With rain on 3 of 6 days, they differ by a factor of 2."
+   }
+  },
+  {
+   "id": "st-3-2-q5",
+   "display": "3.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Flip the condition",
+   "prompt": "The first line is n. Each of the next n lines is a student's branch and whether they got placed (yes or no), like ECE yes. The last line is one branch.\nPrint P(placed | branch) (of the students in that branch, the share placed) and then P(branch | placed) (of the placed students, the share from that branch), with the branch's name, like P(placed | CSE) = 3/4 = 0.75 and P(CSE | placed) = 3/5 = 0.60: the fraction, then the decimal with exactly 2 decimals. A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 3/8; a probability of 0 or 1 prints as 0 or 1. If a line would divide by 0, print none after the =, like P(placed | Civil) = none.",
+   "tests": [
+    {
+     "in": "8\nCSE yes\nECE no\nCSE yes\nMech no\nECE yes\nCSE no\nMech yes\nCSE yes\nCSE",
+     "out": "P(placed | CSE) = 3/4 = 0.75\nP(CSE | placed) = 3/5 = 0.60"
+    },
+    {
+     "in": "4\nIT yes\nCivil no\nIT no\nCivil no\nCivil",
+     "out": "P(placed | Civil) = 0 = 0.00\nP(Civil | placed) = 0 = 0.00"
+    },
+    {
+     "in": "3\nECE no\nECE no\nCSE no\nCSE",
+     "out": "P(placed | CSE) = 0 = 0.00\nP(CSE | placed) = none"
+    },
+    {
+     "in": "1\nAIML yes\nAIML",
+     "out": "P(placed | AIML) = 1 = 1.00\nP(AIML | placed) = 1 = 1.00"
+    },
+    {
+     "in": "10\nCSE yes\nCSE yes\nCSE yes\nCSE yes\nECE yes\nECE no\nMech no\nMech no\nCivil no\nCSE no\nCSE",
+     "out": "P(placed | CSE) = 4/5 = 0.80\nP(CSE | placed) = 4/5 = 0.80"
+    },
+    {
+     "in": "6\nIT yes\nAIML yes\nIT yes\nAIML no\nIT no\nAIML yes\nAIML",
+     "out": "P(placed | AIML) = 2/3 = 0.67\nP(AIML | placed) = 1/2 = 0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 CSE students, 3 placed: 3/4. 5 placed students, 3 from CSE: 3/5. Same top, different bottom."
+    },
+    {
+     "test": 1,
+     "why": "No Civil student was placed: P(placed | Civil) = 0. And 0 of the 1 placed student is Civil: 0 too."
+    },
+    {
+     "test": 2,
+     "why": "Nobody was placed, so P(CSE | placed) has nothing to divide by: none."
+    }
+   ],
+   "hints": {
+    "idea": "P(A | B) and P(B | A) share the same count (both happen) but divide by different groups.",
+    "approach": "Count three things: students in the branch, placed students, and placed students in the branch.",
+    "outline": "in_b, placed, both = three counts; P(placed | b) = both / in_b; P(b | placed) = both / placed; none when a bottom is 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n rows and the branch.",
+     "Count the students in the branch, the placed students and those who are both.",
+     "Write a small function that prints a label with Fraction(top, bottom), or none when bottom is 0.",
+     "Call it for P(placed | branch) with both / in_b and for P(branch | placed) with both / placed."
+    ],
+    "why": "Mixing these two up is one of the most common errors in reports: 'most placed students are from CSE' is not 'most CSE students get placed'."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nb = input().strip()\nin_b = sum(1 for br, p in rows if br == b)\nplaced = sum(1 for br, p in rows if p == \"yes\")\nboth = sum(1 for br, p in rows if br == b and p == \"yes\")\n\n\ndef show(label, top, bottom):\n    if bottom == 0:\n        print(f\"{label} = none\")\n    else:\n        p = Fraction(top, bottom)\n        print(f\"{label} = {p} = {float(p):.2f}\")\n\n\nshow(f\"P(placed | {b})\", both, in_b)\nshow(f\"P({b} | placed)\", both, placed)\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nb = input().strip()\nin_b = sum(1 for br, p in rows if br == b)\nboth = sum(1 for br, p in rows if br == b and p == \"yes\")\np = Fraction(both, in_b)\nprint(f\"P(placed | {b}) = {p} = {float(p):.2f}\")\nprint(f\"P({b} | placed) = {p} = {float(p):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Thinking P(placed | CSE) and P(CSE | placed) are the same number.",
+    "why": "They answer different questions. If CSE is a big branch, most placed students can be CSE even when only some CSE students are placed."
+   }
+  },
+  {
+   "id": "st-3-2-q6",
+   "display": "3.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Are they independent?",
+   "prompt": "Two events are independent when knowing one does not change the chance of the other: P(pass | hostel) = P(pass). The first line is two whole numbers: hostellers who passed and hostellers who failed. The second line: day scholars who passed and who failed. Each row has at least one student.\nUse Fraction so the test is exact. Print P(pass): and P(pass | hostel): as fractions (A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 3/8; a probability of 0 or 1 prints as 0 or 1.), then Independent if they are equal, else Not independent.",
+   "tests": [
+    {
+     "in": "30 10\n60 20",
+     "out": "P(pass): 3/4\nP(pass | hostel): 3/4\nIndependent"
+    },
+    {
+     "in": "30 10\n40 20",
+     "out": "P(pass): 7/10\nP(pass | hostel): 3/4\nNot independent"
+    },
+    {
+     "in": "5 5\n7 7",
+     "out": "P(pass): 1/2\nP(pass | hostel): 1/2\nIndependent"
+    },
+    {
+     "in": "1 2\n2 1",
+     "out": "P(pass): 1/2\nP(pass | hostel): 1/3\nNot independent"
+    },
+    {
+     "in": "12 8\n18 12",
+     "out": "P(pass): 3/5\nP(pass | hostel): 3/5\nIndependent"
+    },
+    {
+     "in": "20 10\n38 20",
+     "out": "P(pass): 29/44\nP(pass | hostel): 2/3\nNot independent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hostel: 30 of 40 = 3/4. All: 90 of 120 = 3/4. Equal, so staying in the hostel tells you nothing about passing."
+    },
+    {
+     "test": 1,
+     "why": "Hostel 3/4, all 7/10: not equal, so they are not independent."
+    },
+    {
+     "test": 2,
+     "why": "Both rows pass half the time: 1/2 and 1/2. Independent."
+    }
+   ],
+   "hints": {
+    "idea": "Independent means the condition changes nothing: P(A | B) is exactly P(A).",
+    "approach": "Work out both with Fraction from the counts, then compare with ==. Fractions compare exactly.",
+    "outline": "p_pass = Fraction(hp + dp, all); p_given = Fraction(hp, hp + hf); print both; == decides."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two rows.",
+     "p_pass = Fraction(hp + dp, hp + hf + dp + df).",
+     "p_given = Fraction(hp, hp + hf).",
+     "Print both, then Independent if p_pass == p_given else Not independent."
+    ],
+    "why": "Independence is the idea behind many later tests: does a new website design change the click rate, or is the rate the same as before?"
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nhp, hf = map(int, input().split())\ndp, df = map(int, input().split())\np_pass = Fraction(hp + dp, hp + hf + dp + df)\np_given = Fraction(hp, hp + hf)\nprint(\"P(pass):\", p_pass)\nprint(\"P(pass | hostel):\", p_given)\nprint(\"Independent\" if p_pass == p_given else \"Not independent\")\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\nhp, hf = map(int, input().split())\ndp, df = map(int, input().split())\np_pass = Fraction(hp + dp, hp + hf + dp + df)\np_given = Fraction(hp, hp + hf)\nprint(\"P(pass):\", p_pass)\nprint(\"P(pass | hostel):\", p_given)\nprint(\"Independent\" if round(float(p_pass), 1) == round(float(p_given), 1) else \"Not independent\")\n"
+   },
+   "mistake": {
+    "text": "Rounding both to one decimal before comparing.",
+    "why": "0.70 and 0.75 both round to 0.7, but they are not equal. Fractions compare exactly, with no rounding at all."
+   }
+  },
+  {
+   "id": "st-3-2-q7",
+   "display": "3.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pass rate by section",
+   "prompt": "The first line is n. Each of the next n lines is a student's section (a letter, like A) and result (pass or fail).\nFor each section, in alphabetical order, print a line like A: 3 of 4 passed, P(pass | A) = 75.0%: the passes, the students in the section, then the conditional probability as a percent with exactly 1 decimal (f\"{x:.1f}%\"). Last, print Best section: and the section with the highest P(pass | section) (the first in alphabetical order on a tie).",
+   "tests": [
+    {
+     "in": "7\nA pass\nB fail\nA pass\nC pass\nB pass\nA fail\nC pass",
+     "out": "A: 2 of 3 passed, P(pass | A) = 66.7%\nB: 1 of 2 passed, P(pass | B) = 50.0%\nC: 2 of 2 passed, P(pass | C) = 100.0%\nBest section: C"
+    },
+    {
+     "in": "4\nB pass\nA pass\nB fail\nA fail",
+     "out": "A: 1 of 2 passed, P(pass | A) = 50.0%\nB: 1 of 2 passed, P(pass | B) = 50.0%\nBest section: A"
+    },
+    {
+     "in": "3\nD fail\nD fail\nD pass",
+     "out": "D: 1 of 3 passed, P(pass | D) = 33.3%\nBest section: D"
+    },
+    {
+     "in": "1\nC pass",
+     "out": "C: 1 of 1 passed, P(pass | C) = 100.0%\nBest section: C"
+    },
+    {
+     "in": "9\nA fail\nB pass\nC pass\nA pass\nB pass\nC fail\nA fail\nB fail\nC pass",
+     "out": "A: 1 of 3 passed, P(pass | A) = 33.3%\nB: 2 of 3 passed, P(pass | B) = 66.7%\nC: 2 of 3 passed, P(pass | C) = 66.7%\nBest section: B"
+    },
+    {
+     "in": "6\nE pass\nF pass\nE pass\nF fail\nG fail\nG fail",
+     "out": "E: 2 of 2 passed, P(pass | E) = 100.0%\nF: 1 of 2 passed, P(pass | F) = 50.0%\nG: 0 of 2 passed, P(pass | G) = 0.0%\nBest section: E"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A: 2 of 3 (66.7%). B: 1 of 2 (50.0%). C: 2 of 2 (100.0%), the best."
+    },
+    {
+     "test": 1,
+     "why": "A and B both pass 1 of 2: a tie at 50.0%, so A, the first alphabetically."
+    },
+    {
+     "test": 2,
+     "why": "One section: D passes 1 of 3, 33.3%, and it is the best by default."
+    }
+   ],
+   "hints": {
+    "idea": "Each section is its own condition: P(pass | A) uses only section A's students.",
+    "approach": "A dict from section to [passes, students]. Then loop over the sections in sorted order.",
+    "outline": "setdefault(sec, [0, 0]); row[1] += 1; if pass: row[0] += 1; for sec in sorted(...): p = passed / total; keep the best with >."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and count, per section, the students and the passes.",
+     "Loop over sorted(sections).",
+     "p = passed / total for that section; print the line with p * 100 and :.1f%.",
+     "Keep the section with the biggest p, replacing only when it is strictly bigger.",
+     "Print Best section:."
+    ],
+    "why": "A dashboard 'by group' is a list of conditional probabilities, one per group. You will build this view again and again."
+   },
+   "solution": {
+    "python": "n = int(input())\nsections = {}\nfor _ in range(n):\n    sec, result = input().split()\n    row = sections.setdefault(sec, [0, 0])\n    row[1] += 1\n    if result == \"pass\":\n        row[0] += 1\nbest, best_p = None, -1\nfor sec in sorted(sections):\n    passed, total = sections[sec]\n    p = passed / total\n    print(f\"{sec}: {passed} of {total} passed, P(pass | {sec}) = {p * 100:.1f}%\")\n    if p > best_p:\n        best, best_p = sec, p\nprint(\"Best section:\", best)\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nsections = {}\npassed = 0\nfor _ in range(n):\n    sec, result = input().split()\n    sections[sec] = sections.get(sec, 0) + 1\n    if result == \"pass\":\n        passed += 1\nfor sec in sorted(sections):\n    p = passed / n\n    print(f\"{sec}: {passed} of {sections[sec]} passed, P(pass | {sec}) = {p * 100:.1f}%\")\nprint(\"Best section:\", sorted(sections)[0])\n"
+   },
+   "mistake": {
+    "text": "Dividing every section's passes by n.",
+    "why": "That is P(section and pass). A small section then looks bad just for being small. Divide by the section's own size."
+   }
+  },
+  {
+   "id": "st-3-2-q8",
+   "display": "3.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Close enough to independent",
+   "prompt": "Real data is never exactly independent, so the canteen uses a rule: tea and morning are roughly independent if abs(P(tea | morning) - P(tea)) <= 0.05. The first line is n. Each of the next n lines is an order: the time (morning or evening) and the drink (tea or coffee).\nPrint P(tea):, P(tea | morning): and Difference: (the abs difference), each with exactly 2 decimals, then Roughly independent or Related. Decide with the unrounded numbers. If there is no morning order, print only No morning orders.",
+   "tests": [
+    {
+     "in": "6\nmorning tea\nmorning tea\nevening coffee\nmorning coffee\nevening coffee\nevening tea",
+     "out": "P(tea): 0.50\nP(tea | morning): 0.67\nDifference: 0.17\nRelated"
+    },
+    {
+     "in": "8\nmorning tea\nevening tea\nmorning coffee\nevening coffee\nmorning tea\nevening tea\nmorning coffee\nevening coffee",
+     "out": "P(tea): 0.50\nP(tea | morning): 0.50\nDifference: 0.00\nRoughly independent"
+    },
+    {
+     "in": "3\nevening tea\nevening coffee\nevening tea",
+     "out": "No morning orders"
+    },
+    {
+     "in": "5\nmorning coffee\nmorning coffee\nevening tea\nevening tea\nevening tea",
+     "out": "P(tea): 0.60\nP(tea | morning): 0.00\nDifference: 0.60\nRelated"
+    },
+    {
+     "in": "10\nmorning tea\nmorning tea\nmorning tea\nmorning coffee\nevening tea\nevening tea\nevening coffee\nevening tea\nmorning coffee\nevening coffee",
+     "out": "P(tea): 0.60\nP(tea | morning): 0.60\nDifference: 0.00\nRoughly independent"
+    },
+    {
+     "in": "2\nmorning tea\nmorning tea",
+     "out": "P(tea): 1.00\nP(tea | morning): 1.00\nDifference: 0.00\nRoughly independent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea is 3 of 6 orders (0.50), but 2 of 3 morning orders (0.67). The gap, 0.17, is more than 0.05: related."
+    },
+    {
+     "test": 1,
+     "why": "Tea is half of all orders and half of the morning ones: difference 0.00, roughly independent."
+    },
+    {
+     "test": 2,
+     "why": "There is no morning order, so P(tea | morning) cannot be worked out."
+    }
+   ],
+   "hints": {
+    "idea": "Compare the chance of tea among morning orders with the chance of tea overall.",
+    "approach": "Keep the drinks of the morning orders in their own list; count tea there and in all orders.",
+    "outline": "morning = drinks where time is morning; none check; p_tea; p_given; diff = abs(...); print; <= 0.05 decides."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n orders as [time, drink].",
+     "morning = the drinks of morning orders; if it is empty print No morning orders.",
+     "p_tea = tea orders / n; p_given = morning.count(\"tea\") / len(morning).",
+     "diff = abs(p_given - p_tea); print the three with :.2f.",
+     "Print Roughly independent if diff <= 0.05 else Related."
+    ],
+    "why": "With real data an exact == almost never holds, so analysts set a tolerance. Later lessons on testing make this rule precise."
+   },
+   "solution": {
+    "python": "n = int(input())\norders = [input().split() for _ in range(n)]\nmorning = [d for t, d in orders if t == \"morning\"]\nif not morning:\n    print(\"No morning orders\")\nelse:\n    p_tea = sum(1 for t, d in orders if d == \"tea\") / n\n    p_given = morning.count(\"tea\") / len(morning)\n    diff = abs(p_given - p_tea)\n    print(f\"P(tea): {p_tea:.2f}\")\n    print(f\"P(tea | morning): {p_given:.2f}\")\n    print(f\"Difference: {diff:.2f}\")\n    print(\"Roughly independent\" if diff <= 0.05 else \"Related\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\norders = [input().split() for _ in range(n)]\nmorning = [d for t, d in orders if t == \"morning\"]\np_tea = sum(1 for t, d in orders if d == \"tea\") / n\np_given = morning.count(\"tea\") / len(morning)\ndiff = p_given - p_tea\nprint(f\"P(tea): {p_tea:.2f}\")\nprint(f\"P(tea | morning): {p_given:.2f}\")\nprint(f\"Difference: {diff:.2f}\")\nprint(\"Roughly independent\" if diff <= 0.05 else \"Related\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out abs().",
+    "why": "If morning orders have less tea than average, the difference is negative and always looks small. abs() checks both directions."
+   }
+  },
+  {
+   "id": "st-3-2-q9",
+   "display": "3.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken conditional",
+   "prompt": "Priya wrote a function for P(pass | group), but its numbers are wrong and it crashes. The starter is her program: fix it. The first line is n. Each of the next n lines is a student's stay (hostel or day) and result (pass or fail).\nPrint two lines: P(pass | hostel) = and P(pass | day) =, each as a fraction and then the decimal with exactly 2 decimals, like P(pass | hostel) = 2/3 = 0.67. A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 3/8; a probability of 0 or 1 prints as 0 or 1. If a group has no students, print none after the =, like P(pass | day) = none.",
+   "tests": [
+    {
+     "in": "5\nhostel pass\nday fail\nhostel fail\nhostel pass\nday pass",
+     "out": "P(pass | hostel) = 2/3 = 0.67\nP(pass | day) = 1/2 = 0.50"
+    },
+    {
+     "in": "3\nhostel pass\nhostel fail\nhostel pass",
+     "out": "P(pass | hostel) = 2/3 = 0.67\nP(pass | day) = none"
+    },
+    {
+     "in": "4\nday fail\nhostel pass\nday fail\nday pass",
+     "out": "P(pass | hostel) = 1 = 1.00\nP(pass | day) = 1/3 = 0.33"
+    },
+    {
+     "in": "1\nday pass",
+     "out": "P(pass | hostel) = none\nP(pass | day) = 1 = 1.00"
+    },
+    {
+     "in": "8\nhostel fail\nday pass\nhostel fail\nday pass\nhostel pass\nday fail\nhostel fail\nday pass",
+     "out": "P(pass | hostel) = 1/4 = 0.25\nP(pass | day) = 3/4 = 0.75"
+    },
+    {
+     "in": "6\nday fail\nday fail\nday fail\nhostel fail\nhostel fail\nday fail",
+     "out": "P(pass | hostel) = 0 = 0.00\nP(pass | day) = 0 = 0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 hostellers, 2 passed: 2/3. 2 day scholars, 1 passed: 1/2."
+    },
+    {
+     "test": 1,
+     "why": "Everybody stays in the hostel, so the day group is empty: none."
+    },
+    {
+     "test": 2,
+     "why": "One hosteller who passed: 1. Three day scholars, one passed: 1/3."
+    }
+   ],
+   "hints": {
+    "idea": "Two bugs: it divides by all the students, not the group, and an empty group has no answer at all.",
+    "approach": "First keep only the rows of the group. If there are none, return None. Else divide its passes by its size.",
+    "outline": "in_group = results of rows in the group; None if empty; Fraction(in_group.count(\"pass\"), len(in_group))."
+   },
+   "tutorial": {
+    "steps": [
+     "Inside the function, make in_group: the results of the rows whose stay is the group.",
+     "If in_group is empty, return None.",
+     "Return Fraction(in_group.count(\"pass\"), len(in_group)): the group's size is the total.",
+     "In the main loop print none for None, else the fraction and its decimal."
+    ],
+    "why": "A conditional probability is just an ordinary probability inside a smaller group. Filtering to the group first makes the right total impossible to miss."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\n\ndef p_pass_given(rows, group):\n    in_group = [r for s, r in rows if s == group]\n    if not in_group:\n        return None\n    return Fraction(in_group.count(\"pass\"), len(in_group))\n\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nfor group in [\"hostel\", \"day\"]:\n    p = p_pass_given(rows, group)\n    if p is None:\n        print(f\"P(pass | {group}) = none\")\n    else:\n        print(f\"P(pass | {group}) = {p} = {float(p):.2f}\")\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\n\ndef p_pass_given(rows, group):\n    hits = 0\n    for s, r in rows:\n        if s == group and r == \"pass\":\n            hits += 1\n    return Fraction(hits, len(rows))\n\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nfor group in [\"hostel\", \"day\"]:\n    p = p_pass_given(rows, group)\n    print(f\"P(pass | {group}) = {p} = {float(p):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Fixing only the crash with a try/except and leaving len(rows).",
+    "why": "The answer is still P(group and pass), not P(pass | group). Filter to the group first, then count inside it."
+   }
+  },
+  {
+   "id": "st-3-2-q10",
+   "display": "3.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Full two-way table report",
+   "prompt": "The first line is n. Each of the next n lines is two category values: a row label and a column label, like CSE yes or morning tea.\nRows and columns are each in alphabetical order. Print the header line: a single - and then the column labels. Then one line per row: the row label and, for each column, P(column | row) with exactly 2 decimals. Separate everything with single spaces. Last, check with exact Fractions whether every P(column | row) equals P(column) for all students. Print Independent: yes if so, else Independent: no.",
+   "tests": [
+    {
+     "in": "6\nCSE yes\nCSE no\nECE yes\nCSE yes\nECE no\nECE no",
+     "out": "- no yes\nCSE 0.33 0.67\nECE 0.67 0.33\nIndependent: no"
+    },
+    {
+     "in": "4\nmorning tea\nevening tea\nmorning coffee\nevening coffee",
+     "out": "- coffee tea\nevening 0.50 0.50\nmorning 0.50 0.50\nIndependent: yes"
+    },
+    {
+     "in": "5\nA pass\nB pass\nC fail\nA fail\nB pass",
+     "out": "- fail pass\nA 0.50 0.50\nB 0.00 1.00\nC 1.00 0.00\nIndependent: no"
+    },
+    {
+     "in": "2\nhostel pass\nhostel pass",
+     "out": "- pass\nhostel 1.00\nIndependent: yes"
+    },
+    {
+     "in": "8\nrain late\nrain late\ndry ontime\ndry late\nrain ontime\ndry ontime\nrain late\ndry ontime",
+     "out": "- late ontime\ndry 0.25 0.75\nrain 0.75 0.25\nIndependent: no"
+    },
+    {
+     "in": "6\nIT jee\nIT eamcet\nIT eamcet\nAIML jee\nAIML eamcet\nAIML eamcet",
+     "out": "- eamcet jee\nAIML 0.67 0.33\nIT 0.67 0.33\nIndependent: yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Of CSE, 1 of 3 says no and 2 say yes; of ECE, 2 no and 1 yes. Overall yes is 1/2, but CSE gives 2/3: not independent."
+    },
+    {
+     "test": 1,
+     "why": "Each time of day is half tea and half coffee, the same as overall: independent."
+    },
+    {
+     "test": 2,
+     "why": "A row with one student, C, still prints its probabilities: fail 1.00, pass 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "Each row's numbers are conditional probabilities: the row's counts divided by the row's own total.",
+    "approach": "Get the sorted row and column labels with sets. For each row keep that row's column values, then count each column in it.",
+    "outline": "rows, cols = sorted sets; header; for r: in_row = columns of r; p = Fraction(in_row.count(c), len(in_row)); compare with P(c); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the pairs; rows = sorted set of first labels; cols = sorted set of second labels.",
+     "Print - and the columns.",
+     "For each row, keep the column labels of that row's students in in_row.",
+     "For each column, p = Fraction(in_row.count(c), len(in_row)); add f\"{float(p):.2f}\"; if p differs from the column's overall share, it is not independent.",
+     "Print each row line, then the Independent line."
+    ],
+    "why": "A table of row percentages is the standard way to show how two categories relate. Reading across a row answers 'given this row, how likely is each column?'"
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nn = int(input())\npairs = [input().split() for _ in range(n)]\nrows = sorted({r for r, c in pairs})\ncols = sorted({c for r, c in pairs})\nprint(\"-\", \" \".join(cols))\nindependent = True\nfor r in rows:\n    in_row = [c for rr, c in pairs if rr == r]\n    parts = [r]\n    for c in cols:\n        p = Fraction(in_row.count(c), len(in_row))\n        parts.append(f\"{float(p):.2f}\")\n        if p != Fraction(sum(1 for rr, cc in pairs if cc == c), n):\n            independent = False\n    print(\" \".join(parts))\nprint(\"Independent:\", \"yes\" if independent else \"no\")\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\nn = int(input())\npairs = [input().split() for _ in range(n)]\nrows = sorted({r for r, c in pairs})\ncols = sorted({c for r, c in pairs})\nprint(\"-\", \" \".join(cols))\nfor r in rows:\n    parts = [r]\n    for c in cols:\n        both = sum(1 for rr, cc in pairs if rr == r and cc == c)\n        parts.append(f\"{both / n:.2f}\")\n    print(\" \".join(parts))\nprint(\"Independent: no\")\n"
+   },
+   "mistake": {
+    "text": "Dividing each cell by n.",
+    "why": "That gives P(row and column). Rows of different sizes then cannot be compared. Divide by the row's own total."
+   }
+  },
+  {
+   "id": "st-3-2-q11",
+   "display": "Assignment 3.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Placement report by CGPA",
+   "prompt": "The placement cell wants to know if CGPA and placement are related. It joins the median (1.1), probability (3.1) and conditional probability (3.2). The first line is n. Each of the next n lines is a student: name, branch, CGPA and placed (yes or no), like Asha CSE 8.4 yes. A high CGPA is 8.0 or more.\nPrint, in this order: Students: n. P(placed):. P(placed | high CGPA): and P(placed | low CGPA):. Then Median CGPA placed: and Median CGPA not placed:. Every number with exactly 2 decimals; print none for any group with no students. Then CGPA and placement: related if both conditional probabilities exist and differ by more than 0.05, else roughly independent. Last, one line per branch in alphabetical order, like CSE: P(placed | CSE) = 0.75.",
+   "tests": [
+    {
+     "in": "6\nAsha CSE 8.4 yes\nRavi ECE 7.2 no\nPriya CSE 9.1 yes\nKiran Mech 6.8 no\nDivya ECE 8.0 yes\nSuresh Mech 7.5 yes",
+     "out": "Students: 6\nP(placed): 0.67\nP(placed | high CGPA): 1.00\nP(placed | low CGPA): 0.33\nMedian CGPA placed: 8.20\nMedian CGPA not placed: 7.00\nCGPA and placement: related\nCSE: P(placed | CSE) = 1.00\nECE: P(placed | ECE) = 0.50\nMech: P(placed | Mech) = 0.50"
+    },
+    {
+     "in": "4\nAnil IT 8.5 yes\nMeena IT 8.2 no\nRaju Civil 7.0 yes\nLatha Civil 6.1 no",
+     "out": "Students: 4\nP(placed): 0.50\nP(placed | high CGPA): 0.50\nP(placed | low CGPA): 0.50\nMedian CGPA placed: 7.75\nMedian CGPA not placed: 7.15\nCGPA and placement: roughly independent\nCivil: P(placed | Civil) = 0.50\nIT: P(placed | IT) = 0.50"
+    },
+    {
+     "in": "3\nSita ECE 9.0 yes\nVamsi CSE 8.8 yes\nRekha ECE 8.1 yes",
+     "out": "Students: 3\nP(placed): 1.00\nP(placed | high CGPA): 1.00\nP(placed | low CGPA): none\nMedian CGPA placed: 8.80\nMedian CGPA not placed: none\nCGPA and placement: roughly independent\nCSE: P(placed | CSE) = 1.00\nECE: P(placed | ECE) = 1.00"
+    },
+    {
+     "in": "1\nNaveen Mech 6.5 no",
+     "out": "Students: 1\nP(placed): 0.00\nP(placed | high CGPA): none\nP(placed | low CGPA): 0.00\nMedian CGPA placed: none\nMedian CGPA not placed: 6.50\nCGPA and placement: roughly independent\nMech: P(placed | Mech) = 0.00"
+    },
+    {
+     "in": "8\nHari CSE 8.9 yes\nUma AIML 7.9 yes\nTeja CSE 6.0 no\nRani AIML 8.3 no\nBala ECE 7.1 no\nJaya CSE 9.4 yes\nMohan ECE 8.0 yes\nGopi AIML 5.9 no",
+     "out": "Students: 8\nP(placed): 0.50\nP(placed | high CGPA): 0.75\nP(placed | low CGPA): 0.25\nMedian CGPA placed: 8.45\nMedian CGPA not placed: 6.55\nCGPA and placement: related\nAIML: P(placed | AIML) = 0.33\nCSE: P(placed | CSE) = 0.67\nECE: P(placed | ECE) = 0.50"
+    },
+    {
+     "in": "5\nPavan Civil 8.0 no\nSirisha Civil 7.99 no\nKavya Mech 8.6 yes\nArjun Mech 7.4 yes\nUma Civil 8.2 yes",
+     "out": "Students: 5\nP(placed): 0.60\nP(placed | high CGPA): 0.67\nP(placed | low CGPA): 0.50\nMedian CGPA placed: 8.20\nMedian CGPA not placed: 8.00\nCGPA and placement: related\nCivil: P(placed | Civil) = 0.33\nMech: P(placed | Mech) = 1.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "High CGPA (8.4, 9.1, 8.0): all 3 placed, 1.00. Low: 1 of 3, 0.33. The gap is far more than 0.05: related."
+    },
+    {
+     "test": 1,
+     "why": "High: 1 of 2 placed; low: 1 of 2 placed. The same 0.50, so roughly independent."
+    },
+    {
+     "test": 2,
+     "why": "Every student has a high CGPA and is placed: the low group and the not-placed group are empty, so none, and the verdict is roughly independent."
+    }
+   ],
+   "hints": {
+    "idea": "Split the students two ways: by CGPA (high or low) for the conditional probabilities, and by placed or not for the medians.",
+    "approach": "Store (branch, cgpa, placed) tuples. One helper gives the placed share of any group, or None for an empty one; another prints none or :.2f.",
+    "outline": "rows; high, low, yes, no lists; share(); print the lines in order; related = both exist and abs(ph - pl) > 0.05; branch loop over sorted set."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and each student as (branch, cgpa as float, placed as True or False).",
+     "high = CGPA >= 8.0, low = the rest; yes and no = the CGPAs of placed and not placed students.",
+     "share(group) = placed in group / len(group), or None when the group is empty.",
+     "Print Students, P(placed), both conditional probabilities and both medians, using none where needed.",
+     "Print the verdict, then each branch's P(placed | branch) in alphabetical order."
+    ],
+    "why": "This is the shape of a real analyst's question: does one thing go with another? Comparing conditional probabilities across groups, backed by a typical value for each group, is the first honest answer."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, branch, cgpa, placed = input().split()\n    rows.append((branch, float(cgpa), placed == \"yes\"))\n\n\ndef share(group):\n    return sum(1 for r in group if r[2]) / len(group) if group else None\n\n\ndef show(x):\n    return \"none\" if x is None else f\"{x:.2f}\"\n\n\nhigh = [r for r in rows if r[1] >= 8.0]\nlow = [r for r in rows if r[1] < 8.0]\nyes = [r[1] for r in rows if r[2]]\nno = [r[1] for r in rows if not r[2]]\nph, pl = share(high), share(low)\nprint(\"Students:\", n)\nprint(\"P(placed):\", show(share(rows)))\nprint(\"P(placed | high CGPA):\", show(ph))\nprint(\"P(placed | low CGPA):\", show(pl))\nprint(\"Median CGPA placed:\", show(statistics.median(yes) if yes else None))\nprint(\"Median CGPA not placed:\", show(statistics.median(no) if no else None))\nrelated = ph is not None and pl is not None and abs(ph - pl) > 0.05\nprint(\"CGPA and placement:\", \"related\" if related else \"roughly independent\")\nfor b in sorted({r[0] for r in rows}):\n    print(f\"{b}: P(placed | {b}) = {share([r for r in rows if r[0] == b]):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, branch, cgpa, placed = input().split()\n    rows.append((branch, float(cgpa), placed == \"yes\"))\nprint(\"Students:\", n)\nprint(f\"P(placed): {sum(1 for r in rows if r[2]) / n:.2f}\")\n# the conditional probabilities, the medians, the verdict and the branch lines\n"
+   },
+   "mistake": {
+    "text": "Saying 'related' when one of the groups is empty.",
+    "why": "With no low-CGPA students there is nothing to compare, so the data cannot show a relation. The task says related only when both probabilities exist."
+   }
+  }
+ ]
+}

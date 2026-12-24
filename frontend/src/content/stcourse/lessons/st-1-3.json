@@ -1,0 +1,821 @@
+{
+ "lesson": "st-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Ten marks in a sorted row, cut into four equal groups: Q1, Q2 (the median) and Q3 are the three cut points, and the IQR is the width of the middle two groups."
+  },
+  "example": "Asha scored 72 in a test. Is that good? If most of the class scored 85, it is not; if most scored 60, it is. Her place in the sorted list of marks says more than the mark alone.",
+  "name": "Percentiles and quartiles",
+  "definition": "A percentile is a value with a given percent of the sorted data below it. Quartiles are the 25th, 50th and 75th percentiles; the IQR is Q3 - Q1.",
+  "usedIn": "Exam ranks and percentile scores, salary bands in placement reports, growth charts, top 10 percent prizes, and finding outliers in the next lesson."
+ },
+ "questions": [
+  {
+   "id": "st-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Sorted position",
+   "prompt": "Percentiles start with the sorted list: position 1 is the smallest value. The input is two lines: the marks of a class (whole numbers separated by spaces), then a number k between 1 and the number of marks.\nPrint three lines: Sorted: and the marks from smallest to biggest separated by spaces, then Position k from the bottom: and the k-th smallest mark, then Position k from the top: and the k-th biggest mark (with the real k in place of k, like Position 2 from the bottom: 61).",
+   "tests": [
+    {
+     "in": "72 45 88 61 90\n2",
+     "out": "Sorted: 45 61 72 88 90\nPosition 2 from the bottom: 61\nPosition 2 from the top: 88"
+    },
+    {
+     "in": "72 45 88 61 90\n1",
+     "out": "Sorted: 45 61 72 88 90\nPosition 1 from the bottom: 45\nPosition 1 from the top: 90"
+    },
+    {
+     "in": "50 50 40\n3",
+     "out": "Sorted: 40 50 50\nPosition 3 from the bottom: 50\nPosition 3 from the top: 40"
+    },
+    {
+     "in": "67\n1",
+     "out": "Sorted: 67\nPosition 1 from the bottom: 67\nPosition 1 from the top: 67"
+    },
+    {
+     "in": "91 35 58 74 62 80 49 55\n4",
+     "out": "Sorted: 35 49 55 58 62 74 80 91\nPosition 4 from the bottom: 58\nPosition 4 from the top: 62"
+    },
+    {
+     "in": "10 20 30 40\n3",
+     "out": "Sorted: 10 20 30 40\nPosition 3 from the bottom: 30\nPosition 3 from the top: 20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted: 45 61 72 88 90. The 2nd from the bottom is 61; the 2nd from the top is 88."
+    },
+    {
+     "test": 1,
+     "why": "k = 1 gives the smallest (45) and the biggest (90)."
+    },
+    {
+     "test": 2,
+     "why": "Sorted: 40 50 50. Position 3 from the bottom is the last one, 50; position 3 from the top is the first one, 40."
+    }
+   ],
+   "hints": {
+    "idea": "Sort first. Python counts from 0, so position k from the bottom is s[k - 1]; from the top it is s[-k].",
+    "approach": "sorted() makes a new list in order. Negative indexes count from the end: s[-1] is the biggest.",
+    "outline": "s = sorted(marks); print the joined list; print s[k - 1] and s[-k]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks as whole numbers and k as a number.",
+     "s = sorted(marks).",
+     "Print Sorted: with \" \".join(str(m) for m in s).",
+     "Position k from the bottom is s[k - 1]; from the top it is s[-k]."
+    ],
+    "why": "Every percentile and quartile is a position in the sorted list. Being sure about position 1 against index 0 avoids the most common off-by-one bug."
+   },
+   "solution": {
+    "python": "marks = [int(x) for x in input().split()]\nk = int(input())\ns = sorted(marks)\nprint(\"Sorted:\", \" \".join(str(m) for m in s))\nprint(f\"Position {k} from the bottom: {s[k - 1]}\")\nprint(f\"Position {k} from the top: {s[-k]}\")\n"
+   },
+   "starter": {
+    "python": "marks = [int(x) for x in input().split()]\nk = int(input())\nprint(\"Sorted:\", \" \".join(str(m) for m in marks))\nprint(f\"Position {k} from the bottom: {marks[k]}\")\nprint(f\"Position {k} from the top: {marks[-k]}\")\n"
+   },
+   "mistake": {
+    "text": "Using s[k] for position k.",
+    "why": "Python's index 0 is position 1, so s[k] is one place too far. Position k is s[k - 1]."
+   }
+  },
+  {
+   "id": "st-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Percentile rank of a mark",
+   "prompt": "Asha scored a mark and wants to know where she stands. Her percentile rank is the percent of the class's marks that are strictly below hers. The input is two lines: every mark in the class (hers included), then her mark.\nPrint Below: k of n (how many marks are strictly less than hers, out of all n), then Percentile rank: and k / n * 100 with exactly 2 decimals. Marks equal to hers do not count as below.",
+   "tests": [
+    {
+     "in": "45 61 72 88 90 55 67 80\n72",
+     "out": "Below: 4 of 8\nPercentile rank: 50.00"
+    },
+    {
+     "in": "50 60 70\n50",
+     "out": "Below: 0 of 3\nPercentile rank: 0.00"
+    },
+    {
+     "in": "70 70 70 70\n70",
+     "out": "Below: 0 of 4\nPercentile rank: 0.00"
+    },
+    {
+     "in": "88\n88",
+     "out": "Below: 0 of 1\nPercentile rank: 0.00"
+    },
+    {
+     "in": "35 49 55 58 62 74 80 91 66 70\n91",
+     "out": "Below: 9 of 10\nPercentile rank: 90.00"
+    },
+    {
+     "in": "40 40 60 60 80\n60",
+     "out": "Below: 2 of 5\nPercentile rank: 40.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 of the 8 marks (45, 55, 61, 67) are below 72, so 4 / 8 * 100 = 50.00."
+    },
+    {
+     "test": 1,
+     "why": "Nobody scored below 50, the lowest mark: percentile rank 0.00."
+    },
+    {
+     "test": 2,
+     "why": "Everyone scored 70. Equal marks are not below, so 0 of 4: 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "Percentile rank = (how many are strictly below) / (how many in total) * 100.",
+    "approach": "Count with a loop or sum(1 for m in marks if m < mine). Use <, not <=.",
+    "outline": "below = sum(1 for m in marks if m < mine); print Below and below / len(marks) * 100 with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks and her mark as floats.",
+     "Count the marks strictly less than hers.",
+     "Print Below: k of n.",
+     "Print the percentile rank, k / n * 100, with :.2f."
+    ],
+    "why": "\"You are in the 80th percentile\" means 80% of people scored below you. Exams and growth charts report it because it says where you stand, whatever the test's scale."
+   },
+   "solution": {
+    "python": "marks = [float(x) for x in input().split()]\nmine = float(input())\nbelow = sum(1 for m in marks if m < mine)\nprint(f\"Below: {below} of {len(marks)}\")\nprint(f\"Percentile rank: {below / len(marks) * 100:.2f}\")\n"
+   },
+   "starter": {
+    "python": "marks = [float(x) for x in input().split()]\nmine = float(input())\nbelow = sum(1 for m in marks if m <= mine)\nprint(f\"Below: {below} of {len(marks)}\")\nprint(f\"Percentile rank: {below / len(marks) * 100:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Counting marks less than or equal to hers.",
+    "why": "Then her own mark counts as below her, and a class where everyone scored 70 would say 100.00. The rule is strictly below."
+   }
+  },
+  {
+   "id": "st-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Quartiles with the statistics module",
+   "prompt": "Quartiles cut the sorted data into four equal parts. Q1 has a quarter of the data below it, Q2 (the median) half, Q3 three quarters. The input is one line of numbers.\nUse statistics.quantiles(values, n=4, method=\"inclusive\"), which gives [Q1, Q2, Q3]; every test has at least 2 values. Print Q1:, Q2: and Q3: on three lines. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5 6 7 8",
+     "out": "Q1: 2.75\nQ2: 4.50\nQ3: 6.25"
+    },
+    {
+     "in": "45 61 72 88 90",
+     "out": "Q1: 61.00\nQ2: 72.00\nQ3: 88.00"
+    },
+    {
+     "in": "10 20",
+     "out": "Q1: 12.50\nQ2: 15.00\nQ3: 17.50"
+    },
+    {
+     "in": "7 7 7 7",
+     "out": "Q1: 7.00\nQ2: 7.00\nQ3: 7.00"
+    },
+    {
+     "in": "12 5 30 8 9 15 22",
+     "out": "Q1: 8.50\nQ2: 12.00\nQ3: 18.50"
+    },
+    {
+     "in": "35.5 60 48.25 70 52 41",
+     "out": "Q1: 42.81\nQ2: 50.12\nQ3: 58.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Eight values: Q1 is a quarter of the way along the sorted list (2.75), Q2 is the median (4.50), Q3 three quarters (6.25)."
+    },
+    {
+     "test": 1,
+     "why": "Five sorted marks 45 61 72 88 90: the quartiles land exactly on 61, 72 and 88."
+    },
+    {
+     "test": 2,
+     "why": "Two values: the quartiles are a quarter, half and three quarters of the way from 10 to 20."
+    }
+   ],
+   "hints": {
+    "idea": "statistics.quantiles(values, n=4, method=\"inclusive\") returns a list of the three quartiles.",
+    "approach": "Unpack the list into three names: q1, q2, q3 = ... . The function sorts the data itself.",
+    "outline": "values = floats; q1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\"); print each with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "import statistics and read the values as floats.",
+     "q1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\").",
+     "Print Q1, Q2 and Q3 with :.2f."
+    ],
+    "why": "Q2 is always the median. Q1 and Q3 tell you where the lower and upper quarters of the data begin, which the mean and sd cannot."
+   },
+   "solution": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\nq1, q2, q3 = statistics.quantiles(values, n=4, method=\"inclusive\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q2: {q2:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\nq1, q2, q3 = statistics.quantiles(values, n=4)\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q2: {q2:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out method=\"inclusive\".",
+    "why": "The default method is \"exclusive\", which gives different numbers (for 1 to 8: 2.25 and 6.75 in place of 2.75 and 6.25). Always state the method."
+   }
+  },
+  {
+   "id": "st-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Interquartile range of bus delays",
+   "prompt": "The interquartile range (IQR) is Q3 - Q1: the spread of the middle half of the data. The input is one line: the bus delays in minutes.\nUse statistics.quantiles(values, n=4, method=\"inclusive\"), which gives [Q1, Q2, Q3]; every test has at least 2 values. Print Q1:, Q3:, IQR: and Range: (highest - lowest) on four lines. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "12 5 30 8 9 15 22",
+     "out": "Q1: 8.50\nQ3: 18.50\nIQR: 10.00\nRange: 25.00"
+    },
+    {
+     "in": "4 4 4 4 40",
+     "out": "Q1: 4.00\nQ3: 4.00\nIQR: 0.00\nRange: 36.00"
+    },
+    {
+     "in": "10 20",
+     "out": "Q1: 12.50\nQ3: 17.50\nIQR: 5.00\nRange: 10.00"
+    },
+    {
+     "in": "1 2 3 4 5 6 7 8 9",
+     "out": "Q1: 3.00\nQ3: 7.00\nIQR: 4.00\nRange: 8.00"
+    },
+    {
+     "in": "15 3 3 20 11 9",
+     "out": "Q1: 4.50\nQ3: 14.00\nIQR: 9.50\nRange: 17.00"
+    },
+    {
+     "in": "60 2 18 25 33 9 11 7",
+     "out": "Q1: 8.50\nQ3: 27.00\nIQR: 18.50\nRange: 58.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted 5 8 9 12 15 22 30: Q1 8.50, Q3 18.50, so the middle half of the delays spans 10.00 minutes. The range is 25.00."
+    },
+    {
+     "test": 1,
+     "why": "One 40 makes the range 36.00, but the middle half is all 4s: the IQR is 0.00."
+    },
+    {
+     "test": 2,
+     "why": "Two values: Q1 12.50 and Q3 17.50, so the IQR is 5.00, half the range."
+    }
+   ],
+   "hints": {
+    "idea": "IQR = Q3 - Q1. It ignores the lowest quarter and the highest quarter.",
+    "approach": "Get Q1 and Q3 from statistics.quantiles(..., method=\"inclusive\"), then subtract.",
+    "outline": "q1, q2, q3 = quantiles(...); print q1, q3, q3 - q1, max - min, all with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the delays as floats.",
+     "q1, q2, q3 = statistics.quantiles(delays, n=4, method=\"inclusive\").",
+     "Print Q1, Q3 and IQR (q3 - q1).",
+     "Print Range: max(delays) - min(delays)."
+    ],
+    "why": "The range is ruled by the two most extreme values; the IQR is not. When one day has a huge delay, the IQR still describes a normal week."
+   },
+   "solution": {
+    "python": "import statistics\n\ndelays = [float(x) for x in input().split()]\nq1, q2, q3 = statistics.quantiles(delays, n=4, method=\"inclusive\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {q3 - q1:.2f}\")\nprint(f\"Range: {max(delays) - min(delays):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ndelays = [float(x) for x in input().split()]\nspread = max(delays) - min(delays)\nprint(f\"IQR: {spread / 2:.2f}\")\nprint(f\"Range: {spread:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking half of the range as the IQR.",
+    "why": "That is only true for evenly spread data. In 4 4 4 4 40 half the range is 18, but the middle half is all 4s: IQR 0."
+   }
+  },
+  {
+   "id": "st-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Nearest-rank percentile",
+   "prompt": "The p-th percentile is a value with about p percent of the data at or below it. One simple rule, the nearest rank, takes the value at position ceil(p / 100 * n) of the sorted list (positions start at 1). The input is two lines: the values, then p, a whole number from 1 to 100.\nPrint Position: and that position, then Value: and the value at it with exactly 2 decimals. Use math.ceil(p * n / 100).",
+   "tests": [
+    {
+     "in": "45 61 72 88 90 55 67 80 50 70\n90",
+     "out": "Position: 9\nValue: 88.00"
+    },
+    {
+     "in": "45 61 72 88 90 55 67 80 50 70\n25",
+     "out": "Position: 3\nValue: 55.00"
+    },
+    {
+     "in": "10 20 30\n100",
+     "out": "Position: 3\nValue: 30.00"
+    },
+    {
+     "in": "42\n50",
+     "out": "Position: 1\nValue: 42.00"
+    },
+    {
+     "in": "15 3 3 20 11 9 7\n50",
+     "out": "Position: 4\nValue: 9.00"
+    },
+    {
+     "in": "1 2 3 4 5 6 7 8 9 10 11 12\n1",
+     "out": "Position: 1\nValue: 1.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ten marks: 90 / 100 * 10 = 9, so position 9 of the sorted marks, 88."
+    },
+    {
+     "test": 1,
+     "why": "25 / 100 * 10 = 2.5, and ceil rounds up to 3: the 3rd smallest mark, 55."
+    },
+    {
+     "test": 2,
+     "why": "The 100th percentile is the last position, 3: the biggest value, 30."
+    }
+   ],
+   "hints": {
+    "idea": "Sort, find the position with math.ceil(p * n / 100), then take that position (index position - 1).",
+    "approach": "math.ceil() rounds up: 2.5 becomes 3 and 9.0 stays 9.",
+    "outline": "values = sorted(floats); pos = math.ceil(p * len(values) / 100); print pos and values[pos - 1]."
+   },
+   "tutorial": {
+    "steps": [
+     "import math; read and sort the values; read p.",
+     "pos = math.ceil(p * len(values) / 100).",
+     "Print Position: pos.",
+     "Print Value: values[pos - 1] with :.2f."
+    ],
+    "why": "The nearest rank always gives a real value from the data, which is easy to explain: \"the 9th best of 10\". Other methods, like statistics.quantiles(), can land between two values."
+   },
+   "solution": {
+    "python": "import math\n\nvalues = sorted(float(x) for x in input().split())\np = int(input())\npos = math.ceil(p * len(values) / 100)\nprint(\"Position:\", pos)\nprint(f\"Value: {values[pos - 1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "values = [float(x) for x in input().split()]\np = int(input())\npos = int(p * len(values) / 100)\nprint(\"Position:\", pos)\nprint(f\"Value: {values[pos]:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Rounding the position down with int().",
+    "why": "int(2.5) is 2, which puts fewer than 25% of the values at or below the answer. The rule rounds up: math.ceil()."
+   }
+  },
+  {
+   "id": "st-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Prize for the top 10 percent",
+   "prompt": "The college gives a prize to students at or above the 90th percentile of a coding test. The first line is n (at least 2). Each of the next n lines is a name and a score.\nThe cut-off is statistics.quantiles(scores, n=10, method=\"inclusive\")[8]: n=10 cuts the data into ten parts and the 9th cut (index 8) is the 90th percentile. Print Cut-off: with exactly 2 decimals, then Winners: and the names with a score at or above the cut-off, in the input order, joined by a comma and a space.",
+   "tests": [
+    {
+     "in": "10\nAsha 72\nRavi 88\nPriya 95\nKiran 60\nDivya 81\nSuresh 77\nMeena 90\nAnil 55\nLatha 68\nGopi 84",
+     "out": "Cut-off: 90.50\nWinners: Priya"
+    },
+    {
+     "in": "2\nTeja 40\nUma 80",
+     "out": "Cut-off: 76.00\nWinners: Uma"
+    },
+    {
+     "in": "4\nHari 70\nJaya 70\nBala 70\nRani 70",
+     "out": "Cut-off: 70.00\nWinners: Hari, Jaya, Bala, Rani"
+    },
+    {
+     "in": "5\nArjun 91\nSita 93\nVamsi 92\nRekha 30\nNaveen 35",
+     "out": "Cut-off: 92.60\nWinners: Sita"
+    },
+    {
+     "in": "11\nA1 10\nA2 20\nA3 30\nA4 40\nA5 50\nA6 60\nA7 70\nA8 80\nA9 90\nA10 100\nA11 95",
+     "out": "Cut-off: 95.00\nWinners: A10, A11"
+    },
+    {
+     "in": "3\nPavan 50.5\nSirisha 99.5\nKavya 99",
+     "out": "Cut-off: 99.40\nWinners: Sirisha"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The cut-off is 90.50, so only Priya (95) is at or above it. 90 percent of the top score would wrongly be 85.50."
+    },
+    {
+     "test": 1,
+     "why": "Two scores: the 90th percentile is 90 percent of the way from 40 to 80, 76.00. Only Uma."
+    },
+    {
+     "test": 2,
+     "why": "Everyone scored 70, so the cut-off is 70.00 and everyone is at or above it."
+    }
+   ],
+   "hints": {
+    "idea": "statistics.quantiles(scores, n=10, ...) gives 9 cut points: the 10th, 20th ... 90th percentiles.",
+    "approach": "Keep names and scores in two lists in the input order. Take the cut point at index 8, then loop with zip() to pick the winners.",
+    "outline": "read n lines into names and scores; cut = quantiles(scores, n=10, method=\"inclusive\")[8]; winners = names with score >= cut."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each name and score into two lists.",
+     "cut = statistics.quantiles(scores, n=10, method=\"inclusive\")[8].",
+     "Print Cut-off with :.2f.",
+     "Winners are the names whose score is >= cut, in the input order; print them joined by \", \"."
+    ],
+    "why": "\"Top 10 percent\" is about positions, not about 90 percent of the best score. The two can be very different, as the first example shows."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nnames, scores = [], []\nfor _ in range(n):\n    name, score = input().split()\n    names.append(name)\n    scores.append(float(score))\ncut = statistics.quantiles(scores, n=10, method=\"inclusive\")[8]\nprint(f\"Cut-off: {cut:.2f}\")\nwinners = [nm for nm, s in zip(names, scores) if s >= cut]\nprint(\"Winners:\", \", \".join(winners))\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nnames, scores = [], []\nfor _ in range(n):\n    name, score = input().split()\n    names.append(name)\n    scores.append(float(score))\ncut = 0.9 * max(scores)\nprint(f\"Cut-off: {cut:.2f}\")\nwinners = [nm for nm, s in zip(names, scores) if s >= cut]\nprint(\"Winners:\", \", \".join(winners))\n"
+   },
+   "mistake": {
+    "text": "Taking 90 percent of the highest score as the cut-off.",
+    "why": "That depends only on the top score. The 90th percentile depends on where everyone is."
+   }
+  },
+  {
+   "id": "st-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which quarter are you in",
+   "prompt": "The input is two lines: the marks of a class, then some marks to look up, separated by spaces. Use statistics.quantiles(values, n=4, method=\"inclusive\"), which gives [Q1, Q2, Q3]; every test has at least 2 values.\nPrint Quartiles: and Q1, Q2 and Q3 separated by spaces, each with exactly 2 decimals. Then one line per looked-up mark, in the order given, like 72: third quarter (the mark as typed). A mark at or below Q1 is in the bottom quarter; at or below Q2, the second quarter; at or below Q3, the third quarter; above Q3, the top quarter.",
+   "tests": [
+    {
+     "in": "45 61 72 88 90 55 67 80\n72 50 90",
+     "out": "Quartiles: 59.50 69.50 82.00\n72: third quarter\n50: bottom quarter\n90: top quarter"
+    },
+    {
+     "in": "10 20 30 40 50\n20 30 45",
+     "out": "Quartiles: 20.00 30.00 40.00\n20: bottom quarter\n30: second quarter\n45: top quarter"
+    },
+    {
+     "in": "60 60 60 60\n60 61",
+     "out": "Quartiles: 60.00 60.00 60.00\n60: bottom quarter\n61: top quarter"
+    },
+    {
+     "in": "35 49 55 58 62 74 80 91 66 70\n80 35 64 70",
+     "out": "Quartiles: 55.75 64.00 73.00\n80: top quarter\n35: bottom quarter\n64: second quarter\n70: third quarter"
+    },
+    {
+     "in": "12 18\n13 15 17 20",
+     "out": "Quartiles: 13.50 15.00 16.50\n13: bottom quarter\n15: second quarter\n17: top quarter\n20: top quarter"
+    },
+    {
+     "in": "88 92 95 79 84 90 97\n85 96",
+     "out": "Quartiles: 86.00 90.00 93.50\n85: bottom quarter\n96: top quarter"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Quartiles 59.50, 69.50 and 82.00. 72 is above Q2 and at or below Q3: third quarter. 90 is above Q3: top quarter."
+    },
+    {
+     "test": 1,
+     "why": "Quartiles 20, 30 and 40. 20 is exactly Q1, which counts as the bottom quarter; 30 is exactly Q2, the second quarter."
+    },
+    {
+     "test": 2,
+     "why": "Every mark is 60: all quartiles are 60. 60 is at Q1, so bottom quarter; 61 is above Q3, top quarter."
+    }
+   ],
+   "hints": {
+    "idea": "Work out Q1, Q2 and Q3 once, then compare each looked-up mark with them in order.",
+    "approach": "An if / elif / else chain: <= q1, then <= q2, then <= q3, else the top. Keep the typed text to print it back.",
+    "outline": "q1, q2, q3 = quantiles(...); print them; for text in looks: m = float(text); pick the quarter; print text and the quarter."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks as floats and the looked-up marks as text.",
+     "q1, q2, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\"); print them.",
+     "For each looked-up mark, compare with q1, q2 and q3 in that order.",
+     "Print the mark as typed, a colon and its quarter."
+    ],
+    "why": "Grading on a curve, the top quarter of sellers, the bottom quarter of attendance: quartiles turn a raw number into where it stands in the group."
+   },
+   "solution": {
+    "python": "import statistics\n\nmarks = [float(x) for x in input().split()]\nlooks = input().split()\nq1, q2, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")\nprint(f\"Quartiles: {q1:.2f} {q2:.2f} {q3:.2f}\")\nfor text in looks:\n    m = float(text)\n    if m <= q1:\n        where = \"bottom quarter\"\n    elif m <= q2:\n        where = \"second quarter\"\n    elif m <= q3:\n        where = \"third quarter\"\n    else:\n        where = \"top quarter\"\n    print(f\"{text}: {where}\")\n"
+   },
+   "starter": {
+    "python": "marks = [float(x) for x in input().split()]\nlooks = input().split()\nfor text in looks:\n    m = float(text)\n    if m <= 25:\n        where = \"bottom quarter\"\n    elif m <= 50:\n        where = \"second quarter\"\n    elif m <= 75:\n        where = \"third quarter\"\n    else:\n        where = \"top quarter\"\n    print(f\"{text}: {where}\")\n"
+   },
+   "mistake": {
+    "text": "Using 25, 50 and 75 as the quartiles.",
+    "why": "Those are percents, not marks. The quartiles are values of the data: in a class that scored 79 to 97, Q1 is about 86, not 25."
+   }
+  },
+  {
+   "id": "st-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Inclusive or exclusive",
+   "prompt": "statistics.quantiles() can work out quartiles in two ways. method=\"inclusive\" treats the data as the whole group, with the lowest value as the 0th percentile and the highest as the 100th. method=\"exclusive\" (the default) treats the data as a sample and spreads the quartiles a little wider. The input is one line of at least 2 numbers.\nPrint Inclusive: Q1 Q2 Q3, then Exclusive: Q1 Q2 Q3, each number with exactly 2 decimals separated by spaces. Then IQR inclusive: x, exclusive: y with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5 6 7 8",
+     "out": "Inclusive: 2.75 4.50 6.25\nExclusive: 2.25 4.50 6.75\nIQR inclusive: 3.50, exclusive: 4.50"
+    },
+    {
+     "in": "10 20",
+     "out": "Inclusive: 12.50 15.00 17.50\nExclusive: 7.50 15.00 22.50\nIQR inclusive: 5.00, exclusive: 15.00"
+    },
+    {
+     "in": "5 5 5 5 5",
+     "out": "Inclusive: 5.00 5.00 5.00\nExclusive: 5.00 5.00 5.00\nIQR inclusive: 0.00, exclusive: 0.00"
+    },
+    {
+     "in": "45 61 72 88 90",
+     "out": "Inclusive: 61.00 72.00 88.00\nExclusive: 53.00 72.00 89.00\nIQR inclusive: 27.00, exclusive: 36.00"
+    },
+    {
+     "in": "12 5 30 8 9 15 22 18 11",
+     "out": "Inclusive: 9.00 12.00 18.00\nExclusive: 8.50 12.00 20.00\nIQR inclusive: 9.00, exclusive: 11.50"
+    },
+    {
+     "in": "100 3",
+     "out": "Inclusive: 27.25 51.50 75.75\nExclusive: -21.25 51.50 124.25\nIQR inclusive: 48.50, exclusive: 145.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Inclusive gives 2.75, 4.50, 6.25 (IQR 3.50); exclusive gives 2.25, 4.50, 6.75 (IQR 4.50). The median is the same."
+    },
+    {
+     "test": 1,
+     "why": "Two values: inclusive stays between 10 and 20; exclusive goes below 10 and above 20, an IQR of 15.00 against 5.00."
+    },
+    {
+     "test": 2,
+     "why": "All values equal: both methods give 5.00 everywhere."
+    }
+   ],
+   "hints": {
+    "idea": "Same data, two methods, two answers. Q2 (the median) is the same in both; Q1 and Q3 move.",
+    "approach": "Call statistics.quantiles() twice, once with each method, and print the lists with a join.",
+    "outline": "inc = quantiles(values, n=4, method=\"inclusive\"); exc = ... \"exclusive\"; print both joined; IQRs are [2] - [0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the values as floats.",
+     "inc = statistics.quantiles(values, n=4, method=\"inclusive\").",
+     "exc = statistics.quantiles(values, n=4, method=\"exclusive\").",
+     "Print each list with \" \".join(f\"{q:.2f}\" for q in ...).",
+     "Print both IQRs, list[2] - list[0]."
+    ],
+    "why": "Spreadsheets, calculators and Python libraries do not all use the same method, so two analysts can report different quartiles for the same data. Always say which method you used."
+   },
+   "solution": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\ninc = statistics.quantiles(values, n=4, method=\"inclusive\")\nexc = statistics.quantiles(values, n=4, method=\"exclusive\")\nprint(\"Inclusive:\", \" \".join(f\"{q:.2f}\" for q in inc))\nprint(\"Exclusive:\", \" \".join(f\"{q:.2f}\" for q in exc))\nprint(f\"IQR inclusive: {inc[2] - inc[0]:.2f}, exclusive: {exc[2] - exc[0]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\ninc = statistics.quantiles(values, n=4, method=\"inclusive\")\nprint(\"Inclusive:\", \" \".join(f\"{q:.2f}\" for q in inc))\nprint(\"Exclusive:\", \" \".join(f\"{q:.2f}\" for q in inc))\nprint(f\"IQR inclusive: {inc[2] - inc[0]:.2f}, exclusive: {inc[2] - inc[0]:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Thinking one of the two methods is wrong.",
+    "why": "Both are correct ways to estimate quartiles. The mistake is not saying which one you used, so nobody can check your numbers."
+   }
+  },
+  {
+   "id": "st-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Quartiles by hand",
+   "prompt": "Write the inclusive quartiles yourself, without the statistics module. Sort the n values. For quartile k (1, 2, 3), the position is pos = (n - 1) * k / 4, counting from 0. Let j = int(pos) and frac = pos - j. If frac is 0, the quartile is s[j]; otherwise it is s[j] + (s[j + 1] - s[j]) * frac, a point between two values. The input is one line of numbers (one value is allowed: then every quartile is that value).\nPrint Q1:, Q2:, Q3: and IQR: on four lines. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5 6 7 8",
+     "out": "Q1: 2.75\nQ2: 4.50\nQ3: 6.25\nIQR: 3.50"
+    },
+    {
+     "in": "45 61 72 88 90",
+     "out": "Q1: 61.00\nQ2: 72.00\nQ3: 88.00\nIQR: 27.00"
+    },
+    {
+     "in": "42",
+     "out": "Q1: 42.00\nQ2: 42.00\nQ3: 42.00\nIQR: 0.00"
+    },
+    {
+     "in": "10 20",
+     "out": "Q1: 12.50\nQ2: 15.00\nQ3: 17.50\nIQR: 5.00"
+    },
+    {
+     "in": "12 5 30 8 9 15 22",
+     "out": "Q1: 8.50\nQ2: 12.00\nQ3: 18.50\nIQR: 10.00"
+    },
+    {
+     "in": "7 3 3 9 1 4",
+     "out": "Q1: 3.00\nQ2: 3.50\nQ3: 6.25\nIQR: 3.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "n = 8: Q1 is at position 7 / 4 = 1.75, so 2 + (3 - 2) * 0.75 = 2.75. Q2 at 3.5: 4.50. Q3 at 5.25: 6.25."
+    },
+    {
+     "test": 1,
+     "why": "n = 5: the positions 1, 2 and 3 are whole numbers, so the quartiles are the sorted values 61, 72 and 88."
+    },
+    {
+     "test": 2,
+     "why": "One value: every position is 0, so all three quartiles are 42 and the IQR is 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "A quartile sits at a position along the sorted list; when that position falls between two values, go that fraction of the way from one to the next.",
+    "approach": "Write quartile(s, k) that finds pos, j and frac. frac == 0 also covers a single value, where s[j + 1] does not exist.",
+    "outline": "s = sorted(...); pos = (n - 1) * k / 4; j = int(pos); frac = pos - j; s[j] if frac == 0 else s[j] + (s[j + 1] - s[j]) * frac."
+   },
+   "tutorial": {
+    "steps": [
+     "Read and sort the values.",
+     "Write quartile(s, k): pos = (len(s) - 1) * k / 4; j = int(pos); frac = pos - j.",
+     "If frac is 0, return s[j]; else return s[j] + (s[j + 1] - s[j]) * frac.",
+     "Work out Q1, Q2 and Q3 with k = 1, 2, 3, and IQR = Q3 - Q1.",
+     "Print all four with :.2f."
+    ],
+    "why": "This is exactly what method=\"inclusive\" does. Knowing it lets you check any tool's quartiles by hand and explain why they land between two data values."
+   },
+   "solution": {
+    "python": "def quartile(s, k):\n    pos = (len(s) - 1) * k / 4\n    j = int(pos)\n    frac = pos - j\n    if frac == 0:\n        return s[j]\n    return s[j] + (s[j + 1] - s[j]) * frac\n\n\ns = sorted(float(x) for x in input().split())\nq1, q2, q3 = (quartile(s, k) for k in (1, 2, 3))\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q2: {q2:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {q3 - q1:.2f}\")\n"
+   },
+   "starter": {
+    "python": "def quartile(s, k):\n    pos = len(s) * k // 4\n    return s[pos]\n\n\ns = [float(x) for x in input().split()]\nq1, q2, q3 = (quartile(s, k) for k in (1, 2, 3))\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q2: {q2:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {q3 - q1:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reading s[j + 1] without checking frac first.",
+    "why": "With one value, or for the last position, j + 1 is past the end of the list and Python stops with IndexError. When frac is 0 you do not need s[j + 1]."
+   }
+  },
+  {
+   "id": "st-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Where everyone stands",
+   "prompt": "The first line is n (at least 2). Each of the next n lines is a student's name and mark.\nFor each student, in the input order, print a line like Asha: 62.50, the student's percentile rank: the percent of all n marks that are strictly below theirs, with exactly 2 decimals. Then print Q3: and the third quartile (statistics.quantiles(marks, n=4, method=\"inclusive\")[2]) with exactly 2 decimals, and Top quarter: and the names with a mark strictly above Q3, in the input order, joined by a comma and a space, or Top quarter: none.",
+   "tests": [
+    {
+     "in": "8\nAsha 72\nRavi 45\nPriya 88\nKiran 61\nDivya 90\nSuresh 55\nMeena 67\nAnil 80",
+     "out": "Asha: 50.00\nRavi: 0.00\nPriya: 75.00\nKiran: 25.00\nDivya: 87.50\nSuresh: 12.50\nMeena: 37.50\nAnil: 62.50\nQ3: 82.00\nTop quarter: Priya, Divya"
+    },
+    {
+     "in": "4\nTeja 70\nUma 70\nBala 70\nRani 70",
+     "out": "Teja: 0.00\nUma: 0.00\nBala: 0.00\nRani: 0.00\nQ3: 70.00\nTop quarter: none"
+    },
+    {
+     "in": "3\nHari 50\nJaya 60\nMohan 60",
+     "out": "Hari: 0.00\nJaya: 33.33\nMohan: 33.33\nQ3: 60.00\nTop quarter: none"
+    },
+    {
+     "in": "2\nArjun 30\nSita 90",
+     "out": "Arjun: 0.00\nSita: 50.00\nQ3: 75.00\nTop quarter: Sita"
+    },
+    {
+     "in": "6\nVamsi 81\nRekha 81\nNaveen 64\nPavan 92\nKavya 77\nLatha 58",
+     "out": "Vamsi: 50.00\nRekha: 50.00\nNaveen: 16.67\nPavan: 83.33\nKavya: 33.33\nLatha: 0.00\nQ3: 81.00\nTop quarter: Pavan"
+    },
+    {
+     "in": "5\nGopi 40.5\nRaju 99\nSirisha 75.25\nAnil 62\nMeena 88",
+     "out": "Gopi: 0.00\nRaju: 80.00\nSirisha: 40.00\nAnil: 20.00\nMeena: 60.00\nQ3: 88.00\nTop quarter: Raju"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 of the 8 marks are below Asha's 72: 50.00. Q3 is 82.00, so Priya (88) and Divya (90) are in the top quarter."
+    },
+    {
+     "test": 1,
+     "why": "Everyone scored 70: nobody is below anybody, and nobody is above Q3 (70): none."
+    },
+    {
+     "test": 2,
+     "why": "Jaya and Mohan tie at 60: both have 1 of 3 below, 33.33. Q3 is 60, and nobody is strictly above it."
+    }
+   ],
+   "hints": {
+    "idea": "Two ideas from this lesson in one report: each student's percentile rank, and the quartile cut for the top quarter.",
+    "approach": "Keep names and marks in two lists. For each student count the marks strictly below theirs. Then Q3 from statistics.quantiles().",
+    "outline": "for name, m in zip(names, marks): below = count of x < m; print below / n * 100; q3 = quantiles(...)[2]; top = names with m > q3."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each name and mark into two lists.",
+     "For each student, count the marks strictly below theirs and print the percent.",
+     "q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")[2]; print it.",
+     "Collect the names whose mark is > q3, in the input order.",
+     "Print them joined by \", \", or none."
+    ],
+    "why": "Students with tied marks must get the same rank; using the place in the input would give them different ones. Counting the marks below handles ties fairly."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nnames, marks = [], []\nfor _ in range(n):\n    name, mark = input().split()\n    names.append(name)\n    marks.append(float(mark))\nfor name, m in zip(names, marks):\n    below = sum(1 for x in marks if x < m)\n    print(f\"{name}: {below / n * 100:.2f}\")\nq3 = statistics.quantiles(marks, n=4, method=\"inclusive\")[2]\nprint(f\"Q3: {q3:.2f}\")\ntop = [nm for nm, m in zip(names, marks) if m > q3]\nprint(\"Top quarter:\", \", \".join(top) if top else \"none\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nnames, marks = [], []\nfor _ in range(n):\n    name, mark = input().split()\n    names.append(name)\n    marks.append(float(mark))\nfor k, name in enumerate(names):\n    print(f\"{name}: {k / n * 100:.2f}\")\n# then Q3 and the top quarter\n"
+   },
+   "mistake": {
+    "text": "Using each student's place in the input, or in the sorted list, as the rank.",
+    "why": "The input is not sorted, and in a sorted list tied marks would still get different places. Count the marks strictly below."
+   }
+  },
+  {
+   "id": "st-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Placement salary report",
+   "prompt": "Write the placement cell's salary report. It joins the mean, median and typical-value rule (1.1), the standard deviation (1.2) and quartiles (1.3). The first line is n (at least 2). Each of the next n lines is a name, a branch and a monthly salary in thousands of rupees, like Asha CSE 32.\nThe list is the whole batch, so use statistics.pstdev(), and statistics.quantiles(salaries, n=4, method=\"inclusive\") for the quartiles. Print, every number with exactly 2 decimals: Students: n. Mean: and Median:. Typical: median if abs(mean - median) > 0.1 * median, else Typical: mean. SD:. Q1:, Q3: and IQR:. Top quarter: the names with a salary strictly above Q3, in the input order, joined by a comma and a space (or none). Then one line per branch, in alphabetical order, like CSE: count 3, median 30.00.",
+   "tests": [
+    {
+     "in": "8\nAsha CSE 32\nRavi ECE 25\nPriya CSE 40\nKiran Mech 22\nDivya IT 28\nSuresh ECE 26\nMeena CSE 120\nAnil IT 30",
+     "out": "Students: 8\nMean: 40.38\nMedian: 29.00\nTypical: median\nSD: 30.52\nQ1: 25.75\nQ3: 34.00\nIQR: 8.25\nTop quarter: Priya, Meena\nCSE: count 3, median 40.00\nECE: count 2, median 25.50\nIT: count 2, median 29.00\nMech: count 1, median 22.00"
+    },
+    {
+     "in": "3\nTeja ECE 30\nUma ECE 30\nBala Civil 30",
+     "out": "Students: 3\nMean: 30.00\nMedian: 30.00\nTypical: mean\nSD: 0.00\nQ1: 30.00\nQ3: 30.00\nIQR: 0.00\nTop quarter: none\nCivil: count 1, median 30.00\nECE: count 2, median 30.00"
+    },
+    {
+     "in": "5\nHari CSE 20\nJaya CSE 24\nMohan IT 22\nRani IT 26\nArjun Mech 23",
+     "out": "Students: 5\nMean: 23.00\nMedian: 23.00\nTypical: mean\nSD: 2.00\nQ1: 22.00\nQ3: 24.00\nIQR: 2.00\nTop quarter: Rani\nCSE: count 2, median 22.00\nIT: count 2, median 24.00\nMech: count 1, median 23.00"
+    },
+    {
+     "in": "2\nSita CSE 18.5\nVamsi CSE 60",
+     "out": "Students: 2\nMean: 39.25\nMedian: 39.25\nTypical: mean\nSD: 20.75\nQ1: 28.88\nQ3: 49.62\nIQR: 20.75\nTop quarter: Vamsi\nCSE: count 2, median 39.25"
+    },
+    {
+     "in": "6\nRekha AIML 45\nNaveen AIML 50\nPavan CSE 35\nKavya ECE 21\nLatha CSE 38\nGopi Mech 24",
+     "out": "Students: 6\nMean: 35.50\nMedian: 36.50\nTypical: mean\nSD: 10.40\nQ1: 26.75\nQ3: 43.25\nIQR: 16.50\nTop quarter: Rekha, Naveen\nAIML: count 2, median 47.50\nCSE: count 2, median 36.50\nECE: count 1, median 21.00\nMech: count 1, median 24.00"
+    },
+    {
+     "in": "7\nRaju IT 27\nSirisha IT 27\nAnil ECE 27\nMeena ECE 27\nLakshmi CSE 27\nKarthik CSE 100\nSrinu Mech 27",
+     "out": "Students: 7\nMean: 37.43\nMedian: 27.00\nTypical: median\nSD: 25.54\nQ1: 27.00\nQ3: 27.00\nIQR: 0.00\nTop quarter: Karthik\nCSE: count 2, median 63.50\nECE: count 2, median 27.00\nIT: count 2, median 27.00\nMech: count 1, median 27.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Meena's 120 pulls the mean to 40.38 while the median is 29: report the median. Q3 is 34, so Priya and Meena are in the top quarter."
+    },
+    {
+     "test": 1,
+     "why": "Everyone earns 30: the sd and the IQR are 0.00, and nobody is above Q3, so none."
+    },
+    {
+     "test": 2,
+     "why": "Mean 23.00 and median 23.00: report the mean. Q3 is 24, so only Rani (26) is above it."
+    }
+   ],
+   "hints": {
+    "idea": "One list of (name, salary) for the overall numbers and the top quarter, and a dict from branch to its salaries.",
+    "approach": "Read every line once into both. Then print the overall numbers in the asked order, the top quarter, and loop over sorted(by_branch).",
+    "outline": "rows and by_branch; pays = salaries; mean, median, typical rule, pstdev, quantiles; top = names with pay > q3; branch lines with the median."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each name, branch and salary; keep (name, salary) in rows and add the salary to by_branch[branch].",
+     "Print Students, Mean and Median, then the Typical rule.",
+     "Print SD (statistics.pstdev), Q1, Q3 and IQR (inclusive quartiles).",
+     "Print Top quarter: the names with salary > Q3, or none.",
+     "Loop over sorted(by_branch) and print each branch's count and median."
+    ],
+    "why": "A placement report that quotes only the mean misleads when one offer is huge. Median, IQR and the top quarter tell students what a typical and a good offer really look like."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nby_branch = {}\nfor _ in range(n):\n    name, branch, pay = input().split()\n    pay = float(pay)\n    rows.append((name, pay))\n    by_branch.setdefault(branch, []).append(pay)\npays = [p for _, p in rows]\nmean = statistics.mean(pays)\nmedian = statistics.median(pays)\nq1, q2, q3 = statistics.quantiles(pays, n=4, method=\"inclusive\")\nprint(\"Students:\", n)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"Median: {median:.2f}\")\nprint(\"Typical:\", \"median\" if abs(mean - median) > 0.1 * median else \"mean\")\nprint(f\"SD: {statistics.pstdev(pays):.2f}\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {q3 - q1:.2f}\")\ntop = [name for name, p in rows if p > q3]\nprint(\"Top quarter:\", \", \".join(top) if top else \"none\")\nfor branch in sorted(by_branch):\n    b = by_branch[branch]\n    print(f\"{branch}: count {len(b)}, median {statistics.median(b):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\npays = []\nfor _ in range(n):\n    name, branch, pay = input().split()\n    pays.append(float(pay))\nprint(\"Students:\", n)\nprint(f\"Mean: {statistics.mean(pays):.2f}\")\n# the median, typical rule, sd, quartiles, top quarter and branch lines\n"
+   },
+   "mistake": {
+    "text": "Reporting the mean and the sd alone for salaries.",
+    "why": "One big offer pulls both up. The median and the IQR describe the middle of the batch and barely move."
+   }
+  }
+ ]
+}
