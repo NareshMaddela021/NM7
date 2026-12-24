@@ -11,8 +11,12 @@
 // pdf.py, vectors.py ...) in place of an LLM client, a PDF loader, an embedding model or a vector store. Heavy
 // libraries (LangChain, Streamlit, transformers, FastAPI, pydantic ...) are never imported in practice: only the
 // Python standard library and the problem's own stub modules.
+// The Statistics course (lib/stcourse/check.js) keeps the same rules: courseFileProblems and stepsProblems take its
+// course id and order as a third argument ({ id, lessonEntry }; this course's by default).
 import { lessonEntry } from './order';
 import { framesOf } from './frames';
+
+const GE = { id: 'ge', lessonEntry };
 
 export const LEVELS = ['Easy', 'Easy', 'Easy', 'Easy', 'Medium', 'Medium', 'Medium', 'Medium', 'Hard', 'Hard'];
 export const PRACTICE = LEVELS.length;
@@ -116,9 +120,9 @@ export function programProblems(q, ctx) {
 }
 
 /** A finished lesson's course file: { lesson, finished, intro, questions } with 10 problems and 1 assignment. */
-export function courseFileProblems(file, lessonId) {
+export function courseFileProblems(file, lessonId, course = GE) {
   const bad = [];
-  const entry = lessonEntry(lessonId);
+  const entry = course.lessonEntry(lessonId);
   if (!entry) return [`${lessonId}: not in order.json`];
   if (file?.lesson !== lessonId) bad.push(`lesson must be "${lessonId}"`);
   for (const k of Object.keys(file || {})) if (!['_note', 'lesson', 'finished', 'intro', 'questions'].includes(k)) bad.push(`unknown key ${k}`);
@@ -147,11 +151,11 @@ export function courseFileProblems(file, lessonId) {
 
 /** A finished lesson's step-through: 4 to 7 steps (picture, code, name), one guess, one common mistake, the new
  *  words, every step's code and output, and frames that are what lib/gecourse/frames.js gives. */
-export function stepsProblems(lesson, lessonId) {
+export function stepsProblems(lesson, lessonId, course = GE) {
   const bad = [];
-  const entry = lessonEntry(lessonId);
+  const entry = course.lessonEntry(lessonId);
   if (lesson?.id !== lessonId) bad.push(`id must be ${lessonId}`);
-  if (lesson?.course !== 'ge') bad.push('course: ge');
+  if (lesson?.course !== course.id) bad.push(`course: ${course.id}`);
   if (lesson?.title !== entry?.title) bad.push(`title: "${entry?.title}" (as order.json)`);
   if (!text(lesson?.goal, 240)) bad.push('goal: one line');
   bad.push(...wordsProblems(lesson?.words));
@@ -172,7 +176,7 @@ export function stepsProblems(lesson, lessonId) {
       if (!g || !text(g.question, 200) || !Array.isArray(g.options) || g.options.length < 2 || g.options.length > 4 || !Number.isInteger(g.answer) || !text(g.explain, 300)) bad.push(`steps[${k}].guess: { question, options, answer, explain }`);
     }
     const want = framesOf(s);
-    if (JSON.stringify(s.frames) !== JSON.stringify(want.frames) || JSON.stringify(s.revealFrames) !== JSON.stringify(want.revealFrames)) bad.push(`steps[${k}]: frames are not what the code and output give (run node scripts/ge-steps.mjs)`);
+    if (JSON.stringify(s.frames) !== JSON.stringify(want.frames) || JSON.stringify(s.revealFrames) !== JSON.stringify(want.revealFrames)) bad.push(`steps[${k}]: frames are not what the code and output give (run node scripts/${course.id}-steps.mjs)`);
   }
   if (steps.filter((s) => s.label === 'guess').length !== 1) bad.push('steps: exactly one guess');
   if (steps.filter((s) => s.label === 'mistake').length !== 1) bad.push('steps: exactly one common mistake');

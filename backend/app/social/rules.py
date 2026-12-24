@@ -353,6 +353,7 @@ COURSE_TITLES = {
     "js": "JavaScript, step by step",
     "pe": "Prompt engineering, step by step",
     "ge": "GenAI engineering, step by step",
+    "st": "Statistics, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",

@@ -42,7 +42,7 @@ const DsaMcq = lazy(lazyRetry(() => import('./dsa/DsaMcqScreen')));
 const DsaCoding = lazy(lazyRetry(() => import('./dsa/DsaCodingScreen')));
 const DsaChapter = lazy(lazyRetry(() => import('./dsa/DsaChapterScreen')));
 const DSA_SCREENS = { video: DsaVideo, reading: DsaReading, syllabus: DsaReading, intro: DsaReading, mcq: DsaMcq, coding: DsaCoding, assignment: DsaCoding, grand: DsaChapter, chquiz: DsaChapter, exam: ExamScreen };
-const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering) course uses the DSA screens
+const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, st: DSA_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Statistics) course uses the DSA screens
 
 export const PHONE = '(max-width: 899px)';
 /** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */

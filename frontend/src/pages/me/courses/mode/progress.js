@@ -56,8 +56,8 @@ function loadSkip(courseId) {
 export const SKIPPED_CHAPTER = 1;
 /** PLAN PY: the code courses (a Start here quick check, a course file per lesson): the chapter each check skips and
  *  the check's id (lib/dsacourse/kits.js says the same; this file stays free of the course files). */
-const CODE = ['dsa', 'py', 'js', 'pe', 'ge'];
-const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' }, js: { chapter: 0, check: 'js-start-check' } }; // (Prompt engineering, GenAI engineering: no quick check, nothing skipped)
+const CODE = ['dsa', 'py', 'js', 'pe', 'ge', 'st'];
+const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' }, js: { chapter: 0, check: 'js-start-check' } }; // (Prompt engineering, GenAI engineering, Statistics: no quick check, nothing skipped)
 /** For tests: forget what was loaded. */
 export const _resetProgress = () => { grandCache.clear(); examCache.clear(); startCache.clear(); questionKinds.clear(); };
 

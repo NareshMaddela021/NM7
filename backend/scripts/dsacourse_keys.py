@@ -26,6 +26,8 @@ the file is out of date.
                                                                         content/pecourse/ into pecourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course ge  (the GenAI engineering course,
                                                                         content/gecourse/ into gecourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course st  (the Statistics course, content/stcourse/
+                                                                        into stcourse_keys.json)
 
 The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
 or typing tasks as practice items (any number), and "assignment" is null.
@@ -36,7 +38,8 @@ score a prompt again (app/lessons/pecourse.py): "type", its must-haves' id and c
 (Chapter 7) the same as the Python course's.
 
 The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
-per finished lesson), and every question is a Python program, so nothing extra is carried.
+per finished lesson), and every question is a Python program, so nothing extra is carried. The Statistics course
+is the same (plain Python on lists of made-up college data).
 """
 
 import json
@@ -47,6 +50,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "content"
 # the name in the file's note
 NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript", "pe": "Prompt engineering", "ge": "GenAI engineering"}
+NAMES["st"] = "Statistics"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 

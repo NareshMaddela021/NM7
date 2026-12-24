@@ -139,7 +139,7 @@ export function LiveLessons() {
                 <section key={c.id} className="card stack g8" data-testid={`ad-ls-course-${c.id}`}>
                   <div className="row g8 wrap" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
                     <strong>{plan?.title || c.id}</strong>
-                    {['sql', 'dsa', 'py', 'js', 'pe', 'ge'].includes(c.id) && <Link className="btn btn-outline btn-sm" to={`/admin/practice-courses/${c.id}/videos`} data-testid={c.id === 'sql' ? 'ad-ls-videos' : `ad-ls-videos-${c.id}`}>Lesson videos</Link>}
+                    {['sql', 'dsa', 'py', 'js', 'pe', 'ge', 'st'].includes(c.id) && <Link className="btn btn-outline btn-sm" to={`/admin/practice-courses/${c.id}/videos`} data-testid={c.id === 'sql' ? 'ad-ls-videos' : `ad-ls-videos-${c.id}`}>Lesson videos</Link>}
                   </div>
                   <span className="small muted">{c.lessons.length} of {c.planned} lessons live · {c.students} students with a lesson finished. Drop-off: of the students who finished the lesson before, the share who haven’t finished this one.</span>
                   <div style={{ overflowX: 'auto' }}>
