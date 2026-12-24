@@ -1,0 +1,545 @@
+{
+ "id": "ge-5-1",
+ "course": "ge",
+ "chapter": 5,
+ "n": 1,
+ "title": "Chat history",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student keeps one list of messages for a whole chat, sends it on every call, saves and loads it, and keeps a separate history for each user.",
+ "words": [
+  {
+   "te": "సంభాషణ చరిత్ర",
+   "en": "chat history",
+   "meaning": "The list of all messages of one conversation, sent with every call."
+  },
+  {
+   "te": "జ్ఞాపకం లేని మోడల్",
+   "en": "stateless model",
+   "meaning": "A model that keeps nothing between calls: it knows only what is in the messages you send."
+  },
+  {
+   "te": "మలుపు",
+   "en": "turn",
+   "meaning": "One question from the user and the model's answer to it: two messages."
+  },
+  {
+   "te": "తర్వాతి ప్రశ్న",
+   "en": "follow-up question",
+   "meaning": "A question that needs the earlier ones to make sense, like And breakfast?."
+  },
+  {
+   "te": "చరిత్రను దాచి ఉంచడం",
+   "en": "saving history",
+   "meaning": "Writing the messages list to a file or database so the chat can go on later."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The model forgets between calls",
+   "text": "Asha asks the hostel helpdesk What time is dinner?, then And breakfast?. Here each question is sent in its own call with only the system message. The second call has no dinner question in it, so the model cannot know what And breakfast? means. An LLM keeps nothing between calls: every call starts from zero.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "",
+    "def ask(question):",
+    "    messages = [SYSTEM, {\"role\": \"user\", \"content\": question}]",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    return response.choices[0].message.content",
+    "",
+    "print(\"Bot:\", ask(\"What time is dinner?\"))",
+    "print(\"Bot:\", ask(\"And breakfast?\"))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Bot: Dinner is from 7 pm to 9 pm.",
+    "Bot: Breakfast where? Please tell me what you are asking about."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "def ask(question):",
+        "    messages = [SYSTEM, {\"role\": \"user\", \"content\": question}]",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    return response.choices[0].message.content",
+        "",
+        "print(\"Bot:\", ask(\"What time is dinner?\"))",
+        "print(\"Bot:\", ask(\"And breakfast?\"))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is from 7 pm to 9 pm.",
+        "Bot: Breakfast where? Please tell me what you are asking about."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One list for the whole chat",
+   "text": "The fix is a chat history: one list messages, made once before the loop. Each question is added as a user message, the whole list is sent, and the reply is added back as an assistant message. Now the second call carries the dinner question and its answer, so And breakfast? makes sense. The list is the model's memory.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "messages = [SYSTEM]",
+    "while True:",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    reply = response.choices[0].message.content",
+    "    print(\"Bot:\", reply)",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "print(\"Messages:\", len(messages))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Bot: Dinner is from 7 pm to 9 pm.",
+    "Bot: Breakfast is from 7 am to 9 am.",
+    "Messages: 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "messages = [SYSTEM]",
+        "while True:",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    print(\"Bot:\", reply)",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "print(\"Messages:\", len(messages))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is from 7 pm to 9 pm.",
+        "Bot: Breakfast is from 7 am to 9 am.",
+        "Messages: 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Save the history, continue tomorrow",
+   "text": "A list in memory is lost when the program stops. json.dump writes it to a file and json.load reads it back. Yesterday Asha asked about dinner; that chat is in history.json. Today the program loads it, and her And breakfast? is understood at once. Then the longer list is saved again.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"history.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "print(\"Loaded:\", len(messages), \"messages\")",
+    "while True:",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    reply = response.choices[0].message.content",
+    "    print(\"Bot:\", reply)",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "with open(\"history.json\", \"w\", encoding=\"utf-8\") as f:",
+    "    json.dump(messages, f, indent=1)",
+    "print(\"Saved:\", len(messages), \"messages\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Loaded: 3 messages",
+    "Bot: Breakfast is from 7 am to 9 am.",
+    "Saved: 5 messages"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"history.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "print(\"Loaded:\", len(messages), \"messages\")",
+        "while True:",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    print(\"Bot:\", reply)",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "with open(\"history.json\", \"w\", encoding=\"utf-8\") as f:",
+        "    json.dump(messages, f, indent=1)",
+        "print(\"Saved:\", len(messages), \"messages\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Loaded: 3 messages",
+        "Bot: Breakfast is from 7 am to 9 am.",
+        "Saved: 5 messages"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Two students, two histories",
+   "text": "One helpdesk talks to many students, so it keeps a dict histories: each name has its own list. setdefault gives the student's list, or a new one with the system message. Asha tells her name. Then Ravi asks What is my name?. Read the code and guess the reply.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "histories = {}",
+    "",
+    "def chat(name, question):",
+    "    messages = histories.setdefault(name, [SYSTEM])",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    reply = response.choices[0].message.content",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "    return reply",
+    "",
+    "print(\"Asha:\", chat(\"Asha\", \"My name is Asha.\"))",
+    "print(\"Ravi:\", chat(\"Ravi\", \"What is my name?\"))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Asha: Nice to meet you, Asha.",
+    "Ravi: I do not know your name. You have not told me."
+   ],
+   "guess": {
+    "question": "What does the bot tell Ravi?",
+    "options": [
+     "Your name is Asha.",
+     "I do not know your name. You have not told me.",
+     "Your name is Ravi."
+    ],
+    "answer": 1,
+    "explain": "Ravi's list has only the system message and his question. Asha's name is in her list, which is never sent with his. Separate lists keep students apart."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "histories = {}",
+        "",
+        "def chat(name, question):",
+        "    messages = histories.setdefault(name, [SYSTEM])",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "    return reply",
+        "",
+        "print(\"Asha:\", chat(\"Asha\", \"My name is Asha.\"))",
+        "print(\"Ravi:\", chat(\"Ravi\", \"What is my name?\"))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "histories = {}",
+        "",
+        "def chat(name, question):",
+        "    messages = histories.setdefault(name, [SYSTEM])",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "    return reply",
+        "",
+        "print(\"Asha:\", chat(\"Asha\", \"My name is Asha.\"))",
+        "print(\"Ravi:\", chat(\"Ravi\", \"What is my name?\"))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Asha: Nice to meet you, Asha.",
+        "Ravi: I do not know your name. You have not told me."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the list is made inside the loop",
+   "text": "Kiran's loop looks right, but messages = [SYSTEM] is inside it. So the list is made new on every turn, and every call has only the newest question. The program runs without any error, but the bot forgets everything. Move the line above while True.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "while True:",
+    "    messages = [SYSTEM]",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    reply = response.choices[0].message.content",
+    "    print(\"Bot:\", reply)",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Bot: Dinner is from 7 pm to 9 pm.",
+    "Bot: Breakfast where? Please tell me what you are asking about."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "while True:",
+        "    messages = [SYSTEM]",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    print(\"Bot:\", reply)",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is from 7 pm to 9 pm.",
+        "Bot: Breakfast where? Please tell me what you are asking about."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Chat history",
+   "text": "This is chat history. The model remembers nothing, so your program keeps every message in a list, in order, and sends the whole list on every call: system first, then user and assistant turns. Save it to a file (or a database) to continue later, keep one list per user, and change the list to undo or start a new chat. The list grows with every turn, and so does the cost; 5.2 shows how to trim it.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import os",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "",
+    "def load(path):",
+    "    if not os.path.exists(path):",
+    "        return [SYSTEM]",
+    "    with open(path, encoding=\"utf-8\") as f:",
+    "        return json.load(f)",
+    "",
+    "def save(path, messages):",
+    "    with open(path, \"w\", encoding=\"utf-8\") as f:",
+    "        json.dump(messages, f, indent=1)",
+    "",
+    "messages = load(\"asha.json\")",
+    "while True:",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "    reply = response.choices[0].message.content",
+    "    print(\"Bot:\", reply)",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "save(\"asha.json\", messages)",
+    "print(\"Saved\", len(messages), \"messages\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "Bot: Dinner is from 7 pm to 9 pm.",
+    "Bot: Breakfast is from 7 am to 9 am.",
+    "Bot: You are welcome.",
+    "Saved 7 messages"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import os",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "",
+        "def load(path):",
+        "    if not os.path.exists(path):",
+        "        return [SYSTEM]",
+        "    with open(path, encoding=\"utf-8\") as f:",
+        "        return json.load(f)",
+        "",
+        "def save(path, messages):",
+        "    with open(path, \"w\", encoding=\"utf-8\") as f:",
+        "        json.dump(messages, f, indent=1)",
+        "",
+        "messages = load(\"asha.json\")",
+        "while True:",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "    reply = response.choices[0].message.content",
+        "    print(\"Bot:\", reply)",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "save(\"asha.json\", messages)",
+        "print(\"Saved\", len(messages), \"messages\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is from 7 pm to 9 pm.",
+        "Bot: Breakfast is from 7 am to 9 am.",
+        "Bot: You are welcome.",
+        "Saved 7 messages"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The model is stateless: it knows only the messages of the current call.",
+  "Make the list once, before the loop; append the user message, call, append the assistant message.",
+  "Send the whole list every time, so follow-up questions make sense.",
+  "json.dump and json.load save and reload a chat; a dict of lists keeps one chat per user.",
+  "Undo and new chat are list changes: remove the last two messages, or keep only the system message."
+ ],
+ "recap": [
+  "Chat memory is a list your program keeps, not something the model has.",
+  "Every turn adds two messages, and every call sends them all.",
+  "Longer history means more tokens sent per call, so it costs more."
+ ]
+}

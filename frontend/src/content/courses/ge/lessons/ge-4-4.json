@@ -1,0 +1,404 @@
+{
+ "id": "ge-4-4",
+ "course": "ge",
+ "chapter": 4,
+ "n": 4,
+ "title": "Output parsers",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student ends chains with the right output parser (string, list, JSON, Pydantic-style), puts its format instructions in the prompt, and handles OutputParserException.",
+ "words": [
+  {
+   "te": "జవాబును మార్చే భాగం",
+   "en": "output parser",
+   "meaning": "The last link of a chain: it turns the model's reply into Python data (text, list, dict or object)."
+  },
+  {
+   "te": "ఆకార సూచనలు",
+   "en": "format instructions",
+   "meaning": "The sentence a parser gives (get_format_instructions) to tell the model what shape to answer in."
+  },
+  {
+   "te": "చదవలేని జవాబు దోషం",
+   "en": "OutputParserException",
+   "meaning": "The error a parser raises when the reply does not fit; e.llm_output is the reply text."
+  },
+  {
+   "te": "జాబితా పార్సర్",
+   "en": "list parser",
+   "meaning": "CommaSeparatedListOutputParser: splits a reply like a, b, c into a Python list."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "From a reply to Python data",
+   "text": "A model always answers with text. Your program often needs data: a list to loop over, a dict to read. An output parser is the piece that turns the text into that data. Every parser has parse(text), and, being a piece, invoke. CommaSeparatedListOutputParser splits at commas and strips each item. Real LangChain has the same names in langchain_core.output_parsers (read only, not run here).",
+   "program": true,
+   "prompt": [
+    "from minichain import CommaSeparatedListOutputParser",
+    "",
+    "parser = CommaSeparatedListOutputParser()",
+    "items = parser.parse(\"Laws of motion, Work and energy, Optics\")",
+    "print(items)",
+    "print(len(items))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['Laws of motion', 'Work and energy', 'Optics']",
+    "3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import CommaSeparatedListOutputParser",
+        "",
+        "parser = CommaSeparatedListOutputParser()",
+        "items = parser.parse(\"Laws of motion, Work and energy, Optics\")",
+        "print(items)",
+        "print(len(items))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['Laws of motion', 'Work and energy', 'Optics']",
+        "3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Tell the model the format",
+   "text": "A parser can also say what it needs: get_format_instructions() gives a sentence for the prompt. Put it in a {format_instructions} blank with partial, then end the chain with the same parser. The model answers in the asked shape and the chain gives a list.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, CommaSeparatedListOutputParser",
+    "",
+    "parser = CommaSeparatedListOutputParser()",
+    "print(parser.get_format_instructions())",
+    "prompt = PromptTemplate.from_template(\"List the topics to revise in {subject}. {format_instructions}\")",
+    "prompt = prompt.partial(format_instructions=parser.get_format_instructions())",
+    "chain = prompt | FakeChatModel() | parser",
+    "print(chain.invoke({\"subject\": \"Physics\"}))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Your response should be a list of comma separated values, eg: `foo, bar, baz` or `foo,bar,baz`",
+    "['Laws of motion', 'Work and energy', 'Optics']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, CommaSeparatedListOutputParser",
+        "",
+        "parser = CommaSeparatedListOutputParser()",
+        "print(parser.get_format_instructions())",
+        "prompt = PromptTemplate.from_template(\"List the topics to revise in {subject}. {format_instructions}\")",
+        "prompt = prompt.partial(format_instructions=parser.get_format_instructions())",
+        "chain = prompt | FakeChatModel() | parser",
+        "print(chain.invoke({\"subject\": \"Physics\"}))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Your response should be a list of comma separated values, eg: `foo, bar, baz` or `foo,bar,baz`",
+        "['Laws of motion', 'Work and energy', 'Optics']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A parser that checks with a model class",
+   "text": "PydanticOutputParser takes a model class (3.1), here FeeInfo with course, fee and late_fee. Its format instructions list the fields and types, and parse checks the reply against the class. The chain gives a FeeInfo object, so info.fee is a real number you can add.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, PydanticOutputParser",
+    "from models import FeeInfo",
+    "",
+    "parser = PydanticOutputParser(pydantic_object=FeeInfo)",
+    "prompt = PromptTemplate.from_template(\"Give the fee details of {course}. {format_instructions}\")",
+    "prompt = prompt.partial(format_instructions=parser.get_format_instructions())",
+    "chain = prompt | FakeChatModel() | parser",
+    "info = chain.invoke({\"course\": \"B.Tech\"})",
+    "print(info)",
+    "print(info.fee + info.late_fee)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "course='B.Tech' fee=95000 late_fee=500",
+    "95500"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, PydanticOutputParser",
+        "from models import FeeInfo",
+        "",
+        "parser = PydanticOutputParser(pydantic_object=FeeInfo)",
+        "prompt = PromptTemplate.from_template(\"Give the fee details of {course}. {format_instructions}\")",
+        "prompt = prompt.partial(format_instructions=parser.get_format_instructions())",
+        "chain = prompt | FakeChatModel() | parser",
+        "info = chain.invoke({\"course\": \"B.Tech\"})",
+        "print(info)",
+        "print(info.fee + info.late_fee)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "course='B.Tech' fee=95000 late_fee=500",
+        "95500"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "When the reply does not fit",
+   "text": "For Chemistry the practice model ignores the format and writes a sentence. The chain ends with JsonOutputParser, inside try.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser, OutputParserException",
+    "",
+    "prompt = PromptTemplate.from_template(\"Give the timetable of the {subject} exam as JSON with the keys subject, date and time.\")",
+    "chain = prompt | FakeChatModel() | JsonOutputParser()",
+    "try:",
+    "    print(chain.invoke({\"subject\": \"Chemistry\"}))",
+    "except OutputParserException as e:",
+    "    print(\"Not JSON:\", e.llm_output)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Not JSON: The Chemistry exam is on 4 December at 10 am."
+   ],
+   "guess": {
+    "question": "What does the program print?",
+    "options": [
+     "A dict with a date",
+     "Not JSON: and the sentence the model wrote",
+     "Nothing: the program crashes"
+    ],
+    "answer": 1,
+    "explain": "The sentence is not JSON, so the parser raises OutputParserException, and e.llm_output holds the reply. The except prints it, so the program does not crash."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser, OutputParserException",
+        "",
+        "prompt = PromptTemplate.from_template(\"Give the timetable of the {subject} exam as JSON with the keys subject, date and time.\")",
+        "chain = prompt | FakeChatModel() | JsonOutputParser()",
+        "try:",
+        "    print(chain.invoke({\"subject\": \"Chemistry\"}))",
+        "except OutputParserException as e:",
+        "    print(\"Not JSON:\", e.llm_output)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser, OutputParserException",
+        "",
+        "prompt = PromptTemplate.from_template(\"Give the timetable of the {subject} exam as JSON with the keys subject, date and time.\")",
+        "chain = prompt | FakeChatModel() | JsonOutputParser()",
+        "try:",
+        "    print(chain.invoke({\"subject\": \"Chemistry\"}))",
+        "except OutputParserException as e:",
+        "    print(\"Not JSON:\", e.llm_output)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Not JSON: The Chemistry exam is on 4 December at 10 am."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: instructions pasted into the template",
+   "text": "JsonOutputParser's format instructions show a JSON example with braces. Pasted into the template text with +, those braces look like blanks: the template now asks for a value called \"name\". Filling it fails. Use a {format_instructions} blank and fill it with partial: a value is never read as a template.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser",
+    "",
+    "parser = JsonOutputParser()",
+    "prompt = PromptTemplate.from_template(\"Give the exam timetable of {subject}. \" + parser.get_format_instructions())",
+    "print(prompt.input_variables)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['\"name\"', 'subject']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser",
+        "",
+        "parser = JsonOutputParser()",
+        "prompt = PromptTemplate.from_template(\"Give the exam timetable of {subject}. \" + parser.get_format_instructions())",
+        "print(prompt.input_variables)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['\"name\"', 'subject']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Output parsers",
+   "text": "These are output parsers: StrOutputParser (text), CommaSeparatedListOutputParser (a list), JsonOutputParser (dicts and lists), PydanticOutputParser (a checked object), or your own BaseOutputParser with parse. Put the parser's format instructions in the prompt, end the chain with the parser, and catch OutputParserException to show a message or retry once.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser, OutputParserException",
+    "",
+    "parser = JsonOutputParser()",
+    "prompt = PromptTemplate.from_template(\"Give the exam timetable of {subject}. {format_instructions}\")",
+    "prompt = prompt.partial(format_instructions=parser.get_format_instructions())",
+    "chain = prompt | FakeChatModel() | parser",
+    "try:",
+    "    data = chain.invoke({\"subject\": input()})",
+    "    print(f\"{data['date']}, {data['time']}\")",
+    "except OutputParserException:",
+    "    print(\"No date yet\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "2 December, 10 am"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, JsonOutputParser, OutputParserException",
+        "",
+        "parser = JsonOutputParser()",
+        "prompt = PromptTemplate.from_template(\"Give the exam timetable of {subject}. {format_instructions}\")",
+        "prompt = prompt.partial(format_instructions=parser.get_format_instructions())",
+        "chain = prompt | FakeChatModel() | parser",
+        "try:",
+        "    data = chain.invoke({\"subject\": input()})",
+        "    print(f\"{data['date']}, {data['time']}\")",
+        "except OutputParserException:",
+        "    print(\"No date yet\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 December, 10 am"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An output parser turns the model's text into Python data; it is the last link of a chain.",
+  "StrOutputParser gives text, CommaSeparatedListOutputParser a list, JsonOutputParser dicts and lists, PydanticOutputParser a checked object.",
+  "get_format_instructions() tells the model the shape; put it in a {format_instructions} blank with partial.",
+  "A reply that does not fit raises OutputParserException; e.llm_output is the reply text.",
+  "Write your own parser by subclassing BaseOutputParser and writing parse(text)."
+ ],
+ "recap": [
+  "Pick the parser by what your code needs next: text, a list, a dict or an object.",
+  "Ask for the format and check it: format instructions in, parser at the end.",
+  "Catch OutputParserException; retry once with the error, then give up."
+ ]
+}
