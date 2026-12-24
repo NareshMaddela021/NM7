@@ -601,6 +601,7 @@ export default function App() {
           <Route path="practice-courses/ge/videos" element={<AdminLessonVideos course="ge" />} />
           <Route path="practice-courses/ag/videos" element={<AdminLessonVideos course="ag" />} />
           <Route path="practice-courses/pm/videos" element={<AdminLessonVideos course="pm" />} />
+          <Route path="practice-courses/da/videos" element={<AdminLessonVideos course="da" />} />
           <Route path="practice-courses/st/videos" element={<AdminLessonVideos course="st" />} />
           <Route path="prep-packs" element={<ADMIN.PrepPacks />} />
           <Route path="demo-college" element={<AdminDemoCollege />} />
@@ -658,6 +659,7 @@ export default function App() {
           {['courses/ge', 'courses/ge/exam', 'courses/ge/start/:item', 'courses/ge/quiz/:chapter', 'courses/ge/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="ge" />} />)}
           {['courses/ag', 'courses/ag/exam', 'courses/ag/start/:item', 'courses/ag/quiz/:chapter', 'courses/ag/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="ag" />} />)}
           {['courses/pm', 'courses/pm/exam', 'courses/pm/start/:item', 'courses/pm/quiz/:chapter', 'courses/pm/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="pm" />} />)}
+          {['courses/da', 'courses/da/exam', 'courses/da/start/:item', 'courses/da/quiz/:chapter', 'courses/da/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="da" />} />)}
           {['courses/st', 'courses/st/exam', 'courses/st/start/:item', 'courses/st/quiz/:chapter', 'courses/st/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse courseId="st" />} />)}
           <Route path="courses/:course" element={<MeCourse />} />
           <Route path="courses/:course/exam" element={<MeCourseExam />} />

@@ -149,6 +149,7 @@ from app.jobsearch.router import router as jobs_router
 from app.jobsearch.tailor_router import router as jobs_tailor_router
 from app.lessons import admin as lessons_admin
 from app.lessons import agcourse as lessons_agcourse
+from app.lessons import dacourse as lessons_dacourse
 from app.lessons import dsacourse as lessons_dsacourse
 from app.lessons import exams as lessons_exams
 from app.lessons import excel as lessons_excel
@@ -572,6 +573,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_gecourse.me)  # /api/me/gecourse (the GenAI engineering course, the same API)
     app.include_router(lessons_agcourse.me)  # /api/me/agcourse (the Agentic AI course, the same API)
     app.include_router(lessons_pmcourse.me)  # /api/me/pmcourse (the AI product management course, the same API)
+    app.include_router(lessons_dacourse.me)  # /api/me/dacourse (the Data analysis course, the same API)
     app.include_router(lessons_stcourse.me)  # /api/me/stcourse (the Statistics course, the same API)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)

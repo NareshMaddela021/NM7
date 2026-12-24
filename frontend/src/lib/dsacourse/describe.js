@@ -35,9 +35,12 @@ export function constraintsOf(q) {
   if (q.type === 'program') {
     const lines = tests.map((t) => String(t.in || '').split('\n').filter((l) => l !== '').length);
     const s = span(lines);
+    // a program that only reads data files (the Data analysis course's CSV files): say so, not "read the input"
+    const names = [...new Set(tests.flatMap((t) => Object.keys(t.files || q.files || {})).filter((n) => !n.endsWith('.py')))];
+    const fileOnly = names.length > 0 && s && s[1] === 0;
     return [
-      'A whole program: read the input with input() (one line each) and print the answer.',
-      s ? (s[1] === 0 ? 'The tests give no input.' : `The tests give ${range(s)} line${s[1] === 1 ? '' : 's'} of input.`) : '',
+      fileOnly ? `A whole program: read the data from ${names.join(' and ')} and print the answer.` : 'A whole program: read the input with input() (one line each) and print the answer.',
+      fileOnly ? `Each test writes its own ${names.length === 1 ? 'file' : 'files'} first: the hidden tests use other rows.` : s ? (s[1] === 0 ? 'The tests give no input.' : `The tests give ${range(s)} line${s[1] === 1 ? '' : 's'} of input.`) : '',
       `Submit checks all ${tests.length} tests.`,
     ].filter(Boolean);
   }

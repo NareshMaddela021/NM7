@@ -8,7 +8,7 @@ import { examplesFor } from './describe';
 
 /** The problem as the engines know it. */
 export const engineProblem = (q) => (q.type === 'program'
-  ? { id: q.id, kind: 'stdio', ...(q.files ? { files: q.files } : {}), ...(q.ai ? { ai: q.ai } : {}), ...(q.outFile ? { outFile: q.outFile } : {}), ...(q.web ? { web: true } : {}), ...(q.fetch ? { fetch: q.fetch } : {}) }
+  ? { id: q.id, kind: 'stdio', ...(q.files ? { files: q.files } : {}), ...(q.ai ? { ai: q.ai } : {}), ...(q.outFile ? { outFile: q.outFile } : {}), ...(q.packages ? { packages: q.packages } : {}), ...(q.web ? { web: true } : {}), ...(q.fetch ? { fetch: q.fetch } : {}) }
   : { id: q.id, fn: q.fn, params: q.params, returns: q.returns });
 
 /** The tests as engine cases: [{ args: [text...], expected: text }] (only: the test indexes to run, e.g. the examples). */

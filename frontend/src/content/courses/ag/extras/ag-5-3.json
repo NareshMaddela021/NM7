@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-5-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "interrupt_before=[node] pauses the run just before that node; invoke returns the state so far.",
+   "app.get_state().next is (\"node\",) while paused and () when finished.",
+   "app.resume() carries on; app.resume({\"key\": value}) changes the state first (reducers apply).",
+   "Pass config={\"configurable\": {\"thread_id\": name}} to keep one paused run per person.",
+   "Put an empty review node before a router when the person's answer must choose the path."
+  ],
+  "syntax": [
+   {
+    "code": "app = graph.compile(interrupt_before=[\"book\"])\nsnapshot = app.get_state()\nif snapshot.next:\n    print(\"Waiting before\", snapshot.next[0])",
+    "note": "Pause, then look at where the run is waiting."
+   },
+   {
+    "code": "answer = \"yes\"\nif answer.strip().lower() == \"yes\":\n    print(\"carry on with app.resume()\")\nelse:\n    print(\"leave it paused, or resume with a refusal\")",
+    "note": "Only a clear yes may run the risky node."
+   },
+   {
+    "code": "config = {\"configurable\": {\"thread_id\": \"ravi\"}}\n# app.invoke(state, config), app.get_state(config), app.resume(update, config)",
+    "note": "The same config for one person's run, every time."
+   },
+   {
+    "code": "# Real LangGraph, read only (not run here)\nfrom langgraph.checkpoint.memory import MemorySaver\n\ngraph = builder.compile(checkpointer=MemorySaver(), interrupt_before=[\"send\"])\nconfig = {\"configurable\": {\"thread_id\": \"notice-1\"}}\ngraph.invoke({\"group\": \"first year\", \"text\": \"...\"}, config)\nprint(graph.get_state(config).next)        # ('send',)\ngraph.update_state(config, {\"draft\": \"A better text\"})\ngraph.invoke(None, config)                  # carry on from send",
+    "note": "LangGraph needs a checkpointer to pause. update_state then invoke(None, config) is what minigraph's resume(update, config) does in one call."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "if answer != \"no\": resume().",
+    "fix": "if answer == \"yes\": a typo or wait must not send anything."
+   },
+   {
+    "mistake": "Calling invoke(state) again to carry on.",
+    "fix": "That starts a new run from START. Use resume() (LangGraph: invoke(None, config))."
+   },
+   {
+    "mistake": "Pausing before every node, even safe look-ups.",
+    "fix": "Pause only before nodes that change things, or people start clicking yes without reading."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which node should a notice-sending graph pause before?",
+   "options": [
+    "write, so the person sees the topic first",
+    "send, when the draft is ready and nothing has gone out",
+    "END, after everything is done"
+   ],
+   "answer": 1,
+   "explain": "Pause just before the risky action, when there is something real to check and it is not too late."
+  },
+  {
+   "q": "The run is paused before send. What is app.get_state().next?",
+   "options": [
+    "()",
+    "\"END\"",
+    "None",
+    "(\"send\",)"
+   ],
+   "answer": 3,
+   "explain": "next holds the node the run will carry on with. It is empty only when the run is finished."
+  },
+  {
+   "q": "The person types edit: and a new text. How does the new text reach the send node?",
+   "options": [
+    "resume({\"draft\": new_text}) merges it into the saved state before send runs",
+    "Change state[\"draft\"] in your program, then call resume()",
+    "Start a new run with invoke"
+   ],
+   "answer": 0,
+   "explain": "resume(update) changes the saved run's state; your own copy of the state is not the saved one."
+  },
+  {
+   "q": "The person says no to a tool call. What is the best thing for the agent graph to do?",
+   "options": [
+    "Stop the program",
+    "Run the tool anyway",
+    "Send Error: the person said no back to the LLM as the observation",
+    "Delete the history"
+   ],
+   "answer": 2,
+   "explain": "Like a tool error, a refusal is information: the LLM can explain it or try something else."
+  },
+  {
+   "q": "Why give each request its own thread_id?",
+   "options": [
+    "So many paused runs can wait at once without taking each other's place",
+    "To make the graph run faster",
+    "Because compile() needs it"
+   ],
+   "answer": 0,
+   "explain": "One saved run per thread: Asha's yes resumes Asha's request, not Ravi's."
+  }
+ ]
+}

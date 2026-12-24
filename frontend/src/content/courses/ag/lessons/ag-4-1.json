@@ -1,0 +1,734 @@
+{
+ "id": "ag-4-1",
+ "course": "ag",
+ "chapter": 4,
+ "n": 1,
+ "title": "Short-term memory",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student keeps an agent's history inside a word budget: counting it, dropping the oldest steps in pairs, and keeping what they found as short notes.",
+ "words": [
+  {
+   "te": "తాత్కాలిక జ్ఞాపకం",
+   "en": "short-term memory",
+   "meaning": "The history an agent sends with every call: what it did and saw in this task."
+  },
+  {
+   "te": "ఒకేసారి చదవగల పరిమితి",
+   "en": "context window",
+   "meaning": "The most words (tokens) a model reads in one call; more is refused."
+  },
+  {
+   "te": "పదాల పరిమితి",
+   "en": "token budget",
+   "meaning": "The most words your program decides to send per call, at or under the context window."
+  },
+  {
+   "te": "పాతవి తొలగించడం",
+   "en": "trimming",
+   "meaning": "Dropping the oldest steps of history, a reply and its observation together, to fit the budget."
+  },
+  {
+   "te": "చిన్న సారాంశం",
+   "en": "summary notes",
+   "meaning": "A short note of what old steps found, kept in what is sent when the steps themselves are dropped."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "History is the agent's only memory",
+   "text": "Priya plans her Monday with a helper agent. The LLM remembers nothing between calls: everything it knows about this task is in history, which your program sends again on every call. That is the agent's short-term memory. Here the loop prints its size after each step. Each step adds two items, a reply and an observation, and the words keep growing.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def words(goal, history):",
+    "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+    "",
+    "goal = \"Plan my Monday: classes and exam dates\"",
+    "history = []",
+    "for step in range(1, 7):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    print(f\"Memory: {len(history)} items, {words(goal, history)} words\")"
+   ],
+   "newLine": 20,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Memory: 2 items, 20 words",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Memory: 4 items, 29 words",
+    "Step 3: exam_date {\"subject\": \"Physics\"}",
+    "Observation: Physics exam: 12 March",
+    "Memory: 6 items, 38 words",
+    "Step 4: exam_date {\"subject\": \"Python\"}",
+    "Observation: Python exam: 14 March",
+    "Memory: 8 items, 47 words",
+    "Answer: Your Monday starts with Maths. Exams: Maths 10 March, Physics 12 March, Python exam: 14 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = \"Plan my Monday: classes and exam dates\"",
+        "history = []",
+        "for step in range(1, 7):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    print(f\"Memory: {len(history)} items, {words(goal, history)} words\")"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Memory: 2 items, 20 words",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Memory: 4 items, 29 words",
+        "Step 3: exam_date {\"subject\": \"Physics\"}",
+        "Observation: Physics exam: 12 March",
+        "Memory: 6 items, 38 words",
+        "Step 4: exam_date {\"subject\": \"Python\"}",
+        "Observation: Python exam: 14 March",
+        "Memory: 8 items, 47 words",
+        "Answer: Your Monday starts with Maths. Exams: Maths 10 March, Physics 12 March, Python exam: 14 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A model can read only so much",
+   "text": "Every model has a context window: the most it reads at once. In llm.py it is CONTEXT, here 30 words for the goal and history together. This loop prints how much it sends before each call. Read the numbers and guess what happens at step 4.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from llm import CONTEXT",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def words(goal, history):",
+    "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+    "",
+    "goal = \"Plan my Monday: classes and exam dates\"",
+    "history = []",
+    "for step in range(1, 7):",
+    "    print(f\"Step {step}: sending {words(goal, history)} of {CONTEXT} words\")",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    history.append({\"role\": \"tool\", \"content\": observation})"
+   ],
+   "newLine": 11,
+   "answer": [
+    "Step 1: sending 7 of 30 words",
+    "Step 2: sending 20 of 30 words",
+    "Step 3: sending 29 of 30 words",
+    "Step 4: sending 38 of 30 words",
+    "Line 13: ValueError: too long: the goal and history have 38 words; this model reads at most 30"
+   ],
+   "guess": {
+    "question": "At step 4 the program wants to send 38 words to a model that reads 30. What happens?",
+    "options": [
+     "The model reads the first 30 words",
+     "The call fails with a too long error",
+     "The model drops old steps by itself"
+    ],
+    "answer": 1,
+    "explain": "A model never trims for you. A request over the context window is refused, like a real API's error. Keeping memory inside the limit is your program's job."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from llm import CONTEXT",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = \"Plan my Monday: classes and exam dates\"",
+        "history = []",
+        "for step in range(1, 7):",
+        "    print(f\"Step {step}: sending {words(goal, history)} of {CONTEXT} words\")",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from llm import CONTEXT",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = \"Plan my Monday: classes and exam dates\"",
+        "history = []",
+        "for step in range(1, 7):",
+        "    print(f\"Step {step}: sending {words(goal, history)} of {CONTEXT} words\")",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: sending 7 of 30 words",
+        "Step 2: sending 20 of 30 words",
+        "Step 3: sending 29 of 30 words",
+        "Step 4: sending 38 of 30 words",
+        "Line 13: ValueError: too long: the goal and history have 38 words; this model reads at most 30"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Trim: drop the oldest step, both items",
+   "text": "Before each call, check the words. While they are over the budget, drop the oldest step: del history[:2] removes its reply and its observation together. Now every call fits. The cost: the model no longer sees Monday's timetable at the end.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def words(goal, history):",
+    "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+    "",
+    "goal = \"Plan my Monday: classes and exam dates\"",
+    "history = []",
+    "BUDGET = 30",
+    "for step in range(1, 7):",
+    "    while words(goal, history) > BUDGET and history:",
+    "        del history[:2]",
+    "        print(f\"Before step {step}: dropped the oldest step\")",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(f\"Observation: {observation}\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Step 3: exam_date {\"subject\": \"Physics\"}",
+    "Observation: Physics exam: 12 March",
+    "Before step 4: dropped the oldest step",
+    "Step 4: exam_date {\"subject\": \"Python\"}",
+    "Observation: Python exam: 14 March",
+    "Before step 5: dropped the oldest step",
+    "Answer: Last result: Python exam: 14 March. Oldest I still see: Physics exam: 12 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = \"Plan my Monday: classes and exam dates\"",
+        "history = []",
+        "BUDGET = 30",
+        "for step in range(1, 7):",
+        "    while words(goal, history) > BUDGET and history:",
+        "        del history[:2]",
+        "        print(f\"Before step {step}: dropped the oldest step\")",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(f\"Observation: {observation}\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Step 3: exam_date {\"subject\": \"Physics\"}",
+        "Observation: Physics exam: 12 March",
+        "Before step 4: dropped the oldest step",
+        "Step 4: exam_date {\"subject\": \"Python\"}",
+        "Observation: Python exam: 14 March",
+        "Before step 5: dropped the oldest step",
+        "Answer: Last result: Python exam: 14 March. Oldest I still see: Physics exam: 12 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: dropping one item",
+   "text": "Kiran drops one item at a time with del history[0]. Before step 4 two drops happen to remove a whole step, so it works by luck. Before step 5 one drop is enough, and history now starts with an observation that has no reply before it. The model cannot tell what that result answers, and llm.py refuses it, like a real API refuses a tool result with no tool call. Always trim in pairs.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def words(goal, history):",
+    "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+    "",
+    "goal = \"Plan my Monday: classes and exam dates\"",
+    "history = []",
+    "BUDGET = 30",
+    "for step in range(1, 7):",
+    "    while words(goal, history) > BUDGET and history:",
+    "        del history[0]",
+    "        print(f\"Before step {step}: dropped the oldest item\")",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(f\"Observation: {observation}\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Step 3: exam_date {\"subject\": \"Physics\"}",
+    "Observation: Physics exam: 12 March",
+    "Before step 4: dropped the oldest item",
+    "Before step 4: dropped the oldest item",
+    "Step 4: exam_date {\"subject\": \"Python\"}",
+    "Observation: Python exam: 14 March",
+    "Before step 5: dropped the oldest item",
+    "Line 15: ValueError: history[0]: should be role assistant: each reply is followed by its observation"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = \"Plan my Monday: classes and exam dates\"",
+        "history = []",
+        "BUDGET = 30",
+        "for step in range(1, 7):",
+        "    while words(goal, history) > BUDGET and history:",
+        "        del history[0]",
+        "        print(f\"Before step {step}: dropped the oldest item\")",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(f\"Observation: {observation}\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Step 3: exam_date {\"subject\": \"Physics\"}",
+        "Observation: Physics exam: 12 March",
+        "Before step 4: dropped the oldest item",
+        "Before step 4: dropped the oldest item",
+        "Step 4: exam_date {\"subject\": \"Python\"}",
+        "Observation: Python exam: 14 March",
+        "Before step 5: dropped the oldest item",
+        "Line 15: ValueError: history[0]: should be role assistant: each reply is followed by its observation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Keep the facts as notes",
+   "text": "Trimming loses facts. So before dropping a step, keep its observation in notes, and send the goal plus the notes. The tool calls go, the facts stay, and the call still fits the budget. Now the answer still knows Monday starts with Maths and the Maths exam date.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def words(goal, history):",
+    "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+    "",
+    "goal = \"Plan my Monday: classes and exam dates\"",
+    "history = []",
+    "BUDGET = 36",
+    "notes = []",
+    "for step in range(1, 7):",
+    "    sent = goal + \" Notes: \" + \" | \".join(notes) if notes else goal",
+    "    while words(sent, history) > BUDGET and history:",
+    "        notes.append(history[1][\"content\"])",
+    "        del history[:2]",
+    "        sent = goal + \" Notes: \" + \" | \".join(notes)",
+    "        print(f\"Before step {step}: moved a step to notes\")",
+    "    reply = ask_llm(sent, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(f\"Observation: {observation}\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Step 3: exam_date {\"subject\": \"Physics\"}",
+    "Observation: Physics exam: 12 March",
+    "Before step 4: moved a step to notes",
+    "Step 4: exam_date {\"subject\": \"Python\"}",
+    "Observation: Python exam: 14 March",
+    "Before step 5: moved a step to notes",
+    "Before step 5: moved a step to notes",
+    "Answer: Your Monday starts with Maths. Exams: Maths 10 March, Physics 12 March, Python exam: 14 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = \"Plan my Monday: classes and exam dates\"",
+        "history = []",
+        "BUDGET = 36",
+        "notes = []",
+        "for step in range(1, 7):",
+        "    sent = goal + \" Notes: \" + \" | \".join(notes) if notes else goal",
+        "    while words(sent, history) > BUDGET and history:",
+        "        notes.append(history[1][\"content\"])",
+        "        del history[:2]",
+        "        sent = goal + \" Notes: \" + \" | \".join(notes)",
+        "        print(f\"Before step {step}: moved a step to notes\")",
+        "    reply = ask_llm(sent, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(f\"Observation: {observation}\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Step 3: exam_date {\"subject\": \"Physics\"}",
+        "Observation: Physics exam: 12 March",
+        "Before step 4: moved a step to notes",
+        "Step 4: exam_date {\"subject\": \"Python\"}",
+        "Observation: Python exam: 14 March",
+        "Before step 5: moved a step to notes",
+        "Before step 5: moved a step to notes",
+        "Answer: Your Monday starts with Maths. Exams: Maths 10 March, Physics 12 March, Python exam: 14 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Short-term memory",
+   "text": "This is short-term memory: the history an agent sends on every call. It grows each step, and the model reads only up to its context window. So the program trims it to a budget, always whole steps, oldest first, and keeps what old steps found as short notes. A tool error is still an observation. Chat apps and agent frameworks do exactly this; the next lesson keeps facts for much longer.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def words(goal, history):",
+    "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+    "",
+    "goal = input()",
+    "history = []",
+    "BUDGET = int(input())",
+    "notes = []",
+    "for step in range(1, 7):",
+    "    sent = goal + \" Notes: \" + \" | \".join(notes) if notes else goal",
+    "    while words(sent, history) > BUDGET and history:",
+    "        notes.append(history[1][\"content\"])",
+    "        del history[:2]",
+    "        sent = goal + \" Notes: \" + \" | \".join(notes)",
+    "        print(f\"Before step {step}: moved a step to notes\")",
+    "    reply = ask_llm(sent, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    try:",
+    "        observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(f\"Observation: {observation}\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Tuesday\"}",
+    "Observation: Tuesday: 9:30 Maths, 11:00 Python lab, 3:00 Sports",
+    "Step 2: get_timetable {\"day\": \"Thursday\"}",
+    "Observation: Thursday: 9:30 Electronics, 11:30 Maths",
+    "Step 3: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 3 April",
+    "Before step 4: moved a step to notes",
+    "Step 4: search_notices {\"query\": \"semester\"}",
+    "Observation: Semester exams start on 3 April",
+    "Before step 5: moved a step to notes",
+    "Before step 5: moved a step to notes",
+    "Answer: Tuesday and Thursday both have Maths, and the Maths exam is on 3 April."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def words(goal, history):",
+        "    return len(goal.split()) + sum(len(item[\"content\"].split()) for item in history)",
+        "",
+        "goal = input()",
+        "history = []",
+        "BUDGET = int(input())",
+        "notes = []",
+        "for step in range(1, 7):",
+        "    sent = goal + \" Notes: \" + \" | \".join(notes) if notes else goal",
+        "    while words(sent, history) > BUDGET and history:",
+        "        notes.append(history[1][\"content\"])",
+        "        del history[:2]",
+        "        sent = goal + \" Notes: \" + \" | \".join(notes)",
+        "        print(f\"Before step {step}: moved a step to notes\")",
+        "    reply = ask_llm(sent, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    try:",
+        "        observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(f\"Observation: {observation}\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Tuesday\"}",
+        "Observation: Tuesday: 9:30 Maths, 11:00 Python lab, 3:00 Sports",
+        "Step 2: get_timetable {\"day\": \"Thursday\"}",
+        "Observation: Thursday: 9:30 Electronics, 11:30 Maths",
+        "Step 3: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 3 April",
+        "Before step 4: moved a step to notes",
+        "Step 4: search_notices {\"query\": \"semester\"}",
+        "Observation: Semester exams start on 3 April",
+        "Before step 5: moved a step to notes",
+        "Before step 5: moved a step to notes",
+        "Answer: Tuesday and Thursday both have Maths, and the Maths exam is on 3 April."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The LLM remembers nothing between calls: history, sent on every call, is the agent's short-term memory.",
+  "History grows by two items each step, and the model reads only up to its context window.",
+  "Trim before each call, oldest first, and always a whole step: del history[:2].",
+  "Keep what dropped steps found as notes added to the goal, or ask the model for a short summary.",
+  "A smaller memory is cheaper and faster, but the model sees less: choose the budget with care."
+ ],
+ "recap": [
+  "Count the words of the goal and history before every call.",
+  "Over budget: drop the oldest step, both items, and keep its result as a note.",
+  "A too long error from the model means trim and ask again."
+ ]
+}

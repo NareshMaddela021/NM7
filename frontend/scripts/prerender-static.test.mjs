@@ -70,7 +70,7 @@ describe('static routes get their own head', () => {
 describe('vercel.json serves the pre-rendered static routes', () => {
   const v = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   it('rewrites each static route to its own file, before the app’s catch-all rewrites', () => {
-    const catchAll = v.rewrites.findIndex((r) => r.destination === '/index.html' && r.source !== '/');
+    const catchAll = v.rewrites.findIndex((r) => r.destination === '/app-shell.html');
     for (const route of STATIC_ROUTES) {
       const i = v.rewrites.findIndex((r) => r.source === route);
       expect(i, route).toBeGreaterThanOrEqual(0);

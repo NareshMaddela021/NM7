@@ -1,0 +1,497 @@
+{
+ "id": "da-3-1",
+ "course": "da",
+ "chapter": 3,
+ "n": 1,
+ "title": "groupby",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student groups a DataFrame by one or two columns, works out a sum, mean, count, size or max for each group, builds a named summary with agg, and uses the result like any other Series or table.",
+ "words": [
+  {
+   "te": "వరుసలను గుంపులుగా విడదీయడం",
+   "en": "groupby",
+   "meaning": "Split the rows into groups by the values of a column, like one group per branch."
+  },
+  {
+   "te": "విడదీయి, లెక్కించు, కలుపు",
+   "en": "split-apply-combine",
+   "meaning": "Split the rows into groups, work out one answer per group, put the answers together."
+  },
+  {
+   "te": "గుంపును గుర్తించే విలువ",
+   "en": "group key",
+   "meaning": "The value the rows are grouped by, like CSE or Tea; it becomes the label of the answer."
+  },
+  {
+   "te": "చాలా విలువలను ఒకే సంఖ్యగా కుదించడం",
+   "en": "aggregation",
+   "meaning": "Turning many values into one number: sum, mean, count, max or min."
+  },
+  {
+   "te": "గుంపులోని వరుసల సంఖ్య",
+   "en": "size",
+   "meaning": "How many rows a group has, blanks included; count() skips blank values."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Six bills, one box per item",
+   "text": "The Kaveri College canteen had six bills this morning. One total for everything is easy: sum() the amount column. But the manager asks a different question: how much did each item earn? Picture a box for every item. Drop each bill into its item's box, then add up each box. That is what groupby does, and the next step writes it in one line.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Samosa\", \"Tea\", \"Dosa\", \"Samosa\", \"Tea\"],",
+    "    \"amount\": [10, 20, 10, 40, 20, 15],",
+    "})",
+    "print(bills)",
+    "print(\"Total:\", bills[\"amount\"].sum())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "     item  amount",
+    "0     Tea      10",
+    "1  Samosa      20",
+    "2     Tea      10",
+    "3    Dosa      40",
+    "4  Samosa      20",
+    "5     Tea      15",
+    "Total: 115"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Samosa\", \"Tea\", \"Dosa\", \"Samosa\", \"Tea\"],",
+        "    \"amount\": [10, 20, 10, 40, 20, 15],",
+        "})",
+        "print(bills)",
+        "print(\"Total:\", bills[\"amount\"].sum())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "     item  amount",
+        "0     Tea      10",
+        "1  Samosa      20",
+        "2     Tea      10",
+        "3    Dosa      40",
+        "4  Samosa      20",
+        "5     Tea      15",
+        "Total: 115"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "groupby: split, apply, combine",
+   "text": "bills.groupby(\"item\") splits the rows into one group per item. [\"amount\"] picks the column to work on, and .sum() adds it up in every group. pandas then combines the answers into one result, with each item as its label. The last line printed, Name: amount, dtype: int64, is pandas telling you the column and its type. To print only the values, loop over .items(): it gives each label with its value.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Samosa\", \"Tea\", \"Dosa\", \"Samosa\", \"Tea\"],",
+    "    \"amount\": [10, 20, 10, 40, 20, 15],",
+    "})",
+    "totals = bills.groupby(\"item\")[\"amount\"].sum()",
+    "print(totals)",
+    "for item, total in totals.items():",
+    "    print(item, \"earned\", total)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "item",
+    "Dosa      40",
+    "Samosa    40",
+    "Tea       35",
+    "Name: amount, dtype: int64",
+    "Dosa earned 40",
+    "Samosa earned 40",
+    "Tea earned 35"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Samosa\", \"Tea\", \"Dosa\", \"Samosa\", \"Tea\"],",
+        "    \"amount\": [10, 20, 10, 40, 20, 15],",
+        "})",
+        "totals = bills.groupby(\"item\")[\"amount\"].sum()",
+        "print(totals)",
+        "for item, total in totals.items():",
+        "    print(item, \"earned\", total)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "item",
+        "Dosa      40",
+        "Samosa    40",
+        "Tea       35",
+        "Name: amount, dtype: int64",
+        "Dosa earned 40",
+        "Samosa earned 40",
+        "Tea earned 35"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Many summaries at once with agg",
+   "text": "sum() is one summary. mean(), count(), max(), min() work the same way, and size() counts the rows of each group without picking a column. To get several at once, use .agg() with a name for each result: name=(\"column\", \"function\"). The answer is a small table, one row per group and one column per name, which you print with .to_string(). A list works too: [\"amount\"].agg([\"count\", \"sum\"]) names the columns count and sum.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Samosa\", \"Tea\", \"Dosa\", \"Samosa\", \"Tea\"],",
+    "    \"amount\": [10, 20, 10, 40, 20, 15],",
+    "})",
+    "report = bills.groupby(\"item\").agg(",
+    "    bills=(\"amount\", \"count\"),",
+    "    total=(\"amount\", \"sum\"),",
+    "    biggest=(\"amount\", \"max\"),",
+    ")",
+    "print(report.to_string())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "        bills  total  biggest",
+    "item",
+    "Dosa        1     40       40",
+    "Samosa      2     40       20",
+    "Tea         3     35       15"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Samosa\", \"Tea\", \"Dosa\", \"Samosa\", \"Tea\"],",
+        "    \"amount\": [10, 20, 10, 40, 20, 15],",
+        "})",
+        "report = bills.groupby(\"item\").agg(",
+        "    bills=(\"amount\", \"count\"),",
+        "    total=(\"amount\", \"sum\"),",
+        "    biggest=(\"amount\", \"max\"),",
+        ")",
+        "print(report.to_string())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "        bills  total  biggest",
+        "item",
+        "Dosa        1     40       40",
+        "Samosa      2     40       20",
+        "Tea         3     35       15"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which order do the groups come in?",
+   "text": "The file starts with Tea, then Samosa, then Dosa. Read the code and guess the order of the lines it prints.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({\"item\": [\"Tea\", \"Samosa\", \"Dosa\", \"Tea\"], \"amount\": [10, 20, 40, 15]})",
+    "totals = bills.groupby(\"item\")[\"amount\"].sum()",
+    "for item, total in totals.items():",
+    "    print(item, total)",
+    "print(\"Biggest first:\", list(totals.sort_values(ascending=False).index))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Dosa 40",
+    "Samosa 20",
+    "Tea 25",
+    "Biggest first: ['Dosa', 'Tea', 'Samosa']"
+   ],
+   "guess": {
+    "question": "In what order are the three items printed by the for loop?",
+    "options": [
+     "Tea, Samosa, Dosa: the order they first appear",
+     "Dosa, Samosa, Tea: alphabetical",
+     "Dosa, Tea, Samosa: biggest total first"
+    ],
+    "answer": 1,
+    "explain": "groupby sorts the group labels, and text sorts alphabetically, so Dosa, Samosa, Tea. When you want the biggest first, sort the result yourself with sort_values(ascending=False)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({\"item\": [\"Tea\", \"Samosa\", \"Dosa\", \"Tea\"], \"amount\": [10, 20, 40, 15]})",
+        "totals = bills.groupby(\"item\")[\"amount\"].sum()",
+        "for item, total in totals.items():",
+        "    print(item, total)",
+        "print(\"Biggest first:\", list(totals.sort_values(ascending=False).index))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({\"item\": [\"Tea\", \"Samosa\", \"Dosa\", \"Tea\"], \"amount\": [10, 20, 40, 15]})",
+        "totals = bills.groupby(\"item\")[\"amount\"].sum()",
+        "for item, total in totals.items():",
+        "    print(item, total)",
+        "print(\"Biggest first:\", list(totals.sort_values(ascending=False).index))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dosa 40",
+        "Samosa 20",
+        "Tea 25",
+        "Biggest first: ['Dosa', 'Tea', 'Samosa']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: count() is not the number of rows",
+   "text": "Priya wants to know how many students each branch has, and uses count(). But two students have a blank mark (missing), and count() counts only the values that are there. CSE really has 2 students, not 1. To count rows, blanks included, use size(). Use count() only when you mean how many values are filled in.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"ECE\"],",
+    "    \"marks\": [78, None, 91, None, 72],",
+    "})",
+    "print(\"count:\")",
+    "print(marks.groupby(\"branch\")[\"marks\"].count().to_string())",
+    "print(\"size:\")",
+    "print(marks.groupby(\"branch\").size().to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "count:",
+    "branch",
+    "CSE    1",
+    "ECE    2",
+    "size:",
+    "branch",
+    "CSE    2",
+    "ECE    3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"ECE\"],",
+        "    \"marks\": [78, None, 91, None, 72],",
+        "})",
+        "print(\"count:\")",
+        "print(marks.groupby(\"branch\")[\"marks\"].count().to_string())",
+        "print(\"size:\")",
+        "print(marks.groupby(\"branch\").size().to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "count:",
+        "branch",
+        "CSE    1",
+        "ECE    2",
+        "size:",
+        "branch",
+        "CSE    2",
+        "ECE    3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "groupby",
+   "text": "groupby is split, apply, combine. Group by one column or by a list of columns (then each label is a pair like (\"CSE\", 2)). The result is a normal Series or table, so everything you know works on it: filter it, sort_values it, idxmax() for the label of the biggest value, and reset_index() to turn the labels back into a column.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "results = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\"],",
+    "    \"year\": [1, 1, 2, 2, 2],",
+    "    \"marks\": [64, 58, 70, 77, 81],",
+    "})",
+    "pairs = results.groupby([\"branch\", \"year\"])[\"marks\"].mean()",
+    "for (branch, year), avg in pairs.items():",
+    "    print(branch, year, avg)",
+    "best = results.groupby(\"branch\")[\"marks\"].mean().round(1)",
+    "print(\"Best branch:\", best.idxmax())",
+    "print(best.reset_index().to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "CSE 1 64.0",
+    "CSE 2 75.5",
+    "ECE 1 58.0",
+    "ECE 2 77.0",
+    "Best branch: CSE",
+    "  branch  marks",
+    "0    CSE   71.7",
+    "1    ECE   67.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "results = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\"],",
+        "    \"year\": [1, 1, 2, 2, 2],",
+        "    \"marks\": [64, 58, 70, 77, 81],",
+        "})",
+        "pairs = results.groupby([\"branch\", \"year\"])[\"marks\"].mean()",
+        "for (branch, year), avg in pairs.items():",
+        "    print(branch, year, avg)",
+        "best = results.groupby(\"branch\")[\"marks\"].mean().round(1)",
+        "print(\"Best branch:\", best.idxmax())",
+        "print(best.reset_index().to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "CSE 1 64.0",
+        "CSE 2 75.5",
+        "ECE 1 58.0",
+        "ECE 2 77.0",
+        "Best branch: CSE",
+        "  branch  marks",
+        "0    CSE   71.7",
+        "1    ECE   67.5"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "df.groupby(\"col\")[\"other\"].sum() gives one answer per group, labelled by the group key.",
+  "mean(), count(), max(), min() work the same way; size() counts rows and needs no column.",
+  "count() skips blanks; size() counts every row.",
+  ".agg(name=(\"column\", \"function\"), ...) makes a table with several named summaries.",
+  "Groups come sorted by their labels. The result is a normal Series or table: filter it, sort_values it, idxmax() it, reset_index() it."
+ ],
+ "recap": [
+  "groupby is split, apply, combine: one group per key, one answer per group, all answers together.",
+  "Pick the column before the function, and use size() to count rows.",
+  "Group by a list of columns for pairs like (branch, year), and loop over .items() to print the values."
+ ]
+}

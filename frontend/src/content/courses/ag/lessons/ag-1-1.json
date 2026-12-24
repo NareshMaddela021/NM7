@@ -1,0 +1,424 @@
+{
+ "id": "ag-1-1",
+ "course": "ag",
+ "chapter": 1,
+ "n": 1,
+ "title": "Giving an LLM a tool",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student gives the LLM a tool list, reads its JSON reply (a tool call or a final answer) and runs the tool it asked for with FUNCTIONS[name](**args).",
+ "words": [
+  {
+   "te": "LLM పిలిచి వాడుకునే ఒక ఫంక్షన్",
+   "en": "tool",
+   "meaning": "A Python function your program runs when the LLM asks for it, like fee_calc."
+  },
+  {
+   "te": "టూల్స్ జాబితా",
+   "en": "tool list",
+   "meaning": "The name and description of each tool the LLM may ask for (TOOLS), sent with the goal."
+  },
+  {
+   "te": "టూల్ కోసం అడగడం",
+   "en": "tool call",
+   "meaning": "A reply like {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}: run this tool with these values."
+  },
+  {
+   "te": "టూల్ కోసం ఇచ్చే విలువలు",
+   "en": "args",
+   "meaning": "The values a tool needs, as a dict of names and values, like {\"course\": \"BTech\"}."
+  },
+  {
+   "te": "తుది జవాబు",
+   "en": "final answer",
+   "meaning": "A reply like {\"final\": \"...\"}: no tool is needed, this is the answer."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A tool is a function the program runs",
+   "text": "Asha asks the college office: what is the BTech fee with hostel? The clerk does not do sums in her head. She types the course into the office fee calculator and reads out the answer. For an LLM, a tool is that calculator: a plain Python function, like fee_calc in tools.py. The LLM cannot run it. It only sees the tool list, TOOLS: each tool's name and a description of what it does.",
+   "program": true,
+   "prompt": [
+    "from tools import fee_calc, TOOLS",
+    "",
+    "print(fee_calc(\"BTech\", hostel=True))",
+    "print(fee_calc(\"BSc\"))",
+    "",
+    "for t in TOOLS:",
+    "    print(t[\"name\"], \"-\", t[\"description\"])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "BTech fee with hostel: Rs 145000",
+    "BSc fee: Rs 40000",
+    "get_timetable - Classes on one day of the week, with times. Args: day, like Monday.",
+    "fee_calc - Total fee for one year of a course. Args: course, like BTech; hostel, true or false.",
+    "search_notices - College notices that have every word of the query. Args: query, a few words.",
+    "exam_date - The exam date of one subject. Args: subject, like Maths."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from tools import fee_calc, TOOLS",
+        "",
+        "print(fee_calc(\"BTech\", hostel=True))",
+        "print(fee_calc(\"BSc\"))",
+        "",
+        "for t in TOOLS:",
+        "    print(t[\"name\"], \"-\", t[\"description\"])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "BTech fee with hostel: Rs 145000",
+        "BSc fee: Rs 40000",
+        "get_timetable - Classes on one day of the week, with times. Args: day, like Monday.",
+        "fee_calc - Total fee for one year of a course. Args: course, like BTech; hostel, true or false.",
+        "search_notices - College notices that have every word of the query. Args: query, a few words.",
+        "exam_date - The exam date of one subject. Args: subject, like Maths."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Give the LLM the tool list; it replies in JSON",
+   "text": "ask_llm(goal, tools, history) is the practice LLM in llm.py. It gets the goal, the tool list and the history (empty, [], for now). It does not answer the fee. It replies with JSON text that names a tool and its arguments: {\"tool\": ..., \"args\": {...}}. json.loads turns the text into a dict. Look at the last line: in Python, JSON true is True.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS",
+    "",
+    "goal = \"What is the BTech fee with the hostel?\"",
+    "reply = ask_llm(goal, TOOLS, [])",
+    "print(reply)",
+    "action = json.loads(reply)",
+    "print(action[\"tool\"])",
+    "print(action[\"args\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}",
+    "fee_calc",
+    "{'course': 'BTech', 'hostel': True}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS",
+        "",
+        "goal = \"What is the BTech fee with the hostel?\"",
+        "reply = ask_llm(goal, TOOLS, [])",
+        "print(reply)",
+        "action = json.loads(reply)",
+        "print(action[\"tool\"])",
+        "print(action[\"args\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}",
+        "fee_calc",
+        "{'course': 'BTech', 'hostel': True}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Your program runs the tool",
+   "text": "FUNCTIONS in tools.py maps each tool's name to its function. FUNCTIONS[name] is fee_calc itself, and **args passes each argument by its name: fee_calc(course=\"BTech\", hostel=True). The result is plain text. The LLM picked the tool; your program did the work.",
+   "program": true,
+   "prompt": [
+    "# goal and action are from the last step",
+    "name, args = action[\"tool\"], action[\"args\"]",
+    "result = FUNCTIONS[name](**args)",
+    "print(\"Result:\", result)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Result: BTech fee with hostel: Rs 145000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# goal and action are from the last step",
+        "name, args = action[\"tool\"], action[\"args\"]",
+        "result = FUNCTIONS[name](**args)",
+        "print(\"Result:\", result)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Result: BTech fee with hostel: Rs 145000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What if the tool is not in the list?",
+   "text": "This time the program sends every tool except fee_calc, and asks the same fee question. Read the code and guess the reply.",
+   "program": true,
+   "prompt": [
+    "from llm import ask_llm",
+    "from tools import TOOLS",
+    "",
+    "tools = [t for t in TOOLS if t[\"name\"] != \"fee_calc\"]",
+    "print([t[\"name\"] for t in tools])",
+    "print(ask_llm(\"What is the BTech fee with the hostel?\", tools, []))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['get_timetable', 'search_notices', 'exam_date']",
+    "{\"final\": \"I have no tool for that.\"}"
+   ],
+   "guess": {
+    "question": "fee_calc is left out of the list. What does the LLM reply?",
+    "options": [
+     "It asks for fee_calc anyway",
+     "{\"final\": \"I have no tool for that.\"}",
+     "Python stops with an error"
+    ],
+    "answer": 1,
+    "explain": "An LLM can only ask for tools it was shown. The list you send decides what it can do, so leaving a tool out is also a way to keep it from being used."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "from tools import TOOLS",
+        "",
+        "tools = [t for t in TOOLS if t[\"name\"] != \"fee_calc\"]",
+        "print([t[\"name\"] for t in tools])",
+        "print(ask_llm(\"What is the BTech fee with the hostel?\", tools, []))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "from tools import TOOLS",
+        "",
+        "tools = [t for t in TOOLS if t[\"name\"] != \"fee_calc\"]",
+        "print([t[\"name\"] for t in tools])",
+        "print(ask_llm(\"What is the BTech fee with the hostel?\", tools, []))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['get_timetable', 'search_notices', 'exam_date']",
+        "{\"final\": \"I have no tool for that.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the two stars",
+   "text": "Kiran asks for the Maths exam date. The LLM asks for exam_date with {\"subject\": \"Maths\"}, but the program calls FUNCTIONS[name](args), without **. Then the whole dict goes in as the subject, and exam_date looks for a subject called {'subject': 'Maths'}. Fix: FUNCTIONS[name](**args).",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the Maths exam?\"",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "name, args = action[\"tool\"], action[\"args\"]",
+    "print(name, args)",
+    "result = FUNCTIONS[name](args)",
+    "print(\"Result:\", result)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "exam_date {'subject': 'Maths'}",
+    "Line 9: ValueError: no exam found for {'subject': 'Maths'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the Maths exam?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "name, args = action[\"tool\"], action[\"args\"]",
+        "print(name, args)",
+        "result = FUNCTIONS[name](args)",
+        "print(\"Result:\", result)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "exam_date {'subject': 'Maths'}",
+        "Line 9: ValueError: no exam found for {'subject': 'Maths'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Giving an LLM a tool",
+   "text": "This is giving an LLM a tool, also called tool use or function calling. You write the function, put its name and description in the tool list, and send the list with the goal. The LLM replies with a tool call or a final answer. For a tool call, your program runs FUNCTIONS[name](**args). Here one goal gets one call; in 3.1 you will repeat this in a loop.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = input()",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "if \"final\" in action:",
+    "    print(\"Answer:\", action[\"final\"])",
+    "else:",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    print(f\"Calling {name} with {json.dumps(args)}\")",
+    "    print(\"Result:\", FUNCTIONS[name](**args))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Calling exam_date with {\"subject\": \"Maths\"}",
+    "Result: Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = input()",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "if \"final\" in action:",
+        "    print(\"Answer:\", action[\"final\"])",
+        "else:",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    print(f\"Calling {name} with {json.dumps(args)}\")",
+        "    print(\"Result:\", FUNCTIONS[name](**args))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Calling exam_date with {\"subject\": \"Maths\"}",
+        "Result: Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A tool is a plain Python function that your program runs for the LLM.",
+  "The LLM sees only the tool list: each tool's name and description, never the code.",
+  "The reply is JSON text: {\"tool\": name, \"args\": {...}} or {\"final\": text}. json.loads it first.",
+  "Run a tool with FUNCTIONS[name](**args): look it up by name, pass the args by name.",
+  "The LLM can only ask for tools that are in the list you send."
+ ],
+ "recap": [
+  "The LLM decides; your program does: it reads the reply and runs the function.",
+  "Check \"final\" in action before you look for \"tool\".",
+  "Print the call with json.dumps(args) to see exactly what the LLM asked for."
+ ]
+}
