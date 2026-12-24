@@ -1,0 +1,825 @@
+{
+ "lesson": "st-6-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two versions of the canteen app's pre-order screen side by side, A (old) and B (new), with visitors and pre-orders counted under each."
+  },
+  "example": "The canteen app showed the old pre-order button to 400 students and a new one to 400 others. 48 pre-ordered with A and 68 with B. Is B really better, or did B just get lucky?",
+  "name": "A/B test",
+  "definition": "Split visitors at random into two groups, show each a different version, and test whether their conversion rates really differ.",
+  "usedIn": "Apps and websites test buttons, prices, emails and layouts this way every day; colleges can test reminder messages or timetable formats."
+ },
+ "questions": [
+  {
+   "id": "st-6-3-q1",
+   "display": "6.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Conversion rates",
+   "prompt": "The college canteen app tried two versions of its pre-order button. A is the old one (the control), B is the new one. A conversion is a visitor who placed a pre-order. The input is one line of four whole numbers: visitors of A, conversions of A, visitors of B, conversions of B, like 200 25 200 30. Every group has at least one visitor.\nPrint Rate A: and Rate B:, each as a percent (conversions / visitors x 100) with exactly 2 decimals and a % sign, like Rate A: 12.50%.",
+   "tests": [
+    {
+     "in": "200 25 200 30",
+     "out": "Rate A: 12.50%\nRate B: 15.00%"
+    },
+    {
+     "in": "80 20 120 30",
+     "out": "Rate A: 25.00%\nRate B: 25.00%"
+    },
+    {
+     "in": "50 0 40 4",
+     "out": "Rate A: 0.00%\nRate B: 10.00%"
+    },
+    {
+     "in": "1000 37 950 52",
+     "out": "Rate A: 3.70%\nRate B: 5.47%"
+    },
+    {
+     "in": "10 10 10 9",
+     "out": "Rate A: 100.00%\nRate B: 90.00%"
+    },
+    {
+     "in": "333 41 287 39",
+     "out": "Rate A: 12.31%\nRate B: 13.59%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "25 of 200 is 12.50%; 30 of 200 is 15.00%."
+    },
+    {
+     "test": 1,
+     "why": "Different group sizes: 20 / 80 and 30 / 120 are both 25.00%. Compare rates, not raw counts."
+    },
+    {
+     "test": 2,
+     "why": "Nobody in A pre-ordered: 0.00%. B: 4 of 40 is 10.00%."
+    }
+   ],
+   "hints": {
+    "idea": "A conversion rate is conversions divided by visitors, for each group on its own.",
+    "approach": "Read four whole numbers, divide each group's conversions by its own visitors, multiply by 100.",
+    "outline": "na, xa, nb, xb = ints; print xa / na * 100 and xb / nb * 100 with :.2f and %."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers as ints.",
+     "Rate A = xa / na * 100.",
+     "Rate B = xb / nb * 100.",
+     "Print both with :.2f and a % sign."
+    ],
+    "why": "Groups in a real test are rarely the same size, so raw counts mislead. A rate is a probability (3.1): the chance a visitor converts."
+   },
+   "solution": {
+    "python": "na, xa, nb, xb = [int(x) for x in input().split()]\nprint(f\"Rate A: {xa / na * 100:.2f}%\")\nprint(f\"Rate B: {xb / nb * 100:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "na, xa, nb, xb = [int(x) for x in input().split()]\nprint(f\"Rate A: {xa / na * 100:.2f}%\")\n# now B\n"
+   },
+   "mistake": {
+    "text": "Comparing conversions (30 against 20) in place of rates.",
+    "why": "B may simply have had more visitors. 30 of 120 and 20 of 80 are the same 25%."
+   }
+  },
+  {
+   "id": "st-6-3-q2",
+   "display": "6.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Difference and lift",
+   "prompt": "Two ways to say how much better B is. The difference is rate B - rate A in percentage points. The lift is that difference as a percent of rate A: (rate B - rate A) / rate A x 100. The input is one line of four whole numbers: visitors of A, conversions of A, visitors of B, conversions of B, like 200 25 200 30.\nPrint Difference: and the difference in points with exactly 2 decimals and the word points, like Difference: 2.50 points, then Lift: and the lift with exactly 2 decimals and %. If rate A is 0, print Lift: undefined (A has no conversions).",
+   "tests": [
+    {
+     "in": "200 25 200 30",
+     "out": "Difference: 2.50 points\nLift: 20.00%"
+    },
+    {
+     "in": "100 10 100 5",
+     "out": "Difference: -5.00 points\nLift: -50.00%"
+    },
+    {
+     "in": "50 0 50 3",
+     "out": "Difference: 6.00 points\nLift: undefined (A has no conversions)"
+    },
+    {
+     "in": "400 40 400 40",
+     "out": "Difference: 0.00 points\nLift: 0.00%"
+    },
+    {
+     "in": "120 18 150 30",
+     "out": "Difference: 5.00 points\nLift: 33.33%"
+    },
+    {
+     "in": "1000 50 1000 55",
+     "out": "Difference: 0.50 points\nLift: 10.00%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rates 12.50% and 15.00%: 2.50 points more, which is 2.5 / 12.5 = 20.00% more than A."
+    },
+    {
+     "test": 1,
+     "why": "B is worse: 5.00% against 10.00%, a difference of -5.00 points and a lift of -50.00%."
+    },
+    {
+     "test": 2,
+     "why": "A's rate is 0, and you cannot divide by 0: the lift is undefined, even though B is 6 points ahead."
+    }
+   ],
+   "hints": {
+    "idea": "Difference is in points (subtract). Lift is relative (divide the difference by A's rate).",
+    "approach": "Work out both rates as percents first; check for A's rate being 0 before dividing.",
+    "outline": "ra, rb as percents; print rb - ra; if ra == 0 print undefined, else (rb - ra) / ra * 100."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers and work out both rates as percents.",
+     "Print the difference rb - ra with :.2f and points.",
+     "If ra is 0, print the undefined line.",
+     "Otherwise print (rb - ra) / ra * 100 with :.2f and %."
+    ],
+    "why": "Teams report lift because it sounds bigger: 2.5 points is a 20% lift. Knowing both stops you from being fooled by either."
+   },
+   "solution": {
+    "python": "na, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na * 100, xb / nb * 100\nprint(f\"Difference: {rb - ra:.2f} points\")\nif ra == 0:\n    print(\"Lift: undefined (A has no conversions)\")\nelse:\n    print(f\"Lift: {(rb - ra) / ra * 100:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "na, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na * 100, xb / nb * 100\nprint(f\"Difference: {rb - ra:.2f} points\")\nprint(f\"Lift: {rb - ra:.2f}%\")\n"
+   },
+   "mistake": {
+    "text": "Calling a 2.5 point difference a 2.5% lift.",
+    "why": "Points subtract the rates; lift divides by A's rate. From 12.5% to 15% is +2.5 points and +20% lift."
+   }
+  },
+  {
+   "id": "st-6-3-q3",
+   "display": "6.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The pooled rate",
+   "prompt": "If H0 is true (A and B convert at the same rate), the best guess of that shared rate uses everyone: the pooled proportion = (conversions of A + conversions of B) / (visitors of A + visitors of B). The input is one line of four whole numbers: visitors of A, conversions of A, visitors of B, conversions of B, like 200 25 200 30.\nPrint Pooled: and the pooled proportion as a number between 0 and 1 with exactly 4 decimals (f\"{x:.4f}\").",
+   "tests": [
+    {
+     "in": "200 25 200 30",
+     "out": "Pooled: 0.1375"
+    },
+    {
+     "in": "100 10 300 60",
+     "out": "Pooled: 0.1750"
+    },
+    {
+     "in": "50 5 50 5",
+     "out": "Pooled: 0.1000"
+    },
+    {
+     "in": "10 1 990 99",
+     "out": "Pooled: 0.1000"
+    },
+    {
+     "in": "80 4 20 6",
+     "out": "Pooled: 0.1000"
+    },
+    {
+     "in": "500 0 700 14",
+     "out": "Pooled: 0.0117"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "55 conversions out of 400 visitors: 0.1375."
+    },
+    {
+     "test": 1,
+     "why": "70 out of 400 is 0.1750. The mean of the two rates, (0.10 + 0.20) / 2 = 0.15, would give B's bigger group too little weight."
+    },
+    {
+     "test": 2,
+     "why": "Both groups convert 10%: pooled 0.1000."
+    }
+   ],
+   "hints": {
+    "idea": "Pool the counts, not the rates: add the conversions and add the visitors.",
+    "approach": "One division: total conversions / total visitors.",
+    "outline": "pooled = (xa + xb) / (na + nb); print with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers.",
+     "Add the conversions and add the visitors.",
+     "pooled = (xa + xb) / (na + nb).",
+     "Print with :.4f."
+    ],
+    "why": "Under H0 there is one rate for everyone, so every visitor counts once. It is a weighted mean (1.1) of the two rates, with the visitors as weights."
+   },
+   "solution": {
+    "python": "na, xa, nb, xb = [int(x) for x in input().split()]\npooled = (xa + xb) / (na + nb)\nprint(f\"Pooled: {pooled:.4f}\")\n"
+   },
+   "starter": {
+    "python": "na, xa, nb, xb = [int(x) for x in input().split()]\npooled = (xa / na + xb / nb) / 2\nprint(f\"Pooled: {pooled:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the plain mean of the two rates.",
+    "why": "That is only right when both groups have the same number of visitors. Otherwise add the counts."
+   }
+  },
+  {
+   "id": "st-6-3-q4",
+   "display": "6.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the pre-orders",
+   "prompt": "Raw test logs are yes/no per visitor. The input is two lines: A's visitors, then B's visitors, each a 1 (converted) or 0 (did not) separated by spaces. Each line has at least one value.\nPrint A: and B: like A: 3 of 8 (37.50%), with the rate to exactly 2 decimals, then Higher: A, Higher: B, or Higher: same when the rates are equal.",
+   "tests": [
+    {
+     "in": "1 0 0 1 0 1 0 0\n1 1 0 1 0 1 0 1",
+     "out": "A: 3 of 8 (37.50%)\nB: 5 of 8 (62.50%)\nHigher: B"
+    },
+    {
+     "in": "0 0 0 1\n1 0 0 0 0 0 0 0",
+     "out": "A: 1 of 4 (25.00%)\nB: 1 of 8 (12.50%)\nHigher: A"
+    },
+    {
+     "in": "1 0\n0 1 1 0",
+     "out": "A: 1 of 2 (50.00%)\nB: 2 of 4 (50.00%)\nHigher: same"
+    },
+    {
+     "in": "0\n1",
+     "out": "A: 0 of 1 (0.00%)\nB: 1 of 1 (100.00%)\nHigher: B"
+    },
+    {
+     "in": "1 1 1 0 0 1 0 0 1 0\n1 0 0 1 1",
+     "out": "A: 5 of 10 (50.00%)\nB: 3 of 5 (60.00%)\nHigher: B"
+    },
+    {
+     "in": "0 0 0 0 0 1\n0 0 0 0 0 0 0 0 0 0 0 1",
+     "out": "A: 1 of 6 (16.67%)\nB: 1 of 12 (8.33%)\nHigher: A"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A: 3 of 8 is 37.50%; B: 5 of 8 is 62.50%. B is higher."
+    },
+    {
+     "test": 1,
+     "why": "Each has 1 conversion, but A had 4 visitors and B had 8: 25.00% against 12.50%, so A is higher."
+    },
+    {
+     "test": 2,
+     "why": "1 of 2 and 2 of 4 are both 50.00%: same."
+    }
+   ],
+   "hints": {
+    "idea": "With 1 for yes and 0 for no, sum() counts the yeses and len() counts the visitors.",
+    "approach": "The rate is sum / len, which is also the mean of the 0s and 1s.",
+    "outline": "a, b = lists of ints; rates = sum / len * 100; print both lines; compare the rates, not the sums."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines as lists of ints.",
+     "sum() gives conversions, len() gives visitors.",
+     "Work out each rate as a percent.",
+     "Print both lines, then compare the rates for Higher."
+    ],
+    "why": "The mean of a 0/1 list is the proportion of 1s. Every conversion rate on a dashboard is that mean."
+   },
+   "solution": {
+    "python": "a = [int(x) for x in input().split()]\nb = [int(x) for x in input().split()]\nra, rb = sum(a) / len(a) * 100, sum(b) / len(b) * 100\nprint(f\"A: {sum(a)} of {len(a)} ({ra:.2f}%)\")\nprint(f\"B: {sum(b)} of {len(b)} ({rb:.2f}%)\")\nprint(\"Higher:\", \"A\" if ra > rb else \"B\" if rb > ra else \"same\")\n"
+   },
+   "starter": {
+    "python": "a = [int(x) for x in input().split()]\nb = [int(x) for x in input().split()]\nprint(f\"A: {sum(a)} of {len(a)}\")\nprint(f\"B: {sum(b)} of {len(b)}\")\nprint(\"Higher:\", \"A\" if sum(a) > sum(b) else \"B\")\n"
+   },
+   "mistake": {
+    "text": "Comparing sum(a) with sum(b).",
+    "why": "That compares counts. With 4 visitors against 8, the same count is a different rate."
+   }
+  },
+  {
+   "id": "st-6-3-q5",
+   "display": "6.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The z for two proportions",
+   "prompt": "To test H0: rate A = rate B, measure the gap in standard errors. Under H0 the standard error of the difference is sqrt(pooled x (1 - pooled) x (1 / visitors A + 1 / visitors B)), and z = (rate B - rate A) / standard error, with the rates as proportions (0 to 1). The input is one line of four whole numbers: visitors of A, conversions of A, visitors of B, conversions of B, like 200 25 200 30. The pooled proportion is never 0 or 1 here.\nPrint Pooled: and Standard error: with exactly 4 decimals, then z: with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "400 48 400 68",
+     "out": "Pooled: 0.1450\nStandard error: 0.0249\nz: 2.01"
+    },
+    {
+     "in": "200 25 200 30",
+     "out": "Pooled: 0.1375\nStandard error: 0.0344\nz: 0.73"
+    },
+    {
+     "in": "1000 100 1000 70",
+     "out": "Pooled: 0.0850\nStandard error: 0.0125\nz: -2.41"
+    },
+    {
+     "in": "50 10 60 12",
+     "out": "Pooled: 0.2000\nStandard error: 0.0766\nz: 0.00"
+    },
+    {
+     "in": "300 30 500 80",
+     "out": "Pooled: 0.1375\nStandard error: 0.0251\nz: 2.39"
+    },
+    {
+     "in": "2000 240 2000 290",
+     "out": "Pooled: 0.1325\nStandard error: 0.0107\nz: 2.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pooled 116 / 800 = 0.1450. Standard error sqrt(0.145 x 0.855 x (1/400 + 1/400)) = 0.0249. The gap 0.05 is 2.01 standard errors."
+    },
+    {
+     "test": 1,
+     "why": "Gap 0.025 and standard error 0.0344: z 0.73, a small gap for 200 visitors each."
+    },
+    {
+     "test": 2,
+     "why": "B is worse: 7% against 10%, so z is negative: -2.41."
+    }
+   ],
+   "hints": {
+    "idea": "The same z as 6.1, (observed gap - 0) / standard error, but the standard error comes from the pooled rate.",
+    "approach": "Work with proportions (0 to 1), not percents. Add 1 / na and 1 / nb inside the square root.",
+    "outline": "pooled = (xa + xb) / (na + nb); se = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb)); z = (rb - ra) / se."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers; ra = xa / na, rb = xb / nb.",
+     "pooled = (xa + xb) / (na + nb).",
+     "se = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb)).",
+     "z = (rb - ra) / se.",
+     "Print pooled and se with :.4f, z with :.2f."
+    ],
+    "why": "A yes/no outcome has sd sqrt(p(1 - p)) (4.3). Each rate's standard error shrinks with its own n, and the difference adds both."
+   },
+   "solution": {
+    "python": "import math\n\nna, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na, xb / nb\npooled = (xa + xb) / (na + nb)\nse = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb))\nz = (rb - ra) / se\nprint(f\"Pooled: {pooled:.4f}\")\nprint(f\"Standard error: {se:.4f}\")\nprint(f\"z: {z:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nna, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na, xb / nb\npooled = (xa + xb) / (na + nb)\nse = math.sqrt(pooled * (1 - pooled) / (na + nb))\nz = (rb - ra) / se\nprint(f\"Pooled: {pooled:.4f}\")\nprint(f\"Standard error: {se:.4f}\")\nprint(f\"z: {z:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using percents (12.5) in the formula in place of proportions (0.125).",
+    "why": "pooled x (1 - pooled) only makes sense for a proportion between 0 and 1. Work in proportions; turn them into percents only when printing."
+   }
+  },
+  {
+   "id": "st-6-3-q6",
+   "display": "6.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The full A/B test",
+   "prompt": "Put it together. The input is one line of four whole numbers: visitors of A, conversions of A, visitors of B, conversions of B, like 200 25 200 30. Neither rate is 0 here, and the pooled proportion is never 0 or 1.\nPrint Rate A: and Rate B: as percents with exactly 2 decimals and %, z: with exactly 2 decimals, p: the two-sided p-value 2 x (1 - NormalDist().cdf(abs(z))) with exactly 4 decimals, then Decision: B wins if p < 0.05 and rate B > rate A, Decision: A wins if p < 0.05 and rate A > rate B, else Decision: no clear winner.",
+   "tests": [
+    {
+     "in": "400 48 400 68",
+     "out": "Rate A: 12.00%\nRate B: 17.00%\nz: 2.01\np: 0.0446\nDecision: B wins"
+    },
+    {
+     "in": "200 25 200 30",
+     "out": "Rate A: 12.50%\nRate B: 15.00%\nz: 0.73\np: 0.4679\nDecision: no clear winner"
+    },
+    {
+     "in": "1000 100 1000 70",
+     "out": "Rate A: 10.00%\nRate B: 7.00%\nz: -2.41\np: 0.0162\nDecision: A wins"
+    },
+    {
+     "in": "60 6 60 6",
+     "out": "Rate A: 10.00%\nRate B: 10.00%\nz: 0.00\np: 1.0000\nDecision: no clear winner"
+    },
+    {
+     "in": "5000 400 5000 455",
+     "out": "Rate A: 8.00%\nRate B: 9.10%\nz: 1.97\np: 0.0492\nDecision: B wins"
+    },
+    {
+     "in": "150 30 100 15",
+     "out": "Rate A: 20.00%\nRate B: 15.00%\nz: -1.01\np: 0.3134\nDecision: no clear winner"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12% against 17%: z 2.01 and p 0.0446, below 0.05, and B is higher: B wins."
+    },
+    {
+     "test": 1,
+     "why": "12.5% against 15%: p 0.4679. The gap could easily be chance, so no clear winner."
+    },
+    {
+     "test": 2,
+     "why": "B is lower, 7% against 10%: p 0.0162, so A (the old version) wins."
+    }
+   ],
+   "hints": {
+    "idea": "Rates, pooled standard error, z, a two-sided p, then a decision that also says which side won.",
+    "approach": "Reuse the z of the last problem and the p-value of 6.2.",
+    "outline": "ra, rb; pooled; se; z; p = 2 * (1 - NormalDist().cdf(abs(z))); print; decide on p < 0.05 and which rate is bigger."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the counts and work out ra, rb and pooled.",
+     "se and z as before.",
+     "p = 2 * (1 - NormalDist().cdf(abs(z))).",
+     "Print the rates as percents, z and p.",
+     "Decide: significant and B higher, significant and A higher, or no clear winner."
+    ],
+    "why": "This is the analysis behind every A/B test dashboard. A two-sided test also catches the case where the new version is worse."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na, xb / nb\npooled = (xa + xb) / (na + nb)\nse = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb))\nz = (rb - ra) / se\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(f\"Rate A: {ra * 100:.2f}%\")\nprint(f\"Rate B: {rb * 100:.2f}%\")\nprint(f\"z: {z:.2f}\")\nprint(f\"p: {p:.4f}\")\nif p < 0.05 and rb > ra:\n    print(\"Decision: B wins\")\nelif p < 0.05 and ra > rb:\n    print(\"Decision: A wins\")\nelse:\n    print(\"Decision: no clear winner\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na, xb / nb\nprint(f\"Rate A: {ra * 100:.2f}%\")\nprint(f\"Rate B: {rb * 100:.2f}%\")\nprint(\"Decision:\", \"B wins\" if rb > ra else \"A wins\")\n"
+   },
+   "mistake": {
+    "text": "Declaring B the winner just because its rate is higher.",
+    "why": "With 200 visitors each, 15% against 12.5% is well within chance (p 0.47). Without the test you would ship noise."
+   }
+  },
+  {
+   "id": "st-6-3-q7",
+   "display": "6.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Ship it or not",
+   "prompt": "A significant result is not enough: the product team also wants a lift worth the work. The input is one line: visitors of A, conversions of A, visitors of B, conversions of B (whole numbers) and the smallest lift that is worth shipping, in percent. Rate A is never 0, and the pooled proportion is never 0 or 1.\nPrint Lift: ((rate B - rate A) / rate A x 100, exactly 2 decimals and %) and p: (two-sided, exactly 4 decimals). Then check in this order: if p >= 0.05 print Ship B: no (not significant); else if rate B < rate A print Ship B: no (B is worse); else if the lift is below the smallest lift print Ship B: no (lift too small); otherwise print Ship B: yes.",
+   "tests": [
+    {
+     "in": "400 48 400 68 10",
+     "out": "Lift: 41.67%\np: 0.0446\nShip B: yes"
+    },
+    {
+     "in": "200 25 200 30 10",
+     "out": "Lift: 20.00%\np: 0.4679\nShip B: no (not significant)"
+    },
+    {
+     "in": "1000 100 1000 70 5",
+     "out": "Lift: -30.00%\np: 0.0162\nShip B: no (B is worse)"
+    },
+    {
+     "in": "50000 5000 50000 5200 10",
+     "out": "Lift: 4.00%\np: 0.0366\nShip B: no (lift too small)"
+    },
+    {
+     "in": "5000 400 5000 455 5",
+     "out": "Lift: 13.75%\np: 0.0492\nShip B: yes"
+    },
+    {
+     "in": "800 80 800 120 50",
+     "out": "Lift: 50.00%\np: 0.0025\nShip B: no (lift too small)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lift 41.67% and p 0.0446: significant, B is better and the lift beats 10%: ship it."
+    },
+    {
+     "test": 1,
+     "why": "Lift 20% looks good, but p 0.4679 is not significant: do not ship."
+    },
+    {
+     "test": 2,
+     "why": "Significant (p 0.0162), but B is worse."
+    }
+   ],
+   "hints": {
+    "idea": "Ship only when three things hold: the result is significant, B is better, and the lift is big enough to matter.",
+    "approach": "Compute lift and p, then check the three reasons in the given order with if / elif / else.",
+    "outline": "lift = (rb - ra) / ra * 100; p two-sided; if p >= 0.05 ...; elif rb < ra ...; elif lift < min_lift ...; else yes."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four counts as ints and the smallest lift as a float.",
+     "Work out ra, rb, pooled, se, z and p.",
+     "lift = (rb - ra) / ra * 100.",
+     "Print Lift and p.",
+     "Check not significant, then B is worse, then lift too small, else yes."
+    ],
+    "why": "Huge tests make tiny lifts significant (6.2): with 50000 visitors per group a 4% lift has p 0.0366 but may not be worth a rebuild. Both questions matter."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nparts = input().split()\nna, xa, nb, xb = [int(x) for x in parts[:4]]\nmin_lift = float(parts[4])\nra, rb = xa / na, xb / nb\npooled = (xa + xb) / (na + nb)\nse = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb))\nz = (rb - ra) / se\np = 2 * (1 - NormalDist().cdf(abs(z)))\nlift = (rb - ra) / ra * 100\nprint(f\"Lift: {lift:.2f}%\")\nprint(f\"p: {p:.4f}\")\nif p >= 0.05:\n    print(\"Ship B: no (not significant)\")\nelif rb < ra:\n    print(\"Ship B: no (B is worse)\")\nelif lift < min_lift:\n    print(\"Ship B: no (lift too small)\")\nelse:\n    print(\"Ship B: yes\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nparts = input().split()\nna, xa, nb, xb = [int(x) for x in parts[:4]]\nmin_lift = float(parts[4])\nra, rb = xa / na, xb / nb\nlift = (rb - ra) / ra * 100\nprint(f\"Lift: {lift:.2f}%\")\nprint(\"Ship B:\", \"yes\" if lift >= min_lift else \"no (lift too small)\")\n"
+   },
+   "mistake": {
+    "text": "Shipping whenever p < 0.05.",
+    "why": "A significant 4% lift may be smaller than the team's bar, and a significant result can also mean B is worse."
+   }
+  },
+  {
+   "id": "st-6-3-q8",
+   "display": "6.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Was the split fair?",
+   "prompt": "An A/B test should send each visitor to A or B with a coin flip (50/50). If the counts are far from half, the test setup is broken and the result cannot be trusted. The input is one line: visitors of A and visitors of B.\nWith N = the total, the count of A is binomial (4.3) with mean N x 0.5 and sd sqrt(N x 0.5 x 0.5). Print Share A: (visitors of A / N x 100, exactly 2 decimals and %), z: ((visitors of A - N x 0.5) / sd, exactly 2 decimals), p: (two-sided, exactly 4 decimals), then Split: fair if p >= 0.01, else Split: broken (check the test setup). (Teams use the strict 0.01 line here.)",
+   "tests": [
+    {
+     "in": "5000 5000",
+     "out": "Share A: 50.00%\nz: 0.00\np: 1.0000\nSplit: fair"
+    },
+    {
+     "in": "5100 4900",
+     "out": "Share A: 51.00%\nz: 2.00\np: 0.0455\nSplit: fair"
+    },
+    {
+     "in": "5300 4700",
+     "out": "Share A: 53.00%\nz: 6.00\np: 0.0000\nSplit: broken (check the test setup)"
+    },
+    {
+     "in": "52 48",
+     "out": "Share A: 52.00%\nz: 0.40\np: 0.6892\nSplit: fair"
+    },
+    {
+     "in": "1000 1100",
+     "out": "Share A: 47.62%\nz: -2.18\np: 0.0291\nSplit: fair"
+    },
+    {
+     "in": "20030 19970",
+     "out": "Share A: 50.08%\nz: 0.30\np: 0.7642\nSplit: fair"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Exactly half: z 0.00, p 1.0000. Fair."
+    },
+    {
+     "test": 1,
+     "why": "51% to A looks a little off, but with 10000 visitors z = 100 / 50 = 2.00 and p 0.0455: above 0.01, so still fair."
+    },
+    {
+     "test": 2,
+     "why": "53% to A: z 6.00. A coin flip would almost never do that: the split is broken."
+    }
+   ],
+   "hints": {
+    "idea": "Under a fair 50/50 split, A's count is binomial with mean N / 2 and sd sqrt(N / 4).",
+    "approach": "z = (na - N / 2) / sqrt(N x 0.25); the two-sided p from NormalDist; compare with 0.01.",
+    "outline": "n = na + nb; z; p = 2 * (1 - cdf(abs(z))); print share, z, p; fair when p >= 0.01."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two counts and add them to get N.",
+     "z = (na - N * 0.5) / math.sqrt(N * 0.5 * 0.5).",
+     "p = 2 * (1 - NormalDist().cdf(abs(z))).",
+     "Print the share, z and p.",
+     "Fair when p >= 0.01, else broken."
+    ],
+    "why": "A broken split (a bug that drops some visitors from one group) biases the whole test, like a biased sample (5.2). Check it before reading any result."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, nb = [int(x) for x in input().split()]\nn = na + nb\nz = (na - n * 0.5) / math.sqrt(n * 0.5 * 0.5)\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(f\"Share A: {na / n * 100:.2f}%\")\nprint(f\"z: {z:.2f}\")\nprint(f\"p: {p:.4f}\")\nprint(\"Split:\", \"fair\" if p >= 0.01 else \"broken (check the test setup)\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, nb = [int(x) for x in input().split()]\nn = na + nb\nprint(f\"Share A: {na / n * 100:.2f}%\")\nprint(\"Split:\", \"fair\" if na == nb else \"broken (check the test setup)\")\n"
+   },
+   "mistake": {
+    "text": "Calling any split that is not exactly 50/50 broken.",
+    "why": "A fair coin rarely gives exactly half. 52 to 48 is ordinary; only a split chance alone would almost never give is a problem."
+   }
+  },
+  {
+   "id": "st-6-3-q9",
+   "display": "6.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the A/B analysis",
+   "prompt": "Ravi's A/B analysis gives wrong answers. The starter is his program: fix it. The input is one line of four whole numbers: visitors of A, conversions of A, visitors of B, conversions of B, like 200 25 200 30.\nIf either group has 0 visitors, print only Not enough data. Otherwise print Rate A: and Rate B: (percents, exactly 2 decimals and %), Lift: ((rate B - rate A) / rate A x 100, exactly 2 decimals and %, or Lift: undefined when rate A is 0). If nobody or everybody converted (the pooled proportion is 0 or 1), then print No difference to test and stop. Otherwise print z: (2 decimals, pooled standard error), p: (two-sided, 4 decimals) and Decision: B wins, A wins or no clear winner (as in The full A/B test).",
+   "tests": [
+    {
+     "in": "400 48 600 102",
+     "out": "Rate A: 12.00%\nRate B: 17.00%\nLift: 41.67%\nz: 2.17\np: 0.0301\nDecision: B wins"
+    },
+    {
+     "in": "1000 100 1000 70",
+     "out": "Rate A: 10.00%\nRate B: 7.00%\nLift: -30.00%\nz: -2.41\np: 0.0162\nDecision: A wins"
+    },
+    {
+     "in": "0 0 50 5",
+     "out": "Not enough data"
+    },
+    {
+     "in": "100 0 100 6",
+     "out": "Rate A: 0.00%\nRate B: 6.00%\nLift: undefined\nz: 2.49\np: 0.0129\nDecision: B wins"
+    },
+    {
+     "in": "30 0 40 0",
+     "out": "Rate A: 0.00%\nRate B: 0.00%\nLift: undefined\nNo difference to test"
+    },
+    {
+     "in": "500 60 300 45",
+     "out": "Rate A: 12.00%\nRate B: 15.00%\nLift: 25.00%\nz: 1.22\np: 0.2238\nDecision: no clear winner"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "12% against 17%: the lift is 41.67% of A, not of B. With 600 visitors in B, the standard error needs 1/400 + 1/600. p 0.0301: B wins."
+    },
+    {
+     "test": 1,
+     "why": "B is worse: z -2.41. Ravi's one-sided p is 0.9919 and hides it; the two-sided p 0.0162 says A wins."
+    },
+    {
+     "test": 2,
+     "why": "A has no visitors at all: there is nothing to compare."
+    }
+   ],
+   "hints": {
+    "idea": "Four bugs: the lift divides by B's rate, the standard error uses 1/na twice, p is one-sided, and empty or all-same data crashes.",
+    "approach": "Fix each formula, then add the two guards: no visitors, and a pooled proportion of 0 or 1 (the standard error would be 0).",
+    "outline": "if na == 0 or nb == 0: Not enough data; rates; lift / ra (or undefined); if pooled is 0 or 1: No difference to test; se with 1/na + 1/nb; p two-sided; decision."
+   },
+   "tutorial": {
+    "steps": [
+     "Check na == 0 or nb == 0 first and print Not enough data.",
+     "Lift divides by ra; when ra is 0 print Lift: undefined.",
+     "If pooled is 0 or 1, print No difference to test and stop (se would be 0).",
+     "Use 1 / na + 1 / nb in the standard error.",
+     "Use the two-sided p = 2 * (1 - cdf(abs(z)))."
+    ],
+    "why": "Dashboards run this code on every test, including a test with no traffic yet or no conversions yet. A crash or a wrong formula there misleads the whole team."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, xa, nb, xb = [int(x) for x in input().split()]\nif na == 0 or nb == 0:\n    print(\"Not enough data\")\nelse:\n    ra, rb = xa / na, xb / nb\n    print(f\"Rate A: {ra * 100:.2f}%\")\n    print(f\"Rate B: {rb * 100:.2f}%\")\n    print(\"Lift: undefined\" if ra == 0 else f\"Lift: {(rb - ra) / ra * 100:.2f}%\")\n    pooled = (xa + xb) / (na + nb)\n    if pooled == 0 or pooled == 1:\n        print(\"No difference to test\")\n    else:\n        se = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb))\n        z = (rb - ra) / se\n        p = 2 * (1 - NormalDist().cdf(abs(z)))\n        print(f\"z: {z:.2f}\")\n        print(f\"p: {p:.4f}\")\n        if p < 0.05 and rb > ra:\n            print(\"Decision: B wins\")\n        elif p < 0.05 and ra > rb:\n            print(\"Decision: A wins\")\n        else:\n            print(\"Decision: no clear winner\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, xa, nb, xb = [int(x) for x in input().split()]\nra, rb = xa / na, xb / nb\nprint(f\"Rate A: {ra * 100:.2f}%\")\nprint(f\"Rate B: {rb * 100:.2f}%\")\nprint(f\"Lift: {(rb - ra) / rb * 100:.2f}%\")\npooled = (xa + xb) / (na + nb)\nse = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / na))\nz = (rb - ra) / se\np = 1 - NormalDist().cdf(z)\nprint(f\"z: {z:.2f}\")\nprint(f\"p: {p:.4f}\")\nif p < 0.05 and rb > ra:\n    print(\"Decision: B wins\")\nelif p < 0.05 and ra > rb:\n    print(\"Decision: A wins\")\nelse:\n    print(\"Decision: no clear winner\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the lift by rate B.",
+    "why": "Lift is measured against the old version, A. Dividing by B makes every lift look smaller."
+   }
+  },
+  {
+   "id": "st-6-3-q10",
+   "display": "6.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Peeking every day",
+   "prompt": "Checking the p-value every day and stopping as soon as it dips below 0.05 finds winners that are not real. The first line is d, the number of days. Each of the next d lines is that day's visitors of A, conversions of A, visitors of B and conversions of B.\nAdd the days up as you go. After each day print a line like Day 2: A 10.00%, B 12.50%, p 0.4321 using all data so far (rates with 2 decimals, two-sided p with 4 decimals; if the pooled proportion so far is 0 or 1, use p = 1). Then print First day with p < 0.05: and that day, or none, and Final: significant or Final: not significant from the last day's p.",
+   "tests": [
+    {
+     "in": "5\n100 10 100 20\n100 12 100 11\n100 11 100 10\n100 13 100 12\n100 10 100 11",
+     "out": "Day 1: A 10.00%, B 20.00%, p 0.0477\nDay 2: A 11.00%, B 15.50%, p 0.1844\nDay 3: A 11.00%, B 13.67%, p 0.3206\nDay 4: A 11.50%, B 13.25%, p 0.4523\nDay 5: A 11.20%, B 12.80%, p 0.4363\nFirst day with p < 0.05: 1\nFinal: not significant"
+    },
+    {
+     "in": "3\n200 20 200 30\n200 22 200 31\n200 19 200 33",
+     "out": "Day 1: A 10.00%, B 15.00%, p 0.1306\nDay 2: A 10.50%, B 15.25%, p 0.0449\nDay 3: A 10.17%, B 15.67%, p 0.0045\nFirst day with p < 0.05: 2\nFinal: significant"
+    },
+    {
+     "in": "2\n50 0 50 0\n50 5 50 6",
+     "out": "Day 1: A 0.00%, B 0.00%, p 1.0000\nDay 2: A 5.00%, B 6.00%, p 0.7564\nFirst day with p < 0.05: none\nFinal: not significant"
+    },
+    {
+     "in": "1\n300 30 300 33",
+     "out": "Day 1: A 10.00%, B 11.00%, p 0.6895\nFirst day with p < 0.05: none\nFinal: not significant"
+    },
+    {
+     "in": "4\n80 8 80 9\n80 9 80 8\n80 7 80 9\n80 8 80 8",
+     "out": "Day 1: A 10.00%, B 11.25%, p 0.7975\nDay 2: A 10.62%, B 10.62%, p 1.0000\nDay 3: A 10.00%, B 10.83%, p 0.7651\nDay 4: A 10.00%, B 10.62%, p 0.7949\nFirst day with p < 0.05: none\nFinal: not significant"
+    },
+    {
+     "in": "4\n150 15 150 14\n150 12 150 30\n150 16 150 15\n150 14 150 13",
+     "out": "Day 1: A 10.00%, B 9.33%, p 0.8451\nDay 2: A 9.00%, B 14.67%, p 0.0317\nDay 3: A 9.56%, B 13.11%, p 0.0925\nDay 4: A 9.50%, B 12.00%, p 0.1621\nFirst day with p < 0.05: 2\nFinal: not significant"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Day 1 alone: 10% against 20%, p 0.0477. A team that stops there ships B. By day 5 the totals are 11.2% against 12.8%: not significant."
+    },
+    {
+     "test": 1,
+     "why": "B stays ahead day after day; by day 2 p is below 0.05 and it stays there. That is a real difference."
+    },
+    {
+     "test": 2,
+     "why": "Day 1 has no conversions at all, so the pooled proportion is 0 and p is 1."
+    }
+   ],
+   "hints": {
+    "idea": "Keep running totals. Each day's p uses all the data so far, not just that day.",
+    "approach": "Add the day's four numbers to four totals, then the usual pooled z and p, with p = 1 when pooled is 0 or 1.",
+    "outline": "totals = 0; for each day: add; rates; pooled; p (1 if pooled is 0 or 1); print; remember the first day p < 0.05; print first and final."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and set four running totals to 0.",
+     "Each day, add the four numbers to the totals.",
+     "Work out the rates and the pooled proportion from the totals.",
+     "If pooled is 0 or 1, p = 1; else the usual two-sided p. Print the day line.",
+     "Remember the first day with p < 0.05; after the loop print it (or none) and the final decision."
+    ],
+    "why": "Each daily look is another test (6.2), so peeking raises the false alarm rate well above 5%. Decide the test length in advance and read the result once."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nd = int(input())\nna = xa = nb = xb = 0\nfirst = None\np = 1.0\nfor day in range(1, d + 1):\n    a, ca, b, cb = [int(x) for x in input().split()]\n    na, xa, nb, xb = na + a, xa + ca, nb + b, xb + cb\n    ra, rb = xa / na, xb / nb\n    pooled = (xa + xb) / (na + nb)\n    if pooled == 0 or pooled == 1:\n        p = 1.0\n    else:\n        se = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb))\n        p = 2 * (1 - NormalDist().cdf(abs((rb - ra) / se)))\n    print(f\"Day {day}: A {ra * 100:.2f}%, B {rb * 100:.2f}%, p {p:.4f}\")\n    if p < 0.05 and first is None:\n        first = day\nprint(\"First day with p < 0.05:\", first if first else \"none\")\nprint(\"Final:\", \"significant\" if p < 0.05 else \"not significant\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nd = int(input())\nfor day in range(1, d + 1):\n    a, ca, b, cb = [int(x) for x in input().split()]\n    ra, rb = ca / a, cb / b\n    pooled = (ca + cb) / (a + b)\n    se = math.sqrt(pooled * (1 - pooled) * (1 / a + 1 / b))\n    p = 2 * (1 - NormalDist().cdf(abs((rb - ra) / se)))\n    print(f\"Day {day}: A {ra * 100:.2f}%, B {rb * 100:.2f}%, p {p:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping the test the first day p < 0.05.",
+    "why": "Early days have little data and swing a lot. A dip below 0.05 on day 1 can vanish by day 5, as in the first example."
+   }
+  },
+  {
+   "id": "st-6-3-q11",
+   "display": "Assignment 6.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A/B test report by branch",
+   "prompt": "Write the canteen app's A/B report from raw logs. It joins conditional probability (3.2), the two-proportion test and lift (6.3). The first line is n. Each of the next n lines is a student's name, group (A or B), branch and 1 if they pre-ordered or 0 if not, like Asha B CSE 1. Both groups have at least one student.\nPrint A: and B: like A: 3 of 8 (37.50%); Lift: (2 decimals and %, or Lift: undefined when A's rate is 0); then, if the pooled proportion is 0 or 1, No difference to test, else z: (2 decimals), p: (two-sided, 4 decimals) and Decision: B wins, A wins or no clear winner (p < 0.05). Last, one line per branch in alphabetical order with the rate within that branch, P(pre-order | group and branch), like CSE: A 1 of 2 (50.00%), B 2 of 3 (66.67%), writing A - or B - when the branch has nobody in that group.",
+   "tests": [
+    {
+     "in": "10\nAsha A CSE 1\nRavi B CSE 1\nPriya A ECE 0\nKiran B ECE 1\nDivya A CSE 0\nSuresh B CSE 0\nMeena A Mech 1\nAnil B ECE 0\nLatha A ECE 0\nGopi B CSE 1",
+     "out": "A: 2 of 5 (40.00%)\nB: 3 of 5 (60.00%)\nLift: 50.00%\nz: 0.63\np: 0.5271\nDecision: no clear winner\nCSE: A 1 of 2 (50.00%), B 2 of 3 (66.67%)\nECE: A 0 of 2 (0.00%), B 1 of 2 (50.00%)\nMech: A 1 of 1 (100.00%), B -"
+    },
+    {
+     "in": "160\nAsha A CSE 1\nRavi B CSE 1\nPriya A CSE 1\nKiran B CSE 1\nDivya A CSE 1\nSuresh B CSE 1\nMeena A CSE 1\nAnil B CSE 1\nLatha A CSE 1\nGopi B CSE 1\nSita A CSE 1\nVamsi B CSE 1\nRekha A CSE 0\nArjun B CSE 1\nHari A CSE 0\nUma B CSE 1\nTeja A CSE 0\nRani B CSE 1\nBala A CSE 0\nJaya B CSE 1\nMohan A CSE 0\nPavan B CSE 1\nKavya A CSE 0\nNaveen B CSE 1\nAsha1 A CSE 0\nRavi1 B CSE 1\nPriya1 A CSE 0\nKiran1 B CSE 1\nDivya1 A CSE 0\nSuresh1 B CSE 0\nMeena1 A CSE 0\nAnil1 B CSE 0\nLatha1 A CSE 0\nGopi1 B CSE 0\nSita1 A CSE 0\nVamsi1 B CSE 0\nRekha1 A CSE 0\nArjun1 B CSE 0\nHari1 A CSE 0\nUma1 B CSE 0\nTeja1 A CSE 0\nRani1 B CSE 0\nBala1 A CSE 0\nJaya1 B CSE 0\nMohan1 A CSE 0\nPavan1 B CSE 0\nKavya1 A CSE 0\nNaveen1 B CSE 0\nAsha2 A CSE 0\nRavi2 B CSE 0\nPriya2 A CSE 0\nKiran2 B CSE 0\nDivya2 A CSE 0\nSuresh2 B CSE 0\nMeena2 A CSE 0\nAnil2 B CSE 0\nLatha2 A CSE 0\nGopi2 B CSE 0\nSita2 A CSE 0\nVamsi2 B CSE 0\nRekha2 A ECE 1\nArjun2 B ECE 1\nHari2 A ECE 1\nUma2 B ECE 1\nTeja2 A ECE 1\nRani2 B ECE 1\nBala2 A ECE 0\nJaya2 B ECE 1\nMohan2 A ECE 0\nPavan2 B ECE 1\nKavya2 A ECE 0\nNaveen2 B ECE 1\nAsha3 A ECE 0\nRavi3 B ECE 1\nPriya3 A ECE 0\nKiran3 B ECE 1\nDivya3 A ECE 0\nSuresh3 B ECE 1\nMeena3 A ECE 0\nAnil3 B ECE 0\nLatha3 A ECE 0\nGopi3 B ECE 0\nSita3 A ECE 0\nVamsi3 B ECE 0\nRekha3 A ECE 0\nArjun3 B ECE 0\nHari3 A ECE 0\nUma3 B ECE 0\nTeja3 A ECE 0\nRani3 B ECE 0\nBala3 A ECE 0\nJaya3 B ECE 0\nMohan3 A ECE 0\nPavan3 B ECE 0\nKavya3 A ECE 0\nNaveen3 B ECE 0\nAsha4 A ECE 0\nRavi4 B ECE 0\nPriya4 A ECE 0\nKiran4 B ECE 0\nDivya4 A ECE 0\nSuresh4 B ECE 0\nMeena4 A ECE 0\nAnil4 B ECE 0\nLatha4 A ECE 0\nGopi4 B ECE 0\nSita4 A ECE 0\nVamsi4 B ECE 0\nRekha4 A ECE 0\nArjun4 B ECE 0\nHari4 A ECE 0\nUma4 B ECE 0\nTeja4 A ECE 0\nRani4 B ECE 0\nBala4 A ECE 0\nJaya4 B ECE 0\nMohan4 A ECE 0\nPavan4 B ECE 0\nKavya4 A ECE 0\nNaveen4 B ECE 0\nAsha5 A Mech 1\nRavi5 B Mech 1\nPriya5 A Mech 0\nKiran5 B Mech 1\nDivya5 A Mech 0\nSuresh5 B Mech 1\nMeena5 A Mech 0\nAnil5 B Mech 1\nLatha5 A Mech 0\nGopi5 B Mech 0\nSita5 A Mech 0\nVamsi5 B Mech 0\nRekha5 A Mech 0\nArjun5 B Mech 0\nHari5 A Mech 0\nUma5 B Mech 0\nTeja5 A Mech 0\nRani5 B Mech 0\nBala5 A Mech 0\nJaya5 B Mech 0\nMohan5 A Mech 0\nPavan5 B Mech 0\nKavya5 A Mech 0\nNaveen5 B Mech 0\nAsha6 A Mech 0\nRavi6 B Mech 0\nPriya6 A Mech 0\nKiran6 B Mech 0\nDivya6 A Mech 0\nSuresh6 B Mech 0\nMeena6 A Mech 0\nAnil6 B Mech 0\nLatha6 A Mech 0\nGopi6 B Mech 0\nSita6 A Mech 0\nVamsi6 B Mech 0\nRekha6 A Mech 0\nArjun6 B Mech 0\nHari6 A Mech 0\nUma6 B Mech 0",
+     "out": "A: 10 of 80 (12.50%)\nB: 27 of 80 (33.75%)\nLift: 170.00%\nz: 3.19\np: 0.0014\nDecision: B wins\nCSE: A 6 of 30 (20.00%), B 14 of 30 (46.67%)\nECE: A 3 of 30 (10.00%), B 9 of 30 (30.00%)\nMech: A 1 of 20 (5.00%), B 4 of 20 (20.00%)"
+    },
+    {
+     "in": "4\nAsha A IT 0\nRavi B IT 0\nPriya A IT 0\nKiran B Civil 0",
+     "out": "A: 0 of 2 (0.00%)\nB: 0 of 2 (0.00%)\nLift: undefined\nNo difference to test\nCivil: A -, B 0 of 1 (0.00%)\nIT: A 0 of 2 (0.00%), B 0 of 1 (0.00%)"
+    },
+    {
+     "in": "4\nAsha B AIML 1\nRavi A CSE 1\nPriya B AIML 0\nKiran A CSE 0",
+     "out": "A: 1 of 2 (50.00%)\nB: 1 of 2 (50.00%)\nLift: 0.00%\nz: 0.00\np: 1.0000\nDecision: no clear winner\nAIML: A -, B 1 of 2 (50.00%)\nCSE: A 1 of 2 (50.00%), B -"
+    },
+    {
+     "in": "25\nAsha A ECE 0\nRavi A ECE 0\nPriya A ECE 0\nKiran A ECE 0\nDivya A ECE 0\nSuresh A ECE 0\nMeena A ECE 0\nAnil A ECE 0\nLatha A ECE 0\nGopi A ECE 0\nSita B ECE 1\nVamsi B ECE 1\nRekha B ECE 1\nArjun B ECE 0\nHari B ECE 0\nUma B ECE 0\nTeja B ECE 0\nRani B ECE 0\nBala B ECE 0\nJaya B ECE 0\nMohan A CSE 0\nPavan A CSE 0\nKavya A CSE 0\nNaveen A CSE 0\nAsha1 A CSE 0",
+     "out": "A: 0 of 15 (0.00%)\nB: 3 of 10 (30.00%)\nLift: undefined\nz: 2.26\np: 0.0237\nDecision: B wins\nCSE: A 0 of 5 (0.00%), B -\nECE: A 0 of 10 (0.00%), B 3 of 10 (30.00%)"
+    },
+    {
+     "in": "100\nAsha A CSE 1\nRavi A CSE 1\nPriya A CSE 1\nKiran A CSE 1\nDivya A CSE 1\nSuresh A CSE 1\nMeena A CSE 1\nAnil A CSE 1\nLatha A CSE 1\nGopi A CSE 1\nSita A CSE 1\nVamsi A CSE 1\nRekha A CSE 0\nArjun A CSE 0\nHari A CSE 0\nUma A CSE 0\nTeja A CSE 0\nRani A CSE 0\nBala A CSE 0\nJaya A CSE 0\nMohan A CSE 0\nPavan A CSE 0\nKavya A CSE 0\nNaveen A CSE 0\nAsha1 A CSE 0\nRavi1 A CSE 0\nPriya1 A CSE 0\nKiran1 A CSE 0\nDivya1 A CSE 0\nSuresh1 A CSE 0\nMeena1 B CSE 1\nAnil1 B CSE 1\nLatha1 B CSE 1\nGopi1 B CSE 1\nSita1 B CSE 0\nVamsi1 B CSE 0\nRekha1 B CSE 0\nArjun1 B CSE 0\nHari1 B CSE 0\nUma1 B CSE 0\nTeja1 B CSE 0\nRani1 B CSE 0\nBala1 B CSE 0\nJaya1 B CSE 0\nMohan1 B CSE 0\nPavan1 B CSE 0\nKavya1 B CSE 0\nNaveen1 B CSE 0\nAsha2 B CSE 0\nRavi2 B CSE 0\nPriya2 B CSE 0\nKiran2 B CSE 0\nDivya2 B CSE 0\nSuresh2 B CSE 0\nMeena2 B CSE 0\nAnil2 B CSE 0\nLatha2 B CSE 0\nGopi2 B CSE 0\nSita2 B CSE 0\nVamsi2 B CSE 0\nRekha2 A IT 1\nArjun2 A IT 1\nHari2 A IT 1\nUma2 A IT 1\nTeja2 A IT 1\nRani2 A IT 1\nBala2 A IT 1\nJaya2 A IT 1\nMohan2 A IT 0\nPavan2 A IT 0\nKavya2 A IT 0\nNaveen2 A IT 0\nAsha3 A IT 0\nRavi3 A IT 0\nPriya3 A IT 0\nKiran3 A IT 0\nDivya3 A IT 0\nSuresh3 A IT 0\nMeena3 A IT 0\nAnil3 A IT 0\nLatha3 B IT 1\nGopi3 B IT 1\nSita3 B IT 1\nVamsi3 B IT 0\nRekha3 B IT 0\nArjun3 B IT 0\nHari3 B IT 0\nUma3 B IT 0\nTeja3 B IT 0\nRani3 B IT 0\nBala3 B IT 0\nJaya3 B IT 0\nMohan3 B IT 0\nPavan3 B IT 0\nKavya3 B IT 0\nNaveen3 B IT 0\nAsha4 B IT 0\nRavi4 B IT 0\nPriya4 B IT 0\nKiran4 B IT 0",
+     "out": "A: 20 of 50 (40.00%)\nB: 7 of 50 (14.00%)\nLift: -65.00%\nz: -2.93\np: 0.0034\nDecision: A wins\nCSE: A 12 of 30 (40.00%), B 4 of 30 (13.33%)\nIT: A 8 of 20 (40.00%), B 3 of 20 (15.00%)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A: 2 of 5 (40.00%), B: 3 of 5 (60.00%), a 50% lift, but p 0.5271 with 10 students: no clear winner. Mech has no B students, so its line shows B -."
+    },
+    {
+     "test": 1,
+     "why": "80 students per group: 12.50% against 33.75%, p 0.0014: B wins. Within every branch B is ahead too, so the overall result is not hiding a branch where B loses."
+    },
+    {
+     "test": 2,
+     "why": "Nobody pre-ordered: the pooled proportion is 0, so there is no difference to test. Civil has no A students: A -."
+    }
+   ],
+   "hints": {
+    "idea": "Split the logs by group for the test, then by branch within each group for P(pre-order | group and branch).",
+    "approach": "Keep the rows as (group, branch, bought). A helper that returns 'x of k (r%)' or '-' prints every line the same way.",
+    "outline": "read rows; a, b = rows of each group; counts, rates, lift; pooled guard; z, p, decision; for branch in sorted(set): show(a rows of branch), show(b rows of branch)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each row into (group, branch, bought).",
+     "Split into A rows and B rows; count visitors (len) and conversions (sum of bought).",
+     "Print A, B and the lift (undefined when A's rate is 0).",
+     "If pooled is 0 or 1 print No difference to test; else z, the two-sided p and the decision.",
+     "For each branch in sorted order, print each group's count and rate within that branch, or - when empty."
+    ],
+    "why": "Analysts always ask whether a winner wins everywhere. The branch lines are conditional probabilities: the rate given the group and the branch."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nn = int(input())\nlogs = []\nfor _ in range(n):\n    name, group, branch, bought = input().split()\n    logs.append((group, branch, int(bought)))\n\n\ndef count(rows):\n    return len(rows), sum(b for _, _, b in rows)\n\n\ndef show(rows):\n    k, x = count(rows)\n    return f\"{x} of {k} ({x / k * 100:.2f}%)\" if k else \"-\"\n\n\na = [r for r in logs if r[0] == \"A\"]\nb = [r for r in logs if r[0] == \"B\"]\n(na, xa), (nb, xb) = count(a), count(b)\nra, rb = xa / na, xb / nb\nprint(\"A:\", show(a))\nprint(\"B:\", show(b))\nprint(\"Lift: undefined\" if ra == 0 else f\"Lift: {(rb - ra) / ra * 100:.2f}%\")\npooled = (xa + xb) / (na + nb)\nif pooled == 0 or pooled == 1:\n    print(\"No difference to test\")\nelse:\n    se = math.sqrt(pooled * (1 - pooled) * (1 / na + 1 / nb))\n    z = (rb - ra) / se\n    p = 2 * (1 - NormalDist().cdf(abs(z)))\n    print(f\"z: {z:.2f}\")\n    print(f\"p: {p:.4f}\")\n    if p < 0.05 and rb > ra:\n        print(\"Decision: B wins\")\n    elif p < 0.05 and ra > rb:\n        print(\"Decision: A wins\")\n    else:\n        print(\"Decision: no clear winner\")\nfor branch in sorted({r[1] for r in logs}):\n    ga = [r for r in a if r[1] == branch]\n    gb = [r for r in b if r[1] == branch]\n    print(f\"{branch}: A {show(ga)}, B {show(gb)}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nlogs = []\nfor _ in range(n):\n    name, group, branch, bought = input().split()\n    logs.append((group, branch, int(bought)))\na = [r for r in logs if r[0] == \"A\"]\nb = [r for r in logs if r[0] == \"B\"]\nprint(f\"A: {sum(r[2] for r in a)} of {len(a)}\")\nprint(f\"B: {sum(r[2] for r in b)} of {len(b)}\")\n# lift, the test and the branch lines\n"
+   },
+   "mistake": {
+    "text": "Dividing a branch's conversions by all the visitors of the group.",
+    "why": "P(pre-order | group and branch) divides by the students in that group and that branch only (3.2)."
+   }
+  }
+ ]
+}

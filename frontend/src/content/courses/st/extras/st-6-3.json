@@ -1,0 +1,95 @@
+{
+ "lesson": "st-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Rates, not counts: conversions / visitors for each group.",
+   "Difference is in points (rate B - rate A); lift is relative ((B - A) / A x 100).",
+   "Pooled proportion = all conversions / all visitors; se = sqrt(pooled x (1 - pooled) x (1/nA + 1/nB)).",
+   "z = (rate B - rate A) / se; two-sided p = 2 x (1 - cdf(abs(z))); significant when p < 0.05.",
+   "Check the 50/50 split, fix the test length in advance, and report lift with p."
+  ],
+  "syntax": [
+   {
+    "code": "clicks = [1, 0, 0, 1, 1]\nrate = sum(clicks) / len(clicks)\nprint(rate)  # 0.6",
+    "note": "With 1 for yes and 0 for no, the mean of the list is the conversion rate."
+   },
+   {
+    "code": "import math\np, n1, n2 = 0.2, 100, 300\nse = math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))\nprint(round(se, 4))  # 0.0462",
+    "note": "The pooled standard error of a difference in proportions. Use proportions (0.2), not percents (20)."
+   },
+   {
+    "code": "old, new = 0.08, 0.10\nprint(round((new - old) * 100, 2), \"points\")   # 2.0 points\nprint(round((new - old) / old * 100, 2), \"% lift\")  # 25.0 % lift",
+    "note": "Points subtract; lift divides by the old rate."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling the version with the higher rate the winner without a test.",
+    "fix": "Work out z and p; with small groups big lifts happen by chance."
+   },
+   {
+    "mistake": "Averaging the two rates to get the pooled proportion.",
+    "fix": "Add the conversions and add the visitors: (xA + xB) / (nA + nB)."
+   },
+   {
+    "mistake": "Checking p every day and stopping at the first p < 0.05.",
+    "fix": "Decide the test length in advance and read the result once at the end."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A: 30 of 300 converted. B: 36 of 300. What is the lift of B over A?",
+   "options": [
+    "2 points",
+    "6%",
+    "20%",
+    "12%"
+   ],
+   "answer": 2,
+   "explain": "Rates 10% and 12%: a 2 point difference, which is 2 / 10 = 20% of A's rate."
+  },
+  {
+   "q": "A: 20 of 100. B: 60 of 300. What is the pooled proportion?",
+   "options": [
+    "0.20",
+    "0.40",
+    "0.25"
+   ],
+   "answer": 0,
+   "explain": "(20 + 60) / (100 + 300) = 80 / 400 = 0.20."
+  },
+  {
+   "q": "An A/B test gives B a 30% lift with p = 0.40. What should the team do?",
+   "options": [
+    "Ship B: 30% is a big lift",
+    "Ship A",
+    "Not call a winner: the gap could easily be chance",
+    "Report that A and B are proved equal"
+   ],
+   "answer": 2,
+   "explain": "p = 0.40 means a gap this big would be common if the buttons were the same. Not significant is not proof of equal either."
+  },
+  {
+   "q": "Why use a two-sided test in an A/B test?",
+   "options": [
+    "It always gives a smaller p",
+    "The new version could be worse, and you want to catch that too",
+    "One-sided tests need more visitors"
+   ],
+   "answer": 1,
+   "explain": "A change can hurt. A two-sided test treats a big drop as just as surprising as a big rise."
+  },
+  {
+   "q": "A test meant to be 50/50 has 5300 visitors in A and 4700 in B. What is the first thing to do?",
+   "options": [
+    "Ignore it: the split never matters",
+    "Report the result with a note",
+    "Divide every count by 2",
+    "Check the test setup: a split this uneven is very unlikely by chance"
+   ],
+   "answer": 3,
+   "explain": "z = 300 / 50 = 6. A fair coin almost never does that, so something in the setup is dropping or moving visitors."
+  }
+ ]
+}

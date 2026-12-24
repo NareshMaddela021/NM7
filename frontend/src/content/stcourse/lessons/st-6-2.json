@@ -1,0 +1,819 @@
+{
+ "lesson": "st-6-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A bell curve with the observed z marked and the two thin tails beyond it shaded: the shaded area is the p-value."
+  },
+  "example": "Asha's test of the canteen claim gave z = 2.4. Her manager asks: in plain words, how surprising is that? The answer is the p-value: about 1.6%.",
+  "name": "p-value",
+  "definition": "If H0 were true, the chance of getting a result at least as far from it as the one you got. Small p means the data would be rare under H0.",
+  "usedIn": "Every research paper, A/B test dashboards, quality checks in factories and drug trials report p-values next to their results."
+ },
+ "questions": [
+  {
+   "id": "st-6-2-q1",
+   "display": "6.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "p-value from z",
+   "prompt": "For a two-sided test the p-value is the chance, if H0 is true, of a z at least as far from 0 as yours, on either side: p = 2 x (1 - NormalDist().cdf(abs(z))), with NormalDist from the statistics module (4.1). The input is one number: z.\nPrint p: and the p-value with exactly 4 decimals (f\"{p:.4f}\"), like p: 0.0455.",
+   "tests": [
+    {
+     "in": "2",
+     "out": "p: 0.0455"
+    },
+    {
+     "in": "-2.58",
+     "out": "p: 0.0099"
+    },
+    {
+     "in": "0",
+     "out": "p: 1.0000"
+    },
+    {
+     "in": "1.96",
+     "out": "p: 0.0500"
+    },
+    {
+     "in": "3.5",
+     "out": "p: 0.0005"
+    },
+    {
+     "in": "-1.2",
+     "out": "p: 0.2301"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "cdf(2) = 0.9772, so 0.0228 lies beyond 2 on the right. Both sides: 2 x 0.0228 = 0.0455."
+    },
+    {
+     "test": 1,
+     "why": "abs(-2.58) = 2.58. Beyond 2.58 on both sides is about 1%: p 0.0099."
+    },
+    {
+     "test": 2,
+     "why": "z = 0 means the sample matches the claim exactly. Every result is at least that far: p 1.0000."
+    }
+   ],
+   "hints": {
+    "idea": "The p-value is the area in both tails beyond abs(z) under the standard normal curve.",
+    "approach": "NormalDist().cdf(x) is the area to the left of x. 1 - cdf is the area to the right. Double it for both tails.",
+    "outline": "p = 2 * (1 - NormalDist().cdf(abs(z))); print with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "from statistics import NormalDist.",
+     "Read z as a float.",
+     "p = 2 * (1 - NormalDist().cdf(abs(z))).",
+     "Print p with :.4f."
+    ],
+    "why": "The p-value turns z into a chance between 0 and 1 that anyone can read: small means the data would be rare if H0 were true."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\nz = float(input())\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(f\"p: {p:.4f}\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\nz = float(input())\np = 1 - NormalDist().cdf(z)\nprint(f\"p: {p:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting abs() and writing 1 - cdf(z).",
+    "why": "For z = -2.58 that gives 0.995, as if the result were ordinary. Use abs(z) and double it for a two-sided test."
+   }
+  },
+  {
+   "id": "st-6-2-q2",
+   "display": "6.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Significant or not",
+   "prompt": "At the 5% significance level a result is significant when p < 0.05. The input is one line of p-values.\nFor each one print a line like 0.0300: significant or 0.2000: not significant, with p printed with exactly 4 decimals. A p of exactly 0.05 is not less than 0.05: not significant.",
+   "tests": [
+    {
+     "in": "0.03 0.2 0.0001",
+     "out": "0.0300: significant\n0.2000: not significant\n0.0001: significant"
+    },
+    {
+     "in": "0.05",
+     "out": "0.0500: not significant"
+    },
+    {
+     "in": "0.049 0.051",
+     "out": "0.0490: significant\n0.0510: not significant"
+    },
+    {
+     "in": "0.5",
+     "out": "0.5000: not significant"
+    },
+    {
+     "in": "0.0499 0.05 0.01 0.9",
+     "out": "0.0499: significant\n0.0500: not significant\n0.0100: significant\n0.9000: not significant"
+    },
+    {
+     "in": "0.12 0.004",
+     "out": "0.1200: not significant\n0.0040: significant"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.03 and 0.0001 are below 0.05: significant. 0.2 is not."
+    },
+    {
+     "test": 1,
+     "why": "Exactly 0.05 is not less than 0.05, so it is not significant."
+    },
+    {
+     "test": 2,
+     "why": "0.049 just makes it; 0.051 just misses."
+    }
+   ],
+   "hints": {
+    "idea": "Significant means p < 0.05, a strict less-than.",
+    "approach": "Loop over the numbers and compare each with 0.05.",
+    "outline": "for p in the floats: print p with :.4f, then significant if p < 0.05 else not significant."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the p-values as floats.",
+     "For each, check p < 0.05.",
+     "Print p with :.4f and the word."
+    ],
+    "why": "0.05 is a convention, not a law of nature. Writing the rule down before testing stops you from moving the line after you see the result."
+   },
+   "solution": {
+    "python": "for p in [float(x) for x in input().split()]:\n    print(f\"{p:.4f}: {'significant' if p < 0.05 else 'not significant'}\")\n"
+   },
+   "starter": {
+    "python": "for p in [float(x) for x in input().split()]:\n    print(f\"{p:.4f}: {'significant' if p <= 0.05 else 'not significant'}\")\n"
+   },
+   "mistake": {
+    "text": "Writing p <= 0.05.",
+    "why": "The rule is strictly less than. With <= a p of exactly 0.05 would count, and the tests check that case."
+   }
+  },
+  {
+   "id": "st-6-2-q3",
+   "display": "6.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One-sided p-values",
+   "prompt": "The direction of H1 decides which tail counts. greater: p = 1 - NormalDist().cdf(z). less: p = NormalDist().cdf(z). different: p = 2 x (1 - NormalDist().cdf(abs(z))). The input is one line: the direction and z.\nPrint p: and the p-value with exactly 4 decimals.",
+   "tests": [
+    {
+     "in": "greater 1.8",
+     "out": "p: 0.0359"
+    },
+    {
+     "in": "less -1.8",
+     "out": "p: 0.0359"
+    },
+    {
+     "in": "different 1.8",
+     "out": "p: 0.0719"
+    },
+    {
+     "in": "greater -1.8",
+     "out": "p: 0.9641"
+    },
+    {
+     "in": "less 0.5",
+     "out": "p: 0.6915"
+    },
+    {
+     "in": "different -2.2",
+     "out": "p: 0.0278"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the right tail beyond 1.8 counts: 1 - 0.9641 = 0.0359."
+    },
+    {
+     "test": 1,
+     "why": "Only the left tail below -1.8 counts: cdf(-1.8) = 0.0359, the same area by symmetry."
+    },
+    {
+     "test": 2,
+     "why": "Both tails: 2 x 0.0359 = 0.0719. The same z is significant one-sided but not two-sided."
+    }
+   ],
+   "hints": {
+    "idea": "greater looks right of z, less looks left of z, different looks at both tails beyond abs(z).",
+    "approach": "cdf(z) is the area left of z. Pick the formula with if / elif / else.",
+    "outline": "greater: 1 - cdf(z); less: cdf(z); different: 2 * (1 - cdf(abs(z))); print with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the direction and z.",
+     "cdf = NormalDist().cdf.",
+     "greater: p = 1 - cdf(z). less: p = cdf(z). different: p = 2 * (1 - cdf(abs(z))).",
+     "Print p with :.4f."
+    ],
+    "why": "A one-sided p is half the two-sided one when the result goes the expected way, and close to 1 when it goes the other way."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\ndirection, z = input().split()\nz = float(z)\ncdf = NormalDist().cdf\nif direction == \"greater\":\n    p = 1 - cdf(z)\nelif direction == \"less\":\n    p = cdf(z)\nelse:\n    p = 2 * (1 - cdf(abs(z)))\nprint(f\"p: {p:.4f}\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\ndirection, z = input().split()\nz = float(z)\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(f\"p: {p:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using 1 - cdf(z) for less.",
+    "why": "For less, small values are the surprising ones, so the tail is on the left: cdf(z)."
+   }
+  },
+  {
+   "id": "st-6-2-q4",
+   "display": "6.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "p in plain words",
+   "prompt": "A p-value is easy to misread, so say it in a sentence. The input is one p-value.\nPrint: If H0 were true, a result at least this far from it would happen about X% of the time. where X is p x 100 with exactly 2 decimals. Then print Decision: reject H0 if p < 0.05, else Decision: do not reject H0.",
+   "tests": [
+    {
+     "in": "0.03",
+     "out": "If H0 were true, a result at least this far from it would happen about 3.00% of the time.\nDecision: reject H0"
+    },
+    {
+     "in": "0.4",
+     "out": "If H0 were true, a result at least this far from it would happen about 40.00% of the time.\nDecision: do not reject H0"
+    },
+    {
+     "in": "0.05",
+     "out": "If H0 were true, a result at least this far from it would happen about 5.00% of the time.\nDecision: do not reject H0"
+    },
+    {
+     "in": "0.0012",
+     "out": "If H0 were true, a result at least this far from it would happen about 0.12% of the time.\nDecision: reject H0"
+    },
+    {
+     "in": "0.0499",
+     "out": "If H0 were true, a result at least this far from it would happen about 4.99% of the time.\nDecision: reject H0"
+    },
+    {
+     "in": "1",
+     "out": "If H0 were true, a result at least this far from it would happen about 100.00% of the time.\nDecision: do not reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.03 x 100 = 3.00%: rare enough under H0, so reject."
+    },
+    {
+     "test": 1,
+     "why": "40% of the time: very ordinary under H0, so do not reject."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 5% is not below 5%, so do not reject."
+    }
+   ],
+   "hints": {
+    "idea": "p is a chance about the data, assuming H0 is true. It is not the chance that H0 or H1 is true.",
+    "approach": "Multiply by 100 for a percent and put it in the sentence; compare p with 0.05 for the decision.",
+    "outline": "print the sentence with {p * 100:.2f}%; print Decision with p < 0.05."
+   },
+   "tutorial": {
+    "steps": [
+     "Read p as a float.",
+     "Print the sentence with p * 100 formatted :.2f and a % sign.",
+     "Print the decision: reject H0 when p < 0.05."
+    ],
+    "why": "Managers hear p = 0.03 as 97% sure. The sentence keeps the meaning right: it is about how rare the data is if nothing changed."
+   },
+   "solution": {
+    "python": "p = float(input())\nprint(f\"If H0 were true, a result at least this far from it would happen about {p * 100:.2f}% of the time.\")\nprint(\"Decision:\", \"reject H0\" if p < 0.05 else \"do not reject H0\")\n"
+   },
+   "starter": {
+    "python": "p = float(input())\nprint(f\"There is a {(1 - p) * 100:.2f}% chance that H1 is true.\")\nprint(\"Decision:\", \"reject H0\" if p < 0.05 else \"do not reject H0\")\n"
+   },
+   "mistake": {
+    "text": "Saying p = 0.03 means a 97% chance that H1 is true.",
+    "why": "p is worked out assuming H0 is true. It cannot tell you the chance that H0 or H1 is true."
+   }
+  },
+  {
+   "id": "st-6-2-q5",
+   "display": "6.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "From marks to a p-value",
+   "prompt": "The exam cell claims a mean mark with a known sigma (6.1). Line 1 is the claimed mean and sigma. Line 2 is Priya's sample of marks.\nTwo-sided test: print n:, Sample mean: and z: with exactly 2 decimals, p: with exactly 4 decimals (p = 2 x (1 - NormalDist().cdf(abs(z))), from the unrounded z), and Decision: reject H0 if p < 0.05, else Decision: do not reject H0.",
+   "tests": [
+    {
+     "in": "65 10\n72 58 80 69 75 66 71 77 63 70 74 68 79 61 73 76",
+     "out": "n: 16\nSample mean: 70.75\nz: 2.30\np: 0.0214\nDecision: reject H0"
+    },
+    {
+     "in": "65 10\n60 70 64 66 58 71 62 69",
+     "out": "n: 8\nSample mean: 65.00\nz: 0.00\np: 1.0000\nDecision: do not reject H0"
+    },
+    {
+     "in": "50 12\n55 61 48 59 52 64 57 50 60",
+     "out": "n: 9\nSample mean: 56.22\nz: 1.56\np: 0.1198\nDecision: do not reject H0"
+    },
+    {
+     "in": "70 8\n66 71 64 68 69 65",
+     "out": "n: 6\nSample mean: 67.17\nz: -0.87\np: 0.3857\nDecision: do not reject H0"
+    },
+    {
+     "in": "40 15\n20 35 28 41 30 25 33 38 22 27",
+     "out": "n: 10\nSample mean: 29.90\nz: -2.13\np: 0.0332\nDecision: reject H0"
+    },
+    {
+     "in": "75 6\n77",
+     "out": "n: 1\nSample mean: 77.00\nz: 0.33\np: 0.7389\nDecision: do not reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 70.75, z 2.30. Both tails beyond 2.30 hold 0.0214 of the curve: below 0.05, so reject."
+    },
+    {
+     "test": 1,
+     "why": "The mean equals the claim: z 0.00 and p 1.0000."
+    },
+    {
+     "test": 2,
+     "why": "z 1.56 gives p 0.1198: about 12% of samples would be this far off by chance, so do not reject."
+    }
+   ],
+   "hints": {
+    "idea": "The same z-test as 6.1, but the decision now comes from p < 0.05 in place of abs(z) > 1.96.",
+    "approach": "Work out z first, then p from the unrounded z.",
+    "outline": "mean; z = (mean - claim) / (sigma / math.sqrt(n)); p = 2 * (1 - NormalDist().cdf(abs(z))); print five lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the claim and sigma, then the marks.",
+     "n, mean and z as in 6.1.",
+     "p = 2 * (1 - NormalDist().cdf(abs(z))).",
+     "Print n, mean, z, p and the decision (p < 0.05)."
+    ],
+    "why": "p < 0.05 and abs(z) > 1.96 give the same decision in a two-sided test. p is easier to report because it also says how far past the line you are."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\nfrom statistics import NormalDist\n\nclaim, sigma = [float(x) for x in input().split()]\nmarks = [float(x) for x in input().split()]\nn = len(marks)\nmean = statistics.mean(marks)\nz = (mean - claim) / (sigma / math.sqrt(n))\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(\"n:\", n)\nprint(f\"Sample mean: {mean:.2f}\")\nprint(f\"z: {z:.2f}\")\nprint(f\"p: {p:.4f}\")\nprint(\"Decision:\", \"reject H0\" if p < 0.05 else \"do not reject H0\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\nfrom statistics import NormalDist\n\nclaim, sigma = [float(x) for x in input().split()]\nmarks = [float(x) for x in input().split()]\nn = len(marks)\nmean = statistics.mean(marks)\nz = (mean - claim) / (sigma / math.sqrt(n))\nprint(\"n:\", n)\nprint(f\"Sample mean: {mean:.2f}\")\nprint(f\"z: {z:.2f}\")\n# the p-value and the decision\n"
+   },
+   "mistake": {
+    "text": "Working out p from the rounded z (like 2.30).",
+    "why": "Rounding first changes p a little and can flip a decision near 0.05. Round only when printing."
+   }
+  },
+  {
+   "id": "st-6-2-q6",
+   "display": "6.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Big sample, tiny difference",
+   "prompt": "A small p does not mean a big or useful difference. Line 1 is the claimed mean, the sample mean, sigma and the smallest change that would matter in practice. Line 2 is some sample sizes.\nFor each n, in input order, print a line like n 25: z 0.50, p 0.6171, significant: no (two-sided, p = 2 x (1 - NormalDist().cdf(abs(z))); significant when p < 0.05; z with 2 decimals, p with 4). Then print Difference: and abs(sample mean - claim) with 2 decimals, and Matters: yes if that difference is at least the smallest change that matters, else Matters: no.",
+   "tests": [
+    {
+     "in": "70 70.5 5 3\n25 400 10000",
+     "out": "n 25: z 0.50, p 0.6171, significant: no\nn 400: z 2.00, p 0.0455, significant: yes\nn 10000: z 10.00, p 0.0000, significant: yes\nDifference: 0.50\nMatters: no"
+    },
+    {
+     "in": "60 66 12 5\n4 16 36",
+     "out": "n 4: z 1.00, p 0.3173, significant: no\nn 16: z 2.00, p 0.0455, significant: yes\nn 36: z 3.00, p 0.0027, significant: yes\nDifference: 6.00\nMatters: yes"
+    },
+    {
+     "in": "50 50 8 1\n100",
+     "out": "n 100: z 0.00, p 1.0000, significant: no\nDifference: 0.00\nMatters: no"
+    },
+    {
+     "in": "10 9.9 2 0.5\n100 1600 6400",
+     "out": "n 100: z -0.50, p 0.6171, significant: no\nn 1600: z -2.00, p 0.0455, significant: yes\nn 6400: z -4.00, p 0.0001, significant: yes\nDifference: 0.10\nMatters: no"
+    },
+    {
+     "in": "35 38 10 2\n9 25 100 900",
+     "out": "n 9: z 0.90, p 0.3681, significant: no\nn 25: z 1.50, p 0.1336, significant: no\nn 100: z 3.00, p 0.0027, significant: yes\nn 900: z 9.00, p 0.0000, significant: yes\nDifference: 3.00\nMatters: yes"
+    },
+    {
+     "in": "80 79 4 1\n16 64",
+     "out": "n 16: z -1.00, p 0.3173, significant: no\nn 64: z -2.00, p 0.0455, significant: yes\nDifference: 1.00\nMatters: yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The gap is half a mark every time. With 10000 students p is tiny and the result is significant, but half a mark does not matter."
+    },
+    {
+     "test": 1,
+     "why": "A 6 mark gap matters, but with 4 students p is 0.3173. With 36 it is significant."
+    },
+    {
+     "test": 2,
+     "why": "Sample mean equals the claim: z 0 and p 1 for any n, and no difference to speak of."
+    }
+   ],
+   "hints": {
+    "idea": "z grows with sqrt(n), so with enough data any non-zero gap becomes significant. Whether it matters is a separate question.",
+    "approach": "Loop over the sizes and work out z and p each time; the difference does not depend on n.",
+    "outline": "for n: z = (mean - claim) / (sigma / math.sqrt(n)); p; print. diff = abs(mean - claim); Matters: diff >= min_change."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers, then the sizes.",
+     "For each n, z = (mean - claim) / (sigma / math.sqrt(n)) and the two-sided p.",
+     "Print n, z, p and significant: yes or no.",
+     "After the loop, print the difference abs(mean - claim) and whether it is at least min_change."
+    ],
+    "why": "Statistically significant means unlikely to be chance. It does not mean large. Always report the size of the difference next to p."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nclaim, mean, sigma, min_change = [float(x) for x in input().split()]\nfor n in [int(x) for x in input().split()]:\n    z = (mean - claim) / (sigma / math.sqrt(n))\n    p = 2 * (1 - NormalDist().cdf(abs(z)))\n    print(f\"n {n}: z {z:.2f}, p {p:.4f}, significant: {'yes' if p < 0.05 else 'no'}\")\ndiff = abs(mean - claim)\nprint(f\"Difference: {diff:.2f}\")\nprint(\"Matters:\", \"yes\" if diff >= min_change else \"no\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nclaim, mean, sigma, min_change = [float(x) for x in input().split()]\nfor n in [int(x) for x in input().split()]:\n    z = (mean - claim) / (sigma / math.sqrt(n))\n    p = 2 * (1 - NormalDist().cdf(abs(z)))\n    print(f\"n {n}: z {z:.2f}, p {p:.4f}, significant: {'yes' if p < 0.05 else 'no'}\")\nprint(\"Matters:\", \"yes\" if p < 0.05 else \"no\")\n"
+   },
+   "mistake": {
+    "text": "Deciding that a change matters because p is small.",
+    "why": "With 10000 students, half a mark gives a tiny p. Whether half a mark matters is a question about marks, not about p."
+   }
+  },
+  {
+   "id": "st-6-2-q7",
+   "display": "6.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Many tests, some by chance",
+   "prompt": "Run enough tests and some will be significant by luck alone. Line 1 is the significance level alpha (like 0.05). Line 2 is the p-values of many tests.\nPrint Tests: and how many, Significant: and how many have p < alpha, Expected by chance: and tests x alpha with exactly 2 decimals (what you would see if every H0 were true), and Verdict: more than chance if the significant count is bigger than that, else Verdict: no more than chance.",
+   "tests": [
+    {
+     "in": "0.05\n0.21 0.03 0.67 0.44 0.09 0.81 0.12 0.55 0.38 0.71 0.26 0.93 0.47 0.06 0.33 0.58 0.15 0.88 0.41 0.74",
+     "out": "Tests: 20\nSignificant: 1\nExpected by chance: 1.00\nVerdict: no more than chance"
+    },
+    {
+     "in": "0.05\n0.001 0.02 0.004 0.3 0.01 0.6 0.03 0.008",
+     "out": "Tests: 8\nSignificant: 6\nExpected by chance: 0.40\nVerdict: more than chance"
+    },
+    {
+     "in": "0.1\n0.5 0.2 0.15",
+     "out": "Tests: 3\nSignificant: 0\nExpected by chance: 0.30\nVerdict: no more than chance"
+    },
+    {
+     "in": "0.05\n0.01",
+     "out": "Tests: 1\nSignificant: 1\nExpected by chance: 0.05\nVerdict: more than chance"
+    },
+    {
+     "in": "0.01\n0.005 0.2 0.4 0.03 0.6 0.009 0.7 0.8 0.02 0.5",
+     "out": "Tests: 10\nSignificant: 2\nExpected by chance: 0.10\nVerdict: more than chance"
+    },
+    {
+     "in": "0.05\n0.04 0.06 0.5 0.9 0.3 0.7 0.2 0.8 0.1 0.6 0.45 0.35 0.25 0.15 0.55 0.65 0.75 0.85 0.95 0.05 0.049 0.31 0.42 0.53 0.64 0.76 0.87 0.98 0.11 0.22 0.33 0.44 0.55 0.66 0.77 0.88 0.99 0.12 0.23 0.34",
+     "out": "Tests: 40\nSignificant: 2\nExpected by chance: 2.00\nVerdict: no more than chance"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "20 tests, one significant (0.03). If every H0 were true you would expect 20 x 0.05 = 1. One is no more than chance."
+    },
+    {
+     "test": 1,
+     "why": "6 of 8 tests are significant, far more than the 0.40 expected by chance: something real is going on."
+    },
+    {
+     "test": 2,
+     "why": "None of 3 tests is below 0.1; 0.30 expected, so no more than chance."
+    }
+   ],
+   "hints": {
+    "idea": "If every H0 is true, each test still has an alpha chance of being significant, so expect tests x alpha false alarms.",
+    "approach": "Count the p-values below alpha and compare the count with len(ps) * alpha.",
+    "outline": "sig = count of p < alpha; expected = len(ps) * alpha; print four lines; more than chance when sig > expected."
+   },
+   "tutorial": {
+    "steps": [
+     "Read alpha, then the p-values.",
+     "Count those with p < alpha.",
+     "expected = len(ps) * alpha.",
+     "Print the counts, expected with :.2f, and the verdict (sig > expected)."
+    ],
+    "why": "Testing 20 snacks, 20 branches or 20 button colours and reporting the one with p < 0.05 is a classic trap. Compare with what chance alone would give."
+   },
+   "solution": {
+    "python": "alpha = float(input())\nps = [float(x) for x in input().split()]\nsig = sum(1 for p in ps if p < alpha)\nexpected = len(ps) * alpha\nprint(\"Tests:\", len(ps))\nprint(\"Significant:\", sig)\nprint(f\"Expected by chance: {expected:.2f}\")\nprint(\"Verdict:\", \"more than chance\" if sig > expected else \"no more than chance\")\n"
+   },
+   "starter": {
+    "python": "alpha = float(input())\nps = [float(x) for x in input().split()]\nsig = sum(1 for p in ps if p < alpha)\nprint(\"Tests:\", len(ps))\nprint(\"Significant:\", sig)\nprint(\"Verdict:\", \"more than chance\" if sig > 0 else \"no more than chance\")\n"
+   },
+   "mistake": {
+    "text": "Reporting the one significant result out of 20 as a discovery.",
+    "why": "At alpha 0.05 you expect about 1 in 20 by chance. One hit out of 20 is exactly what luck looks like."
+   }
+  },
+  {
+   "id": "st-6-2-q8",
+   "display": "6.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Smallest sample that is significant",
+   "prompt": "How many students would you need before a gap becomes significant? Line 1 is the claimed mean, the sample mean you expect and sigma.\nTry n = 1, 2, 3 and so on up to 10000. For each, z = (sample mean - claim) / (sigma / sqrt(n)) and the two-sided p = 2 x (1 - NormalDist().cdf(abs(z))). Print n: and the first n with p < 0.05, then p: and its p-value with exactly 4 decimals. If no n up to 10000 works, print Not significant up to n = 10000.",
+   "tests": [
+    {
+     "in": "70 72 10",
+     "out": "n: 97\np: 0.0489"
+    },
+    {
+     "in": "50 55 5",
+     "out": "n: 4\np: 0.0455"
+    },
+    {
+     "in": "10 10 3",
+     "out": "Not significant up to n = 10000"
+    },
+    {
+     "in": "100 99.9 20",
+     "out": "Not significant up to n = 10000"
+    },
+    {
+     "in": "8 6 1",
+     "out": "n: 1\np: 0.0455"
+    },
+    {
+     "in": "25 23.5 6",
+     "out": "n: 62\np: 0.0490"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A 2 mark gap with sigma 10: n = 97 is the first where p drops below 0.05."
+    },
+    {
+     "test": 1,
+     "why": "A gap of a whole sigma: only 4 students are needed (p 0.0455)."
+    },
+    {
+     "test": 2,
+     "why": "No gap at all: z is 0 and p is 1 for every n."
+    }
+   ],
+   "hints": {
+    "idea": "z grows with sqrt(n). Keep increasing n until p < 0.05.",
+    "approach": "A for loop over range(1, 10001) with break when p < 0.05; the loop's else runs only when it never breaks.",
+    "outline": "for n in range(1, 10001): z; p; if p < 0.05: print and break; else (of the for): print Not significant."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the claim, the sample mean and sigma.",
+     "Loop n from 1 to 10000.",
+     "Work out z and the two-sided p for this n.",
+     "At the first p < 0.05, print n and p and break.",
+     "If the loop never breaks, print Not significant up to n = 10000."
+    ],
+    "why": "Planning a survey starts here: decide the smallest gap you care about, then find how many students you must ask to be able to see it."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nclaim, mean, sigma = [float(x) for x in input().split()]\nfor n in range(1, 10001):\n    z = (mean - claim) / (sigma / math.sqrt(n))\n    p = 2 * (1 - NormalDist().cdf(abs(z)))\n    if p < 0.05:\n        print(\"n:\", n)\n        print(f\"p: {p:.4f}\")\n        break\nelse:\n    print(\"Not significant up to n = 10000\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nclaim, mean, sigma = [float(x) for x in input().split()]\nn = 30\nz = (mean - claim) / (sigma / math.sqrt(n))\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(\"n:\", n)\nprint(f\"p: {p:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping at p <= 0.05.",
+    "why": "Significant means p < 0.05. A p of exactly 0.05 is not enough."
+   }
+  },
+  {
+   "id": "st-6-2-q9",
+   "display": "6.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the p-value function",
+   "prompt": "Ravi wrote a p-value function, but it gives wrong answers. The starter is his program: fix it. The first line is k. Each of the next k lines is a direction (different, greater or less) and z.\nFor each line print, like different 2.10: p 0.0357, reject H0, with z to 2 decimals and p to 4 decimals. greater: p = 1 - cdf(z). less: p = cdf(z). different: p = 2 x (1 - cdf(abs(z))). Reject H0 when the unrounded p < 0.05.",
+   "tests": [
+    {
+     "in": "3\ndifferent 2.1\ngreater 1.66\nless -2",
+     "out": "different 2.10: p 0.0357, reject H0\ngreater 1.66: p 0.0485, reject H0\nless -2.00: p 0.0228, reject H0"
+    },
+    {
+     "in": "2\ngreater 2.5\nless -1",
+     "out": "greater 2.50: p 0.0062, reject H0\nless -1.00: p 0.1587, do not reject H0"
+    },
+    {
+     "in": "1\ndifferent -2.4",
+     "out": "different -2.40: p 0.0164, reject H0"
+    },
+    {
+     "in": "4\nless 1.2\ngreater -0.5\ndifferent 0\ndifferent 1.96",
+     "out": "less 1.20: p 0.8849, do not reject H0\ngreater -0.50: p 0.6915, do not reject H0\ndifferent 0.00: p 1.0000, do not reject H0\ndifferent 1.96: p 0.0500, reject H0"
+    },
+    {
+     "in": "2\ngreater 1.7\nless -1.68",
+     "out": "greater 1.70: p 0.0446, reject H0\nless -1.68: p 0.0465, reject H0"
+    },
+    {
+     "in": "3\ndifferent -1.5\nless -3\ngreater 0.1",
+     "out": "different -1.50: p 0.1336, do not reject H0\nless -3.00: p 0.0013, reject H0\ngreater 0.10: p 0.4602, do not reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "different 2.1 needs both tails: 0.0357, not 0.0179. greater 1.66 has p 0.0485: below 0.05, but Ravi rounds it to 0.05 and misses it. less -2 needs the left tail, cdf(-2)."
+    },
+    {
+     "test": 1,
+     "why": "greater 2.5 is right already. less -1 is the left tail: cdf(-1) = 0.1587, not 0.8413."
+    },
+    {
+     "test": 2,
+     "why": "A two-sided test with a negative z: use abs(z) and double. Ravi's code gives 0.9918."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: one formula for every direction, no doubling or abs() for different, and the decision uses a rounded p.",
+    "approach": "Give each direction its own formula and compare the unrounded p with 0.05.",
+    "outline": "greater: 1 - cdf(z); less: cdf(z); different: 2 * (1 - cdf(abs(z))); word = reject if p < 0.05."
+   },
+   "tutorial": {
+    "steps": [
+     "In p_value, return 1 - cdf(z) for greater.",
+     "Return cdf(z) for less.",
+     "Return 2 * (1 - cdf(abs(z))) for different.",
+     "Decide with p < 0.05, not round(p, 2) < 0.05."
+    ],
+    "why": "p-values near 0.05 are exactly where decisions are made, so small slips there change real conclusions. Round only for printing."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\n\ndef p_value(direction, z):\n    cdf = NormalDist().cdf\n    if direction == \"greater\":\n        return 1 - cdf(z)\n    if direction == \"less\":\n        return cdf(z)\n    return 2 * (1 - cdf(abs(z)))\n\n\nk = int(input())\nfor _ in range(k):\n    direction, z = input().split()\n    z = float(z)\n    p = p_value(direction, z)\n    word = \"reject H0\" if p < 0.05 else \"do not reject H0\"\n    print(f\"{direction} {z:.2f}: p {p:.4f}, {word}\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\n\ndef p_value(direction, z):\n    return 1 - NormalDist().cdf(z)\n\n\nk = int(input())\nfor _ in range(k):\n    direction, z = input().split()\n    z = float(z)\n    p = p_value(direction, z)\n    word = \"reject H0\" if round(p, 2) < 0.05 else \"do not reject H0\"\n    print(f\"{direction} {z:.2f}: p {p:.4f}, {word}\")\n"
+   },
+   "mistake": {
+    "text": "Rounding p before comparing it with 0.05.",
+    "why": "0.0485 rounds to 0.05, which is not below 0.05, so a significant result is thrown away. Compare first, round when printing."
+   }
+  },
+  {
+   "id": "st-6-2-q10",
+   "display": "6.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Report in plain words",
+   "prompt": "Write a short report for several claims. The first line is k. Each of the next k lines is a name, the claimed mean, sigma, n, the sample mean and the direction (different, greater or less).\nFor each, in input order, work out z = (sample mean - claim) / (sigma / sqrt(n)) and p (greater: 1 - cdf(z); less: cdf(z); different: 2 x (1 - cdf(abs(z)))), and print a line like bus_delay: z 2.31, p 0.0104, evidence against H0. The words: p < 0.01 strong evidence against H0; p < 0.05 evidence against H0; otherwise not enough evidence (this does not prove H0). Then print Strongest: and the name with the smallest p (the first one on a tie). z with 2 decimals, p with 4.",
+   "tests": [
+    {
+     "in": "3\nbus_delay 5 3 36 6.2 greater\ncanteen_bill 80 20 25 72 less\nsleep_hours 7 1.5 50 7.1 different",
+     "out": "bus_delay: z 2.40, p 0.0082, strong evidence against H0\ncanteen_bill: z -2.00, p 0.0228, evidence against H0\nsleep_hours: z 0.47, p 0.6374, not enough evidence (this does not prove H0)\nStrongest: bus_delay"
+    },
+    {
+     "in": "2\nmarks 60 10 100 62.5 different\nwifi_speed 40 8 16 35 less",
+     "out": "marks: z 2.50, p 0.0124, evidence against H0\nwifi_speed: z -2.50, p 0.0062, strong evidence against H0\nStrongest: wifi_speed"
+    },
+    {
+     "in": "1\nhostel_fee 50 5 4 50 different",
+     "out": "hostel_fee: z 0.00, p 1.0000, not enough evidence (this does not prove H0)\nStrongest: hostel_fee"
+    },
+    {
+     "in": "3\nsalary 25 6 36 27 greater\nattendance 75 10 25 71 less\nlibrary_hours 3 1 64 3.25 different",
+     "out": "salary: z 2.00, p 0.0228, evidence against H0\nattendance: z -2.00, p 0.0228, evidence against H0\nlibrary_hours: z 2.00, p 0.0455, evidence against H0\nStrongest: salary"
+    },
+    {
+     "in": "2\nsnack_price 20 4 16 22 greater\nsnack_weight 100 8 16 104 greater",
+     "out": "snack_price: z 2.00, p 0.0228, evidence against H0\nsnack_weight: z 2.00, p 0.0228, evidence against H0\nStrongest: snack_price"
+    },
+    {
+     "in": "4\nquiz_a 50 10 25 55 different\nquiz_b 50 10 25 46 less\nquiz_c 50 10 25 50.5 greater\nquiz_d 50 10 100 53 different",
+     "out": "quiz_a: z 2.50, p 0.0124, evidence against H0\nquiz_b: z -2.00, p 0.0228, evidence against H0\nquiz_c: z 0.25, p 0.4013, not enough evidence (this does not prove H0)\nquiz_d: z 3.00, p 0.0027, strong evidence against H0\nStrongest: quiz_d"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "bus_delay: z = 1.2 / 0.5 = 2.40, greater, p 0.0082: strong evidence. canteen_bill: z -2.00, less, p 0.0228. bus_delay has the smaller p."
+    },
+    {
+     "test": 1,
+     "why": "marks: z 2.50, two-sided p 0.0124: evidence. wifi_speed: z -2.50, less, p 0.0062: strong evidence, and the strongest."
+    },
+    {
+     "test": 2,
+     "why": "The sample mean equals the claim: p 1.0000, not enough evidence, which does not prove H0."
+    }
+   ],
+   "hints": {
+    "idea": "For each line: z, the p of its direction, then words from the p-value bands.",
+    "approach": "Check p < 0.01 first, then p < 0.05, else the last words. Keep the smallest p seen so far with a strict <.",
+    "outline": "loop k lines; z; p by direction; words by bands; print; if p < best_p: best = name. Print Strongest."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, then each line into name, claim, sigma, n, mean and direction.",
+     "z = (mean - claim) / (sigma / math.sqrt(n)).",
+     "p from the direction.",
+     "Pick the words: p < 0.01, then p < 0.05, else not enough evidence (this does not prove H0).",
+     "Print the line and keep the smallest p with <, so the first wins a tie; print Strongest."
+    ],
+    "why": "A good report says how strong the evidence is in words a manager can use, and never claims that H0 or H1 is proved."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\ncdf = NormalDist().cdf\nk = int(input())\nbest, best_p = None, 2\nfor _ in range(k):\n    name, claim, sigma, n, mean, direction = input().split()\n    claim, sigma, n, mean = float(claim), float(sigma), int(n), float(mean)\n    z = (mean - claim) / (sigma / math.sqrt(n))\n    if direction == \"greater\":\n        p = 1 - cdf(z)\n    elif direction == \"less\":\n        p = cdf(z)\n    else:\n        p = 2 * (1 - cdf(abs(z)))\n    if p < 0.01:\n        words = \"strong evidence against H0\"\n    elif p < 0.05:\n        words = \"evidence against H0\"\n    else:\n        words = \"not enough evidence (this does not prove H0)\"\n    print(f\"{name}: z {z:.2f}, p {p:.4f}, {words}\")\n    if p < best_p:\n        best, best_p = name, p\nprint(\"Strongest:\", best)\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\ncdf = NormalDist().cdf\nk = int(input())\nfor _ in range(k):\n    name, claim, sigma, n, mean, direction = input().split()\n    claim, sigma, n, mean = float(claim), float(sigma), int(n), float(mean)\n    z = (mean - claim) / (sigma / math.sqrt(n))\n    p = 2 * (1 - cdf(abs(z)))\n    words = \"H0 is true\" if p >= 0.05 else \"H1 is true\"\n    print(f\"{name}: z {z:.2f}, p {p:.4f}, {words}\")\n"
+   },
+   "mistake": {
+    "text": "Writing H0 is true when p >= 0.05.",
+    "why": "A large p only means the data is not surprising under H0. A small or noisy sample can hide a real difference."
+   }
+  },
+  {
+   "id": "st-6-2-q11",
+   "display": "Assignment 6.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Do half the students like idli?",
+   "prompt": "The canteen manager says a proportion p0 of students like idli. Kiran asked n students and k said yes; he suspects the real proportion is greater. Join the binomial distribution (4.3), the normal curve (4.1) and p-values (6.2). The input is one line: n, k and p0.\nPrint, in this order: Expected: n x p0 with exactly 2 decimals; Exact p: the chance of k or more yeses if H0 is true, the sum of math.comb(n, x) x p0^x x (1 - p0)^(n - x) for x from k to n, with exactly 4 decimals; Approx p: 1 - NormalDist().cdf(z) with z = (k - n x p0) / sqrt(n x p0 x (1 - p0)), with exactly 4 decimals; Decision: reject H0 or do not reject H0, from the exact p (p < 0.05); and Approx agrees: yes if the approximate p gives the same decision, else no.",
+   "tests": [
+    {
+     "in": "20 15 0.5",
+     "out": "Expected: 10.00\nExact p: 0.0207\nApprox p: 0.0127\nDecision: reject H0\nApprox agrees: yes"
+    },
+    {
+     "in": "50 30 0.5",
+     "out": "Expected: 25.00\nExact p: 0.1013\nApprox p: 0.0786\nDecision: do not reject H0\nApprox agrees: yes"
+    },
+    {
+     "in": "10 8 0.5",
+     "out": "Expected: 5.00\nExact p: 0.0547\nApprox p: 0.0289\nDecision: do not reject H0\nApprox agrees: no"
+    },
+    {
+     "in": "30 13 0.3",
+     "out": "Expected: 9.00\nExact p: 0.0845\nApprox p: 0.0555\nDecision: do not reject H0\nApprox agrees: yes"
+    },
+    {
+     "in": "100 60 0.5",
+     "out": "Expected: 50.00\nExact p: 0.0284\nApprox p: 0.0228\nDecision: reject H0\nApprox agrees: yes"
+    },
+    {
+     "in": "15 6 0.2",
+     "out": "Expected: 3.00\nExact p: 0.0611\nApprox p: 0.0264\nDecision: do not reject H0\nApprox agrees: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Expected 10 yeses. 15 or more happens with exact p 0.0207: reject. The normal curve gives 0.0127 and agrees."
+    },
+    {
+     "test": 1,
+     "why": "Expected 25, got 30. Exact p 0.1013, so do not reject; the curve says 0.0786 and agrees."
+    },
+    {
+     "test": 2,
+     "why": "With only 10 students the curve is rough: exact p 0.0547 (do not reject) but approx 0.0289 (reject). They disagree, so trust the exact one."
+    }
+   ],
+   "hints": {
+    "idea": "The p-value is P(X >= k) when X is binomial with n and p0. Add P(X = x) for every x from k to n.",
+    "approach": "math.comb gives the count of ways. The normal curve with mean np and sd sqrt(np(1-p)) gives the approximate tail.",
+    "outline": "exact = sum(comb(n, x) * p0**x * (1 - p0)**(n - x) for x in range(k, n + 1)); z; approx = 1 - cdf(z); print five lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, k (whole numbers) and p0.",
+     "exact = the sum of P(X = x) for x from k to n.",
+     "z = (k - n * p0) / math.sqrt(n * p0 * (1 - p0)); approx = 1 - NormalDist().cdf(z).",
+     "Print Expected, Exact p and Approx p.",
+     "Decide with exact < 0.05; Approx agrees when (approx < 0.05) == (exact < 0.05)."
+    ],
+    "why": "A p-value is always the chance of data this extreme if H0 is true. For yes/no counts you can work it out exactly; the normal curve is a shortcut that is rough for small n."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nn, k, p0 = input().split()\nn, k, p0 = int(n), int(k), float(p0)\nexact = sum(math.comb(n, x) * p0 ** x * (1 - p0) ** (n - x) for x in range(k, n + 1))\nz = (k - n * p0) / math.sqrt(n * p0 * (1 - p0))\napprox = 1 - NormalDist().cdf(z)\nprint(f\"Expected: {n * p0:.2f}\")\nprint(f\"Exact p: {exact:.4f}\")\nprint(f\"Approx p: {approx:.4f}\")\nprint(\"Decision:\", \"reject H0\" if exact < 0.05 else \"do not reject H0\")\nprint(\"Approx agrees:\", \"yes\" if (approx < 0.05) == (exact < 0.05) else \"no\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nn, k, p0 = input().split()\nn, k, p0 = int(n), int(k), float(p0)\nexact = math.comb(n, k) * p0 ** k * (1 - p0) ** (n - k)\nprint(f\"Expected: {n * p0:.2f}\")\nprint(f\"Exact p: {exact:.4f}\")\n# the normal approximation, the decision and the check\n"
+   },
+   "mistake": {
+    "text": "Using only P(X = k) as the p-value.",
+    "why": "The p-value counts results at least as extreme: k or more yeses, so add every x from k to n."
+   }
+  }
+ ]
+}

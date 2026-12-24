@@ -1,0 +1,99 @@
+{
+ "lesson": "st-5-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Standard error: sd / sqrt(n).",
+   "Margin of error (95%): 1.96 x sd / sqrt(n).",
+   "95% CI: mean - margin to mean + margin.",
+   "95% is about the method: about 95% of intervals from repeated samples catch the true mean.",
+   "Sample size for a margin E: n = (1.96 x sd / E) squared, rounded up."
+  ],
+  "syntax": [
+   {
+    "code": "import math\nse = 6 / math.sqrt(16)   # 1.5\nprint(round(1.96 * se, 2))  # 2.94",
+    "note": "Standard error, then the 95% margin of error."
+   },
+   {
+    "code": "import math\nimport statistics\nxs = [3, 5, 4, 6, 7]\nm = statistics.mean(xs)\ne = 1.96 * statistics.stdev(xs) / math.sqrt(len(xs))\nprint(round(m - e, 2), round(m + e, 2))",
+    "note": "A 95% interval from data: the sample's stdev (n - 1) and sqrt of its size."
+   },
+   {
+    "code": "import math\nprint(math.ceil((1.96 * 20 / 4) ** 2))  # 97",
+    "note": "Sample size for a margin of 4 when the sd is about 20: always round up."
+   },
+   {
+    "code": "for level, z in [(90, 1.645), (95, 1.96), (99, 2.576)]:\n    print(level, round(z * 2.0, 2))",
+    "note": "Other levels change only z: a higher level gives a wider interval."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Dividing the sd by n instead of sqrt(n).",
+    "fix": "Margin = 1.96 x sd / math.sqrt(n)."
+   },
+   {
+    "mistake": "Saying there is a 95% chance the true mean is in this one interval.",
+    "fix": "Say the method catches the true mean in about 95% of samples."
+   },
+   {
+    "mistake": "Thinking an interval also covers sampling bias.",
+    "fix": "The interval only covers luck in a random sample; a biased sample (5.2) gives a confident wrong answer."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A sample of 49 students has mean 60 and sd 14. What is the 95% margin of error?",
+   "options": [
+    "3.92",
+    "2.00",
+    "0.56",
+    "27.44"
+   ],
+   "answer": 0,
+   "explain": "Standard error = 14 / sqrt(49) = 2. Margin = 1.96 x 2 = 3.92."
+  },
+  {
+   "q": "Which sentence about a 95% confidence interval of 58 to 66 is right?",
+   "options": [
+    "95% of students scored between 58 and 66",
+    "There is a 95% chance the sample mean is between 58 and 66",
+    "The method that made it catches the population mean in about 95% of samples"
+   ],
+   "answer": 2,
+   "explain": "Confidence is about the method. The interval is about the population mean, not about single students, and the sample mean is always in the middle."
+  },
+  {
+   "q": "You want to halve your margin of error. How must the sample size change?",
+   "options": [
+    "Double it",
+    "Make it four times bigger",
+    "Halve it",
+    "It does not matter"
+   ],
+   "answer": 1,
+   "explain": "The margin divides by sqrt(n). sqrt(4) = 2, so four times the sample halves the margin."
+  },
+  {
+   "q": "From the same data you build a 90% and a 99% interval. Which is true?",
+   "options": [
+    "The 99% interval is wider",
+    "The 99% interval is narrower",
+    "They are the same"
+   ],
+   "answer": 0,
+   "explain": "To catch the true mean more often, you need a wider range: z is 2.576 for 99% against 1.645 for 90%."
+  },
+  {
+   "q": "An online form gets 2000 replies, giving a very narrow interval for the mean rating. What is the catch?",
+   "options": [
+    "2000 is too few for an interval",
+    "The interval should use pstdev",
+    "It is a voluntary sample, so the interval can be narrow and still miss the true mean",
+    "Narrow intervals are always wrong"
+   ],
+   "answer": 2,
+   "explain": "The interval only accounts for random luck. A biased sample gives a precise answer to the wrong question."
+  }
+ ]
+}
