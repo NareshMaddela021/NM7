@@ -1,0 +1,867 @@
+{
+ "lesson": "ge-1-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A map of words: biryani, idli and dosa sit together in one corner, cricket and kabaddi in another, exam and marks in a third."
+  },
+  "example": "In a college canteen, idli and dosa are kept on the same counter and cricket bats are in the sports room. Things that are alike are kept close together.",
+  "name": "Embedding",
+  "definition": "A list of numbers that stands for a piece of text, made so that texts with similar meaning get vectors that are close together.",
+  "usedIn": "Semantic search, RAG chatbots, duplicate question finders, grouping student feedback by topic, and recommending similar notes or videos."
+ },
+ "questions": [
+  {
+   "id": "ge-1-1-q1",
+   "display": "1.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Make a topic vector",
+   "prompt": "A toy embedding: one number per topic. topics.py has TOPICS, a dict from a topic name to its words. The input is one sentence.\nMake the words: lowercase the sentence, split it, and strip .,?! from each word. For each topic, in the order of TOPICS, count how many of the words are in that topic's list.\nPrint each topic and its count, like food: 2, one per line, then Vector: and the list of counts, like Vector: [2, 0, 1, 0].",
+   "files": {
+    "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"food\": [\"dinner\", \"lunch\", \"breakfast\", \"mess\", \"meal\", \"biryani\", \"idli\", \"dosa\", \"tiffin\", \"rice\", \"snacks\", \"food\"],\n    \"sport\": [\"cricket\", \"match\", \"football\", \"kabaddi\", \"ground\", \"game\", \"team\", \"sports\", \"gym\", \"tournament\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"syllabus\", \"assignment\", \"semester\", \"library\", \"study\"],\n    \"money\": [\"fee\", \"fees\", \"rupees\", \"refund\", \"scholarship\", \"fine\", \"pay\", \"payment\", \"cost\", \"money\"],\n}\n"
+   },
+   "tests": [
+    {
+     "in": "When is biryani served for dinner in the mess?",
+     "out": "food: 3\nsport: 0\nstudy: 0\nmoney: 0\nVector: [3, 0, 0, 0]"
+    },
+    {
+     "in": "Cricket match after the exam.",
+     "out": "food: 0\nsport: 2\nstudy: 1\nmoney: 0\nVector: [0, 2, 1, 0]"
+    },
+    {
+     "in": "Pay the exam fee of 1200 rupees before the exam.",
+     "out": "food: 0\nsport: 0\nstudy: 2\nmoney: 3\nVector: [0, 0, 2, 3]"
+    },
+    {
+     "in": "Good morning everyone",
+     "out": "food: 0\nsport: 0\nstudy: 0\nmoney: 0\nVector: [0, 0, 0, 0]"
+    },
+    {
+     "in": "Is the bus pass cheaper than an auto ticket?",
+     "out": "travel: 4\nhealth: 0\nstudy: 0\nVector: [4, 0, 0]",
+     "files": {
+      "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"travel\": [\"bus\", \"train\", \"ticket\", \"route\", \"stop\", \"station\", \"auto\", \"pass\"],\n    \"health\": [\"doctor\", \"fever\", \"medicine\", \"clinic\", \"sick\", \"hospital\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"library\"],\n}\n"
+     }
+    },
+    {
+     "in": "Kabaddi team lunch at 1 pm, then gym.",
+     "out": "food: 1\nsport: 3\nstudy: 0\nmoney: 0\nVector: [1, 3, 0, 0]"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "biryani, dinner and mess are food words: food is 3; no other topic word."
+    },
+    {
+     "test": 1,
+     "why": "One sport pair (cricket, match) and one study word (exam). The dot after exam is stripped."
+    },
+    {
+     "test": 2,
+     "why": "exam counts twice, because it is in the sentence twice."
+    }
+   ],
+   "hints": {
+    "idea": "A topic vector is a list with one count per topic, always in the same order.",
+    "approach": "Clean the words once. For each topic_words in TOPICS.values(), count the words that are in topic_words.",
+    "outline": "words = [w.strip(\".,?!\") for w in text.lower().split()]; for name, topic_words in TOPICS.items(): count = sum(1 for w in words if w in topic_words); print and keep it."
+   },
+   "tutorial": {
+    "steps": [
+     "from topics import TOPICS, then read the sentence.",
+     "Clean: lower(), split(), strip(\".,?!\") on each word.",
+     "Loop over TOPICS.items(); count the words in that topic's list; print name: count and append the count.",
+     "print(\"Vector:\", vector)."
+    ],
+    "why": "This is what an embedding is: text turned into a list of numbers, the same size and order for every text. Real models learn hundreds of such numbers; here you can see what each one means."
+   },
+   "solution": {
+    "python": "from topics import TOPICS\n\nwords = [w.strip(\".,?!\") for w in input().lower().split()]\nvector = []\nfor name, topic_words in TOPICS.items():\n    count = sum(1 for w in words if w in topic_words)\n    print(f\"{name}: {count}\")\n    vector.append(count)\nprint(\"Vector:\", vector)\n"
+   },
+   "starter": {
+    "python": "from topics import TOPICS\n\nwords = input().split()\nvector = []\nfor name, topic_words in TOPICS.items():\n    count = sum(1 for w in words if w in topic_words)\n    vector.append(count)\nprint(\"Vector:\", vector)\n"
+   },
+   "mistake": {
+    "text": "Splitting the sentence without lower() and strip().",
+    "why": "Cricket and exam. do not match cricket and exam in the lists, so the vector says the sentence has no topic at all."
+   }
+  },
+  {
+   "id": "ge-1-1-q2",
+   "display": "1.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How far apart are two words",
+   "prompt": "On a word map every word is a point (x, y). The input has two lines, each a word and its two numbers, like biryani 8 2.\nThe distance between points a and b is the square root of (ax - bx) squared plus (ay - by) squared (math.sqrt, or math.dist).\nPrint Distance: and the distance rounded to 2 places, like Distance: 1.41. Then print Close if the distance is 3 or less, else Far.",
+   "tests": [
+    {
+     "in": "biryani 8 2\nidli 7 1",
+     "out": "Distance: 1.41\nClose"
+    },
+    {
+     "in": "biryani 8 2\ncricket 1 8",
+     "out": "Distance: 9.22\nFar"
+    },
+    {
+     "in": "exam 9 9\nmarks 6 9",
+     "out": "Distance: 3.0\nClose"
+    },
+    {
+     "in": "exam 9 9\nexam 9 9",
+     "out": "Distance: 0.0\nClose"
+    },
+    {
+     "in": "bus 2 1\nlibrary 9 7",
+     "out": "Distance: 9.22\nFar"
+    },
+    {
+     "in": "tea 0.5 0.5\ncoffee 1.5 2.5",
+     "out": "Distance: 2.24\nClose"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two food words sit close: 1.41 is small, so Close."
+    },
+    {
+     "test": 1,
+     "why": "A food word and a sport word are far apart on the map."
+    },
+    {
+     "test": 2,
+     "why": "Exactly 3 is still Close (3 or less)."
+    }
+   ],
+   "hints": {
+    "idea": "Close points mean similar words. The straight-line distance says how close.",
+    "approach": "Split each line: the word, then float() of the two numbers. math.dist([x1, y1], [x2, y2]) gives the distance.",
+    "outline": "read both lines; d = math.dist(a, b); print(f\"Distance: {round(d, 2)}\"); print(\"Close\" if d <= 3 else \"Far\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Split each line into a word and two numbers; turn the numbers into float.",
+     "d = math.sqrt((ax - bx) ** 2 + (ay - by) ** 2).",
+     "Print the rounded distance, then Close or Far."
+    ],
+    "why": "Similar meaning = close vectors. Distance is one way to measure close. In 6.2 you will meet cosine similarity, the measure most vector databases use."
+   },
+   "solution": {
+    "python": "import math\n\nword1, x1, y1 = input().split()\nword2, x2, y2 = input().split()\nd = math.dist([float(x1), float(y1)], [float(x2), float(y2)])\nprint(f\"Distance: {round(d, 2)}\")\nprint(\"Close\" if d <= 3 else \"Far\")\n"
+   },
+   "starter": {
+    "python": "word1, x1, y1 = input().split()\nword2, x2, y2 = input().split()\nd = abs(float(x1) - float(x2)) + abs(float(y1) - float(y2))\nprint(f\"Distance: {round(d, 2)}\")\nprint(\"Close\" if d <= 3 else \"Far\")\n"
+   },
+   "mistake": {
+    "text": "Adding the two gaps (|dx| + |dy|) in place of the straight-line distance.",
+    "why": "For 8 2 and 7 1 that gives 2, not 1.41. It is a different measure, so the numbers do not match the task."
+   }
+  },
+  {
+   "id": "ge-1-1-q3",
+   "display": "1.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The nearest word on the map",
+   "prompt": "map.txt has one word per line with its point, like biryani 8 2. The input is one word from the map.\nFind the other word closest to it (straight-line distance; if two are equally close, the one earlier in the file). Print Nearest to biryani: dosa (1.0), with the distance rounded to 2 places.\nIf the word is not in the map, print Not on the map.",
+   "files": {
+    "map.txt": "biryani 8 2\nidli 7 1\ndosa 7 2\ncricket 1 8\nkabaddi 2 9\nfootball 1 9\nexam 9 9\nmarks 8 8\nlibrary 9 7\n"
+   },
+   "tests": [
+    {
+     "in": "biryani",
+     "out": "Nearest to biryani: dosa (1.0)"
+    },
+    {
+     "in": "kabaddi",
+     "out": "Nearest to kabaddi: football (1.0)"
+    },
+    {
+     "in": "pizza",
+     "out": "Not on the map"
+    },
+    {
+     "in": "library",
+     "out": "Nearest to library: marks (1.41)"
+    },
+    {
+     "in": "exam",
+     "out": "Nearest to exam: marks (1.41)"
+    },
+    {
+     "in": "auto",
+     "out": "Nearest to auto: bus (1.0)",
+     "files": {
+      "map.txt": "train 1 1\nbus 2 1\nauto 2 2\ndoctor 9 1\nfever 8 2\nmedicine 9 2\nnotes 5 9\n"
+     }
+    },
+    {
+     "in": "doctor",
+     "out": "Nearest to doctor: medicine (1.0)",
+     "files": {
+      "map.txt": "train 1 1\nbus 2 1\nauto 2 2\ndoctor 9 1\nfever 8 2\nmedicine 9 2\nnotes 5 9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "dosa (7, 2) is 1 step from biryani (8, 2); idli is 1.41 away."
+    },
+    {
+     "test": 1,
+     "why": "kabaddi is a sport word: its nearest word is football."
+    },
+    {
+     "test": 2,
+     "why": "pizza is not in the file, so there is no point to compare."
+    }
+   ],
+   "hints": {
+    "idea": "Keep every word's point in a dict, then check every other word.",
+    "approach": "points = {word: (x, y)}. Keep the best word and its distance; update only when a distance is smaller (so the earlier word wins a tie).",
+    "outline": "read map.txt into points; if word not in points: print Not on the map; else loop over points, skip the word itself, keep the smallest math.dist."
+   },
+   "tutorial": {
+    "steps": [
+     "Read map.txt line by line: word, x, y = line.split().",
+     "Check the input word is in the dict.",
+     "Loop over the other words; compute the distance; keep the smallest (use <, not <=).",
+     "Print the nearest word and the rounded distance."
+    ],
+    "why": "This is nearest-neighbour search: the heart of semantic search. A vector database (6.3) does the same with millions of vectors."
+   },
+   "solution": {
+    "python": "import math\n\npoints = {}\nwith open(\"map.txt\") as f:\n    for line in f:\n        word, x, y = line.split()\n        points[word] = (float(x), float(y))\n\ntarget = input().strip()\nif target not in points:\n    print(\"Not on the map\")\nelse:\n    best, best_d = None, None\n    for word, point in points.items():\n        if word == target:\n            continue\n        d = math.dist(points[target], point)\n        if best_d is None or d < best_d:\n            best, best_d = word, d\n    print(f\"Nearest to {target}: {best} ({round(best_d, 2)})\")\n"
+   },
+   "starter": {
+    "python": "import math\n\npoints = {}\nwith open(\"map.txt\") as f:\n    for line in f:\n        word, x, y = line.split()\n        points[word] = (float(x), float(y))\n\ntarget = input().strip()\nbest, best_d = None, None\nfor word, point in points.items():\n    d = math.dist(points[target], point)\n    if best_d is None or d < best_d:\n        best, best_d = word, d\nprint(f\"Nearest to {target}: {best} ({round(best_d, 2)})\")\n"
+   },
+   "mistake": {
+    "text": "Not skipping the word itself.",
+    "why": "A word is at distance 0 from itself, so every word's nearest word becomes itself."
+   }
+  },
+  {
+   "id": "ge-1-1-q4",
+   "display": "1.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Same size before you compare",
+   "prompt": "Vectors can be compared only when they have the same size (they come from the same model). The first input line is a number n; then n lines, each a name and a vector written as numbers with commas, like q1 0.2,0.5,0.1.\nPrint each name and its size, like q1: 3 numbers. Then print Same size: yes if all have the same size, else Same size: no.",
+   "tests": [
+    {
+     "in": "3\nq1 0.2,0.5,0.1\nq2 0.9,0.0,0.3\nq3 0.4,0.4,0.4",
+     "out": "q1: 3 numbers\nq2: 3 numbers\nq3: 3 numbers\nSame size: yes"
+    },
+    {
+     "in": "2\nnotes 1,2,3,4\nquestion 1,2,3",
+     "out": "notes: 4 numbers\nquestion: 3 numbers\nSame size: no"
+    },
+    {
+     "in": "1\nonly 5",
+     "out": "only: 1 numbers\nSame size: yes"
+    },
+    {
+     "in": "4\na 1,0\nb 0,1\nc 1,1\nd 0.5,0.5",
+     "out": "a: 2 numbers\nb: 2 numbers\nc: 2 numbers\nd: 2 numbers\nSame size: yes"
+    },
+    {
+     "in": "3\nold 0.1,0.2\nnew 0.1,0.2,0.3,0.4\nnew2 0.3,0.1,0.2,0.4",
+     "out": "old: 2 numbers\nnew: 4 numbers\nnew2: 4 numbers\nSame size: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three vectors of 3 numbers: they can be compared."
+    },
+    {
+     "test": 1,
+     "why": "A 4-number vector and a 3-number vector came from different models: do not compare them."
+    },
+    {
+     "test": 2,
+     "why": "One vector is trivially the same size as itself."
+    }
+   ],
+   "hints": {
+    "idea": "The size of a vector is how many numbers it has: len() of the list.",
+    "approach": "Split each line into the name and the numbers text; numbers.split(\",\") gives the list.",
+    "outline": "sizes = []; for each of the n lines: name, nums = line.split(); size = len(nums.split(\",\")); print; keep size. Same size is yes when len(set(sizes)) == 1."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()).",
+     "For each line, split off the name and split the numbers on commas.",
+     "Print the size and keep it in a list.",
+     "A set of the sizes has 1 item when all are equal."
+    ],
+    "why": "Real embedding models give a fixed size (384, 768, 1536 ...). If you change the model, every stored vector must be made again: old and new vectors cannot be mixed."
+   },
+   "solution": {
+    "python": "n = int(input())\nsizes = []\nfor _ in range(n):\n    name, nums = input().split()\n    size = len(nums.split(\",\"))\n    print(f\"{name}: {size} numbers\")\n    sizes.append(size)\nprint(\"Same size:\", \"yes\" if len(set(sizes)) == 1 else \"no\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nfor _ in range(n):\n    name, nums = input().split()\n    print(f\"{name}: {len(nums)} numbers\")\n"
+   },
+   "mistake": {
+    "text": "Using len(nums) on the text 0.2,0.5,0.1.",
+    "why": "That counts characters (11), not numbers (3). Split on commas first."
+   }
+  },
+  {
+   "id": "ge-1-1-q5",
+   "display": "1.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rank sentences by meaning",
+   "prompt": "topics.py has TOPICS. Make a topic vector for any text as in 1.1.1 (lowercase, split, strip .,?!, count per topic in TOPICS order).\nThe input: a question, then a number n, then n sentences. Rank the sentences by the distance (math.dist) between their vector and the question's vector, smallest first; on a tie, keep the input order.\nPrint the top 3 (or fewer if n is smaller), each as 1. 0.0 Mess dinner is at 8 pm. (the rank, the distance rounded to 2 places, the sentence).",
+   "files": {
+    "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"food\": [\"dinner\", \"lunch\", \"breakfast\", \"mess\", \"meal\", \"biryani\", \"idli\", \"dosa\", \"tiffin\", \"rice\", \"snacks\", \"food\"],\n    \"sport\": [\"cricket\", \"match\", \"football\", \"kabaddi\", \"ground\", \"game\", \"team\", \"sports\", \"gym\", \"tournament\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"syllabus\", \"assignment\", \"semester\", \"library\", \"study\"],\n    \"money\": [\"fee\", \"fees\", \"rupees\", \"refund\", \"scholarship\", \"fine\", \"pay\", \"payment\", \"cost\", \"money\"],\n}\n"
+   },
+   "tests": [
+    {
+     "in": "When is dinner in the mess?\n4\nThe exam fee is 1200 rupees.\nMess dinner is at 8 pm.\nCricket match on Sunday.\nLunch and snacks menu for this week.",
+     "out": "1. 0.0 Mess dinner is at 8 pm.\n2. 0.0 Lunch and snacks menu for this week.\n3. 2.83 Cricket match on Sunday."
+    },
+    {
+     "in": "What is the exam fee?\n3\nPay the fee of 500 rupees.\nExam marks are out.\nExam fee and late fee are due.",
+     "out": "1. 1.0 Exam fee and late fee are due.\n2. 1.41 Exam marks are out.\n3. 2.24 Pay the fee of 500 rupees."
+    },
+    {
+     "in": "Any cricket match this week?\n2\nKabaddi team practice at the ground.\nLibrary is open till 8 pm.",
+     "out": "1. 1.0 Kabaddi team practice at the ground.\n2. 2.24 Library is open till 8 pm."
+    },
+    {
+     "in": "Is there a scholarship refund?\n5\nScholarship money comes in March.\nRefund of the mess fee.\nExam on Monday.\nGym timings changed.\nFee refund form.",
+     "out": "1. 0.0 Scholarship money comes in March.\n2. 0.0 Fee refund form.\n3. 1.0 Refund of the mess fee."
+    },
+    {
+     "in": "Where is the bus stop?\n3\nRoute 7 bus stop moved.\nTrain ticket booking.\nClinic is open.",
+     "out": "1. 0.0 Train ticket booking.\n2. 1.0 Route 7 bus stop moved.\n3. 2.24 Clinic is open.",
+     "files": {
+      "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"travel\": [\"bus\", \"train\", \"ticket\", \"route\", \"stop\", \"station\", \"auto\", \"pass\"],\n    \"health\": [\"doctor\", \"fever\", \"medicine\", \"clinic\", \"sick\", \"hospital\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"library\"],\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mess dinner has the same vector as the question (distance 0). The lunch sentence also has two food words, so it ties at 0 and keeps its input place, second."
+    },
+    {
+     "test": 1,
+     "why": "The sentence with both the exam word and fee words is closest to a question about the exam fee."
+    },
+    {
+     "test": 2,
+     "why": "Only 2 sentences, so only 2 lines; kabaddi team and ground are sport words, like cricket and match."
+    }
+   ],
+   "hints": {
+    "idea": "Turn every text into a topic vector, then sort the sentences by distance to the question's vector.",
+    "approach": "Write topic_vector(text) as a function. Build a list of (distance, sentence) pairs; sorted(pairs, key=lambda p: p[0]) keeps the input order on ties.",
+    "outline": "q = topic_vector(question); pairs = [(math.dist(q, topic_vector(s)), s) for s in sentences]; for rank, (d, s) in enumerate(sorted(...)[:3], start=1): print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write topic_vector(text) once (the cleaning and counting of 1.1.1).",
+     "Read the question, n and the n sentences.",
+     "Make (distance, sentence) pairs.",
+     "Sort by the distance only (key=lambda p: p[0]), take the first 3, print with enumerate(start=1)."
+    ],
+    "why": "This is semantic search in small: rank texts by how close their meaning vector is to the question's. RAG (7.1) uses exactly this to pick the chunks it sends to the LLM."
+   },
+   "solution": {
+    "python": "import math\nfrom topics import TOPICS\n\n\ndef topic_vector(text):\n    words = [w.strip(\".,?!\") for w in text.lower().split()]\n    return [sum(1 for w in words if w in topic_words) for topic_words in TOPICS.values()]\n\n\nquestion = input()\nn = int(input())\nsentences = [input() for _ in range(n)]\nq = topic_vector(question)\npairs = [(math.dist(q, topic_vector(s)), s) for s in sentences]\npairs = sorted(pairs, key=lambda p: p[0])\nfor rank, (d, s) in enumerate(pairs[:3], start=1):\n    print(f\"{rank}. {round(d, 2)} {s}\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom topics import TOPICS\n\n\ndef topic_vector(text):\n    words = [w.strip(\".,?!\") for w in text.lower().split()]\n    return [sum(1 for w in words if w in topic_words) for topic_words in TOPICS.values()]\n\n\nquestion = input()\nn = int(input())\nsentences = [input() for _ in range(n)]\nq = topic_vector(question)\npairs = [(math.dist(q, topic_vector(s)), s) for s in sentences]\npairs = sorted(pairs)\nfor rank, (d, s) in enumerate(pairs[:3], start=1):\n    print(f\"{rank}. {round(d, 2)} {s}\")\n"
+   },
+   "mistake": {
+    "text": "sorted(pairs) with no key.",
+    "why": "On a tie in distance Python then compares the sentences as text, A before Z, so the input order is lost."
+   }
+  },
+  {
+   "id": "ge-1-1-q6",
+   "display": "1.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Word arithmetic: king - man + woman",
+   "prompt": "Embeddings keep meaning in directions, so you can add and take away meanings. words.txt has a word and its 3 numbers per line. The input is one line like king - man + woman.\nCompute the vector a - b + c, number by number. Then find the word in words.txt closest to it (math.dist), leaving out a, b and c themselves; on a tie, the earlier word. Print king - man + woman = queen, then the vector you computed as a list of numbers rounded to 2 places, like [9.0, 1.0, 1.0].\nIf a word is not in the file, print Unknown word: and that word (the first unknown one) and nothing else.",
+   "files": {
+    "words.txt": "king 9 9 1\nqueen 9 1 1\nman 1 9 1\nwoman 1 1 1\nprince 7 9 0\nprincess 7 1 0\nboy 0 9 0\ngirl 0 1 0\n"
+   },
+   "tests": [
+    {
+     "in": "king - man + woman",
+     "out": "king - man + woman = queen\n[9.0, 1.0, 1.0]"
+    },
+    {
+     "in": "prince - boy + girl",
+     "out": "prince - boy + girl = princess\n[7.0, 1.0, 0.0]"
+    },
+    {
+     "in": "queen - woman + man",
+     "out": "queen - woman + man = king\n[9.0, 9.0, 1.0]"
+    },
+    {
+     "in": "king - man + robot",
+     "out": "Unknown word: robot"
+    },
+    {
+     "in": "father - son + daughter",
+     "out": "father - son + daughter = mother\n[2.0, 1.0, 9.0]",
+     "files": {
+      "words.txt": "father 2 9 9\nmother 2 1 9\nson 2 9 2\ndaughter 2 1 2\nuncle 4 9 8\naunt 4 1 8\n"
+     }
+    },
+    {
+     "in": "uncle - father + mother",
+     "out": "uncle - father + mother = aunt\n[4.0, 1.0, 8.0]",
+     "files": {
+      "words.txt": "father 2 9 9\nmother 2 1 9\nson 2 9 2\ndaughter 2 1 2\nuncle 4 9 8\naunt 4 1 8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "king (9, 9, 1) minus man (1, 9, 1) plus woman (1, 1, 1) is (9, 1, 1): exactly queen."
+    },
+    {
+     "test": 1,
+     "why": "The same male-to-female direction turns prince into princess."
+    },
+    {
+     "test": 2,
+     "why": "Going the other way, queen - woman + man gives king."
+    }
+   ],
+   "hints": {
+    "idea": "Do the sum on each position: result[i] = a[i] - b[i] + c[i].",
+    "approach": "Read the file into a dict of lists of floats. Split the input line: parts[0], parts[2], parts[4] are the three words.",
+    "outline": "check each word is known; v = [x - y + z for x, y, z in zip(A, B, C)]; loop over the dict, skip the 3 words, keep the smallest distance; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Load words.txt into vecs = {word: [floats]}.",
+     "Take the three words from the input; print Unknown word: for the first one not in vecs and stop.",
+     "v = [x - y + z for x, y, z in zip(...)].",
+     "Find the nearest other word with math.dist and a strict < so the earlier word wins ties.",
+     "Print the equation and [round(x, 2) for x in v]."
+    ],
+    "why": "This famous trick shows that directions in embedding space carry meaning (male to female, country to capital). Real models are not this neat, but the idea is the same."
+   },
+   "solution": {
+    "python": "import math\n\nvecs = {}\nwith open(\"words.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nparts = input().split()\na, b, c = parts[0], parts[2], parts[4]\nunknown = [w for w in (a, b, c) if w not in vecs]\nif unknown:\n    print(\"Unknown word:\", unknown[0])\nelse:\n    v = [x - y + z for x, y, z in zip(vecs[a], vecs[b], vecs[c])]\n    best, best_d = None, None\n    for word, vec in vecs.items():\n        if word in (a, b, c):\n            continue\n        d = math.dist(v, vec)\n        if best_d is None or d < best_d:\n            best, best_d = word, d\n    print(f\"{a} - {b} + {c} = {best}\")\n    print([round(x, 2) for x in v])\n"
+   },
+   "starter": {
+    "python": "import math\n\nvecs = {}\nwith open(\"words.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nparts = input().split()\na, b, c = parts[0], parts[2], parts[4]\nv = [x - y + z for x, y, z in zip(vecs[a], vecs[b], vecs[c])]\nbest, best_d = None, None\nfor word, vec in vecs.items():\n    d = math.dist(v, vec)\n    if best_d is None or d < best_d:\n        best, best_d = word, d\nprint(f\"{a} - {b} + {c} = {best}\")\nprint([round(x, 2) for x in v])\n"
+   },
+   "mistake": {
+    "text": "Not leaving out the three input words.",
+    "why": "In real embeddings the answer vector is often closest to one of the input words (often king itself), so the trick seems to fail."
+   }
+  },
+  {
+   "id": "ge-1-1-q7",
+   "display": "1.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A sentence vector from word vectors",
+   "prompt": "A simple way to embed a sentence: average the vectors of its words. vectors.txt has a word and 3 numbers per line. The input is a sentence.\nClean the words (lowercase, split, strip .,?!). Leave out words not in the file. The sentence vector is the average of the known words' vectors, number by number.\nPrint Known: and the known words joined by a space, then Unknown: and how many words were left out, then Vector: and the average as a list rounded to 2 places. If no word is known, print Known: none, the Unknown count, then Vector: none.",
+   "files": {
+    "vectors.txt": "biryani 0.9 0.1 0.0\nidli 0.8 0.0 0.1\nmess 0.7 0.1 0.2\ncricket 0.1 0.9 0.0\nmatch 0.0 0.8 0.1\nexam 0.0 0.1 0.9\nmarks 0.1 0.0 0.8\ntomorrow 0.2 0.2 0.2\n"
+   },
+   "tests": [
+    {
+     "in": "Biryani in the mess",
+     "out": "Known: biryani mess\nUnknown: 2\nVector: [0.8, 0.1, 0.1]"
+    },
+    {
+     "in": "Cricket match tomorrow!",
+     "out": "Known: cricket match tomorrow\nUnknown: 0\nVector: [0.1, 0.63, 0.1]"
+    },
+    {
+     "in": "Exam marks, exam marks.",
+     "out": "Known: exam marks exam marks\nUnknown: 0\nVector: [0.05, 0.05, 0.85]"
+    },
+    {
+     "in": "Hello there",
+     "out": "Known: none\nUnknown: 2\nVector: none"
+    },
+    {
+     "in": "Idli or biryani before the exam?",
+     "out": "Known: idli biryani exam\nUnknown: 3\nVector: [0.57, 0.07, 0.33]"
+    },
+    {
+     "in": "MATCH",
+     "out": "Known: match\nUnknown: 0\nVector: [0.0, 0.8, 0.1]"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "biryani and mess are known; in and the are left out. The average of (0.9, 0.1, 0.0) and (0.7, 0.1, 0.2) is (0.8, 0.1, 0.1)."
+    },
+    {
+     "test": 1,
+     "why": "Three known words: the sport number is high, as it should be."
+    },
+    {
+     "test": 2,
+     "why": "A word that comes twice counts twice in the average."
+    }
+   ],
+   "hints": {
+    "idea": "Average = add the vectors number by number, then divide each sum by how many vectors you added.",
+    "approach": "Keep the known words in a list. sums = [0.0, 0.0, 0.0]; for each known word add its numbers.",
+    "outline": "known = [w for w in words if w in vecs]; if not known: print the none lines; else: avg = [sum(vecs[w][i] for w in known) / len(known) for i in range(3)]."
+   },
+   "tutorial": {
+    "steps": [
+     "Load vectors.txt into a dict.",
+     "Clean the sentence into words; split them into known and unknown.",
+     "Print the known words and the unknown count.",
+     "Average each of the 3 positions over the known words; round to 2 places."
+    ],
+    "why": "Averaging word vectors (mean pooling) is how simple sentence embeddings are made. Modern models also use attention (1.2) so that each word's vector depends on the words around it."
+   },
+   "solution": {
+    "python": "vecs = {}\nwith open(\"vectors.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nwords = [w.strip(\".,?!\") for w in input().lower().split()]\nknown = [w for w in words if w in vecs]\nprint(\"Known:\", \" \".join(known) if known else \"none\")\nprint(\"Unknown:\", len(words) - len(known))\nif known:\n    size = len(vecs[known[0]])\n    avg = [sum(vecs[w][i] for w in known) / len(known) for i in range(size)]\n    print(\"Vector:\", [round(x, 2) for x in avg])\nelse:\n    print(\"Vector: none\")\n"
+   },
+   "starter": {
+    "python": "vecs = {}\nwith open(\"vectors.txt\") as f:\n    for line in f:\n        parts = line.split()\n        vecs[parts[0]] = [float(x) for x in parts[1:]]\n\nwords = input().split()\nknown = [w for w in words if w in vecs]\nprint(\"Known:\", \" \".join(known))\nprint(\"Unknown:\", len(words) - len(known))\navg = [sum(vecs[w][i] for w in known) / len(words) for i in range(3)]\nprint(\"Vector:\", [round(x, 2) for x in avg])\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of all words, not the known words.",
+    "why": "Unknown words add nothing to the sums, but still make the divisor bigger, so every number comes out too small."
+   }
+  },
+  {
+   "id": "ge-1-1-q8",
+   "display": "1.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Put each word in its group",
+   "prompt": "centres.txt has one group per line with its centre point, like food 8 2. The input: a number n, then n lines, each a word and its point, like idli 7 1.\nPut each word in the group whose centre is closest (math.dist; on a tie, the group earlier in centres.txt).\nPrint every group in the order of centres.txt as food: idli, tiffin (its words in input order, joined by a comma and a space), or food: - when it has no words.",
+   "files": {
+    "centres.txt": "food 8 2\nsport 1 9\nstudy 9 8\n"
+   },
+   "tests": [
+    {
+     "in": "4\nidli 7 1\ncricket 2 8\nmarks 8 8\ntiffin 6 2",
+     "out": "food: idli, tiffin\nsport: cricket\nstudy: marks"
+    },
+    {
+     "in": "3\nbiryani 8 3\nkabaddi 1 7\nlibrary 9 6",
+     "out": "food: biryani\nsport: kabaddi\nstudy: library"
+    },
+    {
+     "in": "2\nidli 7 1\nbiryani 8 3",
+     "out": "food: idli, biryani\nsport: -\nstudy: -"
+    },
+    {
+     "in": "1\nmiddle 5 5",
+     "out": "food: middle\nsport: -\nstudy: -"
+    },
+    {
+     "in": "3\nbus 2 1\nfever 8 2\nclinic 9 3",
+     "out": "travel: bus\nhealth: fever, clinic",
+     "files": {
+      "centres.txt": "travel 1 1\nhealth 9 2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each word goes to the nearest centre: idli and tiffin are food, cricket is sport, marks is study."
+    },
+    {
+     "test": 1,
+     "why": "A group can get just one word; the order of the groups comes from centres.txt."
+    },
+    {
+     "test": 2,
+     "why": "No sport or study words here, so those groups print a dash."
+    }
+   ],
+   "hints": {
+    "idea": "For each word, measure its distance to every centre and pick the smallest.",
+    "approach": "Keep groups = {name: []} in file order (a dict keeps insertion order). min(centres, key=...) returns the first smallest, which handles ties.",
+    "outline": "centres = {name: (x, y)}; groups = {name: [] for name in centres}; for each word: best = min(centres, key=lambda c: math.dist(centres[c], point)); groups[best].append(word); print each group."
+   },
+   "tutorial": {
+    "steps": [
+     "Read centres.txt into a dict of points, and make an empty list per group.",
+     "Read the n words and their points.",
+     "For each word pick the closest centre with min(..., key=...).",
+     "Print each group: the joined words, or - when empty."
+    ],
+    "why": "Grouping by nearest centre is clustering. Teams use it on embeddings to find the main topics in thousands of student questions or support tickets."
+   },
+   "solution": {
+    "python": "import math\n\ncentres = {}\nwith open(\"centres.txt\") as f:\n    for line in f:\n        name, x, y = line.split()\n        centres[name] = (float(x), float(y))\ngroups = {name: [] for name in centres}\n\nn = int(input())\nfor _ in range(n):\n    word, x, y = input().split()\n    point = (float(x), float(y))\n    best = min(centres, key=lambda c: math.dist(centres[c], point))\n    groups[best].append(word)\n\nfor name, words in groups.items():\n    print(f\"{name}: {', '.join(words) if words else '-'}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\ncentres = {}\nwith open(\"centres.txt\") as f:\n    for line in f:\n        name, x, y = line.split()\n        centres[name] = (float(x), float(y))\ngroups = {}\n\nn = int(input())\nfor _ in range(n):\n    word, x, y = input().split()\n    point = (float(x), float(y))\n    best = min(centres, key=lambda c: math.dist(centres[c], point))\n    groups.setdefault(best, []).append(word)\n\nfor name, words in groups.items():\n    print(f\"{name}: {', '.join(words)}\")\n"
+   },
+   "mistake": {
+    "text": "Making a group only when a word arrives.",
+    "why": "Empty groups then never print, and the groups come out in the order words arrived, not the order of centres.txt."
+   }
+  },
+  {
+   "id": "ge-1-1-q9",
+   "display": "1.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken closest-sentence finder",
+   "prompt": "Kiran wrote a finder for the hostel FAQ, but it gives wrong answers. Fix it.\nWhat it must do: topics.py has TOPICS; topic vectors as in 1.1.1 (lowercase, split, strip .,?!, count per topic in TOPICS order). The input is a question, then FAQ lines until a line end. If the question's vector is all zeros, print No topic words in the question. Else print Closest: and the FAQ line whose vector is nearest to the question's (math.dist; the earlier line on a tie), then Distance: rounded to 2 places.",
+   "files": {
+    "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"food\": [\"dinner\", \"lunch\", \"breakfast\", \"mess\", \"meal\", \"biryani\", \"idli\", \"dosa\", \"tiffin\", \"rice\", \"snacks\", \"food\"],\n    \"sport\": [\"cricket\", \"match\", \"football\", \"kabaddi\", \"ground\", \"game\", \"team\", \"sports\", \"gym\", \"tournament\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"syllabus\", \"assignment\", \"semester\", \"library\", \"study\"],\n    \"money\": [\"fee\", \"fees\", \"rupees\", \"refund\", \"scholarship\", \"fine\", \"pay\", \"payment\", \"cost\", \"money\"],\n}\n"
+   },
+   "tests": [
+    {
+     "in": "When is Dinner?\nMess dinner is at 8 pm.\nExam fee is 1200 rupees.\nend",
+     "out": "Closest: Mess dinner is at 8 pm.\nDistance: 1.0"
+    },
+    {
+     "in": "Exam fee?\nCricket match on Sunday.\nPay the exam fee by Friday.\nExam marks are out.\nend",
+     "out": "Closest: Pay the exam fee by Friday.\nDistance: 1.0"
+    },
+    {
+     "in": "Hello warden\nMess dinner is at 8 pm.\nend",
+     "out": "No topic words in the question."
+    },
+    {
+     "in": "Gym, cricket and football?\nGym opens at 6 am.\nCricket and football team trials.\nend",
+     "out": "Closest: Cricket and football team trials.\nDistance: 0.0"
+    },
+    {
+     "in": "Any refund?\nFee refund form at the office.\nScholarship money in March.\nend",
+     "out": "Closest: Fee refund form at the office.\nDistance: 1.0"
+    },
+    {
+     "in": "Train or bus?\nBus pass form.\nDoctor at the clinic.\nend",
+     "out": "Closest: Bus pass form.\nDistance: 0.0",
+     "files": {
+      "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"travel\": [\"bus\", \"train\", \"ticket\", \"route\", \"stop\", \"station\", \"auto\", \"pass\"],\n    \"health\": [\"doctor\", \"fever\", \"medicine\", \"clinic\", \"sick\", \"hospital\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"library\"],\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dinner? has a capital and a ? : it must still count as the food word dinner."
+    },
+    {
+     "test": 1,
+     "why": "Two lines share the exam word; the one with exam and fee is closest."
+    },
+    {
+     "test": 2,
+     "why": "Hello warden has no topic word: the vector is all zeros, so say so instead of picking a random line."
+    }
+   ],
+   "hints": {
+    "idea": "Run the starter on the first example and compare the question's vector with what you expect. Three things are wrong.",
+    "approach": "Look at: how the words are cleaned, whether min or max distance is kept, and what happens when the question has no topic words.",
+    "outline": "clean with lower() and strip(\".,?!\"); keep the smallest distance with a strict <; check if not any(q) before searching."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean the words: text.lower().split(), then strip(\".,?!\") on each.",
+     "The closest line has the smallest distance: change > to <.",
+     "Before searching, if not any(q): print No topic words in the question.",
+     "Print the closest line and the rounded distance."
+    ],
+    "why": "Bugs in embedding code do not crash: they quietly return the wrong text. Testing with a capital letter, a question mark and a question with no topic words catches most of them."
+   },
+   "solution": {
+    "python": "import math\nfrom topics import TOPICS\n\n\ndef topic_vector(text):\n    words = [w.strip(\".,?!\") for w in text.lower().split()]\n    return [sum(1 for w in words if w in topic_words) for topic_words in TOPICS.values()]\n\n\nq = topic_vector(input())\nlines = []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    lines.append(line)\n\nif not any(q):\n    print(\"No topic words in the question.\")\nelse:\n    best, best_d = None, None\n    for line in lines:\n        d = math.dist(q, topic_vector(line))\n        if best_d is None or d < best_d:\n            best, best_d = line, d\n    print(\"Closest:\", best)\n    print(\"Distance:\", round(best_d, 2))\n"
+   },
+   "starter": {
+    "python": "import math\nfrom topics import TOPICS\n\n\ndef topic_vector(text):\n    words = text.split()\n    return [sum(1 for w in words if w in topic_words) for topic_words in TOPICS.values()]\n\n\nq = topic_vector(input())\nlines = []\nwhile True:\n    line = input()\n    if line == \"end\":\n        break\n    lines.append(line)\n\nbest, best_d = None, None\nfor line in lines:\n    d = math.dist(q, topic_vector(line))\n    if best_d is None or d > best_d:\n        best, best_d = line, d\nprint(\"Closest:\", best)\nprint(\"Distance:\", round(best_d, 2))\n"
+   },
+   "mistake": {
+    "text": "Fixing only the cleaning and leaving d > best_d.",
+    "why": "The program then picks the farthest line: the one least like the question."
+   }
+  },
+  {
+   "id": "ge-1-1-q10",
+   "display": "1.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Find duplicate questions",
+   "prompt": "Students ask the same thing in different words. topics.py has TOPICS; make topic vectors as in 1.1.1. The input: a number n, then n questions (numbered 1 to n).\nTwo questions are duplicates when both vectors are not all zeros and their distance (math.dist) is 1 or less. Print every duplicate pair as 1 and 3: 0.0 (smaller number first, distance rounded to 2 places), sorted by distance, then by the first number, then the second. Then print Pairs: and how many. If there are none, print only Pairs: 0.",
+   "files": {
+    "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"food\": [\"dinner\", \"lunch\", \"breakfast\", \"mess\", \"meal\", \"biryani\", \"idli\", \"dosa\", \"tiffin\", \"rice\", \"snacks\", \"food\"],\n    \"sport\": [\"cricket\", \"match\", \"football\", \"kabaddi\", \"ground\", \"game\", \"team\", \"sports\", \"gym\", \"tournament\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"syllabus\", \"assignment\", \"semester\", \"library\", \"study\"],\n    \"money\": [\"fee\", \"fees\", \"rupees\", \"refund\", \"scholarship\", \"fine\", \"pay\", \"payment\", \"cost\", \"money\"],\n}\n"
+   },
+   "tests": [
+    {
+     "in": "4\nWhen is mess dinner?\nExam fee last date?\nWhat time is dinner?\nCricket match on Sunday?",
+     "out": "1 and 3: 1.0\nPairs: 1"
+    },
+    {
+     "in": "5\nExam fee amount?\nHow much is the exam fee in rupees?\nScholarship refund?\nExam marks?\nFee refund?",
+     "out": "3 and 5: 0.0\n1 and 2: 1.0\n2 and 3: 1.0\n2 and 5: 1.0\nPairs: 4"
+    },
+    {
+     "in": "3\nHello\nHi there\nGood morning",
+     "out": "Pairs: 0"
+    },
+    {
+     "in": "3\nLunch menu?\nGym timings?\nLibrary hours?",
+     "out": "Pairs: 0"
+    },
+    {
+     "in": "4\nBus route 5?\nTrain ticket?\nDoctor in the clinic?\nIs the medicine free?",
+     "out": "1 and 2: 0.0\n3 and 4: 1.0\nPairs: 2",
+     "files": {
+      "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"travel\": [\"bus\", \"train\", \"ticket\", \"route\", \"stop\", \"station\", \"auto\", \"pass\"],\n    \"health\": [\"doctor\", \"fever\", \"medicine\", \"clinic\", \"sick\", \"hospital\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"library\"],\n}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Questions 1 and 3 both have one food word (mess dinner counts 2, dinner 1): distance 1.0, so duplicates."
+    },
+    {
+     "test": 1,
+     "why": "Several pairs: the exact matches (distance 0) come first."
+    },
+    {
+     "test": 2,
+     "why": "No question has a topic word: all-zero vectors never count as duplicates."
+    }
+   ],
+   "hints": {
+    "idea": "Compare every pair i < j once, keep the ones within 1, then sort them.",
+    "approach": "Two loops: for i in range(n): for j in range(i + 1, n). Keep (distance, i + 1, j + 1); sorting the tuples sorts by distance, then i, then j.",
+    "outline": "vecs = [topic_vector(q) for q in questions]; pairs = [(d, i+1, j+1) ... if any(vecs[i]) and any(vecs[j]) and d <= 1]; pairs.sort(); print each; print Pairs:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n questions and make their vectors.",
+     "Loop over pairs with j starting at i + 1, so each pair is checked once.",
+     "Skip a pair when either vector is all zeros (not any(v)).",
+     "Keep (distance, i + 1, j + 1) when the distance is 1 or less; sort the list.",
+     "Print each pair, then the count."
+    ],
+    "why": "Finding near-duplicates with embeddings lets a college FAQ bot answer one question once and reuse the answer for all its look-alikes (a cache by meaning, 10.3)."
+   },
+   "solution": {
+    "python": "import math\nfrom topics import TOPICS\n\n\ndef topic_vector(text):\n    words = [w.strip(\".,?!\") for w in text.lower().split()]\n    return [sum(1 for w in words if w in topic_words) for topic_words in TOPICS.values()]\n\n\nn = int(input())\nvecs = [topic_vector(input()) for _ in range(n)]\npairs = []\nfor i in range(n):\n    for j in range(i + 1, n):\n        if not any(vecs[i]) or not any(vecs[j]):\n            continue\n        d = math.dist(vecs[i], vecs[j])\n        if d <= 1:\n            pairs.append((d, i + 1, j + 1))\npairs.sort()\nfor d, i, j in pairs:\n    print(f\"{i} and {j}: {round(d, 2)}\")\nprint(\"Pairs:\", len(pairs))\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Letting all-zero vectors count.",
+    "why": "Hello and Good morning are at distance 0 from each other, but they share no topic at all: they are not duplicates."
+   }
+  },
+  {
+   "id": "ge-1-1-q11",
+   "display": "Assignment 1.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "Notice board search by meaning",
+   "prompt": "Build a small search for the college notice board: the job of a GenAI engineer (0.1) with the embeddings of 1.1. notices.txt has one notice per line; topics.py has TOPICS. Make topic vectors as in 1.1.1.\nThe input is questions, one per line, until bye (any case). For each question print Q: and the question. If its vector is all zeros, print A: Ask the office. Else find the notice nearest to it (math.dist; the earlier one on a tie): if the distance is 1.5 or less print A: and the notice, else print A: Ask the office.\nAt the end print Answered: and the count, then Sent to office: and the count.",
+   "files": {
+    "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"food\": [\"dinner\", \"lunch\", \"breakfast\", \"mess\", \"meal\", \"biryani\", \"idli\", \"dosa\", \"tiffin\", \"rice\", \"snacks\", \"food\"],\n    \"sport\": [\"cricket\", \"match\", \"football\", \"kabaddi\", \"ground\", \"game\", \"team\", \"sports\", \"gym\", \"tournament\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"syllabus\", \"assignment\", \"semester\", \"library\", \"study\"],\n    \"money\": [\"fee\", \"fees\", \"rupees\", \"refund\", \"scholarship\", \"fine\", \"pay\", \"payment\", \"cost\", \"money\"],\n}\n",
+    "notices.txt": "Mess dinner is at 8 pm from Monday.\nThe exam fee is 1200 rupees, last date Friday.\nCricket tournament trials at the ground on Sunday.\nLibrary stays open till 10 pm during exams.\nScholarship refund forms at the accounts office.\nBiryani lunch in the mess this Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "When is dinner?\nWhat is the exam fee?\nWho is the principal?\nbye",
+     "out": "Q: When is dinner?\nA: Mess dinner is at 8 pm from Monday.\nQ: What is the exam fee?\nA: The exam fee is 1200 rupees, last date Friday.\nQ: Who is the principal?\nA: Ask the office.\nAnswered: 2\nSent to office: 1"
+    },
+    {
+     "in": "Any cricket match?\nIs the library open late for exams?\nBYE",
+     "out": "Q: Any cricket match?\nA: Cricket tournament trials at the ground on Sunday.\nQ: Is the library open late for exams?\nA: Library stays open till 10 pm during exams.\nAnswered: 2\nSent to office: 0"
+    },
+    {
+     "in": "Is there biryani in the mess for lunch?\nscholarship refund?\nExam fee refund and scholarship money and marks?\nbye",
+     "out": "Q: Is there biryani in the mess for lunch?\nA: Biryani lunch in the mess this Sunday.\nQ: scholarship refund?\nA: Scholarship refund forms at the accounts office.\nQ: Exam fee refund and scholarship money and marks?\nA: Ask the office.\nAnswered: 2\nSent to office: 1"
+    },
+    {
+     "in": "bye",
+     "out": "Answered: 0\nSent to office: 0"
+    },
+    {
+     "in": "Where is the bus stop?\nIs the doctor in?\nExam notes?\nBye",
+     "out": "Q: Where is the bus stop?\nA: Route 7 bus stop moved to the main gate.\nQ: Is the doctor in?\nA: The clinic doctor is in from 9 am.\nQ: Exam notes?\nA: Library books due before the exams.\nAnswered: 3\nSent to office: 0",
+     "files": {
+      "topics.py": "# Practice topic list (a toy embedding model). Each topic is one number in a topic vector.\n# The order of TOPICS is the order of the numbers.\nTOPICS = {\n    \"travel\": [\"bus\", \"train\", \"ticket\", \"route\", \"stop\", \"station\", \"auto\", \"pass\"],\n    \"health\": [\"doctor\", \"fever\", \"medicine\", \"clinic\", \"sick\", \"hospital\"],\n    \"study\": [\"exam\", \"exams\", \"marks\", \"class\", \"lab\", \"notes\", \"library\"],\n}\n",
+      "notices.txt": "Route 7 bus stop moved to the main gate.\nThe clinic doctor is in from 9 am.\nLibrary books due before the exams.\n"
+     }
+    },
+    {
+     "in": "Gym, cricket, football and kabaddi team trials at the ground?\nbye",
+     "out": "Q: Gym, cricket, football and kabaddi team trials at the ground?\nA: Ask the office.\nAnswered: 0\nSent to office: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two questions find their notice; Who is the principal? has no topic words, so it goes to the office."
+    },
+    {
+     "test": 1,
+     "why": "BYE ends the loop too (any case). The library question matches the library notice by its study words."
+    },
+    {
+     "test": 2,
+     "why": "A question with many topic words can be too far (more than 1.5) from every notice: send it to the office, do not guess."
+    }
+   ],
+   "hints": {
+    "idea": "Embed the notices once, before the questions. Then each question is one embed and one nearest search.",
+    "approach": "Keep notice_vecs = [topic_vector(n) for n in notices]. Count answered and sent in two variables.",
+    "outline": "loop: q = input(); if q.lower() == \"bye\": break; v = topic_vector(q); if not any(v): office; else find the nearest; if d <= 1.5: answer else office; after the loop print both counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read notices.txt into a list (strip each line, skip blank ones) and make their vectors once.",
+     "Loop over questions until bye in any case; print Q: first.",
+     "All-zero vector: A: Ask the office.",
+     "Else find the nearest notice; within 1.5 print it, else Ask the office.",
+     "Count both kinds and print them after the loop."
+    ],
+    "why": "This is the shape of every retrieval system you will build: embed the documents once, embed each question, find the nearest, and refuse when nothing is close. In 7.1 the found text goes into an LLM prompt; here it is shown as it is."
+   },
+   "solution": {
+    "python": "import math\nfrom topics import TOPICS\n\n\ndef topic_vector(text):\n    words = [w.strip(\".,?!\") for w in text.lower().split()]\n    return [sum(1 for w in words if w in topic_words) for topic_words in TOPICS.values()]\n\n\nwith open(\"notices.txt\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nnotice_vecs = [topic_vector(n) for n in notices]\n\nanswered, sent = 0, 0\nwhile True:\n    question = input()\n    if question.lower() == \"bye\":\n        break\n    print(\"Q:\", question)\n    v = topic_vector(question)\n    best, best_d = None, None\n    if any(v):\n        for notice, nv in zip(notices, notice_vecs):\n            d = math.dist(v, nv)\n            if best_d is None or d < best_d:\n                best, best_d = notice, d\n    if best is not None and best_d <= 1.5:\n        print(\"A:\", best)\n        answered += 1\n    else:\n        print(\"A: Ask the office.\")\n        sent += 1\nprint(\"Answered:\", answered)\nprint(\"Sent to office:\", sent)\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Always printing the nearest notice.",
+    "why": "Every question has some nearest notice, even a question about the principal. Without the all-zero check and the 1.5 limit, the board gives confident wrong answers."
+   }
+  }
+ ]
+}

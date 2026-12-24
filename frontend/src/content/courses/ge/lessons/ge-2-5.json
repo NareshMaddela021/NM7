@@ -1,0 +1,411 @@
+{
+ "id": "ge-2-5",
+ "course": "ge",
+ "chapter": 2,
+ "n": 5,
+ "title": "Local models with Ollama",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student runs an open model on their own laptop with Ollama and calls it from Python with the same client code and messages list, no key and no internet.",
+ "words": [
+  {
+   "te": "స్వంత కంప్యూటర్‌లో నడిచే మోడల్",
+   "en": "local model",
+   "meaning": "An LLM that runs on your own laptop, not on a company's server."
+  },
+  {
+   "te": "మోడల్‌ను దించుకోవడం",
+   "en": "pull",
+   "meaning": "Downloading a model's weights to your laptop once, with ollama pull <name>."
+  },
+  {
+   "te": "స్థానిక సర్వర్",
+   "en": "local server",
+   "meaning": "A program on your laptop (Ollama, at localhost port 11434) that answers requests from your own code."
+  },
+  {
+   "te": "సెకనుకు టోకెన్లు",
+   "en": "tokens per second",
+   "meaning": "How fast a model writes its answer; small local models are faster than big ones."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A model on your own laptop",
+   "text": "Kiran has no internet in the hostel at night. Ollama is a free app that downloads open models (1.4) and runs them on his laptop. In a terminal, ollama pull nila:3b downloads a 2 GB model once (nila:3b is a made-up name; real names also have a name, a colon and a size tag); ollama list shows what is pulled; ollama run nila:3b opens a chat. Ollama also runs a small local server at localhost port 11434, so Python can talk to it. In practice, local_llm.py plays that server: client.models.list() is like ollama list.",
+   "program": true,
+   "prompt": [
+    "from local_llm import Client",
+    "",
+    "client = Client()",
+    "for m in client.models.list():",
+    "    print(m.id, m.size_gb, \"GB\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "nila:3b 2.0 GB",
+    "chinna:2b 1.6 GB",
+    "megha:7b 4.7 GB"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client",
+        "",
+        "client = Client()",
+        "for m in client.models.list():",
+        "    print(m.id, m.size_gb, \"GB\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "nila:3b 2.0 GB",
+        "chinna:2b 1.6 GB",
+        "megha:7b 4.7 GB"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Same client code, no key",
+   "text": "Ollama's server answers in the same shape as the cloud API of 2.1. So the code is the one you know: Client(), then client.chat.completions.create(model=..., messages=...), then response.choices[0].message.content. Only two things change: the client talks to your own laptop, and the model name is one you pulled. There is no API key and no account, and the question never leaves the laptop.",
+   "program": true,
+   "prompt": [
+    "from local_llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+    "response = client.chat.completions.create(model=\"nila:3b\", messages=messages)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Recursion is when a function calls itself on a smaller problem until it reaches a base case."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+        "response = client.chat.completions.create(model=\"nila:3b\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Recursion is when a function calls itself on a smaller problem until it reaches a base case."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "What comes back",
+   "text": "The response is the usual object: the answer in choices[0].message.content, the model that answered, and usage with the token counts. The practice server also gives took_ms, how long the model took to write the answer in milliseconds; divide by 1000 for seconds. Tokens divided by seconds is the speed of 1.5.",
+   "program": true,
+   "prompt": [
+    "from local_llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+    "response = client.chat.completions.create(model=\"nila:3b\", messages=messages)",
+    "print(response.choices[0].message.content)",
+    "print(\"Model:\", response.model)",
+    "print(\"Tokens:\", response.usage.completion_tokens)",
+    "print(\"Seconds:\", response.took_ms / 1000)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Recursion is when a function calls itself on a smaller problem until it reaches a base case.",
+    "Model: nila:3b",
+    "Tokens: 17",
+    "Seconds: 0.425"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+        "response = client.chat.completions.create(model=\"nila:3b\", messages=messages)",
+        "print(response.choices[0].message.content)",
+        "print(\"Model:\", response.model)",
+        "print(\"Tokens:\", response.usage.completion_tokens)",
+        "print(\"Seconds:\", response.took_ms / 1000)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Recursion is when a function calls itself on a smaller problem until it reaches a base case.",
+        "Model: nila:3b",
+        "Tokens: 17",
+        "Seconds: 0.425"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A model that was never pulled",
+   "text": "Only nila:3b, chinna:2b and megha:7b are pulled on this laptop. The program asks tara:mini. Read it and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "from local_llm import Client, NotFoundError",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+    "try:",
+    "    response = client.chat.completions.create(model=\"tara:mini\", messages=messages)",
+    "    print(response.choices[0].message.content)",
+    "except NotFoundError as e:",
+    "    print(\"Error:\", e)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Error: Error code: 404 - model 'tara:mini' not found, try pulling it first"
+   ],
+   "guess": {
+    "question": "tara:mini is not pulled. What does the program print?",
+    "options": [
+     "An answer from tara:mini",
+     "Error: Error code: 404 - model 'tara:mini' not found, try pulling it first",
+     "Ollama pulls tara:mini and then answers"
+    ],
+    "answer": 1,
+    "explain": "Ollama never downloads a model by itself during a chat. The call raises NotFoundError (404, as in 2.4), and the fix is to run ollama pull tara:mini once."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client, NotFoundError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+        "try:",
+        "    response = client.chat.completions.create(model=\"tara:mini\", messages=messages)",
+        "    print(response.choices[0].message.content)",
+        "except NotFoundError as e:",
+        "    print(\"Error:\", e)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client, NotFoundError",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+        "try:",
+        "    response = client.chat.completions.create(model=\"tara:mini\", messages=messages)",
+        "    print(response.choices[0].message.content)",
+        "except NotFoundError as e:",
+        "    print(\"Error:\", e)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Error: Error code: 404 - model 'tara:mini' not found, try pulling it first"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: mixing two shapes",
+   "text": "Ravi copies the last line from an example for Ollama's own small Python library: response[\"message\"][\"content\"]. That library gives a dict, but the client here gives the cloud-shape object, so the line stops with TypeError. With Client(), always read response.choices[0].message.content. One shape everywhere means one program works with a cloud model and a local one.",
+   "program": true,
+   "prompt": [
+    "from local_llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+    "response = client.chat.completions.create(model=\"nila:3b\", messages=messages)",
+    "print(response[\"message\"][\"content\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Line 6: TypeError: '_Obj' object is not subscriptable"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What is recursion?\"}]",
+        "response = client.chat.completions.create(model=\"nila:3b\", messages=messages)",
+        "print(response[\"message\"][\"content\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 6: TypeError: '_Obj' object is not subscriptable"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Local models with Ollama",
+   "text": "This is a local model with Ollama: pull a model once, keep the Ollama app running, and call it from Python with the same client code and messages list as a cloud API. It is free, works offline and keeps data private. The price is your laptop: the model must fit in RAM, and it is slower and usually less able than a big cloud model. Catch the two usual errors: APIConnectionError (the app is off) and NotFoundError (the model is not pulled).",
+   "program": true,
+   "prompt": [
+    "from local_llm import Client, APIConnectionError, NotFoundError",
+    "",
+    "client = Client()",
+    "model = \"nila:3b\"",
+    "messages = [{\"role\": \"system\", \"content\": \"You are a patient tutor.\"}]",
+    "question = input()",
+    "messages.append({\"role\": \"user\", \"content\": question})",
+    "try:",
+    "    response = client.chat.completions.create(model=model, messages=messages)",
+    "    print(response.choices[0].message.content)",
+    "except APIConnectionError:",
+    "    print(\"Start Ollama with: ollama serve\")",
+    "except NotFoundError:",
+    "    print(f\"Run: ollama pull {model}\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "Recursion is when a function calls itself on a smaller problem until it reaches a base case."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from local_llm import Client, APIConnectionError, NotFoundError",
+        "",
+        "client = Client()",
+        "model = \"nila:3b\"",
+        "messages = [{\"role\": \"system\", \"content\": \"You are a patient tutor.\"}]",
+        "question = input()",
+        "messages.append({\"role\": \"user\", \"content\": question})",
+        "try:",
+        "    response = client.chat.completions.create(model=model, messages=messages)",
+        "    print(response.choices[0].message.content)",
+        "except APIConnectionError:",
+        "    print(\"Start Ollama with: ollama serve\")",
+        "except NotFoundError:",
+        "    print(f\"Run: ollama pull {model}\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Recursion is when a function calls itself on a smaller problem until it reaches a base case."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Ollama downloads open models (ollama pull) and runs them on your laptop as a local server.",
+  "The call is the cloud call of 2.1: same client code, same messages list, no key and no internet.",
+  "The answer is response.choices[0].message.content; usage.completion_tokens and the time give the speed.",
+  "A model must fit in RAM: its size plus a margin of about 2 GB for everything else.",
+  "Catch APIConnectionError (the app is not running) and NotFoundError (the model is not pulled)."
+ ],
+ "recap": [
+  "Local means free, offline and private, but limited by your laptop's memory and speed.",
+  "The code you write for a cloud model works for a local model too: change the model name.",
+  "Give clear next steps on errors: ollama serve or ollama pull <name>."
+ ]
+}

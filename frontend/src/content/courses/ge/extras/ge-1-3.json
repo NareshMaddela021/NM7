@@ -1,0 +1,98 @@
+{
+ "lesson": "ge-1-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Path of an LLM call: text, tokens (ids), token vectors, attention layers, next-token probabilities, pick, repeat.",
+   "Greedy = always the top token; sampling = random by probability.",
+   "Temperature: divide scores by T before softmax. Low T = surer, high T = more varied, T = 0 = greedy.",
+   "Top-k keeps only the k most likely tokens before sampling.",
+   "The context window is the most tokens (prompt + answer) a model takes at once."
+  ],
+  "syntax": [
+   {
+    "code": "import math\n\ndef softmax_t(scores, T):\n    exps = {t: math.exp(s / T) for t, s in scores.items()}\n    total = sum(exps.values())\n    return {t: e / total for t, e in exps.items()}",
+    "note": "Softmax with a temperature. Never call it with T = 0: pick max(scores, key=scores.get) instead."
+   },
+   {
+    "code": "import random\n\nprobs = {\"monday\": 0.7, \"friday\": 0.3}\npick = random.choices(list(probs), weights=list(probs.values()))[0]",
+    "note": "random.choices samples by weight; it is the running-total walk done for you. Use a fixed random.seed(1) when you test."
+   },
+   {
+    "code": "# Text into token ids with a tiny vocabulary\nvocab = {\"the\": 0, \"exam\": 1, \"is\": 2, \"on\": 3, \"monday\": 4}\nids = [vocab[w] for w in \"The exam is on Monday\".lower().split()]  # [0, 1, 2, 3, 4]",
+    "note": "A real tokenizer works the same way with tens of thousands of pieces, and cuts long words into parts. Count tokens before you send a long prompt."
+   },
+   {
+    "code": "# Temperature and max tokens become settings of an API call (Chapter 2)\nsettings = {\n    \"temperature\": 0.2,  # low: safe, repeatable answers\n    \"max_tokens\": 200,   # the most tokens the writing loop may add\n}",
+    "note": "The same ideas as settings: temperature shapes the sampling, max_tokens is the limit of the writing loop."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Dividing by a temperature of 0.",
+    "fix": "Treat T = 0 as greedy: take the biggest score."
+   },
+   {
+    "mistake": "Counting words when the limit or price is in tokens.",
+    "fix": "Count tokens with the model's tokenizer; rare words and Telugu take more tokens."
+   },
+   {
+    "mistake": "Using a high temperature for JSON or facts.",
+    "fix": "Use 0 to 0.3 when the answer must be exact; save higher values for ideas."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a transformer give at the end of one pass?",
+   "options": [
+    "The whole answer at once",
+    "A probability for every possible next token",
+    "The embeddings of the question only",
+    "A list of web pages"
+   ],
+   "answer": 1,
+   "explain": "One pass predicts one next token. A loop around the model writes the full answer."
+  },
+  {
+   "q": "Where does attention (1.2) sit in a transformer?",
+   "options": [
+    "Before the tokenizer",
+    "Only at the very end",
+    "In each of the many layers between the token vectors and the output"
+   ],
+   "answer": 2,
+   "explain": "Every layer has attention, so tokens mix in their context again and again before the next-token scores are made."
+  },
+  {
+   "q": "Asha wants a JSON answer that is the same every time. Which temperature fits best?",
+   "options": [
+    "0",
+    "1",
+    "1.5",
+    "2"
+   ],
+   "answer": 0,
+   "explain": "Temperature 0 means greedy: always the top token, the most repeatable output."
+  },
+  {
+   "q": "Why does the word Vijayawada cost more than the word bus?",
+   "options": [
+    "Long words are banned",
+    "A rare word is cut into several tokens, and you pay per token",
+    "Names are always 10 tokens"
+   ],
+   "answer": 1,
+   "explain": "The tokenizer cuts rare words into pieces; each piece is one token."
+  },
+  {
+   "q": "With scores exam 3.0 and mess 2.5, what does a temperature of 2 do?",
+   "options": [
+    "Makes exam even more likely",
+    "Removes mess from the list",
+    "Makes the two probabilities closer, so mess is picked more often"
+   ],
+   "answer": 2,
+   "explain": "Dividing by 2 shrinks the gap between the scores, so the probabilities get closer."
+  }
+ ]
+}

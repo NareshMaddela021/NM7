@@ -1,0 +1,449 @@
+{
+ "id": "ge-1-3",
+ "course": "ge",
+ "chapter": 1,
+ "n": 3,
+ "title": "Transformers in pictures",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student follows text through a transformer (tokens, vectors, attention layers, next-token probabilities) and writes the loop that picks tokens greedily or by sampling with a temperature.",
+ "words": [
+  {
+   "te": "పద భాగం",
+   "en": "token",
+   "meaning": "A piece of text the model reads: a word, part of a word, a number or a sign."
+  },
+  {
+   "te": "పదాలను భాగాలుగా కోసే సాధనం",
+   "en": "tokenizer",
+   "meaning": "Code that cuts text into tokens and gives each one an id from a fixed vocabulary."
+  },
+  {
+   "te": "తర్వాతి పద భాగం సంభావ్యత",
+   "en": "next-token probability",
+   "meaning": "The chance the model gives each token of coming next; they add to 1."
+  },
+  {
+   "te": "యాదృచ్ఛికంగా ఎంచుకోవడం",
+   "en": "sampling",
+   "meaning": "Picking the next token at random, likely tokens more often than rare ones."
+  },
+  {
+   "te": "ఉష్ణోగ్రత",
+   "en": "temperature",
+   "meaning": "A setting that makes the model surer (low) or more varied (high); 0 means always the top token."
+  },
+  {
+   "te": "సందర్భ పరిమితి",
+   "en": "context window",
+   "meaning": "The most tokens a model can take in at once: prompt and answer together."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Text becomes tokens",
+   "text": "A transformer cannot read letters. A tokenizer first cuts the text into tokens and gives each one an id from its vocabulary. Real tokenizers cut rare words into pieces (Vijayawada may be 3 or 4 tokens); our toy one uses whole words. Then each id is looked up in a table of vectors: the token embeddings of 1.1.",
+   "program": true,
+   "prompt": [
+    "vocab = {\"the\": 1, \"exam\": 2, \"is\": 3, \"on\": 4, \"monday\": 5}",
+    "tokens = \"The exam is on\".lower().split()",
+    "ids = [vocab[t] for t in tokens]",
+    "print(\"tokens:\", tokens)",
+    "print(\"ids:\", ids)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "tokens: ['the', 'exam', 'is', 'on']",
+    "ids: [1, 2, 3, 4]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "vocab = {\"the\": 1, \"exam\": 2, \"is\": 3, \"on\": 4, \"monday\": 5}",
+        "tokens = \"The exam is on\".lower().split()",
+        "ids = [vocab[t] for t in tokens]",
+        "print(\"tokens:\", tokens)",
+        "print(\"ids:\", ids)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tokens: ['the', 'exam', 'is', 'on']",
+        "ids: [1, 2, 3, 4]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Out comes a score for every next token",
+   "text": "The vectors go through many layers. Each layer is attention (1.2), where tokens mix in their context, then a small network. At the end, the last token's vector is turned into a score for every token in the vocabulary. Softmax turns the scores into probabilities. Our practice model is a simple table, but it gives the same kind of output: after on, monday 0.69 and friday 0.31.",
+   "program": true,
+   "prompt": [
+    "NEXT = {\"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}, \"exam\": {\"is\": 3.0, \"fee\": 2.0}, \"is\": {\"on\": 2.5, \"late\": 1.0}, \"on\": {\"monday\": 3.0, \"friday\": 2.2}, \"monday\": {\"<end>\": 3.0}, \"fee\": {\"<end>\": 1.0}, \"late\": {\"<end>\": 1.0}}",
+    "import math",
+    "",
+    "def softmax(scores, T=1.0):",
+    "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+    "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+    "",
+    "probs = softmax(NEXT[\"on\"])",
+    "for t, p in probs.items():",
+    "    print(t, round(p, 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "monday 0.69",
+    "friday 0.31"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "NEXT = {\"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}, \"exam\": {\"is\": 3.0, \"fee\": 2.0}, \"is\": {\"on\": 2.5, \"late\": 1.0}, \"on\": {\"monday\": 3.0, \"friday\": 2.2}, \"monday\": {\"<end>\": 3.0}, \"fee\": {\"<end>\": 1.0}, \"late\": {\"<end>\": 1.0}}",
+        "import math",
+        "",
+        "def softmax(scores, T=1.0):",
+        "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+        "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+        "",
+        "probs = softmax(NEXT[\"on\"])",
+        "for t, p in probs.items():",
+        "    print(t, round(p, 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "monday 0.69",
+        "friday 0.31"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Predict, pick, add, repeat",
+   "text": "A transformer gives only one next token. To write a sentence, a program picks a token, adds it to the text, and asks again, until the model picks the special end token. Picking the most likely token each time is greedy decoding. This loop is why answers stream in word by word, and why longer answers cost more.",
+   "program": true,
+   "prompt": [
+    "NEXT = {\"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}, \"exam\": {\"is\": 3.0, \"fee\": 2.0}, \"is\": {\"on\": 2.5, \"late\": 1.0}, \"on\": {\"monday\": 3.0, \"friday\": 2.2}, \"monday\": {\"<end>\": 3.0}, \"fee\": {\"<end>\": 1.0}, \"late\": {\"<end>\": 1.0}}",
+    "",
+    "tokens = [\"the\"]",
+    "while True:",
+    "    scores = NEXT[tokens[-1]]",
+    "    pick = max(scores, key=scores.get)",
+    "    if pick == \"<end>\":",
+    "        break",
+    "    tokens.append(pick)",
+    "print(\" \".join(tokens))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "the exam is on monday"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "NEXT = {\"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}, \"exam\": {\"is\": 3.0, \"fee\": 2.0}, \"is\": {\"on\": 2.5, \"late\": 1.0}, \"on\": {\"monday\": 3.0, \"friday\": 2.2}, \"monday\": {\"<end>\": 3.0}, \"fee\": {\"<end>\": 1.0}, \"late\": {\"<end>\": 1.0}}",
+        "",
+        "tokens = [\"the\"]",
+        "while True:",
+        "    scores = NEXT[tokens[-1]]",
+        "    pick = max(scores, key=scores.get)",
+        "    if pick == \"<end>\":",
+        "        break",
+        "    tokens.append(pick)",
+        "print(\" \".join(tokens))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the exam is on monday"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Temperature: how sure is the model?",
+   "text": "Before softmax, the scores are divided by a temperature T. Here the same scores (exam 3.0, mess 2.5, bus 1.0) go through softmax with T = 0.2 and T = 2. Guess which one makes exam more certain.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "def softmax(scores, T=1.0):",
+    "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+    "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+    "",
+    "scores = {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}",
+    "print(\"T=0.2:\", round(softmax(scores, 0.2)[\"exam\"], 2))",
+    "print(\"T=2:  \", round(softmax(scores, 2)[\"exam\"], 2))"
+   ],
+   "newLine": 7,
+   "guess": {
+    "question": "With which temperature does exam get the bigger probability?",
+    "options": [
+     "T = 0.2",
+     "T = 2",
+     "The same for both"
+    ],
+    "answer": 0,
+    "explain": "Dividing by a small T makes the gaps between scores bigger, so the top token takes almost everything (0.92). A big T shrinks the gaps (0.47) and gives other tokens a chance."
+   },
+   "answer": [
+    "T=0.2: 0.92",
+    "T=2:   0.47"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def softmax(scores, T=1.0):",
+        "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+        "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+        "",
+        "scores = {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}",
+        "print(\"T=0.2:\", round(softmax(scores, 0.2)[\"exam\"], 2))",
+        "print(\"T=2:  \", round(softmax(scores, 2)[\"exam\"], 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def softmax(scores, T=1.0):",
+        "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+        "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+        "",
+        "scores = {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}",
+        "print(\"T=0.2:\", round(softmax(scores, 0.2)[\"exam\"], 2))",
+        "print(\"T=2:  \", round(softmax(scores, 2)[\"exam\"], 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "T=0.2: 0.92",
+        "T=2:   0.47"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: temperature 0 by division",
+   "text": "APIs let you set temperature 0 for the most repeatable answer. Ravi tried that in his own sampler by dividing by T, and the program crashed: you cannot divide by 0. Temperature 0 means: skip softmax and always pick the top score (greedy). Handle it as its own case.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "def softmax(scores, T=1.0):",
+    "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+    "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+    "",
+    "scores = {\"exam\": 3.0, \"mess\": 2.5}",
+    "try:",
+    "    print(softmax(scores, 0))",
+    "except ZeroDivisionError as e:",
+    "    print(\"Error:\", e)",
+    "print(\"Greedy:\", max(scores, key=scores.get))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Error: float division by zero",
+    "Greedy: exam"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def softmax(scores, T=1.0):",
+        "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+        "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+        "",
+        "scores = {\"exam\": 3.0, \"mess\": 2.5}",
+        "try:",
+        "    print(softmax(scores, 0))",
+        "except ZeroDivisionError as e:",
+        "    print(\"Error:\", e)",
+        "print(\"Greedy:\", max(scores, key=scores.get))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Error: float division by zero",
+        "Greedy: exam"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Transformer",
+   "text": "This is a transformer: tokens, then token vectors, then many layers of attention, then a probability for every next token. A program around it picks a token (greedy, or by sampling with a temperature), adds it and repeats. The model never sees letters, only token ids, and its context window is the most tokens it can take at once. Every LLM API you call from Chapter 2 runs this loop for you.",
+   "program": true,
+   "prompt": [
+    "NEXT = {\"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}, \"exam\": {\"is\": 3.0, \"fee\": 2.0}, \"is\": {\"on\": 2.5, \"late\": 1.0}, \"on\": {\"monday\": 3.0, \"friday\": 2.2}, \"monday\": {\"<end>\": 3.0}, \"fee\": {\"<end>\": 1.0}, \"late\": {\"<end>\": 1.0}}",
+    "import math",
+    "",
+    "def softmax(scores, T=1.0):",
+    "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+    "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+    "",
+    "tokens, rolls = [\"the\"], [0.2, 0.9, 0.5]",
+    "for r in rolls:",
+    "    probs, running = softmax(NEXT[tokens[-1]], T=1.0), 0",
+    "    for t, p in probs.items():",
+    "        running += p",
+    "        if running > r:",
+    "            break",
+    "    if t == \"<end>\":",
+    "        break",
+    "    tokens.append(t)",
+    "print(\" \".join(tokens))"
+   ],
+   "newLine": null,
+   "answer": [
+    "the exam fee"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "NEXT = {\"the\": {\"exam\": 3.0, \"mess\": 2.5, \"bus\": 1.0}, \"exam\": {\"is\": 3.0, \"fee\": 2.0}, \"is\": {\"on\": 2.5, \"late\": 1.0}, \"on\": {\"monday\": 3.0, \"friday\": 2.2}, \"monday\": {\"<end>\": 3.0}, \"fee\": {\"<end>\": 1.0}, \"late\": {\"<end>\": 1.0}}",
+        "import math",
+        "",
+        "def softmax(scores, T=1.0):",
+        "    exps = {t: math.exp(s / T) for t, s in scores.items()}",
+        "    return {t: e / sum(exps.values()) for t, e in exps.items()}",
+        "",
+        "tokens, rolls = [\"the\"], [0.2, 0.9, 0.5]",
+        "for r in rolls:",
+        "    probs, running = softmax(NEXT[tokens[-1]], T=1.0), 0",
+        "    for t, p in probs.items():",
+        "        running += p",
+        "        if running > r:",
+        "            break",
+        "    if t == \"<end>\":",
+        "        break",
+        "    tokens.append(t)",
+        "print(\" \".join(tokens))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the exam fee"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A tokenizer cuts text into tokens with ids; prices and limits are counted in tokens.",
+  "Inside: token vectors go through many layers of attention; the end gives a score for every possible next token.",
+  "Softmax turns the scores into next-token probabilities.",
+  "A loop writes the answer: pick a token, add it, ask again, stop at the end token or a limit.",
+  "Greedy picks the top token; sampling picks by chance; temperature (low = sure, high = varied) shapes the chances."
+ ],
+ "recap": [
+  "Tokens in, one next token out, repeated: that is how an LLM writes.",
+  "Temperature 0 for facts and JSON; higher for ideas and stories.",
+  "Output tokens cost money, including the end token."
+ ]
+}

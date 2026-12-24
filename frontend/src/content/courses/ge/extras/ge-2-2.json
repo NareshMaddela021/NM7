@@ -1,0 +1,95 @@
+{
+ "lesson": "ge-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "messages is a list of dicts: {\"role\": ..., \"content\": ...}, in the order they were said.",
+   "Three roles: system (your rules, first), user (the person), assistant (the model's answers).",
+   "Every call sends the whole list; the model remembers nothing by itself.",
+   "Few-shot examples can be user and assistant pairs: the model copies its own past answers.",
+   "Check the list before sending: right roles, no empty content, the system message first, the user last."
+  ],
+  "syntax": [
+   {
+    "code": "from llm import Client\n\nclient = Client()  # the practice client; no key needed from 2.2 on\nresponse = client.chat.completions.create(\n    model=\"mini-chat\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Answer in one short line.\"},\n        {\"role\": \"user\", \"content\": \"What is RAM?\"},\n    ],\n)\nprint(response.choices[0].message.content)",
+    "note": "A real OpenAI-style client takes the same messages list in the same call; only the import and the key setup differ."
+   },
+   {
+    "code": "history = [{\"role\": \"system\", \"content\": rules}]\n\ndef add(role, text):\n    history.append({\"role\": role, \"content\": text})",
+    "note": "A tiny helper keeps every message in the same shape, so a typo like rol or bot cannot slip in."
+   },
+   {
+    "code": "for m in history:\n    print(f\"{m['role']:>9}: {m['content']}\")",
+    "note": "Print the list before a call to see exactly what the model gets. Most chat bugs show up here."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending only the newest question, so follow-ups like And breakfast? are not understood.",
+    "fix": "Keep one list for the whole chat and send all of it every time."
+   },
+   {
+    "mistake": "Adding the model's answer with role user, or a made-up role like bot.",
+    "fix": "The model's words always have role assistant."
+   },
+   {
+    "mistake": "Putting the rules in every user message.",
+    "fix": "Write them once, in the system message at the start of the list."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which role holds the app's own rules, like Answer in one short line?",
+   "options": [
+    "user",
+    "assistant",
+    "system",
+    "rules"
+   ],
+   "answer": 2,
+   "explain": "The system message sets how the bot behaves. user is the person, assistant is the model, and rules is not a role."
+  },
+  {
+   "q": "Asha asks What time is dinner?, gets an answer, then asks And breakfast?. What must the second call send?",
+   "options": [
+    "The system message, the dinner question, the bot's answer and And breakfast?",
+    "Only And breakfast?",
+    "Only the system message and And breakfast?"
+   ],
+   "answer": 0,
+   "explain": "The model has no memory between calls. The earlier question and answer must be in the list, or And breakfast? has no meaning."
+  },
+  {
+   "q": "After a reply comes back, how should the program add it to the conversation?",
+   "options": [
+    "{\"role\": \"user\", \"content\": reply}",
+    "{\"role\": \"assistant\", \"content\": reply}",
+    "{\"role\": \"bot\", \"content\": reply}"
+   ],
+   "answer": 1,
+   "explain": "The model's words have role assistant. user would make it look like the student said it, and bot is not a role: the API refuses it."
+  },
+  {
+   "q": "A conversation has 1 system message and 5 questions with their 5 answers, and a 6th question comes. How many messages go in the next call?",
+   "options": [
+    "2",
+    "6",
+    "11",
+    "12"
+   ],
+   "answer": 3,
+   "explain": "1 system + 5 user + 5 assistant + the new user message = 12. The whole list is sent every time."
+  },
+  {
+   "q": "Why does a long chat cost more per call than a short one?",
+   "options": [
+    "The model gets slower each day",
+    "The whole history is sent, so every call has more tokens",
+    "The system message is charged twice",
+    "Long chats use a bigger model"
+   ],
+   "answer": 1,
+   "explain": "You pay for the tokens you send as well as the reply. Each call carries all earlier messages, so the input grows with the chat."
+  }
+ ]
+}
