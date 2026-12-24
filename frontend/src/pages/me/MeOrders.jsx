@@ -249,7 +249,7 @@ export function OrderDetail() {
             <MeCard as="section" tone={o.refund ? undefined : 'ok'} icon={o.refund ? <IcRefresh /> : <IcCheckCircle />} title={o.refund ? `Refunded ${inr(o.refund.amount)}` : o.label} label="Status">
               {o.refund
                 ? <span className="small muted">{o.refund.reason} · started {fmtDay(o.refund.at)} · reached your account {fmtDay(o.refund.done)} · ref {o.refund.ref}</span>
-                : <span className="small">{o.plan === 'diy' ? 'DIY tools unlocked for your account: AI rewrites, every template, PDF and Word download.' : o.plan === 'linkedin_pack' ? <>LinkedIn pack unlocked for your account. <Link to="/linkedin#pack">Open it</Link></> : 'Completed.'}</span>}
+                : <span className="small">{o.plan === 'diy' ? 'DIY tools unlocked for your account: AI rewrites, every template, PDF and Word download.' : o.plan === 'linkedin_pack' ? 'LinkedIn pack (no longer offered).' : 'Completed.'}</span>}
             </MeCard>
           )}
 

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test } from '@playwright/test';
 import { STATE, checkPage } from './common.mjs';
 
-const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/linkedin', '/for-companies', '/for-orgs', '/pricing', '/grievance', '/login', '/signup',
+const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/for-companies', '/for-orgs', '/pricing', '/grievance', '/login', '/signup',
   '/forgot-password', '/admin/login', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/company-terms', '/contact', '/blog', '/status',
   '/accessibility', '/partners', '/partner', '/recruiter', '/new-home', '/old-home'];
 // a detail page of each kind, found from its list page: [list, link pattern]
@@ -82,7 +82,7 @@ test('public › no WhatsApp payment text and pay buttons say Payments coming so
   test.setTimeout(180_000);
   const { expect } = await import('@playwright/test');
   const WA_PAY = /pay (on|via|through) whatsapp|buy on whatsapp|whatsapp pay/i;
-  for (const p of ['/', '/pricing', '/builder', '/linkedin', '/for-orgs', '/for-companies']) {
+  for (const p of ['/', '/pricing', '/builder', '/for-orgs', '/for-companies']) {
     await page.goto(p);
     await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
     const text = await page.locator('body').innerText();
@@ -98,7 +98,7 @@ test('public › no WhatsApp payment text and pay buttons say Payments coming so
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
   if (prices.visible === false) { // free for now (Admin > Settings > Pricing visible is off): no prices at all
     await expect(page.getByTestId('pricing-free')).toBeVisible({ timeout: 20_000 });
-    for (const p of ['/pricing', '/linkedin', '/for-orgs']) { // pages that showed prices (job cards elsewhere show salaries)
+    for (const p of ['/pricing', '/for-orgs']) { // pages that showed prices (job cards elsewhere show salaries)
       await page.goto(p);
       await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
       expect(await page.locator('main').innerText(), `${p} shows a price while prices are hidden`).not.toMatch(/₹\s?\d/);

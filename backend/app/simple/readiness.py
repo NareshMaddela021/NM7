@@ -41,7 +41,7 @@ WEIGHTS = {"resume": 20, "score": 25, "linkedin": 10, "interview": 15, "skills":
 PATHS = {
     "resume": "/builder",
     "score": "/me/ats",
-    "linkedin": "/linkedin",
+    "linkedin": "/me/profile",  # the LinkedIn link on the Job Profile (the /linkedin page left, 23 Dec 2026)
     "interview": "/me/interviews",  # PR D1: interview practice (was the ATS page)
     "skills": "/builder",
     "roles": "/me/auto-apply/v2",
