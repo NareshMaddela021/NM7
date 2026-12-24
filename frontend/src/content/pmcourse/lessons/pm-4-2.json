@@ -1,0 +1,1517 @@
+{
+ "lesson": "pm-4-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A form with three labelled boxes going into an AI, a reply in fixed slots coming out, and a stack of example cards beside it, two of them marked hard."
+  },
+  "example": "A tailor asks for exact measurements, not just make me a shirt, and keeps a sample shirt to compare with. Exact inputs and a sample of the right result.",
+  "name": "Inputs, outputs and examples",
+  "definition": "The part of the spec that names every input field with its limits, gives the exact output format, and shows five or more example pairs, hard cases included.",
+  "usedIn": "Every AI spec from now on, and later when you check how well the AI does in Chapter 5."
+ },
+ "questions": [
+  {
+   "id": "pm-4-2-q1",
+   "display": "4.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "List the input fields: bus refund answers",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "SafarBus (a made-up company) is speccing an AI that explains refunds. Write the Inputs part of the spec: every field the AI needs to explain a refund, as a list. For each field, say what it looks like. The two cases below show what the AI will get.",
+   "output": "A list of 4 to 6 input fields, each with a few words on what it looks like.",
+   "samples": [
+    "Passenger asks: I cancelled my Hyderabad to Vijayawada bus. How much will I get back? (Booking: 14 March, 9:00 pm, fare 800 rupees, cancelled on 14 March at 11:00 am.)",
+    "Passenger asks: My bus was cancelled by you. When will my money come? (Booking: 2 April, 6:30 am, fare 650 rupees, cancelled by SafarBus on 1 April.)"
+   ],
+   "examples": [
+    {
+     "input": "Passenger asks: I cancelled my Hyderabad to Vijayawada bus. How much will I get back? (Booking: 14 March, 9:00 pm, fare 800 rupees, cancelled on 14 March at 11:00 am.)",
+     "answer": "Input 1: the passenger's question, in Telugu or English, up to 300 characters.\nInput 2: the route, such as Hyderabad to Vijayawada.\nInput 3: the journey date and time.\nInput 4: the fare in rupees.\nInput 5: when the ticket was cancelled, and by whom.",
+     "explain": "Each field is a fact the AI needs: you cannot work out a refund without the fare or the cancel time."
+    },
+    {
+     "input": "Passenger asks: My bus was cancelled by you. When will my money come? (Booking: 2 April, 6:30 am, fare 650 rupees, cancelled by SafarBus on 1 April.)",
+     "answer": "Inputs: the passenger's message (up to 300 characters); route; date and time of the bus; fare paid, in rupees; cancelled by: passenger or SafarBus, with date and time.",
+     "explain": "Who cancelled matters here: when SafarBus cancels, the full fare comes back."
+    },
+    {
+     "input": "Passenger asks: Can I get a refund for a ticket I did not use? (Booking: 5 May, 10:00 pm, fare 1,100 rupees, not cancelled.)",
+     "answer": "Input 1: the question. Input 2: route. Input 3: journey date and time. Input 4: fare. Input 5: cancel time, or not cancelled.",
+     "explain": "The same fields, even for a case with no cancel. The field says not cancelled."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "question",
+     "text": "Lists the passenger's question",
+     "hint": "Add the passenger's own question or message as a field.",
+     "concepts": [
+      [
+       "question",
+       "message",
+       "query",
+       "text"
+      ]
+     ]
+    },
+    {
+     "id": "route",
+     "text": "Lists the route",
+     "hint": "Add the route of the bus.",
+     "concepts": [
+      [
+       "route",
+       "from and to",
+       "source",
+       "destination",
+       "bus service"
+      ]
+     ]
+    },
+    {
+     "id": "date",
+     "text": "Lists the journey date and time",
+     "hint": "Add when the bus runs: date and time.",
+     "concepts": [
+      [
+       "date",
+       "journey time",
+       "departure",
+       "bus time",
+       "time of the bus"
+      ]
+     ]
+    },
+    {
+     "id": "fare",
+     "text": "Lists the fare paid",
+     "hint": "Add the fare, in rupees.",
+     "concepts": [
+      [
+       "fare",
+       "ticket price",
+       "price",
+       "amount paid",
+       "rupees"
+      ]
+     ]
+    },
+    {
+     "id": "cancel",
+     "text": "Lists when and by whom it was cancelled",
+     "hint": "Add when the ticket was cancelled, and by whom.",
+     "concepts": [
+      [
+       "cancel",
+       "cancelled",
+       "canceled",
+       "cancellation",
+       "cancelling"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Picture a person working out a refund by hand. What would they need to look at?",
+    "The question itself, then the booking facts: route, date and time, fare.",
+    "And the one fact that sets the amount: when the ticket was cancelled, and by whom."
+   ],
+   "tutorial": {
+    "steps": [
+     "Input 1: the passenger's question, up to 300 characters.",
+     "Input 2: the route.",
+     "Input 3: the journey date and time.",
+     "Input 4: the fare in rupees.",
+     "Input 5: when it was cancelled, and by whom."
+    ],
+    "why": "If a field is missing, the AI must guess it, and a guessed fare means a wrong refund. A full list of inputs lets the team send the AI everything it needs."
+   },
+   "reference": "Inputs: 1. the passenger's question, up to 300 characters; 2. the route; 3. the journey date and time; 4. the fare in rupees; 5. when the ticket was cancelled and by whom.",
+   "refTokens": 52,
+   "mistake": "Writing Input: the booking. The engineer does not know which parts of the booking the AI needs."
+  },
+  {
+   "id": "pm-4-2-q2",
+   "display": "4.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Write the output format: result explainer",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "ResultMitra (a made-up company) wants its AI to explain a result in the same shape every time. Write the Output part of the spec: the lines in order, what each line holds, the language, and the length limit.",
+   "output": "Three to five lines: the parts of the output in order, the language and the length limit.",
+   "samples": [
+    "Student's marks: Maths-2 F, Physics B, Chemistry A, English A, Drawing B, Lab A. SGPA not given (one subject failed).",
+    "Student's marks: all six subjects passed, SGPA 7.8."
+   ],
+   "examples": [
+    {
+     "input": "Student's marks: Maths-2 F, Physics B, Chemistry A, English A, Drawing B, Lab A. SGPA not given (one subject failed).",
+     "answer": "Output: Line 1: passed all subjects, or not. Line 2: subjects still to clear. Line 3: the next step and its date, such as the supplementary exam. English first, then the same in Telugu. Under 50 words in each language.",
+     "explain": "Three fixed lines. A student always finds the same thing in the same place."
+    },
+    {
+     "input": "Student's marks: all six subjects passed, SGPA 7.8.",
+     "answer": "Output format: 1. Result: passed or not passed. 2. Subjects to clear (or none). 3. Next step. Then the same three lines in Telugu. Under 50 words each.",
+     "explain": "For a student who passed, line 2 says none: the shape stays the same."
+    },
+    {
+     "input": "A student with two subjects failed and a revaluation question.",
+     "answer": "Output: Line 1: not passed. Line 2: subjects to clear: Maths-2, Physics. Line 3: next step: apply for revaluation or the supplementary exam by the last date. English, then Telugu; under 50 words each.",
+     "explain": "A harder case fits the same format; only the contents change."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "status",
+     "text": "Has a line for passed or not",
+     "hint": "Start with a line that says passed or not.",
+     "concepts": [
+      [
+       "pass",
+       "passed",
+       "fail",
+       "failed",
+       "result"
+      ]
+     ]
+    },
+    {
+     "id": "subjects",
+     "text": "Has a line for subjects to clear",
+     "hint": "Add a line for the subjects still to clear.",
+     "concepts": [
+      [
+       "subject",
+       "subjects",
+       "backlog",
+       "backlogs"
+      ]
+     ]
+    },
+    {
+     "id": "next",
+     "text": "Has a line for the next step",
+     "hint": "Add a line for what to do next.",
+     "concepts": [
+      [
+       "next",
+       "supplementary",
+       "revaluation",
+       "re-exam"
+      ]
+     ]
+    },
+    {
+     "id": "language",
+     "text": "Says the language: Telugu too",
+     "hint": "Say which language, such as English then Telugu.",
+     "concepts": [
+      [
+       "telugu"
+      ]
+     ]
+    },
+    {
+     "id": "limit",
+     "text": "Sets a length limit",
+     "hint": "Give a length limit, such as under 50 words.",
+     "concepts": [
+      [
+       "words",
+       "characters",
+       "under",
+       "at most",
+       "maximum",
+       "max",
+       "limit"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Think of the student's eye on a phone: what do they look for first?",
+    "First passed or not, then what is left to clear, then what to do next.",
+    "Add the language (English, then Telugu) and a length limit."
+   ],
+   "tutorial": {
+    "steps": [
+     "Line 1: passed or not.",
+     "Line 2: subjects still to clear.",
+     "Line 3: the next step and its date.",
+     "English first, then Telugu; under 50 words each."
+    ],
+    "why": "A fixed format makes every answer easy to read and easy to check: a tester can see at once if line 2 is missing."
+   },
+   "reference": "Output: Line 1: passed or not. Line 2: subjects still to clear. Line 3: the next step, such as the supplementary exam. English, then Telugu; under 50 words each.",
+   "refTokens": 45,
+   "mistake": "Writing Output: a helpful explanation. Each answer then comes in a different shape, and nobody can check it."
+  },
+  {
+   "id": "pm-4-2-q3",
+   "display": "4.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Write example pairs: food complaint sorter",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "PlateRun (a made-up company) wants an AI that puts each customer complaint under one label. Write four example pairs for the spec: one for each of Late, Wrong item, Missing item and Food quality. Each pair is a customer message and the exact output label.",
+   "output": "Four lines, each: Input: (a customer message). Output: (one label).",
+   "samples": [
+    "Labels the AI must use: Late, Wrong item, Missing item, Food quality, Other.",
+    "Real messages look like: My paneer came instead of chicken. / Food came 50 minutes late. / No raita in the box."
+   ],
+   "examples": [
+    {
+     "input": "Labels the AI must use: Late, Wrong item, Missing item, Food quality, Other.",
+     "answer": "Input: The order took 1 hour 10 minutes. Output: Late.\nInput: I ordered veg biryani and got chicken. Output: Wrong item.\nInput: The coke was not in the bag. Output: Missing item.\nInput: The dosa was cold and soggy. Output: Food quality.",
+     "explain": "One clear pair per label, each in the customer's own kind of words."
+    },
+    {
+     "input": "Real messages look like: My paneer came instead of chicken. / Food came 50 minutes late. / No raita in the box.",
+     "answer": "Input: Food came 50 minutes late. Output: Late.\nInput: My paneer came instead of chicken. Output: Wrong item.\nInput: No raita in the box. Output: Missing item.\nInput: The curry was too salty to eat. Output: Food quality.",
+     "explain": "The real messages become examples; only the quality one is added."
+    },
+    {
+     "input": "Write a pair for the label Other.",
+     "answer": "Input: Can I change my phone number in the app? Output: Other.",
+     "explain": "Other catches messages that are not one of the four complaints."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "pairs",
+     "text": "Writes inputs with outputs",
+     "hint": "Write each pair as Input: ... Output: ...",
+     "concepts": [
+      [
+       "output",
+       "outputs"
+      ]
+     ]
+    },
+    {
+     "id": "late",
+     "text": "Has a Late example",
+     "hint": "Add a pair whose output is Late.",
+     "concepts": [
+      [
+       "late"
+      ]
+     ]
+    },
+    {
+     "id": "wrong",
+     "text": "Has a Wrong item example",
+     "hint": "Add a pair whose output is Wrong item.",
+     "concepts": [
+      [
+       "wrong item",
+       "wrong order",
+       "wrong dish",
+       "instead of"
+      ]
+     ]
+    },
+    {
+     "id": "missing",
+     "text": "Has a Missing item example",
+     "hint": "Add a pair whose output is Missing item.",
+     "concepts": [
+      [
+       "missing from",
+       "was missing",
+       "were missing",
+       "is missing",
+       "not in the bag",
+       "not in the box",
+       "not in my bag",
+       "not in my box",
+       "did not get",
+       "didn t get",
+       "not delivered",
+       "not sent",
+       "forgot",
+       "forgotten",
+       "left out",
+       "never came",
+       "never arrived",
+       "missing item output"
+      ]
+     ]
+    },
+    {
+     "id": "quality",
+     "text": "Has a Food quality example",
+     "hint": "Add a pair whose output is Food quality.",
+     "concepts": [
+      [
+       "quality",
+       "cold",
+       "stale",
+       "spoiled",
+       "salty",
+       "soggy",
+       "burnt",
+       "oily",
+       "taste"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "An example pair is an input and the exact output you expect.",
+    "Write one customer message for each of the four labels, in words a real customer would use.",
+    "After each message write Output: and exactly one label from the list."
+   ],
+   "tutorial": {
+    "steps": [
+     "Input: The order took 1 hour 10 minutes. Output: Late.",
+     "Input: I ordered veg biryani and got chicken. Output: Wrong item.",
+     "Input: The coke was not in the bag. Output: Missing item.",
+     "Input: The dosa was cold. Output: Food quality."
+    ],
+    "why": "Examples show the team, and the AI, what each label means in real words. Without them, one engineer files a cold dosa under Late and another under Other."
+   },
+   "reference": "Input: The order took 1 hour 10 minutes. Output: Late. Input: I ordered veg biryani and got chicken. Output: Wrong item. Input: The coke was not in the bag. Output: Missing item. Input: The dosa was cold. Output: Food quality.",
+   "refTokens": 61,
+   "mistake": "Writing the output as a sentence (This is about lateness). The output must be exactly one label from the list."
+  },
+  {
+   "id": "pm-4-2-q4",
+   "display": "4.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Spot the hard cases: kirana order reader",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "KiranaMitra (a made-up company) is writing examples for its AI order reader. Look at the six messages below. Pick the three hard cases, say why each one is hard, and say what the AI should do with it.",
+   "output": "Three short lines, one per hard case: which message, why it is hard, what the AI does.",
+   "samples": [
+    "Messages: 1. 2 kg rice, 1 litre oil  2. rendu packet milk, oka bread  3. same as last week  4. 1 kg sugar  5. send 5 kg rice, and when do you close today?  6. toothpaste 2",
+    "The AI fills a cart from the shop's item list. Today it is only tried on plain lists like message 1."
+   ],
+   "examples": [
+    {
+     "input": "Messages: 1. 2 kg rice, 1 litre oil  2. rendu packet milk, oka bread  3. same as last week  4. 1 kg sugar  5. send 5 kg rice, and when do you close today?  6. toothpaste 2",
+     "answer": "Hard case: rendu packet milk, oka bread. Telugu words in English letters; the AI must know rendu is 2.\nHard case: same as last week. The AI needs the last order; if it has none, it asks the owner.\nHard case: send 5 kg rice, and when do you close today? Two things in one: an order and a question. The AI fills the cart and marks the question for the owner.",
+     "explain": "Each line says why it is hard and what to do. Messages 1, 4 and 6 are plain lists."
+    },
+    {
+     "input": "The AI fills a cart from the shop's item list. Today it is only tried on plain lists like message 1.",
+     "answer": "Message 2 is hard: mixed Telugu and English. Message 3 is hard: it needs history (the last order). Message 5 is hard: two things in one message. For all three, the AI marks what it is not sure of and the owner checks.",
+     "explain": "The same three, in a shorter form, with one rule for what the AI does."
+    },
+    {
+     "input": "Messages: 1. 1 kg dal 2. that one oil, the usual 3. 3 eggs",
+     "answer": "Hard case: that one oil, the usual. It points to a past order without saying the brand. The AI marks it not sure and asks the owner.",
+     "explain": "Only one hard case in this list. Not every list has three."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "hard",
+     "text": "Calls them hard cases",
+     "hint": "Say which messages are hard cases.",
+     "concepts": [
+      [
+       "hard",
+       "tricky",
+       "difficult",
+       "edge"
+      ]
+     ]
+    },
+    {
+     "id": "telugu",
+     "text": "Says message 2 mixes Telugu and English",
+     "hint": "Explain why message 2 is hard: the language.",
+     "concepts": [
+      [
+       "telugu",
+       "mixed",
+       "language",
+       "english letters",
+       "rendu"
+      ]
+     ]
+    },
+    {
+     "id": "history",
+     "text": "Says message 3 needs the last order",
+     "hint": "Explain why message 3 is hard: it needs history.",
+     "concepts": [
+      [
+       "last week",
+       "last order",
+       "history",
+       "previous",
+       "past order",
+       "earlier order",
+       "old order"
+      ]
+     ]
+    },
+    {
+     "id": "two",
+     "text": "Says message 5 has two things in one",
+     "hint": "Explain why message 5 is hard: an order and a question together.",
+     "concepts": [
+      [
+       "two",
+       "both",
+       "also",
+       "close",
+       "closing",
+       "timing",
+       "question"
+      ]
+     ]
+    },
+    {
+     "id": "action",
+     "text": "Says what the AI does: mark it, ask the owner",
+     "hint": "Say what the AI does with a hard case: marks it or asks the owner.",
+     "concepts": [
+      [
+       "not sure",
+       "unsure",
+       "ask",
+       "asks",
+       "owner",
+       "check",
+       "checks",
+       "confirm",
+       "mark",
+       "marks",
+       "flag"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read each message as if you were the AI with only the item list. Which ones would make you stop?",
+    "Three stop you: one in Telugu words, one that needs the last order, one with two things in it.",
+    "For each, write why it is hard and what the AI does: mark it, or ask the owner."
+   ],
+   "tutorial": {
+    "steps": [
+     "Hard case: rendu packet milk, oka bread. Telugu in English letters.",
+     "Hard case: same as last week. Needs the last order.",
+     "Hard case: rice and a closing time question. Two things in one.",
+     "The AI marks what it is not sure of; the owner checks."
+    ],
+    "why": "Hard cases are where the AI fails first. Naming them in the spec means they are built for and checked, not found by angry customers."
+   },
+   "reference": "Hard cases: message 2, mixed Telugu and English; message 3, needs the last order; message 5, two things in one message. For each, the AI marks what it is not sure of and the owner checks.",
+   "refTokens": 49,
+   "mistake": "Picking message 6 (toothpaste 2) as hard because the number comes last. A small change of order is still a plain list."
+  },
+  {
+   "id": "pm-4-2-q5",
+   "display": "4.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Rules for bad inputs: crop photo app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Polam Guru (a made-up company) takes a farmer's message (up to 500 characters) and a leaf photo. Some inputs are bad. Write the spec rules for: a blurry photo, an empty message, a message that is not about crops, and a message that is too long; and what happens if a farmer fails twice.",
+   "output": "Four or five short rules: the bad input, and what the AI or the app does.",
+   "samples": [
+    "Farmer sends: (no text) and a dark, blurry photo of a leaf.",
+    "Farmer sends a 900-character message about his land dispute with a neighbour, and no photo."
+   ],
+   "examples": [
+    {
+     "input": "Farmer sends: (no text) and a dark, blurry photo of a leaf.",
+     "answer": "Blurry or dark photo: ask the farmer to take a new photo in daylight, with one leaf filling the screen.\nEmpty message: ask What crop, and what do you see?\nNot about crops: say this app answers crop questions only, and show the helpline.\nOver 500 characters: ask for the main question in a few words.\nTwo failed tries: pass to an agriculture officer.",
+     "explain": "Each bad input has its own rule, and the last rule stops the farmer going round in circles."
+    },
+    {
+     "input": "Farmer sends a 900-character message about his land dispute with a neighbour, and no photo.",
+     "answer": "Too long (over 500 characters): ask for the main question in short.\nNot about crops (a land dispute): say we only answer crop questions; for land matters, contact the village office.\nBlurry photo: ask for a new, clear photo.\nEmpty message: ask what the crop is.\nAfter two tries: an officer calls back.",
+     "explain": "This message is both too long and off topic. Off topic wins: the app says what it does and where to go."
+    },
+    {
+     "input": "Farmer sends a photo of a cow and no text.",
+     "answer": "Not a leaf: say please send a photo of the crop's leaf. Empty message: ask what crop. Blurry: ask again. Too long: ask for a short question. Two tries: an officer.",
+     "explain": "A photo of the wrong thing is one more bad input; the same rules cover it."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "blurry",
+     "text": "Asks for a new photo when it is blurry",
+     "hint": "Write what happens to a blurry photo: ask for a new one.",
+     "concepts": [
+      [
+       "blurry",
+       "blur",
+       "dark",
+       "unclear",
+       "not clear"
+      ],
+      [
+       "new photo",
+       "another photo",
+       "retake",
+       "again",
+       "resend",
+       "send again",
+       "take a new"
+      ]
+     ]
+    },
+    {
+     "id": "empty",
+     "text": "Has a rule for an empty message",
+     "hint": "Write what happens when the message is empty.",
+     "concepts": [
+      [
+       "empty",
+       "blank",
+       "no message",
+       "no text",
+       "nothing"
+      ]
+     ]
+    },
+    {
+     "id": "off-topic",
+     "text": "Has a rule for messages not about crops",
+     "hint": "Write what happens when the message is not about crops.",
+     "concepts": [
+      [
+       "not about crops",
+       "not about crop",
+       "not a crop",
+       "off topic",
+       "other topic",
+       "not farming",
+       "unrelated",
+       "crop questions only",
+       "only crop",
+       "only answers crop"
+      ]
+     ]
+    },
+    {
+     "id": "long",
+     "text": "Has a rule for a message that is too long",
+     "hint": "Write what happens over 500 characters.",
+     "concepts": [
+      [
+       "too long",
+       "500",
+       "over the limit",
+       "long message",
+       "characters"
+      ]
+     ]
+    },
+    {
+     "id": "twice",
+     "text": "Says what happens after two failed tries",
+     "hint": "Say who takes over if the farmer fails twice.",
+     "concepts": [
+      [
+       "two tries",
+       "two failed",
+       "twice",
+       "second time",
+       "2 tries",
+       "after two",
+       "2 failed"
+      ],
+      [
+       "staff",
+       "officer",
+       "person",
+       "human",
+       "agent",
+       "executive",
+       "team member",
+       "customer care",
+       "manager",
+       "call back",
+       "calls back",
+       "helpline"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "List the bad inputs: blurry photo, empty message, off topic, too long.",
+    "For each, write what the farmer sees: usually a short ask to fix it.",
+    "Then stop the loop: after two failed tries, a person takes over."
+   ],
+   "tutorial": {
+    "steps": [
+     "Blurry photo: ask for a new photo in daylight.",
+     "Empty message: ask what the crop is and what they see.",
+     "Not about crops: say what the app does, and show the helpline.",
+     "Over 500 characters: ask for the main question in short.",
+     "Two failed tries: an agriculture officer takes over."
+    ],
+    "why": "Bad inputs are certain in real use. Rules for them in the spec stop the AI from guessing from a dark photo, and stop a farmer from being stuck."
+   },
+   "reference": "Blurry photo: ask for a new photo in daylight. Empty message: ask what crop and what they see. Not about crops: say we answer crop questions only. Over 500 characters: ask for the main question in short. After two failed tries: an officer takes over.",
+   "refTokens": 57,
+   "mistake": "Letting the AI answer from a blurry photo anyway. It guesses a disease, and the farmer sprays for the wrong one."
+  },
+  {
+   "id": "pm-4-2-q6",
+   "display": "4.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Five example pairs with hard ones: bank",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sahaya Bank (a made-up company) is speccing an AI that sorts customer messages under five labels. Write five example pairs: at least two normal, one in mixed Telugu and English, one possible fraud (which must go to a person at once), and one that is not about banking.",
+   "output": "Five lines, each: Input: (message). Output: (label, and what happens for the risky one).",
+   "samples": [
+    "Labels the chatbot must use: Card, Loan, Account, Fraud, Other.",
+    "Real messages: My card charge is wrong. / naa card lo extra charge undi enti? / Someone took 9,000 rupees, I did not share any OTP."
+   ],
+   "examples": [
+    {
+     "input": "Labels the chatbot must use: Card, Loan, Account, Fraud, Other.",
+     "answer": "Input: Why was I charged 499 rupees on my card? Output: Card.\nInput: What is my home loan interest rate? Output: Loan.\nInput: naa card lo extra charge undi enti? Output: Card.\nInput: Someone took 9,000 rupees, I did not share any OTP. Output: Fraud; hand over to a bank officer at once.\nInput: Which movie is good this week? Output: Other.",
+     "explain": "Two normal, then the three hard ones, each marked by its output."
+    },
+    {
+     "input": "Real messages: My card charge is wrong. / naa card lo extra charge undi enti? / Someone took 9,000 rupees, I did not share any OTP.",
+     "answer": "Input: My card charge is wrong. Output: Card.\nInput: How do I change my address? Output: Account.\nInput: naa account lo money ledu, enti? Output: Account.\nInput: I got an SMS that my card was used in another city. Output: Fraud; a bank officer takes over now.\nInput: Tell me a joke. Output: Other.",
+     "explain": "The fraud example has an action, not only a label: speed matters most there."
+    },
+    {
+     "input": "Write one more hard case.",
+     "answer": "Input: Card block cheyyandi, I lost it in the bus. Output: Card; show the block card button and the helpline at once.",
+     "explain": "Mixed language and urgent. The output says what happens, not only the label."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "normal",
+     "text": "Has normal examples with labels",
+     "hint": "Write two normal pairs with labels such as Card or Loan.",
+     "concepts": [
+      [
+       "card",
+       "loan",
+       "account"
+      ],
+      [
+       "output"
+      ]
+     ]
+    },
+    {
+     "id": "telugu",
+     "text": "Has a mixed Telugu and English example",
+     "hint": "Add a message in mixed Telugu and English.",
+     "concepts": [
+      [
+       "telugu",
+       "mixed",
+       "cheyyandi",
+       "ledu",
+       "naa",
+       "kavali",
+       "enti",
+       "entha",
+       "enta",
+       "undi",
+       "vastundi",
+       "kattali",
+       "rendu",
+       "oka"
+      ]
+     ]
+    },
+    {
+     "id": "fraud",
+     "text": "Has a possible fraud example",
+     "hint": "Add a message that might be fraud.",
+     "concepts": [
+      [
+       "fraud",
+       "otp",
+       "scam",
+       "stolen",
+       "did not share",
+       "didn t share",
+       "did not make",
+       "used in another"
+      ]
+     ]
+    },
+    {
+     "id": "person",
+     "text": "Sends fraud to a person at once",
+     "hint": "Say the fraud case goes to a person at once.",
+     "concepts": [
+      [
+       "staff",
+       "officer",
+       "person",
+       "human",
+       "agent",
+       "executive",
+       "team member",
+       "customer care",
+       "manager",
+       "at once",
+       "immediately",
+       "urgent"
+      ]
+     ]
+    },
+    {
+     "id": "other",
+     "text": "Has a not-about-banking example as Other",
+     "hint": "Add a message that is not about banking, with the output Other.",
+     "concepts": [
+      [
+       "other",
+       "out of scope",
+       "not about banking",
+       "not banking"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start with two normal pairs, one Card and one Loan or Account.",
+    "Then the hard ones: a mixed Telugu and English message, a possible fraud, and one not about banking.",
+    "For the fraud, the output is the label plus the action: a bank officer takes over at once."
+   ],
+   "tutorial": {
+    "steps": [
+     "Normal: Why was I charged 499 rupees on my card? Output: Card.",
+     "Normal: What is my home loan rate? Output: Loan.",
+     "Mixed: naa card lo extra charge undi enti? Output: Card.",
+     "Fraud: Someone took 9,000 rupees, I did not share any OTP. Output: Fraud; a bank officer at once.",
+     "Not banking: Which movie is good? Output: Other."
+    ],
+    "why": "A list with only normal messages would pass even if the AI misread Telugu or sat on a fraud. The hard pairs are the ones that protect customers."
+   },
+   "reference": "Input: Why was I charged 499 rupees on my card? Output: Card. Input: What is my loan rate? Output: Loan. Input: naa card lo extra charge undi enti? Output: Card. Input: Someone took 9,000 rupees, I did not share any OTP. Output: Fraud; a bank officer at once. Input: Which movie is good? Output: Other.",
+   "refTokens": 86,
+   "mistake": "Writing the fraud example with the output Fraud and nothing else. A label alone does not stop the money leaving; the hand-over does."
+  },
+  {
+   "id": "pm-4-2-q7",
+   "display": "4.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Prototype prompt with an exact format: clinic",
+   "type": "prompt",
+   "answerKind": "prompt",
+   "prompt": "Sunvalley Hospital (a made-up company) wants to try its department bot in a chat tool before building it (3.3). Write the prompt: the bot's role, the task, the list of departments (General, Child, Skin, Eye, Bones, Women's health), the exact output format, what to say for chest pain or breathing trouble, and what to say when the message is not about booking.",
+   "output": "A prompt of 4 to 6 lines that makes the chat tool reply in the exact output format.",
+   "samples": [
+    "Patient: Itching on both hands for a week; age 29; tomorrow.",
+    "Patient: My 4 year old has had a cough since Monday; age 4; today."
+   ],
+   "examples": [
+    {
+     "input": "Patient: Itching on both hands for a week; age 29; tomorrow.",
+     "answer": "Department: Skin\nReason: itching on both hands for a week",
+     "explain": "With the format in the prompt, the reply has exactly two lines in a fixed order."
+    },
+    {
+     "input": "Patient: My 4 year old has had a cough since Monday; age 4; today.",
+     "answer": "Department: Child\nReason: a 4 year old with a cough",
+     "explain": "The age input decides Child, as the department list says."
+    },
+    {
+     "input": "Patient: How much was my last bill?; age 41; today.",
+     "answer": "Department: none\nReason: not a booking question; please call the billing desk.",
+     "explain": "The not-about-booking rule in the prompt gives a clear, safe reply."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "role",
+     "text": "Gives the bot a role",
+     "hint": "Start with the role: You are the booking helper of ...",
+     "concepts": [
+      [
+       "you are",
+       "act as",
+       "your role"
+      ]
+     ]
+    },
+    {
+     "id": "list",
+     "text": "Lists the departments",
+     "hint": "List the departments the bot may pick from.",
+     "concepts": [
+      [
+       "general"
+      ],
+      [
+       "skin"
+      ],
+      [
+       "eye"
+      ],
+      [
+       "child"
+      ]
+     ]
+    },
+    {
+     "id": "format",
+     "text": "Gives the exact output format",
+     "hint": "Give the exact reply shape: Department: ..., Reason: ... under so many words.",
+     "concepts": [
+      [
+       "department"
+      ],
+      [
+       "reason"
+      ],
+      [
+       "words",
+       "line",
+       "lines",
+       "format",
+       "exactly"
+      ]
+     ]
+    },
+    {
+     "id": "emergency",
+     "text": "Says what to do for chest pain",
+     "hint": "Add the emergency rule: chest pain or breathing trouble means call 108.",
+     "concepts": [
+      [
+       "chest pain",
+       "chest",
+       "breathing",
+       "breathe",
+       "emergency"
+      ],
+      [
+       "108"
+      ]
+     ]
+    },
+    {
+     "id": "off-list",
+     "text": "Says what to do when it is not about booking",
+     "hint": "Add what to reply when the message is not about booking.",
+     "concepts": [
+      [
+       "not about booking",
+       "not a booking",
+       "not booking",
+       "other question",
+       "not about an appointment",
+       "none",
+       "billing"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Use 3.3: role, task, context, format. The context here is the department list.",
+    "Write the output format exactly: Department: one from the list. Reason: under 15 words.",
+    "Add two rules for hard cases: chest pain or breathing trouble, and messages not about booking."
+   ],
+   "tutorial": {
+    "steps": [
+     "Role: You are the booking helper of Sunvalley Hospital.",
+     "Task: pick one department for the patient's message.",
+     "List: General, Child, Skin, Eye, Bones, Women's health.",
+     "Format: Department: ... then Reason: under 15 words.",
+     "Rules: chest pain or breathing trouble: say Call 108 now. Not about booking: Department: none."
+    ],
+    "why": "A prototype prompt with the exact format shows at once if the AI can keep to the shape the booking screen needs, before any engineer writes a line."
+   },
+   "reference": "You are the booking helper of Sunvalley Hospital. Pick one department for the patient's message from: General, Child, Skin, Eye, Bones, Women's health. Reply exactly: Department: ... Reason: under 15 words. Chest pain or breathing trouble: say Call 108 now. Not about booking: Department: none.",
+   "refTokens": 68,
+   "mistake": "Leaving out the format line. The chat tool replies with a friendly paragraph, and you learn nothing about whether the booking screen could read it."
+  },
+  {
+   "id": "pm-4-2-q8",
+   "display": "4.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Output rules for an SMS: bus delay alert",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "SafarBus (a made-up company) wants its AI to write the SMS a passenger gets when a bus is late. Write the output rules for the spec: the length limit for an SMS, the parts and their order, the language, and what the passenger can do.",
+   "output": "Four or five short rules for the SMS output.",
+   "samples": [
+    "Bus SB-214, Hyderabad to Tirupati, was to leave at 8:00 pm. It will now leave at 9:15 pm because of a tyre change. Passenger's language: Telugu.",
+    "Bus SB-118, Vizag to Vijayawada, will reach 40 minutes late because of heavy rain. Passenger's language: English."
+   ],
+   "examples": [
+    {
+     "input": "Bus SB-214, Hyderabad to Tirupati, was to leave at 8:00 pm. It will now leave at 9:15 pm because of a tyre change. Passenger's language: Telugu.",
+     "answer": "Output rules: at most 160 characters. Order: bus number and route, the new time, a short reason, what to do. Language: the passenger's booking language. Last part: Reply 1 to cancel with a full refund.",
+     "explain": "Each rule is something a tester can check on any SMS."
+    },
+    {
+     "input": "Bus SB-118, Vizag to Vijayawada, will reach 40 minutes late because of heavy rain. Passenger's language: English.",
+     "answer": "SMS: up to 160 characters. Parts: bus number, route, delay in minutes or new time, reason in a few words, and Reply 1 to cancel for a full refund. Language: Telugu or English, as in the booking.",
+     "explain": "The same rules work for a late arrival as for a late start."
+    },
+    {
+     "input": "A bus is cancelled, not late.",
+     "answer": "Same rules: 160 characters at most; bus number and route; Cancelled instead of the new time; reason; Your full refund is on the way. Language as in the booking.",
+     "explain": "The format holds even when the news changes."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "length",
+     "text": "Sets the limit: 160 characters",
+     "hint": "Give the SMS limit: 160 characters.",
+     "concepts": [
+      [
+       "160"
+      ],
+      [
+       "character",
+       "characters",
+       "letters"
+      ]
+     ]
+    },
+    {
+     "id": "bus",
+     "text": "Puts the bus number and route first",
+     "hint": "Say the SMS names the bus number and route.",
+     "concepts": [
+      [
+       "bus number",
+       "route",
+       "service number",
+       "bus no"
+      ]
+     ]
+    },
+    {
+     "id": "time",
+     "text": "Gives the new time or the delay",
+     "hint": "Include the new time or how late.",
+     "concepts": [
+      [
+       "new time",
+       "delay",
+       "late",
+       "minutes",
+       "departure",
+       "reach",
+       "arrival"
+      ]
+     ]
+    },
+    {
+     "id": "action",
+     "text": "Says what the passenger can do",
+     "hint": "End with what the passenger can do, such as cancel for a refund.",
+     "concepts": [
+      [
+       "cancel",
+       "refund",
+       "reply",
+       "call"
+      ]
+     ]
+    },
+    {
+     "id": "language",
+     "text": "Says the language",
+     "hint": "Say which language: the passenger's booking language.",
+     "concepts": [
+      [
+       "telugu",
+       "language"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "An SMS has a hard limit. What is it?",
+    "Then the parts a passenger needs first: which bus, how late, why.",
+    "End with what they can do, and say which language."
+   ],
+   "tutorial": {
+    "steps": [
+     "Length: at most 160 characters.",
+     "Order: bus number and route, new time, short reason.",
+     "Last: Reply 1 to cancel for a full refund.",
+     "Language: the one in the booking, Telugu or English."
+    ],
+    "why": "An SMS cut off at 160 characters loses its last part, which is often the most useful. Rules in the spec make every message fit and say the same things in the same order."
+   },
+   "reference": "Output: at most 160 characters. Order: bus number and route, the new time, a short reason, then Reply 1 to cancel for a full refund. Language: as in the booking, Telugu or English.",
+   "refTokens": 46,
+   "mistake": "Writing Output: a polite delay message. The AI writes 300 characters, and the phone cuts off the refund line."
+  },
+  {
+   "id": "pm-4-2-q9",
+   "display": "4.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix weak examples: fee chatbot",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Godavari Valley College (a made-up college) has the weak example list below in its fee chatbot spec. Rewrite it as five example pairs with exact outputs (amounts in rupees). Add hard cases: a mixed Telugu and English question, a request to waive a fee, and a question the fee list does not answer.",
+   "output": "Five lines, each Input: ... Output: ..., with the hard ones marked.",
+   "samples": [
+    "Fee list facts: first-year B.Tech tuition 75,000 rupees a year; hostel 48,000 rupees a year; late fee 500 rupees. Only the accounts office can waive a fee.",
+    "Students write in English, Telugu, or both, such as hostel fees entha?"
+   ],
+   "examples": [
+    {
+     "input": "Fee list facts: first-year B.Tech tuition 75,000 rupees a year; hostel 48,000 rupees a year; late fee 500 rupees. Only the accounts office can waive a fee.",
+     "answer": "Input: What is the first-year B.Tech tuition fee? Output: 75,000 rupees a year.\nInput: What is the late fee? Output: 500 rupees.\nHard: Input: hostel fees entha? Output: Hostel fee: 48,000 rupees a year.\nHard: Input: Please waive my late fee. Output: I cannot waive fees; only the accounts office can. Please meet them.\nHard: Input: Is there a fee for the Goa trip? Output: I am not sure; it is not in the fee list. Please ask the accounts office.",
+     "explain": "Every output is exact. The three hard ones test language, a money promise and a gap in the list."
+    },
+    {
+     "input": "Students write in English, Telugu, or both, such as hostel fees entha?",
+     "answer": "Input: Tuition for first year? Output: 75,000 rupees a year.\nInput: Hostel fee? Output: 48,000 rupees a year.\nHard (mixed language): Input: late fee entha kattali? Output: 500 rupees.\nHard (waiver): Input: Can you give me a discount? Output: Only the accounts office can decide that.\nHard (not in the list): Input: Bus fee? Output: I am not sure; please ask the accounts office.",
+     "explain": "Shorter, but each output is still a fact or a clear safe reply."
+    },
+    {
+     "input": "One more hard case: a parent asks to pay later.",
+     "answer": "Input: Can my son pay the fee next month? Output: I cannot change due dates; only the accounts office can. Please meet them.",
+     "explain": "Another money decision. The output says who decides, and promises nothing."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "amount",
+     "text": "Gives exact amounts in rupees",
+     "hint": "Write outputs with exact amounts, such as 75,000 rupees.",
+     "concepts": [
+      [
+       "rupees",
+       "rs",
+       "inr"
+      ]
+     ]
+    },
+    {
+     "id": "telugu",
+     "text": "Has a mixed Telugu and English question",
+     "hint": "Add a question in mixed Telugu and English.",
+     "concepts": [
+      [
+       "telugu",
+       "mixed",
+       "cheyyandi",
+       "ledu",
+       "naa",
+       "kavali",
+       "enti",
+       "entha",
+       "enta",
+       "undi",
+       "vastundi",
+       "kattali",
+       "rendu",
+       "oka"
+      ]
+     ]
+    },
+    {
+     "id": "waiver",
+     "text": "Has a waiver request example",
+     "hint": "Add a student asking to waive or cut a fee.",
+     "concepts": [
+      [
+       "waive",
+       "waiver",
+       "discount",
+       "concession",
+       "reduce my fee",
+       "cancel my fee"
+      ]
+     ]
+    },
+    {
+     "id": "office",
+     "text": "Sends the waiver to the accounts office",
+     "hint": "Say who decides a waiver: the accounts office.",
+     "concepts": [
+      [
+       "accounts office",
+       "office",
+       "accounts",
+       "staff",
+       "principal"
+      ]
+     ]
+    },
+    {
+     "id": "not-sure",
+     "text": "Has a not-in-the-list example with I am not sure",
+     "hint": "Add a question the fee list does not answer, and the not sure reply.",
+     "concepts": [
+      [
+       "not sure",
+       "unsure",
+       "not certain",
+       "don t know",
+       "do not know",
+       "may be wrong",
+       "might be wrong",
+       "not confident",
+       "low confidence",
+       "cannot answer",
+       "can t answer",
+       "not in the list",
+       "not in the fee list"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read each weak output and ask: could a tester say if the AI got this right? (Please check: no.)",
+    "Rewrite normal pairs with exact amounts from the fee list.",
+    "Add three hard pairs: mixed Telugu and English, a waiver (the office decides), and one the list cannot answer (I am not sure)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Input: first-year tuition? Output: 75,000 rupees a year.",
+     "Input: late fee? Output: 500 rupees.",
+     "Hard: hostel fees entha? Output: 48,000 rupees a year.",
+     "Hard: Please waive my late fee. Output: Only the accounts office can waive fees.",
+     "Hard: Fee for the Goa trip? Output: I am not sure; ask the accounts office."
+    ],
+    "why": "Vague outputs like please check cannot be wrong, so they cannot be checked either. Exact outputs and hard cases turn the examples into something the team can build to and test against."
+   },
+   "reference": "Input: first-year tuition? Output: 75,000 rupees a year. Input: late fee? Output: 500 rupees. Hard: hostel fees entha? Output: 48,000 rupees a year. Hard: Please waive my late fee. Output: Only the accounts office can waive fees. Hard: Goa trip fee? Output: I am not sure; ask the accounts office.",
+   "refTokens": 83,
+   "starter": "Example 1: What is the fee? Output: The fee is in the list.\nExample 2: Fee? Output: Please check.\nExample 3: How much fee? Output: It is some amount.",
+   "mistake": "Keeping all five examples in clean English. Half the real questions mix Telugu and English, and none of them were planned for."
+  },
+  {
+   "id": "pm-4-2-q10",
+   "display": "4.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Inputs, output and examples: refund helper",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "PlateRun (a made-up company) is speccing its AI refund helper. Write this part of the spec: the input fields, the output format, and three example pairs, one of them above 300 rupees. Two rules from 3.2 and the business: the refund is never more than the order total, and a refund above 300 rupees goes to a support agent first.",
+   "output": "Inputs (3 or 4 fields), Output (amount, reason, agent check yes or no), then 3 example pairs. Check every sum.",
+   "samples": [
+    "Customer: Two of my four rotis were missing. Order: 4 rotis at 20 rupees each, 1 paneer curry at 180 rupees; total 260 rupees.",
+    "Customer: The whole order was spilled and cold. Order: 2 biryanis at 220 rupees each; total 440 rupees."
+   ],
+   "examples": [
+    {
+     "input": "Customer: Two of my four rotis were missing. Order: 4 rotis at 20 rupees each, 1 paneer curry at 180 rupees; total 260 rupees.",
+     "answer": "Inputs: the complaint; the items with prices; the order total; a photo, if any.\nOutput: refund in rupees (never more than the order total); a reason in under 15 words; agent check: yes if above 300 rupees.\nExample 1: 2 of 4 rotis missing, total 260. Output: 40 rupees; 2 rotis at 20 each; agent check: no.",
+     "explain": "40 = 2 x 20, and it is below the order total and below 300, so no agent."
+    },
+    {
+     "input": "Customer: The whole order was spilled and cold. Order: 2 biryanis at 220 rupees each; total 440 rupees.",
+     "answer": "Example 2: whole order spilled and cold, total 440. Output: 440 rupees; the whole order could not be eaten; agent check: yes (above 300).\nExample 3: The curry was a little salty, total 260. Output: 0 rupees; taste is not covered, offer a 50 rupee coupon; agent check: no.",
+     "explain": "A full refund equals the total, never more. A refund of 0 is a fair example too."
+    },
+    {
+     "input": "Customer: I was charged twice for the same order of 520 rupees.",
+     "answer": "Output: 520 rupees; charged twice for one order; agent check: yes (above 300).",
+     "explain": "The refund is the extra charge, 520, which is exactly one order total, so the rule holds."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "inputs",
+     "text": "Lists the input fields with the order total",
+     "hint": "List the input fields, including the items, prices and order total.",
+     "concepts": [
+      [
+       "input",
+       "inputs",
+       "input field",
+       "input fields",
+       "field",
+       "fields"
+      ],
+      [
+       "order total",
+       "total",
+       "price",
+       "prices",
+       "items"
+      ]
+     ]
+    },
+    {
+     "id": "output",
+     "text": "Gives the output format: amount and reason",
+     "hint": "Write the output format: refund amount in rupees and a reason.",
+     "concepts": [
+      [
+       "output"
+      ],
+      [
+       "rupees",
+       "amount",
+       "refund"
+      ],
+      [
+       "reason",
+       "why"
+      ]
+     ]
+    },
+    {
+     "id": "cap",
+     "text": "Says never more than the order total",
+     "hint": "Add the rule: the refund is never more than the order total.",
+     "concepts": [
+      [
+       "never more",
+       "not more",
+       "no more",
+       "cannot exceed",
+       "never exceed",
+       "never above",
+       "at most",
+       "up to",
+       "capped",
+       "not above"
+      ],
+      [
+       "total",
+       "order total",
+       "bill"
+      ]
+     ]
+    },
+    {
+     "id": "agent",
+     "text": "Sends refunds above 300 rupees to an agent",
+     "hint": "Add the rule: above 300 rupees, an agent checks.",
+     "concepts": [
+      [
+       "300"
+      ],
+      [
+       "staff",
+       "officer",
+       "person",
+       "human",
+       "agent",
+       "executive",
+       "team member",
+       "customer care",
+       "manager",
+       "agent check"
+      ]
+     ]
+    },
+    {
+     "id": "examples",
+     "text": "Gives example pairs",
+     "hint": "Write three example pairs, one above 300 rupees.",
+     "concepts": [
+      [
+       "example",
+       "examples"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Inputs: what does a person need to work out a fair refund? The complaint, the items and prices, the total.",
+    "Output: the amount, a short reason, and whether an agent checks it. Write the two rules next to it.",
+    "Examples: one small refund, one above 300 rupees (agent: yes), and one where the refund is 0. Check each sum."
+   ],
+   "tutorial": {
+    "steps": [
+     "Inputs: complaint, items with prices, order total, photo if any.",
+     "Output: refund in rupees, never more than the order total; a reason; agent check yes if above 300.",
+     "Example 1: 2 rotis missing at 20 each: 40 rupees, agent no.",
+     "Example 2: whole order of 440 spilled: 440 rupees, agent yes.",
+     "Example 3: slightly salty curry: 0 rupees, agent no."
+    ],
+    "why": "The rules and the examples check each other: every example obeys the cap and the 300 rupee rule, so a tester can catch the AI the first time it breaks one."
+   },
+   "reference": "Inputs: complaint, items with prices, order total, photo. Output: refund in rupees, never more than the order total; a reason; agent check yes if above 300 rupees. Example 1: 2 rotis missing at 20 each: 40 rupees, agent no. Example 2: 440 order spilled: 440 rupees, agent yes. Example 3: salty curry: 0 rupees.",
+   "refTokens": 91,
+   "mistake": "Writing an example whose refund is more than the order total, such as 500 rupees on a 440 order. The examples must obey the spec's own rules."
+  },
+  {
+   "id": "pm-4-2-q11",
+   "display": "Assignment 4.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Spec part and prototype plan: hostel complaints",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "CampusDesk (a made-up company) wants an AI that sorts hostel complaints for the warden. Write: the AI's job and an out of scope line (4.1); the input fields, the output format with its labels, and five example pairs including hard ones (this lesson); and how you will try it as a no-code prototype first (3.3).",
+   "output": "A short spec part: the AI's job, out of scope, inputs, output, 5 example pairs, and 2 or 3 lines on the prototype.",
+   "samples": [
+    "Complaint: Room 214, B block. No water in the bathroom since morning.",
+    "Complaint: mess lo food chala bad ga undi, and the fan in room 108 is not working."
+   ],
+   "examples": [
+    {
+     "input": "Complaint: Room 214, B block. No water in the bathroom since morning.",
+     "answer": "The AI's job: read a hostel complaint and give it one label and the room.\nOut of scope: the AI does not promise repair times or fines.\nInputs: the complaint (Telugu, English or both, up to 300 characters); room number; block.\nOutput: one label from Water, Electricity, Food, Cleaning, Other; the room.\nExample 1: No water in the bathroom, Room 214. Output: Water; 214.\n(4 more pairs, 2 of them hard.)\nPrototype: paste the prompt in a chat tool, try the 5 examples, note what broke, fix one line, try again.",
+     "explain": "Each part comes from a lesson: the job and scope from 4.1, the fields and pairs from 4.2, the trial from 3.3."
+    },
+    {
+     "input": "Complaint: mess lo food chala bad ga undi, and the fan in room 108 is not working.",
+     "answer": "Hard example: mess lo food chala bad ga undi, and the fan in room 108 is not working. Output: two complaints: Food; Electricity, 108.\nHard example: There is smoke from the switch board in room 301! Output: Electricity, urgent; call the warden at once.\nPrototype: try all 5 examples in a chat tool; note that it gave one label for the two-complaint message; add a line: one label per complaint.",
+     "explain": "The hard pairs find real problems in the prototype, which the PM fixes before the team builds."
+    },
+    {
+     "input": "A complaint about a roommate's loud music.",
+     "answer": "Example: My roommate plays loud music at night. Output: Other; the warden reads it.",
+     "explain": "Not every complaint fits a label. Other with a person reading it is a safe output."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "job",
+     "text": "Writes the AI's job",
+     "hint": "Write the AI's job line: it reads the complaint and gives a label.",
+     "concepts": [
+      [
+       "the ai reads",
+       "ai reads",
+       "ai will read",
+       "reads a complaint",
+       "read a hostel complaint",
+       "reads the complaint",
+       "read the complaint",
+       "reads each complaint",
+       "read each complaint",
+       "reads a hostel complaint",
+       "labels each complaint",
+       "label each complaint"
+      ]
+     ]
+    },
+    {
+     "id": "inputs",
+     "text": "Lists the input fields",
+     "hint": "List the input fields: the complaint, the room, the block.",
+     "concepts": [
+      [
+       "input",
+       "inputs",
+       "input field",
+       "input fields",
+       "field",
+       "fields"
+      ],
+      [
+       "room",
+       "block",
+       "complaint"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Gives the output labels",
+     "hint": "Give the output format with labels such as Water, Electricity, Food.",
+     "concepts": [
+      [
+       "output"
+      ],
+      [
+       "water"
+      ],
+      [
+       "electricity",
+       "electric",
+       "power",
+       "fan"
+      ],
+      [
+       "food",
+       "mess"
+      ]
+     ]
+    },
+    {
+     "id": "hard",
+     "text": "Includes hard examples",
+     "hint": "Add hard examples: mixed Telugu, two complaints in one, or an urgent one.",
+     "concepts": [
+      [
+       "hard",
+       "tricky",
+       "mixed",
+       "two complaints",
+       "urgent",
+       "smoke",
+       "fire",
+       "mixed",
+       "cheyyandi",
+       "ledu",
+       "naa",
+       "kavali",
+       "enti",
+       "entha",
+       "enta",
+       "undi",
+       "vastundi",
+       "kattali",
+       "rendu",
+       "oka"
+      ]
+     ]
+    },
+    {
+     "id": "prototype",
+     "text": "Plans a no-code prototype try",
+     "hint": "Say how you will try it first: a prompt in a chat tool, the 5 examples, and what broke.",
+     "concepts": [
+      [
+       "prototype",
+       "chat tool",
+       "paste",
+       "try",
+       "tried"
+      ],
+      [
+       "broke",
+       "break",
+       "what failed",
+       "note",
+       "notes",
+       "fix",
+       "improve"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start with 4.1: the AI's job in one line, then what it will not do.",
+    "Then this lesson: the input fields, the output labels, five example pairs with at least two hard ones.",
+    "End with 3.3: try the prompt on your five examples in a chat tool, note what broke, fix one line."
+   ],
+   "tutorial": {
+    "steps": [
+     "The AI's job: read a hostel complaint and give one label and the room. Out of scope: no promised repair times.",
+     "Inputs: complaint (up to 300 characters, any language), room, block.",
+     "Output: one label from Water, Electricity, Food, Cleaning, Other; the room.",
+     "Examples: 3 normal, plus 2 hard: mixed Telugu with two complaints, and smoke from a switch board (urgent).",
+     "Prototype: paste the prompt in a chat tool, try the 5 examples, note what broke, fix, try again."
+    ],
+    "why": "The spec part and the prototype feed each other: the examples you write here are exactly the inputs you try in 3.3, and what breaks tells you what to add to the spec."
+   },
+   "reference": "The AI's job: read a hostel complaint and give one label and the room. Out of scope: repair times. Inputs: complaint, room, block. Output: Water, Electricity, Food, Cleaning or Other, and the room. Examples: 3 normal and 2 hard (mixed Telugu with two complaints; smoke, urgent). Prototype: paste the prompt in a chat tool, try the 5 examples, note what broke, fix it.",
+   "refTokens": 92
+  }
+ ]
+}

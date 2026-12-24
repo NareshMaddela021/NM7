@@ -1,0 +1,479 @@
+{
+ "id": "pm-6-3",
+ "course": "pm",
+ "chapter": 6,
+ "n": 3,
+ "title": "SQL questions a PM asks",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student turns a business question into a simple SQL query (SELECT, FROM, WHERE, COUNT, GROUP BY, ORDER BY), reads a query back in plain words, and checks it answers the question.",
+ "words": [
+  {
+   "te": "పట్టిక",
+   "en": "table",
+   "meaning": "Data kept in rows and columns: one row per chat, order or booking."
+  },
+  {
+   "te": "డేటాను ప్రశ్నించే భాష",
+   "en": "SQL",
+   "meaning": "A short language for asking a table questions, such as how many chats failed last week."
+  },
+  {
+   "te": "ఏవి కావాలి, ఏ పట్టిక నుంచి",
+   "en": "SELECT and FROM",
+   "meaning": "SELECT says which columns or counts you want; FROM says which table."
+  },
+  {
+   "te": "షరతు",
+   "en": "WHERE",
+   "meaning": "Keeps only the rows that match a rule, such as week = 51."
+  },
+  {
+   "te": "గుంపులుగా లెక్కించడం",
+   "en": "GROUP BY",
+   "meaning": "Splits the rows into groups, such as by language, so COUNT counts each group."
+  },
+  {
+   "te": "వరుస క్రమం",
+   "en": "ORDER BY",
+   "meaning": "Sorts the result; DESC puts the biggest first."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three days for one number",
+   "views": {
+    "left": "Your message",
+    "right": "What happens"
+   },
+   "text": "In 6.2 the Sahaya Bank (a made-up company) PM saw a drop in Telugu chats. The PM sends a question to the data team on Monday and gets the number on Thursday. Then a second question takes three more days. The numbers sit in a table, and a short language called SQL lets anyone ask a table a question. A PM who can write a simple query gets the first answer in minutes.",
+   "prompt": [
+    "Question: how many Telugu chats were not solved in week 51?",
+    "Sent to the data team on Monday."
+   ],
+   "newLine": 0,
+   "answer": [
+    "Thursday: the answer arrives: 1,200 chats.",
+    "Next question: and in English? Another 3 days.",
+    "A week gone for two numbers."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your message",
+       "lines": [
+        "Question: how many Telugu chats were not solved in week 51?",
+        "Sent to the data team on Monday."
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What happens",
+       "lines": [
+        "Thursday: the answer arrives: 1,200 chats.",
+        "Next question: and in English? Another 3 days.",
+        "A week gone for two numbers."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "The question, the table, SELECT and FROM",
+   "views": {
+    "left": "Your question and query",
+    "right": "What the table gives"
+   },
+   "text": "Write the business question in words first, then look at the table: one row per chat, with columns for the week, the language and whether it was solved. SELECT says which columns you want to see. FROM says which table. This first query shows every row, every chat since the chatbot started: far too much.",
+   "prompt": [
+    "Question: how many Telugu chats were not solved in week 51?",
+    "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+    "SELECT chat_id, week, language, solved",
+    "FROM chats;"
+   ],
+   "newLine": 2,
+   "answer": [
+    "chat_id | week | language | solved",
+    "20231 | 51 | Telugu | no",
+    "20232 | 51 | English | yes",
+    "19876 | 50 | Telugu | yes",
+    "... 41,000 rows: every chat ever."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: how many Telugu chats were not solved in week 51?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT chat_id, week, language, solved",
+        "FROM chats;"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "chat_id | week | language | solved",
+        "20231 | 51 | Telugu | no",
+        "20232 | 51 | English | yes",
+        "19876 | 50 | Telugu | yes",
+        "... 41,000 rows: every chat ever."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "result",
+   "title": "WHERE keeps only the rows you asked about",
+   "views": {
+    "left": "Your question and query",
+    "right": "What the table gives"
+   },
+   "text": "The question has three conditions: week 51, Telugu, not solved. WHERE keeps only the rows that match all of them, joined with AND. Text values go in single quotes, numbers do not. Now the result holds only the chats the question is about.",
+   "prompt": [
+    "Question: how many Telugu chats were not solved in week 51?",
+    "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+    "SELECT chat_id",
+    "FROM chats",
+    "WHERE week = 51 AND language = 'Telugu' AND solved = 'no';"
+   ],
+   "newLine": 4,
+   "answer": [
+    "chat_id",
+    "20231",
+    "20240",
+    "20255",
+    "... 1,200 rows: Telugu, not solved, week 51."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: how many Telugu chats were not solved in week 51?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT chat_id",
+        "FROM chats",
+        "WHERE week = 51 AND language = 'Telugu' AND solved = 'no';"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "chat_id",
+        "20231",
+        "20240",
+        "20255",
+        "... 1,200 rows: Telugu, not solved, week 51."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "COUNT turns the rows into one number",
+   "views": {
+    "left": "Your question and query",
+    "right": "What the table gives"
+   },
+   "text": "The question asks how many, not which ones. COUNT(*) counts the rows that are left after WHERE. Change one line and the 1,200 rows become one number. Read the query back as a sentence: count the chats from week 51 in Telugu that were not solved. It matches the question.",
+   "prompt": [
+    "Question: how many Telugu chats were not solved in week 51?",
+    "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+    "SELECT COUNT(*)",
+    "FROM chats",
+    "WHERE week = 51 AND language = 'Telugu' AND solved = 'no';"
+   ],
+   "newLine": 2,
+   "answer": [
+    "count",
+    "1,200"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: how many Telugu chats were not solved in week 51?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT COUNT(*)",
+        "FROM chats",
+        "WHERE week = 51 AND language = 'Telugu' AND solved = 'no';"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "count",
+        "1,200"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "guess",
+   "title": "Every language at once. What comes back?",
+   "views": {
+    "left": "Your question and query",
+    "right": "What the table gives"
+   },
+   "text": "Now the PM wants the same number for every language, without writing three queries. We take language out of WHERE, add it to SELECT, and add GROUP BY language. Before you look at the right side, guess what this gives.",
+   "prompt": [
+    "Question: in week 51, how many chats were not solved in each language?",
+    "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+    "SELECT language, COUNT(*)",
+    "FROM chats",
+    "WHERE week = 51 AND solved = 'no'",
+    "GROUP BY language;"
+   ],
+   "newLine": 5,
+   "answer": [
+    "language | count",
+    "English | 900",
+    "Telugu | 1,200",
+    "Hindi | 400"
+   ],
+   "guess": {
+    "question": "What does GROUP BY language give?",
+    "options": [
+     "One row per language, with its count of unsolved chats",
+     "One number for all languages together",
+     "A list of every unsolved chat",
+     "Only the Telugu chats"
+    ],
+    "answer": 0,
+    "explain": "GROUP BY splits the rows into groups, one per language, and COUNT(*) counts each group. It is the segment split of 6.2, asked by you."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: in week 51, how many chats were not solved in each language?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT language, COUNT(*)",
+        "FROM chats",
+        "WHERE week = 51 AND solved = 'no'",
+        "GROUP BY language;"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: in week 51, how many chats were not solved in each language?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT language, COUNT(*)",
+        "FROM chats",
+        "WHERE week = 51 AND solved = 'no'",
+        "GROUP BY language;"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "language | count",
+        "English | 900",
+        "Telugu | 1,200",
+        "Hindi | 400"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "mistake",
+   "title": "A common mistake: a missing condition",
+   "views": {
+    "left": "Your question and query",
+    "right": "What the table gives"
+   },
+   "text": "A teammate writes the Telugu query in a hurry and leaves out the week. The query runs and gives a real number, 5,600, but it counts unsolved Telugu chats from every week since the chatbot started. It answers a different question. Read every query back as a sentence and check each condition of the question is in WHERE.",
+   "prompt": [
+    "Question: how many Telugu chats were not solved in week 51?",
+    "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+    "SELECT COUNT(*)",
+    "FROM chats",
+    "WHERE language = 'Telugu' AND solved = 'no';"
+   ],
+   "newLine": 4,
+   "answer": [
+    "count",
+    "5,600",
+    "Unsolved Telugu chats from all weeks, not week 51.",
+    "The number looks scary, and it is wrong for this question."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: how many Telugu chats were not solved in week 51?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT COUNT(*)",
+        "FROM chats",
+        "WHERE language = 'Telugu' AND solved = 'no';"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "count",
+        "5,600",
+        "Unsolved Telugu chats from all weeks, not week 51.",
+        "The number looks scary, and it is wrong for this question."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "SQL questions a PM asks",
+   "views": {
+    "left": "Your question and query",
+    "right": "What the table gives"
+   },
+   "text": "This is how a PM asks the data questions. Write the business question in words. Then SELECT what you want (columns or COUNT), FROM which table, WHERE which rows, GROUP BY to split into segments, and ORDER BY to sort, DESC for the biggest first. Read it back as a sentence. For a number that decides something big, ask an analyst to check your query.",
+   "prompt": [
+    "Question: in week 51, which language had the most unsolved chats?",
+    "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+    "SELECT language, COUNT(*)",
+    "FROM chats",
+    "WHERE week = 51 AND solved = 'no'",
+    "GROUP BY language",
+    "ORDER BY COUNT(*) DESC;"
+   ],
+   "newLine": 6,
+   "answer": [
+    "language | count",
+    "Telugu | 1,200",
+    "English | 900",
+    "Hindi | 400",
+    "Telugu first: the most unsolved chats."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your question and query",
+       "lines": [
+        "Question: in week 51, which language had the most unsolved chats?",
+        "Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).",
+        "SELECT language, COUNT(*)",
+        "FROM chats",
+        "WHERE week = 51 AND solved = 'no'",
+        "GROUP BY language",
+        "ORDER BY COUNT(*) DESC;"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What the table gives",
+       "lines": [
+        "language | count",
+        "Telugu | 1,200",
+        "English | 900",
+        "Hindi | 400",
+        "Telugu first: the most unsolved chats."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Write the business question in words before any query.",
+  "SELECT what you want, FROM which table, WHERE which rows; COUNT(*) turns rows into one number.",
+  "GROUP BY splits the count into segments, such as language or city; ORDER BY ... DESC puts the biggest first.",
+  "Every condition in the question must be in WHERE; text values go in single quotes.",
+  "Read the query back as a sentence; for a big decision, ask an analyst to check it."
+ ],
+ "recap": [
+  "Question in words first, then the query.",
+  "SELECT, FROM, WHERE, then COUNT, GROUP BY and ORDER BY as needed.",
+  "Read it back: does it answer exactly the question?"
+ ]
+}

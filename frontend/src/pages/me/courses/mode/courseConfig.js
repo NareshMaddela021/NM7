@@ -1,7 +1,8 @@
 // PLAN DSA-BEGINNER: the course mode serves the courses with the same layout, rules and progress: SQL
 // (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
-// JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same) and GenAI engineering
-// (/me/courses/ge, the same). What differs is here, never copied into the screens:
+// JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same), GenAI engineering
+// (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same) and AI product management (/me/courses/pm, the
+// same). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -60,6 +61,12 @@ const loadAg = () => {
   if (!agOrder) agOrder = import('../../../../lib/agcourse/load').then((m) => m.AG_LOAD.loadOrder()).then(dsaOrderOf, () => { agOrder = null; return null; });
   return agOrder;
 };
+// the AI product management course's order the same way (content/pmcourse/order.json)
+let pmOrder = null;
+const loadPm = () => {
+  if (!pmOrder) pmOrder = import('../../../../lib/pmcourse/load').then((m) => m.PM_LOAD.loadOrder()).then(dsaOrderOf, () => { pmOrder = null; return null; });
+  return pmOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -103,7 +110,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-agcourse-side', narrowKey: 'nm7-agcourse-side-narrow', rowsKey: 'nm7-agcourse-rows', loadOrder: loadAg,
     noGrand: true,
   },
+  // the AI product management course: built like the Prompt engineering course (no Chapter 0, no quick check, no grand
+  // assignments) and no code at all; its Practise is practice tasks (a prompt or a short written PM task)
+  pm: {
+    id: 'pm', base: '/me/courses/pm', brand: 'AI product management, step by step', topics: false, startLabel: 'Start here · What an AI product manager does',
+    sideKey: 'nm7-pmcourse-side', narrowKey: 'nm7-pmcourse-side-narrow', rowsKey: 'nm7-pmcourse-rows', loadOrder: loadPm,
+    noGrand: true, practiseName: 'Practice tasks',
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

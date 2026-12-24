@@ -2,16 +2,19 @@
 // (pages/me/courses/mode/dsa). What differs between them is here, one kit per course, never copied into the screens:
 //   brand          the course's name (titles, the cheat sheet PDF)
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
-//                  lib/gecourse/load.js, lib/agcourse/load.js)
+//                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
-//                  /api/me/gecourse, /api/me/agcourse)
+//                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
-//                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI)
+//                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
+//                  AI product management)
 //   pythonOnly     every chapter is Python (the Python course): no language switch anywhere
 //   onlyLang       the one language of a one-language course (Python, JavaScript); null for DSA
 //   inputLabel     the Testcase box's label for a program's input (what input() or prompt() reads)
-//   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges)
-//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>', 'ag:<id>')
+//   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges; AI product
+//                  management: Practice tasks)
+//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>',
+//                  'ag:<id>', 'pm:<id>')
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
 import { loadMine, loadStart, sendCheck, sendGrand, sendResult } from './api';
 import { apiOf } from './apiOf';
@@ -20,12 +23,14 @@ import { JS_LOAD } from '../jscourse/load';
 import { PE_LOAD } from '../pecourse/load';
 import { GE_LOAD } from '../gecourse/load';
 import { AG_LOAD } from '../agcourse/load';
+import { PM_LOAD } from '../pmcourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
 const PE_API = apiOf('pecourse');
 const GE_API = apiOf('gecourse');
 const AG_API = apiOf('agcourse');
+const PM_API = apiOf('pmcourse');
 
 export const KITS = {
   dsa: {
@@ -67,6 +72,14 @@ export const KITS = {
     id: 'ag', brand: 'Agentic AI, step by step', kind: 'ag', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
     load: AG_LOAD,
     api: AG_API,
+  },
+  // the AI product management course: built like the Prompt engineering course (no quick check, no Chapter 0, no code);
+  // every practice item is a prompt or a short written PM task, scored by its checklist (PeWorkspace)
+  pm: {
+    id: 'pm', brand: 'AI product management, step by step', kind: 'pm', quickCheckId: null, skipChapter: null, pythonOnly: false, onlyLang: null,
+    listName: 'Practice tasks',
+    load: PM_LOAD,
+    api: PM_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

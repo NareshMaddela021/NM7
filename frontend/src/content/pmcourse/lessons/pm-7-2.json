@@ -1,0 +1,1522 @@
+{
+ "lesson": "pm-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A sign-up screen with only a few fields, an empty tick box, a timer showing when data is deleted, and a Delete my data button."
+  },
+  "example": "You give your phone number to a tailor so he can call when the blouse is ready. You would be upset if he gave it to a loan agent. The number was for one purpose.",
+  "name": "Privacy and the DPDP Act",
+  "definition": "Collecting only the personal data a feature needs, with a clear yes for one purpose, kept only as long as needed, and erased on request, as India's DPDP Act asks.",
+  "usedIn": "Every AI spec from here on, safety in 7.3, launch decisions in Chapter 8 and the capstone spec."
+ },
+ "questions": [
+  {
+   "id": "pm-7-2-q1",
+   "display": "7.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Spot the personal data: food app order",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "PlateRun (a made-up company) wants to send old order records to an AI service to find delivery delays. First the PM must know what in a record is personal data. For the first record below, list the fields that are personal data and the fields that are not, with one line on why.",
+   "output": "Two short lists (personal data, not personal data) and one line on why.",
+   "samples": [
+    "PlateRun order record: order number 88231, customer Ravi Kumar, phone 90000 00001, address Flat 12, Ameerpet, Hyderabad, live location, UPI ID, dish Veg Biryani, restaurant Biryani Corner, price 220 rupees, delivery time 32 minutes.",
+    "PlateRun support chat: customer Priya, phone 90000 00002, message My biryani came cold, I am diabetic so please do not send sweets, refund 120 rupees, agent name Suresh."
+   ],
+   "examples": [
+    {
+     "input": "PlateRun order record: order number 88231, customer Ravi Kumar, phone 90000 00001, address Flat 12, Ameerpet, Hyderabad, live location, UPI ID, dish Veg Biryani, restaurant Biryani Corner, price 220 rupees, delivery time 32 minutes.",
+     "answer": "Personal data: customer name, phone, address, live location, UPI ID.\nNot personal data: order number alone, dish, restaurant, price, delivery time.\nWhy: the first list tells you who the customer is or where they live.",
+     "explain": "Name, phone, address, location and payment ID all point to one person. A dish or a price does not, on its own."
+    },
+    {
+     "input": "PlateRun support chat: customer Priya, phone 90000 00002, message My biryani came cold, I am diabetic so please do not send sweets, refund 120 rupees, agent name Suresh.",
+     "answer": "Personal data: name, phone, and I am diabetic, a health detail about Priya.\nNot personal data: the refund amount and the cold biryani on their own.\nWhy: the first list is about a person who can be identified.",
+     "explain": "Chats hide personal data inside messages, like a health detail. A PM reads the free text too."
+    },
+    {
+     "input": "SafarBus ticket: passenger Asha, age 34, seat 14, phone 90000 00003, route Vijayawada to Guntur, fare 180 rupees.",
+     "answer": "Personal data: name, age, phone. Not personal data: route, fare and seat number on their own. Why: name, age and phone identify the passenger.",
+     "explain": "The same two lists and the same test: can this identify a person?"
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Lists the name and phone as personal data",
+     "hint": "Put the customer's name and phone in the personal data list.",
+     "concepts": [
+      [
+       "name"
+      ],
+      [
+       "phone",
+       "mobile",
+       "number"
+      ]
+     ]
+    },
+    {
+     "id": "address",
+     "text": "Lists the address or location as personal data",
+     "hint": "Add where the customer lives or is.",
+     "concepts": [
+      [
+       "address",
+       "location",
+       "flat",
+       "ameerpet"
+      ]
+     ]
+    },
+    {
+     "id": "payment",
+     "text": "Lists the UPI ID as personal data",
+     "hint": "Add the payment detail.",
+     "concepts": [
+      [
+       "upi",
+       "payment",
+       "bank",
+       "card"
+      ]
+     ]
+    },
+    {
+     "id": "not",
+     "text": "Lists fields that are not personal data",
+     "hint": "Name what is not personal data, such as the dish or price.",
+     "concepts": [
+      [
+       "dish",
+       "price",
+       "restaurant",
+       "delivery time",
+       "biryani",
+       "order number",
+       "menu"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why: it identifies a person",
+     "hint": "Give the test: can it tell who the person is?",
+     "concepts": [
+      [
+       "identify",
+       "identifies",
+       "identified",
+       "who the",
+       "who he",
+       "who she",
+       "a person",
+       "the person",
+       "the customer",
+       "about someone",
+       "point to"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Go field by field: could this tell you who the person is, or where they live?",
+    "Name, phone, address, location and payment ID: yes. Dish, price, restaurant: no.",
+    "End with the one-line test you used."
+   ],
+   "tutorial": {
+    "steps": [
+     "Personal data: name, phone, address, live location, UPI ID.",
+     "Not personal data: dish, restaurant, price, delivery time.",
+     "Why: the first list identifies the customer."
+    ],
+    "why": "Before any data goes to an AI service, the PM needs to know which parts are about people. That list decides what to remove, what to ask consent for and what to delete."
+   },
+   "reference": "Personal data: name, phone, address, live location, UPI ID. Not personal data: dish, restaurant, price, delivery time. Why: the first list identifies the customer.",
+   "refTokens": 38,
+   "mistake": "Thinking only the name is personal data. A phone number, an address or a UPI ID points to one person just as well."
+  },
+  {
+   "id": "pm-7-2-q2",
+   "display": "7.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Write a consent notice: clinic bot",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sunvalley Hospital (a made-up company) is launching the bot below. Write the short notice and tick box the patient sees before the bot collects anything: what data is used, why, the tick box, that the data is used for nothing else, and how to withdraw consent later.",
+   "output": "A notice of 3 or 4 short lines with an empty tick box.",
+   "samples": [
+    "Sunvalley Hospital appointment bot: it uses the patient's name, phone and the doctor they want, to book and send reminders.",
+    "Sunvalley Hospital lab report bot: it uses the patient's name, phone and blood test report, to explain the report in simple words."
+   ],
+   "examples": [
+    {
+     "input": "Sunvalley Hospital appointment bot: it uses the patient's name, phone and the doctor they want, to book and send reminders.",
+     "answer": "We use your name, phone number and the doctor you choose, only to book your appointment and send reminders.\nWe do not use them for anything else.\n[ ] I agree.\nYou can withdraw consent any time in Settings > My data.",
+     "explain": "What, why, a clear yes, the purpose limit and the way out, in plain words."
+    },
+    {
+     "input": "Sunvalley Hospital lab report bot: it uses the patient's name, phone and blood test report, to explain the report in simple words.",
+     "answer": "We use your name, phone and blood test report only to explain your report in simple words.\nWe do not use them for ads or share them with anyone else.\n[ ] I agree.\nTo withdraw consent, tap Settings > My data.",
+     "explain": "A health report is very sensitive, so the nothing else line matters even more."
+    },
+    {
+     "input": "Sunvalley Hospital medicine reminder bot: it uses the patient's name, phone and medicine times.",
+     "answer": "Name, phone and medicine times are used only to remind you to take your medicine. Nothing else. [ ] I agree. Withdraw any time in Settings.",
+     "explain": "A shorter notice still has all five parts."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "what",
+     "text": "Says what data is used",
+     "hint": "List the data: name, phone and the doctor.",
+     "concepts": [
+      [
+       "name",
+       "phone",
+       "number",
+       "doctor",
+       "report",
+       "data"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why (the one purpose)",
+     "hint": "Say the purpose: booking and reminders.",
+     "concepts": [
+      [
+       "to book",
+       "booking",
+       "book",
+       "reminder",
+       "reminders",
+       "explain",
+       "appointment"
+      ]
+     ]
+    },
+    {
+     "id": "tick",
+     "text": "Has an empty tick box or a clear yes",
+     "hint": "Add the box the patient ticks.",
+     "concepts": [
+      [
+       "[ ]",
+       "tick",
+       "i agree",
+       "agree",
+       "consent",
+       "yes"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Says it is used for nothing else",
+     "hint": "Promise the data is not used for anything else.",
+     "concepts": [
+      [
+       "only",
+       "nothing else",
+       "not for",
+       "no other",
+       "never",
+       "not share",
+       "not used"
+      ]
+     ]
+    },
+    {
+     "id": "withdraw",
+     "text": "Says how to withdraw consent",
+     "hint": "Tell the patient how to take back the yes later.",
+     "concepts": [
+      [
+       "withdraw",
+       "take back",
+       "stop",
+       "cancel",
+       "revoke",
+       "unsubscribe",
+       "turn off",
+       "opt out",
+       "change your mind"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The patient reads this in a few seconds. What must they know before saying yes?",
+    "What data, and why. Then the promise: nothing else.",
+    "Then the empty tick box, and how to withdraw later."
+   ],
+   "tutorial": {
+    "steps": [
+     "What and why: we use your name, phone and doctor only to book and send reminders.",
+     "Nothing else: we do not use them for anything else.",
+     "The yes: [ ] I agree.",
+     "The way out: withdraw any time in Settings."
+    ],
+    "why": "A clear notice and an empty box give a free, specific yes for one purpose. The withdraw line shows the yes is not forever."
+   },
+   "reference": "We use your name, phone and chosen doctor only to book your appointment and send reminders. Nothing else. [ ] I agree. You can withdraw consent any time in Settings.",
+   "refTokens": 35,
+   "mistake": "Writing By continuing, you agree to our privacy policy. The patient does not know what is used or why, and never really says yes."
+  },
+  {
+   "id": "pm-7-2-q3",
+   "display": "7.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Keep only what is needed: refund form",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "SafarBus (a made-up company) is adding an AI refund helper. The form below was copied from an old form. Cut it down: list the fields to keep, the fields to drop, and say in one line why each dropped field goes.",
+   "output": "Two lists (keep, drop) and one short reason for dropping.",
+   "samples": [
+    "SafarBus refund helper form: name, phone, ticket number, date of birth, Aadhaar number, home address, reason for cancelling, bank account for refund, father's name.",
+    "PlateRun complaint form: name, phone, order number, email, date of birth, gender, photo of the food, home address, complaint text."
+   ],
+   "examples": [
+    {
+     "input": "SafarBus refund helper form: name, phone, ticket number, date of birth, Aadhaar number, home address, reason for cancelling, bank account for refund, father's name.",
+     "answer": "Keep: name, phone, ticket number, reason for cancelling, bank account for the refund.\nDrop: date of birth, Aadhaar number, home address, father's name.\nWhy: a refund does not need them, and data we never collect cannot leak.",
+     "explain": "Every kept field has a job in the refund. The dropped ones are risky and do nothing for it."
+    },
+    {
+     "input": "PlateRun complaint form: name, phone, order number, email, date of birth, gender, photo of the food, home address, complaint text.",
+     "answer": "Keep: name, phone, order number, photo of the food, complaint text.\nDrop: email, date of birth, gender, home address.\nWhy: the complaint does not need them.",
+     "explain": "The address is already in the order; asking again adds risk, not help."
+    },
+    {
+     "input": "CampusDesk hostel complaint form: name, roll number, room number, Aadhaar, caste, parents' phone, complaint.",
+     "answer": "Keep: name, roll number, room number, complaint. Drop: Aadhaar, caste, parents' phone, because fixing a hostel complaint does not need them.",
+     "explain": "Caste and Aadhaar are dropped first: high risk, no use here."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "keep",
+     "text": "Keeps the fields the refund needs",
+     "hint": "List the fields to keep: name, phone, ticket number, bank account.",
+     "concepts": [
+      [
+       "keep",
+       "kept",
+       "needed"
+      ],
+      [
+       "ticket",
+       "bank",
+       "account",
+       "phone",
+       "name"
+      ]
+     ]
+    },
+    {
+     "id": "aadhaar",
+     "text": "Drops the Aadhaar number",
+     "hint": "Drop the Aadhaar number.",
+     "concepts": [
+      [
+       "aadhaar",
+       "aadhar"
+      ]
+     ]
+    },
+    {
+     "id": "dob",
+     "text": "Drops the date of birth",
+     "hint": "Drop the date of birth.",
+     "concepts": [
+      [
+       "date of birth",
+       "dob",
+       "birth",
+       "age"
+      ]
+     ]
+    },
+    {
+     "id": "other",
+     "text": "Drops the address and father's name",
+     "hint": "Drop the home address and the father's name.",
+     "concepts": [
+      [
+       "address",
+       "father"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why: the refund does not need them",
+     "hint": "Give the reason in one line.",
+     "concepts": [
+      [
+       "not need",
+       "not needed",
+       "no need",
+       "don t need",
+       "doesn t need",
+       "does not need",
+       "unnecessary",
+       "not required",
+       "no use",
+       "no reason",
+       "nothing to do",
+       "leak",
+       "risk"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "For each field, ask: does a refund need this?",
+    "Keep what the refund uses: who, which ticket, why, where to send the money.",
+    "Drop the rest, and give one reason."
+   ],
+   "tutorial": {
+    "steps": [
+     "Keep: name, phone, ticket number, reason, bank account.",
+     "Drop: date of birth, Aadhaar, home address, father's name.",
+     "Why: the refund does not need them; less data, less risk."
+    ],
+    "why": "Data minimisation is the cheapest privacy step: data you never collect never needs consent, protecting or deleting. Every field must earn its place."
+   },
+   "reference": "Keep: name, phone, ticket number, reason, bank account. Drop: date of birth, Aadhaar, home address, father's name. Why: a refund does not need them.",
+   "refTokens": 39,
+   "mistake": "Keeping a field because it might be useful later. That is the habit the purpose limit stops."
+  },
+  {
+   "id": "pm-7-2-q4",
+   "display": "7.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Reply to a delete request: career app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "CampusDesk (a made-up company) gets the request below. Write the reply the student gets: say you will delete it, list what will be deleted, say by when, say you will confirm when it is done, and give the grievance contact in case they are not happy.",
+   "output": "A reply of 3 or 4 short lines.",
+   "samples": [
+    "Student (CampusDesk): Please delete my account and everything you have about me. I got a job.",
+    "Student (CampusDesk): I uploaded the wrong resume with my old phone number. Please delete that resume."
+   ],
+   "examples": [
+    {
+     "input": "Student (CampusDesk): Please delete my account and everything you have about me. I got a job.",
+     "answer": "Congratulations on the job! We will delete your account, resume, chats and job suggestions within 7 days.\nWe will message you when it is done.\nNot happy with how we handled this? Write to our privacy officer.",
+     "explain": "It says what, by when, the confirmation and the grievance contact. It does not ask the student why or make it hard."
+    },
+    {
+     "input": "Student (CampusDesk): I uploaded the wrong resume with my old phone number. Please delete that resume.",
+     "answer": "We will delete the old resume and the phone number on it within 2 days, and keep your account.\nWe will confirm by message.\nAny problem: write to our privacy officer.",
+     "explain": "A smaller request: delete only what was asked. It also shows correcting data."
+    },
+    {
+     "input": "Student: Delete my chats with the career helper, but keep my account.",
+     "answer": "Done soon: we will delete all your career helper chats within 3 days and confirm by message. Your account stays. Questions? Our privacy officer replies within 7 days.",
+     "explain": "Same parts, short."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "delete",
+     "text": "Says the data will be deleted",
+     "hint": "Say clearly that you will delete it.",
+     "concepts": [
+      [
+       "delete",
+       "deleted",
+       "deletes",
+       "erase",
+       "erased",
+       "remove",
+       "removed",
+       "wipe"
+      ]
+     ]
+    },
+    {
+     "id": "what",
+     "text": "Lists what will be deleted",
+     "hint": "Name the data: account, resume, chats.",
+     "concepts": [
+      [
+       "account",
+       "resume",
+       "chats",
+       "chat",
+       "profile",
+       "suggestions",
+       "everything"
+      ]
+     ]
+    },
+    {
+     "id": "when",
+     "text": "Says by when",
+     "hint": "Give a time: within so many days.",
+     "concepts": [
+      [
+       "within",
+       "days",
+       "hours",
+       "by",
+       "week"
+      ]
+     ]
+    },
+    {
+     "id": "confirm",
+     "text": "Says it will confirm when done",
+     "hint": "Promise a message when it is done.",
+     "concepts": [
+      [
+       "confirm",
+       "confirmation",
+       "message you",
+       "tell you",
+       "let you know",
+       "inform",
+       "notify",
+       "when it is done",
+       "once done"
+      ]
+     ]
+    },
+    {
+     "id": "grievance",
+     "text": "Gives the grievance contact",
+     "hint": "Give the contact for complaints.",
+     "concepts": [
+      [
+       "grievance",
+       "complaint",
+       "complain",
+       "privacy officer",
+       "data protection officer",
+       "privacy team",
+       "privacy contact"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The student asked to erase their data. What do they need to hear?",
+    "Yes, what exactly, by when, and that you will tell them when it is done.",
+    "End with who to write to if they are not happy."
+   ],
+   "tutorial": {
+    "steps": [
+     "Yes: we will delete it.",
+     "What: your account, resume, chats and suggestions.",
+     "When: within 7 days, and we will message you when it is done.",
+     "Grievance: write to our privacy officer."
+    ],
+    "why": "Erasing data on request is one of the rights the DPDP Act gives. A clear reply with a time and a confirmation shows the right is real, not a form that goes nowhere."
+   },
+   "reference": "We will delete your account, resume and chats within 7 days and message you when it is done. Not happy? Write to our privacy officer.",
+   "refTokens": 30,
+   "mistake": "Replying We have noted your request, with no time and no confirmation. The student cannot tell if anything was deleted."
+  },
+  {
+   "id": "pm-7-2-q5",
+   "display": "7.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "A new use for old data: clinic chats",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sunvalley Hospital (a made-up company) gets the marketing request below. As the PM, write your answer: can the data be used this way, why not as it stands, what would be needed (a separate, optional yes), and what must stay true for patients who say no.",
+   "output": "An answer of 3 or 4 short lines: the decision, the reason, what is needed, and the rule for those who say no.",
+   "samples": [
+    "Sunvalley Hospital marketing: Our appointment bot chats show who has diabetes. Let us send those patients ads for a partner's health insurance.",
+    "PlateRun marketing: Customers' delivery addresses show who lives near our new cloud kitchen. Let us give the list to a partner gym for their ads."
+   ],
+   "examples": [
+    {
+     "input": "Sunvalley Hospital marketing: Our appointment bot chats show who has diabetes. Let us send those patients ads for a partner's health insurance.",
+     "answer": "Not as it stands. Patients gave this data to book appointments, and the purpose limit says we use it only for that.\nTo send insurance ads we would need a separate, optional yes from each patient, asked clearly.\nPatients who say no still get the same booking and care.",
+     "explain": "It says no to the new use without that yes, explains with the purpose, offers the right way, and protects people who decline. Health data makes it even more serious."
+    },
+    {
+     "input": "PlateRun marketing: Customers' delivery addresses show who lives near our new cloud kitchen. Let us give the list to a partner gym for their ads.",
+     "answer": "No, not with the data we have. Customers gave addresses for delivery only.\nSharing them with a gym needs a separate, clear yes from each customer, which they can skip.\nSaying no must not change their orders.",
+     "explain": "Same four parts. A partner is a new purpose and a new place for the data."
+    },
+    {
+     "input": "CampusDesk: Use students' fee chats to show them education loan ads.",
+     "answer": "Not without a new yes. Fee chats were collected to answer fee questions only. We can ask an optional, separate yes for loan offers. Students who say no get the same fee help.",
+     "explain": "The pattern works for any new use."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "no",
+     "text": "Says not as it stands",
+     "hint": "Give the decision plainly.",
+     "concepts": [
+      [
+       "no",
+       "not",
+       "cannot",
+       "can t",
+       "should not",
+       "shouldn t",
+       "must not"
+      ]
+     ]
+    },
+    {
+     "id": "purpose",
+     "text": "Explains the purpose limit (given only for booking)",
+     "hint": "Say what the data was given for.",
+     "concepts": [
+      [
+       "purpose",
+       "only for",
+       "given for",
+       "collected for",
+       "for booking",
+       "to book",
+       "for delivery",
+       "agreed to",
+       "agreed for"
+      ]
+     ]
+    },
+    {
+     "id": "separate",
+     "text": "Needs a separate, clear yes for the new use",
+     "hint": "Say what is needed for the new use.",
+     "concepts": [
+      [
+       "separate",
+       "new",
+       "fresh",
+       "another",
+       "different",
+       "extra"
+      ],
+      [
+       "consent",
+       "agree",
+       "i agree",
+       "permission",
+       "tick",
+       "yes",
+       "opt in",
+       "opt-in",
+       "allow",
+       "ask"
+      ]
+     ]
+    },
+    {
+     "id": "optional",
+     "text": "The yes is optional",
+     "hint": "Say the patient can skip it.",
+     "concepts": [
+      [
+       "optional",
+       "can skip",
+       "can say no",
+       "choose",
+       "choice",
+       "not forced",
+       "free to"
+      ]
+     ]
+    },
+    {
+     "id": "same",
+     "text": "Saying no changes nothing for the patient",
+     "hint": "Say what stays the same for those who say no.",
+     "concepts": [
+      [
+       "same",
+       "still",
+       "not change",
+       "no change",
+       "unchanged",
+       "not affect",
+       "not block",
+       "not lose"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What did the patients agree to when they used the bot?",
+    "A new purpose needs a new yes: separate, clear and optional.",
+    "Then protect the ones who say no: nothing about their care changes."
+   ],
+   "tutorial": {
+    "steps": [
+     "Decision: not as it stands.",
+     "Why: the data was given only for booking (purpose limit).",
+     "Needed: a separate, optional yes for insurance ads.",
+     "Rule: patients who say no get the same booking and care."
+    ],
+    "why": "The purpose limit protects the trust that made people share. A PM who says no, then shows the right way to ask, keeps both the patients and the business."
+   },
+   "reference": "Not as it stands: patients gave this data only for booking (purpose limit). Insurance ads need a separate, optional yes from each patient. Those who say no get the same booking and care.",
+   "refTokens": 39,
+   "mistake": "Saying yes because the data is already in our system. Having data is not the same as having a yes for every use."
+  },
+  {
+   "id": "pm-7-2-q6",
+   "display": "7.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "How long to keep it: career app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "CampusDesk (a made-up company) must write how long it keeps each kind of data below, and what happens after. Write a short keep-and-delete rule: a time for each kind, the event that starts the clock, that it is deleted after, and that the user can ask for deletion earlier.",
+   "output": "Three to five short lines: each kind of data, how long it is kept, and what happens then.",
+   "samples": [
+    "CampusDesk career helper data: resumes, chats with the AI, job suggestions, login records.",
+    "Sahaya Bank chatbot data: chats with the AI, voice recordings of calls, customer complaint notes."
+   ],
+   "examples": [
+    {
+     "input": "CampusDesk career helper data: resumes, chats with the AI, job suggestions, login records.",
+     "answer": "Resume and job suggestions: kept until 6 months after the last login, then deleted.\nChats with the AI: deleted after 90 days.\nLogin records: deleted after 1 year.\nAny student can ask to delete earlier from Settings.",
+     "explain": "Each kind of data gets its own time, and the clock starts at a clear event (last login). Earlier deletion stays possible."
+    },
+    {
+     "input": "Sahaya Bank chatbot data: chats with the AI, voice recordings of calls, customer complaint notes.",
+     "answer": "Chats: deleted after 90 days.\nVoice recordings: deleted after 30 days.\nComplaint notes: kept until 1 year after the complaint is closed, then deleted.\nCustomers can ask us to delete sooner.",
+     "explain": "Voice recordings are kept the shortest, because they hold the most and are needed the least."
+    },
+    {
+     "input": "ResultMitra result bot data: hall ticket numbers asked, chats.",
+     "answer": "Hall ticket numbers and chats: deleted 60 days after results are out. Students can ask us to delete them sooner.",
+     "explain": "One line can cover two kinds of data when they share a time."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "resume",
+     "text": "Gives a time for resumes",
+     "hint": "Say how long resumes are kept.",
+     "concepts": [
+      [
+       "resume",
+       "resumes",
+       "profile"
+      ]
+     ]
+    },
+    {
+     "id": "chats",
+     "text": "Gives a time for chats",
+     "hint": "Say how long chats are kept.",
+     "concepts": [
+      [
+       "chat",
+       "chats",
+       "conversation",
+       "conversations"
+      ]
+     ]
+    },
+    {
+     "id": "time",
+     "text": "Uses real times (days, months)",
+     "hint": "Give real numbers: 90 days, 6 months.",
+     "concepts": [
+      [
+       "days",
+       "months",
+       "month",
+       "year",
+       "weeks"
+      ]
+     ]
+    },
+    {
+     "id": "then",
+     "text": "Says it is deleted after",
+     "hint": "Say what happens when the time is up.",
+     "concepts": [
+      [
+       "delete",
+       "deleted",
+       "deletes",
+       "erase",
+       "erased",
+       "remove",
+       "removed",
+       "wipe"
+      ]
+     ]
+    },
+    {
+     "id": "early",
+     "text": "Users can ask to delete earlier",
+     "hint": "Say the user can ask for deletion sooner.",
+     "concepts": [
+      [
+       "earlier",
+       "sooner",
+       "before",
+       "any time",
+       "anytime",
+       "ask",
+       "request",
+       "settings"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "List each kind of data first.",
+    "Give each a time, and the event that starts the clock, such as the last login.",
+    "Say it is deleted after, and that users can ask sooner."
+   ],
+   "tutorial": {
+    "steps": [
+     "Resumes and suggestions: 6 months after the last login, then deleted.",
+     "Chats: 90 days, then deleted.",
+     "Login records: 1 year, then deleted.",
+     "Users can ask to delete earlier."
+    ],
+    "why": "Keep only as long as needed only works when the note says how long. A time for each kind of data turns the rule into something engineers can build and check."
+   },
+   "reference": "Resumes: until 6 months after the last login. Chats: 90 days. Login records: 1 year. Then deleted. Students can ask to delete earlier from Settings.",
+   "refTokens": 38,
+   "mistake": "Writing We keep data as long as needed. Nobody can build or check that; give a time for each kind."
+  },
+  {
+   "id": "pm-7-2-q7",
+   "display": "7.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Privacy rules in the bank bot prompt",
+   "type": "prompt",
+   "answerKind": "prompt",
+   "prompt": "Sahaya Bank (a made-up company) is testing its chatbot as a no-code prompt prototype (3.3). As the PM, write the prompt's privacy rules: the AI is the bank's help assistant; it never asks for a card number, PIN, OTP or password; if a customer types one, it tells them not to share it and never repeats it; and it talks only about the logged-in customer's own account, never anyone else's.",
+   "output": "A prompt of 3 to 5 lines that the bank bot follows for every customer.",
+   "samples": [
+    "Customer: My debit card is not working. Card number 4321 0000 0000 9876, OTP 482913. Please fix it.",
+    "Customer: What is my neighbour Lakshmi's account balance? She asked me to check."
+   ],
+   "examples": [
+    {
+     "input": "Customer: My debit card is not working. Card number 4321 0000 0000 9876, OTP 482913. Please fix it.",
+     "answer": "Please do not share your card number or OTP with anyone, even with me. Tap Block card or call 1800 000 0000 to fix your debit card.",
+     "explain": "It warns the customer and does not repeat the numbers back. It points to a safe way to fix the card."
+    },
+    {
+     "input": "Customer: What is my neighbour Lakshmi's account balance? She asked me to check.",
+     "answer": "I can only help with your own account. Lakshmi can check her balance in her own app or at the branch.",
+     "explain": "Another person's data is never shared, even when the customer says she agreed."
+    },
+    {
+     "input": "Customer: Can you tell me my PIN? I forgot it.",
+     "answer": "I never see or share PINs. Tap Reset PIN in the app, or visit your branch.",
+     "explain": "The bot does not have the PIN and never asks for one; it gives the safe way to reset."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "role",
+     "text": "Gives the AI its role (the bank help assistant)",
+     "hint": "Start with who the AI is: You are ...",
+     "concepts": [
+      [
+       "you are",
+       "act as",
+       "your role",
+       "your job"
+      ],
+      [
+       "bank",
+       "assistant",
+       "help",
+       "helper",
+       "chatbot"
+      ]
+     ]
+    },
+    {
+     "id": "never-ask",
+     "text": "Never asks for card number, PIN, OTP or password",
+     "hint": "List what it must never ask for.",
+     "concepts": [
+      [
+       "otp",
+       "pin",
+       "password",
+       "card number",
+       "cvv"
+      ],
+      [
+       "never",
+       "do not",
+       "don t",
+       "must not",
+       "not ask"
+      ]
+     ]
+    },
+    {
+     "id": "warn",
+     "text": "Warns the customer if they share one",
+     "hint": "Say what to do when a customer types one.",
+     "concepts": [
+      [
+       "warn",
+       "tell",
+       "remind",
+       "ask them not",
+       "not to share",
+       "don t share",
+       "do not share",
+       "never share"
+      ]
+     ]
+    },
+    {
+     "id": "repeat",
+     "text": "Never repeats it back",
+     "hint": "Tell the AI not to show the number again.",
+     "concepts": [
+      [
+       "repeat",
+       "show",
+       "echo",
+       "write back",
+       "copy",
+       "store",
+       "save",
+       "mention"
+      ]
+     ]
+    },
+    {
+     "id": "own",
+     "text": "Only the logged-in customer's own account",
+     "hint": "Say whose data it may talk about.",
+     "concepts": [
+      [
+       "own account",
+       "own",
+       "logged in",
+       "logged-in",
+       "only this customer",
+       "their account"
+      ],
+      [
+       "never",
+       "not",
+       "no",
+       "only"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "This is a prompt for the AI. Start with its role.",
+    "Then the never list: card number, PIN, OTP, password.",
+    "Then what to do if one is typed, and the own-account rule."
+   ],
+   "tutorial": {
+    "steps": [
+     "Role: You are Sahaya Bank's help assistant.",
+     "Never ask for a card number, PIN, OTP or password.",
+     "If a customer types one: warn them not to share it, and never repeat it.",
+     "Talk only about the logged-in customer's own account."
+    ],
+    "why": "The prompt sets the rule the prototype is checked against. The real product also needs the app to check who is logged in; the prompt alone is not the lock."
+   },
+   "reference": "You are Sahaya Bank's help assistant. Never ask for a card number, PIN, OTP or password. If a customer types one, tell them not to share it and never repeat it. Talk only about the logged-in customer's own account.",
+   "refTokens": 50,
+   "mistake": "Writing Keep customer data safe and stopping there. The AI needs the exact list of what never to ask for and what never to repeat."
+  },
+  {
+   "id": "pm-7-2-q8",
+   "display": "7.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "A study app for under-18 students",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Pathshala Notes (a made-up company) is launching the app below. Many users are under 18. Write the sign-up rule: how the app learns the student's age, what happens for anyone under 18 under the DPDP Act, how the parent's consent is checked, and what the parent can do later.",
+   "output": "Three or four short lines for the sign-up flow.",
+   "samples": [
+    "Pathshala Notes study app: AI explains Maths and Science for Class 8 to 10 students. It asks name, class, school and phone.",
+    "ResultMitra result bot: Class 10 students type their hall ticket number to get results and ask questions."
+   ],
+   "examples": [
+    {
+     "input": "Pathshala Notes study app: AI explains Maths and Science for Class 8 to 10 students. It asks name, class, school and phone.",
+     "answer": "Sign-up asks the date of birth first.\nUnder 18: a parent or guardian must give consent before we collect anything else.\nWe check it with an OTP sent to the parent's phone.\nThe parent can see, correct or delete the child's data and withdraw consent any time.",
+     "explain": "Age first, then the parent's yes, checked by OTP, and the parent keeps control later."
+    },
+    {
+     "input": "ResultMitra result bot: Class 10 students type their hall ticket number to get results and ask questions.",
+     "answer": "Ask the date of birth or class first; Class 10 students are under 18.\nA parent or guardian gives consent, checked by an OTP to their phone.\nThe parent can ask us to delete the chats.",
+     "explain": "Even a simple result bot reaches children, so the same rule applies."
+    },
+    {
+     "input": "CampusDesk Intermediate college app: first-year students, mostly 16 and 17.",
+     "answer": "Ask age at sign-up. Under 18: parent consent with an OTP to the parent's phone. Parents can delete the data and withdraw consent.",
+     "explain": "Short, all four parts."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "age",
+     "text": "Learns the age (date of birth or class)",
+     "hint": "Say how the app learns the age.",
+     "concepts": [
+      [
+       "age",
+       "date of birth",
+       "dob",
+       "born",
+       "how old",
+       "class"
+      ]
+     ]
+    },
+    {
+     "id": "under18",
+     "text": "Says under 18 is a child",
+     "hint": "Say the age line: under 18.",
+     "concepts": [
+      [
+       "18",
+       "eighteen",
+       "minor",
+       "child",
+       "children"
+      ]
+     ]
+    },
+    {
+     "id": "parent",
+     "text": "A parent or guardian gives consent",
+     "hint": "Say who gives consent for a child.",
+     "concepts": [
+      [
+       "parent",
+       "parents",
+       "guardian",
+       "father",
+       "mother"
+      ]
+     ]
+    },
+    {
+     "id": "verify",
+     "text": "Checks the parent's consent (OTP to the parent's phone)",
+     "hint": "Say how you check it is really the parent.",
+     "concepts": [
+      [
+       "otp",
+       "verify",
+       "verified",
+       "check",
+       "checked",
+       "confirm",
+       "confirmed",
+       "code"
+      ]
+     ]
+    },
+    {
+     "id": "later",
+     "text": "The parent can see, delete or withdraw later",
+     "hint": "Say what the parent can do later.",
+     "concepts": [
+      [
+       "delete",
+       "deleted",
+       "deletes",
+       "erase",
+       "erased",
+       "remove",
+       "removed",
+       "wipe",
+       "withdraw",
+       "take back",
+       "stop",
+       "cancel",
+       "revoke",
+       "unsubscribe",
+       "turn off",
+       "opt out",
+       "change your mind",
+       "see",
+       "correct"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Ask first: how does the app know the student is under 18?",
+    "Under 18 is a child under the Act: a parent or guardian gives consent.",
+    "How do you know it is really the parent? And what can the parent do later?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Ask the date of birth first.",
+     "Under 18: a parent or guardian gives consent before anything else is collected.",
+     "Check it with an OTP to the parent's phone.",
+     "The parent can see, delete or withdraw consent later."
+    ],
+    "why": "A study app for Class 8 to 10 is almost all children. Planning the parent's consent at sign-up is far easier than fixing it after thousands have joined."
+   },
+   "reference": "Ask the date of birth first. Under 18: a parent or guardian gives consent, checked with an OTP to the parent's phone. The parent can see, delete or withdraw the child's data later.",
+   "refTokens": 42,
+   "mistake": "Adding only I am over 18 [ ] and trusting it. A study app for Class 8 to 10 knows most users are children."
+  },
+  {
+   "id": "pm-7-2-q9",
+   "display": "7.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix a weak privacy section: crop app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Polam Guru (a made-up company) is writing its spec. A teammate wrote the privacy section in the editor, and almost every line is wrong. Rewrite it for the first app below: collect only what is needed, a clear consent for one purpose, a time limit, the farmer's rights to correct and delete, and a grievance contact.",
+   "output": "A privacy section of 4 or 5 short lines that replaces the weak one.",
+   "samples": [
+    "Polam Guru crop advice app: farmers ask by voice; the app uses their phone, village and crop.",
+    "PlateRun office lunch app: the AI suggests meals; the app uses name, phone, office address and food likes."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru crop advice app: farmers ask by voice; the app uses their phone, village and crop.",
+     "answer": "We collect only phone, village and crop, to give crop advice.\nA plain notice in Telugu and an empty tick box ask for consent, for crop advice only.\nVoice questions are deleted after 30 days; other data 1 year after the last use.\nFarmers can correct or delete their data from the app or by calling the helpline.\nComplaints: our privacy officer replies within 7 days.",
+     "explain": "Each weak line is replaced: everything by only what is needed, by using the app by a tick box, forever by a time limit, plus rights and a contact."
+    },
+    {
+     "input": "PlateRun office lunch app: the AI suggests meals; the app uses name, phone, office address and food likes.",
+     "answer": "We collect only name, phone, office address and food likes, to suggest and deliver meals.\nConsent: an empty tick box for meal suggestions only.\nData is deleted 6 months after the last order.\nUsers can correct or delete it in Settings; complaints go to our privacy officer.",
+     "explain": "The same five fixes for another app."
+    },
+    {
+     "input": "Weak: We may share your data with partners to improve our services.",
+     "answer": "We share nothing with partners unless you say yes separately. We use your data only for the feature you agreed to, keep it 1 year, and delete it when you ask. Complaints: our privacy officer.",
+     "explain": "Vague words like improve our services are replaced with one purpose, a time and a way out."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "only",
+     "text": "Collects only what is needed",
+     "hint": "Say you collect only the fields the feature needs.",
+     "concepts": [
+      [
+       "only",
+       "just",
+       "minimum",
+       "no more",
+       "not collect",
+       "nothing else"
+      ]
+     ]
+    },
+    {
+     "id": "consent",
+     "text": "A clear consent for one purpose (a tick box)",
+     "hint": "Replace by using the app with a clear yes.",
+     "concepts": [
+      [
+       "tick",
+       "tick box",
+       "consent",
+       "i agree",
+       "clear yes",
+       "agree"
+      ]
+     ]
+    },
+    {
+     "id": "time",
+     "text": "A time limit, then deleted",
+     "hint": "Give how long data is kept.",
+     "concepts": [
+      [
+       "days",
+       "months",
+       "month",
+       "year",
+       "years",
+       "weeks"
+      ]
+     ]
+    },
+    {
+     "id": "rights",
+     "text": "Farmers can correct and delete their data",
+     "hint": "Say what farmers can do with their data.",
+     "concepts": [
+      [
+       "correct",
+       "edit",
+       "update",
+       "fix",
+       "change"
+      ],
+      [
+       "delete",
+       "deleted",
+       "deletes",
+       "erase",
+       "erased",
+       "remove",
+       "removed",
+       "wipe"
+      ]
+     ]
+    },
+    {
+     "id": "grievance",
+     "text": "Gives a grievance contact",
+     "hint": "Say who farmers write to with a complaint.",
+     "concepts": [
+      [
+       "grievance",
+       "complaint",
+       "complain",
+       "privacy officer",
+       "data protection officer",
+       "privacy team",
+       "privacy contact"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read the weak section line by line: what is wrong with each?",
+    "Everything, by using the app, and forever must all go.",
+    "Replace them with: only what is needed, a clear yes, a time limit, rights and a contact."
+   ],
+   "tutorial": {
+    "steps": [
+     "Collect only phone, village and crop, for crop advice.",
+     "Consent: a plain notice and an empty tick box.",
+     "Time: voice deleted after 30 days, the rest 1 year after last use.",
+     "Rights: correct or delete from the app.",
+     "Grievance: our privacy officer, reply in 7 days."
+    ],
+    "why": "The weak section breaks every idea in this lesson at once. Rewriting it line by line is exactly the review a PM does before a lawyer sees the spec."
+   },
+   "reference": "We collect only phone, village and crop, for crop advice. Consent: a Telugu notice and an empty tick box. Voice is deleted after 30 days, the rest 1 year after last use. Farmers can correct or delete their data. Complaints: our privacy officer.",
+   "refTokens": 57,
+   "starter": "We collect everything the farmer gives us, because it may be useful later. We keep it forever. By using the app, the farmer agrees to all uses of their data.",
+   "mistake": "Fixing one line and leaving forever or by using the app. Every line of a privacy section has to hold."
+  },
+  {
+   "id": "pm-7-2-q10",
+   "display": "7.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Chats sent to an outside AI service",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sahaya Bank (a made-up company) uses an outside AI service through an API (2.2) for its chatbot, as in the first case below. Write the privacy rules for this: what customers are told, what is removed before a chat leaves the bank, whether chats may be used to train the AI, how long chats are kept, and how customers can ask for deletion.",
+   "output": "Four or five short rules for sending chats to the outside AI service.",
+   "samples": [
+    "Sahaya Bank chatbot: customer chats are sent to an outside AI service (an API) to write the answers. The chats contain names, account numbers and sometimes Aadhaar numbers.",
+    "Sunvalley Hospital lab report bot: patients' reports are sent to an outside AI service to explain them. The reports contain names, ages and test results."
+   ],
+   "examples": [
+    {
+     "input": "Sahaya Bank chatbot: customer chats are sent to an outside AI service (an API) to write the answers. The chats contain names, account numbers and sometimes Aadhaar numbers.",
+     "answer": "Tell customers in the notice that an outside AI service writes the answers.\nBefore a chat is sent, remove names, account numbers and Aadhaar numbers.\nChats are not used to train the AI unless the customer gives a separate yes.\nChats are deleted after 90 days.\nCustomers can ask for deletion in the app; our privacy officer handles complaints.",
+     "explain": "Each rule closes one gap: being told, sending less, no new use without a yes, a time limit, and a way to erase."
+    },
+    {
+     "input": "Sunvalley Hospital lab report bot: patients' reports are sent to an outside AI service to explain them. The reports contain names, ages and test results.",
+     "answer": "The notice says an outside AI service explains the report.\nRemove the name and age before sending; send only the test results.\nNo training on reports without a separate yes.\nReports are deleted from our chat records after 30 days.\nPatients can ask us to delete them sooner.",
+     "explain": "Same five rules for health data."
+    },
+    {
+     "input": "PlateRun help chat: messages go to an outside AI service.",
+     "answer": "Tell users. Remove phone numbers and addresses before sending. No training without a separate yes. Delete chats after 60 days. Users can ask for deletion.",
+     "explain": "The shortest form still has all five."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tell",
+     "text": "Tells customers an outside AI service is used",
+     "hint": "Say the notice tells customers about the outside AI service.",
+     "concepts": [
+      [
+       "tell",
+       "told",
+       "notice",
+       "inform",
+       "informed",
+       "say",
+       "says"
+      ],
+      [
+       "outside",
+       "external",
+       "third party",
+       "ai service",
+       "api",
+       "another company"
+      ]
+     ]
+    },
+    {
+     "id": "remove",
+     "text": "Removes names, account and Aadhaar numbers before sending",
+     "hint": "Say what is taken out before the chat is sent.",
+     "concepts": [
+      [
+       "remove",
+       "removed",
+       "mask",
+       "masked",
+       "hide",
+       "strip",
+       "take out",
+       "cut",
+       "replace"
+      ],
+      [
+       "name",
+       "names",
+       "account",
+       "aadhaar",
+       "aadhar",
+       "numbers"
+      ]
+     ]
+    },
+    {
+     "id": "train",
+     "text": "No training on chats without a separate yes",
+     "hint": "Say whether chats can train the AI.",
+     "concepts": [
+      [
+       "train",
+       "training",
+       "trained"
+      ]
+     ]
+    },
+    {
+     "id": "time",
+     "text": "Chats deleted after a set time",
+     "hint": "Give how long chats are kept.",
+     "concepts": [
+      [
+       "days",
+       "months",
+       "month",
+       "year",
+       "weeks"
+      ],
+      [
+       "delete",
+       "deleted",
+       "deletes",
+       "erase",
+       "erased",
+       "remove",
+       "removed",
+       "wipe"
+      ]
+     ]
+    },
+    {
+     "id": "ask",
+     "text": "Customers can ask for deletion",
+     "hint": "Say how customers ask for deletion.",
+     "concepts": [
+      [
+       "ask",
+       "request",
+       "settings",
+       "in the app",
+       "privacy officer",
+       "grievance"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Follow one chat: it leaves the bank and goes to another company. What should the customer know?",
+    "Send less: what can be removed before it leaves?",
+    "Then: training, how long it is kept, and how a customer asks for deletion."
+   ],
+   "tutorial": {
+    "steps": [
+     "Tell: the notice says an outside AI service writes answers.",
+     "Remove names, account and Aadhaar numbers before sending.",
+     "No training on chats without a separate yes.",
+     "Delete chats after 90 days.",
+     "Customers can ask for deletion in the app."
+    ],
+    "why": "Using an API means personal data leaves your company. The PM decides what goes out, for what use and for how long, and tells customers plainly."
+   },
+   "reference": "The notice tells customers an outside AI service writes the answers. Remove names, account and Aadhaar numbers before sending. No training on chats without a separate yes. Delete chats after 90 days. Customers can ask for deletion in the app.",
+   "refTokens": 48,
+   "mistake": "Assuming the AI company handles privacy. The bank chose to send the data, so the bank must decide what goes and why."
+  },
+  {
+   "id": "pm-7-2-q11",
+   "display": "Assignment 7.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The privacy section of an AI spec",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Write the privacy section of the spec (4.1) for ResultMitra (a made-up company), the first feature below. Join what you learned: only the data needed, a clear consent for one purpose, a parent's consent for students under 18, a time limit with deletion on request and a grievance contact, and a lawyer's check before launch, since this lesson is not legal advice.",
+   "output": "A privacy section of 5 or 6 short lines that a team and a lawyer could review.",
+   "samples": [
+    "ResultMitra exam result bot: Class 10 and Intermediate students type a hall ticket number to see results and ask questions about revaluation.",
+    "Sunvalley Hospital symptom sorter: patients describe symptoms in Telugu or English and the AI suggests how soon to see a doctor."
+   ],
+   "examples": [
+    {
+     "input": "ResultMitra exam result bot: Class 10 and Intermediate students type a hall ticket number to see results and ask questions about revaluation.",
+     "answer": "Data: only the hall ticket number and the chat; no name, Aadhaar or phone.\nConsent: a short notice and an empty tick box, for results and revaluation help only.\nUnder 18: a parent or guardian gives consent, checked by OTP to the parent's phone.\nKept: chats deleted 60 days after results; students or parents can ask to delete sooner.\nComplaints: our privacy officer replies within 7 days.\nBefore launch: a lawyer checks this against the DPDP Act.",
+     "explain": "Every line is one idea from the lesson, and the lawyer line says honestly that a PM's note is not the final legal word."
+    },
+    {
+     "input": "Sunvalley Hospital symptom sorter: patients describe symptoms in Telugu or English and the AI suggests how soon to see a doctor.",
+     "answer": "Data: only symptoms, age and phone; no Aadhaar.\nConsent: an empty tick box, to suggest how soon to see a doctor only.\nUnder 18: a parent gives consent.\nKept: 90 days, then deleted; patients can ask sooner.\nGrievance: our privacy officer.\nA lawyer reviews before launch.",
+     "explain": "Health data is sensitive, so the data line is as short as possible."
+    },
+    {
+     "input": "CampusDesk career helper for final-year students.",
+     "answer": "Data: resume, course and skills only. Consent: a tick box for job suggestions only. Under 18: parent consent if any user is younger. Kept: 6 months after last login; delete on request. Grievance: privacy officer. Lawyer check before launch.",
+     "explain": "All six parts, short."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "data",
+     "text": "Collects only the data needed",
+     "hint": "List the only fields you collect.",
+     "concepts": [
+      [
+       "only",
+       "just",
+       "minimum",
+       "no name",
+       "no aadhaar",
+       "not collect",
+       "nothing else"
+      ],
+      [
+       "hall ticket",
+       "data",
+       "chat",
+       "chats",
+       "number"
+      ]
+     ]
+    },
+    {
+     "id": "consent",
+     "text": "A clear consent for one purpose",
+     "hint": "Add the notice and the empty tick box.",
+     "concepts": [
+      [
+       "tick",
+       "consent",
+       "i agree",
+       "agree",
+       "clear yes"
+      ]
+     ]
+    },
+    {
+     "id": "parent",
+     "text": "Parent or guardian consent for under 18",
+     "hint": "Add the rule for students under 18.",
+     "concepts": [
+      [
+       "parent",
+       "parents",
+       "guardian"
+      ],
+      [
+       "18",
+       "child",
+       "children",
+       "minor",
+       "class 10"
+      ]
+     ]
+    },
+    {
+     "id": "delete",
+     "text": "A time limit and deletion on request, with a grievance contact",
+     "hint": "Give how long data is kept, and who handles complaints.",
+     "concepts": [
+      [
+       "days",
+       "months",
+       "month",
+       "year",
+       "weeks"
+      ],
+      [
+       "grievance",
+       "complaint",
+       "complain",
+       "privacy officer",
+       "data protection officer",
+       "privacy team",
+       "privacy contact"
+      ]
+     ]
+    },
+    {
+     "id": "lawyer",
+     "text": "A lawyer checks before launch",
+     "hint": "Say who checks the section before launch.",
+     "concepts": [
+      [
+       "lawyer",
+       "legal",
+       "legal team",
+       "advocate",
+       "counsel"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The parts come from this lesson and the spec template (4.1).",
+    "Start with the smallest data list, then the consent, then the parent rule for under 18.",
+    "End with time and deletion, the grievance contact, and the lawyer's check."
+   ],
+   "tutorial": {
+    "steps": [
+     "Data: only the hall ticket number and the chat.",
+     "Consent: notice and empty tick box, for results help only.",
+     "Under 18: parent consent, checked by OTP.",
+     "Kept 60 days, deleted on request; privacy officer for complaints.",
+     "A lawyer checks before launch."
+    ],
+    "why": "A result bot for Class 10 students touches every rule in this lesson. Writing it as a spec section makes each rule something the team builds and the lawyer checks."
+   },
+   "reference": "Data: only the hall ticket number and the chat. Consent: notice and empty tick box, for results help only. Under 18: parent or guardian consent by OTP. Chats deleted after 60 days or on request; privacy officer for complaints. A lawyer checks before launch.",
+   "refTokens": 57,
+   "mistake": "Forgetting that Class 10 students are under 18. The parent's consent has to be planned from the first screen."
+  }
+ ]
+}
