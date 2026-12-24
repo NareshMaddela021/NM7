@@ -3,11 +3,13 @@
 // To fix one, rewrite the cheat sheet example (other names, another list or task that teaches the same idea); never
 // change the question.
 import { describe, expect, it } from 'vitest';
-import { codeKey, codeLeaks, isHeader, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
+import { checklistLeaks, codeKey, codeLeaks, isHeader, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
+import { scorePrompt } from '../promptChallenges/scoring';
 import DSA_ORDER from '../../content/dsacourse/order.json';
 import SQL_ORDER from '../../content/sqlcourse/order.json';
 import PY_ORDER from '../../content/pycourse/order.json';
 import JS_ORDER from '../../content/jscourse/order.json';
+import PB_ORDER from '../../content/pbcourse/order.json';
 
 const DSA_EXTRAS = import.meta.glob('../../content/courses/dsa/extras/*.json', { eager: true, import: 'default' });
 const SQL_EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
@@ -17,6 +19,8 @@ const PY_LESSONS = import.meta.glob('../../content/pycourse/lessons/*.json', { e
 const JS_EXTRAS = import.meta.glob('../../content/courses/js/extras/*.json', { eager: true, import: 'default' });
 const JS_LESSONS = import.meta.glob('../../content/jscourse/lessons/*.json', { eager: true, import: 'default' });
 const SQL_LESSONS = import.meta.glob('../../content/sqlcourse/questions/*.json', { eager: true, import: 'default' });
+const PB_EXTRAS = import.meta.glob('../../content/courses/pb/extras/*.json', { eager: true, import: 'default' });
+const PB_LESSONS = import.meta.glob('../../content/pbcourse/lessons/*.json', { eager: true, import: 'default' });
 
 const idOf = (path) => path.match(/([^/]+)\.json$/)[1];
 const byId = (files) => Object.fromEntries(Object.entries(files).map(([p, x]) => [idOf(p), x]));
@@ -28,6 +32,9 @@ const COURSES = [
   // the JavaScript course: its cheat sheets' code is JavaScript (no langs), its solutions solution.javascript
   { course: 'js', extras: byId(JS_EXTRAS), lessons: byId(JS_LESSONS), display: displayOf(JS_ORDER), engine: 'code', codeLang: 'javascript', least: 0 },
   { course: 'sql', extras: byId(SQL_EXTRAS), lessons: byId(SQL_LESSONS), display: displayOf(SQL_ORDER), engine: 'sql' },
+  // the Power BI course: nothing runs (DAX measures and written answers are scored by a checklist), so a task leaks
+  // when a cheat sheet example as it is would pass it; the course grows from its sample lesson 3.3
+  { course: 'pb', extras: byId(PB_EXTRAS), lessons: byId(PB_LESSONS), display: displayOf(PB_ORDER), engine: 'checklist', least: 1 },
 ];
 
 const report = ({ course, display }, id, leaks) => leaks.map((x) => `${course} lesson ${display[id] || id} (${id}): `
@@ -89,6 +96,17 @@ describe('cheat sheet leak rule', () => {
   });
 });
 
+describe('the checklist leak rule (the Power BI course)', () => {
+  const q = { display: '3.3.1', title: 'Hyderabad Sales', kind: 'practice', refTokens: 19, mustHaves: [
+    { id: 'name', concepts: [['hyderabad sales']] }, { id: 'calculate', concepts: [['calculate']] }, { id: 'base', concepts: [['total sales']] },
+    { id: 'col', concepts: [['stores city']] }, { id: 'value', concepts: [['city hyderabad']] }] };
+  it('an example that would pass the task leaks; one for another city does not', () => {
+    const leak = { syntax: [{ code: 'Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = "Hyderabad")' }] };
+    expect(checklistLeaks(leak, [q], scorePrompt).map((x) => x.question)).toEqual(['3.3.1']);
+    expect(checklistLeaks({ syntax: [{ code: 'Guntur Sales = CALCULATE([Total Sales], Stores[City] = "Guntur")' }] }, [q], scorePrompt)).toEqual([]);
+  });
+});
+
 describe('no cheat sheet gives away a coding question of its lesson', () => {
   for (const c of COURSES) {
     it(`${c.course}: every lesson`, () => {
@@ -97,6 +115,7 @@ describe('no cheat sheet gives away a coding question of its lesson', () => {
       const problems = lessonIds.flatMap((id) => {
         const sheet = c.extras[id].cheatSheet;
         const qs = c.lessons[id].questions;
+        if (c.engine === 'checklist') return report(c, id, checklistLeaks(sheet, qs, scorePrompt));
         return report(c, id, c.engine === 'code' ? codeLeaks(sheet, qs, c.codeLang) : sqlLeaks(sheet, qs));
       });
       expect(problems, problems.join('\n')).toEqual([]);

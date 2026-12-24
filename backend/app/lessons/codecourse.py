@@ -293,4 +293,8 @@ def course_module(course: str):
         from app.lessons import pmcourse
 
         return pmcourse
+    if course == "pb":
+        from app.lessons import pbcourse
+
+        return pbcourse
     return None

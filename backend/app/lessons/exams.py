@@ -211,6 +211,7 @@ def _chapter_of(course: str, lesson: str) -> str:
 # nor the AI product management course, chapters 1 to 9)
 NO_GRAND = frozenset({"py-ch0", "js-ch0", *(f"pe-ch{n}" for n in range(1, 11)), *(f"ge-ch{n}" for n in range(1, 12))})
 NO_GRAND = NO_GRAND | {f"ag-ch{n}" for n in range(1, 10)} | {f"pm-ch{n}" for n in range(1, 10)}
+NO_GRAND = NO_GRAND | {f"pb-ch{n}" for n in range(1, 7)}  # nor the Power BI course, chapters 1 to 6
 
 
 def chapter_items(

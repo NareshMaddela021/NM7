@@ -70,7 +70,7 @@ def test_the_practice_problems_are_the_lesson_files():
             if "practice" not in lesson:
                 # PLAN DSA-BEGINNER, PLAN PY, JavaScript and Prompt engineering: a code course lesson's problems are its
                 # course questions
-                assert course in ("dsa", "py", "js", "pe", "ge", "ag", "pm") and lid not in C.PRACTICE, lid
+                assert course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "pb") and lid not in C.PRACTICE, lid
                 continue
             old_way.add(lid)
             assert C.PRACTICE[lid] == tuple(lesson["practice"]), lid

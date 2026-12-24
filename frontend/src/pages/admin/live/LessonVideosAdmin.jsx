@@ -28,6 +28,7 @@ import PE_ORDER from '../../../content/pecourse/order.json';
 import GE_ORDER from '../../../content/gecourse/order.json';
 import AG_ORDER from '../../../content/agcourse/order.json';
 import PM_ORDER from '../../../content/pmcourse/order.json';
+import PB_ORDER from '../../../content/pbcourse/order.json';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -60,8 +61,10 @@ export const geRows = () => orderRows(GE_ORDER);
 export const agRows = () => orderRows(AG_ORDER);
 /** The AI product management course's rows: Start here 0.1 and 0.2 (no quick check), then all 28 lessons: 30 video slots. */
 export const pmRows = () => orderRows(PM_ORDER);
-const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows };
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management' };
+/** The Power BI course's rows: Start here 0.1 and 0.2 (no quick check), then all 18 lessons: 20 video slots. */
+export const pbRows = () => orderRows(PB_ORDER);
+const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, pb: pbRows };
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', pb: 'Power BI' };
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 
@@ -414,7 +417,7 @@ function BulkUpload({ course, rows, videos, busy, setBusy, onFinished }) {
 
 /** /admin/practice-courses/sql/videos, (PLAN DSA-BEGINNER) /admin/practice-courses/dsa/videos, (PLAN PY)
  *  /admin/practice-courses/py/videos, /admin/practice-courses/js/videos, /admin/practice-courses/pe/videos and
- *  /admin/practice-courses/ge/videos, /admin/practice-courses/ag/videos and /admin/practice-courses/pm/videos */
+ *  /admin/practice-courses/ge/videos, /admin/practice-courses/ag/videos, /admin/practice-courses/pm/videos and /admin/practice-courses/pb/videos */
 export function LiveLessonVideos({ course = 'sql' }) {
   const st = useApi(`/api/admin/course-videos/${course}`);
   const [busy, setBusy] = useState(null);

@@ -229,7 +229,7 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
 
         if await Q.practice_done(db, uid, lesson):
             return True
-    if course in ("dsa", "py", "js", "pe", "ge", "ag", "pm"):
+    if course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "pb"):
         from app.lessons.codecourse import course_module  # PLAN DSA-BEGINNER, PLAN PY: a lesson's own course problems
 
         if await course_module(course).practice_done(db, uid, lesson):

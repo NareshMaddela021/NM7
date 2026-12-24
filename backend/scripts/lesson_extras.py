@@ -25,6 +25,7 @@ PE_COURSE = ROOT / "frontend" / "src" / "content" / "pecourse" / "lessons"  # th
 GE_COURSE = ROOT / "frontend" / "src" / "content" / "gecourse" / "lessons"  # the GenAI engineering course's files
 AG_COURSE = ROOT / "frontend" / "src" / "content" / "agcourse" / "lessons"  # the Agentic AI course's files
 PM_COURSE = ROOT / "frontend" / "src" / "content" / "pmcourse" / "lessons"  # the AI product management course's
+PB_COURSE = ROOT / "frontend" / "src" / "content" / "pbcourse" / "lessons"  # the Power BI course's files
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
 TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
 TESTS_NOTE = (
@@ -33,7 +34,7 @@ TESTS_NOTE = (
 )
 # Plan SQL-COURSE-FIX (E16): the courses whose lesson MCQ answers and explanations reach the browser only from the
 # server (app/lessons/steps.py reveal; the build leaves them out of the extras files, frontend vite.config.js)
-REVEALED_BY_SERVER = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm")
+REVEALED_BY_SERVER = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "pb")
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
@@ -77,7 +78,7 @@ def build() -> dict:
     # (PLAN PY: the Python course's files the same way; a Chapter 0 lesson has exercises and no assignment)
     # (and the JavaScript, Prompt engineering, GenAI engineering, Agentic AI and AI product management courses',
     # built like the Python course)
-    code_courses = (DSA_COURSE, PY_COURSE, JS_COURSE, PE_COURSE, GE_COURSE, AG_COURSE, PM_COURSE)
+    code_courses = (DSA_COURSE, PY_COURSE, JS_COURSE, PE_COURSE, GE_COURSE, AG_COURSE, PM_COURSE, PB_COURSE)
     for f in [x for d in code_courses for x in sorted(d.glob("*.json"))]:
         x = json.loads(f.read_text(encoding="utf-8"))
         if x.get("finished"):
