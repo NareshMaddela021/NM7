@@ -76,6 +76,7 @@ START: dict[str, tuple[str, ...]] = {
     "pe": ("pe-start-what", "pe-start-how"),  # the Prompt engineering course's 0.1 and 0.2
     "ge": ("ge-start-what", "ge-start-how"),  # the GenAI engineering course's 0.1 and 0.2
     "ag": ("ag-start-what", "ag-start-kinds"),  # the Agentic AI course's 0.1 and 0.2
+    "pm": ("pm-start-what", "pm-start-how"),  # the AI product management course's 0.1 and 0.2
 }
 
 

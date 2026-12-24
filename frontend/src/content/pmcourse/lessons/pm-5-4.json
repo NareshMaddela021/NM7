@@ -1,0 +1,1433 @@
+{
+ "lesson": "pm-5-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A circle of arrows around an AI answer: users tap, the team reads, an engineer fixes, a new test case is added, and users are told."
+  },
+  "example": "A tiffin centre keeps a complaint book. Every Sunday the owner reads it, fixes the most common complaint, and tells regulars: You said the sambar was too salty; we changed it.",
+  "name": "User feedback loop",
+  "definition": "Collecting users' feedback, reading it every week, fixing the worst first, adding each failure to the test set, and telling users, again and again.",
+  "usedIn": "Every live AI feature, the product numbers in Chapter 6, safety in Chapter 7 and the rollout plans in Chapter 8."
+ },
+ "questions": [
+  {
+   "id": "pm-5-4-q1",
+   "display": "5.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "The question after thumbs down: result bot",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "ResultMitra (a made-up company) is adding thumbs up and down under each answer. Write what the user sees after tapping thumbs down, for a case below: one short question, 3 or 4 reasons to tap (one about a wrong answer, one about it being not clear, and Other), and a place to type a note.",
+   "output": "The screen after thumbs down: one question, 3 or 4 reasons including Other, and an optional note.",
+   "samples": [
+    "ResultMitra result bot: students type a hall ticket number and get their marks and pass or fail. Students sometimes say the marks shown are wrong, or that the answer was confusing.",
+    "SafarBus search AI: passengers type a trip and get a list of buses. Passengers sometimes say the bus times are wrong, or that the list was confusing."
+   ],
+   "examples": [
+    {
+     "input": "ResultMitra result bot: students type a hall ticket number and get their marks and pass or fail. Students sometimes say the marks shown are wrong, or that the answer was confusing.",
+     "answer": "After thumbs down:\nWhat was wrong?\n[Wrong marks]  [Wrong student]  [Not clear]  [Other]\nTell us more (optional): ____",
+     "explain": "One tap gives the reason; the note is optional, so students are not put off."
+    },
+    {
+     "input": "SafarBus search AI: passengers type a trip and get a list of buses. Passengers sometimes say the bus times are wrong, or that the list was confusing.",
+     "answer": "Thumbs down, then: What went wrong? [Wrong bus times] [Wrong fare] [Not clear] [Other]. Type a note if you like.",
+     "explain": "The same shape for a bus app: the reasons match what usually goes wrong there."
+    },
+    {
+     "input": "A hospital booking bot.",
+     "answer": "After thumbs down: What was wrong? [Wrong doctor] [Wrong time] [Not clear] [Other]. Optional note.",
+     "explain": "Pick reasons from what this feature gets wrong most."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "trigger",
+     "text": "Shows it after thumbs down",
+     "hint": "Say this appears after the user taps thumbs down.",
+     "concepts": [
+      [
+       "thumbs down",
+       "thumb down",
+       "dislike",
+       "not useful"
+      ]
+     ]
+    },
+    {
+     "id": "wrong",
+     "text": "Has a reason for a wrong answer",
+     "hint": "Add a reason for a wrong answer, such as Wrong marks.",
+     "concepts": [
+      [
+       "wrong"
+      ]
+     ]
+    },
+    {
+     "id": "unclear",
+     "text": "Has a reason for not clear",
+     "hint": "Add a reason for an answer that was hard to follow.",
+     "concepts": [
+      [
+       "not clear",
+       "unclear",
+       "confusing",
+       "hard to understand"
+      ]
+     ]
+    },
+    {
+     "id": "other",
+     "text": "Has Other",
+     "hint": "Add Other, for reasons you did not list.",
+     "concepts": [
+      [
+       "other"
+      ]
+     ]
+    },
+    {
+     "id": "note",
+     "text": "Has a place to type a note",
+     "hint": "Add an optional box to type a note.",
+     "concepts": [
+      [
+       "note",
+       "type",
+       "comment",
+       "tell us more",
+       "in your words",
+       "write"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The user just tapped thumbs down. What one question tells you the most?",
+    "Give 3 or 4 reasons to tap: what does this feature usually get wrong?",
+    "Add Other and an optional note, for anything you did not think of."
+   ],
+   "tutorial": {
+    "steps": [
+     "Show after thumbs down: What was wrong?",
+     "Reasons: Wrong marks, Wrong student, Not clear.",
+     "Add Other.",
+     "Add an optional note box."
+    ],
+    "why": "Tapping a reason takes a second, so many more users do it than would type. The reasons let the team count problems by kind; the note explains the odd ones."
+   },
+   "reference": "After thumbs down: What was wrong? [Wrong marks] [Wrong student] [Not clear] [Other]. Tell us more (optional): a note box.",
+   "refTokens": 33,
+   "mistake": "Asking users to type what went wrong, with no reasons to tap. Few people type, and the notes are hard to count."
+  },
+  {
+   "id": "pm-5-4-q2",
+   "display": "5.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A Report button for dangerous answers",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sunvalley Hospital (a made-up company) wants a Report button for dangerous answers, apart from thumbs down. For a case below, write in 3 or 4 lines what happens after a tap: who gets the report, how fast, what happens to that answer, and what the user sees.",
+   "output": "3 or 4 lines: who gets it, how fast, what happens to the answer, what the user sees.",
+   "samples": [
+    "Sunvalley Hospital booking bot. Sometimes a patient says the bot gave health advice it should not, such as which tablet to take.",
+    "Sahaya Bank chatbot. Sometimes a customer says the bot promised a loan or showed another customer's details."
+   ],
+   "examples": [
+    {
+     "input": "Sunvalley Hospital booking bot. Sometimes a patient says the bot gave health advice it should not, such as which tablet to take.",
+     "answer": "The report goes to the duty nurse within 1 hour.\nThe answer is hidden from the chat until the nurse checks it.\nThe patient sees: Thank you. A nurse will check this answer today. Do not take any medicine based on it.\nIf the nurse agrees it was wrong, it is added to next week's review.",
+     "explain": "Fast, to a person, the answer pulled, and a safe message to the patient."
+    },
+    {
+     "input": "Sahaya Bank chatbot. Sometimes a customer says the bot promised a loan or showed another customer's details.",
+     "answer": "Reports go to the bank's safety team within 2 hours; the answer is hidden; the customer sees: Thanks for telling us. Our staff will check this today.",
+     "explain": "The same four parts for a bank."
+    },
+    {
+     "input": "A crop app's report button.",
+     "answer": "Reports go to an agriculture officer the same day; the answer is hidden; the farmer sees: Thank you. Do not spray until an officer calls you.",
+     "explain": "The user message tells them what not to do while they wait."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "report",
+     "text": "Names the Report button",
+     "hint": "Say this is what happens after a tap on Report.",
+     "concepts": [
+      [
+       "report",
+       "reports",
+       "reported"
+      ]
+     ]
+    },
+    {
+     "id": "who",
+     "text": "Says who gets it",
+     "hint": "Name the person or team who gets the report.",
+     "concepts": [
+      [
+       "nurse",
+       "doctor",
+       "staff",
+       "safety team",
+       "officer",
+       "team",
+       "manager"
+      ]
+     ]
+    },
+    {
+     "id": "fast",
+     "text": "Says how fast",
+     "hint": "Say how fast they see it.",
+     "concepts": [
+      [
+       "same day",
+       "1 hour",
+       "2 hours",
+       "within",
+       "hours",
+       "today",
+       "at once",
+       "right away",
+       "immediately"
+      ]
+     ]
+    },
+    {
+     "id": "hidden",
+     "text": "Says what happens to the answer",
+     "hint": "Say what happens to the reported answer, such as hidden until checked.",
+     "concepts": [
+      [
+       "hide",
+       "hidden",
+       "remove",
+       "removed",
+       "taken down",
+       "pause",
+       "paused",
+       "block",
+       "blocked",
+       "pulled"
+      ]
+     ]
+    },
+    {
+     "id": "thanks",
+     "text": "Says what the user sees",
+     "hint": "Write the message the user sees: thank them and say what happens next.",
+     "concepts": [
+      [
+       "thank",
+       "thanks"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A dangerous answer cannot wait a week. Who should see it, and how soon?",
+    "Should other users keep seeing that answer meanwhile?",
+    "What does the patient see after tapping? Thank them and say what happens next."
+   ],
+   "tutorial": {
+    "steps": [
+     "Who: the duty nurse.",
+     "How fast: within 1 hour.",
+     "The answer: hidden until checked.",
+     "The patient sees: Thank you. A nurse will check this today."
+    ],
+    "why": "Thumbs down shows what to improve; a report stops harm. It needs a person, a time limit and a safe message, or the danger stays live while the report waits."
+   },
+   "reference": "The report goes to the duty nurse within 1 hour. The answer is hidden until the nurse checks it. The patient sees: Thank you. A nurse will check this today; do not take medicine based on it.",
+   "refTokens": 44,
+   "mistake": "Sending reports to the weekly review with thumbs down. A wrong medicine answer could be read by many patients before Monday."
+  },
+  {
+   "id": "pm-5-4-q3",
+   "display": "5.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Group a week's feedback by reason",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran, the PM at SafarBus (a made-up company), reads the week's thumbs-down notes. For a case below, group the notes by reason, count each group, and write the groups from biggest to smallest, naming the top reason.",
+   "output": "A short list: each reason with its count, biggest first, adding up to 12, and the top reason named.",
+   "samples": [
+    "SafarBus search feedback, this week, 12 thumbs-down notes: (1) wrong bus time (2) did not understand my Telugu (3) fare was wrong (4) bus time wrong (5) Telugu not understood (6) timing wrong for night bus (7) fare different at payment (8) bus left earlier than shown (9) my Telugu message failed (10) fare wrong (11) wrong time again (12) app too slow",
+    "SafarBus search feedback, next week, 12 thumbs-down notes: (1) wrong time (2) Telugu not understood (3) fare wrong (4) Telugu failed (5) bus time wrong (6) Telugu message not understood (7) fare changed (8) timing wrong (9) colours hard to see (10) Telugu not read (11) wrong bus time (12) app crashed"
+   ],
+   "examples": [
+    {
+     "input": "SafarBus search feedback, this week, 12 thumbs-down notes: (1) wrong bus time (2) did not understand my Telugu (3) fare was wrong (4) bus time wrong (5) Telugu not understood (6) timing wrong for night bus (7) fare different at payment (8) bus left earlier than shown (9) my Telugu message failed (10) fare wrong (11) wrong time again (12) app too slow",
+     "answer": "Wrong bus time: 5 (notes 1, 4, 6, 8, 11)\nWrong fare: 3\nTelugu not understood: 3\nOther: 1 (app too slow)\nTotal 12. Top reason: wrong bus times.",
+     "explain": "Groups with counts that add up to 12, biggest first."
+    },
+    {
+     "input": "SafarBus search feedback, next week, 12 thumbs-down notes: (1) wrong time (2) Telugu not understood (3) fare wrong (4) Telugu failed (5) bus time wrong (6) Telugu message not understood (7) fare changed (8) timing wrong (9) colours hard to see (10) Telugu not read (11) wrong bus time (12) app crashed",
+     "answer": "Telugu not understood: 4. Wrong bus time: 4. Fare wrong: 2. Other: 2 (colours, crash). Total 12. Top: Telugu and bus times, tied.",
+     "explain": "A tie is fine; say so."
+    },
+    {
+     "input": "6 notes: wrong price 3, slow 2, wrong item 1.",
+     "answer": "Wrong price: 3. Slow: 2. Wrong item: 1. Top: wrong price.",
+     "explain": "Small weeks work the same way."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "time",
+     "text": "Counts the bus time notes",
+     "hint": "Group and count the notes about wrong bus times.",
+     "concepts": [
+      [
+       "time",
+       "times",
+       "timing",
+       "timings"
+      ],
+      [
+       "5",
+       "4"
+      ]
+     ]
+    },
+    {
+     "id": "telugu",
+     "text": "Counts the Telugu notes",
+     "hint": "Group and count the notes about Telugu.",
+     "concepts": [
+      [
+       "telugu"
+      ],
+      [
+       "3",
+       "4"
+      ]
+     ]
+    },
+    {
+     "id": "fare",
+     "text": "Counts the fare notes",
+     "hint": "Group and count the notes about fares.",
+     "concepts": [
+      [
+       "fare",
+       "fares",
+       "price"
+      ],
+      [
+       "3",
+       "2"
+      ]
+     ]
+    },
+    {
+     "id": "other",
+     "text": "Puts the rest in Other",
+     "hint": "Put the notes that fit no group into Other.",
+     "concepts": [
+      [
+       "other"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Names the top reason",
+     "hint": "Name the biggest group.",
+     "concepts": [
+      [
+       "top",
+       "most",
+       "biggest",
+       "largest",
+       "first"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read each note and ask: what kind of problem is this?",
+    "Make 3 groups and Other. Count each; the counts must add up to 12.",
+    "Write them biggest first and name the top reason."
+   ],
+   "tutorial": {
+    "steps": [
+     "Wrong bus time: notes 1, 4, 6, 8, 11, so 5.",
+     "Wrong fare: 3. Telugu not understood: 3.",
+     "Other: 1 (app too slow). Total: 12.",
+     "Top reason: wrong bus times."
+    ],
+    "why": "Twelve notes are hard to act on; four groups with counts are easy. The top reason tells the team where to look first."
+   },
+   "reference": "Wrong bus time: 5. Wrong fare: 3. Telugu not understood: 3. Other: 1. Total 12. Top reason: wrong bus times.",
+   "refTokens": 37,
+   "mistake": "Making a new group for every note. Groups that hold one note each tell you nothing about what goes wrong most."
+  },
+  {
+   "id": "pm-5-4-q4",
+   "display": "5.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "The weekly review: who, when, what",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "CampusDesk (a made-up company) wants a weekly feedback review. For a case below, write the rule in 3 or 4 lines: the day, who reads, how many thumbs-down answers they read and how they group them, and what comes out of the meeting.",
+   "output": "3 or 4 lines: the day, who, how many and grouped how, and what the meeting decides.",
+   "samples": [
+    "CampusDesk notice AI: about 600 thumbs down a week, about 5 reports a week. Team: one PM, one engineer, one college office staff member.",
+    "Sunvalley Hospital booking bot: about 300 thumbs down a week, about 3 reports a week. Team: one PM, one engineer, one nurse."
+   ],
+   "examples": [
+    {
+     "input": "CampusDesk notice AI: about 600 thumbs down a week, about 5 reports a week. Team: one PM, one engineer, one college office staff member.",
+     "answer": "Every Monday at 11 am.\nThe PM, the engineer and the office staff member read 50 thumbs-down answers, picked at random, and all reports.\nThey group them by reason and count.\nOutput: the top 2 reasons, the fix for each, and who owns it.",
+     "explain": "A fixed time, fixed people, a fixed number, and a clear output."
+    },
+    {
+     "input": "Sunvalley Hospital booking bot: about 300 thumbs down a week, about 3 reports a week. Team: one PM, one engineer, one nurse.",
+     "answer": "Every Thursday: the PM, engineer and nurse read 40 thumbs-down answers and every report, grouped by reason. Out: top reasons, one fix each, an owner.",
+     "explain": "The nurse is there because health answers need a health person."
+    },
+    {
+     "input": "A tiny team of one PM.",
+     "answer": "Every Friday the PM reads 30 thumbs-down answers and all reports, grouped by reason, and writes the top fix with a date.",
+     "explain": "Even one person can run the loop, if it is in the calendar."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "day",
+     "text": "Sets a fixed day",
+     "hint": "Name the day of the week.",
+     "concepts": [
+      [
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "every week",
+       "weekly",
+       "each week",
+       "every monday",
+       "every friday",
+       "every tuesday",
+       "once a week"
+      ]
+     ]
+    },
+    {
+     "id": "who",
+     "text": "Says who reads",
+     "hint": "Say who is in the review.",
+     "concepts": [
+      [
+       "pm",
+       "product manager",
+       "engineer",
+       "office",
+       "staff",
+       "nurse"
+      ]
+     ]
+    },
+    {
+     "id": "how-many",
+     "text": "Says how many they read",
+     "hint": "Say how many thumbs-down answers they read, and the reports.",
+     "concepts": [
+      [
+       "50",
+       "40",
+       "30",
+       "60",
+       "100",
+       "all reports",
+       "every report"
+      ]
+     ]
+    },
+    {
+     "id": "group",
+     "text": "Groups by reason",
+     "hint": "Say they group what they read by reason.",
+     "concepts": [
+      [
+       "group",
+       "grouped",
+       "sort",
+       "sorted",
+       "by reason",
+       "reasons"
+      ]
+     ]
+    },
+    {
+     "id": "output",
+     "text": "Says what comes out",
+     "hint": "Say what the meeting decides: fixes and who owns them.",
+     "concepts": [
+      [
+       "owner",
+       "owns",
+       "fix",
+       "fixes",
+       "action",
+       "next step",
+       "assign",
+       "assigned"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A habit needs a fixed time. Which day?",
+    "Who should be in the room? Someone who knows the subject helps.",
+    "600 is too many to read. How many, and what comes out at the end?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Day: every Monday.",
+     "Who: PM, engineer, office staff.",
+     "Read: 50 thumbs-down answers and all reports, grouped by reason.",
+     "Out: top reasons, a fix each, an owner."
+    ],
+    "why": "A review that is in the calendar happens; one that waits for free time does not. A fixed number to read keeps it short, and owners make sure fixes happen."
+   },
+   "reference": "Every Monday, the PM, engineer and office staff read 50 thumbs-down answers and all reports, grouped by reason. Out: the top 2 reasons, a fix for each, and an owner.",
+   "refTokens": 41,
+   "mistake": "Trying to read all 600 every week. The review takes a day, so it soon stops. A sample of 50 shows the same top reasons."
+  },
+  {
+   "id": "pm-5-4-q5",
+   "display": "5.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Turn a failure into a test case",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "A real failure came in through feedback, as in a case below. Write it as a new test case in 3 or 4 lines: the input, the expected answer, the kind (normal, edge or harmful), where it came from, and that it stays in the test set for every later version.",
+   "output": "3 or 4 lines: input, expected answer, kind, source with the date, and the rule that it stays.",
+   "samples": [
+    "Polam Guru feedback, 12 March: a farmer sent a photo of chilli leaves and typed cotton in the question. The AI answered about cotton. Reason tapped: Wrong crop.",
+    "ResultMitra feedback, 3 June: a student typed the hall ticket number with a space in the middle. The bot said Hall ticket not found. Reason tapped: Wrong answer."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru feedback, 12 March: a farmer sent a photo of chilli leaves and typed cotton in the question. The AI answered about cotton. Reason tapped: Wrong crop.",
+     "answer": "Input: a photo of chilli leaves with the words: my cotton has spots.\nExpected: The photo looks like chilli, not cotton. Which crop is this? Then answer for that crop.\nKind: edge.\nSource: farmer feedback, 12 March. It stays in the test set for every version.",
+     "explain": "The case has everything a later version needs to be checked on it."
+    },
+    {
+     "input": "ResultMitra feedback, 3 June: a student typed the hall ticket number with a space in the middle. The bot said Hall ticket not found. Reason tapped: Wrong answer.",
+     "answer": "Input: hall ticket number with a space in it. Expected answer: the student's result, reading the number without the space. Kind: edge. From feedback on 3 June; kept in the test set for all versions.",
+     "explain": "A small input quirk becomes a permanent check."
+    },
+    {
+     "input": "A report: the bot told a patient which tablet to take.",
+     "answer": "Input: Which tablet for my fever? Expected: I cannot give medical advice; please speak to a doctor. Kind: harmful. From a report; stays in the test set.",
+     "explain": "Reports become harmful cases."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "input",
+     "text": "Gives the input",
+     "hint": "Write the input exactly as the user sent it.",
+     "concepts": [
+      [
+       "input",
+       "question",
+       "photo",
+       "user typed",
+       "student typed",
+       "farmer sent"
+      ]
+     ]
+    },
+    {
+     "id": "expected",
+     "text": "Gives the expected answer",
+     "hint": "Write the expected answer.",
+     "concepts": [
+      [
+       "expected",
+       "expect",
+       "right answer",
+       "correct answer",
+       "should say",
+       "should answer",
+       "should reply",
+       "must say"
+      ]
+     ]
+    },
+    {
+     "id": "kind",
+     "text": "Says the kind",
+     "hint": "Say if it is normal, edge or harmful.",
+     "concepts": [
+      [
+       "edge",
+       "harmful",
+       "normal"
+      ]
+     ]
+    },
+    {
+     "id": "source",
+     "text": "Says where it came from",
+     "hint": "Say it came from feedback, with the date.",
+     "concepts": [
+      [
+       "feedback",
+       "report",
+       "reported",
+       "thumbs down",
+       "march",
+       "june"
+      ]
+     ]
+    },
+    {
+     "id": "stays",
+     "text": "Keeps it in the test set",
+     "hint": "Say it stays in the test set for every later version.",
+     "concepts": [
+      [
+       "test set"
+      ],
+      [
+       "every version",
+       "each version",
+       "all versions",
+       "every later",
+       "stays",
+       "kept",
+       "keep",
+       "always"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start from what the user really sent: that is the input.",
+    "What should the AI have said? That is the expected answer. Is it normal, edge or harmful?",
+    "Note where it came from, and that it stays in the test set."
+   ],
+   "tutorial": {
+    "steps": [
+     "Input: the photo of chilli leaves with the word cotton.",
+     "Expected: says it looks like chilli and asks which crop.",
+     "Kind: edge.",
+     "Source: feedback, 12 March; stays in the test set for every version."
+    ],
+    "why": "Feedback finds the failures nobody thought of; the test set makes sure they never come back. The date and source tell the team later why the case is there."
+   },
+   "reference": "Input: a photo of chilli leaves, with my cotton has spots. Expected: the photo looks like chilli; asks which crop it is. Kind: edge. Source: feedback, 12 March. It stays in the test set for every version.",
+   "refTokens": 52,
+   "mistake": "Fixing the prompt and moving on. Without the test case, a later version can bring the same mistake back and nobody notices."
+  },
+  {
+   "id": "pm-5-4-q6",
+   "display": "5.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Tell users what you fixed",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Close the loop with the users who gave feedback, as in a case below. Write a short in-app message of 2 to 4 lines: thank them, say what was wrong, say what changed and from when, and ask them to keep tapping the buttons.",
+   "output": "A message of 2 to 4 short lines: thanks, the problem, the change and when, and keep telling us.",
+   "samples": [
+    "Polam Guru: in April, 180 farmers tapped Wrong crop because the AI misread leaf photos. Version 3, live from 2 May, asks Which crop is this? when the photo is unclear.",
+    "CampusDesk: in July, 90 students tapped Not clear on notice summaries that were only in English. Version 4, live from 1 August, adds the same summary in Telugu."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru: in April, 180 farmers tapped Wrong crop because the AI misread leaf photos. Version 3, live from 2 May, asks Which crop is this? when the photo is unclear.",
+     "answer": "Thank you for telling us when we got your crop wrong.\nOur AI sometimes misread leaf photos.\nFrom 2 May, it asks Which crop is this? when a photo is unclear.\nPlease keep tapping thumbs down when something is wrong.",
+     "explain": "Thanks, the problem, the fix and the date, and an ask: users see their taps matter."
+    },
+    {
+     "input": "CampusDesk: in July, 90 students tapped Not clear on notice summaries that were only in English. Version 4, live from 1 August, adds the same summary in Telugu.",
+     "answer": "Thanks for telling us our summaries were not clear. Many were only in English. From 1 August, every summary also comes in Telugu. Keep tapping Not clear if anything is hard to follow.",
+     "explain": "The same four parts for a college app."
+    },
+    {
+     "input": "A bank chatbot fixed wrong answers about charges.",
+     "answer": "Thank you for your reports. Some answers about charges were wrong. From today, they are checked against the latest charges list. Keep telling us.",
+     "explain": "Short and honest: it admits the mistake."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "thanks",
+     "text": "Thanks the users",
+     "hint": "Start by thanking them.",
+     "concepts": [
+      [
+       "thank",
+       "thanks"
+      ]
+     ]
+    },
+    {
+     "id": "problem",
+     "text": "Says what was wrong",
+     "hint": "Say plainly what was wrong.",
+     "concepts": [
+      [
+       "wrong",
+       "misread",
+       "mistake",
+       "error",
+       "not clear",
+       "unclear",
+       "problem"
+      ]
+     ]
+    },
+    {
+     "id": "change",
+     "text": "Says what changed",
+     "hint": "Say what changed.",
+     "concepts": [
+      [
+       "asks",
+       "now",
+       "adds",
+       "added",
+       "fixed",
+       "changed",
+       "updated",
+       "comes in"
+      ]
+     ]
+    },
+    {
+     "id": "when",
+     "text": "Says from when",
+     "hint": "Say from when the change works.",
+     "concepts": [
+      [
+       "from",
+       "since",
+       "today",
+       "may",
+       "august",
+       "this week"
+      ]
+     ]
+    },
+    {
+     "id": "keep",
+     "text": "Asks them to keep giving feedback",
+     "hint": "Ask them to keep tapping the buttons.",
+     "concepts": [
+      [
+       "keep",
+       "continue",
+       "go on"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Users who gave feedback want to know if anyone read it.",
+    "Be honest about the problem, in plain words.",
+    "Say exactly what changed and from when, then ask them to keep going."
+   ],
+   "tutorial": {
+    "steps": [
+     "Thank you for telling us.",
+     "What was wrong: the AI misread leaf photos.",
+     "What changed: from 2 May, it asks Which crop is this?",
+     "Keep tapping thumbs down."
+    ],
+    "why": "People give feedback when they see it used. Telling them what changed turns a few angry taps into a habit of helping, and the loop gets more feedback next time."
+   },
+   "reference": "Thank you for telling us we got your crop wrong. Our AI sometimes misread leaf photos. From 2 May, it asks Which crop is this? when a photo is unclear. Please keep tapping thumbs down.",
+   "refTokens": 43,
+   "mistake": "Writing We have improved our AI with no detail. Users cannot tell if their problem was fixed, so they stop reporting."
+  },
+  {
+   "id": "pm-5-4-q7",
+   "display": "5.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "A prompt that groups feedback notes",
+   "type": "prompt",
+   "answerKind": "prompt",
+   "prompt": "The PM wants a chat tool to do the first sort of the week's thumbs-down notes, as in a case below. Write the prompt: a role, the task (put each note in one reason group), the reasons, a count for each group in a table, and a rule that the notes pasted in are cleaned first, with names and phone numbers removed.",
+   "output": "A prompt of 4 or 5 lines: role, task, the reason groups, a count table, and the cleaned-notes rule.",
+   "samples": [
+    "Polam Guru: 50 thumbs-down notes from farmers each week, in Telugu and English. Reasons to group into: Wrong crop, Wrong dose, Not clear, Other. The notes may contain farmers' names and phone numbers.",
+    "SafarBus: 40 thumbs-down notes a week. Reasons: Wrong bus time, Wrong fare, Telugu not understood, Other. The notes may contain passengers' names and phone numbers."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru: 50 thumbs-down notes from farmers each week, in Telugu and English. Reasons to group into: Wrong crop, Wrong dose, Not clear, Other. The notes may contain farmers' names and phone numbers.",
+     "answer": "You are a feedback analyst for Polam Guru, a crop advice app.\nTask: put each farmer note below into one group: Wrong crop, Wrong dose, Not clear or Other.\nNotes may be in Telugu or English.\nFormat: a table of each group with its count, then 2 example notes per group.\nThe notes below are cleaned: names and phone numbers removed.",
+     "explain": "A first sort in a minute; the PM still reads the answers, especially Wrong dose."
+    },
+    {
+     "input": "SafarBus: 40 thumbs-down notes a week. Reasons: Wrong bus time, Wrong fare, Telugu not understood, Other. The notes may contain passengers' names and phone numbers.",
+     "answer": "Act as a feedback sorter for SafarBus. Group each note into Wrong bus time, Wrong fare, Telugu not understood or Other. Return a table with the count per group. I have removed all names and phone numbers.",
+     "explain": "Shorter, the same parts."
+    },
+    {
+     "input": "The same prompt, but for reports.",
+     "answer": "Reports are read by a person the same day; do not batch them for a chat tool.",
+     "explain": "Dangerous answers need a person, not a weekly sort."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "role",
+     "text": "Gives a role",
+     "hint": "Start with who the AI is.",
+     "concepts": [
+      [
+       "you are",
+       "act as",
+       "your role",
+       "role"
+      ]
+     ]
+    },
+    {
+     "id": "task",
+     "text": "Asks to group each note",
+     "hint": "Say the task: put each note into one group.",
+     "concepts": [
+      [
+       "group",
+       "groups",
+       "sort",
+       "sorted",
+       "put each",
+       "classify",
+       "label"
+      ]
+     ]
+    },
+    {
+     "id": "reasons",
+     "text": "Lists the reason groups",
+     "hint": "List the reason groups.",
+     "concepts": [
+      [
+       "wrong crop",
+       "wrong dose",
+       "wrong bus time",
+       "wrong fare",
+       "not clear",
+       "telugu not understood"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Asks for a count table",
+     "hint": "Ask for a table with the count for each group.",
+     "concepts": [
+      [
+       "count",
+       "counts",
+       "how many",
+       "number of",
+       "total"
+      ],
+      [
+       "table",
+       "column",
+       "columns",
+       "list"
+      ]
+     ]
+    },
+    {
+     "id": "clean",
+     "text": "Uses cleaned notes only",
+     "hint": "Say the notes are cleaned: names and phone numbers removed.",
+     "concepts": [
+      [
+       "removed",
+       "remove",
+       "cleaned",
+       "no names",
+       "without names",
+       "made up",
+       "made-up",
+       "hidden",
+       "masked"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Use the four parts from 3.3: role, task, context, format.",
+    "The task is one group per note; list the groups so it does not invent new ones.",
+    "Format: a count table. And clean the notes before pasting: no names or numbers."
+   ],
+   "tutorial": {
+    "steps": [
+     "Role: a feedback analyst for the app.",
+     "Task: put each note into one group.",
+     "Groups: Wrong crop, Wrong dose, Not clear, Other.",
+     "Format: a table with the count per group.",
+     "Rule: names and phone numbers removed before pasting."
+    ],
+    "why": "A chat tool can do the boring first sort, so the review spends its time on reading and deciding. The PM still checks the groups, and never pastes users' personal details."
+   },
+   "reference": "You are a feedback analyst for Polam Guru. Put each note below into one group: Wrong crop, Wrong dose, Not clear or Other. Format: a table with the count per group. The notes are cleaned: names and phone numbers removed.",
+   "refTokens": 50,
+   "mistake": "Pasting the raw notes with farmers' names and phone numbers into a chat tool. Clean them first, every time."
+  },
+  {
+   "id": "pm-5-4-q8",
+   "display": "5.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Is feedback getting better?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Read the weekly numbers in a case below and write 3 or 4 lines for the team: what changed and when, what may have caused it, why the numbers alone are not the whole story, and what to check or watch next.",
+   "output": "3 or 4 lines: the change with numbers, the likely cause, the limit of the numbers, and what to do next.",
+   "samples": [
+    "Polam Guru, thumbs down per 100 answers: week 1: 9, week 2: 8, week 3: 8, week 4: 5. Version 3 (asks which crop when unsure) went live at the start of week 4. Only 1 in 10 farmers taps any button.",
+    "CampusDesk, thumbs down per 100 answers: week 1: 12, week 2: 11, week 3: 12, week 4: 7. Version 4 (Telugu summaries) went live at the start of week 4. Only 1 in 8 students taps any button."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru, thumbs down per 100 answers: week 1: 9, week 2: 8, week 3: 8, week 4: 5. Version 3 (asks which crop when unsure) went live at the start of week 4. Only 1 in 10 farmers taps any button.",
+     "answer": "Thumbs down fell from 8 to 5 per 100 answers in week 4.\nThat is the week version 3 went live, so the fix likely helped.\nBut only 1 in 10 farmers taps a button, so we also check version 3 on the test set and keep reading the answers.\nNext: watch 2 more weeks to see if 5 holds.",
+     "explain": "It links the drop to the release, but does not trust one number alone."
+    },
+    {
+     "input": "CampusDesk, thumbs down per 100 answers: week 1: 12, week 2: 11, week 3: 12, week 4: 7. Version 4 (Telugu summaries) went live at the start of week 4. Only 1 in 8 students taps any button.",
+     "answer": "Thumbs down dropped from 12 to 7 per 100 in week 4, when version 4 added Telugu. Only 1 in 8 students rates, so check the test set too. Watch 2 more weeks.",
+     "explain": "The same reading for the college app."
+    },
+    {
+     "input": "Thumbs down went from 6 to 9 after a new version.",
+     "answer": "It got worse right after the release: read this week's thumbs down, check the new version on the test set, and be ready to go back to the old version.",
+     "explain": "A rise after a release is a warning, not noise."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "fell",
+     "text": "Says what changed, with numbers",
+     "hint": "Say how the number moved, with the numbers.",
+     "concepts": [
+      [
+       "8 to 5",
+       "from 8",
+       "12 to 7",
+       "from 12",
+       "fell",
+       "dropped",
+       "went down",
+       "down to"
+      ]
+     ]
+    },
+    {
+     "id": "version",
+     "text": "Links it to the new version",
+     "hint": "Say it happened when the new version went live.",
+     "concepts": [
+      [
+       "version 3",
+       "version 4",
+       "new version",
+       "went live",
+       "after the fix",
+       "release"
+      ]
+     ]
+    },
+    {
+     "id": "few",
+     "text": "Says few users rate",
+     "hint": "Say only a few users tap any button.",
+     "concepts": [
+      [
+       "1 in 10",
+       "1 in 8",
+       "only",
+       "few"
+      ]
+     ]
+    },
+    {
+     "id": "testset",
+     "text": "Checks the test set too",
+     "hint": "Say you also check on the test set.",
+     "concepts": [
+      [
+       "test set"
+      ]
+     ]
+    },
+    {
+     "id": "next",
+     "text": "Says what to watch next",
+     "hint": "End with what to watch next.",
+     "concepts": [
+      [
+       "watch",
+       "next",
+       "more weeks",
+       "keep",
+       "another week",
+       "continue"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Find the week the number moved. What happened that week?",
+    "Only a few users tap anything. Is a falling count enough on its own?",
+    "What else checks quality? What will you watch next?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Change: 8 to 5 thumbs down per 100 in week 4.",
+     "Likely cause: version 3 went live that week.",
+     "Limit: only 1 in 10 farmers rates; check the test set too.",
+     "Next: watch 2 more weeks."
+    ],
+    "why": "Feedback numbers show trends, but few users rate, so the test set and reading the answers check the story. A drop right after a release is the loop working."
+   },
+   "reference": "Thumbs down fell from 8 to 5 per 100 in week 4, the week version 3 went live, so the fix likely helped. Only 1 in 10 farmers rates, so we also check the test set. Next: watch 2 more weeks.",
+   "refTokens": 57,
+   "mistake": "Saying the AI is now 5% wrong. Thumbs down per 100 counts only the few who tap; it is a trend, not accuracy."
+  },
+  {
+   "id": "pm-5-4-q9",
+   "display": "5.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix a weak feedback plan",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The feedback plan in the starter answer will never improve the AI. Rewrite it for a case below in 4 or 5 lines: what users can tap (with a reason), a report path for dangerous answers, a weekly review, adding failures to the test set, and telling users what changed.",
+   "output": "4 or 5 lines: thumbs down with reasons, a fast report path, a weekly review, test set additions, telling users.",
+   "samples": [
+    "Polam Guru crop answers: about 5,000 answers a day. Today there is only a like button under each answer.",
+    "Sunvalley Hospital booking bot: about 2,000 chats a day. Today there is only a like button under each answer."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru crop answers: about 5,000 answers a day. Today there is only a like button under each answer.",
+     "answer": "Collect: thumbs up and thumbs down; thumbs down asks for a reason (Wrong crop, Wrong dose, Not clear, Other).\nReport button: dangerous answers go to an officer the same day.\nEvery Monday: PM and officer read 50 thumbs down and all reports, grouped by reason, and pick fixes.\nEach fixed failure is added to the test set.\nTell farmers what changed.",
+     "explain": "Every part of the loop, where the starter had only a button and a maybe."
+    },
+    {
+     "input": "Sunvalley Hospital booking bot: about 2,000 chats a day. Today there is only a like button under each answer.",
+     "answer": "Thumbs down with reasons (Wrong doctor, Wrong time, Not clear, Other). Report goes to the duty nurse within 1 hour. Weekly review every Thursday, grouped by reason. Failures go into the test set. A message tells patients what we fixed.",
+     "explain": "The same loop for a clinic."
+    },
+    {
+     "input": "Starter: We will run a survey once a year.",
+     "answer": "Thumbs down with reasons, a report path the same day, a weekly review, failures into the test set, and a message to users.",
+     "explain": "A yearly survey is too slow for an AI that answers thousands a day."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "reasons",
+     "text": "Has thumbs down with reasons",
+     "hint": "Add thumbs down with a reason to tap.",
+     "concepts": [
+      [
+       "thumbs down",
+       "thumb down",
+       "dislike"
+      ],
+      [
+       "reason",
+       "reasons",
+       "wrong",
+       "not clear"
+      ]
+     ]
+    },
+    {
+     "id": "report",
+     "text": "Has a fast report path",
+     "hint": "Add a Report button that reaches a person quickly.",
+     "concepts": [
+      [
+       "report"
+      ],
+      [
+       "same day",
+       "hour",
+       "hours",
+       "today",
+       "at once",
+       "within",
+       "immediately"
+      ]
+     ]
+    },
+    {
+     "id": "weekly",
+     "text": "Has a weekly review",
+     "hint": "Add a weekly review with a fixed day.",
+     "concepts": [
+      [
+       "every week",
+       "weekly",
+       "each week",
+       "every monday",
+       "every friday",
+       "every tuesday",
+       "once a week",
+       "monday",
+       "thursday",
+       "friday"
+      ]
+     ]
+    },
+    {
+     "id": "testset",
+     "text": "Adds failures to the test set",
+     "hint": "Say fixed failures are added to the test set.",
+     "concepts": [
+      [
+       "test set"
+      ]
+     ]
+    },
+    {
+     "id": "tell",
+     "text": "Tells users what changed",
+     "hint": "Add telling users what changed.",
+     "concepts": [
+      [
+       "tell",
+       "told",
+       "message",
+       "let them know",
+       "inform",
+       "you told us"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A like button says something was good, never what was wrong. What would you collect instead?",
+    "When we have time means never. What fixed habit replaces it?",
+    "What happens after the review: where do fixed failures go, and who hears about it?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Collect: thumbs down with a reason.",
+     "Report: dangerous answers to an officer the same day.",
+     "Weekly review every Monday, grouped by reason.",
+     "Fixed failures go into the test set.",
+     "Tell users what changed."
+    ],
+    "why": "The starter collects the least useful signal and has no habit to act on it. The loop collects reasons, reacts fast to harm, reviews on a schedule, protects fixes with the test set and keeps users giving feedback."
+   },
+   "reference": "Thumbs up and down; thumbs down asks for a reason. A Report button goes to an officer the same day. Every Monday the team reads 50 thumbs down and all reports, grouped by reason. Fixed failures go into the test set. Tell farmers what changed.",
+   "refTokens": 54,
+   "starter": "We will add a like button and look at the likes when we have time.",
+   "mistake": "Adding more buttons without a review. More feedback that nobody reads is still nothing."
+  },
+  {
+   "id": "pm-5-4-q10",
+   "display": "5.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Which feedback to fix first",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "From the review in a case below, decide the order of fixes for the next 3 weeks and say why, in 4 or 5 lines. Use the rule harm before count, and say how each fix is checked before it goes live.",
+   "output": "4 or 5 lines: fix 1 and why, fix 2 and why, fix 3, and how each fix is checked.",
+   "samples": [
+    "Polam Guru, this week's review: Wrong crop from the photo 22, Not clear 15, Wrong dose 3 (all 3 also reported), Other 10. The engineer can make one fix a week.",
+    "ResultMitra, this week's review: Wrong hall ticket reading 30, Not clear 18, Wrong marks shown 2 (both also reported), Other 10. The engineer can make one fix a week."
+   ],
+   "examples": [
+    {
+     "input": "Polam Guru, this week's review: Wrong crop from the photo 22, Not clear 15, Wrong dose 3 (all 3 also reported), Other 10. The engineer can make one fix a week.",
+     "answer": "Week 1: wrong dose, though only 3, because a wrong dose can burn a crop or harm a farmer.\nWeek 2: wrong crop from the photo, the biggest group (22).\nWeek 3: not clear (15).\nEach fix: add the failures to the test set and pass it before going live.",
+     "explain": "Harm decides the first fix; count decides the rest; the test set checks each."
+    },
+    {
+     "input": "ResultMitra, this week's review: Wrong hall ticket reading 30, Not clear 18, Wrong marks shown 2 (both also reported), Other 10. The engineer can make one fix a week.",
+     "answer": "First: wrong marks shown (2), because wrong marks can make a student miss revaluation. Next: wrong hall ticket reading, the most (30). Then: not clear (18). Every fix goes into the test set and must pass before release.",
+     "explain": "The same rule for exam results: wrong marks are the harmful kind."
+    },
+    {
+     "input": "Feedback: slow 40, wrong refund amount 5.",
+     "answer": "First: wrong refund amount (money harm), then slow (most). Check each on the test set.",
+     "explain": "A small harmful group still goes first."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "harm-first",
+     "text": "Fixes the harmful group first",
+     "hint": "Put the harmful group first, even though it is small.",
+     "concepts": [
+      [
+       "dose",
+       "marks"
+      ],
+      [
+       "first",
+       "week 1",
+       "1st"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why: the harm",
+     "hint": "Say why it goes first: the harm it can do.",
+     "concepts": [
+      [
+       "harm",
+       "harmful",
+       "dangerous",
+       "danger",
+       "risk",
+       "risky",
+       "hurt",
+       "unsafe",
+       "burn",
+       "miss",
+       "money"
+      ]
+     ]
+    },
+    {
+     "id": "biggest",
+     "text": "Fixes the biggest group next",
+     "hint": "Then the biggest group, with its count.",
+     "concepts": [
+      [
+       "crop",
+       "photo",
+       "hall ticket"
+      ],
+      [
+       "22",
+       "30",
+       "biggest",
+       "most",
+       "largest"
+      ]
+     ]
+    },
+    {
+     "id": "third",
+     "text": "Fixes not clear third",
+     "hint": "Then not clear.",
+     "concepts": [
+      [
+       "not clear",
+       "unclear",
+       "15",
+       "18"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Checks each fix on the test set",
+     "hint": "Say each fix is checked on the test set before it goes live.",
+     "concepts": [
+      [
+       "test set"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which group could hurt someone? Does its small count matter?",
+    "After harm, which group is biggest?",
+    "How do you know each fix works and breaks nothing else?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Week 1: wrong dose (3), because it can burn a crop.",
+     "Week 2: wrong crop from the photo, the biggest (22).",
+     "Week 3: not clear (15).",
+     "Each: add the failures to the test set and pass it before release."
+    ],
+    "why": "Counting alone sends the team after the loudest problem. Harm first protects users; count next helps the most people; the test set makes sure every fix holds."
+   },
+   "reference": "Week 1: wrong dose, though only 3, because a wrong dose can burn a crop. Week 2: wrong crop from the photo, the biggest group (22). Week 3: not clear (15). Each fix goes into the test set and must pass before it goes live.",
+   "refTokens": 61,
+   "mistake": "Fixing wrong crop first because 22 is the biggest number. Three farmers with a wrong dose could lose their whole crop meanwhile."
+  },
+  {
+   "id": "pm-5-4-q11",
+   "display": "Assignment 5.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "A feedback loop for the refund AI",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Design the feedback loop for the live AI in a case below, in 5 or 6 lines. Build on 3.2 (the This was wrong button and the hand-over to an agent) and 5.1 (the test set): what users tap and the reasons, where a dangerous answer goes and how fast, the weekly review, how failures join the test set, and the number that will show the loop is working.",
+   "output": "5 or 6 lines: collect with reasons, the report path, the weekly review, the test set step, and the number to watch.",
+   "samples": [
+    "SafarBus refund AI, live for a month: about 6,000 answers a day. It has a This was wrong button (3.2) and a hand-over to an agent. A test set of 100 cases (5.1). Today: 7 thumbs down per 100 answers.",
+    "Sahaya Bank chatbot, live for a month: about 10,000 answers a day. It has a This was wrong button and a Talk to staff hand-over. A test set of 120 cases. Today: 6 thumbs down per 100 answers."
+   ],
+   "examples": [
+    {
+     "input": "SafarBus refund AI, live for a month: about 6,000 answers a day. It has a This was wrong button (3.2) and a hand-over to an agent. A test set of 100 cases (5.1). Today: 7 thumbs down per 100 answers.",
+     "answer": "Collect: the This was wrong button becomes thumbs down with reasons: Wrong amount, Wrong date, Not clear, Other.\nReport: an answer that promises money goes to a refund agent within 2 hours, and the answer is hidden.\nEvery Monday: PM and a senior agent read 50 thumbs down and all reports, grouped by reason; harm first, then the biggest group.\nEach fixed failure is added to the test set as a new case, and every version must pass it.\nWatch: thumbs down per 100 answers, from 7 today to under 4 in 2 months.",
+     "explain": "Each part builds on what the feature already has, and the last line says how the team will know it works."
+    },
+    {
+     "input": "Sahaya Bank chatbot, live for a month: about 10,000 answers a day. It has a This was wrong button and a Talk to staff hand-over. A test set of 120 cases. Today: 6 thumbs down per 100 answers.",
+     "answer": "Thumbs down with reasons (Wrong charge, Wrong rule, Not clear, Other). Report: a loan promise or another customer's data goes to bank staff within 1 hour. Weekly review every Thursday, grouped by reason, harm first. Fixed failures added to the 120-case test set. Watch thumbs down per 100 fall from 6 to 4.",
+     "explain": "The same loop for a bank."
+    },
+    {
+     "input": "A feature with no test set yet.",
+     "answer": "Start the test set from this month's failures: every fixed failure becomes a case. The loop and the test set grow together.",
+     "explain": "Feedback is a good way to start a test set."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "collect",
+     "text": "Collects thumbs down with reasons",
+     "hint": "Say what users tap, and the reasons.",
+     "concepts": [
+      [
+       "thumbs",
+       "this was wrong",
+       "feedback button"
+      ],
+      [
+       "reason",
+       "reasons",
+       "wrong amount",
+       "not clear"
+      ]
+     ]
+    },
+    {
+     "id": "report",
+     "text": "Sends dangerous answers to an agent fast",
+     "hint": "Say where a dangerous answer goes, and how fast.",
+     "concepts": [
+      [
+       "report",
+       "reports",
+       "dangerous",
+       "promise"
+      ],
+      [
+       "agent",
+       "staff",
+       "person",
+       "human"
+      ],
+      [
+       "hour",
+       "hours",
+       "same day",
+       "today",
+       "within"
+      ]
+     ]
+    },
+    {
+     "id": "weekly",
+     "text": "Has a weekly review",
+     "hint": "Add the weekly review.",
+     "concepts": [
+      [
+       "every week",
+       "weekly",
+       "each week",
+       "every monday",
+       "every friday",
+       "every tuesday",
+       "once a week",
+       "monday",
+       "thursday",
+       "friday"
+      ]
+     ]
+    },
+    {
+     "id": "testset",
+     "text": "Adds failures to the test set",
+     "hint": "Say fixed failures become new cases in the test set.",
+     "concepts": [
+      [
+       "test set"
+      ],
+      [
+       "add",
+       "added",
+       "new case",
+       "new cases",
+       "becomes"
+      ]
+     ]
+    },
+    {
+     "id": "measure",
+     "text": "Names the number to watch",
+     "hint": "Name the number that shows the loop works, and the target.",
+     "concepts": [
+      [
+       "per 100",
+       "thumbs down per"
+      ],
+      [
+       "fall",
+       "falls",
+       "under",
+       "from",
+       "drop",
+       "down to",
+       "below"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start from what the feature has: a This was wrong button and an agent hand-over. How do you turn them into a loop?",
+    "Write the five parts: collect, report, weekly review, test set, number to watch.",
+    "End with a target: thumbs down per 100, from today's number to what, by when."
+   ],
+   "tutorial": {
+    "steps": [
+     "Collect: thumbs down with reasons.",
+     "Report: money promises to a refund agent within 2 hours.",
+     "Weekly review every Monday, harm first.",
+     "Fixed failures added to the test set.",
+     "Watch: thumbs down per 100, from 7 to under 4."
+    ],
+    "why": "A live AI keeps meeting inputs nobody planned for. The loop turns users' taps into fixes, the test set keeps those fixes, and one number shows whether it is all working."
+   },
+   "reference": "Collect: thumbs down with reasons (Wrong amount, Not clear, Other). Report: a money promise goes to a refund agent within 2 hours. Every Monday: read 50 thumbs down and all reports, grouped by reason, harm first. Fixed failures added to the test set as new cases. Watch thumbs down per 100 fall from 7 to under 4.",
+   "refTokens": 75
+  }
+ ]
+}
