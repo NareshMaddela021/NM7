@@ -110,6 +110,8 @@ function Headline() {
 /** Organization, WebSite search box and FAQ structured data in the page head (removed when the page closes). */
 function useStructuredData() {
   useEffect(() => {
+    // the build already put the FAQPage in the raw HTML for robots (lib/seo/homeSsr.js): keep one copy, the app's
+    document.querySelectorAll('script[data-nm7="home-faq"]').forEach((el) => el.remove());
     const tags = structuredData().map((d, i) => {
       const s = document.createElement('script');
       s.type = 'application/ld+json';
