@@ -67,8 +67,8 @@ VERBAL = frozenset({"reading-comprehension", "sentence-correction", "vocabulary"
 
 # nm7 pages a pack may open (the drive sprint pages, app/college/sprint_rules.TASK_LINKS, plus these)
 STATIC_LINKS = frozenset({
-    "/me/courses/aptitude", "/me/courses/dsa", "/me/courses/ge", "/me/courses/js", "/me/courses/pe",
-    "/me/courses/py", "/me/courses/sql", "/me/practice/aptitude",
+    "/me/courses/ag", "/me/courses/aptitude", "/me/courses/dsa", "/me/courses/ge", "/me/courses/js",
+    "/me/courses/pe", "/me/courses/py", "/me/courses/sql", "/me/practice/aptitude",
     "/me/practice/aptitude/test", "/me/practice/aptitude/essay", "/me/practice/mock", "/me/practice/coding",
     "/me/practice/basics", "/me/practice/sql", "/me/simple/practice", "/me/jobs", "/me/ats", "/me/resumes",
     "/me/prep",

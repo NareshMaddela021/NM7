@@ -2,16 +2,16 @@
 // (pages/me/courses/mode/dsa). What differs between them is here, one kit per course, never copied into the screens:
 //   brand          the course's name (titles, the cheat sheet PDF)
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
-//                  lib/gecourse/load.js)
+//                  lib/gecourse/load.js, lib/agcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
-//                  /api/me/gecourse)
+//                  /api/me/gecourse, /api/me/agcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
-//                  both null in a course with no quick check (Prompt engineering, GenAI engineering)
+//                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI)
 //   pythonOnly     every chapter is Python (the Python course): no language switch anywhere
 //   onlyLang       the one language of a one-language course (Python, JavaScript); null for DSA
 //   inputLabel     the Testcase box's label for a program's input (what input() or prompt() reads)
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges)
-//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>')
+//   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>', 'ag:<id>')
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
 import { loadMine, loadStart, sendCheck, sendGrand, sendResult } from './api';
 import { apiOf } from './apiOf';
@@ -19,11 +19,13 @@ import { PY_LOAD } from '../pycourse/load';
 import { JS_LOAD } from '../jscourse/load';
 import { PE_LOAD } from '../pecourse/load';
 import { GE_LOAD } from '../gecourse/load';
+import { AG_LOAD } from '../agcourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
 const PE_API = apiOf('pecourse');
 const GE_API = apiOf('gecourse');
+const AG_API = apiOf('agcourse');
 
 export const KITS = {
   dsa: {
@@ -58,6 +60,13 @@ export const KITS = {
     id: 'ge', brand: 'GenAI engineering, step by step', kind: 'ge', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
     load: GE_LOAD,
     api: GE_API,
+  },
+  // the Agentic AI course: built like GenAI engineering; every practice item is Python in the browser, with a scripted
+  // practice LLM (llm.py) and small stub tools (tools.py) as files, so the student writes the agent's logic around them
+  ag: {
+    id: 'ag', brand: 'Agentic AI, step by step', kind: 'ag', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
+    load: AG_LOAD,
+    api: AG_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */
