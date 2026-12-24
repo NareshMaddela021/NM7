@@ -16,6 +16,7 @@ describe('home page text for robots', () => {
     expect(h).toContain('AsuraaX AI Private Limited');
     for (const [, qs] of FAQ) for (const [q] of qs) expect(h).toContain(q.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'));
     expect(h).not.toContain('href="/linkedin'); // the LinkedIn page is gone (Dec 2026)
+    expect(h).not.toMatch(/Telugu|Hindi/); // the site is English only (Dec 2026)
   });
 
   it('goes inside #root, hidden while scripts run, with one FAQPage in the head', () => {
