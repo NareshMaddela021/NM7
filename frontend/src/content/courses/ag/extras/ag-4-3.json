@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Profile = {\"name\", \"preferences\": {...}, \"goals\": [...]} in profile_<name>.json.",
+   "load: the file if it exists, else an empty profile; save: json.dump the whole profile.",
+   "Prompt: add a short line like language: Telugu; course: BTech after the request.",
+   "Refuse secrets in code: words like password, otp, pin, aadhaar in the key; 10+ digits in the value.",
+   "Forget one fact with del or pop; forget me with os.remove on the file."
+  ],
+  "syntax": [
+   {
+    "code": "path = f\"profile_{'Asha'.lower()}.json\"\nprint(path)  # profile_asha.json",
+    "note": "One file per user, lowercase, so Asha and asha are the same person."
+   },
+   {
+    "code": "profile = {\"name\": \"Ravi\", \"preferences\": {\"food\": \"vegetarian\"}, \"goals\": []}\nprofile[\"preferences\"][\"reminders\"] = \"evening\"\nprint(profile[\"preferences\"])",
+    "note": "Change one key; every other preference stays."
+   },
+   {
+    "code": "import re\nprint(re.search(r\"[0-9]{10,}\", \"call 9000000007\") is not None)  # True\nprint(any(w in \"WiFi_Password\".lower() for w in [\"password\", \"otp\"]))  # True",
+    "note": "The two secret checks: a long run of digits in the value, a secret word in the key."
+   },
+   {
+    "code": "# Read only (not run here): per-user memory in Chroma, kept apart by metadata\nimport chromadb\nmemory = chromadb.PersistentClient(path=\"agent_memory\").get_or_create_collection(\"profiles\")\nmemory.upsert(ids=[\"asha-language\"], documents=[\"language: Telugu\"], metadatas=[{\"user\": \"asha\"}])\nmine = memory.get(where={\"user\": \"asha\"})\nmemory.delete(where={\"user\": \"asha\"})  # forget me",
+    "note": "The same moves in a real store: save with the user in the metadata, read only that user's memories, and delete them all when asked."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Saving whatever the model asks to save.",
+    "fix": "Check every save in your code; refuse secrets even when the model asks."
+   },
+   {
+    "mistake": "forget me that empties the profile but keeps the file.",
+    "fix": "Delete the file with os.remove and confirm it is gone."
+   },
+   {
+    "mistake": "One profile variable for all users of a shared helper.",
+    "fix": "Keep a dict of profiles keyed by the lowercase name."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What belongs in a user profile for a study helper?",
+   "options": [
+    "The user's preferences and past goals",
+    "The user's passwords, so they can log in faster",
+    "Every message they ever sent"
+   ],
+   "answer": 0,
+   "explain": "A profile is a small set of useful, safe facts. Secrets never go in, and whole chats are too long to send every time."
+  },
+  {
+   "q": "The model calls save_preference with key contact and value 9000000008. What should your program do?",
+   "options": [
+    "Save it, the model asked",
+    "Save it, but only for one day",
+    "Refuse it: 10 digits in a row looks like a phone number",
+    "Ask the model if it is sure"
+   ],
+   "answer": 2,
+   "explain": "The rule lives in your code and always runs. Phone numbers, OTPs, PINs, passwords and Aadhaar numbers are never saved."
+  },
+  {
+   "q": "Asha says forget me. What is the right action?",
+   "options": [
+    "Empty her preferences and save the file",
+    "Delete her profile file",
+    "Stop sending her profile to the model"
+   ],
+   "answer": 1,
+   "explain": "Forget me means the data is gone. Removing the file is the only way the next run cannot load it again."
+  },
+  {
+   "q": "Why save a profile with the user's name in lowercase in the file name?",
+   "options": [
+    "Files cannot have capitals",
+    "It is shorter",
+    "So Asha and asha load the same profile"
+   ],
+   "answer": 2,
+   "explain": "A user types their name in different ways. One lowercase key keeps one profile per person."
+  },
+  {
+   "q": "A shared hostel helper talks to Asha and Ravi in the same run. How should it keep their memories?",
+   "options": [
+    "One profile for the whole hostel",
+    "A dict of profiles keyed by each user's name",
+    "Only in history, so it is forgotten later",
+    "In the model, which remembers each user"
+   ],
+   "answer": 1,
+   "explain": "Per-user memory keeps each person's data apart. The model itself remembers nothing between calls."
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-5-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Graph = nodes (functions) + edges (what runs next) + one shared state dict.",
+   "A node returns only what it changes, like {\"date\": ...}; return None for no change.",
+   "Every node needs a way out; START has one edge in, END stops the run.",
+   "compile() first, then app.invoke(state) or app.stream(state).",
+   "Use {\"recursion_limit\": n} to cap node runs; the default is 25."
+  ],
+  "syntax": [
+   {
+    "code": "def fees(state):\n    return {\"fee\": \"Rs 85000\"}   # only the key this node changes",
+    "note": "The shape of every node: state in, a small dict out."
+   },
+   {
+    "code": "graph = StateGraph(dict)\ngraph.add_node(\"fees\", fees)\ngraph.add_edge(START, \"fees\")\ngraph.add_edge(\"fees\", END)\napp = graph.compile()",
+    "note": "Build, then compile. compile() raises ValueError when a node has no edge out or a name is unknown."
+   },
+   {
+    "code": "for update in app.stream({\"course\": \"BTech\"}):\n    for name, change in update.items():\n        print(name, change)",
+    "note": "stream gives {node name: what it returned} after each node, in the order they ran."
+   },
+   {
+    "code": "# Real LangGraph, read only (not run here)\nfrom typing import TypedDict\nfrom langgraph.graph import StateGraph, START, END\n\nclass State(TypedDict):\n    day: str\n    classes: str\n\ndef timetable(state: State):\n    return {\"classes\": get_timetable(state[\"day\"])}\n\nbuilder = StateGraph(State)\nbuilder.add_node(\"timetable\", timetable)\nbuilder.add_edge(START, \"timetable\")\nbuilder.add_edge(\"timetable\", END)\ngraph = builder.compile()\nprint(graph.invoke({\"day\": \"Monday\"}))",
+    "note": "The same names as minigraph. LangGraph names the state's keys with a TypedDict; minigraph uses a plain dict."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Changing state[...] inside a node and returning nothing.",
+    "fix": "Return a dict of the changed keys; the node's copy of the state is thrown away."
+   },
+   {
+    "mistake": "Calling invoke on the StateGraph.",
+    "fix": "app = graph.compile() first; the compiled app runs."
+   },
+   {
+    "mistake": "Writing \"START\" or \"END\" as text in add_edge.",
+    "fix": "Import START and END from the graph module and use those."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a node function return?",
+   "options": [
+    "A dict of only the keys it changes",
+    "The name of the next node",
+    "The whole new state, every key",
+    "Nothing; it prints its result"
+   ],
+   "answer": 0,
+   "explain": "The graph merges the returned dict into the state. Edges, not the node, pick what runs next."
+  },
+  {
+   "q": "You add nodes a and b and the edges START to a and a to b. What does compile() say?",
+   "options": [
+    "Nothing; it runs a then b",
+    "b has no edge out",
+    "a has two edges"
+   ],
+   "answer": 1,
+   "explain": "Every node needs a way out. Add b to END (or to another node)."
+  },
+  {
+   "q": "What is the difference between app.invoke(state) and app.stream(state)?",
+   "options": [
+    "stream runs the nodes in parallel",
+    "invoke checks the graph; stream does not",
+    "invoke gives the final state; stream gives each node's update as it runs"
+   ],
+   "answer": 2,
+   "explain": "Both run the same graph. stream lets you watch each node's update in order."
+  },
+  {
+   "q": "A node does state[\"fee\"] = 85000 and returns nothing. What is in the final state?",
+   "options": [
+    "fee is 85000",
+    "No fee key: the change was only to the node's copy",
+    "An error: nodes must return"
+   ],
+   "answer": 1,
+   "explain": "Only the returned dict is merged. Returning None means no change."
+  },
+  {
+   "q": "The edges make a circle with no way to END. What happens when you run it?",
+   "options": [
+    "compile() refuses it",
+    "It runs forever",
+    "It stops after one round",
+    "It stops at the recursion limit with GraphRecursionError"
+   ],
+   "answer": 3,
+   "explain": "Loops are allowed, so compile passes it. The recursion limit (25 by default) stops the run."
+  }
+ ]
+}

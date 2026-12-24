@@ -1,0 +1,586 @@
+{
+ "id": "ag-6-2",
+ "course": "ag",
+ "chapter": 6,
+ "n": 2,
+ "title": "Using an MCP server",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student connects an agent to MCP servers with a client: the handshake, tools/list turned into the LLM's tool list, tool calls with call_tool, and both kinds of errors as observations.",
+ "words": [
+  {
+   "te": "క్లయింట్ సెషన్",
+   "en": "client session",
+   "meaning": "One open connection from a client to a server, started with initialize and used for many calls."
+  },
+  {
+   "te": "సర్వర్ ఇచ్చిన టూల్స్ జాబితా",
+   "en": "tools/list",
+   "meaning": "The server's tools with names, descriptions and inputSchema, turned into the LLM's tool list."
+  },
+  {
+   "te": "ప్రోటోకాల్ తప్పు",
+   "en": "protocol error",
+   "meaning": "A JSON-RPC error reply, like an unknown tool or a wrong argument; Client raises McpError."
+  },
+  {
+   "te": "టూల్ పని చేయకపోవడం",
+   "en": "tool error",
+   "meaning": "The tool ran and failed: a normal result with isError true and a message."
+  },
+  {
+   "te": "కంటెంట్ భాగం",
+   "en": "content item",
+   "meaning": "One piece of a tool result, with a type: text, image, resource_link and more."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A client that speaks MCP for you",
+   "text": "In 6.1 you wrote every JSON-RPC message by hand. Real code uses a client from an MCP SDK. Client in minimcp.py is our practice one, named like the SDK's ClientSession: initialize() does the whole handshake, list_tools() sends tools/list and call_tool(name, arguments) sends tools/call. Each gives back the reply's result as a dict. The ids, json.dumps and json.loads are done for you.",
+   "program": true,
+   "prompt": [
+    "from minimcp import get_server, Client",
+    "",
+    "client = Client(get_server(\"college\"))",
+    "info = client.initialize()",
+    "print(info[\"serverInfo\"])",
+    "for t in client.list_tools():",
+    "    print(t[\"name\"], \"-\", t[\"description\"])",
+    "result = client.call_tool(\"exams\", {\"subject\": \"Physics\"})",
+    "print(result)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "{'name': 'Kaveri College helpdesk', 'version': '1.2.0'}",
+    "timetable - Classes on one day of the week, with times.",
+    "fees - Total fee for one year of a course, with the hostel fee if asked.",
+    "notices - College notices that have every word of the query.",
+    "exams - The exam date of one subject.",
+    "{'content': [{'type': 'text', 'text': 'Physics exam: 12 March'}], 'isError': False}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minimcp import get_server, Client",
+        "",
+        "client = Client(get_server(\"college\"))",
+        "info = client.initialize()",
+        "print(info[\"serverInfo\"])",
+        "for t in client.list_tools():",
+        "    print(t[\"name\"], \"-\", t[\"description\"])",
+        "result = client.call_tool(\"exams\", {\"subject\": \"Physics\"})",
+        "print(result)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'name': 'Kaveri College helpdesk', 'version': '1.2.0'}",
+        "timetable - Classes on one day of the week, with times.",
+        "fees - Total fee for one year of a course, with the hostel fee if asked.",
+        "notices - College notices that have every word of the query.",
+        "exams - The exam date of one subject.",
+        "{'content': [{'type': 'text', 'text': 'Physics exam: 12 March'}], 'isError': False}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "MCP tools become the LLM's tools",
+   "text": "The LLM never talks to the server. Your agent asks the server for its tools and turns each one into the shape ask_llm wants: a name and a description. The arguments go into the description from the inputSchema, so the LLM knows what to send. Connect a new server, and the LLM gets new tools with no new code.",
+   "program": true,
+   "prompt": [
+    "from minimcp import get_server, Client",
+    "",
+    "client = Client(get_server(\"college\"))",
+    "client.initialize()",
+    "tools = []",
+    "for t in client.list_tools():",
+    "    props = t[\"inputSchema\"][\"properties\"]",
+    "    args = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())",
+    "    tools.append({\"name\": t[\"name\"], \"description\": f\"{t['description']} Args: {args}\"})",
+    "print(tools[1])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "{'name': 'fees', 'description': 'Total fee for one year of a course, with the hostel fee if asked. Args: course (string), hostel (boolean)'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minimcp import get_server, Client",
+        "",
+        "client = Client(get_server(\"college\"))",
+        "client.initialize()",
+        "tools = []",
+        "for t in client.list_tools():",
+        "    props = t[\"inputSchema\"][\"properties\"]",
+        "    args = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())",
+        "    tools.append({\"name\": t[\"name\"], \"description\": f\"{t['description']} Args: {args}\"})",
+        "print(tools[1])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'name': 'fees', 'description': 'Total fee for one year of a course, with the hostel fee if asked. Args: course (string), hostel (boolean)'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The agent loop, with MCP tools",
+   "text": "Now the 3.1 agent loop runs on MCP. Only one part is new: observe(name, args) runs a tool with client.call_tool and gives back text. It joins the text items, puts Error: in front when isError is true, and turns a protocol error (McpError) into an Error: observation too. The rest is the same loop: ask, act, observe, until a final answer.",
+   "program": true,
+   "prompt": [
+    "# imports, client and tools as before",
+    "",
+    "def observe(name, args):",
+    "    try:",
+    "        result = client.call_tool(name, args)",
+    "    except McpError as e:",
+    "        return f\"Error: {e.message}\"",
+    "    text = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")",
+    "    return (\"Error: \" if result[\"isError\"] else \"\") + text",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "history = []",
+    "for step in range(1, 6):",
+    "    reply = ask_llm(goal, tools, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = observe(action[\"tool\"], action[\"args\"])",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(\"Observation:\", observation)",
+    "    history.append({\"role\": \"tool\", \"content\": observation})"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Step 1: timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exams {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Answer: Your first Monday class is Maths. Maths exam: 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# imports, client and tools as before",
+        "",
+        "def observe(name, args):",
+        "    try:",
+        "        result = client.call_tool(name, args)",
+        "    except McpError as e:",
+        "        return f\"Error: {e.message}\"",
+        "    text = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")",
+        "    return (\"Error: \" if result[\"isError\"] else \"\") + text",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "history = []",
+        "for step in range(1, 6):",
+        "    reply = ask_llm(goal, tools, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = observe(action[\"tool\"], action[\"args\"])",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(\"Observation:\", observation)",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exams {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Answer: Your first Monday class is Maths. Maths exam: 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The LLM sends the wrong type",
+   "text": "The LLM asks for fees with hostel as the text yes. The inputSchema says hostel is a boolean, true or false. The server checks every call against the schema. Guess what the agent does.",
+   "program": true,
+   "prompt": [
+    "# imports, client, tools, observe and the loop as before",
+    "goal = \"What is the BTech fee with the hostel?\"",
+    "history = []",
+    "for step in range(1, 6):",
+    "    reply = ask_llm(goal, tools, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = observe(action[\"tool\"], action[\"args\"])",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(\"Observation:\", observation)",
+    "    history.append({\"role\": \"tool\", \"content\": observation})"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Step 1: fees {\"course\": \"BTech\", \"hostel\": \"yes\"}",
+    "Observation: Error: Invalid params: hostel must be boolean",
+    "Step 2: fees {\"course\": \"BTech\", \"hostel\": true}",
+    "Observation: BTech fee with hostel: Rs 145000",
+    "Answer: BTech fee with hostel: Rs 145000. Pay it by the due date."
+   ],
+   "guess": {
+    "question": "The call has hostel: \"yes\". What happens?",
+    "options": [
+     "The server ignores hostel and gives the fee",
+     "The program crashes",
+     "The error goes back to the LLM as an observation, and the LLM fixes the call"
+    ],
+    "answer": 2,
+    "explain": "The server replies with error -32602. Client raises McpError, observe turns it into Error: Invalid params: hostel must be boolean, and the LLM sends hostel: true next time."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# imports, client, tools, observe and the loop as before",
+        "goal = \"What is the BTech fee with the hostel?\"",
+        "history = []",
+        "for step in range(1, 6):",
+        "    reply = ask_llm(goal, tools, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = observe(action[\"tool\"], action[\"args\"])",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(\"Observation:\", observation)",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# imports, client, tools, observe and the loop as before",
+        "goal = \"What is the BTech fee with the hostel?\"",
+        "history = []",
+        "for step in range(1, 6):",
+        "    reply = ask_llm(goal, tools, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = observe(action[\"tool\"], action[\"args\"])",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(\"Observation:\", observation)",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: fees {\"course\": \"BTech\", \"hostel\": \"yes\"}",
+        "Observation: Error: Invalid params: hostel must be boolean",
+        "Step 2: fees {\"course\": \"BTech\", \"hostel\": true}",
+        "Observation: BTech fee with hostel: Rs 145000",
+        "Answer: BTech fee with hostel: Rs 145000. Pay it by the due date."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no try around call_tool",
+   "text": "Kiran's observe has no try. The LLM asks for bus_route, which the college server does not have. The server replies with a JSON-RPC error, Client raises McpError, and nothing catches it: the whole agent stops, and the LLM never hears what went wrong. The fix: catch McpError in observe and give back Error: and its message, like a tool error.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from minimcp import get_server, Client, McpError",
+    "",
+    "client = Client(get_server(\"college\"))",
+    "client.initialize()",
+    "tools = []",
+    "for t in client.list_tools():",
+    "    props = t[\"inputSchema\"][\"properties\"]",
+    "    args = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())",
+    "    tools.append({\"name\": t[\"name\"], \"description\": f\"{t['description']} Args: {args}\"})",
+    "",
+    "def observe(name, args):",
+    "    result = client.call_tool(name, args)",
+    "    text = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")",
+    "    return (\"Error: \" if result[\"isError\"] else \"\") + text",
+    "",
+    "goal = \"Which bus goes to the main gate?\"",
+    "history = []",
+    "for step in range(1, 6):",
+    "    reply = ask_llm(goal, tools, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = observe(action[\"tool\"], action[\"args\"])",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(\"Observation:\", observation)",
+    "    history.append({\"role\": \"tool\", \"content\": observation})"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Line 14: minimcp.McpError: Unknown tool: bus_route"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from minimcp import get_server, Client, McpError",
+        "",
+        "client = Client(get_server(\"college\"))",
+        "client.initialize()",
+        "tools = []",
+        "for t in client.list_tools():",
+        "    props = t[\"inputSchema\"][\"properties\"]",
+        "    args = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())",
+        "    tools.append({\"name\": t[\"name\"], \"description\": f\"{t['description']} Args: {args}\"})",
+        "",
+        "def observe(name, args):",
+        "    result = client.call_tool(name, args)",
+        "    text = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")",
+        "    return (\"Error: \" if result[\"isError\"] else \"\") + text",
+        "",
+        "goal = \"Which bus goes to the main gate?\"",
+        "history = []",
+        "for step in range(1, 6):",
+        "    reply = ask_llm(goal, tools, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = observe(action[\"tool\"], action[\"args\"])",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(\"Observation:\", observation)",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 14: minimcp.McpError: Unknown tool: bus_route"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Using an MCP server",
+   "text": "This is how an agent uses an MCP server: connect a client, do the handshake, turn tools/list into the LLM's tool list, and run each tool call with call_tool, every error turned into an observation. The server name comes from input: the same code works for the college, the library or the canteen. With the real SDK, the client starts the server program and the calls are awaited (async), but the steps are the same.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from minimcp import get_server, Client, McpError",
+    "",
+    "client = Client(get_server(input()))",
+    "goal = input()",
+    "client.initialize()",
+    "tools = []",
+    "for t in client.list_tools():",
+    "    props = t[\"inputSchema\"][\"properties\"]",
+    "    args = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())",
+    "    tools.append({\"name\": t[\"name\"], \"description\": f\"{t['description']} Args: {args}\"})",
+    "",
+    "def observe(name, args):",
+    "    try:",
+    "        result = client.call_tool(name, args)",
+    "    except McpError as e:",
+    "        return f\"Error: {e.message}\"",
+    "    text = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")",
+    "    return (\"Error: \" if result[\"isError\"] else \"\") + text",
+    "",
+    "history = []",
+    "for step in range(1, 6):",
+    "    reply = ask_llm(goal, tools, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "        break",
+    "    observation = observe(action[\"tool\"], action[\"args\"])",
+    "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+    "    print(\"Observation:\", observation)",
+    "    history.append({\"role\": \"tool\", \"content\": observation})"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Step 1: timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exams {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Answer: Your first Monday class is Maths. Maths exam: 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from minimcp import get_server, Client, McpError",
+        "",
+        "client = Client(get_server(input()))",
+        "goal = input()",
+        "client.initialize()",
+        "tools = []",
+        "for t in client.list_tools():",
+        "    props = t[\"inputSchema\"][\"properties\"]",
+        "    args = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())",
+        "    tools.append({\"name\": t[\"name\"], \"description\": f\"{t['description']} Args: {args}\"})",
+        "",
+        "def observe(name, args):",
+        "    try:",
+        "        result = client.call_tool(name, args)",
+        "    except McpError as e:",
+        "        return f\"Error: {e.message}\"",
+        "    text = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")",
+        "    return (\"Error: \" if result[\"isError\"] else \"\") + text",
+        "",
+        "history = []",
+        "for step in range(1, 6):",
+        "    reply = ask_llm(goal, tools, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "        break",
+        "    observation = observe(action[\"tool\"], action[\"args\"])",
+        "    print(f\"Step {step}: {action['tool']} {json.dumps(action['args'])}\")",
+        "    print(\"Observation:\", observation)",
+        "    history.append({\"role\": \"tool\", \"content\": observation})"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exams {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Answer: Your first Monday class is Maths. Maths exam: 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A client does the JSON-RPC for you: initialize(), list_tools(), call_tool(name, arguments).",
+  "Turn each MCP tool into {name, description} for the LLM, with its arguments in the description.",
+  "The observation is text: join the text items; Error: in front when isError is true.",
+  "A protocol error raises McpError: catch it and send Error: and the message to the LLM.",
+  "Keep one client per server; with many servers, remember which server has each tool."
+ ],
+ "recap": [
+  "Connect, handshake, list tools, then the same agent loop as 3.1.",
+  "Only observe changes: call_tool in place of FUNCTIONS[name](**args).",
+  "Two kinds of failure, one rule: both become an Error: observation."
+ ]
+}
