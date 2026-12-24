@@ -1,0 +1,98 @@
+{
+ "lesson": "ge-8-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Vector search: good at meaning, blind to exact codes, names and numbers.",
+   "Keyword search: exact words; a word on every chunk counts 0, a rare word counts a lot.",
+   "Scale keyword scores to 0 to 1 before mixing; guard against a top score of 0.",
+   "hybrid = w x vector + (1 - w) x keyword. w = 1 is pure vector, w = 0 pure keyword.",
+   "Tune w (or use rank fusion) on a small test set of real questions with known pages."
+  ],
+  "syntax": [
+   {
+    "code": "def rarity(word, chunk_words):\n    df = sum(1 for seen in chunk_words if word in seen)\n    return math.log(len(chunk_words) / df) if df else 0",
+    "note": "chunk_words is a list with the set of words of each chunk. A word on every chunk gives log(1) = 0."
+   },
+   {
+    "code": "top = max(keyword)\nscaled = [k / top if top else 0 for k in keyword]\nhybrid = [w * v + (1 - w) * k for k, v in zip(scaled, vector)]",
+    "note": "Scale, then mix. The if top else 0 stops a crash when no keyword matches."
+   },
+   {
+    "code": "rrf = 1 / (60 + keyword_rank) + 1 / (60 + vector_rank)",
+    "note": "Reciprocal rank fusion: only the positions count, so nothing needs scaling. A chunk missing from a list gets nothing from it."
+   },
+   {
+    "code": "# Read only (not run here): LangChain's ensemble retriever\nretriever = EnsembleRetriever(retrievers=[bm25_retriever, vector_retriever], weights=[0.5, 0.5])\nhits = retriever.invoke(\"When does route 9 start?\")",
+    "note": "A real app mixes a BM25 retriever and a vector store retriever the same way; this one fuses their ranks."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Mixing a raw keyword score like 2.77 with a cosine score of at most 1.",
+    "fix": "Scale the keyword scores to 0 to 1 first, so w means what you set."
+   },
+   {
+    "mistake": "Dividing by the largest keyword score when it is 0.",
+    "fix": "Write k / top if top else 0."
+   },
+   {
+    "mistake": "Counting a word that is on every chunk as a match.",
+    "fix": "Weight each word by rarity; such words count 0."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Ravi asks: Who teaches CS203? The embeddings know topics like fees and exams but not course codes. Which half of hybrid search finds the right page?",
+   "options": [
+    "The vector half",
+    "The keyword half",
+    "Neither; the question needs a bigger LLM"
+   ],
+   "answer": 1,
+   "explain": "CS203 is an exact, rare word: only keyword search matches it. Embeddings give all course pages almost the same score."
+  },
+  {
+   "q": "A word is on 4 of 4 pages. What is its rarity, log(N / df)?",
+   "options": [
+    "1.39",
+    "1",
+    "0",
+    "4"
+   ],
+   "answer": 2,
+   "explain": "log(4 / 4) = log(1) = 0. A word on every page cannot help to pick one page."
+  },
+  {
+   "q": "With hybrid = w x vector + (1 - w) x keyword, what does w = 1 give?",
+   "options": [
+    "Pure keyword search",
+    "Pure vector search",
+    "Equal trust in both"
+   ],
+   "answer": 1,
+   "explain": "With w = 1 the keyword part is multiplied by 0, so only the vector score counts."
+  },
+  {
+   "q": "Why are the keyword scores scaled to 0 to 1 before mixing?",
+   "options": [
+    "So that the weight w means what you set, since cosine scores are already 0 to 1",
+    "Because the LLM reads only numbers from 0 to 1",
+    "So that rare words count less",
+    "To make the search faster"
+   ],
+   "answer": 0,
+   "explain": "A raw keyword score like 2.77 would swamp a cosine of 0.8 whatever w is."
+  },
+  {
+   "q": "Asha asks What time are meals served? and no page shares a word with it. A correct hybrid search...",
+   "options": [
+    "Crashes, because the keyword scores are all 0",
+    "Says Not found, because no keyword matched",
+    "Still finds the mess page through the vector half"
+   ],
+   "answer": 2,
+   "explain": "The keyword half adds 0 to every page, and the vector half finds the page about meals by meaning."
+  }
+ ]
+}

@@ -1,0 +1,893 @@
+{
+ "lesson": "ge-9-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A ladder with three steps: a better prompt, then RAG for facts, then fine-tuning for a fixed style, with a pile of example answers beside the last step."
+  },
+  "example": "A new helpdesk worker first gets a sheet of rules (the prompt), then the college handbook to look things up (RAG), and only after weeks of watching good replies starts to answer in the office's own style without thinking (fine-tuning).",
+  "name": "Fine-tuning",
+  "definition": "Training an existing model a little more on your own examples, often with LoRA, so it learns a fixed style or behaviour; checked on a held-out test set.",
+  "usedIn": "Helpdesk and support bots with a fixed reply format, classifiers, form-filling, a brand voice, and small models trained to copy a big model on one task."
+ },
+ "questions": [
+  {
+   "id": "ge-9-3-q1",
+   "display": "9.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Prompting, RAG or fine-tuning?",
+   "prompt": "Before you fine-tune, check the cheaper tools. The input has three lines: facts: yes or no (does the bot need your own documents?), style: yes or no (must every answer follow one fixed style or format?) and examples: a number (good example answers you have).\nRules, in order: facts yes gives RAG; else style yes with at least 100 examples gives fine-tuning; else style yes gives prompting with examples; else prompting. Print Choice: and the choice, then Why: and the matching reason:\nRAG: the model needs your documents, so give them at answer time\nfine-tuning: one fixed style, and enough examples to teach it\nprompting with examples: put a few examples in the prompt and collect more\nprompting: a clear prompt is enough",
+   "tests": [
+    {
+     "in": "facts: yes\nstyle: no\nexamples: 0",
+     "out": "Choice: RAG\nWhy: the model needs your documents, so give them at answer time"
+    },
+    {
+     "in": "facts: no\nstyle: yes\nexamples: 500",
+     "out": "Choice: fine-tuning\nWhy: one fixed style, and enough examples to teach it"
+    },
+    {
+     "in": "facts: no\nstyle: yes\nexamples: 40",
+     "out": "Choice: prompting with examples\nWhy: put a few examples in the prompt and collect more"
+    },
+    {
+     "in": "facts: no\nstyle: no\nexamples: 1000",
+     "out": "Choice: prompting\nWhy: a clear prompt is enough"
+    },
+    {
+     "in": "facts: yes\nstyle: yes\nexamples: 800",
+     "out": "Choice: RAG\nWhy: the model needs your documents, so give them at answer time"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The hostel bot needs this college's rules: that is RAG (7.1), not fine-tuning."
+    },
+    {
+     "test": 1,
+     "why": "500 replies in one fixed format: enough to fine-tune."
+    },
+    {
+     "test": 2,
+     "why": "Only 40 examples: put a few in the prompt first and collect more."
+    }
+   ],
+   "hints": {
+    "idea": "Read the three key: value lines into a dict, then check the rules from the top.",
+    "approach": "info[key] = value.strip() for each line; examples = int(info[\"examples\"]).",
+    "outline": "if facts: RAG; elif style and examples >= 100: fine-tuning; elif style: prompting with examples; else: prompting"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three lines and split each on the first colon.",
+     "Turn yes into True and examples into an int.",
+     "Check the rules in the given order; the first that matches wins.",
+     "Print the choice and its reason."
+    ],
+    "why": "Fine-tuning costs data, time and money, and it does not teach facts that change. Teams try prompting first, add RAG for facts, and fine-tune only for a fixed behaviour with many examples."
+   },
+   "solution": {
+    "python": "import sys\n\ninfo = {}\nfor row in sys.stdin.read().splitlines():\n    key, value = row.split(\":\", 1)\n    info[key.strip()] = value.strip()\nfacts = info[\"facts\"] == \"yes\"\nstyle = info[\"style\"] == \"yes\"\nexamples = int(info[\"examples\"])\nif facts:\n    choice, why = \"RAG\", \"the model needs your documents, so give them at answer time\"\nelif style and examples >= 100:\n    choice, why = \"fine-tuning\", \"one fixed style, and enough examples to teach it\"\nelif style:\n    choice, why = \"prompting with examples\", \"put a few examples in the prompt and collect more\"\nelse:\n    choice, why = \"prompting\", \"a clear prompt is enough\"\nprint(f\"Choice: {choice}\")\nprint(f\"Why: {why}\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\ninfo = {}\nfor row in sys.stdin.read().splitlines():\n    key, value = row.split(\":\", 1)\n    info[key.strip()] = value.strip()\nif int(info[\"examples\"]) >= 100:\n    print(\"Choice: fine-tuning\")\n    print(\"Why: one fixed style, and enough examples to teach it\")\nelse:\n    print(\"Choice: prompting\")\n    print(\"Why: a clear prompt is enough\")\n"
+   },
+   "mistake": {
+    "text": "Fine-tuning to teach the bot facts.",
+    "why": "Facts change, and a tuned model mixes them up. Facts go in through RAG; fine-tuning teaches a style or a behaviour."
+   }
+  },
+  {
+   "id": "ge-9-3-q2",
+   "display": "9.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One training line",
+   "prompt": "A chat model is fine-tuned on examples written as JSON, one per line: {\"messages\": [system, user, assistant]}, each message a dict with role and content (2.2).\nThe input has three lines: the system text, the user's question and the ideal answer. Print the example as one line of JSON (json.dumps), then Characters: and its length.",
+   "tests": [
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.\nWhen does the hostel gate close?\nAt 9 pm. Sign the late register if you are late.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\nCharacters: 267"
+    },
+    {
+     "in": "Reply as the placement cell, politely.\nWhen does the placement drive start?\nIt starts on 12 January.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"Reply as the placement cell, politely.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"It starts on 12 January.\"}]}\nCharacters: 218"
+    },
+    {
+     "in": "Answer in one short line.\nWhat is the \"tatkal\" fee?\nIt is 200 rupees extra.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the \\\"tatkal\\\" fee?\"}, {\"role\": \"assistant\", \"content\": \"It is 200 rupees extra.\"}]}\nCharacters: 195"
+    },
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.\nWhere is the exam cell?\nOn the first floor of the main block.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\nCharacters: 247"
+    },
+    {
+     "in": "Be brief.\nIs it OK?\nYes.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"Be brief.\"}, {\"role\": \"user\", \"content\": \"Is it OK?\"}, {\"role\": \"assistant\", \"content\": \"Yes.\"}]}\nCharacters: 142"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One example: three messages in the order system, user, assistant."
+    },
+    {
+     "test": 1,
+     "why": "Another system text: every example carries the system message it will be used with."
+    },
+    {
+     "test": 2,
+     "why": "Quotes inside the text are escaped as \\\" by json.dumps; writing the JSON by hand would break here."
+    }
+   ],
+   "hints": {
+    "idea": "Build a Python dict, then let json.dumps write the JSON.",
+    "approach": "record = {\"messages\": [{\"role\": \"system\", \"content\": s}, ...]}.",
+    "outline": "text = json.dumps(record); print(text); print(f\"Characters: {len(text)}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "import json and read the three lines.",
+     "Make the list of three messages with role and content.",
+     "Put it under the key messages.",
+     "json.dumps it, print it and its length."
+    ],
+    "why": "Fine-tuning services and libraries read this exact shape. json.dumps makes valid JSON every time: double quotes, escaped quotes, no Python-only syntax."
+   },
+   "solution": {
+    "python": "import json\n\nsystem, user, answer = input(), input(), input()\nrecord = {\"messages\": [\n    {\"role\": \"system\", \"content\": system},\n    {\"role\": \"user\", \"content\": user},\n    {\"role\": \"assistant\", \"content\": answer},\n]}\ntext = json.dumps(record)\nprint(text)\nprint(f\"Characters: {len(text)}\")\n"
+   },
+   "starter": {
+    "python": "system, user, answer = input(), input(), input()\nrecord = {\"messages\": [\n    {\"role\": \"system\", \"content\": system},\n    {\"role\": \"user\", \"content\": user},\n    {\"role\": \"assistant\", \"content\": answer},\n]}\ntext = str(record)\nprint(text)\nprint(f\"Characters: {len(text)}\")\n"
+   },
+   "mistake": {
+    "text": "Writing str(record).",
+    "why": "Python writes single quotes, which is not JSON; the training job rejects the file. Use json.dumps."
+   }
+  },
+  {
+   "id": "ge-9-3-q3",
+   "display": "9.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look at the training data",
+   "prompt": "train.txt has one training example per line (JSON with messages: system, user, assistant).\nPrint Examples: and how many lines there are (skip empty lines), Average answer words: with one decimal (the words of the assistant messages), and Longest question: and the user question with the most words (the first one on a tie).",
+   "files": {
+    "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Examples: 6\nAverage answer words: 7.0\nLongest question: What is the late fine for a library book?"
+    },
+    {
+     "in": "",
+     "out": "Examples: 9\nAverage answer words: 6.9\nLongest question: Where do I get a bonafide certificate?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Examples: 3\nAverage answer words: 6.7\nLongest question: How do I report a broken fan in my room?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How do I report a broken fan in my room?\"}, {\"role\": \"assistant\", \"content\": \"Tell the warden within one day.\"}]}\n\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Examples: 20\nAverage answer words: 7.0\nLongest question: How do I report a broken fan in my room?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How do I report a broken fan in my room?\"}, {\"role\": \"assistant\", \"content\": \"Tell the warden within one day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the fee due?\"}, {\"role\": \"assistant\", \"content\": \"Before 30 June for the next year.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Examples: 2\nAverage answer words: 6.5\nLongest question: Where do I get a bonafide certificate?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"Be brief.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"Be brief.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Six examples; the answers are short, as the helpdesk style wants."
+    },
+    {
+     "test": 1,
+     "why": "Another file: nine examples."
+    },
+    {
+     "test": 2,
+     "why": "The empty line at the end is not an example."
+    }
+   ],
+   "hints": {
+    "idea": "json.loads each line; the last message is the answer, the one before it the question.",
+    "approach": "msgs = json.loads(line)[\"messages\"]; question = msgs[-2][\"content\"]; answer = msgs[-1][\"content\"].",
+    "outline": "rows = [json.loads(l) for l in lines if l.strip()]; words = [len(a.split()) ...]; longest = max(questions, key=lambda q: len(q.split()))"
+   },
+   "tutorial": {
+    "steps": [
+     "Read train.txt and keep the lines that are not empty.",
+     "json.loads each one and take its messages.",
+     "Collect the answers' word counts and the questions.",
+     "Print the count, the average with :.1f, and max by word count."
+    ],
+    "why": "Read your training data before you train. Its length, style and odd lines are what the model will copy."
+   },
+   "solution": {
+    "python": "import json\n\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    rows = [json.loads(l) for l in f if l.strip()]\nanswers = [r[\"messages\"][-1][\"content\"] for r in rows]\nquestions = [r[\"messages\"][-2][\"content\"] for r in rows]\nprint(f\"Examples: {len(rows)}\")\nprint(f\"Average answer words: {sum(len(a.split()) for a in answers) / len(answers):.1f}\")\nprint(f\"Longest question: {max(questions, key=lambda q: len(q.split()))}\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    lines = f.read().split(\"\\n\")\nprint(f\"Examples: {len(lines)}\")\n"
+   },
+   "mistake": {
+    "text": "Counting f.read().split(\"\\n\").",
+    "why": "The newline at the end of the file gives an extra empty item, so the count is one too many."
+   }
+  },
+  {
+   "id": "ge-9-3-q4",
+   "display": "9.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Train and test: 80 and 20",
+   "prompt": "Keep some examples out of training to test the tuned model on questions it never saw. train.txt is already shuffled. The first 80 percent (int(n * 0.8) lines) is the train set, the rest the test set.\nPrint Train: and Test: with their sizes, then First test question: and the user question of the first test example.",
+   "files": {
+    "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How do I report a broken fan in my room?\"}, {\"role\": \"assistant\", \"content\": \"Tell the warden within one day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the fee due?\"}, {\"role\": \"assistant\", \"content\": \"Before 30 June for the next year.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Train: 16\nTest: 4\nFirst test question: Is the sports ground open in the morning?"
+    },
+    {
+     "in": "",
+     "out": "Train: 8\nTest: 2\nFirst test question: What is the revaluation fee?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Train: 10\nTest: 3\nFirst test question: Can I cook in my hostel room?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Train: 5\nTest: 2\nFirst test question: What is the late fine for a library book?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Train: 12\nTest: 3\nFirst test question: How do I report a broken fan in my room?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How do I report a broken fan in my room?\"}, {\"role\": \"assistant\", \"content\": \"Tell the warden within one day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the fee due?\"}, {\"role\": \"assistant\", \"content\": \"Before 30 June for the next year.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "20 examples: 16 to train, 4 to test."
+    },
+    {
+     "test": 1,
+     "why": "10 examples: 8 and 2."
+    },
+    {
+     "test": 2,
+     "why": "13 examples: int(10.4) is 10, so 10 and 3."
+    }
+   ],
+   "hints": {
+    "idea": "Two slices of the same list, cut at int(n * 0.8).",
+    "approach": "cut = int(len(rows) * 0.8); train, test = rows[:cut], rows[cut:].",
+    "outline": "print sizes; print(test[0][\"messages\"][-2][\"content\"])"
+   },
+   "tutorial": {
+    "steps": [
+     "Read and json.loads the lines.",
+     "cut = int(len(rows) * 0.8).",
+     "train = rows[:cut]; test = rows[cut:].",
+     "Print the two sizes and the first test question."
+    ],
+    "why": "A model is always good on the examples it trained on. Only the held-out test set tells you how it does on new questions."
+   },
+   "solution": {
+    "python": "import json\n\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    rows = [json.loads(l) for l in f if l.strip()]\ncut = int(len(rows) * 0.8)\ntrain, test = rows[:cut], rows[cut:]\nprint(f\"Train: {len(train)}\")\nprint(f\"Test: {len(test)}\")\nprint(f\"First test question: {test[0]['messages'][-2]['content']}\")\n"
+   },
+   "starter": {
+    "python": "import json\n\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    rows = [json.loads(l) for l in f if l.strip()]\ncut = int(len(rows) * 0.2)\ntrain, test = rows[:cut], rows[cut:]\nprint(f\"Train: {len(train)}\")\nprint(f\"Test: {len(test)}\")\nprint(f\"First test question: {test[0]['messages'][-2]['content']}\")\n"
+   },
+   "mistake": {
+    "text": "Cutting at 20 percent.",
+    "why": "Then the train set is the small one. 80 percent trains, 20 percent tests."
+   }
+  },
+  {
+   "id": "ge-9-3-q5",
+   "display": "9.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check every training line",
+   "prompt": "A training job stops at the first bad line, after you have waited and paid. Check train.txt first. For each non-empty line (numbered from 1), find the first problem:\nnot JSON\nno messages list\nunknown role <role> (roles are system, user, assistant)\nthe last message is not from the assistant\nempty content\nPrint Line k: and the problem for each bad line, then Good: g, Bad: b.",
+   "files": {
+    "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"user\", \"content\": \"Hi\"}\n{\"msgs\": [{\"role\": \"user\", \"content\": \"x\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"bot\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Line 2: not JSON\nLine 3: no messages list\nLine 4: unknown role bot\nLine 5: the last message is not from the assistant\nLine 6: empty content\nGood: 2, Bad: 5"
+    },
+    {
+     "in": "",
+     "out": "Line 3: not JSON\nLine 5: no messages list\nGood: 3, Bad: 2",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\nnot json at all\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": \"user: hi\"}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Good: 5, Bad: 0",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Line 1: unknown role bot\nLine 2: empty content\nGood: 1, Bad: 2",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"bot\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Line 3: not JSON\nLine 4: the last message is not from the assistant\nGood: 1, Bad: 2",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n\n{\"messages\": [{\"role\": \"user\", \"content\": \"Hi\"}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}]}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Five kinds of bad line in one file; lines 1 and 7 are good."
+    },
+    {
+     "test": 1,
+     "why": "A line without a system message is fine: only the four rules count."
+    },
+    {
+     "test": 2,
+     "why": "A clean file: Good: 5, Bad: 0."
+    }
+   ],
+   "hints": {
+    "idea": "One function check(line) that returns the first problem or None. Catch json.JSONDecodeError for not JSON (3.2).",
+    "approach": "Check in order: json.loads; isinstance(data.get(\"messages\"), list); every role in ROLES; last role is assistant; every content not empty.",
+    "outline": "for k, line in enumerate(lines, start=1): if not line.strip(): continue; problem = check(line); print or count"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the lines; number them from 1, skipping empty ones but keeping their numbers.",
+     "Write check(line) with try/except json.JSONDecodeError.",
+     "Return the first problem in the given order, else None.",
+     "Print each bad line and count good and bad."
+    ],
+    "why": "This is 3.2's validation again, now for training data. Bad lines that slip through either stop the job or teach the model something wrong."
+   },
+   "solution": {
+    "python": "import json\n\nROLES = {\"system\", \"user\", \"assistant\"}\n\n\ndef check(line):\n    try:\n        data = json.loads(line)\n    except json.JSONDecodeError:\n        return \"not JSON\"\n    msgs = data.get(\"messages\") if isinstance(data, dict) else None\n    if not isinstance(msgs, list) or not msgs:\n        return \"no messages list\"\n    for m in msgs:\n        if m.get(\"role\") not in ROLES:\n            return f\"unknown role {m.get('role')}\"\n    if msgs[-1][\"role\"] != \"assistant\":\n        return \"the last message is not from the assistant\"\n    if any(not str(m.get(\"content\", \"\")).strip() for m in msgs):\n        return \"empty content\"\n    return None\n\n\ngood = bad = 0\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    for k, line in enumerate(f, start=1):\n        if not line.strip():\n            continue\n        problem = check(line)\n        if problem:\n            bad += 1\n            print(f\"Line {k}: {problem}\")\n        else:\n            good += 1\nprint(f\"Good: {good}, Bad: {bad}\")\n"
+   },
+   "starter": {
+    "python": "import json\n\ngood = bad = 0\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    for k, line in enumerate(f, start=1):\n        data = json.loads(line)\n        good += 1\nprint(f\"Good: {good}, Bad: {bad}\")\n"
+   },
+   "mistake": {
+    "text": "Calling json.loads with no try/except.",
+    "why": "The first broken line stops your checker too; catch json.JSONDecodeError and report the line."
+   }
+  },
+  {
+   "id": "ge-9-3-q6",
+   "display": "9.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Remove copies, shuffle, then split",
+   "prompt": "Before splitting: remove examples whose user question is the same as an earlier one (keep the first), then shuffle with random.Random(seed).shuffle(rows) so the order is random but the same every run, then cut at int(n * 0.8).\nThe input is the seed. Print Copies removed: c, Train: a, Test: b, then Test questions: and each test question on its own line, starting with - .",
+   "files": {
+    "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n"
+   },
+   "tests": [
+    {
+     "in": "7",
+     "out": "Copies removed: 2\nTrain: 6\nTest: 2\nTest questions:\n- What is the mess fee?\n- What is the late fine for a library book?"
+    },
+    {
+     "in": "42",
+     "out": "Copies removed: 2\nTrain: 6\nTest: 2\nTest questions:\n- When does the hostel gate close?\n- What is the mess fee?"
+    },
+    {
+     "in": "7",
+     "out": "Copies removed: 0\nTrain: 16\nTest: 4\nTest questions:\n- What is the mess fee?\n- When are visitors allowed in the hostel?\n- When do I get the hall ticket?\n- How much attendance do I need?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the late fine for a library book?\"}, {\"role\": \"assistant\", \"content\": \"2 rupees per day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How many books can I borrow?\"}, {\"role\": \"assistant\", \"content\": \"3 books at a time, for 14 days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Who signs the lab record?\"}, {\"role\": \"assistant\", \"content\": \"The lab teacher, every week.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the canteen open?\"}, {\"role\": \"assistant\", \"content\": \"From 7 am to 7 pm.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How do I report a broken fan in my room?\"}, {\"role\": \"assistant\", \"content\": \"Tell the warden within one day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the fee due?\"}, {\"role\": \"assistant\", \"content\": \"Before 30 June for the next year.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\n"
+     }
+    },
+    {
+     "in": "1",
+     "out": "Copies removed: 3\nTrain: 8\nTest: 2\nTest questions:\n- Where do I get a bonafide certificate?\n- When are visitors allowed in the hostel?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How do I report a broken fan in my room?\"}, {\"role\": \"assistant\", \"content\": \"Tell the warden within one day.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the fee due?\"}, {\"role\": \"assistant\", \"content\": \"Before 30 June for the next year.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n"
+     }
+    },
+    {
+     "in": "2026",
+     "out": "Copies removed: 0\nTrain: 4\nTest: 1\nTest questions:\n- When does the hostel gate close?",
+     "files": {
+      "train.txt": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"How much is the bus pass?\"}, {\"role\": \"assistant\", \"content\": \"9000 rupees per year, paid in July.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two copies go first; then the 8 left are shuffled with seed 7 and cut 6 and 2."
+    },
+    {
+     "test": 1,
+     "why": "Another seed, another order, the same sizes."
+    },
+    {
+     "test": 2,
+     "why": "No copies in 20 examples: 16 and 4."
+    }
+   ],
+   "hints": {
+    "idea": "A set of questions seen so far finds the copies. A Random object with a seed shuffles the same way every time.",
+    "approach": "rng = random.Random(seed); rng.shuffle(rows) shuffles the list in place.",
+    "outline": "seen = set(); rows = [r for r in all_rows if q(r) not in seen and not seen.add(q(r))] (or a loop); shuffle; cut; print"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the seed and the rows.",
+     "Loop over the rows and keep a row only if its question is not in seen; add it to seen.",
+     "random.Random(seed).shuffle(rows).",
+     "Cut at int(len(rows) * 0.8) and print the counts and the test questions."
+    ],
+    "why": "A copy in both sets lets the model pass a test question it trained on. Shuffling stops all the hostel questions landing in one set. A fixed seed lets the team get the same split again."
+   },
+   "solution": {
+    "python": "import json\nimport random\n\nseed = int(input())\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    rows = [json.loads(l) for l in f if l.strip()]\nseen = set()\nunique = []\nfor r in rows:\n    q = r[\"messages\"][-2][\"content\"]\n    if q not in seen:\n        seen.add(q)\n        unique.append(r)\nrandom.Random(seed).shuffle(unique)\ncut = int(len(unique) * 0.8)\ntrain, test = unique[:cut], unique[cut:]\nprint(f\"Copies removed: {len(rows) - len(unique)}\")\nprint(f\"Train: {len(train)}\")\nprint(f\"Test: {len(test)}\")\nprint(\"Test questions:\")\nfor r in test:\n    print(f\"- {r['messages'][-2]['content']}\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport random\n\nseed = int(input())\nwith open(\"train.txt\", encoding=\"utf-8\") as f:\n    rows = [json.loads(l) for l in f if l.strip()]\nrandom.shuffle(rows)\ncut = int(len(rows) * 0.8)\ntrain, test = rows[:cut], rows[cut:]\nprint(f\"Copies removed: 0\")\nprint(f\"Train: {len(train)}\")\nprint(f\"Test: {len(test)}\")\nprint(\"Test questions:\")\nfor r in test:\n    print(f\"- {r['messages'][-2]['content']}\")\n"
+   },
+   "mistake": {
+    "text": "Using random.shuffle(rows) with no seed.",
+    "why": "Every run splits differently, so two training runs cannot be compared. Use random.Random(seed)."
+   }
+  },
+  {
+   "id": "ge-9-3-q7",
+   "display": "9.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pick the best epoch",
+   "prompt": "Training goes over the data several times; each pass is an epoch. loss.csv has epoch, train_loss and test_loss (lower is better). Train loss always falls; when test loss starts to rise, the model is learning the examples by heart (overfitting).\nPrint Best epoch: e (test loss x) for the lowest test loss (the earliest on a tie). Then, if any later epoch has a higher test loss than the best, print Overfitting after epoch e: train loss keeps falling, test loss rises. Else print No overfitting yet: you can train longer.",
+   "files": {
+    "loss.csv": "epoch,train_loss,test_loss\n1,1.9,1.95\n2,1.2,1.31\n3,0.8,1.02\n4,0.45,1.1\n5,0.2,1.34\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Best epoch: 3 (test loss 1.02)\nOverfitting after epoch 3: train loss keeps falling, test loss rises."
+    },
+    {
+     "in": "",
+     "out": "Best epoch: 4 (test loss 1.25)\nNo overfitting yet: you can train longer.",
+     "files": {
+      "loss.csv": "epoch,train_loss,test_loss\n1,2.1,2.2\n2,1.6,1.7\n3,1.3,1.42\n4,1.1,1.25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best epoch: 2 (test loss 1.10)\nOverfitting after epoch 2: train loss keeps falling, test loss rises.",
+     "files": {
+      "loss.csv": "epoch,train_loss,test_loss\n1,1.5,1.6\n2,0.9,1.1\n3,0.5,1.1\n4,0.3,1.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best epoch: 1 (test loss 1.15)\nOverfitting after epoch 1: train loss keeps falling, test loss rises.",
+     "files": {
+      "loss.csv": "epoch,train_loss,test_loss\n1,1.2,1.15\n2,0.6,1.3\n3,0.3,1.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best epoch: 5 (test loss 0.98)\nOverfitting after epoch 5: train loss keeps falling, test loss rises.",
+     "files": {
+      "loss.csv": "epoch,train_loss,test_loss\n1,2.0,2.05\n2,1.5,1.58\n3,1.1,1.2\n4,0.9,1.05\n5,0.7,0.98\n6,0.5,1.01\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Test loss is lowest at epoch 3 and rises after it, while train loss keeps falling."
+    },
+    {
+     "test": 1,
+     "why": "Test loss is still falling at the last epoch: more epochs may help."
+    },
+    {
+     "test": 2,
+     "why": "Epochs 2 and 3 tie at 1.10: keep the earlier one, it saw the data fewer times."
+    }
+   ],
+   "hints": {
+    "idea": "min with a key finds the lowest test loss; min keeps the first of equal items.",
+    "approach": "rows = [(int(r[\"epoch\"]), float(r[\"train_loss\"]), float(r[\"test_loss\"])) ...]; best = min(rows, key=lambda r: r[2]).",
+    "outline": "later = [r for r in rows if r[0] > best[0]]; if any(r[2] > best[2] for r in later): overfitting line; else: train longer line"
+   },
+   "tutorial": {
+    "steps": [
+     "Read loss.csv with csv.DictReader and turn the values into numbers.",
+     "best = min(rows, key=test loss).",
+     "Print the best line with the loss as it is in the file (use :.2f).",
+     "Look at the epochs after the best one: any higher test loss means overfitting."
+    ],
+    "why": "Training libraries save a copy (a checkpoint) after each epoch. You keep the one with the lowest test loss, not the last one."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"loss.csv\", encoding=\"utf-8\") as f:\n    rows = [(int(r[\"epoch\"]), float(r[\"train_loss\"]), float(r[\"test_loss\"])) for r in csv.DictReader(f)]\nbest = min(rows, key=lambda r: r[2])\nprint(f\"Best epoch: {best[0]} (test loss {best[2]:.2f})\")\nif any(r[2] > best[2] for r in rows if r[0] > best[0]):\n    print(f\"Overfitting after epoch {best[0]}: train loss keeps falling, test loss rises.\")\nelse:\n    print(\"No overfitting yet: you can train longer.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"loss.csv\", encoding=\"utf-8\") as f:\n    rows = [(int(r[\"epoch\"]), float(r[\"train_loss\"]), float(r[\"test_loss\"])) for r in csv.DictReader(f)]\nbest = min(rows, key=lambda r: r[1])\nprint(f\"Best epoch: {best[0]} (test loss {best[2]:.2f})\")\nprint(\"No overfitting yet: you can train longer.\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the epoch with the lowest train loss.",
+    "why": "Train loss is lowest at the last epoch, which is where the model has learned the examples by heart. Test loss is the honest one."
+   }
+  },
+  {
+   "id": "ge-9-3-q8",
+   "display": "9.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "LoRA: how many numbers to train?",
+   "prompt": "LoRA does not change the model's own weights. For each chosen weight matrix (hidden x hidden) it trains two thin matrices, hidden x rank and rank x hidden, so 2 x hidden x rank new numbers per matrix.\nThe input has lines name value in any order: hidden, layers, matrices (per layer), rank and params (the model size, like 8B). Print LoRA parameters: N (with commas), Share of the model: p% with two decimals, and Full fine-tuning would train: N (with commas).",
+   "tests": [
+    {
+     "in": "hidden 4096\nlayers 32\nmatrices 4\nrank 8\nparams 8B",
+     "out": "LoRA parameters: 8,388,608\nShare of the model: 0.10%\nFull fine-tuning would train: 8,000,000,000"
+    },
+    {
+     "in": "params 3B\nrank 16\nhidden 3072\nlayers 28\nmatrices 2",
+     "out": "LoRA parameters: 5,505,024\nShare of the model: 0.18%\nFull fine-tuning would train: 3,000,000,000"
+    },
+    {
+     "in": "hidden 4096\nlayers 32\nmatrices 4\nrank 64\nparams 8B",
+     "out": "LoRA parameters: 67,108,864\nShare of the model: 0.84%\nFull fine-tuning would train: 8,000,000,000"
+    },
+    {
+     "in": "hidden 8192\nlayers 80\nmatrices 4\nrank 16\nparams 70B",
+     "out": "LoRA parameters: 83,886,080\nShare of the model: 0.12%\nFull fine-tuning would train: 70,000,000,000"
+    },
+    {
+     "in": "matrices 2\nlayers 16\nhidden 2048\nrank 4\nparams 1.2B",
+     "out": "LoRA parameters: 524,288\nShare of the model: 0.04%\nFull fine-tuning would train: 1,200,000,000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "32 layers x 4 matrices x 2 x 4096 x 8 = 8,388,608 numbers: about 0.1 percent of 8 billion."
+    },
+    {
+     "test": 1,
+     "why": "The lines can come in any order: read them into a dict by name."
+    },
+    {
+     "test": 2,
+     "why": "A bigger rank trains more numbers (rank 64 is 8 times rank 8), still under 1 percent."
+    }
+   ],
+   "hints": {
+    "idea": "LoRA numbers = layers x matrices x 2 x hidden x rank.",
+    "approach": "Read the lines into a dict; params: float(size[:-1]) x 1,000,000,000 (all sizes here end in B).",
+    "outline": "lora = layers * matrices * 2 * hidden * rank; total = round(float(p[:-1]) * 1e9); share = lora / total * 100"
+   },
+   "tutorial": {
+    "steps": [
+     "Read every line and split it into name and value.",
+     "Turn hidden, layers, matrices and rank into ints; params into a whole number of parameters.",
+     "Work out the LoRA count with the formula.",
+     "Print it, the share with :.2f and the full count, both with commas."
+    ],
+    "why": "Training 0.1 percent of the numbers is why LoRA fits on one GPU and the result is a small file (an adapter) of a few MB, loaded on top of the base model."
+   },
+   "solution": {
+    "python": "import sys\n\nv = {}\nfor row in sys.stdin.read().splitlines():\n    name, value = row.split()\n    v[name] = value\nlora = int(v[\"layers\"]) * int(v[\"matrices\"]) * 2 * int(v[\"hidden\"]) * int(v[\"rank\"])\ntotal = round(float(v[\"params\"][:-1]) * 1_000_000_000)\nprint(f\"LoRA parameters: {lora:,}\")\nprint(f\"Share of the model: {lora / total * 100:.2f}%\")\nprint(f\"Full fine-tuning would train: {total:,}\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nv = {}\nfor row in sys.stdin.read().splitlines():\n    name, value = row.split()\n    v[name] = value\nlora = int(v[\"layers\"]) * int(v[\"matrices\"]) * int(v[\"hidden\"]) * int(v[\"hidden\"])\nprint(f\"LoRA parameters: {lora:,}\")\n"
+   },
+   "mistake": {
+    "text": "Counting hidden x hidden per matrix.",
+    "why": "That is the size of the full matrix LoRA leaves alone. LoRA adds hidden x rank + rank x hidden, far fewer numbers."
+   }
+  },
+  {
+   "id": "ge-9-3-q9",
+   "display": "9.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the training file builder",
+   "prompt": "Priya turns the helpdesk FAQ (faq.csv, with a header row question,answer) into training lines. The input is the system text. For each FAQ row the program should print one JSON line {\"messages\": [system, user, assistant]} (role and content in each message), then Wrote n examples.\nThe training job refuses her file. The starter has three mistakes. Find them by running your 9.3.5 checks in your head on its output, then fix them.",
+   "files": {
+    "faq.csv": "question,answer\nWhen does the hostel gate close?,At 9 pm. Sign the late register if you are late.\nWhat is the mess fee?,\"3500 rupees per month, paid before the 5th.\"\nWhen does the library open?,At 8 am on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm. Sign the late register if you are late.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What is the mess fee?\"}, {\"role\": \"assistant\", \"content\": \"3500 rupees per month, paid before the 5th.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}]}\nWrote 3 examples"
+    },
+    {
+     "in": "Answer as the exam cell, in one line.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"Answer as the exam cell, in one line.\"}, {\"role\": \"user\", \"content\": \"When do I get the hall ticket?\"}, {\"role\": \"assistant\", \"content\": \"5 days before the first exam.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"Answer as the exam cell, in one line.\"}, {\"role\": \"user\", \"content\": \"What is the revaluation fee?\"}, {\"role\": \"assistant\", \"content\": \"500 rupees per paper.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"Answer as the exam cell, in one line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"Answer as the exam cell, in one line.\"}, {\"role\": \"user\", \"content\": \"Where is the exam cell?\"}, {\"role\": \"assistant\", \"content\": \"On the first floor of the main block.\"}]}\nWrote 4 examples",
+     "files": {
+      "faq.csv": "question,answer\nWhen do I get the hall ticket?,5 days before the first exam.\nWhat is the revaluation fee?,500 rupees per paper.\nWhat should I bring to the exam?,Your hall ticket and college ID card.\nWhere is the exam cell?,On the first floor of the main block.\n"
+     }
+    },
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I bring a \\\"scientific\\\" calculator?\"}, {\"role\": \"assistant\", \"content\": \"Yes, but not a phone.\"}]}\nWrote 1 examples",
+     "files": {
+      "faq.csv": "question,answer\n\"Can I bring a \"\"scientific\"\" calculator?\",\"Yes, but not a phone.\"\n"
+     }
+    },
+    {
+     "in": "Be brief.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"Be brief.\"}, {\"role\": \"user\", \"content\": \"How much attendance do I need?\"}, {\"role\": \"assistant\", \"content\": \"80 percent in each subject.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"Be brief.\"}, {\"role\": \"user\", \"content\": \"Where do I get a bonafide certificate?\"}, {\"role\": \"assistant\", \"content\": \"At the college office, in 2 working days.\"}]}\nWrote 2 examples",
+     "files": {
+      "faq.csv": "question,answer\nHow much attendance do I need?,80 percent in each subject.\nWhere do I get a bonafide certificate?,\"At the college office, in 2 working days.\"\n"
+     }
+    },
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.",
+     "out": "{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When are visitors allowed in the hostel?\"}, {\"role\": \"assistant\", \"content\": \"From 4 pm to 6 pm in the visitors room.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Can I cook in my hostel room?\"}, {\"role\": \"assistant\", \"content\": \"No, cooking in rooms is not allowed.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the placement drive start?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January, with Nimbus Tech (a made-up company).\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"What should I bring to the exam?\"}, {\"role\": \"assistant\", \"content\": \"Your hall ticket and college ID card.\"}]}\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"Is the sports ground open in the morning?\"}, {\"role\": \"assistant\", \"content\": \"Yes, from 6 am to 9 am.\"}]}\nWrote 5 examples",
+     "files": {
+      "faq.csv": "question,answer\nWhen are visitors allowed in the hostel?,From 4 pm to 6 pm in the visitors room.\nCan I cook in my hostel room?,\"No, cooking in rooms is not allowed.\"\nWhen does the placement drive start?,\"On 12 January, with Nimbus Tech (a made-up company).\"\nWhat should I bring to the exam?,Your hall ticket and college ID card.\nIs the sports ground open in the morning?,\"Yes, from 6 am to 9 am.\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three FAQ rows give three lines; the header row question,answer is not an example."
+    },
+    {
+     "test": 1,
+     "why": "Another system text goes into every line."
+    },
+    {
+     "test": 2,
+     "why": "Quotes in the question are escaped by json.dumps; str() would not make JSON at all."
+    }
+   ],
+   "hints": {
+    "idea": "Look at the first printed line: it is the header row. Look at the quotes: single quotes are not JSON. Look at the roles.",
+    "approach": "csv.DictReader skips the header and gives rows by name; json.dumps writes JSON; the answer's role is assistant.",
+    "outline": "Three fixes: csv.DictReader(f) with row[\"question\"] and row[\"answer\"]; role \"assistant\"; json.dumps(record)."
+   },
+   "tutorial": {
+    "steps": [
+     "Run it: the first line is an example made of the header row. Use csv.DictReader so the header is read as names, not data.",
+     "The lines use single quotes: str(record) is Python, not JSON. Use json.dumps(record).",
+     "The answer's role is bot; a chat training file knows only system, user and assistant.",
+     "Run again: every line now passes the checks of 9.3.5."
+    ],
+    "why": "Training data bugs do not crash your script; they make the training job fail later, or worse, teach the model rubbish. Check the file you write with the same checks you would run on someone else's."
+   },
+   "solution": {
+    "python": "import csv\nimport json\n\nsystem = input()\nlines = []\nwith open(\"faq.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        record = {\"messages\": [\n            {\"role\": \"system\", \"content\": system},\n            {\"role\": \"user\", \"content\": row[\"question\"]},\n            {\"role\": \"assistant\", \"content\": row[\"answer\"]},\n        ]}\n        lines.append(json.dumps(record))\nfor line in lines:\n    print(line)\nprint(f\"Wrote {len(lines)} examples\")\n"
+   },
+   "starter": {
+    "python": "import csv\nimport json\n\nsystem = input()\nlines = []\nwith open(\"faq.csv\", encoding=\"utf-8\") as f:\n    for row in csv.reader(f):\n        record = {\"messages\": [\n            {\"role\": \"system\", \"content\": system},\n            {\"role\": \"user\", \"content\": row[0]},\n            {\"role\": \"bot\", \"content\": row[1]},\n        ]}\n        lines.append(str(record))\nfor line in lines:\n    print(line)\nprint(f\"Wrote {len(lines)} examples\")\n"
+   },
+   "mistake": {
+    "text": "Fixing the quotes but keeping csv.reader.",
+    "why": "The first example is then the header row (question, answer), and the model learns it as a real example."
+   }
+  },
+  {
+   "id": "ge-9-3-q10",
+   "display": "9.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Was the fine-tune worth it?",
+   "prompt": "The team ran the base model (with a good prompt) and the fine-tuned model on the test set and saved the answers in results.csv: question, expected (a key phrase), base, tuned. An answer passes if it contains the expected phrase (ignoring capitals) and has at most 12 words (the helpdesk style).\nPrint Base model: a of n (x%) and Fine-tuned: b of n (y%), with whole percents (round). Then, with gain = y - x written with its sign (+60, +0, -33): if gain >= 10 print Use the fine-tuned model (+60 points). Else print Keep the base model with a good prompt (+0 points is too small). Last, print Fine-tuned failed: and each question it failed, starting with - , or Fine-tuned failed: none.",
+   "files": {
+    "results.csv": "question,expected,base,tuned\nWhen does the hostel gate close?,9 pm,\"The hostel gate usually closes in the evening, often around 9 pm, but please check with your warden because rules can differ between hostels.\",At 9 pm. Sign the late register if you are late.\nWhat is the mess fee?,3500,The mess fee is 3500 rupees per month.,\"3500 rupees per month, paid before the 5th.\"\nWhen does the library open?,8 am,\"Libraries in most colleges open between 8 am and 9 am and close in the evening, so the exact time depends on your college.\",At 8 am on working days.\nHow much is the bus pass?,9000,It costs 9000 rupees a year.,\"9000 rupees per year, paid in July.\"\nWhere is the exam cell?,first floor,I am not sure where the exam cell is.,On the first floor of the main block.\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Base model: 2 of 5 (40%)\nFine-tuned: 5 of 5 (100%)\nUse the fine-tuned model (+60 points).\nFine-tuned failed: none"
+    },
+    {
+     "in": "",
+     "out": "Base model: 4 of 4 (100%)\nFine-tuned: 4 of 4 (100%)\nKeep the base model with a good prompt (+0 points is too small).\nFine-tuned failed: none",
+     "files": {
+      "results.csv": "question,expected,base,tuned\nWhat is the revaluation fee?,500,500 rupees per paper.,500 rupees per paper.\nWho signs the lab record?,lab teacher,The lab teacher signs it.,\"The lab teacher, every week.\"\nWhen is the canteen open?,7 am,From 7 am to 7 pm.,From 7 am to 7 pm.\nHow many books can I borrow?,3 books,You can borrow 3 books at a time.,3 books for 14 days.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Base model: 1 of 4 (25%)\nFine-tuned: 4 of 4 (100%)\nUse the fine-tuned model (+75 points).\nFine-tuned failed: none",
+     "files": {
+      "results.csv": "question,expected,base,tuned\nWhen does the hostel gate close?,9 pm,\"The hostel gate usually closes in the evening, often around 9 pm, but please check with your warden because rules can differ between hostels.\",At 9 pm. Sign the late register if you are late.\nWhat is the mess fee?,3500,The mess fee is 3500 rupees per month.,\"3500 rupees per month, paid before the 5th.\"\nWhen does the library open?,8 am,\"Libraries in most colleges open between 8 am and 9 am and close in the evening, so the exact time depends on your college.\",At 8 am on working days.\nHow much attendance do I need?,80 percent,Most colleges ask for 75 percent attendance in each subject.,80 percent in each subject.\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Base model: 3 of 3 (100%)\nFine-tuned: 2 of 3 (67%)\nKeep the base model with a good prompt (-33 points is too small).\nFine-tuned failed:\n- Can I cook in my room?",
+     "files": {
+      "results.csv": "question,expected,base,tuned\nWhen is the fee due?,30 June,Fees are due before 30 June.,Before 30 June.\nCan I cook in my room?,not allowed,Cooking is not allowed in rooms.,\"No, it is allowed.\"\nWhere do I get a bonafide certificate?,college office,From the college office.,\"At the college office, in 2 working days.\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Base model: 6 of 9 (67%)\nFine-tuned: 9 of 9 (100%)\nUse the fine-tuned model (+33 points).\nFine-tuned failed: none",
+     "files": {
+      "results.csv": "question,expected,base,tuned\nWhen does the hostel gate close?,9 pm,\"The hostel gate usually closes in the evening, often around 9 pm, but please check with your warden because rules can differ between hostels.\",At 9 pm. Sign the late register if you are late.\nWhat is the mess fee?,3500,The mess fee is 3500 rupees per month.,\"3500 rupees per month, paid before the 5th.\"\nWhen does the library open?,8 am,\"Libraries in most colleges open between 8 am and 9 am and close in the evening, so the exact time depends on your college.\",At 8 am on working days.\nHow much is the bus pass?,9000,It costs 9000 rupees a year.,\"9000 rupees per year, paid in July.\"\nWhere is the exam cell?,first floor,I am not sure where the exam cell is.,On the first floor of the main block.\nWhat is the revaluation fee?,500,500 rupees per paper.,500 rupees per paper.\nWho signs the lab record?,lab teacher,The lab teacher signs it.,\"The lab teacher, every week.\"\nWhen is the canteen open?,7 am,From 7 am to 7 pm.,From 7 am to 7 pm.\nHow many books can I borrow?,3 books,You can borrow 3 books at a time.,3 books for 14 days.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The base model knows the facts but talks too long; the tuned model keeps the one-line style: 40 percent to 100 percent."
+    },
+    {
+     "test": 1,
+     "why": "Both pass everything: a gain of 0 is not worth the cost of fine-tuning."
+    },
+    {
+     "test": 2,
+     "why": "The base model says 75 percent; the tuned model learned this college's 80 percent from the examples."
+    }
+   ],
+   "hints": {
+    "idea": "One function passes(answer, expected) used for both columns.",
+    "approach": "expected.lower() in answer.lower() and len(answer.split()) <= 12.",
+    "outline": "a = sum(passes(r[\"base\"], r[\"expected\"]) for r in rows); x = round(a / n * 100); gain = y - x, shown with {gain:+d}; failed = [r[\"question\"] for r in rows if not passes(r[\"tuned\"], r[\"expected\"])]"
+   },
+   "tutorial": {
+    "steps": [
+     "Read results.csv with csv.DictReader.",
+     "Write passes(answer, expected).",
+     "Count passes for base and tuned; turn them into whole percents.",
+     "Print the decision from the gain.",
+     "List the questions the tuned model failed."
+    ],
+    "why": "Fine-tuning has a real cost: data work, training, and a model you must host or pay more for. Measure it on a test set against a well-prompted base model and keep it only when the gain is clear."
+   },
+   "solution": {
+    "python": "import csv\n\n\ndef passes(answer, expected):\n    return expected.lower() in answer.lower() and len(answer.split()) <= 12\n\n\nwith open(\"results.csv\", encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nn = len(rows)\na = sum(passes(r[\"base\"], r[\"expected\"]) for r in rows)\nb = sum(passes(r[\"tuned\"], r[\"expected\"]) for r in rows)\nx, y = round(a / n * 100), round(b / n * 100)\nprint(f\"Base model: {a} of {n} ({x}%)\")\nprint(f\"Fine-tuned: {b} of {n} ({y}%)\")\ngain = y - x\nif gain >= 10:\n    print(f\"Use the fine-tuned model ({gain:+d} points).\")\nelse:\n    print(f\"Keep the base model with a good prompt ({gain:+d} points is too small).\")\nfailed = [r[\"question\"] for r in rows if not passes(r[\"tuned\"], r[\"expected\"])]\nprint(\"Fine-tuned failed:\" if failed else \"Fine-tuned failed: none\")\nfor q in failed:\n    print(f\"- {q}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"results.csv\", encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nn = len(rows)\na = sum(r[\"expected\"] in r[\"base\"] for r in rows)\nb = sum(r[\"expected\"] in r[\"tuned\"] for r in rows)\nprint(f\"Base model: {a} of {n} ({round(a / n * 100)}%)\")\nprint(f\"Fine-tuned: {b} of {n} ({round(b / n * 100)}%)\")\n"
+   },
+   "mistake": {
+    "text": "Checking only that the expected phrase is in the answer.",
+    "why": "The base model's long, unsure answers then pass too, though the helpdesk style asks for one short line; the style is what the fine-tune was for."
+   }
+  },
+  {
+   "id": "ge-9-3-q11",
+   "display": "Assignment 9.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "From chat logs to a training file",
+   "prompt": "Join 2.2, 3.2, 5.1 and 9.3. chats.txt has old helpdesk chats, separated by a blank line. Each line is role: text, and the last line of a chat is rating: good or rating: bad.\nThe input is the system text. Keep only good chats. Turn each into a message list (5.1): the system message, then the turns. A chat is broken unless its turns go user, assistant, user, assistant ... and end with the assistant; skip broken chats. Make one JSON line per kept chat with json.dumps({\"messages\": ...}), then cut at int(n * 0.8) into train and test (in file order).\nPrint Chats: n, good: g, broken: b, kept: k, then Train: a, Test: c, then the first train line.",
+   "files": {
+    "chats.txt": "user: When does the hostel gate close?\nassistant: At 9 pm.\nrating: good\n\nuser: What is the mess fee?\nassistant: I think it is around 3000 rupees.\nrating: bad\n\nuser: When does the library open?\nassistant: At 8 am on working days.\nuser: And on Sunday?\nassistant: It is closed on Sunday.\nrating: good\n\nuser: How much is the bus pass?\nuser: Hello?\nassistant: 9000 rupees per year.\nrating: good\n\nuser: Who signs the lab record?\nassistant: The lab teacher, every week.\nrating: good\n\nuser: Where is the exam cell?\nrating: good\n\nuser: What is the revaluation fee?\nassistant: 500 rupees per paper.\nrating: good\n\nuser: Can I cook in my room?\nassistant: No, cooking in rooms is not allowed.\nrating: good\n"
+   },
+   "tests": [
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.",
+     "out": "Chats: 8, good: 7, broken: 2, kept: 5\nTrain: 4, Test: 1\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm.\"}]}"
+    },
+    {
+     "in": "Be brief and polite.",
+     "out": "Chats: 6, good: 5, broken: 0, kept: 5\nTrain: 4, Test: 1\n{\"messages\": [{\"role\": \"system\", \"content\": \"Be brief and polite.\"}, {\"role\": \"user\", \"content\": \"When is the placement drive?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January.\"}]}",
+     "files": {
+      "chats.txt": "user: When is the placement drive?\nassistant: On 12 January.\nrating: good\n\nuser: What should I bring to the exam?\nassistant: Your hall ticket and college ID card.\nrating: good\n\nuser: Is the ground open now?\nassistant: Maybe.\nrating: bad\n\nuser: How many books can I borrow?\nassistant: 3 books for 14 days.\nrating: good\n\nuser: When is the fee due?\nassistant: Before 30 June.\nrating: good\n\nuser: Where do I get a bonafide certificate?\nassistant: At the college office.\nrating: good\n"
+     }
+    },
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.",
+     "out": "Chats: 6, good: 5, broken: 1, kept: 4\nTrain: 3, Test: 1\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When does the library open?\"}, {\"role\": \"assistant\", \"content\": \"At 8 am on working days.\"}, {\"role\": \"user\", \"content\": \"And on Sunday?\"}, {\"role\": \"assistant\", \"content\": \"It is closed on Sunday.\"}]}",
+     "files": {
+      "chats.txt": "user: When does the library open?\nassistant: At 8 am on working days.\nuser: And on Sunday?\nassistant: It is closed on Sunday.\nrating: good\n\nuser: How much is the bus pass?\nuser: Hello?\nassistant: 9000 rupees per year.\nrating: good\n\nuser: Who signs the lab record?\nassistant: The lab teacher, every week.\nrating: good\n\nuser: When is the placement drive?\nassistant: On 12 January.\nrating: good\n\nuser: What should I bring to the exam?\nassistant: Your hall ticket and college ID card.\nrating: good\n\nuser: Is the ground open now?\nassistant: Maybe.\nrating: bad\n"
+     }
+    },
+    {
+     "in": "Answer as the hostel office.",
+     "out": "Chats: 5, good: 4, broken: 1, kept: 3\nTrain: 2, Test: 1\n{\"messages\": [{\"role\": \"system\", \"content\": \"Answer as the hostel office.\"}, {\"role\": \"user\", \"content\": \"When does the hostel gate close?\"}, {\"role\": \"assistant\", \"content\": \"At 9 pm.\"}]}",
+     "files": {
+      "chats.txt": "user: When does the hostel gate close?\nassistant: At 9 pm.\nrating: good\n\nuser: What is the mess fee?\nassistant: I think it is around 3000 rupees.\nrating: bad\n\nuser: Where is the exam cell?\nrating: good\n\nuser: What is the revaluation fee?\nassistant: 500 rupees per paper.\nrating: good\n\nuser: Can I cook in my room?\nassistant: No, cooking in rooms is not allowed.\nrating: good\n"
+     }
+    },
+    {
+     "in": "You are the Sri Venkata College helpdesk. Answer in one short line.",
+     "out": "Chats: 8, good: 7, broken: 0, kept: 7\nTrain: 5, Test: 2\n{\"messages\": [{\"role\": \"system\", \"content\": \"You are the Sri Venkata College helpdesk. Answer in one short line.\"}, {\"role\": \"user\", \"content\": \"When is the placement drive?\"}, {\"role\": \"assistant\", \"content\": \"On 12 January.\"}]}",
+     "files": {
+      "chats.txt": "user: When is the placement drive?\nassistant: On 12 January.\nrating: good\n\nuser: What should I bring to the exam?\nassistant: Your hall ticket and college ID card.\nrating: good\n\nuser: Is the ground open now?\nassistant: Maybe.\nrating: bad\n\nuser: How many books can I borrow?\nassistant: 3 books for 14 days.\nrating: good\n\nuser: When is the fee due?\nassistant: Before 30 June.\nrating: good\n\nuser: Where do I get a bonafide certificate?\nassistant: At the college office.\nrating: good\n\nuser: What is the revaluation fee?\nassistant: 500 rupees per paper.\nrating: good\n\nuser: Can I cook in my room?\nassistant: No, cooking in rooms is not allowed.\nrating: good\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "8 chats: 7 good, 2 of them broken (two user turns in a row, and one with no answer), so 5 kept: 4 to train, 1 to test."
+    },
+    {
+     "test": 1,
+     "why": "One bad chat is left out; 5 kept give 4 and 1."
+    },
+    {
+     "test": 2,
+     "why": "A two-turn chat stays as one example with four turns after the system message."
+    }
+   ],
+   "hints": {
+    "idea": "Split the file on blank lines; in each chat the last line is the rating and the rest are turns.",
+    "approach": "For a turn line: role, text = line.split(\": \", 1). A chat is fine if roles == [\"user\", \"assistant\"] * (len(roles) // 2) and len(roles) is even and not 0.",
+    "outline": "for block in text.strip().split(\"\\n\\n\"): lines = block.splitlines(); rating = lines[-1].split(\": \", 1)[1]; turns = [...]; check; lines_out.append(json.dumps({\"messages\": [system] + turns}))"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the system text and chats.txt; split the chats on blank lines.",
+     "For each chat, read the rating; count and skip bad ones.",
+     "Make the turn messages and check the user/assistant order; count and skip broken ones.",
+     "json.dumps the messages with the system message first.",
+     "Cut at int(n * 0.8) and print the counts and the first train line."
+    ],
+    "why": "Real fine-tuning data often comes from logs of good conversations. Filtering by rating, validating the shape (3.2) and keeping the same messages format as the chat history (5.1) turns logs into clean training data."
+   },
+   "solution": {
+    "python": "import json\n\nsystem = input()\nwith open(\"chats.txt\", encoding=\"utf-8\") as f:\n    blocks = f.read().strip().split(\"\\n\\n\")\ngood = broken = 0\nout = []\nfor block in blocks:\n    lines = block.splitlines()\n    if lines[-1].split(\": \", 1)[1] != \"good\":\n        continue\n    good += 1\n    turns = []\n    for row in lines[:-1]:\n        role, text = row.split(\": \", 1)\n        turns.append({\"role\": role, \"content\": text})\n    roles = [t[\"role\"] for t in turns]\n    if not roles or len(roles) % 2 or roles != [\"user\", \"assistant\"] * (len(roles) // 2):\n        broken += 1\n        continue\n    out.append(json.dumps({\"messages\": [{\"role\": \"system\", \"content\": system}] + turns}))\ncut = int(len(out) * 0.8)\nprint(f\"Chats: {len(blocks)}, good: {good}, broken: {broken}, kept: {len(out)}\")\nprint(f\"Train: {cut}, Test: {len(out) - cut}\")\nprint(out[0])\n"
+   },
+   "starter": {
+    "python": "import json\n\nsystem = input()\nwith open(\"chats.txt\", encoding=\"utf-8\") as f:\n    blocks = f.read().strip().split(\"\\n\\n\")\n# keep good, well-formed chats and turn each into one JSON line\n"
+   },
+   "mistake": {
+    "text": "Keeping every chat, the bad and the broken ones too.",
+    "why": "The model copies whatever it is given: unsure answers from bad chats and odd turn orders end up in its replies."
+   }
+  }
+ ]
+}

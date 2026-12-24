@@ -1,0 +1,1460 @@
+{
+ "lesson": "ge-8-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An answer goes past two checks before a student sees it: are its numbers and claims in the found pages, and does it answer the question asked?"
+  },
+  "example": "Before a notice goes up on the board, the office clerk checks every date and fee in it against the principal's order. A notice with a wrong date is stopped, not posted.",
+  "name": "Checking RAG answers",
+  "definition": "Testing a RAG bot's answers for faithfulness (every claim is in the context), relevance and correctness, with code checks, a test set and an LLM judge.",
+  "usedIn": "Every RAG bot before and after launch: guardrails that block wrong fees and dates, test sets run after each change, quality reports."
+ },
+ "questions": [
+  {
+   "id": "ge-8-3-q1",
+   "display": "8.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Numbers must come from the context",
+   "prompt": "The cheapest check of a RAG answer: every number in the answer must be in the context. The input has two lines: the context and the answer. Find the numbers with re.findall(r\"\\d+(?:\\.\\d+)?\", text) (whole numbers and decimals like 7.20).\nFor each number of the answer, in order, print 80: in the context or 75: not in the context. A number is in the context when it is one of the context's numbers (not just part of a longer one). If the answer has no numbers, print No numbers to check. Last, print Verdict: faithful when every number is in the context, else Verdict: not faithful.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n"
+   },
+   "tests": [
+    {
+     "in": "Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\nYou need 75 percent attendance in each subject.",
+     "out": "75: not in the context\nVerdict: not faithful"
+    },
+    {
+     "in": "Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\nYou need 80 percent attendance, and medical leave needs a doctor letter within 3 days.",
+     "out": "80: in the context\n3: in the context\nVerdict: faithful"
+    },
+    {
+     "in": "A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\nYou can borrow books from the library.",
+     "out": "No numbers to check\nVerdict: faithful"
+    },
+    {
+     "in": "Route 9. The bus starts at 7.20 am from the old bus stand and reaches the campus at 8.30 am.\nThe route 9 bus starts at 7.20 am and reaches at 8.30 am.",
+     "out": "9: in the context\n7.20: in the context\n8.30: in the context\nVerdict: faithful"
+    },
+    {
+     "in": "The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\nThe exam fee is 1200 rupees and the late fee is 30 rupees.",
+     "out": "1200: in the context\n30: not in the context\nVerdict: not faithful"
+    },
+    {
+     "in": "Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\nThe mess fee is 350 rupees per month.",
+     "out": "350: not in the context\nVerdict: not faithful"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "75 is nowhere in the context: the answer came from the LLM's memory, not the handbook."
+    },
+    {
+     "test": 1,
+     "why": "80 and 3 are both in the context, so the numbers check passes."
+    },
+    {
+     "test": 2,
+     "why": "No numbers at all: this check has nothing to say, so it passes."
+    }
+   ],
+   "hints": {
+    "idea": "Turn the context's numbers into a set once; then test each number of the answer with in.",
+    "approach": "A set of strings like {\"80\", \"3\"} matches whole numbers only: \"30\" is not in {\"300\"}.",
+    "outline": "ctx = set(re.findall(pattern, context)); nums = re.findall(pattern, answer); loop and print; verdict = all(n in ctx for n in nums)."
+   },
+   "tutorial": {
+    "steps": [
+     "import re; read the context and the answer.",
+     "known = set(re.findall(pattern, context)).",
+     "For each number in re.findall(pattern, answer), print in the context or not in the context.",
+     "If there are none, print No numbers to check.",
+     "Print the verdict: faithful only when every number was found."
+    ],
+    "why": "Wrong numbers (fees, dates, marks, percentages) are the most harmful RAG mistakes, and they are the easiest to catch by code, with no LLM call."
+   },
+   "solution": {
+    "python": "import re\n\npattern = r\"\\d+(?:\\.\\d+)?\"\ncontext = input()\nanswer = input()\nknown = set(re.findall(pattern, context))\nfound = re.findall(pattern, answer)\nif not found:\n    print(\"No numbers to check\")\nfor number in found:\n    if number in known:\n        print(f\"{number}: in the context\")\n    else:\n        print(f\"{number}: not in the context\")\nif all(number in known for number in found):\n    print(\"Verdict: faithful\")\nelse:\n    print(\"Verdict: not faithful\")\n"
+   },
+   "starter": {
+    "python": "import re\n\npattern = r\"\\d+(?:\\.\\d+)?\"\ncontext = input()\nanswer = input()\nfound = re.findall(pattern, answer)\nfor number in found:\n    if number in context:\n        print(f\"{number}: in the context\")\n    else:\n        print(f\"{number}: not in the context\")\nprint(\"Verdict: faithful\")\n"
+   },
+   "mistake": {
+    "text": "Checking number in context on the whole text.",
+    "why": "\"30\" is inside \"300\" and \"350\" inside nothing, but \"5\" is inside \"3500\". Compare whole numbers: a set of the context's numbers."
+   }
+  },
+  {
+   "id": "ge-8-3-q2",
+   "display": "8.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Split an answer into claims",
+   "prompt": "To check an answer, check each claim (each sentence) on its own. The input is one answer. The claims are the parts of answer.rstrip(\".\").split(\". \"), with spaces stripped, leaving out empty parts. (Splitting at a full stop and a space keeps 7.20 am in one piece.)\nPrint Claim 1:, Claim 2: ... and each claim, then Claims: and how many there are.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n"
+   },
+   "tests": [
+    {
+     "in": "You need 80 percent attendance. Medical leave needs a doctor letter within 3 days.",
+     "out": "Claim 1: You need 80 percent attendance\nClaim 2: Medical leave needs a doctor letter within 3 days\nClaims: 2"
+    },
+    {
+     "in": "The route 9 bus starts at 7.20 am. It reaches the campus at 8.30 am. Buses do not run on Sundays.",
+     "out": "Claim 1: The route 9 bus starts at 7.20 am\nClaim 2: It reaches the campus at 8.30 am\nClaim 3: Buses do not run on Sundays\nClaims: 3"
+    },
+    {
+     "in": "Not found in the document.",
+     "out": "Claim 1: Not found in the document\nClaims: 1"
+    },
+    {
+     "in": "The exam fee is 1200 rupees",
+     "out": "Claim 1: The exam fee is 1200 rupees\nClaims: 1"
+    },
+    {
+     "in": "Lunch is from 12 pm to 2 pm.  The mess fee is 3500 rupees per month.",
+     "out": "Claim 1: Lunch is from 12 pm to 2 pm\nClaim 2: The mess fee is 3500 rupees per month\nClaims: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two sentences, two claims; the final full stop is dropped."
+    },
+    {
+     "test": 1,
+     "why": "7.20 has a full stop but no space after it, so it stays inside its claim."
+    },
+    {
+     "test": 2,
+     "why": "A one-sentence answer is one claim."
+    }
+   ],
+   "hints": {
+    "idea": "Drop the final full stop first, then split at \". \".",
+    "approach": "[part.strip() for part in text.split(\". \") if part.strip()].",
+    "outline": "claims = ...; for n, claim in enumerate(claims, start=1): print(f\"Claim {n}: {claim}\"); print(f\"Claims: {len(claims)}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "answer = input().",
+     "parts = answer.rstrip(\".\").split(\". \").",
+     "Strip each part and keep the non-empty ones.",
+     "Print them numbered from 1, then the count."
+    ],
+    "why": "One sentence can be right and the next one invented. Faithfulness checks work claim by claim, then count how many are supported."
+   },
+   "solution": {
+    "python": "answer = input()\nclaims = [part.strip() for part in answer.rstrip(\".\").split(\". \") if part.strip()]\nfor number, claim in enumerate(claims, start=1):\n    print(f\"Claim {number}: {claim}\")\nprint(f\"Claims: {len(claims)}\")\n"
+   },
+   "starter": {
+    "python": "answer = input()\nclaims = answer.split(\".\")\nfor number, claim in enumerate(claims, start=1):\n    print(f\"Claim {number}: {claim}\")\nprint(f\"Claims: {len(claims)}\")\n"
+   },
+   "mistake": {
+    "text": "Splitting at every full stop with split(\".\").",
+    "why": "7.20 am becomes two claims, 7 and 20 am, and the last full stop leaves an empty claim."
+   }
+  },
+  {
+   "id": "ge-8-3-q3",
+   "display": "8.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How well is one claim supported",
+   "prompt": "The input has two lines: the context and one claim. words(text) from search.py gives the meaningful words of a text as a set. The support of the claim is the share of its meaningful words that are also in the context's words: shared / claim words.\nPrint Support: and the number with 2 decimals, then Supported when it is 0.7 or more, else Not supported. If the claim has no meaningful words, print Nothing to check.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n"
+   },
+   "tests": [
+    {
+     "in": "A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\nYou can borrow 3 books for 14 days",
+     "out": "Support: 1.00\nSupported"
+    },
+    {
+     "in": "A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\nLate books are free on Sundays",
+     "out": "Support: 0.50\nNot supported"
+    },
+    {
+     "in": "Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\nDinner is from 7 pm to 9 pm",
+     "out": "Support: 1.00\nSupported"
+    },
+    {
+     "in": "Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\nIt is",
+     "out": "Nothing to check"
+    },
+    {
+     "in": "Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\nStudents with less attendance can pay a fine to write exams",
+     "out": "Support: 0.43\nNot supported"
+    },
+    {
+     "in": "Route 9. The bus starts at 7.20 am from the old bus stand and reaches the campus at 8.30 am.\nThe route 9 bus starts at the old bus stand",
+     "out": "Support: 1.00\nSupported"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every meaningful word of the claim is in the context: support 1.00."
+    },
+    {
+     "test": 1,
+     "why": "Sundays and free are not in the context: this claim was made up."
+    },
+    {
+     "test": 2,
+     "why": "The claim restates the context: all its words are there."
+    }
+   ],
+   "hints": {
+    "idea": "Shared words divided by the claim's words, not the context's.",
+    "approach": "claim_words = words(claim); shared = claim_words & words(context).",
+    "outline": "if not claim_words: print Nothing to check; else s = len(shared) / len(claim_words); print support; print Supported if s >= 0.7 else Not supported."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the context and the claim.",
+     "claim_words = words(claim); stop with Nothing to check if it is empty.",
+     "support = len(claim_words & words(context)) / len(claim_words).",
+     "Print it with 2 decimals and the verdict at 0.7."
+    ],
+    "why": "This word check is rough (it misses paraphrases), but it is free and quick and catches invented details. Real tools use an LLM or a small model for the same question: does the context back this claim?"
+   },
+   "solution": {
+    "python": "from search import words\n\ncontext = input()\nclaim = input()\nclaim_words = words(claim)\nif not claim_words:\n    print(\"Nothing to check\")\nelse:\n    support = len(claim_words & words(context)) / len(claim_words)\n    print(f\"Support: {support:.2f}\")\n    print(\"Supported\" if support >= 0.7 else \"Not supported\")\n"
+   },
+   "starter": {
+    "python": "from search import words\n\ncontext = input()\nclaim = input()\nsupport = len(words(claim) & words(context)) / len(words(context))\nprint(f\"Support: {support:.2f}\")\nprint(\"Supported\" if support >= 0.7 else \"Not supported\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of context words.",
+    "why": "The context is long, so every claim gets a tiny support and nothing is ever supported. The question is how much of the claim is backed."
+   }
+  },
+  {
+   "id": "ge-8-3-q4",
+   "display": "8.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Score the bot on a test set",
+   "prompt": "A test set is a list of questions with the answer you expect. The input: a number n, then n lines like 80 percent | You need 80 percent attendance. (the expected phrase, a bar, the bot's answer).\nAn answer passes when it contains the expected phrase, in any case. Print 1. PASS or 1. FAIL: expected 80 percent for each line, then Score: 3 of 4 (75%), with the percent as a whole number (round()).",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n"
+   },
+   "tests": [
+    {
+     "in": "4\n80 percent | You need 80 percent attendance.\n500 rupees | The revaluation fee is 500 rupees per paper.\n9 pm | The gate closes at 10 pm.\nnot found | Not found in the document.",
+     "out": "1. PASS\n2. PASS\n3. FAIL: expected 9 pm\n4. PASS\nScore: 3 of 4 (75%)"
+    },
+    {
+     "in": "2\n7.20 am | The route 9 bus starts at 7.20 AM.\n14 days | You can keep books for two weeks.",
+     "out": "1. PASS\n2. FAIL: expected 14 days\nScore: 1 of 2 (50%)"
+    },
+    {
+     "in": "3\nMrs Lakshmi | The warden is Mr. Rao.\n3500 rupees | The mess fee is 3500 rupees per month.\n12 January | Nimbus Tech visits on 12 January.",
+     "out": "1. FAIL: expected Mrs Lakshmi\n2. PASS\n3. PASS\nScore: 2 of 3 (67%)"
+    },
+    {
+     "in": "1\n1200 rupees | The exam fee is 1200 rupees.",
+     "out": "1. PASS\nScore: 1 of 1 (100%)"
+    },
+    {
+     "in": "3\na | b\nc | d\ne | f",
+     "out": "1. FAIL: expected a\n2. FAIL: expected c\n3. FAIL: expected e\nScore: 0 of 3 (0%)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The gate answer says 10 pm, not 9 pm: 3 of 4 pass."
+    },
+    {
+     "test": 1,
+     "why": "7.20 AM matches 7.20 am in any case; two weeks is right but is not the expected phrase, so it fails: a reminder that this check is strict."
+    },
+    {
+     "test": 2,
+     "why": "Each FAIL line says what was expected, which makes the failures easy to read."
+    }
+   ],
+   "hints": {
+    "idea": "Lowercase both sides and use in.",
+    "approach": "expected, answer = line.split(\" | \", 1).",
+    "outline": "passed = 0; for k in range(1, n + 1): expected, answer = ...; if expected.lower() in answer.lower(): PASS; else FAIL: expected ...; print the score with round(100 * passed / n)."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()).",
+     "For each line split at \" | \" into expected and answer.",
+     "Pass when expected.lower() is in answer.lower(); count the passes.",
+     "Print the score and the whole-number percent."
+    ],
+    "why": "A test set turns did the bot get better? into a number. Run it after every change to the prompt, the chunk size or the search, and keep the change only if the score goes up."
+   },
+   "solution": {
+    "python": "n = int(input())\npassed = 0\nfor number in range(1, n + 1):\n    expected, answer = input().split(\" | \", 1)\n    if expected.lower() in answer.lower():\n        passed += 1\n        print(f\"{number}. PASS\")\n    else:\n        print(f\"{number}. FAIL: expected {expected}\")\nprint(f\"Score: {passed} of {n} ({round(100 * passed / n)}%)\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\npassed = 0\nfor number in range(1, n + 1):\n    expected, answer = input().split(\" | \", 1)\n    if expected in answer:\n        passed += 1\n        print(f\"{number}. PASS\")\n    else:\n        print(f\"{number}. FAIL\")\nprint(f\"Score: {passed} of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing without lowercasing.",
+    "why": "Not found in the document. does not contain not found, so a right answer fails. Compare in one case."
+   }
+  },
+  {
+   "id": "ge-8-3-q5",
+   "display": "8.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Faithfulness: claim by claim",
+   "prompt": "Join 8.3.1 to 8.3.3. The input has two lines: the context and the answer. Split the answer into claims (answer.rstrip(\".\").split(\". \"), stripped, no empty parts). A claim is supported when its support (shared meaningful words / its meaningful words, words() from search.py) is 0.7 or more AND every number in it (re.findall(r\"\\d+(?:\\.\\d+)?\", text)) is one of the context's numbers. A claim with no meaningful words is supported.\nPrint OK: and the claim, or UNSUPPORTED: and the claim, for each claim, then Faithfulness: 2 of 3 claims (0.67), with 2 decimals.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n"
+   },
+   "tests": [
+    {
+     "in": "Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\nYou need 75 percent attendance in each subject. Medical leave needs a doctor letter within 3 days.",
+     "out": "UNSUPPORTED: You need 75 percent attendance in each subject\nOK: Medical leave needs a doctor letter within 3 days\nFaithfulness: 1 of 2 claims (0.50)"
+    },
+    {
+     "in": "A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\nYou can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.",
+     "out": "OK: You can borrow 3 books at a time for 14 days\nOK: The fine for a late book is 2 rupees per day\nFaithfulness: 2 of 2 claims (1.00)"
+    },
+    {
+     "in": "Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\nLunch is from 12 pm to 2 pm. Dinner is from 7 pm to 9 pm. Sunday lunch has a special biryani.",
+     "out": "OK: Lunch is from 12 pm to 2 pm\nOK: Dinner is from 7 pm to 9 pm\nUNSUPPORTED: Sunday lunch has a special biryani\nFaithfulness: 2 of 3 claims (0.67)"
+    },
+    {
+     "in": "Route 9. The bus starts at 7.20 am from the old bus stand and reaches the campus at 8.30 am.\nThe route 9 bus starts at 7.20 am from the old bus stand.",
+     "out": "OK: The route 9 bus starts at 7.20 am from the old bus stand\nFaithfulness: 1 of 1 claims (1.00)"
+    },
+    {
+     "in": "The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\nThe exam fee is 1200 rupees. Students who pay late are fined 500 rupees.",
+     "out": "OK: The exam fee is 1200 rupees\nUNSUPPORTED: Students who pay late are fined 500 rupees\nFaithfulness: 1 of 2 claims (0.50)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "75 percent shares most words with the context, but 75 is not one of its numbers: the number rule catches it."
+    },
+    {
+     "test": 1,
+     "why": "Both claims are backed by the context: faithfulness 1.00."
+    },
+    {
+     "test": 2,
+     "why": "The biryani claim was invented; the other two are fine: 2 of 3."
+    }
+   ],
+   "hints": {
+    "idea": "Two tests per claim: enough shared words, and only known numbers.",
+    "approach": "A helper supported(claim) returns True or False; then count.",
+    "outline": "known = numbers(context); ctx = words(context); for claim in claims: w = words(claim); ok = (not w or len(w & ctx) / len(w) >= 0.7) and numbers(claim) <= known."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the answer into claims.",
+     "known = the set of context numbers; ctx = words(context).",
+     "For each claim: support >= 0.7 (or no words) and its numbers are a subset of known.",
+     "Print OK: or UNSUPPORTED: and count the OKs.",
+     "Print Faithfulness: ok of total (ok / total with 2 decimals)."
+    ],
+    "why": "Faithfulness asks: is every claim in the answer backed by the context? It is the main check for RAG, because the typical RAG failure is a fluent answer with one invented detail."
+   },
+   "solution": {
+    "python": "import re\nfrom search import words\n\n\ndef numbers(text):\n    return set(re.findall(r\"\\d+(?:\\.\\d+)?\", text))\n\n\ncontext = input()\nanswer = input()\nclaims = [part.strip() for part in answer.rstrip(\".\").split(\". \") if part.strip()]\nctx_words = words(context)\nknown = numbers(context)\nok = 0\nfor claim in claims:\n    claim_words = words(claim)\n    enough = not claim_words or len(claim_words & ctx_words) / len(claim_words) >= 0.7\n    if enough and numbers(claim) <= known:\n        ok += 1\n        print(f\"OK: {claim}\")\n    else:\n        print(f\"UNSUPPORTED: {claim}\")\nprint(f\"Faithfulness: {ok} of {len(claims)} claims ({ok / len(claims):.2f})\")\n"
+   },
+   "starter": {
+    "python": "from search import words\n\ncontext = input()\nanswer = input()\nclaims = [part.strip() for part in answer.rstrip(\".\").split(\". \") if part.strip()]\nok = 0\nfor claim in claims:\n    claim_words = words(claim)\n    if len(claim_words & words(context)) / len(claim_words) >= 0.7:\n        ok += 1\n        print(f\"OK: {claim}\")\n    else:\n        print(f\"UNSUPPORTED: {claim}\")\nprint(f\"Faithfulness: {ok} of {len(claims)} claims ({ok / len(claims):.2f})\")\n"
+   },
+   "mistake": {
+    "text": "Checking only shared words.",
+    "why": "You need 75 percent attendance shares almost every word with the context, so the word check alone says OK. The wrong number needs its own check."
+   }
+  },
+  {
+   "id": "ge-8-3-q6",
+   "display": "8.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An LLM as the judge",
+   "prompt": "Word checks miss meaning, so apps also ask an LLM to judge. The input has two lines: the context and the answer. Make the judge prompt, exactly:\nYou are a strict judge. Check if the answer uses only facts from the context.\n<context>\n{context}\n</context>\n<answer>\n{answer}\n</answer>\nReply with PASS, or FAIL and the reason.\nand call ask_ai(prompt). Read the reply: if it starts with PASS (any case, after stripping spaces), print Judge: PASS. If it starts with FAIL, print Judge: FAIL and the reason: the rest of the reply with spaces, colons and hyphens stripped from its start, like Judge: FAIL (the context says 80 percent, not 75 percent.). Otherwise print Judge: unclear reply, counted as FAIL.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "strict judge",
+      "<context>",
+      "80 percent attendance",
+      "<answer>",
+      "75 percent"
+     ],
+     "say": "FAIL: the context says 80 percent, not 75 percent."
+    }
+   ],
+   "tests": [
+    {
+     "in": "Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\nYou need 75 percent attendance.",
+     "out": "Judge: FAIL (the context says 80 percent, not 75 percent.)"
+    },
+    {
+     "in": "A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\nYou can borrow 3 books for 14 days.",
+     "out": "Judge: PASS",
+     "ai": [
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "borrow 3 books",
+        "<answer>",
+        "3 books for 14 days"
+       ],
+       "say": "PASS"
+      }
+     ]
+    },
+    {
+     "in": "Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\nThe mess fee is 3500 rupees per month.",
+     "out": "Judge: unclear reply, counted as FAIL",
+     "ai": [
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "3500 rupees",
+        "<answer>",
+        "3500 rupees"
+       ],
+       "say": "I think the answer looks fine."
+      }
+     ]
+    },
+    {
+     "in": "Route 9. The bus starts at 7.20 am from the old bus stand and reaches the campus at 8.30 am.\nThe route 9 bus starts at 7.20 am.",
+     "out": "Judge: PASS",
+     "ai": [
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "7.20 am",
+        "<answer>",
+        "7.20 am"
+       ],
+       "say": "pass"
+      }
+     ]
+    },
+    {
+     "in": "The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\nThe late fee is 300 rupees after 20 November. You can also pay online.",
+     "out": "Judge: FAIL (the context does not say anything about paying online.)",
+     "ai": [
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "late fee of 300",
+        "<answer>",
+        "pay online"
+       ],
+       "say": "FAIL - the context does not say anything about paying online."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The judge finds the wrong number and says why; the reason goes in brackets."
+    },
+    {
+     "test": 1,
+     "why": "A PASS reply: the answer is backed by the context."
+    },
+    {
+     "test": 2,
+     "why": "The judge did not follow the format. A program never trusts such a reply: it counts as a FAIL."
+    }
+   ],
+   "hints": {
+    "idea": "The judge's reply is text: check how it starts, then cut off the label.",
+    "approach": "reply.strip(); reply.upper().startswith(\"PASS\"); reason = reply[4:].lstrip(\" :-\").",
+    "outline": "prompt = f\"...\"; reply = ask_ai(prompt).strip(); if PASS: ...; elif FAIL: ...; else: unclear."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the context and the answer and build the judge prompt with an f-string.",
+     "reply = ask_ai(prompt).strip().",
+     "If reply.upper() starts with PASS, print Judge: PASS.",
+     "If it starts with FAIL, reason = reply[4:].lstrip(\" :-\"); print Judge: FAIL (reason).",
+     "Else print the unclear-reply line."
+    ],
+    "why": "An LLM judge catches what word checks miss: a claim that uses the right words but says something the context does not. Its reply must still be parsed with care, because a judge can ignore the format too (3.2)."
+   },
+   "solution": {
+    "python": "context = input()\nanswer = input()\nprompt = f\"You are a strict judge. Check if the answer uses only facts from the context.\\n<context>\\n{context}\\n</context>\\n<answer>\\n{answer}\\n</answer>\\nReply with PASS, or FAIL and the reason.\"\nreply = ask_ai(prompt).strip()\nif reply.upper().startswith(\"PASS\"):\n    print(\"Judge: PASS\")\nelif reply.upper().startswith(\"FAIL\"):\n    reason = reply[4:].lstrip(\" :-\")\n    print(f\"Judge: FAIL ({reason})\")\nelse:\n    print(\"Judge: unclear reply, counted as FAIL\")\n"
+   },
+   "starter": {
+    "python": "context = input()\nanswer = input()\nprompt = f\"You are a strict judge. Check if the answer uses only facts from the context.\\n<context>\\n{context}\\n</context>\\n<answer>\\n{answer}\\n</answer>\\nReply with PASS, or FAIL and the reason.\"\nreply = ask_ai(prompt)\nif \"FAIL\" in reply:\n    print(\"Judge: FAIL\")\nelse:\n    print(\"Judge: PASS\")\n"
+   },
+   "mistake": {
+    "text": "Treating any reply that is not FAIL as a PASS.",
+    "why": "A judge that rambles (I think it looks fine) has not checked anything. Only an exact PASS passes."
+   }
+  },
+  {
+   "id": "ge-8-3-q7",
+   "display": "8.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check before you show",
+   "prompt": "A guardrail checks the answer before the student sees it. The input has two lines: a PDF name and a question. Add each page to a VectorStore (store.py) with its number; hits = db.search(question, k=2). No hits: print Not found in the document. and stop.\nElse join the hit texts with \"\\n\\n\" into context and ask with the grounded prompt:\nAnswer the question using only the context below. If the answer is not in the context, say: Not found in the document.\n<context>\n{context}\n</context>\nQuestion: {question}\nThen check the reply's numbers (re.findall(r\"\\d+(?:\\.\\d+)?\", text)) against the context's numbers. If all are there, print Answer: and the reply. Else print Blocked: and the first number that is not in the context, like Blocked: 75 is not in the document, then Not found in the document.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "80 percent attendance",
+      "how much attendance do i need?"
+     ],
+     "say": "You need 75 percent attendance in each subject."
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\nHow much attendance do I need?",
+     "out": "Blocked: 75 is not in the document\nNot found in the document."
+    },
+    {
+     "in": "handbook.pdf\nWhat is the fine for a late library book?",
+     "out": "Answer: The fine is 2 rupees per day for each late book.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "2 rupees per day",
+        "what is the fine for a late library book?"
+       ],
+       "say": "The fine is 2 rupees per day for each late book."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\nIs there a swimming pool?",
+     "out": "Not found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "is there a swimming pool?"
+       ],
+       "say": "Yes, there is a pool."
+      }
+     ]
+    },
+    {
+     "in": "hostel.pdf\nWhat is the mess fee?",
+     "out": "Blocked: 3000 is not in the document\nNot found in the document.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "3500 rupees per month",
+        "what is the mess fee?"
+       ],
+       "say": "The mess fee is 3000 rupees per month, paid before the 5th."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\nWhen do the exams start?",
+     "out": "Answer: The semester exams start on 2 December, from 10 am.",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "start on 2 december",
+        "when do the exams start?"
+       ],
+       "say": "The semester exams start on 2 December, from 10 am."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The AI said 75 percent; the handbook says 80. The guardrail blocks the answer instead of showing a wrong rule."
+    },
+    {
+     "test": 1,
+     "why": "Every number (2) is in the context, so the answer is shown."
+    },
+    {
+     "test": 2,
+     "why": "No hits, no AI call, no check needed."
+    }
+   ],
+   "hints": {
+    "idea": "RAG as in 7.2, then the numbers check of 8.3.1 on the reply.",
+    "approach": "missing = [n for n in re.findall(pattern, reply) if n not in known].",
+    "outline": "index; hits; not found; context; reply = ask_ai(prompt); known = set(numbers of context); missing; if missing: Blocked + not found; else Answer:."
+   },
+   "tutorial": {
+    "steps": [
+     "Index the pages and search with k=2; no hits: not found.",
+     "Build the grounded prompt and get reply = ask_ai(prompt).",
+     "known = set(re.findall(pattern, context)).",
+     "missing = the reply's numbers not in known, in order.",
+     "If missing: print Blocked: missing[0] is not in the document and the not-found reply; else print Answer: reply."
+    ],
+    "why": "Showing Not found is better than showing a wrong fee or date. A guardrail that runs in code adds no AI cost and no delay."
+   },
+   "solution": {
+    "python": "import re\nfrom pdf import load_pdf\nfrom store import VectorStore\n\npattern = r\"\\d+(?:\\.\\d+)?\"\ndb = VectorStore()\nfor number, page in enumerate(load_pdf(input()), start=1):\n    db.add(page, number)\nquestion = input()\nhits = db.search(question, k=2)\nif not hits:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    reply = ask_ai(prompt)\n    known = set(re.findall(pattern, context))\n    missing = [n for n in re.findall(pattern, reply) if n not in known]\n    if missing:\n        print(f\"Blocked: {missing[0]} is not in the document\")\n        print(\"Not found in the document.\")\n    else:\n        print(\"Answer:\", reply)\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\ndb = VectorStore()\nfor number, page in enumerate(load_pdf(input()), start=1):\n    db.add(page, number)\nquestion = input()\nhits = db.search(question, k=2)\nif not hits:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "mistake": {
+    "text": "Checking the reply's numbers against the whole PDF instead of the context.",
+    "why": "The number may be somewhere in the PDF but not in the chunks the AI saw, so it still came from memory. Check against what was in the prompt."
+   }
+  },
+  {
+   "id": "ge-8-3-q8",
+   "display": "8.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Average the judge's scores",
+   "prompt": "For answer relevance (does the answer address the question?) a judge gives a score. The input: a number n, then n pairs of lines: a question and the bot's answer. For each pair, ask ask_ai with exactly:\nRate from 1 to 5 how well the answer answers the question. Reply as Score: n.\nQuestion: {question}\nAnswer: {answer}\nFind the score with re.search(r\"Score:\\s*([1-5])\", reply). Print 1. 4 (the pair number and the score), or 1. unreadable when there is no match.\nThen print Average: and the mean of the readable scores with 2 decimals and over how many, like Average: 3.50 over 2 answers, and Low (below 3): and how many readable scores are below 3. If no score is readable, print No readable scores in place of both lines.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "rate from 1 to 5",
+      "question: when does route 9 start?",
+      "answer: the route 9 bus starts at 7.20 am."
+     ],
+     "say": "Score: 5"
+    },
+    {
+     "when": [
+      "rate from 1 to 5",
+      "question: what is the mess fee?",
+      "answer: the hostel has two students in each room."
+     ],
+     "say": "Score: 1"
+    },
+    {
+     "when": [
+      "rate from 1 to 5",
+      "question: who is the warden?",
+      "answer: not found in the document."
+     ],
+     "say": "It answers honestly, I would say 3 or so."
+    }
+   ],
+   "tests": [
+    {
+     "in": "3\nWhen does route 9 start?\nThe route 9 bus starts at 7.20 am.\nWhat is the mess fee?\nThe hostel has two students in each room.\nWho is the warden?\nNot found in the document.",
+     "out": "1. 5\n2. 1\n3. unreadable\nAverage: 3.00 over 2 answers\nLow (below 3): 1"
+    },
+    {
+     "in": "2\nHow many books can I borrow?\nYou can borrow 3 books for 14 days.\nWhat is the late fee?\nThere is a late fee of 300 rupees after 20 November.",
+     "out": "1. 5\n2. 4\nAverage: 4.50 over 2 answers\nLow (below 3): 0",
+     "ai": [
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: how many books can i borrow?",
+        "answer: you can borrow 3 books for 14 days."
+       ],
+       "say": "Score: 5"
+      },
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: what is the late fee?",
+        "answer: there is a late fee of 300 rupees after 20 november."
+       ],
+       "say": "Score:4"
+      }
+     ]
+    },
+    {
+     "in": "2\nWhen is the canteen closed?\nThe canteen is closed.\nWhen do exams start?\nExams are important.",
+     "out": "1. 2\n2. 1\nAverage: 1.50 over 2 answers\nLow (below 3): 2",
+     "ai": [
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: when is the canteen closed?",
+        "answer: the canteen is closed."
+       ],
+       "say": "Score: 2"
+      },
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: when do exams start?",
+        "answer: exams are important."
+       ],
+       "say": "Score: 1"
+      }
+     ]
+    },
+    {
+     "in": "1\nIs there a gym?\nI cannot tell.",
+     "out": "1. unreadable\nNo readable scores",
+     "ai": [
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: is there a gym?",
+        "answer: i cannot tell."
+       ],
+       "say": "The answer is fine."
+      }
+     ]
+    },
+    {
+     "in": "3\nWhat is the bus pass fee?\n9000 rupees per year.\nWhere do I pay?\nAt the accounts office in July.\nWhen does Nimbus Tech visit?\nNimbus Tech is a made-up company.",
+     "out": "1. 4\n2. unreadable\n3. 2\nAverage: 3.00 over 2 answers\nLow (below 3): 1",
+     "ai": [
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: what is the bus pass fee?",
+        "answer: 9000 rupees per year."
+       ],
+       "say": "Score: 4 out of 5"
+      },
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: where do i pay?",
+        "answer: at the accounts office in july."
+       ],
+       "say": "score: 5"
+      },
+      {
+       "when": [
+        "rate from 1 to 5",
+        "question: when does nimbus tech visit?",
+        "answer: nimbus tech is a made-up company."
+       ],
+       "say": "Score: 2"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One answer is off topic (score 1), and one judge reply has no Score: line, so only 2 scores are averaged."
+    },
+    {
+     "test": 1,
+     "why": "Score:4 with no space still matches, because \\s* allows zero spaces."
+    },
+    {
+     "test": 2,
+     "why": "Both answers score below 3: the bot is answering, but not the question asked."
+    }
+   ],
+   "hints": {
+    "idea": "Ask once per pair; a regular expression finds the score; keep only readable ones.",
+    "approach": "m = re.search(r\"Score:\\s*([1-5])\", reply); if m: score = int(m.group(1)).",
+    "outline": "scores = []; loop n pairs: prompt; reply; match; print; append. Then average = sum(scores) / len(scores); low = sum(1 for s in scores if s < 3)."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()); for each pair read the question and the answer.",
+     "Build the prompt and ask.",
+     "Search the reply for Score: and a digit 1 to 5; print the score or unreadable.",
+     "After the loop, if scores: print the average and the low count; else No readable scores."
+    ],
+    "why": "Faithfulness asks is it true?; relevance asks is it an answer to this question?. A RAG bot needs both, and an average over a test set shows whether a change helped."
+   },
+   "solution": {
+    "python": "import re\n\nscores = []\nfor number in range(1, int(input()) + 1):\n    question = input()\n    answer = input()\n    prompt = f\"Rate from 1 to 5 how well the answer answers the question. Reply as Score: n.\\nQuestion: {question}\\nAnswer: {answer}\"\n    match = re.search(r\"Score:\\s*([1-5])\", ask_ai(prompt))\n    if match:\n        scores.append(int(match.group(1)))\n        print(f\"{number}. {match.group(1)}\")\n    else:\n        print(f\"{number}. unreadable\")\nif scores:\n    print(f\"Average: {sum(scores) / len(scores):.2f} over {len(scores)} answers\")\n    print(f\"Low (below 3): {sum(1 for s in scores if s < 3)}\")\nelse:\n    print(\"No readable scores\")\n"
+   },
+   "starter": {
+    "python": "scores = []\nfor number in range(1, int(input()) + 1):\n    question = input()\n    answer = input()\n    prompt = f\"Rate from 1 to 5 how well the answer answers the question. Reply as Score: n.\\nQuestion: {question}\\nAnswer: {answer}\"\n    reply = ask_ai(prompt)\n    score = int(reply[7])\n    scores.append(score)\n    print(f\"{number}. {score}\")\nprint(f\"Average: {sum(scores) / len(scores):.2f} over {len(scores)} answers\")\n"
+   },
+   "mistake": {
+    "text": "Reading the score at a fixed position, like reply[7].",
+    "why": "Score:4 or score: 5 move the digit, and a rambling reply crashes the program. Search for the pattern and handle no match."
+   }
+  },
+  {
+   "id": "ge-8-3-q9",
+   "display": "8.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken answer checker",
+   "prompt": "Asha's checker passes bad answers. The input has two lines: the context and the answer. It should split the answer into claims (answer.rstrip(\".\").split(\". \"), stripped, no empty parts); a claim is supported when its support (shared meaningful words, words() from search.py, divided by the claim's meaningful words) is 0.7 or more and every number in it (re.findall(r\"\\d+(?:\\.\\d+)?\", text)) is one of the context's numbers. Print OK: or UNSUPPORTED: and each claim, then Faithfulness: 2 of 3 claims (0.67).\nThe starter has three mistakes. Run it on an answer with 7.20 am and on one with a wrong fee, then fix them.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n"
+   },
+   "tests": [
+    {
+     "in": "Route 9. The bus starts at 7.20 am from the old bus stand and reaches the campus at 8.30 am.\nThe route 9 bus starts at 7.20 am. It reaches the campus at 8.30 am.",
+     "out": "OK: The route 9 bus starts at 7.20 am\nOK: It reaches the campus at 8.30 am\nFaithfulness: 2 of 2 claims (1.00)"
+    },
+    {
+     "in": "Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\nThe mess fee is 350 rupees per month. Lunch is from 12 pm to 2 pm.",
+     "out": "UNSUPPORTED: The mess fee is 350 rupees per month\nOK: Lunch is from 12 pm to 2 pm\nFaithfulness: 1 of 2 claims (0.50)"
+    },
+    {
+     "in": "The exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\nThe exam fee is 1200 rupees. The late fee is 30 rupees.",
+     "out": "OK: The exam fee is 1200 rupees\nUNSUPPORTED: The late fee is 30 rupees\nFaithfulness: 1 of 2 claims (0.50)"
+    },
+    {
+     "in": "A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day.\nYou can borrow 3 books at a time for 14 days. Books can also be sent home by post.",
+     "out": "OK: You can borrow 3 books at a time for 14 days\nUNSUPPORTED: Books can also be sent home by post\nFaithfulness: 1 of 2 claims (0.50)"
+    },
+    {
+     "in": "Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back.\nYou need 80 percent attendance in each subject.",
+     "out": "OK: You need 80 percent attendance in each subject\nFaithfulness: 1 of 1 claims (1.00)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "7.20 am must stay inside one claim; splitting at every full stop breaks it."
+    },
+    {
+     "test": 1,
+     "why": "350 is inside 3500 as text, but it is not one of the context's numbers: the fee is wrong."
+    },
+    {
+     "test": 2,
+     "why": "30 is inside 300 as text; only whole-number matching catches it."
+    }
+   ],
+   "hints": {
+    "idea": "Print the claims: 7.20 is cut. Print the support of a made-up claim: it is tiny for every claim. Try 350 against 3500.",
+    "approach": "Support divides by the claim's words. Numbers are compared as a set, not with in on the text.",
+    "outline": "Three fixes: split(\". \") after rstrip(\".\"); divide by len(claim_words); numbers(claim) <= numbers(context)."
+   },
+   "tutorial": {
+    "steps": [
+     "Print claims: split(\".\") cuts 7.20 am in two. Use answer.rstrip(\".\").split(\". \").",
+     "Print support: it divides by the context's words, so it is always small and the 0.7 rule never passes. Divide by the claim's words.",
+     "The number check uses n in context, so 350 matches inside 3500. Compare with the set of the context's numbers.",
+     "Run all the tests again."
+    ],
+    "why": "A checker that is wrong is worse than none: it gives you false confidence. Test the checker itself with answers you know are good and bad."
+   },
+   "solution": {
+    "python": "import re\nfrom search import words\n\n\ndef numbers(text):\n    return set(re.findall(r\"\\d+(?:\\.\\d+)?\", text))\n\n\ncontext = input()\nanswer = input()\nclaims = [part.strip() for part in answer.rstrip(\".\").split(\". \") if part.strip()]\nctx_words = words(context)\nok = 0\nfor claim in claims:\n    claim_words = words(claim)\n    enough = not claim_words or len(claim_words & ctx_words) / len(claim_words) >= 0.7\n    if enough and numbers(claim) <= numbers(context):\n        ok += 1\n        print(f\"OK: {claim}\")\n    else:\n        print(f\"UNSUPPORTED: {claim}\")\nprint(f\"Faithfulness: {ok} of {len(claims)} claims ({ok / len(claims):.2f})\")\n"
+   },
+   "starter": {
+    "python": "import re\nfrom search import words\n\n\ndef numbers(text):\n    return set(re.findall(r\"\\d+(?:\\.\\d+)?\", text))\n\n\ncontext = input()\nanswer = input()\nclaims = [part.strip() for part in answer.split(\".\") if part.strip()]\nctx_words = words(context)\nok = 0\nfor claim in claims:\n    claim_words = words(claim)\n    enough = not claim_words or len(claim_words & ctx_words) / len(ctx_words) >= 0.7\n    if enough or all(n in context for n in numbers(claim)):\n        ok += 1\n        print(f\"OK: {claim}\")\n    else:\n        print(f\"UNSUPPORTED: {claim}\")\nprint(f\"Faithfulness: {ok} of {len(claims)} claims ({ok / len(claims):.2f})\")\n"
+   },
+   "mistake": {
+    "text": "Changing or into and but keeping n in context.",
+    "why": "The rule is now strict, but 350 still passes because it is part of 3500 in the text."
+   }
+  },
+  {
+   "id": "ge-8-3-q10",
+   "display": "8.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Evaluate the bot on a test set",
+   "prompt": "Run the whole bot on a test set and check two things. The input: a PDF name, a number n, then n lines like How much attendance do I need? | 80 percent.\nIndex each page in a VectorStore (store.py) with its number. For each question: hits = db.search(question, k=2); no hits gives the reply Not found in the document. without an AI call; else join the hit texts with \"\\n\\n\" into context and ask with the grounded prompt of 8.3.7.\nCorrect: the expected phrase is in the reply (any case). Faithful: every number of the reply (re.findall(r\"\\d+(?:\\.\\d+)?\", text)) is one of the context's numbers (with no hits, the context is empty).\nPrint 1. correct, faithful (or wrong, unfaithful and so on) for each question, then Correct: 3 of 4, Faithful: 3 of 4.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "80 percent attendance",
+      "how much attendance do i need?"
+     ],
+     "say": "You need 80 percent attendance in each subject."
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "revaluation fee is 500",
+      "what is the revaluation fee?"
+     ],
+     "say": "The revaluation fee is 5000 rupees per paper."
+    },
+    {
+     "when": [
+      "is there a swimming pool?"
+     ],
+     "say": "Yes."
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "borrow 3 books",
+      "how many books can i borrow?"
+     ],
+     "say": "You can borrow 3 books at a time."
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\n4\nHow much attendance do I need? | 80 percent\nWhat is the revaluation fee? | 500 rupees\nIs there a swimming pool? | not found\nHow many books can I borrow? | 3 books",
+     "out": "1. correct, faithful\n2. wrong, unfaithful\n3. correct, faithful\n4. correct, faithful\nCorrect: 3 of 4, Faithful: 3 of 4"
+    },
+    {
+     "in": "hostel.pdf\n2\nWhat is the mess fee? | 3500 rupees\nWhen does the main gate close? | 9 pm",
+     "out": "1. correct, faithful\n2. wrong, unfaithful\nCorrect: 1 of 2, Faithful: 1 of 2",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "3500 rupees",
+        "what is the mess fee?"
+       ],
+       "say": "The mess fee is 3500 rupees per month."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "gate closes at 9 pm",
+        "when does the main gate close?"
+       ],
+       "say": "The main gate closes at 10 pm."
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\n3\nWhen do the exams start? | 2 December\nWhat is the late fee? | 300 rupees\nWho is the principal? | not found",
+     "out": "1. correct, faithful\n2. wrong, faithful\n3. correct, faithful\nCorrect: 2 of 3, Faithful: 3 of 3",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "start on 2 december",
+        "when do the exams start?"
+       ],
+       "say": "The exams start on 2 December."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "late fee of 300 rupees",
+        "what is the late fee?"
+       ],
+       "say": "Not found in the document."
+      },
+      {
+       "when": [
+        "who is the principal?"
+       ],
+       "say": "Dr. Rao."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\n1\nWhen does Nimbus Tech visit? | 12 January",
+     "out": "1. correct, unfaithful\nCorrect: 1 of 1, Faithful: 0 of 1",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "12 january",
+        "when does nimbus tech visit?"
+       ],
+       "say": "Nimbus Tech visits on 12 January; the package is 8 lakh rupees."
+      }
+     ]
+    },
+    {
+     "in": "canteen.pdf\n2\nHow much is a plate of idli? | 30 rupees\nWhen is the canteen closed? | Sundays",
+     "out": "1. correct, faithful\n2. correct, faithful\nCorrect: 2 of 2, Faithful: 2 of 2",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) is next to the library block.\n=== page ===\nBreakfast is served from 7.30 am to 9.30 am. Idli and dosa cost 30 rupees a plate.\n=== page ===\nLunch is served from 12 pm to 2.30 pm. A full meals plate costs 70 rupees.\n=== page ===\nThe canteen is closed on Sundays and on college holidays.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "30 rupees a plate",
+        "how much is a plate of idli?"
+       ],
+       "say": "Idli costs 30 rupees a plate."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "closed on sundays",
+        "when is the canteen closed?"
+       ],
+       "say": "It is closed on Sundays and college holidays."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fee answer says 5000: it is wrong and unfaithful. The pool question finds no page, so the not-found reply is both correct and faithful."
+    },
+    {
+     "test": 1,
+     "why": "10 pm is wrong, and since 10 is not in the context it is unfaithful too: the checks agree."
+    },
+    {
+     "test": 2,
+     "why": "The late fee answer is faithful (no invented number) but wrong: the search found the fee page but the AI said not found. Two checks tell two different stories."
+    }
+   ],
+   "hints": {
+    "idea": "One function answer(question) returns (reply, context); the checks then look at both.",
+    "approach": "Return \"\" as the context when there are no hits, so the reply's numbers have nothing to match.",
+    "outline": "for k, line in ...: question, expected = line.split(\" | \"); reply, context = answer(question); correct = expected.lower() in reply.lower(); faithful = numbers(reply) <= numbers(context); print; count."
+   },
+   "tutorial": {
+    "steps": [
+     "Index the pages once.",
+     "answer(question): search; no hits gives the not-found reply and an empty context; else the grounded prompt and ask_ai.",
+     "For each test line, run answer and work out correct and faithful.",
+     "Print the line with correct or wrong, and faithful or unfaithful; count both.",
+     "Print the two totals."
+    ],
+    "why": "Correctness needs a known answer; faithfulness needs only the context. Together they tell you where a bug is: wrong but faithful points at retrieval, unfaithful points at the prompt or the model."
+   },
+   "solution": {
+    "python": "import re\nfrom pdf import load_pdf\nfrom store import VectorStore\n\n\ndef numbers(text):\n    return set(re.findall(r\"\\d+(?:\\.\\d+)?\", text))\n\n\ndb = VectorStore()\nfor number, page in enumerate(load_pdf(input()), start=1):\n    db.add(page, number)\n\n\ndef answer(question):\n    hits = db.search(question, k=2)\n    if not hits:\n        return \"Not found in the document.\", \"\"\n    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    return ask_ai(prompt), context\n\n\nn = int(input())\ncorrect_count, faithful_count = 0, 0\nfor k in range(1, n + 1):\n    question, expected = input().split(\" | \", 1)\n    reply, context = answer(question)\n    correct = expected.lower() in reply.lower()\n    faithful = numbers(reply) <= numbers(context)\n    correct_count += correct\n    faithful_count += faithful\n    print(f\"{k}. {'correct' if correct else 'wrong'}, {'faithful' if faithful else 'unfaithful'}\")\nprint(f\"Correct: {correct_count} of {n}, Faithful: {faithful_count} of {n}\")\n"
+   },
+   "starter": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\ndb = VectorStore()\nfor number, page in enumerate(load_pdf(input()), start=1):\n    db.add(page, number)\nn = int(input())\nfor k in range(1, n + 1):\n    question, expected = input().split(\" | \", 1)\n    print(f\"{k}. correct, faithful\")\nprint(f\"Correct: {n} of {n}, Faithful: {n} of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Calling the AI even when the search found nothing, to have a reply to check.",
+    "why": "That costs money and the AI may guess. The program's own not-found reply is the answer, and it is faithful by design."
+   }
+  },
+  {
+   "id": "ge-8-3-q11",
+   "display": "Assignment 8.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A bot that checks its own answers",
+   "prompt": "Build a self-checking bot (7.2, 3.2 and 8.3). The first input line is a PDF name; then questions, one per line, until bye (any case). Index each page in a VectorStore (store.py) with its number.\nFor each question print Q: and the question. hits = db.search(question, k=2); no hits: print A: Not found in the document. and count it as not found. Else context is the hit texts joined with \"\\n\\n\"; ask with the grounded prompt of 8.3.7, then judge the reply with the judge prompt of 8.3.6 (PASS only when the judge's reply starts with PASS in any case).\nPASS: print A: and the reply (passed). Else retry once: ask again with the grounded prompt plus, on a new line after the question, Your last answer failed a check: {judge reply}. Answer again using only the context. Judge the new reply. PASS: print A: and it (fixed). Else print A: Not found in the document. (blocked).\nAt the end print Passed: 2, Fixed: 1, Blocked: 1, Not found: 1.",
+   "files": {
+    "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+    "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+    "handbook.txt": "Sri Venkata College (a made-up college) student handbook. It has the rules for attendance, exams, the library and the hostel. Keep it with you for the whole year.\n=== page ===\nAttendance rules. Every student needs 80 percent attendance in each subject to write the semester exams. Medical leave needs a doctor letter within 3 days of coming back. Students below 65 percent attendance must repeat the semester.\n=== page ===\nExam rules. The hall ticket is given 5 days before the first exam. Bring the hall ticket and your college ID card to every exam. Mobile phones are not allowed in the exam hall. The revaluation fee is 500 rupees per paper.\n=== page ===\nLibrary rules. A student can borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. The library is open from 8 am to 8 pm on working days.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "your last answer failed a check",
+      "80 percent attendance",
+      "how much attendance do i need?"
+     ],
+     "say": "You need 80 percent attendance in each subject."
+    },
+    {
+     "when": [
+      "strict judge",
+      "<context>",
+      "80 percent attendance",
+      "<answer>",
+      "<answer>\nyou need 80 percent attendance in each subject.\n</answer>"
+     ],
+     "say": "PASS"
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "80 percent attendance",
+      "how much attendance do i need?"
+     ],
+     "say": "You need 75 percent attendance."
+    },
+    {
+     "when": [
+      "strict judge",
+      "<context>",
+      "80 percent attendance",
+      "<answer>",
+      "<answer>\nyou need 75 percent attendance.\n</answer>"
+     ],
+     "say": "FAIL: the context says 80 percent."
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "2 rupees per day",
+      "what is the fine for a late library book?"
+     ],
+     "say": "The fine is 2 rupees per day."
+    },
+    {
+     "when": [
+      "strict judge",
+      "<context>",
+      "2 rupees per day",
+      "<answer>",
+      "<answer>\nthe fine is 2 rupees per day.\n</answer>"
+     ],
+     "say": "PASS"
+    }
+   ],
+   "tests": [
+    {
+     "in": "handbook.pdf\nHow much attendance do I need?\nWhat is the fine for a late library book?\nIs there a swimming pool?\nbye",
+     "out": "Q: How much attendance do I need?\nA: You need 80 percent attendance in each subject.\nQ: What is the fine for a late library book?\nA: The fine is 2 rupees per day.\nQ: Is there a swimming pool?\nA: Not found in the document.\nPassed: 1, Fixed: 1, Blocked: 0, Not found: 1"
+    },
+    {
+     "in": "hostel.pdf\nWhat is the mess fee?\nWhen does the main gate close?\nbye",
+     "out": "Q: What is the mess fee?\nA: Not found in the document.\nQ: When does the main gate close?\nA: The main gate closes at 9 pm.\nPassed: 1, Fixed: 0, Blocked: 1, Not found: 0",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "hostel.txt": "Krishna Hostel (a made-up hostel) rules. Read these rules before you join the hostel. The warden is Mrs. Lakshmi, phone 9000000001.\n=== page ===\nTimings. The main gate closes at 9 pm. Students coming in late must sign the late register at the warden office. Visitors can meet students in the visitors room from 4 pm to 6 pm.\n=== page ===\nMess. Breakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month, paid before the 5th of the month.\n=== page ===\nRooms. Each room has two students. Cooking in the rooms is not allowed. Report any damage in your room to the warden within one day.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "your last answer failed a check",
+        "3500 rupees",
+        "what is the mess fee?"
+       ],
+       "say": "The mess fee is 3000 rupees per month."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "3500 rupees",
+        "<answer>",
+        "<answer>\nthe mess fee is 3000 rupees per month.\n</answer>"
+       ],
+       "say": "FAIL: still 3000, the context says 3500."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "3500 rupees",
+        "what is the mess fee?"
+       ],
+       "say": "The mess fee is 3000 rupees."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "3500 rupees",
+        "<answer>",
+        "<answer>\nthe mess fee is 3000 rupees.\n</answer>"
+       ],
+       "say": "FAIL: the context says 3500 rupees."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "gate closes at 9 pm",
+        "when does the main gate close?"
+       ],
+       "say": "The main gate closes at 9 pm."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "gate closes at 9 pm",
+        "<answer>",
+        "<answer>\nthe main gate closes at 9 pm.\n</answer>"
+       ],
+       "say": "PASS"
+      }
+     ]
+    },
+    {
+     "in": "circular.pdf\nWhen do the exams start?\nbye",
+     "out": "Q: When do the exams start?\nA: The exams start on 2 December.\nPassed: 0, Fixed: 1, Blocked: 0, Not found: 0",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "circular.txt": "Exam circular for B.Tech second year students, from the Controller of Examinations, Sri Venkata College (a made-up college).\n=== page ===\nThe semester exams start on 2 December and end on 16 December. Each exam is from 10 am to 1 pm. Students must be in the exam hall 15 minutes before the start.\n=== page ===\nThe exam fee is 1200 rupees. The last date to pay without a late fee is 20 November. After that date a late fee of 300 rupees is added.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "your last answer failed a check",
+        "start on 2 december",
+        "when do the exams start?"
+       ],
+       "say": "The exams start on 2 December."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "start on 2 december",
+        "<answer>",
+        "<answer>\nthe exams start on 2 december.\n</answer>"
+       ],
+       "say": "PASS"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "start on 2 december",
+        "when do the exams start?"
+       ],
+       "say": "The exams start on 2 December. Results come in January."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "start on 2 december",
+        "<answer>",
+        "<answer>\nthe exams start on 2 december. results come in january.\n</answer>"
+       ],
+       "say": "FAIL - results are not in the context."
+      }
+     ]
+    },
+    {
+     "in": "placement.pdf\nWhen does Nimbus Tech visit?\nWho is the principal?\nbye",
+     "out": "Q: When does Nimbus Tech visit?\nA: Nimbus Tech visits on 12 January for the software trainee role.\nQ: Who is the principal?\nA: Not found in the document.\nPassed: 0, Fixed: 1, Blocked: 0, Not found: 1",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "placement.txt": "Training and Placement Cell, placement brochure for the 2026 batch of Sri Venkata College (a made-up college).\n=== page ===\nEligibility. Students need 60 percent marks in 10th, 12th and B.Tech, with no active backlogs, to sit for placements.\n=== page ===\nNimbus Tech (a made-up company) visits on 12 January for the software trainee role. The package is 6 lakh rupees per year. The test has an aptitude round and a coding round.\n=== page ===\nGodavari Data Labs (a made-up company) visits on 25 January for the data analyst role. The package is 4.5 lakh rupees per year. Bring two copies of your resume.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "your last answer failed a check",
+        "12 january",
+        "when does nimbus tech visit?"
+       ],
+       "say": "Nimbus Tech visits on 12 January for the software trainee role."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "12 january",
+        "<answer>",
+        "<answer>\nnimbus tech visits on 12 january for the software trainee role.\n</answer>"
+       ],
+       "say": "PASS"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "12 january",
+        "when does nimbus tech visit?"
+       ],
+       "say": "Nimbus Tech visits on 12 January."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "12 january",
+        "<answer>",
+        "<answer>\nnimbus tech visits on 12 january.\n</answer>"
+       ],
+       "say": "Looks good to me."
+      }
+     ]
+    },
+    {
+     "in": "canteen.pdf\nHow much is a plate of idli?\nWhen is the canteen closed?\nbye",
+     "out": "Q: How much is a plate of idli?\nA: Idli costs 30 rupees a plate.\nQ: When is the canteen closed?\nA: The canteen is closed on Sundays and on college holidays.\nPassed: 2, Fixed: 0, Blocked: 0, Not found: 0",
+     "files": {
+      "pdf.py": "# Practice PDF reader (in place of pypdf). Here a PDF is kept as a .txt file:\n# load_pdf(\"handbook.pdf\") reads handbook.txt, and a line === page === starts a new page.\ndef load_pdf(name):\n    \"\"\"The text of each page, in order: a list of strings (page 1 is item 0).\"\"\"\n    with open(name.replace(\".pdf\", \".txt\"), encoding=\"utf-8\") as f:\n        text = f.read()\n    return [page.strip() for page in text.split(\"=== page ===\")]\n",
+      "store.py": "# Practice vector store (in place of Chroma with an embedding model). It keeps chunks with their page\n# number and finds the ones closest to a question (here: the most shared meaningful words).\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef _words(text):\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\nclass VectorStore:\n    def __init__(self):\n        self.items = []\n\n    def add(self, text, page):\n        \"\"\"Keep one chunk and the page it came from.\"\"\"\n        self.items.append({\"text\": text, \"page\": page})\n\n    def search(self, query, k=2):\n        \"\"\"Up to k chunks closest to the query, best first (on a tie, the one added first).\n        Each is a dict {\"text\": ..., \"page\": ...}. Chunks that share no word are left out.\"\"\"\n        q = _words(query)\n        scored = [(len(q & _words(item[\"text\"])), n, item) for n, item in enumerate(self.items)]\n        scored = [s for s in scored if s[0] > 0]\n        scored.sort(key=lambda s: (-s[0], s[1]))\n        return [item for _, _, item in scored[:k]]\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) is next to the library block.\n=== page ===\nBreakfast is served from 7.30 am to 9.30 am. Idli and dosa cost 30 rupees a plate.\n=== page ===\nLunch is served from 12 pm to 2.30 pm. A full meals plate costs 70 rupees.\n=== page ===\nThe canteen is closed on Sundays and on college holidays.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "30 rupees a plate",
+        "how much is a plate of idli?"
+       ],
+       "say": "Idli costs 30 rupees a plate."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "30 rupees a plate",
+        "<answer>",
+        "<answer>\nidli costs 30 rupees a plate.\n</answer>"
+       ],
+       "say": "PASS"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "closed on sundays",
+        "when is the canteen closed?"
+       ],
+       "say": "The canteen is closed on Sundays and on college holidays."
+      },
+      {
+       "when": [
+        "strict judge",
+        "<context>",
+        "closed on sundays",
+        "<answer>",
+        "<answer>\nthe canteen is closed on sundays and on college holidays.\n</answer>"
+       ],
+       "say": "PASS"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first attendance answer fails the judge (75 percent); the retry with the judge's reason gives 80 percent and passes. The pool question finds no page."
+    },
+    {
+     "test": 1,
+     "why": "The mess fee answer is still wrong after the retry, so the bot blocks it and shows the not-found reply instead."
+    },
+    {
+     "test": 2,
+     "why": "The judge's reason (results are not in the context) goes into the retry prompt, so the AI drops the invented sentence."
+    }
+   ],
+   "hints": {
+    "idea": "Write three small functions: ask(context, question, note=\"\"), judge(context, answer) that returns (passed, reply), and the loop that calls them.",
+    "approach": "judge returns reply.strip().upper().startswith(\"PASS\") and the reply; the retry note is \"\\nYour last answer failed a check: \" + reply + \" Answer again using only the context.\".",
+    "outline": "index; counters; loop: Q:; hits; not found; first = ask(); ok, verdict = judge(); passed; else second = ask(note); ok2 = judge(); fixed or blocked. Print the four counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Index the pages; set the four counters to 0.",
+     "ask(context, question, note): the grounded prompt with the note added after the question (empty the first time).",
+     "judge(context, answer): the judge prompt; return whether the reply starts with PASS, and the reply.",
+     "Loop: no hits gives not found; else ask, judge; pass gives passed; else retry with the judge's reply as the note, judge again: fixed or blocked.",
+     "After bye print Passed, Fixed, Blocked and Not found."
+    ],
+    "why": "This is a real pattern for careful bots: generate, check, retry once with the reason (like 3.2's retry with the error), and block what still fails. It costs up to 4 AI calls per question, so real apps use it where a wrong answer is expensive, like fees and exam rules."
+   },
+   "solution": {
+    "python": "from pdf import load_pdf\nfrom store import VectorStore\n\ndb = VectorStore()\nfor number, page in enumerate(load_pdf(input()), start=1):\n    db.add(page, number)\n\n\ndef ask(context, question, note=\"\"):\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}{note}\"\n    return ask_ai(prompt)\n\n\ndef judge(context, answer):\n    prompt = f\"You are a strict judge. Check if the answer uses only facts from the context.\\n<context>\\n{context}\\n</context>\\n<answer>\\n{answer}\\n</answer>\\nReply with PASS, or FAIL and the reason.\"\n    reply = ask_ai(prompt).strip()\n    return reply.upper().startswith(\"PASS\"), reply\n\n\ncounts = {\"Passed\": 0, \"Fixed\": 0, \"Blocked\": 0, \"Not found\": 0}\nwhile True:\n    question = input()\n    if question.lower() == \"bye\":\n        break\n    print(f\"Q: {question}\")\n    hits = db.search(question, k=2)\n    if not hits:\n        print(\"A: Not found in the document.\")\n        counts[\"Not found\"] += 1\n        continue\n    context = \"\\n\\n\".join(hit[\"text\"] for hit in hits)\n    first = ask(context, question)\n    ok, verdict = judge(context, first)\n    if ok:\n        print(\"A:\", first)\n        counts[\"Passed\"] += 1\n        continue\n    note = f\"\\nYour last answer failed a check: {verdict} Answer again using only the context.\"\n    second = ask(context, question, note)\n    ok, verdict = judge(context, second)\n    if ok:\n        print(\"A:\", second)\n        counts[\"Fixed\"] += 1\n    else:\n        print(\"A: Not found in the document.\")\n        counts[\"Blocked\"] += 1\nprint(\", \".join(f\"{name}: {value}\" for name, value in counts.items()))\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Retrying without telling the AI what was wrong.",
+    "why": "The same prompt gives the same answer. The judge's reason in the retry prompt is what lets the AI fix it."
+   }
+  }
+ ]
+}

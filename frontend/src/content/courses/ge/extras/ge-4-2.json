@@ -1,0 +1,93 @@
+{
+ "lesson": "ge-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "PromptTemplate.from_template(\"... {name} ...\"): blanks are {name}; input_variables lists them (A to Z, each once).",
+   "template.format(a=..., b=...) gives text; template.invoke({\"a\": ..., \"b\": ...}) gives a prompt value for the model.",
+   "ChatPromptTemplate.from_messages([(role, text), ...]) with roles system, human, ai; format_messages gives message objects.",
+   "partial(...) returns a NEW template with some blanks filled; keep what it returns.",
+   "{{ and }} are real braces. A missing value raises KeyError; extra keys in invoke are ignored."
+  ],
+  "syntax": [
+   {
+    "code": "# Real library, read only (not run here)\nfrom langchain_core.prompts import PromptTemplate, ChatPromptTemplate\n\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"You are a tutor for {subject}.\"),\n    (\"human\", \"{question}\"),\n])\nvalue = prompt.invoke({\"subject\": \"Physics\", \"question\": \"What is inertia?\"})",
+    "note": "The same names as minichain. The prompt value goes straight into a chat model's invoke."
+   },
+   {
+    "code": "from minichain import PromptTemplate\n\nletter = PromptTemplate.from_template(\"Dear {name}, your {item} is due on {date}.\")\nreminder = letter.partial(item=\"library book\")\nprint(reminder.input_variables)   # ['date', 'name']\nprint(reminder.format(name=\"Kiran\", date=\"5 June\"))",
+    "note": "partial fixes one blank; the new template needs only the others."
+   },
+   {
+    "code": "safe = text.replace(\"{\", \"{{\").replace(\"}\", \"}}\")",
+    "note": "Double the braces of any text (a JSON example, code) before you put it inside a template."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Building the prompt with an f-string at the top of the program.",
+    "fix": "An f-string is filled once, right away. Keep a template and fill it for each request."
+   },
+   {
+    "mistake": "chat.partial(place=...) without keeping the result.",
+    "fix": "desk = chat.partial(place=...); partial does not change chat."
+   },
+   {
+    "mistake": "A JSON example in a template with single braces.",
+    "fix": "Write {{ and }}; otherwise the JSON keys look like blanks."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does PromptTemplate.from_template(\"Explain {idea} to a {year} student\").input_variables give?",
+   "options": [
+    "['idea', 'year']",
+    "['{idea}', '{year}']",
+    "2",
+    "['year', 'idea', 'student']"
+   ],
+   "answer": 0,
+   "explain": "input_variables is the list of blank names, without braces, A to Z."
+  },
+  {
+   "q": "What is the difference between template.format(...) and template.invoke(...)?",
+   "options": [
+    "None, they are the same",
+    "format takes named values and gives text; invoke takes a dict and gives a prompt value",
+    "invoke calls the model, format does not"
+   ],
+   "answer": 1,
+   "explain": "format(topic=...) gives a str. invoke({\"topic\": ...}) gives a prompt value, the input the next piece (a model) expects. Neither calls the model."
+  },
+  {
+   "q": "A template has the text Reply as JSON like {{\"ok\": true}}. Question: {question}. Which blanks does it need?",
+   "options": [
+    "ok and question",
+    "None",
+    "Only question"
+   ],
+   "answer": 2,
+   "explain": "Doubled braces are real braces in the text, not blanks."
+  },
+  {
+   "q": "desk = chat.partial(place=\"Krishna Hostel\"). What does desk need now, if chat had the blanks place and question?",
+   "options": [
+    "place and question",
+    "Only question",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "partial fills place once and gives a new template with only question left."
+  },
+  {
+   "q": "Which pair puts the bot's rules in the right place in a ChatPromptTemplate?",
+   "options": [
+    "(\"system\", \"You are the helpdesk of {place}.\")",
+    "(\"human\", \"You are the helpdesk of {place}.\")",
+    "(\"ai\", \"You are the helpdesk of {place}.\")"
+   ],
+   "answer": 0,
+   "explain": "Rules go in the system message, the question in a human message, earlier bot answers in ai messages."
+  }
+ ]
+}

@@ -1,0 +1,917 @@
+{
+ "lesson": "ge-6-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A question's arrow and ten notice arrows from one point: the notices whose arrows point almost the same way as the question are the matches."
+  },
+  "example": "In a crowded hostel corridor, Ravi asks which way the mess is. Two friends point the same way, one points the other way. Ravi trusts the direction most of them share, not how far each one stretches his arm.",
+  "name": "Similarity search",
+  "definition": "Finding the stored vectors most like a question's vector, by a score such as cosine similarity, keeping the top k above a cut-off.",
+  "usedIn": "Search by meaning in college portals, the retrieve step of RAG bots, duplicate question finders and similar-item suggestions."
+ },
+ "questions": [
+  {
+   "id": "ge-6-2-q1",
+   "display": "6.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The dot product",
+   "prompt": "The dot product of two vectors multiplies the numbers in the same position and adds the results: [1, 2, 0] . [3, 1, 4] = 1x3 + 2x1 + 0x4 = 5.\nThe input has two lines, each a vector as whole numbers with spaces between. Print Dot: and the dot product. If the two vectors have different sizes, print Different sizes: cannot compare. in place of it.",
+   "tests": [
+    {
+     "in": "1 2 0\n3 1 4",
+     "out": "Dot: 5"
+    },
+    {
+     "in": "0 3 0 1\n0 2 0 0",
+     "out": "Dot: 6"
+    },
+    {
+     "in": "1 2 3\n1 2",
+     "out": "Different sizes: cannot compare."
+    },
+    {
+     "in": "0 0 0\n5 6 7",
+     "out": "Dot: 0"
+    },
+    {
+     "in": "2 0 1 0 0 0 0 0 1\n1 0 1 0 0 0 0 0 3",
+     "out": "Dot: 6"
+    },
+    {
+     "in": "4\n5",
+     "out": "Dot: 20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1x3 + 2x1 + 0x4 = 5."
+    },
+    {
+     "test": 1,
+     "why": "Only position 2 has numbers in both: 3x2 = 6."
+    },
+    {
+     "test": 2,
+     "why": "3 numbers and 2 numbers: the positions do not line up."
+    }
+   ],
+   "hints": {
+    "idea": "zip(a, b) pairs the numbers in the same position.",
+    "approach": "a = [int(x) for x in input().split()]; check len(a) != len(b) first.",
+    "outline": "if len(a) != len(b): print the sizes line; else print(f\"Dot: {sum(x * y for x, y in zip(a, b))}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines into lists of int.",
+     "If the lengths differ, print the sizes line.",
+     "Else multiply pairs from zip(a, b) and add them with sum.",
+     "Print Dot: and the result."
+    ],
+    "why": "The dot product is big when both vectors have big numbers in the same places, that is, when they are about the same topics. It is the first half of cosine similarity."
+   },
+   "solution": {
+    "python": "a = [int(x) for x in input().split()]\nb = [int(x) for x in input().split()]\nif len(a) != len(b):\n    print(\"Different sizes: cannot compare.\")\nelse:\n    print(f\"Dot: {sum(x * y for x, y in zip(a, b))}\")\n"
+   },
+   "starter": {
+    "python": "a = [int(x) for x in input().split()]\nb = [int(x) for x in input().split()]\nprint(f\"Dot: {sum(x * y for x, y in zip(a, b))}\")\n"
+   },
+   "mistake": {
+    "text": "Trusting zip with two sizes.",
+    "why": "zip stops at the shorter list without an error, so you get a number that means nothing."
+   }
+  },
+  {
+   "id": "ge-6-2-q2",
+   "display": "6.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Length and unit vector",
+   "prompt": "The length of a vector is the square root of the sum of its numbers squared: |[3, 4]| = 5. Dividing every number by the length gives the unit vector, whose length is 1.\nThe input is one vector (numbers with spaces). Print Length: rounded to 3 places, then Unit: and the unit vector with each number rounded to 3 places. If the length is 0, print Unit: none (a zero vector has no direction).",
+   "tests": [
+    {
+     "in": "3 4",
+     "out": "Length: 5.0\nUnit: [0.6, 0.8]"
+    },
+    {
+     "in": "1 0 1 0 0 0 0 0 0",
+     "out": "Length: 1.414\nUnit: [0.707, 0.0, 0.707, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]"
+    },
+    {
+     "in": "0 0 0",
+     "out": "Length: 0.0\nUnit: none (a zero vector has no direction)"
+    },
+    {
+     "in": "2 2 1",
+     "out": "Length: 3.0\nUnit: [0.667, 0.667, 0.333]"
+    },
+    {
+     "in": "0 3 0 1 0 0 3 0 0",
+     "out": "Length: 4.359\nUnit: [0.0, 0.688, 0.0, 0.229, 0.0, 0.0, 0.688, 0.0, 0.0]"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3x3 + 4x4 = 25, and the square root is 5; the unit vector is [0.6, 0.8]."
+    },
+    {
+     "test": 1,
+     "why": "Two 1s: the length is the square root of 2."
+    },
+    {
+     "test": 2,
+     "why": "All zeros: you cannot divide by 0."
+    }
+   ],
+   "hints": {
+    "idea": "math.sqrt(sum(x * x for x in v)) is the length.",
+    "approach": "[round(x / length, 3) for x in v] is the unit vector.",
+    "outline": "v = [float(x) for x in input().split()]; length = ...; print Length; if length == 0: none line; else print the unit list."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the numbers as float.",
+     "length = math.sqrt(sum(x * x for x in v)).",
+     "Print Length: round(length, 3).",
+     "If length is 0 print the none line; else print the rounded unit vector."
+    ],
+    "why": "Cosine similarity divides by the two lengths. Unit vectors make that division once, ahead of time; many vector databases (6.3) store unit vectors for this reason."
+   },
+   "solution": {
+    "python": "import math\n\nv = [float(x) for x in input().split()]\nlength = math.sqrt(sum(x * x for x in v))\nprint(f\"Length: {round(length, 3)}\")\nif length == 0:\n    print(\"Unit: none (a zero vector has no direction)\")\nelse:\n    print(f\"Unit: {[round(x / length, 3) for x in v]}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nv = [float(x) for x in input().split()]\nlength = sum(v)\nprint(f\"Length: {round(length, 3)}\")\nprint(f\"Unit: {[round(x / length, 3) for x in v]}\")\n"
+   },
+   "mistake": {
+    "text": "Using sum(v) as the length.",
+    "why": "The length squares the numbers first and takes the square root: |[3, 4]| is 5, not 7."
+   }
+  },
+  {
+   "id": "ge-6-2-q3",
+   "display": "6.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cosine similarity",
+   "prompt": "Cosine similarity compares directions, not sizes: cos = (a . b) / (|a| x |b|). It is 1 for the same direction and 0 when the vectors share nothing.\nThe input has two vectors, one per line (numbers with spaces). Print Cosine: and the cosine similarity rounded to 3 places. If either length is 0, the cosine is 0.0.",
+   "tests": [
+    {
+     "in": "1 2 0\n2 4 0",
+     "out": "Cosine: 1.0"
+    },
+    {
+     "in": "1 0\n0 1",
+     "out": "Cosine: 0.0"
+    },
+    {
+     "in": "3 4\n4 3",
+     "out": "Cosine: 0.96"
+    },
+    {
+     "in": "0 0 0\n1 2 3",
+     "out": "Cosine: 0.0"
+    },
+    {
+     "in": "1 0 1 0 0 0 0 0 0\n3 0 1 0 0 0 0 0 0",
+     "out": "Cosine: 0.894"
+    },
+    {
+     "in": "0 2 0 0 0 0 2 0 0\n0 3 0 1 0 0 3 0 0",
+     "out": "Cosine: 0.973"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "[2, 4, 0] is [1, 2, 0] times 2: the same direction, so 1.0 even though the sizes differ."
+    },
+    {
+     "test": 1,
+     "why": "No shared position: 0.0."
+    },
+    {
+     "test": 2,
+     "why": "Close directions: 0.96."
+    }
+   ],
+   "hints": {
+    "idea": "Dot product over the product of the two lengths.",
+    "approach": "Write a cosine(a, b) function that returns 0.0 when a length is 0.",
+    "outline": "def cosine(a, b): dot, size_a, size_b; if a size is 0: return 0.0; return dot / (size_a * size_b). print(f\"Cosine: {round(cosine(a, b), 3)}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two vectors as float.",
+     "dot = sum(x * y for x, y in zip(a, b)).",
+     "size_a and size_b with math.sqrt.",
+     "Return 0.0 if a size is 0, else dot / (size_a * size_b).",
+     "Print it rounded to 3."
+    ],
+    "why": "Cosine is the usual way to compare embeddings: a long notice and a short question about the same topic point the same way, even though the long one has bigger numbers."
+   },
+   "solution": {
+    "python": "import math\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nprint(f\"Cosine: {round(cosine(a, b), 3)}\")\n"
+   },
+   "starter": {
+    "python": "a = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nprint(f\"Cosine: {round(sum(x * y for x, y in zip(a, b)), 3)}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the dot product as the similarity.",
+    "why": "The dot product grows with the size of the vectors; cosine divides by the lengths so only the direction counts."
+   }
+  },
+  {
+   "id": "ge-6-2-q4",
+   "display": "6.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How alike are two sentences",
+   "prompt": "Now with real text. The input has two sentences, one per line. Embed both with embed(text) from vectors.py and print each vector. Then print Cosine: rounded to 3 places (0.0 if a vector is all zeros) and Similar if the cosine is 0.5 or more, else Not similar.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n"
+   },
+   "tests": [
+    {
+     "in": "When does the hostel gate close?\nHostel gate closes at 9 pm",
+     "out": "[0, 2, 0, 0, 0, 0, 1, 0, 0]\n[0, 2, 0, 0, 0, 0, 2, 0, 0]\nCosine: 0.949\nSimilar"
+    },
+    {
+     "in": "Exam fee last date\nMess breakfast timings",
+     "out": "[1, 0, 1, 0, 0, 0, 0, 0, 0]\n[0, 0, 0, 0, 0, 0, 1, 0, 2]\nCosine: 0.0\nNot similar"
+    },
+    {
+     "in": "Who won the cricket match?\nCricket match on Sunday",
+     "out": "[0, 0, 0, 0, 0, 0, 0, 0, 0]\n[0, 0, 0, 0, 0, 0, 0, 0, 0]\nCosine: 0.0\nNot similar"
+    },
+    {
+     "in": "Library fine for late books\nPay the library fine",
+     "out": "[1, 0, 0, 0, 0, 2, 0, 0, 0]\n[2, 0, 0, 0, 0, 1, 0, 0, 0]\nCosine: 0.8\nSimilar"
+    },
+    {
+     "in": "Bus route 4 timings\nWhen does bus route 4 start?",
+     "out": "[0, 0, 0, 0, 0, 0, 1, 2, 0]\n[0, 0, 0, 0, 0, 0, 0, 2, 0]\nCosine: 0.894\nSimilar"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both are about the hostel gate and time: 0.949, similar."
+    },
+    {
+     "test": 1,
+     "why": "Fees and exams against food and time: nothing shared, 0.0."
+    },
+    {
+     "test": 2,
+     "why": "The practice model does not know cricket: both vectors are zeros, so the cosine is 0.0 even though the sentences match."
+    }
+   ],
+   "hints": {
+    "idea": "Embed, then use the cosine of 6.2.3.",
+    "approach": "from vectors import embed; a = embed(input()); b = embed(input()).",
+    "outline": "print(a); print(b); c = cosine(a, b); print Cosine; print(\"Similar\" if c >= 0.5 else \"Not similar\")."
+   },
+   "tutorial": {
+    "steps": [
+     "a = embed(input()), b = embed(input()); print both.",
+     "Write cosine(a, b) with the 0 check.",
+     "Print Cosine: round(c, 3).",
+     "Print Similar or Not similar with 0.5 as the line."
+    ],
+    "why": "This is semantic similarity: two sentences with different words but the same topics score high. The cut-off (0.5 here) is chosen by trying real questions; it depends on the model."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\na = embed(input())\nb = embed(input())\nprint(a)\nprint(b)\nc = cosine(a, b)\nprint(f\"Cosine: {round(c, 3)}\")\nprint(\"Similar\" if c >= 0.5 else \"Not similar\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\na = embed(input())\nb = embed(input())\nprint(a)\nprint(b)\nc = sum(x * y for x, y in zip(a, b)) / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\nprint(f\"Cosine: {round(c, 3)}\")\nprint(\"Similar\" if c >= 0.5 else \"Not similar\")\n"
+   },
+   "mistake": {
+    "text": "Dividing without checking for a zero vector.",
+    "why": "A sentence with no topic words has length 0, and the program stops with ZeroDivisionError."
+   }
+  },
+  {
+   "id": "ge-6-2-q5",
+   "display": "6.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rank every notice",
+   "prompt": "The input is a question. Embed it and every line of notices.txt (no empty lines) with embed(text) from vectors.py, and score each notice by cosine similarity with the question (0.0 when a vector is all zeros).\nPrint every notice, best first (on a tie, the one higher in the file first), as the score with 2 decimals, | and the notice, like 0.82 | The exam fee is ...",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "When is the exam fee due?",
+     "out": "0.89 | The exam fee is 1200 rupees and must be paid by 20 November.\n0.71 | Hall tickets for the semester exams are given at the exam cell.\n0.32 | Students below 75 percent attendance cannot write the exams.\n0.22 | Return library books before the semester ends to avoid a fine.\n0.00 | The library is open from 8 am to 8 pm on working days.\n0.00 | The hostel gate closes at 9 pm and visitors must leave by 6 pm.\n0.00 | The mess serves breakfast from 7 am and dinner from 7 pm.\n0.00 | Bus route 4 now starts from the railway station stop.\n0.00 | A doctor visits the medical room every Monday.\n0.00 | Cricket practice is on the main ground on Sunday."
+    },
+    {
+     "in": "What time does the mess serve dinner?",
+     "out": "0.99 | The mess serves breakfast from 7 am and dinner from 7 pm.\n0.42 | The library is open from 8 am to 8 pm on working days.\n0.31 | The hostel gate closes at 9 pm and visitors must leave by 6 pm.\n0.00 | The exam fee is 1200 rupees and must be paid by 20 November.\n0.00 | Hall tickets for the semester exams are given at the exam cell.\n0.00 | Students below 75 percent attendance cannot write the exams.\n0.00 | Bus route 4 now starts from the railway station stop.\n0.00 | A doctor visits the medical room every Monday.\n0.00 | Return library books before the semester ends to avoid a fine.\n0.00 | Cricket practice is on the main ground on Sunday."
+    },
+    {
+     "in": "How do I borrow library books?",
+     "out": "0.95 | Borrow up to 3 library books at a time.\n0.00 | The bus pass costs 9000 rupees per year.\n0.00 | Lunch in the mess is from 12 pm to 2 pm.\n0.00 | Medical leave needs a doctor letter.\n0.00 | Exam marks are out on Friday.\n0.00 | The warden checks every hostel room on Sunday.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "Is the bus pass costly?",
+     "out": "0.95 | Bus route 9 starts at 7 am from the old bus stand.\n0.71 | The bus pass costs 9000 rupees per year.\n0.00 | Lunch in the mess is from 12 pm to 2 pm.\n0.00 | Medical leave needs a doctor letter.\n0.00 | Exam marks are out on Friday.\n0.00 | The warden checks every hostel room on Sunday.\n0.00 | Borrow up to 3 library books at a time.\n0.00 | Revaluation fee is 500 rupees per paper.\n0.00 | The library closes at 5 pm on Saturday.\n0.00 | Dance club meets in the auditorium.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "Annual day dance",
+     "out": "0.00 | Revaluation fee is 500 rupees per paper.\n0.00 | Bus route 9 starts at 7 am from the old bus stand.\n0.00 | The library closes at 5 pm on Saturday.\n0.00 | Dance club meets in the auditorium.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The exam fee notice is first; the other fee and exam notices follow; notices with no shared topic get 0.00."
+    },
+    {
+     "test": 1,
+     "why": "Dinner time: the mess notice wins, and the time notices come next."
+    },
+    {
+     "test": 2,
+     "why": "Two library notices score high; the rest share nothing with the question."
+    }
+   ],
+   "hints": {
+    "idea": "Make (score, position, notice) for every notice, then sort.",
+    "approach": "sorted(..., key=lambda item: -item[0]) keeps the file order on a tie, because sorted is stable.",
+    "outline": "q = embed(question); scored = [(cosine(q, embed(n)), n) for n in notices]; scored.sort(key=lambda item: item[0], reverse=True); print each with f\"{s:.2f} | {n}\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the question and the notices.",
+     "q = embed(question).",
+     "scored = [(cosine(q, embed(n)), n) for n in notices].",
+     "Sort by the score, highest first (sort is stable, so ties keep the file order).",
+     "Print f\"{score:.2f} | {notice}\" for each."
+    ],
+    "why": "Search by meaning is: embed the question, compare it with every stored vector, sort. This full scan is exact; a vector database (6.3) does the same faster for millions of vectors."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nquestion = input()\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nq = embed(question)\nscored = [(cosine(q, embed(notice)), notice) for notice in notices]\nscored.sort(key=lambda item: item[0], reverse=True)\nfor score, notice in scored:\n    print(f\"{score:.2f} | {notice}\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nquestion = input()\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nq = embed(question)\nscored = [(cosine(q, embed(notice)), notice) for notice in notices]\nscored.sort()\nfor score, notice in scored:\n    print(f\"{score:.2f} | {notice}\")\n"
+   },
+   "mistake": {
+    "text": "scored.sort() with no key and no reverse.",
+    "why": "It sorts lowest first, and on a tie it compares the notice texts, so the order is wrong twice."
+   }
+  },
+  {
+   "id": "ge-6-2-q6",
+   "display": "6.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top k above a cut-off",
+   "prompt": "A search returns only the best few, and only if they are close enough. The input has three lines: a question, k (a whole number) and a cut-off (like 0.5). Score every line of notices.txt by cosine similarity with the question (embed from vectors.py; 0.0 for a zero vector).\nKeep the notices that score at least the cut-off, best first (file order on a tie), at most k of them. Print each as its rank, a dot, the score in brackets with 2 decimals and the notice, like 1. (0.87) The hostel gate ... If none is kept, print No notice is close enough.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "When does the hostel gate close?\n2\n0.5",
+     "out": "1. (0.92) The hostel gate closes at 9 pm and visitors must leave by 6 pm."
+    },
+    {
+     "in": "Exam fee and exam hall ticket\n3\n0.3",
+     "out": "1. (0.97) Hall tickets for the semester exams are given at the exam cell.\n2. (0.54) The exam fee is 1200 rupees and must be paid by 20 November.\n3. (0.43) Students below 75 percent attendance cannot write the exams."
+    },
+    {
+     "in": "Where is the swimming pool?\n3\n0.5",
+     "out": "No notice is close enough."
+    },
+    {
+     "in": "Mess lunch timings\n1\n0.6",
+     "out": "1. (0.99) The mess serves breakfast from 7 am and dinner from 7 pm.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\nThe exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+     }
+    },
+    {
+     "in": "Library fine and fee\n5\n0.9",
+     "out": "No notice is close enough.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "Bus route\n2\n0.5",
+     "out": "1. (0.95) Bus route 9 starts at 7 am from the old bus stand.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the hostel gate notice passes 0.5, so there is one line even though k is 2."
+    },
+    {
+     "test": 1,
+     "why": "A lower cut-off lets 3 notices in, and k stops at 3."
+    },
+    {
+     "test": 2,
+     "why": "No topic words: every score is 0.0, so nothing is close enough."
+    }
+   ],
+   "hints": {
+    "idea": "Filter by the cut-off, sort, then slice [:k].",
+    "approach": "kept = [item for item in scored if item[0] >= cutoff]; kept.sort(...); kept = kept[:k].",
+    "outline": "score all; keep >= cutoff; sort best first; take k; if not kept: print the none line; else enumerate(kept, start=1) and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read question, k = int(input()), cutoff = float(input()).",
+     "Score every notice with cosine.",
+     "Keep the scores >= cutoff and sort best first.",
+     "Slice the first k.",
+     "Print the ranked lines, or the none line."
+    ],
+    "why": "Top-k and a cut-off are the two knobs of every similarity search. k limits how much you pass on (to a person or, in RAG, to the LLM); the cut-off stops weak matches from being shown as answers."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nquestion = input()\nk = int(input())\ncutoff = float(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nq = embed(question)\nkept = [(cosine(q, embed(notice)), notice) for notice in notices]\nkept = [item for item in kept if item[0] >= cutoff]\nkept.sort(key=lambda item: item[0], reverse=True)\nkept = kept[:k]\nif not kept:\n    print(\"No notice is close enough.\")\nfor rank, (score, notice) in enumerate(kept, start=1):\n    print(f\"{rank}. ({score:.2f}) {notice}\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nquestion = input()\nk = int(input())\ncutoff = float(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nq = embed(question)\nkept = [(cosine(q, embed(notice)), notice) for notice in notices]\nkept.sort(key=lambda item: item[0], reverse=True)\nfor rank, (score, notice) in enumerate(kept[:k], start=1):\n    print(f\"{rank}. ({score:.2f}) {notice}\")\n"
+   },
+   "mistake": {
+    "text": "Showing the top k even when they score 0.",
+    "why": "The best of nothing is still nothing. Without a cut-off, a question about a swimming pool gets a hostel notice as its answer."
+   }
+  },
+  {
+   "id": "ge-6-2-q7",
+   "display": "6.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Dot, cosine or distance?",
+   "prompt": "Three ways to pick the closest notice give different answers. The input is a question. Embed it and every line of notices.txt with embed(text) from vectors.py.\nPrint By dot product:, By cosine: and By distance: and the winning notice for each: the biggest dot product, the biggest cosine similarity (0.0 for a zero vector) and the smallest straight-line distance (math.dist, 1.1). On a tie, the notice higher in the file wins.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "Library open from 8 am.\nLibrary books: borrow books, return books, library fine, library fee and library rules for every book.\nHostel gate closes at 9 pm.\n"
+   },
+   "tests": [
+    {
+     "in": "When is the library open?",
+     "out": "By dot product: Library books: borrow books, return books, library fine, library fee and library rules for every book.\nBy cosine: Library open from 8 am.\nBy distance: Library open from 8 am."
+    },
+    {
+     "in": "When is the exam fee due?",
+     "out": "By dot product: The exam fee is 1200 rupees and must be paid by 20 November.\nBy cosine: The exam fee is 1200 rupees and must be paid by 20 November.\nBy distance: Cricket practice is on the main ground on Sunday.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+     }
+    },
+    {
+     "in": "Library book return",
+     "out": "By dot product: Library books: borrow books, return books, library fine, library fee and library rules for every book.\nBy cosine: Library books: borrow books, return books, library fine, library fee and library rules for every book.\nBy distance: Return library books before the semester ends to avoid a fine.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The library is open from 8 am to 8 pm on working days.\nLibrary books: borrow books, return books, library fine, library fee and library rules for every book.\nReturn library books before the semester ends to avoid a fine.\n"
+     }
+    },
+    {
+     "in": "Mess dinner time",
+     "out": "By dot product: The mess serves breakfast from 7 am and dinner from 7 pm, and lunch from 12 pm in the mess hall.\nBy cosine: The mess serves breakfast from 7 am and dinner from 7 pm, and lunch from 12 pm in the mess hall.\nBy distance: Mess dinner.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Mess dinner.\nThe mess serves breakfast from 7 am and dinner from 7 pm, and lunch from 12 pm in the mess hall.\nGate closes at 9 pm.\n"
+     }
+    },
+    {
+     "in": "Bus route 4",
+     "out": "By dot product: Bus route 9 starts at 7 am from the old bus stand.\nBy cosine: Bus route 9 starts at 7 am from the old bus stand.\nBy distance: Bus route 9 starts at 7 am from the old bus stand.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The long notice repeats library words, so its dot product is the biggest even though it is not about timings; cosine and distance pick the timings notice."
+    },
+    {
+     "test": 1,
+     "why": "Dot and cosine pick the fee notice, but distance picks the cricket notice: a zero vector is near every short vector. Distance is a poor choice for text."
+    },
+    {
+     "test": 2,
+     "why": "Dot and cosine pick the long notice (it points the same way as the question); distance picks the notice whose size is closest."
+    }
+   ],
+   "hints": {
+    "idea": "max with a key for dot and cosine, min with a key for distance; both keep the first on a tie.",
+    "approach": "vectors = [embed(n) for n in notices]; zip them with the notices.",
+    "outline": "best_dot = max(pairs, key=lambda p: dot(q, p[1])); best_cos = max(..., cosine); best_dist = min(..., math.dist); print the three texts."
+   },
+   "tutorial": {
+    "steps": [
+     "q = embed(question); pairs = [(n, embed(n)) for n in notices].",
+     "Write dot(a, b) and cosine(a, b).",
+     "max(pairs, key=...) for dot and for cosine.",
+     "min(pairs, key=lambda p: math.dist(q, p[1])) for distance.",
+     "Print the three winners."
+    ],
+    "why": "The dot product rewards long texts with many repeated words; distance punishes a good match that is longer or shorter than the question. Cosine ignores size and looks only at direction, which is why it is the usual choice for text."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nq = embed(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\npairs = [(notice, embed(notice)) for notice in notices]\nprint(\"By dot product:\", max(pairs, key=lambda p: dot(q, p[1]))[0])\nprint(\"By cosine:\", max(pairs, key=lambda p: cosine(q, p[1]))[0])\nprint(\"By distance:\", min(pairs, key=lambda p: math.dist(q, p[1]))[0])\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\n\nq = embed(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\npairs = [(notice, embed(notice)) for notice in notices]\nbest = max(pairs, key=lambda p: dot(q, p[1]))[0]\nprint(\"By dot product:\", best)\nprint(\"By cosine:\", best)\nprint(\"By distance:\", best)\n"
+   },
+   "mistake": {
+    "text": "Using the raw dot product to rank texts of very different lengths.",
+    "why": "A long notice that repeats a topic word wins every search about that topic, even when a short notice answers the question better."
+   }
+  },
+  {
+   "id": "ge-6-2-q8",
+   "display": "6.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Normalise once, then dot",
+   "prompt": "If every vector is a unit vector (length 1), the dot product is the cosine. So we normalise the notices once and then only multiply.\nEmbed every line of notices.txt with embed from vectors.py and turn each vector into a unit vector (a zero vector stays all zeros). Then read questions, one per line, until end. For each, normalise its vector and find the notice with the biggest dot product (first on a tie). Print the question, -> and the notice with the score in brackets (2 decimals), or the question, -> no match when the best score is 0.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "Exam fee?\nMess dinner?\nend",
+     "out": "Exam fee? -> The exam fee is 1200 rupees and must be paid by 20 November. (0.89)\nMess dinner? -> The mess serves breakfast from 7 am and dinner from 7 pm. (0.83)"
+    },
+    {
+     "in": "Who is the warden?\nCricket score?\nLibrary books\nend",
+     "out": "Who is the warden? -> The warden checks every hostel room on Sunday. (1.00)\nCricket score? -> no match\nLibrary books -> Borrow up to 3 library books at a time. (0.95)",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "end",
+     "out": ""
+    },
+    {
+     "in": "Bus route 9 time\nRevaluation fee\nDance\nend",
+     "out": "Bus route 9 time -> Bus route 9 starts at 7 am from the old bus stand. (0.99)\nRevaluation fee -> Revaluation fee is 500 rupees per paper. (0.89)\nDance -> no match",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "Medical leave letter\nHostel visitors time\nend",
+     "out": "Medical leave letter -> Medical leave needs a doctor letter. (0.99)\nHostel visitors time -> The hostel gate closes at 9 pm and visitors must leave by 6 pm. (0.92)",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each question finds its notice; the score is the cosine."
+    },
+    {
+     "test": 1,
+     "why": "A cricket question has no topic words: no match."
+    },
+    {
+     "test": 2,
+     "why": "No questions: nothing to print."
+    }
+   ],
+   "hints": {
+    "idea": "unit(v) divides by the length once; after that, dot = cosine.",
+    "approach": "def unit(v): length = math.sqrt(...); return v if length == 0 else [x / length for x in v].",
+    "outline": "stored = [unit(embed(n)) for n in notices]; loop: q = unit(embed(question)); scores = [dot(q, s) for s in stored]; best = max(range(len(scores)), key=scores.__getitem__)."
+   },
+   "tutorial": {
+    "steps": [
+     "Write unit(v) and dot(a, b).",
+     "stored = [unit(embed(n)) for n in notices], once.",
+     "Loop on input() until end.",
+     "q = unit(embed(question)); score every stored vector with dot.",
+     "Print the best with its score, or no match when the best is 0."
+    ],
+    "why": "Many vector databases (6.3) store unit vectors and use the dot product, because it is cheaper than cosine and gives the same order. Normalising happens once, at indexing time."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef unit(v):\n    length = math.sqrt(sum(x * x for x in v))\n    return v if length == 0 else [x / length for x in v]\n\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nstored = [unit(embed(notice)) for notice in notices]\nwhile True:\n    question = input()\n    if question == \"end\":\n        break\n    q = unit(embed(question))\n    scores = [dot(q, s) for s in stored]\n    best = max(range(len(scores)), key=lambda i: scores[i])\n    if scores[best] == 0:\n        print(f\"{question} -> no match\")\n    else:\n        print(f\"{question} -> {notices[best]} ({scores[best]:.2f})\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\n\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nstored = [embed(notice) for notice in notices]\nwhile True:\n    question = input()\n    if question == \"end\":\n        break\n    q = embed(question)\n    scores = [dot(q, s) for s in stored]\n    best = max(range(len(scores)), key=lambda i: scores[i])\n    print(f\"{question} -> {notices[best]} ({scores[best]:.2f})\")\n"
+   },
+   "mistake": {
+    "text": "Normalising the stored vectors but not the question.",
+    "why": "The order is still right, but the scores are no longer cosines, so a cut-off like 0.5 means nothing."
+   }
+  },
+  {
+   "id": "ge-6-2-q9",
+   "display": "6.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken top-k search",
+   "prompt": "This program should print the k notices most similar to a question. The input has two lines: a question and k. Score every line of notices.txt by cosine similarity with the question (embed from vectors.py; 0.0 when a vector is all zeros) and leave out notices that score 0.\nPrint the best k (or fewer), best first (file order on a tie), as the score with 3 decimals, a space and the notice. If none is left, print No match.\nThe starter has three bugs. Find and fix them.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "When is the exam fee due?\n2",
+     "out": "0.894 The exam fee is 1200 rupees and must be paid by 20 November.\n0.707 Hall tickets for the semester exams are given at the exam cell."
+    },
+    {
+     "in": "Mess timings for lunch\n3",
+     "out": "0.992 The mess serves breakfast from 7 am and dinner from 7 pm.\n0.949 Lunch in the mess is from 12 pm to 2 pm.\n0.424 The library is open from 8 am to 8 pm on working days.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\nThe exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+     }
+    },
+    {
+     "in": "Who won the cricket match?\n2",
+     "out": "No match"
+    },
+    {
+     "in": "Library\n5",
+     "out": "0.447 The library closes at 5 pm on Saturday.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "Hostel room visitors\n1",
+     "out": "1.000 The warden checks every hostel room on Sunday.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two results, best first."
+    },
+    {
+     "test": 1,
+     "why": "Three results from a longer board."
+    },
+    {
+     "test": 2,
+     "why": "A question with no topic words: the starter crashes, the fixed program says No match."
+    }
+   ],
+   "hints": {
+    "idea": "Check the sort direction, the slice and the zero length.",
+    "approach": "Run the starter on each example: one prints the worst first, one prints too few, one stops with ZeroDivisionError.",
+    "outline": "cosine returns 0.0 for a zero length; drop scores of 0; sort with reverse=True; slice [:k]."
+   },
+   "tutorial": {
+    "steps": [
+     "Run test 1: the order is worst first; add reverse=True.",
+     "Count the lines: [:k - 1] gives one too few; use [:k].",
+     "Run test 3: ZeroDivisionError; return 0.0 when a length is 0.",
+     "Check No match appears when nothing scores above 0."
+    ],
+    "why": "These three bugs are the usual ones in a hand-written search: the wrong sort order, an off-by-one slice and a zero vector. Each runs fine on some questions and fails on others, so test with several."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nquestion = input()\nk = int(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nq = embed(question)\nscored = [(cosine(q, embed(notice)), notice) for notice in notices]\nscored = [item for item in scored if item[0] > 0]\nscored.sort(key=lambda item: item[0], reverse=True)\nif not scored:\n    print(\"No match\")\nfor score, notice in scored[:k]:\n    print(f\"{score:.3f} {notice}\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nquestion = input()\nk = int(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nq = embed(question)\nscored = [(cosine(q, embed(notice)), notice) for notice in notices]\nscored = [item for item in scored if item[0] > 0]\nscored.sort(key=lambda item: item[0])\nif not scored:\n    print(\"No match\")\nfor score, notice in scored[:k - 1]:\n    print(f\"{score:.3f} {notice}\")\n"
+   },
+   "mistake": {
+    "text": "Testing only with questions that have a good match.",
+    "why": "The zero-vector crash shows up only for an odd question, which is exactly what real users type."
+   }
+  },
+  {
+   "id": "ge-6-2-q10",
+   "display": "6.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Top 3 without near copies",
+   "prompt": "Notice boards repeat themselves: the same fee notice is often put up three times in other words. A good search does not fill its top 3 with copies.\nThe input is a question. Score every line of notices.txt by cosine similarity with the question (embed from vectors.py; 0.0 for a zero vector) and go through them best first (file order on a tie), leaving out scores of 0. Pick a notice unless its cosine with a notice already picked is 0.95 or more: then print skipped (near copy): and the notice. Stop when 3 are picked. Print each pick as picked (score with 2 decimals): and the notice. If nothing is picked, print No match.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nExam fee: 1200 rupees, pay by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nStudents below 75 percent attendance cannot write the exams.\nExam fee 1200 rupees. Last date to pay is 20 November.\nThe library is open from 8 am to 8 pm on working days.\n"
+   },
+   "tests": [
+    {
+     "in": "When is the exam fee due?",
+     "out": "picked (0.89): The exam fee is 1200 rupees and must be paid by 20 November.\nskipped (near copy): Exam fee: 1200 rupees, pay by 20 November.\nskipped (near copy): Exam fee 1200 rupees. Last date to pay is 20 November.\npicked (0.71): Hall tickets for the semester exams are given at the exam cell.\npicked (0.32): Students below 75 percent attendance cannot write the exams."
+    },
+    {
+     "in": "When is the library open?",
+     "out": "picked (0.89): The library is open from 8 am to 8 pm on working days."
+    },
+    {
+     "in": "Swimming pool",
+     "out": "No match",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "Hostel gate and visitors",
+     "out": "picked (1.00): The warden checks every hostel room on Sunday.\npicked (0.69): The hostel gate closes at 9 pm and visitors must leave by 6 pm.\nskipped (near copy): Hostel gate closes at 9 pm; visitors leave by 6 pm.\npicked (0.45): A doctor visits the medical room every Monday.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nHostel gate closes at 9 pm; visitors leave by 6 pm.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "Hostel mess food",
+     "out": "picked (0.74): The mess serves breakfast from 7 am and dinner from 7 pm.\nskipped (near copy): Lunch in the mess is from 12 pm to 2 pm.\npicked (0.45): The warden checks every hostel room on Sunday.\npicked (0.31): The hostel gate closes at 9 pm and visitors must leave by 6 pm.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The three fee notices point the same way: the first is picked, the other two are skipped, and other exam notices fill the top 3."
+    },
+    {
+     "test": 1,
+     "why": "Only one notice is about the library or time, so the list is shorter than 3."
+    },
+    {
+     "test": 2,
+     "why": "No topic words: every score is 0, so No match."
+    }
+   ],
+   "hints": {
+    "idea": "Keep a list of picked (notice, vector) and compare each new candidate with all of them.",
+    "approach": "any(cosine(v, pv) >= 0.95 for _, pv in picked) means it is a near copy.",
+    "outline": "ranked = sorted([...], key=-score); for score, notice, v in ranked: if len(picked) == 3: break; if near copy: print skipped; else picked.append and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Score all notices and keep scores > 0, best first.",
+     "Go down the list; stop when 3 are picked.",
+     "Compare the candidate's vector with every picked vector.",
+     "Near copy (cosine >= 0.95): print the skipped line; else pick it and print.",
+     "If none were picked, print No match."
+    ],
+    "why": "Plain top-k can return three copies of one fact. Skipping near copies (an idea called maximal marginal relevance) gives more different information in the same space, which matters when the results go into an LLM prompt (7.1)."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nq = embed(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nranked = [(cosine(q, embed(notice)), notice, embed(notice)) for notice in notices]\nranked = [item for item in ranked if item[0] > 0]\nranked.sort(key=lambda item: item[0], reverse=True)\npicked = []\nfor score, notice, v in ranked:\n    if len(picked) == 3:\n        break\n    if any(cosine(v, pv) >= 0.95 for pv in picked):\n        print(f\"skipped (near copy): {notice}\")\n    else:\n        picked.append(v)\n        print(f\"picked ({score:.2f}): {notice}\")\nif not picked:\n    print(\"No match\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nq = embed(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nranked = [(cosine(q, embed(notice)), notice) for notice in notices]\nranked.sort(key=lambda item: item[0], reverse=True)\nfor score, notice in ranked[:3]:\n    print(f\"picked ({score:.2f}): {notice}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing a candidate only with the question, never with the picks.",
+    "why": "Copies score the same against the question, so all of them make the top 3."
+   }
+  },
+  {
+   "id": "ge-6-2-q11",
+   "display": "Assignment 6.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Notice search that answers in JSON",
+   "prompt": "Join 6.2 with 6.1 (embed once, a cache) and 3.2 (JSON out). The first input line is k; then questions, one per line, until bye (any case).\nEmbed every line of notices.txt once with embed from vectors.py. For each question, embed it (a question asked before, same after strip() and lower(), comes from a cache), score the notices by cosine similarity (0.0 for a zero vector), keep those at 0.4 or more, best first (file order on a tie), at most k.\nPrint one line of JSON per question with json.dumps: {\"question\": the question, \"results\": [{\"notice\": ..., \"score\": score rounded to 3}, ...], \"found\": the number of results}.\nAt the end print Embed calls: N (the notices plus each new question).",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\n"
+   },
+   "tests": [
+    {
+     "in": "2\nWhen is the exam fee due?\nMess dinner time\nbye",
+     "out": "{\"question\": \"When is the exam fee due?\", \"results\": [{\"notice\": \"The exam fee is 1200 rupees and must be paid by 20 November.\", \"score\": 0.894}, {\"notice\": \"Hall tickets for the semester exams are given at the exam cell.\", \"score\": 0.707}], \"found\": 2}\n{\"question\": \"Mess dinner time\", \"results\": [{\"notice\": \"The mess serves breakfast from 7 am and dinner from 7 pm.\", \"score\": 0.992}, {\"notice\": \"The library is open from 8 am to 8 pm on working days.\", \"score\": 0.424}], \"found\": 2}\nEmbed calls: 12"
+    },
+    {
+     "in": "1\nLibrary books\nlibrary books\nWho won the match?\nBYE",
+     "out": "{\"question\": \"Library books\", \"results\": [{\"notice\": \"Borrow up to 3 library books at a time.\", \"score\": 0.949}], \"found\": 1}\n{\"question\": \"library books\", \"results\": [{\"notice\": \"Borrow up to 3 library books at a time.\", \"score\": 0.949}], \"found\": 1}\n{\"question\": \"Who won the match?\", \"results\": [], \"found\": 0}\nEmbed calls: 8",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    },
+    {
+     "in": "3\nExam fee and hall ticket\nbye",
+     "out": "{\"question\": \"Exam fee and hall ticket\", \"results\": [{\"notice\": \"Hall tickets for the semester exams are given at the exam cell.\", \"score\": 0.949}, {\"notice\": \"Revaluation fee is 500 rupees per paper.\", \"score\": 0.707}, {\"notice\": \"The exam fee is 1200 rupees and must be paid by 20 November.\", \"score\": 0.6}], \"found\": 3}\nEmbed calls: 15",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nRevaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "2\nbye",
+     "out": "Embed calls: 4",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "Revaluation fee is 500 rupees per paper.\nBus route 9 starts at 7 am from the old bus stand.\nThe library closes at 5 pm on Saturday.\nDance club meets in the auditorium.\n"
+     }
+    },
+    {
+     "in": "2\nBus route timings\nHostel gate time\n  BUS ROUTE TIMINGS \nbye",
+     "out": "{\"question\": \"Bus route timings\", \"results\": [{\"notice\": \"Bus route 4 now starts from the railway station stop.\", \"score\": 0.894}, {\"notice\": \"The bus pass costs 9000 rupees per year.\", \"score\": 0.632}], \"found\": 2}\n{\"question\": \"Hostel gate time\", \"results\": [{\"notice\": \"The hostel gate closes at 9 pm and visitors must leave by 6 pm.\", \"score\": 0.923}, {\"notice\": \"The warden checks every hostel room on Sunday.\", \"score\": 0.894}], \"found\": 2}\n{\"question\": \"  BUS ROUTE TIMINGS \", \"results\": [{\"notice\": \"Bus route 4 now starts from the railway station stop.\", \"score\": 0.894}, {\"notice\": \"The bus pass costs 9000 rupees per year.\", \"score\": 0.632}], \"found\": 2}\nEmbed calls: 18",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nNAMES = [\"fees\", \"hostel\", \"exams\", \"attendance\", \"health\", \"library\", \"time\", \"transport\", \"food\"]\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "notices.txt": "The exam fee is 1200 rupees and must be paid by 20 November.\nHall tickets for the semester exams are given at the exam cell.\nThe library is open from 8 am to 8 pm on working days.\nThe hostel gate closes at 9 pm and visitors must leave by 6 pm.\nStudents below 75 percent attendance cannot write the exams.\nThe mess serves breakfast from 7 am and dinner from 7 pm.\nBus route 4 now starts from the railway station stop.\nA doctor visits the medical room every Monday.\nReturn library books before the semester ends to avoid a fine.\nCricket practice is on the main ground on Sunday.\nThe bus pass costs 9000 rupees per year.\nLunch in the mess is from 12 pm to 2 pm.\nMedical leave needs a doctor letter.\nExam marks are out on Friday.\nThe warden checks every hostel room on Sunday.\nBorrow up to 3 library books at a time.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two questions, each with its best notices as JSON; 10 notices + 2 questions = 12 embed calls."
+    },
+    {
+     "test": 1,
+     "why": "The second question is the first in small letters: it comes from the cache, so only 8 calls. The match question finds nothing: an empty list."
+    },
+    {
+     "test": 2,
+     "why": "k = 3 keeps three exam and fee notices."
+    }
+   ],
+   "hints": {
+    "idea": "Index once, then a loop with a cache dict; build a Python dict and let json.dumps write the JSON.",
+    "approach": "cache = {}; key = question.strip().lower(); calls counts every embed call (the notices too).",
+    "outline": "vectors = [embed(n) for n in notices]; calls = len(notices); loop: key; if key not in cache: cache[key] = embed(question); calls += 1; score; filter; sort; cut to k; print(json.dumps({...}))."
+   },
+   "tutorial": {
+    "steps": [
+     "k = int(input()); read the notices and embed them once; calls = len(notices).",
+     "Loop until bye (question.lower() == \"bye\").",
+     "Get the question vector from the cache, or embed it and add 1 to calls.",
+     "Score, keep >= 0.4, sort best first, slice [:k].",
+     "Build the dict with question, results and found; print(json.dumps(result)).",
+     "After the loop print Embed calls: N."
+    ],
+    "why": "This is a small search service: an index built once, a cache for repeat questions, top-k with a cut-off, and an answer other programs can read (JSON). A web app (10.1) or a RAG bot (7.1) would call exactly this."
+   },
+   "solution": {
+    "python": "import json\nimport math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0.0\n    return sum(x * y for x, y in zip(a, b)) / (size_a * size_b)\n\n\nk = int(input())\nwith open(\"notices.txt\", encoding=\"utf-8\") as f:\n    notices = [line.strip() for line in f if line.strip()]\nvectors = [embed(notice) for notice in notices]\ncalls = len(notices)\ncache = {}\nwhile True:\n    question = input()\n    if question.strip().lower() == \"bye\":\n        break\n    key = question.strip().lower()\n    if key not in cache:\n        cache[key] = embed(question)\n        calls += 1\n    q = cache[key]\n    scored = [(cosine(q, v), notice) for v, notice in zip(vectors, notices)]\n    scored = [item for item in scored if item[0] >= 0.4]\n    scored.sort(key=lambda item: item[0], reverse=True)\n    results = [{\"notice\": notice, \"score\": round(score, 3)} for score, notice in scored[:k]]\n    print(json.dumps({\"question\": question, \"results\": results, \"found\": len(results)}))\nprint(f\"Embed calls: {calls}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Building the JSON text by hand with f-strings.",
+    "why": "A notice with a quote mark or a comma breaks it. json.dumps always writes valid JSON."
+   }
+  }
+ ]
+}

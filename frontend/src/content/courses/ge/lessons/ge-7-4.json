@@ -1,0 +1,513 @@
+{
+ "id": "ge-7-4",
+ "course": "ge",
+ "chapter": 7,
+ "n": 4,
+ "title": "Chat with a website",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student crawls a website by its links, cleans each page's HTML into plain text, and answers questions from the closest page with RAG, naming the page.",
+ "words": [
+  {
+   "te": "వెబ్ పేజీలను వెతికే ప్రోగ్రామ్",
+   "en": "crawler",
+   "meaning": "A program that starts at one page, follows its links and fetches every page it finds."
+  },
+  {
+   "te": "పేజీల మధ్య లింక్",
+   "en": "link",
+   "meaning": "An href in a page that points to another page; a crawler follows it."
+  },
+  {
+   "te": "HTML ను శుభ్రం చేయడం",
+   "en": "HTML cleaning",
+   "meaning": "Removing tags, scripts, styles, menus and footers so only the words of the page are left."
+  },
+  {
+   "te": "ప్రతి పేజీలో ఉండే ఒకే భాగం",
+   "en": "boilerplate",
+   "meaning": "Text every page repeats, like the menu, a banner or the footer; it is not about any one page."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A website is pages, tags and links",
+   "text": "Kiran's father asks the college website bot: what is the bus fee? A website is not one document. It is many pages joined by links, and each page is HTML: the words sit between tags, next to a menu, a footer, styles and scripts. fetch(url) from web.py gives the raw HTML of one page (a real app uses an HTTP library). Look at a few lines of fees.html.",
+   "program": true,
+   "prompt": [
+    "from web import fetch",
+    "",
+    "html = fetch(\"fees.html\")",
+    "for line in html.splitlines()[6:11]:",
+    "    print(line)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "<nav><a href=\"index.html\">Home</a> <a href=\"admissions.html\">Admissions</a> <a href=\"fees.html\">Fees</a> <a href=\"hostel.html\">Hostel</a> <a href=\"contact.html\">Contact</a> <a href=\"#top\">Top</a></nav>",
+    "<main>",
+    "<h1>Fees</h1>",
+    "<p class=\"banner\">Admissions for 2026 are open. Call 9000000002.</p>",
+    "<p>The tuition &amp; lab fee for B.Tech is 85000 rupees per year.</p>"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from web import fetch",
+        "",
+        "html = fetch(\"fees.html\")",
+        "for line in html.splitlines()[6:11]:",
+        "    print(line)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "<nav><a href=\"index.html\">Home</a> <a href=\"admissions.html\">Admissions</a> <a href=\"fees.html\">Fees</a> <a href=\"hostel.html\">Hostel</a> <a href=\"contact.html\">Contact</a> <a href=\"#top\">Top</a></nav>",
+        "<main>",
+        "<h1>Fees</h1>",
+        "<p class=\"banner\">Admissions for 2026 are open. Call 9000000002.</p>",
+        "<p>The tuition &amp; lab fee for B.Tech is 85000 rupees per year.</p>"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Crawl: start at home and follow the links",
+   "text": "To load a website we crawl it: start with index.html in a queue, fetch the first page in the queue, find its links (href values ending in .html) and add the new ones to the queue. A seen set stops a page from being queued twice, and a missing page (fetch gives None, like a 404 error) is skipped. In a real app, set a page limit and crawl only sites you are allowed to.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from web import fetch",
+    "",
+    "queue, seen, pages = [\"index.html\"], {\"index.html\"}, {}",
+    "while queue:",
+    "    url = queue.pop(0)",
+    "    html = fetch(url)",
+    "    if html is None:",
+    "        continue",
+    "    pages[url] = html",
+    "    for href in re.findall(r'href=\"([^\"]+)\"', html):",
+    "        if href.endswith(\".html\") and href not in seen:",
+    "            seen.add(href)",
+    "            queue.append(href)",
+    "",
+    "print(\", \".join(pages))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "index.html, admissions.html, fees.html, hostel.html, contact.html, exams.html, scholarships.html"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from web import fetch",
+        "",
+        "queue, seen, pages = [\"index.html\"], {\"index.html\"}, {}",
+        "while queue:",
+        "    url = queue.pop(0)",
+        "    html = fetch(url)",
+        "    if html is None:",
+        "        continue",
+        "    pages[url] = html",
+        "    for href in re.findall(r'href=\"([^\"]+)\"', html):",
+        "        if href.endswith(\".html\") and href not in seen:",
+        "            seen.add(href)",
+        "            queue.append(href)",
+        "",
+        "print(\", \".join(pages))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "index.html, admissions.html, fees.html, hostel.html, contact.html, exams.html, scholarships.html"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Clean: from HTML to plain words",
+   "text": "Now clean each page. Remove whole blocks that are not page content: script, style, and the nav menu and footer that every page repeats. Then turn every remaining tag into a space, change &amp; back to &, and join the words with single spaces. What is left is what a person reads on the page.",
+   "program": true,
+   "prompt": [
+    "# pages is the dict from the crawl",
+    "def clean(html):",
+    "    html = re.sub(r\"<(script|style|nav|footer)>.*?</\\1>\", \" \", html, flags=re.S)",
+    "    text = re.sub(r\"<[^>]+>\", \" \", html).replace(\"&amp;\", \"&\")",
+    "    return \" \".join(text.split())",
+    "",
+    "text = clean(pages[\"fees.html\"])",
+    "print(f\"{len(text.split())} words\")",
+    "print(\" \".join(text.split()[:30]) + \" ...\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "59 words",
+    "Fees - Sri Venkata College Fees Admissions for 2026 are open. Call 9000000002. The tuition & lab fee for B.Tech is 85000 rupees per year. The fee is paid in ..."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pages is the dict from the crawl",
+        "def clean(html):",
+        "    html = re.sub(r\"<(script|style|nav|footer)>.*?</\\1>\", \" \", html, flags=re.S)",
+        "    text = re.sub(r\"<[^>]+>\", \" \", html).replace(\"&amp;\", \"&\")",
+        "    return \" \".join(text.split())",
+        "",
+        "text = clean(pages[\"fees.html\"])",
+        "print(f\"{len(text.split())} words\")",
+        "print(\" \".join(text.split()[:30]) + \" ...\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "59 words",
+        "Fees - Sri Venkata College Fees Admissions for 2026 are open. Call 9000000002. The tuition & lab fee for B.Tech is 85000 rupees per year. The fee is paid in ..."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which page answers the question?",
+   "text": "Each clean page is a chunk, with its page name as the source (7.3). score from search.py counts the meaningful words a page shares with the question. The question is: what is the bus fee? Guess which page wins.",
+   "program": true,
+   "prompt": [
+    "# pages and clean from the last steps",
+    "from search import score",
+    "",
+    "docs = {url: clean(html) for url, html in pages.items()}",
+    "question = \"What is the bus fee?\"",
+    "best = max(docs, key=lambda url: score(question, docs[url]))",
+    "print(f\"Best: {best}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Best: fees.html"
+   ],
+   "guess": {
+    "question": "The hostel page and the fees page both talk about a fee. Which page is best for: what is the bus fee?",
+    "options": [
+     "index.html",
+     "hostel.html",
+     "fees.html"
+    ],
+    "answer": 2,
+    "explain": "fees.html has both bus and fee in its clean text. The hostel page has fee but not bus."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pages and clean from the last steps",
+        "from search import score",
+        "",
+        "docs = {url: clean(html) for url, html in pages.items()}",
+        "question = \"What is the bus fee?\"",
+        "best = max(docs, key=lambda url: score(question, docs[url]))",
+        "print(f\"Best: {best}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pages and clean from the last steps",
+        "from search import score",
+        "",
+        "docs = {url: clean(html) for url, html in pages.items()}",
+        "question = \"What is the bus fee?\"",
+        "best = max(docs, key=lambda url: score(question, docs[url]))",
+        "print(f\"Best: {best}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Best: fees.html"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Augment and generate, with the page name",
+   "text": "The rest is the RAG of 7.1 and 7.2. The best page goes into the context with its name as a label, the grounded prompt keeps the LLM to it, and the bot shows the page the answer came from, so the father can open it and check.",
+   "program": true,
+   "prompt": [
+    "# question, best and docs from the last step",
+    "context = f\"[{best}] {docs[best]}\"",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "print(ask_ai(prompt))",
+    "print(f\"Read more: {best}\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "The bus fee is 9000 rupees per year.",
+    "Read more: fees.html"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# question, best and docs from the last step",
+        "context = f\"[{best}] {docs[best]}\"",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "print(ask_ai(prompt))",
+        "print(f\"Read more: {best}\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The bus fee is 9000 rupees per year.",
+        "Read more: fees.html"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: indexing the raw HTML",
+   "text": "Here the pages are scored without cleaning. The menu says Home Admissions Fees Hostel Contact on every page, so every page matches a question about fees, and on a tie the home page wins: a page with no fee at all. Tags, menus and footers are noise. Clean first, then index.",
+   "program": true,
+   "prompt": [
+    "# pages from the crawl, not cleaned",
+    "question = \"What are the fees?\"",
+    "for url, html in pages.items():",
+    "    print(f\"{url}: {score(question, html)}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "index.html: 1",
+    "admissions.html: 1",
+    "fees.html: 1",
+    "hostel.html: 1",
+    "contact.html: 1",
+    "exams.html: 1",
+    "scholarships.html: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pages from the crawl, not cleaned",
+        "question = \"What are the fees?\"",
+        "for url, html in pages.items():",
+        "    print(f\"{url}: {score(question, html)}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "index.html: 1",
+        "admissions.html: 1",
+        "fees.html: 1",
+        "hostel.html: 1",
+        "contact.html: 1",
+        "exams.html: 1",
+        "scholarships.html: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Chat with a website",
+   "text": "This is chat with a website: crawl by following links, clean the HTML into plain text (no scripts, styles, menus or footers), index the text with its page name, then retrieve, augment and generate as in any RAG, and name the page. In a real app an HTTP library fetches the pages, an HTML parser cleans them, and a loader and a vector store do the rest; the steps are the same.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "from web import fetch",
+    "",
+    "queue, seen, pages = [\"index.html\"], {\"index.html\"}, {}",
+    "while queue:",
+    "    url = queue.pop(0)",
+    "    html = fetch(url)",
+    "    if html is None:",
+    "        continue",
+    "    pages[url] = html",
+    "    for href in re.findall(r'href=\"([^\"]+)\"', html):",
+    "        if href.endswith(\".html\") and href not in seen:",
+    "            seen.add(href)",
+    "            queue.append(href)",
+    "",
+    "def clean(html):",
+    "    html = re.sub(r\"<(script|style|nav|footer)>.*?</\\1>\", \" \", html, flags=re.S)",
+    "    text = re.sub(r\"<[^>]+>\", \" \", html).replace(\"&amp;\", \"&\")",
+    "    return \" \".join(text.split())",
+    "",
+    "from search import score",
+    "",
+    "docs = {url: clean(html) for url, html in pages.items()}",
+    "question = input()",
+    "best = max(docs, key=lambda url: score(question, docs[url]))",
+    "context = f\"[{best}] {docs[best]}\"",
+    "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "print(ask_ai(prompt))",
+    "print(f\"Read more: {best}\")"
+   ],
+   "newLine": null,
+   "answer": [
+    "The bus fee is 9000 rupees per year.",
+    "Read more: fees.html"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "from web import fetch",
+        "",
+        "queue, seen, pages = [\"index.html\"], {\"index.html\"}, {}",
+        "while queue:",
+        "    url = queue.pop(0)",
+        "    html = fetch(url)",
+        "    if html is None:",
+        "        continue",
+        "    pages[url] = html",
+        "    for href in re.findall(r'href=\"([^\"]+)\"', html):",
+        "        if href.endswith(\".html\") and href not in seen:",
+        "            seen.add(href)",
+        "            queue.append(href)",
+        "",
+        "def clean(html):",
+        "    html = re.sub(r\"<(script|style|nav|footer)>.*?</\\1>\", \" \", html, flags=re.S)",
+        "    text = re.sub(r\"<[^>]+>\", \" \", html).replace(\"&amp;\", \"&\")",
+        "    return \" \".join(text.split())",
+        "",
+        "from search import score",
+        "",
+        "docs = {url: clean(html) for url, html in pages.items()}",
+        "question = input()",
+        "best = max(docs, key=lambda url: score(question, docs[url]))",
+        "context = f\"[{best}] {docs[best]}\"",
+        "prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+        "print(ask_ai(prompt))",
+        "print(f\"Read more: {best}\")"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "The bus fee is 9000 rupees per year.",
+        "Read more: fees.html"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A website is many pages joined by links; each page is HTML with words between tags.",
+  "Crawl from the home page: a queue, a seen set, a page limit, and skip missing pages.",
+  "Clean before indexing: drop script, style, nav and footer blocks, then tags; fix &amp;; single spaces.",
+  "The page name is the source: keep it with each chunk and show it with the answer.",
+  "After loading, it is the same RAG: retrieve, augment with a grounded prompt, generate."
+ ],
+ "recap": [
+  "Crawl, clean, index with the page name; then retrieve, augment, generate.",
+  "Menus and footers on every page make every page look alike: remove them.",
+  "Crawl only sites you may, with a limit, and skip pages that are gone."
+ ]
+}

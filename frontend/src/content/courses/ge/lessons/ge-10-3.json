@@ -1,0 +1,444 @@
+{
+ "id": "ge-10-3",
+ "course": "ge",
+ "chapter": 10,
+ "n": 3,
+ "title": "Cost, caching and logs",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student works out the cost of each request, puts a cache keyed by the normalised question in front of the LLM, measures the hit rate, and writes and reads log lines.",
+ "words": [
+  {
+   "te": "ఒక్కో అభ్యర్థన ఖర్చు",
+   "en": "cost per request",
+   "meaning": "What one call costs: input tokens and output tokens, each times its price."
+  },
+  {
+   "te": "మళ్ళీ వాడుకునే నిల్వ",
+   "en": "cache",
+   "meaning": "A store of answers already paid for, looked up before calling the LLM again."
+  },
+  {
+   "te": "నిల్వ కీ",
+   "en": "cache key",
+   "meaning": "The text a cache looks answers up by, like the question in lowercase with single spaces."
+  },
+  {
+   "te": "దొరికిన శాతం",
+   "en": "hit rate",
+   "meaning": "The share of requests answered from the cache: hits divided by all requests."
+  },
+  {
+   "te": "రికార్డు పంక్తి",
+   "en": "log line",
+   "meaning": "One line written for each request (model, tokens, cost, time, status) to read later."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every answer has a price",
+   "text": "Your bot is live (10.2), and every answer is paid for. The price of one request is input tokens times the input price plus output tokens times the output price (1.5, 2.1). One answer looks tiny. But 2000 students asking 20 questions each is 40000 requests, and the bill is no longer tiny. Before making a bot cheaper, measure what one answer costs.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What is a deadlock?\"}]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "u = response.usage",
+    "cost = u.prompt_tokens / 1000 * 0.15 + u.completion_tokens / 1000 * 0.6",
+    "print(f\"in={u.prompt_tokens} out={u.completion_tokens}\")",
+    "print(f\"One answer: Rs {cost:.4f}\")",
+    "print(f\"2000 students x 20 questions: Rs {cost * 40000:.2f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "in=4 out=11",
+    "One answer: Rs 0.0072",
+    "2000 students x 20 questions: Rs 288.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What is a deadlock?\"}]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "u = response.usage",
+        "cost = u.prompt_tokens / 1000 * 0.15 + u.completion_tokens / 1000 * 0.6",
+        "print(f\"in={u.prompt_tokens} out={u.completion_tokens}\")",
+        "print(f\"One answer: Rs {cost:.4f}\")",
+        "print(f\"2000 students x 20 questions: Rs {cost * 40000:.2f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in=4 out=11",
+        "One answer: Rs 0.0072",
+        "2000 students x 20 questions: Rs 288.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A cache: never pay twice for one question",
+   "text": "Before exams the whole class asks the same questions. A cache is a dict from a key to an answer already paid for. The key is the question made plain: lowercase, single spaces, no ? at the end, so What is a deadlock? and what is a deadlock are the same key. Look in the cache first; call the LLM only on a miss.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "cache = {}",
+    "calls = 0",
+    "for q in [\"What is a deadlock?\", \"what is a deadlock\", \"What is a deadlock?\"]:",
+    "    key = \" \".join(q.lower().split()).rstrip(\"?.!\")",
+    "    if key in cache:",
+    "        print(\"hit: \", cache[key])",
+    "        continue",
+    "    messages = [{\"role\": \"user\", \"content\": q}]",
+    "    cache[key] = client.chat.completions.create(model=\"mini-chat\", messages=messages).choices[0].message.content",
+    "    calls += 1",
+    "    print(\"miss:\", cache[key])",
+    "print(\"LLM calls:\", calls)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "miss: A deadlock is when two processes wait for each other forever.",
+    "hit:  A deadlock is when two processes wait for each other forever.",
+    "hit:  A deadlock is when two processes wait for each other forever.",
+    "LLM calls: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "cache = {}",
+        "calls = 0",
+        "for q in [\"What is a deadlock?\", \"what is a deadlock\", \"What is a deadlock?\"]:",
+        "    key = \" \".join(q.lower().split()).rstrip(\"?.!\")",
+        "    if key in cache:",
+        "        print(\"hit: \", cache[key])",
+        "        continue",
+        "    messages = [{\"role\": \"user\", \"content\": q}]",
+        "    cache[key] = client.chat.completions.create(model=\"mini-chat\", messages=messages).choices[0].message.content",
+        "    calls += 1",
+        "    print(\"miss:\", cache[key])",
+        "print(\"LLM calls:\", calls)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "miss: A deadlock is when two processes wait for each other forever.",
+        "hit:  A deadlock is when two processes wait for each other forever.",
+        "hit:  A deadlock is when two processes wait for each other forever.",
+        "LLM calls: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Hit rate: how much the cache helps",
+   "text": "The hit rate is hits out of all requests. Here 3 of 5 questions came from the cache: 60 percent of answers were free and came back in milliseconds, not seconds. Keep the cost with each cached answer and you can also say how much money the cache saved.",
+   "program": true,
+   "prompt": [
+    "hits, requests = 3, 5",
+    "spent = 0.0238",
+    "print(f\"Hit rate: {hits / requests * 100:.1f}%\")",
+    "print(f\"Saved: Rs {spent / (requests - hits) * hits:.4f}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Hit rate: 60.0%",
+    "Saved: Rs 0.0357"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hits, requests = 3, 5",
+        "spent = 0.0238",
+        "print(f\"Hit rate: {hits / requests * 100:.1f}%\")",
+        "print(f\"Saved: Rs {spent / (requests - hits) * hits:.4f}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Hit rate: 60.0%",
+        "Saved: Rs 0.0357"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Read a log line",
+   "text": "A running bot writes one log line per request: date, time, then key=value pairs for model, tokens, cost, cache, ms (time taken) and status. Tomorrow, the log is all you have. This code splits one line into its parts. Guess what it prints.",
+   "program": true,
+   "prompt": [
+    "line = \"2026-01-05 10:01:15 model=pro-chat in=420 out=80 cost=1.1100 cache=miss ms=2900 status=200\"",
+    "parts = line.split()",
+    "fields = dict(p.split(\"=\", 1) for p in parts[2:])",
+    "print(parts[1], fields[\"model\"], fields[\"cost\"], fields[\"ms\"])"
+   ],
+   "newLine": 2,
+   "answer": [
+    "10:01:15 pro-chat 1.1100 2900"
+   ],
+   "guess": {
+    "question": "What does the last line print?",
+    "options": [
+     "2026-01-05 pro-chat 1.1100 2900",
+     "10:01:15 pro-chat 1.1100 2900",
+     "10:01:15 model=pro-chat cost=1.1100 ms=2900"
+    ],
+    "answer": 1,
+    "explain": "parts[1] is the time. parts[2:] are the key=value pairs; split(\"=\", 1) turns each into a key and a value, so fields[\"cost\"] is the text 1.1100."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "line = \"2026-01-05 10:01:15 model=pro-chat in=420 out=80 cost=1.1100 cache=miss ms=2900 status=200\"",
+        "parts = line.split()",
+        "fields = dict(p.split(\"=\", 1) for p in parts[2:])",
+        "print(parts[1], fields[\"model\"], fields[\"cost\"], fields[\"ms\"])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "line = \"2026-01-05 10:01:15 model=pro-chat in=420 out=80 cost=1.1100 cache=miss ms=2900 status=200\"",
+        "parts = line.split()",
+        "fields = dict(p.split(\"=\", 1) for p in parts[2:])",
+        "print(parts[1], fields[\"model\"], fields[\"cost\"], fields[\"ms\"])"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "10:01:15 pro-chat 1.1100 2900"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: caching an error",
+   "text": "Here the provider was busy for a moment, and the program saved the error text in the cache like a normal answer. A minute later the provider is fine, but every student who asks about paging gets the error, until the cache is cleared. Cache only good answers; on an error, save nothing.",
+   "program": true,
+   "prompt": [
+    "cache = {}",
+    "busy = True",
+    "",
+    "def call_llm(q):",
+    "    return \"error: busy, try again\" if busy else \"Paging cuts memory into equal pages.\"",
+    "",
+    "def ask(q):",
+    "    key = \" \".join(q.lower().split()).rstrip(\"?.!\")",
+    "    if key in cache:",
+    "        return cache[key]",
+    "    reply = call_llm(q)",
+    "    cache[key] = reply",
+    "    return reply",
+    "",
+    "print(ask(\"What is paging?\"))",
+    "busy = False  # a minute later the provider is fine again",
+    "print(ask(\"what is paging\"))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "error: busy, try again",
+    "error: busy, try again"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "cache = {}",
+        "busy = True",
+        "",
+        "def call_llm(q):",
+        "    return \"error: busy, try again\" if busy else \"Paging cuts memory into equal pages.\"",
+        "",
+        "def ask(q):",
+        "    key = \" \".join(q.lower().split()).rstrip(\"?.!\")",
+        "    if key in cache:",
+        "        return cache[key]",
+        "    reply = call_llm(q)",
+        "    cache[key] = reply",
+        "    return reply",
+        "",
+        "print(ask(\"What is paging?\"))",
+        "busy = False  # a minute later the provider is fine again",
+        "print(ask(\"what is paging\"))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error: busy, try again",
+        "error: busy, try again"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Cost, caching and logs",
+   "text": "This is cost, caching and logs: price every request, put a cache keyed by the normalised question in front of the LLM (with a time to live for answers that change), and write one log line per request. Read the logs for the numbers that matter: hit rate, error rate, slow requests and the cost per answer. Real apps keep the cache in a shared cache server and send logs to a log service; the ideas are the same.",
+   "program": true,
+   "prompt": [
+    "# the log: one line per request",
+    "rows = [",
+    "    {\"cache\": \"miss\", \"cost\": 0.0119, \"ms\": 640, \"status\": 200},",
+    "    {\"cache\": \"hit\", \"cost\": 0.0, \"ms\": 3, \"status\": 200},",
+    "    {\"cache\": \"miss\", \"cost\": 0.0, \"ms\": 30000, \"status\": 504},",
+    "    {\"cache\": \"hit\", \"cost\": 0.0, \"ms\": 4, \"status\": 200},",
+    "]",
+    "good = [r for r in rows if r[\"status\"] == 200]",
+    "hits = sum(r[\"cache\"] == \"hit\" for r in rows)",
+    "spent = sum(r[\"cost\"] for r in rows)",
+    "print(f\"Hit rate: {hits / len(rows) * 100:.0f}%, errors: {len(rows) - len(good)}\")",
+    "print(f\"Cost per answer: Rs {spent / len(good):.4f}\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Hit rate: 50%, errors: 1",
+    "Cost per answer: Rs 0.0040"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the log: one line per request",
+        "rows = [",
+        "    {\"cache\": \"miss\", \"cost\": 0.0119, \"ms\": 640, \"status\": 200},",
+        "    {\"cache\": \"hit\", \"cost\": 0.0, \"ms\": 3, \"status\": 200},",
+        "    {\"cache\": \"miss\", \"cost\": 0.0, \"ms\": 30000, \"status\": 504},",
+        "    {\"cache\": \"hit\", \"cost\": 0.0, \"ms\": 4, \"status\": 200},",
+        "]",
+        "good = [r for r in rows if r[\"status\"] == 200]",
+        "hits = sum(r[\"cache\"] == \"hit\" for r in rows)",
+        "spent = sum(r[\"cost\"] for r in rows)",
+        "print(f\"Hit rate: {hits / len(rows) * 100:.0f}%, errors: {len(rows) - len(good)}\")",
+        "print(f\"Cost per answer: Rs {spent / len(good):.4f}\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Hit rate: 50%, errors: 1",
+        "Cost per answer: Rs 0.0040"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Cost of a request = in tokens / 1000 x in price + out tokens / 1000 x out price.",
+  "A cache maps a key to a paid answer; check it before every LLM call.",
+  "Normalise the key (lowercase, single spaces, no end punctuation) so the same question typed differently hits.",
+  "Hit rate = hits / all requests. Cache only good answers, and let answers that change expire.",
+  "Write a key=value log line per request; read the log for cost, errors and slow requests."
+ ],
+ "recap": [
+  "Measure the cost of one answer, then multiply by the real number of users.",
+  "A cache makes repeated questions free and fast; a time to live keeps it fresh.",
+  "Logs are what you have tomorrow: write enough to answer what did it cost and what went wrong."
+ ]
+}

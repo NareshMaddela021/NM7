@@ -1,0 +1,468 @@
+{
+ "id": "ge-2-3",
+ "course": "ge",
+ "chapter": 2,
+ "n": 3,
+ "title": "Streaming answers",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student streams an answer with stream=True, prints the pieces as they arrive, skips the final None chunk and keeps the full text for the chat history.",
+ "words": [
+  {
+   "te": "కొద్దికొద్దిగా పంపడం",
+   "en": "streaming",
+   "meaning": "Getting the answer in small pieces as the model makes it, not all at once at the end."
+  },
+  {
+   "te": "ముక్క",
+   "en": "chunk",
+   "meaning": "One small part of a streamed answer; its text is in chunk.choices[0].delta.content."
+  },
+  {
+   "te": "కొత్తగా వచ్చిన భాగం",
+   "en": "delta",
+   "meaning": "The new text in a chunk, added to what came before."
+  },
+  {
+   "te": "ముగింపు కారణం",
+   "en": "finish reason",
+   "meaning": "Why the answer ended, in the last chunk: stop means it finished normally."
+  },
+  {
+   "te": "మొదటి ముక్క వచ్చే సమయం",
+   "en": "time to first token",
+   "meaning": "How long the user waits before the first piece shows; what makes an app feel fast."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The answer comes in pieces",
+   "text": "A long answer can take a few seconds. Without streaming, the user stares at a blank screen and then gets everything at once. With stream=True, client.chat.completions.create (the practice Client() of 2.2, no key needed) gives the answer as chunks, one after another. Each chunk has a small piece of text in chunk.choices[0].delta.content (delta means the new part). Pieces are tokens, so they are often half a word. The last chunk has no text: its content is None.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+    "for chunk in stream:",
+    "    print(repr(chunk.choices[0].delta.content))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "'Dinne'",
+    "'r '",
+    "'is '",
+    "'at '",
+    "'7 '",
+    "'pm.'",
+    "None"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+        "for chunk in stream:",
+        "    print(repr(chunk.choices[0].delta.content))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "'Dinne'",
+        "'r '",
+        "'is '",
+        "'at '",
+        "'7 '",
+        "'pm.'",
+        "None"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Print each piece as it comes",
+   "text": "We print each piece on the same line with end=\"\", and skip the None. flush=True makes a real terminal show the piece at once instead of waiting. A final print() ends the line. On screen the words now appear one after another, like typing.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+    "for chunk in stream:",
+    "    piece = chunk.choices[0].delta.content",
+    "    if piece is not None:",
+    "        print(piece, end=\"\", flush=True)",
+    "print()"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Dinner is at 7 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+        "for chunk in stream:",
+        "    piece = chunk.choices[0].delta.content",
+        "    if piece is not None:",
+        "        print(piece, end=\"\", flush=True)",
+        "print()"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinner is at 7 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Keep the full answer too",
+   "text": "Showing the pieces is not enough. The chat history (2.2) needs the whole answer as an assistant message. So we also add every piece to reply, and after the stream we append reply to messages.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+    "reply = \"\"",
+    "for chunk in stream:",
+    "    piece = chunk.choices[0].delta.content",
+    "    if piece is not None:",
+    "        print(piece, end=\"\", flush=True)",
+    "        reply += piece",
+    "print()",
+    "messages.append({\"role\": \"assistant\", \"content\": reply})",
+    "print(len(reply.split()), \"words saved\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Dinner is at 7 pm.",
+    "5 words saved"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+        "reply = \"\"",
+        "for chunk in stream:",
+        "    piece = chunk.choices[0].delta.content",
+        "    if piece is not None:",
+        "        print(piece, end=\"\", flush=True)",
+        "        reply += piece",
+        "print()",
+        "messages.append({\"role\": \"assistant\", \"content\": reply})",
+        "print(len(reply.split()), \"words saved\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinner is at 7 pm.",
+        "5 words saved"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Forgetting the last chunk",
+   "text": "Ravi left out the if piece is not None check. Read the code and guess the output.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+    "for chunk in stream:",
+    "    piece = chunk.choices[0].delta.content",
+    "    print(piece, end=\"\")",
+    "print()"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Dinner is at 7 pm.None"
+   ],
+   "guess": {
+    "question": "The last chunk's piece is None. What does this program print?",
+    "options": [
+     "Dinner is at 7 pm.",
+     "Dinner is at 7 pm.None",
+     "An error, because None cannot be printed"
+    ],
+    "answer": 1,
+    "explain": "print(None, end=\"\") prints the word None. Joining with reply += None would crash instead. Always skip the None piece."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+        "for chunk in stream:",
+        "    piece = chunk.choices[0].delta.content",
+        "    print(piece, end=\"\")",
+        "print()"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+        "for chunk in stream:",
+        "    piece = chunk.choices[0].delta.content",
+        "    print(piece, end=\"\")",
+        "print()"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinner is at 7 pm.None"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: print(piece)",
+   "text": "Kiran printed each piece with a plain print. Every piece gets its own line, and since pieces are bits of words, the answer is cut into a column of fragments. Use print(piece, end=\"\") and one print() at the end.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+    "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+    "for chunk in stream:",
+    "    piece = chunk.choices[0].delta.content",
+    "    if piece is not None:",
+    "        print(piece)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Dinne",
+    "r ",
+    "is ",
+    "at ",
+    "7 ",
+    "pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = [{\"role\": \"user\", \"content\": \"What time is dinner?\"}]",
+        "stream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)",
+        "for chunk in stream:",
+        "    piece = chunk.choices[0].delta.content",
+        "    if piece is not None:",
+        "        print(piece)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinne",
+        "r ",
+        "is ",
+        "at ",
+        "7 ",
+        "pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Streaming answers",
+   "text": "This is streaming. Ask with stream=True, loop over the chunks, skip the None, print each piece with end=\"\", and keep the joined text for the history. The time to the first piece is what makes an app feel fast. Real OpenAI-style SDKs, Ollama (2.5) and LangChain (Chapter 4) all stream this way; Streamlit (5.3) can show a stream on a web page.",
+   "program": true,
+   "prompt": [
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "messages = []",
+    "while True:",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    messages.append({\"role\": \"user\", \"content\": question})",
+    "    print(\"Bot:\", end=\" \")",
+    "    reply = \"\"",
+    "    for chunk in client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True):",
+    "        piece = chunk.choices[0].delta.content",
+    "        if piece is not None:",
+    "            print(piece, end=\"\", flush=True)",
+    "            reply += piece",
+    "    print()",
+    "    messages.append({\"role\": \"assistant\", \"content\": reply})"
+   ],
+   "newLine": null,
+   "answer": [
+    "Bot: Dinner is at 7 pm.",
+    "Bot: Breakfast is at 7.30 am."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "messages = []",
+        "while True:",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    messages.append({\"role\": \"user\", \"content\": question})",
+        "    print(\"Bot:\", end=\" \")",
+        "    reply = \"\"",
+        "    for chunk in client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True):",
+        "        piece = chunk.choices[0].delta.content",
+        "        if piece is not None:",
+        "            print(piece, end=\"\", flush=True)",
+        "            reply += piece",
+        "    print()",
+        "    messages.append({\"role\": \"assistant\", \"content\": reply})"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is at 7 pm.",
+        "Bot: Breakfast is at 7.30 am."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "stream=True gives chunks one by one; each has a small piece in chunk.choices[0].delta.content.",
+  "Pieces are tokens, often half a word: print them with end=\"\" on one line.",
+  "The last chunk's content is None and its finish_reason is stop: skip it.",
+  "Join the pieces into the full answer and add it to the history as an assistant message.",
+  "break out of the loop to stop a stream early, for previews or a Stop button."
+ ],
+ "recap": [
+  "Streaming changes when the user sees the answer, not what the answer is.",
+  "Show the pieces as they come, and keep the joined text for the history.",
+  "Time to the first piece is what users feel as speed."
+ ]
+}

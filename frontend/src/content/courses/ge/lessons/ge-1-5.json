@@ -1,0 +1,455 @@
+{
+ "id": "ge-1-5",
+ "course": "ge",
+ "chapter": 1,
+ "n": 5,
+ "title": "Picking a model: cost, speed, quality",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student turns a price list into the cost of an answer and a monthly bill, works out answer time from speed, and picks the best model within a budget and a wait limit.",
+ "words": [
+  {
+   "te": "వెయ్యి టోకెన్లకు ధర",
+   "en": "price per 1000 tokens",
+   "meaning": "What an API charges for 1000 tokens; input tokens and output tokens often have different prices."
+  },
+  {
+   "te": "వేగం",
+   "en": "tokens per second",
+   "meaning": "How fast a model writes its answer; time = answer tokens / speed."
+  },
+  {
+   "te": "నాణ్యత స్కోరు",
+   "en": "quality score",
+   "meaning": "A model's mark on a fixed set of test questions, here out of 100; higher is better."
+  },
+  {
+   "te": "నెలవారీ బడ్జెట్",
+   "en": "budget",
+   "meaning": "The most money a project can spend on the model in a month."
+  },
+  {
+   "te": "ఒకటి ఇచ్చి మరొకటి పొందడం",
+   "en": "trade-off",
+   "meaning": "Getting more of one thing (quality) by giving up another (money or speed)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Flight, train or bus",
+   "text": "Priya must get from Vijayawada to Hyderabad. The flight is fastest and dearest, the bus is cheapest and slowest, the train is in between. She picks by her budget and how soon she must arrive. Models are the same. A price list gives three numbers for each model: rupees per 1000 input and output tokens, speed in tokens per second, and a quality score out of 100. No model wins all three.",
+   "program": true,
+   "prompt": [
+    "import csv",
+    "",
+    "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+    "    models = list(csv.DictReader(f))",
+    "",
+    "for row in models:",
+    "    print(row[\"name\"], row[\"price_out\"], row[\"speed\"], row[\"quality\"])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Nila-Mini 0.08 120 62",
+    "Kavya-8B 0.2 90 71",
+    "Hamsa-Fast 0.4 150 74",
+    "Tara-Old 1.6 50 80",
+    "Vani-Chat 1.2 60 84",
+    "Sutra-Pro 4.0 35 92"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "for row in models:",
+        "    print(row[\"name\"], row[\"price_out\"], row[\"speed\"], row[\"quality\"])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Nila-Mini 0.08 120 62",
+        "Kavya-8B 0.2 90 71",
+        "Hamsa-Fast 0.4 150 74",
+        "Tara-Old 1.6 50 80",
+        "Vani-Chat 1.2 60 84",
+        "Sutra-Pro 4.0 35 92"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Cost: tokens times the price",
+   "text": "You pay for tokens (1.3): the prompt's tokens at the input price and the answer's tokens at the output price, both per 1000. A usual chat request is about 500 tokens in and 200 out. One answer costs paise; a college app that answers 20000 questions a month pays 20000 times that.",
+   "program": true,
+   "prompt": [
+    "import csv",
+    "",
+    "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+    "    models = list(csv.DictReader(f))",
+    "",
+    "def cost(row, tokens_in, tokens_out):",
+    "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+    "",
+    "vani = models[4]",
+    "one = cost(vani, 500, 200)",
+    "print(f\"One answer: Rs {one:.4f}\")",
+    "print(f\"20000 answers: Rs {one * 20000:.2f}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "One answer: Rs 0.3900",
+    "20000 answers: Rs 7800.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "def cost(row, tokens_in, tokens_out):",
+        "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+        "",
+        "vani = models[4]",
+        "one = cost(vani, 500, 200)",
+        "print(f\"One answer: Rs {one:.4f}\")",
+        "print(f\"20000 answers: Rs {one * 20000:.2f}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "One answer: Rs 0.3900",
+        "20000 answers: Rs 7800.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Speed: how long the user waits",
+   "text": "Speed is tokens per second, so an answer of 200 tokens takes 200 / speed seconds. Users wait for the whole answer: 2 seconds feels quick, 6 seconds feels slow in a chat. The best model here is also the slowest.",
+   "program": true,
+   "prompt": [
+    "import csv",
+    "",
+    "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+    "    models = list(csv.DictReader(f))",
+    "",
+    "for row in models:",
+    "    seconds = 200 / int(row[\"speed\"])",
+    "    print(f\"{row['name']}: {seconds:.1f} s\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Nila-Mini: 1.7 s",
+    "Kavya-8B: 2.2 s",
+    "Hamsa-Fast: 1.3 s",
+    "Tara-Old: 4.0 s",
+    "Vani-Chat: 3.3 s",
+    "Sutra-Pro: 5.7 s"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "for row in models:",
+        "    seconds = 200 / int(row[\"speed\"])",
+        "    print(f\"{row['name']}: {seconds:.1f} s\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Nila-Mini: 1.7 s",
+        "Kavya-8B: 2.2 s",
+        "Hamsa-Fast: 1.3 s",
+        "Tara-Old: 4.0 s",
+        "Vani-Chat: 3.3 s",
+        "Sutra-Pro: 5.7 s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Good enough, then cheapest",
+   "text": "Ravi's hostel FAQ bot needs a quality of at least 80; more does not help it. The code keeps the models that reach 80 and takes the cheapest of them. Read it and guess the pick.",
+   "program": true,
+   "prompt": [
+    "import csv",
+    "",
+    "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+    "    models = list(csv.DictReader(f))",
+    "",
+    "def cost(row, tokens_in, tokens_out):",
+    "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+    "",
+    "good = [row for row in models if int(row[\"quality\"]) >= 80]",
+    "pick = min(good, key=lambda row: cost(row, 500, 200))",
+    "print(\"Pick:\", pick[\"name\"])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Pick: Vani-Chat"
+   ],
+   "guess": {
+    "question": "Tara-Old (80), Vani-Chat (84) and Sutra-Pro (92) reach 80. Which one is picked?",
+    "options": [
+     "Tara-Old, it just reaches 80",
+     "Vani-Chat",
+     "Sutra-Pro, the best"
+    ],
+    "answer": 1,
+    "explain": "min picks the cheapest of the good ones. Vani-Chat costs Rs 0.39 per answer, less than Tara-Old (0.52) and Sutra-Pro (1.30), and it scores higher than Tara-Old too."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "def cost(row, tokens_in, tokens_out):",
+        "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+        "",
+        "good = [row for row in models if int(row[\"quality\"]) >= 80]",
+        "pick = min(good, key=lambda row: cost(row, 500, 200))",
+        "print(\"Pick:\", pick[\"name\"])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "def cost(row, tokens_in, tokens_out):",
+        "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+        "",
+        "good = [row for row in models if int(row[\"quality\"]) >= 80]",
+        "pick = min(good, key=lambda row: cost(row, 500, 200))",
+        "print(\"Pick:\", pick[\"name\"])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Pick: Vani-Chat"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: always the best model",
+   "text": "Asha picks the model with the highest quality without looking at the bill. At 20000 answers a month Sutra-Pro costs Rs 26000, five times the Rs 5000 budget, and users wait almost 6 seconds. Set the limits first (budget, wait), then pick the best quality inside them.",
+   "program": true,
+   "prompt": [
+    "import csv",
+    "",
+    "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+    "    models = list(csv.DictReader(f))",
+    "",
+    "def cost(row, tokens_in, tokens_out):",
+    "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+    "",
+    "best = max(models, key=lambda row: int(row[\"quality\"]))",
+    "monthly = 20000 * cost(best, 500, 200)",
+    "print(best[\"name\"], f\"Rs {monthly:.2f} per month\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Sutra-Pro Rs 26000.00 per month"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "def cost(row, tokens_in, tokens_out):",
+        "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+        "",
+        "best = max(models, key=lambda row: int(row[\"quality\"]))",
+        "monthly = 20000 * cost(best, 500, 200)",
+        "print(best[\"name\"], f\"Rs {monthly:.2f} per month\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Sutra-Pro Rs 26000.00 per month"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Picking a model: cost, speed, quality",
+   "text": "This is picking a model. Turn the price list into a monthly bill (tokens in and out, price per 1000, requests per month) and a wait time (answer tokens / speed). Keep only the models within the budget and the wait. Then take the best quality among them. When traffic, prompt size or budget changes, run it again: the answer changes too.",
+   "program": true,
+   "prompt": [
+    "import csv",
+    "",
+    "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+    "    models = list(csv.DictReader(f))",
+    "",
+    "def cost(row, tokens_in, tokens_out):",
+    "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+    "",
+    "budget, wait = 5000, 3",
+    "ok = [row for row in models",
+    "      if 20000 * cost(row, 500, 200) <= budget and 200 / int(row[\"speed\"]) <= wait]",
+    "best = max(ok, key=lambda row: int(row[\"quality\"]))",
+    "print(\"Pick:\", best[\"name\"], best[\"quality\"])"
+   ],
+   "newLine": null,
+   "answer": [
+    "Pick: Hamsa-Fast 74"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import csv",
+        "",
+        "with open(\"models.csv\", encoding=\"utf-8\") as f:",
+        "    models = list(csv.DictReader(f))",
+        "",
+        "def cost(row, tokens_in, tokens_out):",
+        "    return tokens_in / 1000 * float(row[\"price_in\"]) + tokens_out / 1000 * float(row[\"price_out\"])",
+        "",
+        "budget, wait = 5000, 3",
+        "ok = [row for row in models",
+        "      if 20000 * cost(row, 500, 200) <= budget and 200 / int(row[\"speed\"]) <= wait]",
+        "best = max(ok, key=lambda row: int(row[\"quality\"]))",
+        "print(\"Pick:\", best[\"name\"], best[\"quality\"])"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Pick: Hamsa-Fast 74"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Cost of a request = input tokens / 1000 x input price + output tokens / 1000 x output price.",
+  "Monthly bill = cost of a request x requests per month; plan it before you build.",
+  "Time for an answer = answer tokens / speed (tokens per second).",
+  "Set the limits first (budget, wait time, lowest quality), then pick the best quality inside them.",
+  "Numbers in a CSV are text: convert with int() or float() before comparing or adding."
+ ],
+ "recap": [
+  "No model is best, fastest and cheapest at once: it is a trade-off.",
+  "Limits first, then quality; re-check when traffic or prompts change."
+ ]
+}

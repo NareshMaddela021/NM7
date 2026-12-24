@@ -1,0 +1,95 @@
+{
+ "lesson": "ge-1-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Price lists give rupees per 1000 tokens, often a lower price for input and a higher one for output.",
+   "Request cost = in / 1000 x price_in + out / 1000 x price_out; monthly = that x requests.",
+   "Answer time = output tokens / tokens per second.",
+   "Pick inside limits: within budget and wait, at least the quality bar, then best quality (or cheapest if the bar is all you need).",
+   "A model that is dearer, slower and weaker than another is never the right pick."
+  ],
+  "syntax": [
+   {
+    "code": "def request_cost(tokens_in, tokens_out, price_in, price_out):\n    return tokens_in / 1000 * price_in + tokens_out / 1000 * price_out\n\nrequest_cost(500, 200, 0.3, 1.2)   # 0.39 rupees",
+    "note": "Prices are per 1000 tokens, so divide the token counts by 1000. Output tokens usually cost more."
+   },
+   {
+    "code": "fast_enough = [m for m in models if 200 / m[\"speed\"] <= 3]\ncheapest = min(fast_enough, key=lambda m: m[\"price_out\"])",
+    "note": "Filter by a hard limit first, then pick with min or max and a key. min and max keep the first item on a tie."
+   },
+   {
+    "code": "rows.sort(key=lambda r: (-r[\"quality\"], r[\"cost\"]))",
+    "note": "Sort by quality, highest first, and by cost on equal quality. A minus sign in the key sorts a number high to low."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Forgetting / 1000 when using a price per 1000 tokens.",
+    "fix": "cost = tokens / 1000 x price; check one answer costs paise, not rupees."
+   },
+   {
+    "mistake": "Picking the highest quality model without checking the bill or the wait.",
+    "fix": "Filter by budget and wait time first, then choose by quality."
+   },
+   {
+    "mistake": "Comparing CSV values as text (\"100\" < \"78\").",
+    "fix": "Convert with int() or float() before comparing."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A model costs Rs 0.4 per 1000 input tokens and Rs 1.6 per 1000 output tokens. What does a request with 1000 input and 500 output tokens cost?",
+   "options": [
+    "Rs 1.20",
+    "Rs 2.00",
+    "Rs 0.80",
+    "Rs 1200"
+   ],
+   "answer": 0,
+   "explain": "1000 / 1000 x 0.4 + 500 / 1000 x 1.6 = 0.4 + 0.8 = Rs 1.20."
+  },
+  {
+   "q": "A model writes 50 tokens per second. How long does a 300-token answer take?",
+   "options": [
+    "0.17 seconds",
+    "15 seconds",
+    "6 seconds"
+   ],
+   "answer": 2,
+   "explain": "Time = tokens / speed = 300 / 50 = 6 seconds: slow for a chat."
+  },
+  {
+   "q": "A hostel FAQ bot needs quality 80 or more. Three models pass: quality 80 at Rs 0.5, 84 at Rs 0.4 and 92 at Rs 1.3 per answer. Which is the sensible pick?",
+   "options": [
+    "The 92 one, because it is the best",
+    "The 80 one, because it just passes",
+    "The 84 one: it passes and is the cheapest",
+    "Any of them, the cost does not matter"
+   ],
+   "answer": 2,
+   "explain": "Among the models that are good enough, the cheapest wins; here it also scores higher than the 80 one."
+  },
+  {
+   "q": "Model A is cheaper, faster and scores higher than model B. What should you do with B?",
+   "options": [
+    "Keep B for quality",
+    "Drop B: A beats it on everything",
+    "Use both and average the answers"
+   ],
+   "answer": 1,
+   "explain": "A model that another model beats on cost, speed and quality is never the right choice."
+  },
+  {
+   "q": "Why does a RAG bot that sends long prompts (many notes) and gets short answers care most about the input price?",
+   "options": [
+    "Most of its tokens are input tokens",
+    "Input tokens are always dearer",
+    "Output tokens are free",
+    "The input price sets the speed"
+   ],
+   "answer": 0,
+   "explain": "The bill is tokens x price on each side. With thousands of input tokens and a short answer, the input side is most of the cost."
+  }
+ ]
+}

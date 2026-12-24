@@ -1,0 +1,431 @@
+{
+ "id": "ge-1-1",
+ "course": "ge",
+ "chapter": 1,
+ "n": 1,
+ "title": "Embeddings in pictures",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student sees text become a list of numbers, measures how close two vectors are, and finds the text closest in meaning to a question.",
+ "words": [
+  {
+   "te": "పదాలను సంఖ్యల జాబితాగా మార్చడం",
+   "en": "embedding",
+   "meaning": "A list of numbers that stands for a piece of text; similar meanings get close lists."
+  },
+  {
+   "te": "సంఖ్యల వరుస",
+   "en": "vector",
+   "meaning": "A list of numbers, like [8, 2] or [0, 1, 2]; one point in space."
+  },
+  {
+   "te": "ఆయామం",
+   "en": "dimension",
+   "meaning": "One position in a vector. A vector of 384 numbers has 384 dimensions."
+  },
+  {
+   "te": "రెండు బిందువుల మధ్య దూరం",
+   "en": "distance",
+   "meaning": "How far apart two vectors are; small distance means similar meaning."
+  },
+  {
+   "te": "అతి దగ్గరి పొరుగు",
+   "en": "nearest neighbour",
+   "meaning": "The stored vector closest to a given vector: the most similar text."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Words on a map",
+   "text": "A computer cannot compare meanings, but it can compare numbers. So we give each word a point on a map. Food words go in one corner, sport words in another, study words in a third. Now similar meaning means close points. Each point is a vector: a list of numbers. Here every vector has 2 numbers, so we can draw it.",
+   "program": true,
+   "prompt": [
+    "words = {\"biryani\": [8, 2], \"idli\": [7, 1], \"cricket\": [1, 8], \"exam\": [9, 9]}",
+    "for word, vector in words.items():",
+    "    print(word, vector)"
+   ],
+   "newLine": 0,
+   "answer": [
+    "biryani [8, 2]",
+    "idli [7, 1]",
+    "cricket [1, 8]",
+    "exam [9, 9]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "words = {\"biryani\": [8, 2], \"idli\": [7, 1], \"cricket\": [1, 8], \"exam\": [9, 9]}",
+        "for word, vector in words.items():",
+        "    print(word, vector)"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "biryani [8, 2]",
+        "idli [7, 1]",
+        "cricket [1, 8]",
+        "exam [9, 9]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A toy embedding: count the topics",
+   "text": "Now a whole sentence. Our toy model has 3 topics: food, sport and study. For any text it counts the topic words, in the same order every time. That list of counts is the text's embedding. A real embedding model learns its numbers from huge amounts of text and gives 384, 768 or 1536 of them, but the idea is the same: text in, a list of numbers out, the same size for every text.",
+   "program": true,
+   "prompt": [
+    "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+    "",
+    "def topic_vector(text):",
+    "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+    "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+    "",
+    "print(topic_vector(\"Mess dinner after the cricket match\"))",
+    "print(topic_vector(\"Exam marks are out.\"))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[2, 2, 0]",
+    "[0, 0, 2]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+        "",
+        "def topic_vector(text):",
+        "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+        "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+        "",
+        "print(topic_vector(\"Mess dinner after the cricket match\"))",
+        "print(topic_vector(\"Exam marks are out.\"))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[2, 2, 0]",
+        "[0, 0, 2]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Close vectors, close meaning",
+   "text": "How close are two vectors? math.dist gives the straight-line distance between two points: 0 means the same place. The two food questions use different words but land at distance 0. The cricket sentence is far away. A keyword search for biryani would never find the first question, but the vectors say they mean almost the same.",
+   "program": true,
+   "prompt": [
+    "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+    "",
+    "def topic_vector(text):",
+    "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+    "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+    "",
+    "import math",
+    "a = topic_vector(\"When is mess dinner?\")",
+    "b = topic_vector(\"Is biryani served at dinner?\")",
+    "c = topic_vector(\"Cricket match today\")",
+    "print(round(math.dist(a, b), 2))",
+    "print(round(math.dist(a, c), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "0.0",
+    "2.83"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+        "",
+        "def topic_vector(text):",
+        "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+        "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+        "",
+        "import math",
+        "a = topic_vector(\"When is mess dinner?\")",
+        "b = topic_vector(\"Is biryani served at dinner?\")",
+        "c = topic_vector(\"Cricket match today\")",
+        "print(round(math.dist(a, b), 2))",
+        "print(round(math.dist(a, c), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.0",
+        "2.83"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which notice is closest?",
+   "text": "Priya asks: When are the exam marks out? There are three notices. The program prints the notice with the smallest distance. Read it and guess.",
+   "program": true,
+   "prompt": [
+    "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+    "",
+    "def topic_vector(text):",
+    "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+    "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+    "",
+    "import math",
+    "notices = [\"Biryani in the mess today.\", \"Cricket match on Sunday.\", \"Exam timetable is out.\"]",
+    "q = topic_vector(\"When are the exam marks out?\")",
+    "print(min(notices, key=lambda n: math.dist(q, topic_vector(n))))"
+   ],
+   "newLine": 9,
+   "guess": {
+    "question": "Which notice does it print?",
+    "options": [
+     "Biryani in the mess today.",
+     "Cricket match on Sunday.",
+     "Exam timetable is out."
+    ],
+    "answer": 2,
+    "explain": "The question's vector is [0, 0, 2] (exam, marks). The exam notice is [0, 0, 1], distance 1. The other two are farther away, so min picks the exam notice."
+   },
+   "answer": [
+    "Exam timetable is out."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+        "",
+        "def topic_vector(text):",
+        "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+        "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+        "",
+        "import math",
+        "notices = [\"Biryani in the mess today.\", \"Cricket match on Sunday.\", \"Exam timetable is out.\"]",
+        "q = topic_vector(\"When are the exam marks out?\")",
+        "print(min(notices, key=lambda n: math.dist(q, topic_vector(n))))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+        "",
+        "def topic_vector(text):",
+        "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+        "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+        "",
+        "import math",
+        "notices = [\"Biryani in the mess today.\", \"Cricket match on Sunday.\", \"Exam timetable is out.\"]",
+        "q = topic_vector(\"When are the exam marks out?\")",
+        "print(min(notices, key=lambda n: math.dist(q, topic_vector(n))))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Exam timetable is out."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: vectors from two different models",
+   "text": "Ravi stored the notices with one model (topics in the order food, sport, study) and embeds questions with another (study, sport, food). Both vectors have 3 numbers, so math.dist runs without an error. But the first number means food in one and study in the other, so the distances are nonsense and the exam question is matched to the biryani notice. Always embed documents and questions with the same model; if you change the model, embed everything again.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "old = {\"food\": [\"biryani\", \"mess\"], \"sport\": [\"cricket\"], \"study\": [\"exam\", \"marks\"]}",
+    "new = {\"study\": [\"exam\", \"marks\"], \"sport\": [\"cricket\"], \"food\": [\"biryani\", \"mess\"]}",
+    "",
+    "def vec(text, topics):",
+    "    words = text.lower().split()",
+    "    return [sum(1 for w in words if w in t) for t in topics.values()]",
+    "",
+    "notices = [\"biryani in the mess\", \"exam timetable\"]",
+    "q = vec(\"exam marks\", new)",
+    "print(min(notices, key=lambda n: math.dist(q, vec(n, old))))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "biryani in the mess"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "old = {\"food\": [\"biryani\", \"mess\"], \"sport\": [\"cricket\"], \"study\": [\"exam\", \"marks\"]}",
+        "new = {\"study\": [\"exam\", \"marks\"], \"sport\": [\"cricket\"], \"food\": [\"biryani\", \"mess\"]}",
+        "",
+        "def vec(text, topics):",
+        "    words = text.lower().split()",
+        "    return [sum(1 for w in words if w in t) for t in topics.values()]",
+        "",
+        "notices = [\"biryani in the mess\", \"exam timetable\"]",
+        "q = vec(\"exam marks\", new)",
+        "print(min(notices, key=lambda n: math.dist(q, vec(n, old))))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "biryani in the mess"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Embedding",
+   "text": "This is an embedding: text turned into a vector, a list of numbers, so that similar meanings get close vectors. Every position (dimension) is one feature. Here you can read each one; in a real model they are learned and not readable, and there are hundreds of them. Search by meaning, RAG and duplicate finders all do this: embed, then compare distances. In 6.1 you will call a real-style embedding function, and in 6.2 learn cosine similarity.",
+   "program": true,
+   "prompt": [
+    "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+    "",
+    "def topic_vector(text):",
+    "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+    "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+    "",
+    "import math",
+    "q = topic_vector(\"Is there biryani for dinner?\")",
+    "for text in [\"Mess dinner at 8 pm.\", \"Cricket match at 4 pm.\", \"Exam marks out.\"]:",
+    "    print(text, round(math.dist(q, topic_vector(text)), 2))"
+   ],
+   "newLine": null,
+   "answer": [
+    "Mess dinner at 8 pm. 0.0",
+    "Cricket match at 4 pm. 2.83",
+    "Exam marks out. 2.83"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "TOPICS = {\"food\": [\"dinner\", \"mess\", \"biryani\"], \"sport\": [\"cricket\", \"match\"], \"study\": [\"exam\", \"marks\"]}",
+        "",
+        "def topic_vector(text):",
+        "    words = [w.strip(\".,?!\") for w in text.lower().split()]",
+        "    return [sum(1 for w in words if w in topic) for topic in TOPICS.values()]",
+        "",
+        "import math",
+        "q = topic_vector(\"Is there biryani for dinner?\")",
+        "for text in [\"Mess dinner at 8 pm.\", \"Cricket match at 4 pm.\", \"Exam marks out.\"]:",
+        "    print(text, round(math.dist(q, topic_vector(text)), 2))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Mess dinner at 8 pm. 0.0",
+        "Cricket match at 4 pm. 2.83",
+        "Exam marks out. 2.83"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An embedding turns text into a vector: a list of numbers of a fixed size.",
+  "Similar meaning means close vectors, even when the texts share no words.",
+  "Each number is one dimension; in a real model there are hundreds and they are learned, not hand-made.",
+  "Distance (math.dist) measures how close two vectors are; the nearest neighbour is the most similar text.",
+  "Compare only vectors from the same model, and embed documents and questions the same way."
+ ],
+ "recap": [
+  "Text in, a list of numbers out: that is an embedding.",
+  "Search by meaning = embed everything, then find the closest vectors.",
+  "Same model for documents and questions, always."
+ ]
+}

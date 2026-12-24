@@ -1,0 +1,393 @@
+{
+ "id": "ge-4-3",
+ "course": "ge",
+ "chapter": 4,
+ "n": 3,
+ "title": "Chains with LCEL",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student joins a template, a model, a parser and own functions into one chain with |, calls it with invoke and batch, and fixes chains whose links do not fit.",
+ "words": [
+  {
+   "te": "గొలుసు",
+   "en": "chain",
+   "meaning": "Pieces joined in a row; the output of each is the input of the next."
+  },
+  {
+   "te": "లాంగ్‌చెయిన్ జోడింపు భాష",
+   "en": "LCEL",
+   "meaning": "LangChain Expression Language: joining pieces with | like prompt | model | parser."
+  },
+  {
+   "te": "పైపు గుర్తు",
+   "en": "pipe",
+   "meaning": "The | sign; between two pieces it means: run the left one, give its output to the right one."
+  },
+  {
+   "te": "కలిసి నడిచే భాగాలు",
+   "en": "RunnableParallel",
+   "meaning": "A dict of pieces that all get the same input; the result is a dict of their outputs."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Pieces joined by a pipe",
+   "text": "In 4.1 you ran the pieces one by one: template, then model, then parser. LCEL joins them with the | sign into one chain. chain.invoke gives the dict to the template, the template's prompt value to the model, the model's AIMessage to the parser, and you get plain text. Real LangChain code looks exactly like this (read only): chain = prompt | ChatOpenAI(...) | StrOutputParser().",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+    "",
+    "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+    "model = FakeChatModel()",
+    "chain = prompt | model | StrOutputParser()",
+    "print(chain.invoke({\"topic\": \"tokens\"}))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Tokens are the small pieces of text an LLM reads and writes, about three quarters of a word each."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+        "model = FakeChatModel()",
+        "chain = prompt | model | StrOutputParser()",
+        "print(chain.invoke({\"topic\": \"tokens\"}))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Tokens are the small pieces of text an LLM reads and writes, about three quarters of a word each."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A chain is a list of steps",
+   "text": "Printing the chain shows its links in order, and chain.steps is the list of them. The chain is itself a piece: it has invoke and batch, so it can be a link of a bigger chain.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+    "",
+    "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+    "model = FakeChatModel()",
+    "chain = prompt | model | StrOutputParser()",
+    "print(chain)",
+    "print(len(chain.steps))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "PromptTemplate | FakeChatModel | StrOutputParser",
+    "3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+        "model = FakeChatModel()",
+        "chain = prompt | model | StrOutputParser()",
+        "print(chain)",
+        "print(len(chain.steps))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PromptTemplate | FakeChatModel | StrOutputParser",
+        "3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Your own function as a link",
+   "text": "A plain function can be a link too: LCEL wraps it as a RunnableLambda, whose invoke calls the function. Here add_count gets the parser's text and adds the word count. Use small functions to clean, reshape or log data between links.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+    "",
+    "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+    "model = FakeChatModel()",
+    "",
+    "def add_count(text):",
+    "    return f\"{text} ({len(text.split())} words)\"",
+    "",
+    "",
+    "chain = prompt | model | StrOutputParser() | add_count",
+    "print(chain.invoke({\"topic\": \"recursion\"}))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Recursion is when a function calls itself on a smaller part of the problem. (14 words)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+        "model = FakeChatModel()",
+        "",
+        "def add_count(text):",
+        "    return f\"{text} ({len(text.split())} words)\"",
+        "",
+        "",
+        "chain = prompt | model | StrOutputParser() | add_count",
+        "print(chain.invoke({\"topic\": \"recursion\"}))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Recursion is when a function calls itself on a smaller part of the problem. (14 words)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A chain without a parser",
+   "text": "This chain stops at the model. Remember what a chat model's invoke gives.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+    "",
+    "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+    "model = FakeChatModel()",
+    "chain = prompt | model",
+    "result = chain.invoke({\"topic\": \"tokens\"})",
+    "print(type(result).__name__)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "AIMessage"
+   ],
+   "guess": {
+    "question": "What type does the chain give?",
+    "options": [
+     "str",
+     "AIMessage",
+     "StringPromptValue"
+    ],
+    "answer": 1,
+    "explain": "A chain gives what its last link gives. The last link is the model, so the result is an AIMessage. Add StrOutputParser() to get text."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+        "model = FakeChatModel()",
+        "chain = prompt | model",
+        "result = chain.invoke({\"topic\": \"tokens\"})",
+        "print(type(result).__name__)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+        "model = FakeChatModel()",
+        "chain = prompt | model",
+        "result = chain.invoke({\"topic\": \"tokens\"})",
+        "print(type(result).__name__)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AIMessage"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: links in the wrong order",
+   "text": "Here the parser comes before the model. The parser gets the template's prompt value, but it can only read an AIMessage or a text, so the chain stops with an error. Each link must take what the link before it gives: template, then model, then parser.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+    "",
+    "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+    "model = FakeChatModel()",
+    "chain = prompt | StrOutputParser() | model",
+    "print(chain.invoke({\"topic\": \"tokens\"}))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Line 6: TypeError: StrOutputParser takes an AIMessage or a text, not a StringPromptValue"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = PromptTemplate.from_template(\"Explain {topic} in one line for a first-year student.\")",
+        "model = FakeChatModel()",
+        "chain = prompt | StrOutputParser() | model",
+        "print(chain.invoke({\"topic\": \"tokens\"}))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 6: TypeError: StrOutputParser takes an AIMessage or a text, not a StringPromptValue"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Chains with LCEL",
+   "text": "This is a chain with LCEL: pieces joined by |, run left to right, called with one invoke (or batch). A function becomes a link, and a dict of links runs them all on the same input (RunnableParallel). The chat template, model and parser chain here is the start of most LangChain apps; in Chapter 7 a retriever joins it to make RAG.",
+   "program": true,
+   "prompt": [
+    "from minichain import ChatPromptTemplate, FakeChatModel, StrOutputParser",
+    "",
+    "prompt = ChatPromptTemplate.from_messages([",
+    "    (\"system\", \"You are the helpdesk of {place}. Answer in one short line.\"),",
+    "    (\"human\", \"{question}\"),",
+    "])",
+    "chain = prompt | FakeChatModel() | StrOutputParser()",
+    "print(chain.invoke({\"place\": \"Krishna Hostel (a made-up hostel)\", \"question\": input()}))"
+   ],
+   "newLine": null,
+   "answer": [
+    "Dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import ChatPromptTemplate, FakeChatModel, StrOutputParser",
+        "",
+        "prompt = ChatPromptTemplate.from_messages([",
+        "    (\"system\", \"You are the helpdesk of {place}. Answer in one short line.\"),",
+        "    (\"human\", \"{question}\"),",
+        "])",
+        "chain = prompt | FakeChatModel() | StrOutputParser()",
+        "print(chain.invoke({\"place\": \"Krishna Hostel (a made-up hostel)\", \"question\": input()}))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "prompt | model | parser joins pieces into one chain; the output of each link is the input of the next.",
+  "A chain is a piece too: invoke, batch, and it can be a link of a bigger chain.",
+  "A function in a chain becomes a RunnableLambda; a dict of links becomes a RunnableParallel.",
+  "The chain's input is what its first link takes (a dict for a template); its output is what its last link gives.",
+  "Links must fit: a parser after the model, a dict before a template."
+ ],
+ "recap": [
+  "One invoke runs the whole line: template, model, parser.",
+  "Add small functions to reshape data between links.",
+  "When a chain breaks, check what each link gives and what the next one takes."
+ ]
+}

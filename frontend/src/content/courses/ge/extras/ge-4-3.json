@@ -1,0 +1,93 @@
+{
+ "lesson": "ge-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "chain = prompt | model | StrOutputParser(); chain.invoke({...}) runs every link in order.",
+   "chain.batch([{...}, {...}]) runs the chain on a list of inputs.",
+   "A function in a chain becomes a RunnableLambda; a dict {\"a\": link, \"b\": link} runs both on the same input and gives a dict.",
+   "A chain can be a link of a bigger chain: summary | to_dict | message.",
+   "The | works because the pieces define __or__ (Python's or operator)."
+  ],
+  "syntax": [
+   {
+    "code": "# Real library, read only (not run here)\nfrom langchain_core.prompts import ChatPromptTemplate\nfrom langchain_core.output_parsers import StrOutputParser\nfrom langchain_openai import ChatOpenAI\n\nprompt = ChatPromptTemplate.from_messages([(\"system\", \"Answer in one line.\"), (\"human\", \"{question}\")])\nchain = prompt | ChatOpenAI(model=\"mini-chat\") | StrOutputParser()\nprint(chain.invoke({\"question\": \"What is LCEL?\"}))",
+    "note": "The same chain with the real library. Swap ChatOpenAI for ChatOllama and nothing else changes."
+   },
+   {
+    "code": "# Read only: the real names of the extra links\nfrom langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough\n\nsetup = RunnableParallel({\"question\": RunnablePassthrough(), \"today\": RunnableLambda(lambda q: \"Monday\")})",
+    "note": "RunnablePassthrough passes the input along unchanged inside a dict; minichain has the same three names."
+   },
+   {
+    "code": "from minichain import PromptTemplate, FakeChatModel, StrOutputParser\n\ntitle = PromptTemplate.from_template(\"Give a 3-word title for: {text}\") | FakeChatModel() | StrOutputParser() | str.upper",
+    "note": "Any one-input function, even a built-in method like str.upper, can be the last link."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "prompt | parser | model: links in the wrong order.",
+    "fix": "Template, then model, then parser: each link takes what the one before gives."
+   },
+   {
+    "mistake": "Passing text from one chain into a template that needs a dict.",
+    "fix": "Put a small function in between: lambda text: {\"summary\": text}."
+   },
+   {
+    "mistake": "A dict step that forgets to pass the question along.",
+    "fix": "The dict step makes a new dict: include \"question\": lambda x: x[\"question\"] (or RunnablePassthrough)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In chain = prompt | model | parser, what does chain.invoke({\"topic\": \"tokens\"}) give?",
+   "options": [
+    "A prompt value",
+    "An AIMessage",
+    "What the parser gives: plain text"
+   ],
+   "answer": 2,
+   "explain": "A chain gives what its last link gives. StrOutputParser gives text."
+  },
+  {
+   "q": "What does LCEL's | do between two pieces a | b?",
+   "options": [
+    "Runs a, then gives its output to b",
+    "Runs a or b, whichever works",
+    "Runs both on the same input"
+   ],
+   "answer": 0,
+   "explain": "| makes a sequence: the output of a is the input of b. A dict of pieces is what runs several on the same input."
+  },
+  {
+   "q": "Why does chain = prompt | parser | model fail?",
+   "options": [
+    "Chains can have only two links",
+    "The parser gets a prompt value, but it reads an AIMessage or a text",
+    "The model must always be first"
+   ],
+   "answer": 1,
+   "explain": "Each link must accept what the link before it gives. The parser belongs after the model."
+  },
+  {
+   "q": "You put a function count_words in a chain: prompt | model | parser | count_words. What happens?",
+   "options": [
+    "An error: only LangChain pieces can be links",
+    "count_words is wrapped as a link and gets the parser's text",
+    "count_words runs before the prompt"
+   ],
+   "answer": 1,
+   "explain": "LCEL wraps a plain function as a RunnableLambda; it gets the output of the link before it."
+  },
+  {
+   "q": "What does RunnableParallel({\"short\": short_chain, \"points\": points_chain}).invoke(x) give?",
+   "options": [
+    "A dict with the keys short and points",
+    "The text of short_chain only",
+    "A list of two AIMessages",
+    "One text with both answers joined"
+   ],
+   "answer": 0,
+   "explain": "Both chains get the same x, and the results come back in a dict under the names you gave."
+  }
+ ]
+}
