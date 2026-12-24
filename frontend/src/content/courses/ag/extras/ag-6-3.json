@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Loop: for line in sys.stdin, json.loads, work out the reply, print(json.dumps(reply)).",
+   "Reply: {\"jsonrpc\": \"2.0\", \"id\": same id, \"result\": ...} or {..., \"error\": {\"code\", \"message\"}}.",
+   "Schema types: str string, int integer, float number, bool boolean; required = no default.",
+   "-32700 not JSON (id null), -32600 not a request, -32601 no such method, -32602 wrong params.",
+   "A notification (no id) never gets a reply, not even an error."
+  ],
+  "syntax": [
+   {
+    "code": "def register(fn):\n    TOOLS[fn.__name__] = fn\n    return fn          # always give the function back",
+    "note": "The heart of @tool: record the function under its name."
+   },
+   {
+    "code": "JSON_TYPES = {str: \"string\", int: \"integer\", float: \"number\", bool: \"boolean\"}\nfor p in params_of(fees):   # [{\"name\": \"course\", \"type\": str, \"required\": True}, ...]\n    print(p[\"name\"], JSON_TYPES.get(p[\"type\"], \"string\"), p[\"required\"])",
+    "note": "From type hints to inputSchema types. Real code reads them with the inspect module."
+   },
+   {
+    "code": "result = {\"content\": [{\"type\": \"text\", \"text\": \"no exam found for Biology\"}], \"isError\": True}\nerror = {\"code\": -32602, \"message\": \"Invalid params: hostel must be boolean\"}",
+    "note": "A tool that failed is a result with isError; arguments that do not fit the schema are an error reply."
+   },
+   {
+    "code": "# read only (not run here): the same server with the MCP SDK (pip install mcp)\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"campus-helpdesk\")\n\n@mcp.tool()\ndef timetable(day: str) -> str:\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    return get_timetable(day)\n\nif __name__ == \"__main__\":\n    mcp.run()   # stdio by default: reads JSON-RPC lines, writes replies",
+    "note": "FastMCP builds the name, description and inputSchema from the function, and handles initialize, tools/list, tools/call and the errors for you."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A decorator that stores the function but does not return it.",
+    "fix": "End it with return fn, or the decorated name becomes None."
+   },
+   {
+    "mistake": "Letting a tool's ValueError crash the server.",
+    "fix": "Catch it and reply with a result whose isError is true."
+   },
+   {
+    "mistake": "Replying to notifications, or using -32602 for an unknown method.",
+    "fix": "No id, no reply; an unknown method is -32601, wrong params are -32602."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A tool is def fees(course: str, hostel: bool = False). What is its inputSchema's required list?",
+   "options": [
+    "[\"course\", \"hostel\"]",
+    "[\"course\"]",
+    "[]",
+    "[\"hostel\"]"
+   ],
+   "answer": 1,
+   "explain": "hostel has a default, so it is optional. Only course must be sent."
+  },
+  {
+   "q": "A message arrives with no id. What does the server send back?",
+   "options": [
+    "An empty result",
+    "Error -32600",
+    "Nothing"
+   ],
+   "answer": 2,
+   "explain": "A message with no id is a notification. Notifications never get a reply."
+  },
+  {
+   "q": "exam_date raises ValueError: no exam found for Biology. What should the server reply?",
+   "options": [
+    "A result with the message as text and isError true",
+    "Error -32601",
+    "Error -32700",
+    "Nothing: let the server stop"
+   ],
+   "answer": 0,
+   "explain": "The call was fine and the tool ran; it just could not help. That is a tool error: a normal result with isError true."
+  },
+  {
+   "q": "What does @mcp.tool() in FastMCP use as the tool's description?",
+   "options": [
+    "The file name",
+    "The function's docstring",
+    "The first argument's name"
+   ],
+   "answer": 1,
+   "explain": "The docstring becomes the description the LLM reads, and the type hints become the inputSchema. Write both with care."
+  },
+  {
+   "q": "A line arrives that is not JSON at all. Which reply is right?",
+   "options": [
+    "Error -32601 with the line's id",
+    "No reply",
+    "Error -32602",
+    "Error -32700 with id null"
+   ],
+   "answer": 3,
+   "explain": "-32700 is the parse error. The server cannot read an id from a broken line, so the id is null."
+  }
+ ]
+}

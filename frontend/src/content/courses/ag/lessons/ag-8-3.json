@@ -1,0 +1,544 @@
+{
+ "id": "ag-8-3",
+ "course": "ag",
+ "chapter": 8,
+ "n": 3,
+ "title": "Cost, time and logs",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student measures each agent step's tokens, cost and time, writes JSON log lines, reads logs to find the slow or costly step, and stops runs that go over a budget.",
+ "words": [
+  {
+   "te": "టోకెన్ల లెక్క",
+   "en": "token usage",
+   "meaning": "How many tokens a call read (in) and wrote (out). You pay for both."
+  },
+  {
+   "te": "ఒక్కో పిలుపు ఖర్చు",
+   "en": "cost per call",
+   "meaning": "Tokens / 1000 x the price per 1000 tokens, for in and for out, in rupees."
+  },
+  {
+   "te": "పట్టిన సమయం",
+   "en": "latency",
+   "meaning": "How long a step took, in milliseconds: the LLM call plus the tool."
+  },
+  {
+   "te": "క్రమబద్ధమైన లాగ్",
+   "en": "structured log",
+   "meaning": "One JSON line per step with the same keys, so a program can read and add it up."
+  },
+  {
+   "te": "ఖర్చు కాపలా",
+   "en": "budget guard",
+   "meaning": "A check on every step that stops the run when the money or time limit is passed."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A bill that lists every call",
+   "text": "Kiran's mobile bill was high. The bill listed every call with its minutes and price, and one long call each night stood out. Agents need the same list. Every LLM call reports its tokens: how many the model read (in) and wrote (out). Prices are per 1000 tokens, and writing costs more than reading. The practice clock (clock.py) shows the time the call took; no real time passes, so every run gives the same numbers.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import clock",
+    "from llm import ask_llm, last_usage, MODEL",
+    "from tools import TOOLS, FUNCTIONS",
+    "from prices import PRICES",
+    "",
+    "reply = ask_llm(\"When is the Maths exam?\", TOOLS, [])",
+    "print(\"Reply:\", reply)",
+    "print(f\"Tokens: in {last_usage['in']}, out {last_usage['out']}\")",
+    "price = PRICES[MODEL]",
+    "cost = last_usage[\"in\"] / 1000 * price[\"in\"] + last_usage[\"out\"] / 1000 * price[\"out\"]",
+    "print(f\"Cost with {MODEL}: Rs {cost:.4f}\")",
+    "print(\"Time so far:\", clock.now(), \"ms\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Reply: {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}",
+    "Tokens: in 121, out 13",
+    "Cost with mini-chat: Rs 0.0260",
+    "Time so far: 760 ms"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import clock",
+        "from llm import ask_llm, last_usage, MODEL",
+        "from tools import TOOLS, FUNCTIONS",
+        "from prices import PRICES",
+        "",
+        "reply = ask_llm(\"When is the Maths exam?\", TOOLS, [])",
+        "print(\"Reply:\", reply)",
+        "print(f\"Tokens: in {last_usage['in']}, out {last_usage['out']}\")",
+        "price = PRICES[MODEL]",
+        "cost = last_usage[\"in\"] / 1000 * price[\"in\"] + last_usage[\"out\"] / 1000 * price[\"out\"]",
+        "print(f\"Cost with {MODEL}: Rs {cost:.4f}\")",
+        "print(\"Time so far:\", clock.now(), \"ms\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Reply: {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}",
+        "Tokens: in 121, out 13",
+        "Cost with mini-chat: Rs 0.0260",
+        "Time so far: 760 ms"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Time each part of a step",
+   "text": "Read the clock before and after each part: start = clock.now(), do it, then clock.now() - start. An LLM call takes 500 ms plus 20 ms for every token it writes. Tools take their own time: here search_notices takes 1500 ms, longer than both LLM calls. Without timing each part, you might blame the model for a slow tool.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import clock",
+    "from llm import ask_llm, last_usage, MODEL",
+    "from tools import TOOLS, FUNCTIONS",
+    "from prices import PRICES",
+    "",
+    "goal = \"When is hostel day?\"",
+    "history = []",
+    "start = clock.now()",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "print(\"LLM call:\", clock.now() - start, \"ms\")",
+    "action = json.loads(reply)",
+    "start = clock.now()",
+    "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "print(action[\"tool\"] + \":\", clock.now() - start, \"ms\")",
+    "history += [{\"role\": \"assistant\", \"content\": reply}, {\"role\": \"tool\", \"content\": observation}]",
+    "start = clock.now()",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "print(\"LLM call:\", clock.now() - start, \"ms\")",
+    "print(\"Total:\", clock.now(), \"ms\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "LLM call: 800 ms",
+    "search_notices: 1500 ms",
+    "LLM call: 720 ms",
+    "Total: 3020 ms"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import clock",
+        "from llm import ask_llm, last_usage, MODEL",
+        "from tools import TOOLS, FUNCTIONS",
+        "from prices import PRICES",
+        "",
+        "goal = \"When is hostel day?\"",
+        "history = []",
+        "start = clock.now()",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "print(\"LLM call:\", clock.now() - start, \"ms\")",
+        "action = json.loads(reply)",
+        "start = clock.now()",
+        "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "print(action[\"tool\"] + \":\", clock.now() - start, \"ms\")",
+        "history += [{\"role\": \"assistant\", \"content\": reply}, {\"role\": \"tool\", \"content\": observation}]",
+        "start = clock.now()",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "print(\"LLM call:\", clock.now() - start, \"ms\")",
+        "print(\"Total:\", clock.now(), \"ms\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "LLM call: 800 ms",
+        "search_notices: 1500 ms",
+        "LLM call: 720 ms",
+        "Total: 3020 ms"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One JSON log line per step",
+   "text": "Printing words like took 760 ms is fine for a person, but a program cannot add them up. A structured log writes each step as one JSON line with the same keys every time: the step, the tool, the times and the tokens. json.dumps makes real JSON (true and null, double quotes), so another program can read the log later.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import clock",
+    "from llm import ask_llm, last_usage, MODEL",
+    "from tools import TOOLS, FUNCTIONS",
+    "from prices import PRICES",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "history = []",
+    "for step in range(1, 6):",
+    "    start = clock.now()",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    action = json.loads(reply)",
+    "    log = {\"step\": step, \"tool\": action.get(\"tool\"), \"llm_ms\": clock.now() - start, \"tool_ms\": 0,",
+    "           \"tokens_in\": last_usage[\"in\"], \"tokens_out\": last_usage[\"out\"]}",
+    "    if \"final\" in action:",
+    "        print(json.dumps(log))",
+    "        break",
+    "    start = clock.now()",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "    log[\"tool_ms\"] = clock.now() - start",
+    "    print(json.dumps(log))",
+    "    history += [{\"role\": \"assistant\", \"content\": reply}, {\"role\": \"tool\", \"content\": observation}]"
+   ],
+   "newLine": 12,
+   "answer": [
+    "{\"step\": 1, \"tool\": \"get_timetable\", \"llm_ms\": 760, \"tool_ms\": 120, \"tokens_in\": 126, \"tokens_out\": 13}",
+    "{\"step\": 2, \"tool\": \"exam_date\", \"llm_ms\": 760, \"tool_ms\": 60, \"tokens_in\": 151, \"tokens_out\": 13}",
+    "{\"step\": 3, \"tool\": null, \"llm_ms\": 840, \"tool_ms\": 0, \"tokens_in\": 169, \"tokens_out\": 17}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import clock",
+        "from llm import ask_llm, last_usage, MODEL",
+        "from tools import TOOLS, FUNCTIONS",
+        "from prices import PRICES",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "history = []",
+        "for step in range(1, 6):",
+        "    start = clock.now()",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    action = json.loads(reply)",
+        "    log = {\"step\": step, \"tool\": action.get(\"tool\"), \"llm_ms\": clock.now() - start, \"tool_ms\": 0,",
+        "           \"tokens_in\": last_usage[\"in\"], \"tokens_out\": last_usage[\"out\"]}",
+        "    if \"final\" in action:",
+        "        print(json.dumps(log))",
+        "        break",
+        "    start = clock.now()",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "    log[\"tool_ms\"] = clock.now() - start",
+        "    print(json.dumps(log))",
+        "    history += [{\"role\": \"assistant\", \"content\": reply}, {\"role\": \"tool\", \"content\": observation}]"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"step\": 1, \"tool\": \"get_timetable\", \"llm_ms\": 760, \"tool_ms\": 120, \"tokens_in\": 126, \"tokens_out\": 13}",
+        "{\"step\": 2, \"tool\": \"exam_date\", \"llm_ms\": 760, \"tool_ms\": 60, \"tokens_in\": 151, \"tokens_out\": 13}",
+        "{\"step\": 3, \"tool\": null, \"llm_ms\": 840, \"tool_ms\": 0, \"tokens_in\": 169, \"tokens_out\": 17}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Read the log: where did the time go?",
+   "text": "This is the log of a run that searched the notices twice, checked an exam date and answered. Each step's time is its LLM time plus its tool time. The program finds the slowest step with max. Read the log lines and guess before you look.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "with open(\"run_log.txt\") as f:",
+    "    rows = [json.loads(line) for line in f.read().splitlines() if line.strip()]",
+    "for r in rows:",
+    "    print(f\"step {r['step']}: {r['tool'] or 'final answer'}, {r['llm_ms'] + r['tool_ms']} ms, Rs {r['cost']}\")",
+    "slow = max(rows, key=lambda r: r[\"llm_ms\"] + r[\"tool_ms\"])",
+    "print(\"Slowest: step\", slow[\"step\"])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "step 1: search_notices, 2260 ms, Rs 0.0288",
+    "step 2: search_notices, 2260 ms, Rs 0.0321",
+    "step 3: exam_date, 820 ms, Rs 0.0342",
+    "step 4: final answer, 1100 ms, Rs 0.0465",
+    "Slowest: step 1"
+   ],
+   "guess": {
+    "question": "Which step does the program say is the slowest?",
+    "options": [
+     "Step 4, the final answer, because the model writes the most",
+     "Step 1, the first search: the searches tie, and max keeps the first",
+     "Step 3, because it failed"
+    ],
+    "answer": 1,
+    "explain": "Each search step takes 760 ms of LLM time plus 1500 ms of search: 2260 ms, more than the final answer's 1100 ms. On a tie, max gives back the first one. The tool, not the model, is where the time goes."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "with open(\"run_log.txt\") as f:",
+        "    rows = [json.loads(line) for line in f.read().splitlines() if line.strip()]",
+        "for r in rows:",
+        "    print(f\"step {r['step']}: {r['tool'] or 'final answer'}, {r['llm_ms'] + r['tool_ms']} ms, Rs {r['cost']}\")",
+        "slow = max(rows, key=lambda r: r[\"llm_ms\"] + r[\"tool_ms\"])",
+        "print(\"Slowest: step\", slow[\"step\"])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "with open(\"run_log.txt\") as f:",
+        "    rows = [json.loads(line) for line in f.read().splitlines() if line.strip()]",
+        "for r in rows:",
+        "    print(f\"step {r['step']}: {r['tool'] or 'final answer'}, {r['llm_ms'] + r['tool_ms']} ms, Rs {r['cost']}\")",
+        "slow = max(rows, key=lambda r: r[\"llm_ms\"] + r[\"tool_ms\"])",
+        "print(\"Slowest: step\", slow[\"step\"])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 1: search_notices, 2260 ms, Rs 0.0288",
+        "step 2: search_notices, 2260 ms, Rs 0.0321",
+        "step 3: exam_date, 820 ms, Rs 0.0342",
+        "step 4: final answer, 1100 ms, Rs 0.0465",
+        "Slowest: step 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting per 1000",
+   "text": "Ravi multiplies the tokens by the price straight away. But the prices are per 1000 tokens, so his cost comes out 1000 times too big: over Rs 25 for one small question. A team that trusts this number might switch off a feature that really costs Rs 0.03. Divide the tokens by 1000 first.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import clock",
+    "from llm import ask_llm, last_usage, MODEL",
+    "from tools import TOOLS, FUNCTIONS",
+    "from prices import PRICES",
+    "",
+    "reply = ask_llm(\"When is the Maths exam?\", TOOLS, [])",
+    "price = PRICES[MODEL]",
+    "cost = last_usage[\"in\"] * price[\"in\"] + last_usage[\"out\"] * price[\"out\"]",
+    "print(f\"Cost of one question: Rs {cost:.4f}\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Cost of one question: Rs 25.9500"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import clock",
+        "from llm import ask_llm, last_usage, MODEL",
+        "from tools import TOOLS, FUNCTIONS",
+        "from prices import PRICES",
+        "",
+        "reply = ask_llm(\"When is the Maths exam?\", TOOLS, [])",
+        "price = PRICES[MODEL]",
+        "cost = last_usage[\"in\"] * price[\"in\"] + last_usage[\"out\"] * price[\"out\"]",
+        "print(f\"Cost of one question: Rs {cost:.4f}\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Cost of one question: Rs 25.9500"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Cost, time and logs",
+   "text": "This is how an agent runs for real users: each step's tokens, rupees and milliseconds, one JSON log line per step, and a budget guard. The LLM here is stuck: it keeps searching. After the third call the run has spent more than Rs 0.08, so it stops before the third search. The log shows the searches took most of the time, and the guard kept a stuck agent from spending more.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import clock",
+    "from llm import ask_llm, last_usage, MODEL",
+    "from tools import TOOLS, FUNCTIONS",
+    "from prices import PRICES",
+    "",
+    "BUDGET = 0.08",
+    "goal = \"Find the exam notice\"",
+    "price = PRICES[MODEL]",
+    "history, spent = [], 0.0",
+    "for step in range(1, 7):",
+    "    start = clock.now()",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    cost = last_usage[\"in\"] / 1000 * price[\"in\"] + last_usage[\"out\"] / 1000 * price[\"out\"]",
+    "    spent += cost",
+    "    action = json.loads(reply)",
+    "    log = {\"step\": step, \"tool\": action.get(\"tool\"), \"llm_ms\": clock.now() - start, \"tool_ms\": 0,",
+    "           \"cost\": round(cost, 4)}",
+    "    if \"final\" in action or spent > BUDGET:",
+    "        print(json.dumps(log))",
+    "        break",
+    "    start = clock.now()",
+    "    try:",
+    "        observation = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    log[\"tool_ms\"] = clock.now() - start",
+    "    print(json.dumps(log))",
+    "    history += [{\"role\": \"assistant\", \"content\": reply}, {\"role\": \"tool\", \"content\": observation}]",
+    "print(f\"Spent Rs {spent:.4f} in {clock.now()} ms:\", \"over budget, stopped\" if spent > BUDGET else \"ok\")"
+   ],
+   "newLine": 18,
+   "answer": [
+    "{\"step\": 1, \"tool\": \"search_notices\", \"llm_ms\": 780, \"tool_ms\": 1500, \"cost\": 0.0264}",
+    "{\"step\": 2, \"tool\": \"search_notices\", \"llm_ms\": 780, \"tool_ms\": 1500, \"cost\": 0.0294}",
+    "{\"step\": 3, \"tool\": \"search_notices\", \"llm_ms\": 780, \"tool_ms\": 0, \"cost\": 0.0324}",
+    "Spent Rs 0.0882 in 5340 ms: over budget, stopped"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import clock",
+        "from llm import ask_llm, last_usage, MODEL",
+        "from tools import TOOLS, FUNCTIONS",
+        "from prices import PRICES",
+        "",
+        "BUDGET = 0.08",
+        "goal = \"Find the exam notice\"",
+        "price = PRICES[MODEL]",
+        "history, spent = [], 0.0",
+        "for step in range(1, 7):",
+        "    start = clock.now()",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    cost = last_usage[\"in\"] / 1000 * price[\"in\"] + last_usage[\"out\"] / 1000 * price[\"out\"]",
+        "    spent += cost",
+        "    action = json.loads(reply)",
+        "    log = {\"step\": step, \"tool\": action.get(\"tool\"), \"llm_ms\": clock.now() - start, \"tool_ms\": 0,",
+        "           \"cost\": round(cost, 4)}",
+        "    if \"final\" in action or spent > BUDGET:",
+        "        print(json.dumps(log))",
+        "        break",
+        "    start = clock.now()",
+        "    try:",
+        "        observation = str(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    log[\"tool_ms\"] = clock.now() - start",
+        "    print(json.dumps(log))",
+        "    history += [{\"role\": \"assistant\", \"content\": reply}, {\"role\": \"tool\", \"content\": observation}]",
+        "print(f\"Spent Rs {spent:.4f} in {clock.now()} ms:\", \"over budget, stopped\" if spent > BUDGET else \"ok\")"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"step\": 1, \"tool\": \"search_notices\", \"llm_ms\": 780, \"tool_ms\": 1500, \"cost\": 0.0264}",
+        "{\"step\": 2, \"tool\": \"search_notices\", \"llm_ms\": 780, \"tool_ms\": 1500, \"cost\": 0.0294}",
+        "{\"step\": 3, \"tool\": \"search_notices\", \"llm_ms\": 780, \"tool_ms\": 0, \"cost\": 0.0324}",
+        "Spent Rs 0.0882 in 5340 ms: over budget, stopped"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Every LLM call reports tokens in and out; cost = tokens / 1000 x the price, in and out priced apart.",
+  "Time each part with clock.now() before and after: the LLM call and the tool separately.",
+  "Write one JSON log line per step with the same keys, so programs can read it later.",
+  "Read logs to find the slowest and costliest steps, and the tools that are slow over many runs.",
+  "A budget guard checks money and time on every step and stops the run before it spends more."
+ ],
+ "recap": [
+  "Measure first: the slow part is often a tool, and the costly part is often a big prompt.",
+  "json.dumps for log lines; print(dict) is not JSON.",
+  "Check the budget inside the loop, or estimate before the call, never only at the end."
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Router: def route(state): return a node name or a label.",
+   "add_conditional_edges(source, route, {\"label\": \"node\", \"done\": END}); a node has one way out.",
+   "Reducers: StateGraph(dict, reducers={\"log\": operator.add}); return {\"log\": [new item]}.",
+   "Agent graph: START to agent; agent to route (tool or done); tools back to agent.",
+   "Keep counts (like calls) in the state, so a router can stop cleanly before the recursion limit."
+  ],
+  "syntax": [
+   {
+    "code": "def route(state):\n    if state[\"amount\"] > 100000:\n        return \"high\"\n    return \"normal\"\n\ngraph.add_conditional_edges(\"fee\", route, {\"high\": \"loan\", \"normal\": \"pay\"})",
+    "note": "The router names a label; the map names the node. Every label it can return must be a key of the map."
+   },
+   {
+    "code": "graph = StateGraph(dict, reducers={\"messages\": operator.add, \"calls\": operator.add})\n# a node returns {\"messages\": [new_message], \"calls\": 1}",
+    "note": "Lists are joined and numbers are added; keys without a reducer are replaced."
+   },
+   {
+    "code": "label = \" Fees.\".strip(\" .\").lower()   # \"fees\"\nnext_node = label if label in (\"fees\", \"exams\") else \"other\"",
+    "note": "Clean an LLM's label and keep a safe default before routing on it."
+   },
+   {
+    "code": "# Real LangGraph, read only (not run here)\nimport operator\nfrom typing import Annotated, TypedDict\nfrom langgraph.graph import StateGraph, START, END\n\nclass State(TypedDict):\n    messages: Annotated[list, operator.add]\n\nbuilder = StateGraph(State)\nbuilder.add_node(\"agent\", call_model)\nbuilder.add_node(\"tools\", run_tools)\nbuilder.add_edge(START, \"agent\")\nbuilder.add_conditional_edges(\"agent\", should_continue, {\"tools\": \"tools\", \"end\": END})\nbuilder.add_edge(\"tools\", \"agent\")\ngraph = builder.compile()",
+    "note": "LangGraph puts the reducer in the state's type with Annotated. minigraph passes it as reducers=. The wiring is the same."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A list key (messages, log) with no reducer.",
+    "fix": "Add reducers={key: operator.add}, or each node's list replaces the last."
+   },
+   {
+    "mistake": "A router that returns a name that is not in the map.",
+    "fix": "Return only the map's keys; keep a default label for anything unexpected."
+   },
+   {
+    "mistake": "A loop with no state change the router can see.",
+    "fix": "Count steps or shrink a todo list in the state, so the router can say done."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a router function return?",
+   "options": [
+    "The next node's name, or a label that the map turns into a node",
+    "A dict of updates to the state",
+    "True or False"
+   ],
+   "answer": 0,
+   "explain": "A router only chooses. Nodes do the work and return updates."
+  },
+  {
+   "q": "Two nodes return {\"log\": [\"a\"]} and {\"log\": [\"b\"]}, with reducers={\"log\": operator.add}. What is the final log (starting from [])?",
+   "options": [
+    "[\"b\"]",
+    "[\"a\"]",
+    "[\"a\", \"b\"]",
+    "An error"
+   ],
+   "answer": 2,
+   "explain": "operator.add joins the lists in the order the nodes ran."
+  },
+  {
+   "q": "In the agent graph, what makes the loop stop?",
+   "options": [
+    "The tools node returns END",
+    "The router after agent says done when the reply is a final answer",
+    "The history gets too long"
+   ],
+   "answer": 1,
+   "explain": "tools always goes back to agent; only the router can send the run to END."
+  },
+  {
+   "q": "The LLM says \"Exams.\" and the map's keys are exams, fees and other. What should the router do?",
+   "options": [
+    "Return \"Exams.\" as it is",
+    "Raise an error so a person can look",
+    "Ask the LLM again until it says exams",
+    "Clean it to exams, and send anything unknown to other"
+   ],
+   "answer": 3,
+   "explain": "LLM text varies. Clean it and fall back to a safe branch."
+  },
+  {
+   "q": "Why keep a calls count in the state when the recursion limit already stops loops?",
+   "options": [
+    "The recursion limit does not work with cycles",
+    "A router can check the count and end with a clear message, instead of crashing with GraphRecursionError",
+    "LangGraph needs it to compile"
+   ],
+   "answer": 1,
+   "explain": "The budget is a normal branch with a friendly answer. The recursion limit is only a last safety net."
+  }
+ ]
+}

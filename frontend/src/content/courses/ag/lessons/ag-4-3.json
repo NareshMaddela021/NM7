@@ -1,0 +1,539 @@
+{
+ "id": "ag-4-3",
+ "course": "ag",
+ "chapter": 4,
+ "n": 3,
+ "title": "Remembering the user",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student keeps a profile per user (preferences and past goals) in a file, uses it in the prompt, never saves secrets, and lets the user see and delete it.",
+ "words": [
+  {
+   "te": "వినియోగదారుడి వివరాల పత్రం",
+   "en": "user profile",
+   "meaning": "A small record of one user: their preferences and past goals, saved between chats."
+  },
+  {
+   "te": "ఇష్టాలు",
+   "en": "preferences",
+   "meaning": "What a user likes or wants, like language: Telugu or reminders: morning."
+  },
+  {
+   "te": "రహస్య సమాచారం",
+   "en": "sensitive data",
+   "meaning": "Passwords, OTPs, PINs, Aadhaar and phone numbers: never saved in memory."
+  },
+  {
+   "te": "నన్ను మర్చిపో",
+   "en": "forget me",
+   "meaning": "A user's request to delete everything saved about them; the file itself is removed."
+  },
+  {
+   "te": "ఒక్కొక్కరికి వేరు జ్ఞాపకం",
+   "en": "per-user memory",
+   "meaning": "Memory kept apart for each user, so one person's data never reaches another."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A card for each student",
+   "text": "The canteen uncle remembers that Ravi is vegetarian; Ravi never has to say it again. An agent can do the same with a small profile per user: their preferences and past goals, in a file named after them. load(name) reads profile_asha.json if it is there, else gives an empty profile. Asha has a card; Kiran is new.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import os",
+    "",
+    "def load(name):",
+    "    path = f\"profile_{name.lower()}.json\"",
+    "    if os.path.exists(path):",
+    "        with open(path, encoding=\"utf-8\") as f:",
+    "            return json.load(f)",
+    "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+    "",
+    "profile = load(\"Asha\")",
+    "print(profile)",
+    "print(load(\"Kiran\"))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "{'name': 'Asha', 'preferences': {'language': 'Telugu', 'course': 'BTech'}, 'goals': ['Clear the Maths exam', 'Learn Python lists']}",
+    "{'name': 'Kiran', 'preferences': {}, 'goals': []}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import os",
+        "",
+        "def load(name):",
+        "    path = f\"profile_{name.lower()}.json\"",
+        "    if os.path.exists(path):",
+        "        with open(path, encoding=\"utf-8\") as f:",
+        "            return json.load(f)",
+        "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+        "",
+        "profile = load(\"Asha\")",
+        "print(profile)",
+        "print(load(\"Kiran\"))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'name': 'Asha', 'preferences': {'language': 'Telugu', 'course': 'BTech'}, 'goals': ['Clear the Maths exam', 'Learn Python lists']}",
+        "{'name': 'Kiran', 'preferences': {}, 'goals': []}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Load, change one thing, save",
+   "text": "Asha says she wants reminders in the morning. The program loads her profile, sets one preference and saves the whole profile back with json.dump. Reading the file again shows the new key next to everything she told the agent before.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import os",
+    "",
+    "def load(name):",
+    "    path = f\"profile_{name.lower()}.json\"",
+    "    if os.path.exists(path):",
+    "        with open(path, encoding=\"utf-8\") as f:",
+    "            return json.load(f)",
+    "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+    "",
+    "def save(profile):",
+    "    with open(f\"profile_{profile['name'].lower()}.json\", \"w\", encoding=\"utf-8\") as f:",
+    "        json.dump(profile, f)",
+    "",
+    "profile = load(\"Asha\")",
+    "profile[\"preferences\"][\"reminders\"] = \"morning\"",
+    "save(profile)",
+    "with open(\"profile_asha.json\", encoding=\"utf-8\") as f:",
+    "    print(f.read())"
+   ],
+   "newLine": 15,
+   "answer": [
+    "{\"name\": \"Asha\", \"preferences\": {\"language\": \"Telugu\", \"course\": \"BTech\", \"reminders\": \"morning\"}, \"goals\": [\"Clear the Maths exam\", \"Learn Python lists\"]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import os",
+        "",
+        "def load(name):",
+        "    path = f\"profile_{name.lower()}.json\"",
+        "    if os.path.exists(path):",
+        "        with open(path, encoding=\"utf-8\") as f:",
+        "            return json.load(f)",
+        "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+        "",
+        "def save(profile):",
+        "    with open(f\"profile_{profile['name'].lower()}.json\", \"w\", encoding=\"utf-8\") as f:",
+        "        json.dump(profile, f)",
+        "",
+        "profile = load(\"Asha\")",
+        "profile[\"preferences\"][\"reminders\"] = \"morning\"",
+        "save(profile)",
+        "with open(\"profile_asha.json\", encoding=\"utf-8\") as f:",
+        "    print(f.read())"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"name\": \"Asha\", \"preferences\": {\"language\": \"Telugu\", \"course\": \"BTech\", \"reminders\": \"morning\"}, \"goals\": [\"Clear the Maths exam\", \"Learn Python lists\"]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Use the profile in the prompt",
+   "text": "A profile is useful only when the model sees it. The program turns the preferences into one short line and adds it to the request. Asha's profile says Telugu, so the practice LLM explains lists with Telugu words. Without the line, it would give a general answer.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "import os",
+    "",
+    "def load(name):",
+    "    path = f\"profile_{name.lower()}.json\"",
+    "    if os.path.exists(path):",
+    "        with open(path, encoding=\"utf-8\") as f:",
+    "            return json.load(f)",
+    "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+    "",
+    "profile = load(\"Asha\")",
+    "facts = \"; \".join(f\"{k}: {v}\" for k, v in profile[\"preferences\"].items())",
+    "prompt = \"Explain lists to me. About the user: \" + facts",
+    "print(\"Prompt:\", prompt)",
+    "print(json.loads(ask_llm(prompt, [], []))[\"final\"])"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Prompt: Explain lists to me. About the user: language: Telugu; course: BTech",
+    "Lists ni Telugu lo cheptanu: oka list lo chala values untayi."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "import os",
+        "",
+        "def load(name):",
+        "    path = f\"profile_{name.lower()}.json\"",
+        "    if os.path.exists(path):",
+        "        with open(path, encoding=\"utf-8\") as f:",
+        "            return json.load(f)",
+        "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+        "",
+        "profile = load(\"Asha\")",
+        "facts = \"; \".join(f\"{k}: {v}\" for k, v in profile[\"preferences\"].items())",
+        "prompt = \"Explain lists to me. About the user: \" + facts",
+        "print(\"Prompt:\", prompt)",
+        "print(json.loads(ask_llm(prompt, [], []))[\"final\"])"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Prompt: Explain lists to me. About the user: language: Telugu; course: BTech",
+        "Lists ni Telugu lo cheptanu: oka list lo chala values untayi."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What must never be saved?",
+   "text": "Some things must never go into memory: passwords, OTPs, PINs, Aadhaar numbers and phone numbers. A profile is stored and sent to the model again and again, so a saved secret can leak many times. is_secret checks the key for words like password and the value for 10 or more digits in a row. Guess which of the four wanted saves are refused.",
+   "program": true,
+   "prompt": [
+    "import re",
+    "",
+    "NEVER = [\"password\", \"otp\", \"pin\", \"aadhaar\"]",
+    "",
+    "def is_secret(key, value):",
+    "    low = key.lower()",
+    "    return any(word in low for word in NEVER) or re.search(r\"[0-9]{10,}\", value) is not None",
+    "",
+    "wanted = [(\"language\", \"Telugu\"), (\"hostel_wifi_password\", \"asha@123\"), (\"parent_contact\", \"9000000006\"), (\"hobby\", \"chess\")]",
+    "for key, value in wanted:",
+    "    print(\"Refused\" if is_secret(key, value) else \"Saved\", key)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Saved language",
+    "Refused hostel_wifi_password",
+    "Refused parent_contact",
+    "Saved hobby"
+   ],
+   "guess": {
+    "question": "Which saves does is_secret refuse?",
+    "options": [
+     "Only hostel_wifi_password",
+     "hostel_wifi_password and parent_contact",
+     "All four, to be safe"
+    ],
+    "answer": 1,
+    "explain": "password is inside hostel_wifi_password, and 9000000006 has 10 digits in a row. language and hobby are normal preferences."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "NEVER = [\"password\", \"otp\", \"pin\", \"aadhaar\"]",
+        "",
+        "def is_secret(key, value):",
+        "    low = key.lower()",
+        "    return any(word in low for word in NEVER) or re.search(r\"[0-9]{10,}\", value) is not None",
+        "",
+        "wanted = [(\"language\", \"Telugu\"), (\"hostel_wifi_password\", \"asha@123\"), (\"parent_contact\", \"9000000006\"), (\"hobby\", \"chess\")]",
+        "for key, value in wanted:",
+        "    print(\"Refused\" if is_secret(key, value) else \"Saved\", key)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import re",
+        "",
+        "NEVER = [\"password\", \"otp\", \"pin\", \"aadhaar\"]",
+        "",
+        "def is_secret(key, value):",
+        "    low = key.lower()",
+        "    return any(word in low for word in NEVER) or re.search(r\"[0-9]{10,}\", value) is not None",
+        "",
+        "wanted = [(\"language\", \"Telugu\"), (\"hostel_wifi_password\", \"asha@123\"), (\"parent_contact\", \"9000000006\"), (\"hobby\", \"chess\")]",
+        "for key, value in wanted:",
+        "    print(\"Refused\" if is_secret(key, value) else \"Saved\", key)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Saved language",
+        "Refused hostel_wifi_password",
+        "Refused parent_contact",
+        "Saved hobby"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forget me that does not forget",
+   "text": "Asha says forget me. This program empties her profile and saves it. But the file is still there, with her name in it, and her data could come back from an old copy. Forget me must delete the file itself with os.remove, and the user should be able to check it is gone.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import os",
+    "",
+    "def load(name):",
+    "    path = f\"profile_{name.lower()}.json\"",
+    "    if os.path.exists(path):",
+    "        with open(path, encoding=\"utf-8\") as f:",
+    "            return json.load(f)",
+    "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+    "",
+    "def save(profile):",
+    "    with open(f\"profile_{profile['name'].lower()}.json\", \"w\", encoding=\"utf-8\") as f:",
+    "        json.dump(profile, f)",
+    "",
+    "# Asha says: forget me",
+    "profile = {\"name\": \"Asha\", \"preferences\": {}, \"goals\": []}",
+    "save(profile)",
+    "print(\"File exists:\", os.path.exists(\"profile_asha.json\"))",
+    "print(\"Next chat:\", load(\"Asha\"))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "File exists: True",
+    "Next chat: {'name': 'Asha', 'preferences': {}, 'goals': []}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import os",
+        "",
+        "def load(name):",
+        "    path = f\"profile_{name.lower()}.json\"",
+        "    if os.path.exists(path):",
+        "        with open(path, encoding=\"utf-8\") as f:",
+        "            return json.load(f)",
+        "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+        "",
+        "def save(profile):",
+        "    with open(f\"profile_{profile['name'].lower()}.json\", \"w\", encoding=\"utf-8\") as f:",
+        "        json.dump(profile, f)",
+        "",
+        "# Asha says: forget me",
+        "profile = {\"name\": \"Asha\", \"preferences\": {}, \"goals\": []}",
+        "save(profile)",
+        "print(\"File exists:\", os.path.exists(\"profile_asha.json\"))",
+        "print(\"Next chat:\", load(\"Asha\"))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "File exists: True",
+        "Next chat: {'name': 'Asha', 'preferences': {}, 'goals': []}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Remembering the user",
+   "text": "This is remembering the user: a small profile per person, loaded at the start, put into the prompt, updated with what they want (past goals here, the last 3), and saved. Secrets are never saved, and forget me really deletes. Real assistants with a memory feature work this way, with a database in place of one file per user.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import os",
+    "from llm import ask_llm",
+    "def load(name):",
+    "    path = f\"profile_{name.lower()}.json\"",
+    "    if os.path.exists(path):",
+    "        with open(path, encoding=\"utf-8\") as f:",
+    "            return json.load(f)",
+    "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+    "",
+    "def save(profile):",
+    "    with open(f\"profile_{profile['name'].lower()}.json\", \"w\", encoding=\"utf-8\") as f:",
+    "        json.dump(profile, f)",
+    "",
+    "name = input()",
+    "goal = input()",
+    "path = f\"profile_{name.lower()}.json\"",
+    "profile = load(name)",
+    "if goal == \"forget me\":",
+    "    if os.path.exists(path):",
+    "        os.remove(path)",
+    "    print(\"Deleted\", path)",
+    "else:",
+    "    facts = \"; \".join(f\"{k}: {v}\" for k, v in profile[\"preferences\"].items())",
+    "    prompt = goal + \" About the user: \" + facts if facts else goal",
+    "    print(\"Answer:\", json.loads(ask_llm(prompt, [], []))[\"final\"])",
+    "    profile[\"goals\"] = ([x for x in profile[\"goals\"] if x.lower() != goal.lower()] + [goal])[-3:]",
+    "    save(profile)",
+    "    print(\"Goals:\", \" | \".join(profile[\"goals\"]))"
+   ],
+   "newLine": 24,
+   "answer": [
+    "Answer: Revise loops in Telugu: modalu for loop tho.",
+    "Goals: Clear the Maths exam | Learn Python lists | Revise loops for the Python lab"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import os",
+        "from llm import ask_llm",
+        "def load(name):",
+        "    path = f\"profile_{name.lower()}.json\"",
+        "    if os.path.exists(path):",
+        "        with open(path, encoding=\"utf-8\") as f:",
+        "            return json.load(f)",
+        "    return {\"name\": name, \"preferences\": {}, \"goals\": []}",
+        "",
+        "def save(profile):",
+        "    with open(f\"profile_{profile['name'].lower()}.json\", \"w\", encoding=\"utf-8\") as f:",
+        "        json.dump(profile, f)",
+        "",
+        "name = input()",
+        "goal = input()",
+        "path = f\"profile_{name.lower()}.json\"",
+        "profile = load(name)",
+        "if goal == \"forget me\":",
+        "    if os.path.exists(path):",
+        "        os.remove(path)",
+        "    print(\"Deleted\", path)",
+        "else:",
+        "    facts = \"; \".join(f\"{k}: {v}\" for k, v in profile[\"preferences\"].items())",
+        "    prompt = goal + \" About the user: \" + facts if facts else goal",
+        "    print(\"Answer:\", json.loads(ask_llm(prompt, [], []))[\"final\"])",
+        "    profile[\"goals\"] = ([x for x in profile[\"goals\"] if x.lower() != goal.lower()] + [goal])[-3:]",
+        "    save(profile)",
+        "    print(\"Goals:\", \" | \".join(profile[\"goals\"]))"
+       ],
+       "cur": 24
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: Revise loops in Telugu: modalu for loop tho.",
+        "Goals: Clear the Maths exam | Learn Python lists | Revise loops for the Python lab"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Keep one small profile per user (preferences and past goals) in a file named after them, in lowercase.",
+  "Load it at the start, put a short line of it into the prompt, and save it after a change.",
+  "Change one key at a time; never overwrite the whole profile with just the new fact.",
+  "Never save secrets: passwords, OTPs, PINs, Aadhaar and phone numbers. Your code checks, not the model.",
+  "Let users see what is saved, delete one fact, or delete everything (remove the file)."
+ ],
+ "recap": [
+  "Load, use in the prompt, update, save.",
+  "Secrets never go into memory.",
+  "Show my profile and forget me are features, not extras."
+ ]
+}

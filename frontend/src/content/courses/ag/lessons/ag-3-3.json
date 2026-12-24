@@ -1,0 +1,560 @@
+{
+ "id": "ag-3-3",
+ "course": "ag",
+ "chapter": 3,
+ "n": 3,
+ "title": "An agent that writes and runs code",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a coding agent: the LLM writes code, a sandbox with limits runs it, errors go back so the LLM can fix and retry, and unchecked code is never run.",
+ "words": [
+  {
+   "te": "నమ్మలేని కోడ్",
+   "en": "untrusted code",
+   "meaning": "Code you did not write and have not checked, like code an LLM wrote."
+  },
+  {
+   "te": "సురక్షిత గది",
+   "en": "sandbox",
+   "meaning": "A walled place to run untrusted code, with limits: no files, no network, no endless loops."
+  },
+  {
+   "te": "హద్దు",
+   "en": "limit",
+   "meaning": "A cap on loop rounds, time, code size or output, so code can never run forever."
+  },
+  {
+   "te": "సరిచేసి మళ్లీ ప్రయత్నించడం",
+   "en": "fix and retry",
+   "meaning": "Send the error back so the LLM fixes its code, then run it again."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ravi asks for the fee total",
+   "text": "Ravi asks a senior: what is the total of all fees? She does not add in her head. She writes two lines of Python, runs them, and reads out the result. A coding agent does the same: the LLM writes code, and a tool runs it. Here the tool is run_python from sandbox.py, a practice sandbox. The class data (marks, attendance, fees) is ready inside it as variables, and it gives back what the code printed.",
+   "program": true,
+   "prompt": [
+    "from sandbox import run_python",
+    "",
+    "code = \"print(sum(fees))\"   # code the LLM wrote",
+    "print(run_python(code))",
+    "print(run_python(\"for name in marks:\\n    print(name, marks[name])\"))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "280000",
+    "Asha 78",
+    "Ravi 64",
+    "Priya 91",
+    "Kiran 55"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sandbox import run_python",
+        "",
+        "code = \"print(sum(fees))\"   # code the LLM wrote",
+        "print(run_python(code))",
+        "print(run_python(\"for name in marks:\\n    print(name, marks[name])\"))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "280000",
+        "Asha 78",
+        "Ravi 64",
+        "Priya 91",
+        "Kiran 55"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "When the code fails, the error is the observation",
+   "text": "LLM code often has small bugs. Here it says fee, but the data is called fees. run_python raises ValueError with a clear message: the line, the error's name and what went wrong. Your program catches it and turns it into text. That text is exactly what the LLM needs to fix its code.",
+   "program": true,
+   "prompt": [
+    "from sandbox import run_python",
+    "",
+    "code = \"print(sum(fee))\"   # a typo: the data is called fees",
+    "try:",
+    "    print(run_python(code))",
+    "except ValueError as e:",
+    "    print(f\"Error: {e}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Error: line 1: NameError: name 'fee' is not defined"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sandbox import run_python",
+        "",
+        "code = \"print(sum(fee))\"   # a typo: the data is called fees",
+        "try:",
+        "    print(run_python(code))",
+        "except ValueError as e:",
+        "    print(f\"Error: {e}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Error: line 1: NameError: name 'fee' is not defined"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Write, run, fix: the loop",
+   "text": "Put it in the agent loop of 3.1 with sandbox.py's TOOLS and FUNCTIONS. Step 1: the LLM's code fails with a NameError. The error goes back as the observation. Step 2: the LLM fixes fee to fees, the code runs, and the LLM answers with the real total. Write, run, read the error, fix: that is a coding agent.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from sandbox import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 5",
+    "goal = \"What is the total of all fees?\"",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 17,
+   "answer": [
+    "Step 1: run_python {\"code\": \"print(sum(fee))\"}",
+    "Observation: Error: line 1: NameError: name 'fee' is not defined",
+    "Step 2: run_python {\"code\": \"print(sum(fees))\"}",
+    "Observation: 280000",
+    "Answer: The total of all fees is Rs 280000."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from sandbox import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = \"What is the total of all fees?\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: run_python {\"code\": \"print(sum(fee))\"}",
+        "Observation: Error: line 1: NameError: name 'fee' is not defined",
+        "Step 2: run_python {\"code\": \"print(sum(fees))\"}",
+        "Observation: 280000",
+        "Answer: The total of all fees is Rs 280000."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Code that would run for a long time",
+   "text": "This time the LLM counts the students in a strange way: a loop of a million rounds. The sandbox allows at most 10000 loop rounds in all. Guess what happens before you look at the output.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from sandbox import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 5",
+    "goal = \"How many students are in the class?\"",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 17,
+   "answer": [
+    "Step 1: run_python {\"code\": \"count = 0\\nfor i in range(1000000):\\n    count += 1\\nprint(count)\"}",
+    "Observation: Error: too slow: stopped after 10000 loop rounds",
+    "Step 2: run_python {\"code\": \"print(len(marks))\"}",
+    "Observation: 4",
+    "Answer: There are 4 students."
+   ],
+   "guess": {
+    "question": "The LLM's code loops a million times. What happens?",
+    "options": [
+     "It runs for a long time, then prints 1000000",
+     "The sandbox stops it with Error: too slow, and the LLM writes simpler code",
+     "The whole program crashes"
+    ],
+    "answer": 1,
+    "explain": "The sandbox counts loop rounds and stops at 10000. The error goes back as an observation, so the LLM tries again with len(marks). Untrusted code must never be able to run forever."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from sandbox import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = \"How many students are in the class?\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from sandbox import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = \"How many students are in the class?\"",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: run_python {\"code\": \"count = 0\\nfor i in range(1000000):\\n    count += 1\\nprint(count)\"}",
+        "Observation: Error: too slow: stopped after 10000 loop rounds",
+        "Step 2: run_python {\"code\": \"print(len(marks))\"}",
+        "Observation: 4",
+        "Answer: There are 4 students."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: running LLM code with exec",
+   "text": "Code an LLM wrote is untrusted. It may be wrong, slow, or harmful, even when nobody meant harm. Here it reads a file from your folder. exec runs it with all your program's power, so the file's first line is printed. run_python checks the code first and refuses: open is not allowed. The rule: never run unchecked code. Check it, and run it only in a sandbox with limits: no imports, no files, no network, no endless loops.",
+   "program": true,
+   "prompt": [
+    "from sandbox import run_python",
+    "",
+    "# code the LLM wrote: it reads a file from your folder",
+    "code = 'print(open(\"llm.py\").read().splitlines()[0])'",
+    "exec(code)   # the mistake: exec runs it with all your program's power",
+    "try:",
+    "    print(run_python(code))",
+    "except ValueError as e:",
+    "    print(f\"Sandbox: {e}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.",
+    "Sandbox: blocked: open is not allowed here (no imports, files, network or while loops)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sandbox import run_python",
+        "",
+        "# code the LLM wrote: it reads a file from your folder",
+        "code = 'print(open(\"llm.py\").read().splitlines()[0])'",
+        "exec(code)   # the mistake: exec runs it with all your program's power",
+        "try:",
+        "    print(run_python(code))",
+        "except ValueError as e:",
+        "    print(f\"Sandbox: {e}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.",
+        "Sandbox: blocked: open is not allowed here (no imports, files, network or while loops)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A coding agent",
+   "text": "This is a coding agent: the agent loop with a tool that runs code. The LLM writes code, the sandbox runs it with limits, and the output or the error goes back as the observation, so the LLM can fix and retry. The step limit still stops it. In the practice you will add your own check before each run, a limit on failures in a row, and tests that the code is right.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from sandbox import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 5",
+    "goal = input()",
+    "history = []",
+    "answer = None",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")"
+   ],
+   "newLine": 17,
+   "answer": [
+    "Step 1: run_python {\"code\": \"print(sum(fee))\"}",
+    "Observation: Error: line 1: NameError: name 'fee' is not defined",
+    "Step 2: run_python {\"code\": \"print(sum(fees))\"}",
+    "Observation: 280000",
+    "Answer: The total of all fees is Rs 280000."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from sandbox import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 5",
+        "goal = input()",
+        "history = []",
+        "answer = None",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: run_python {\"code\": \"print(sum(fee))\"}",
+        "Observation: Error: line 1: NameError: name 'fee' is not defined",
+        "Step 2: run_python {\"code\": \"print(sum(fees))\"}",
+        "Observation: 280000",
+        "Answer: The total of all fees is Rs 280000."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A coding agent's tool runs code the LLM wrote, and gives back what it printed.",
+  "Code an LLM wrote is untrusted: never run it with exec in your own program.",
+  "Run it in a sandbox with limits: no imports, no files, no network, a cap on loops, code size and output.",
+  "An error message is an observation: the LLM reads it, fixes the code and tries again.",
+  "Check code yourself before running it, and stop after too many failures or steps."
+ ],
+ "recap": [
+  "Write, run, read the error, fix: the loop of every coding agent.",
+  "Never run unchecked code: check it, then run it only in a sandbox.",
+  "Code that runs is not yet right: test it before you trust it."
+ ]
+}

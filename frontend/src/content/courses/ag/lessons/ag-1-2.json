@@ -1,0 +1,413 @@
+{
+ "id": "ag-1-2",
+ "course": "ag",
+ "chapter": 1,
+ "n": 2,
+ "title": "Writing good tool descriptions",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student writes tool names and descriptions (what it does, args with examples, when not to use it), builds the tool list from docstrings, and checks that the LLM picks the right tool.",
+ "words": [
+  {
+   "te": "టూల్ వివరణ",
+   "en": "tool description",
+   "meaning": "The text that tells the LLM what a tool does, its args and when not to use it."
+  },
+  {
+   "te": "ఫంక్షన్ పైన రాసిన వివరణ",
+   "en": "docstring",
+   "meaning": "The text in triple quotes at the top of a function; f.__doc__ gives it."
+  },
+  {
+   "te": "ఉదాహరణ విలువ",
+   "en": "example value",
+   "meaning": "A sample value for an argument, like Maths for subject, so the LLM writes it the same way."
+  },
+  {
+   "te": "ఎప్పుడు వాడకూడదు",
+   "en": "Not for",
+   "meaning": "A part of a description that says which goals belong to another tool."
+  },
+  {
+   "te": "సరైన టూల్ ఎంపిక",
+   "en": "tool choice",
+   "meaning": "Which tool the LLM picks for a goal; it depends only on the names and descriptions."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A sign that says nothing",
+   "text": "On his first day Ravi needs the exam section. One counter's sign says Counter 2; another says Gets things. He cannot tell where to go. An LLM is in the same place: it picks a tool only by reading its name and description. These two descriptions say nothing about exams, so the practice LLM finds no tool for an exam date.",
+   "program": true,
+   "prompt": [
+    "from llm import ask_llm",
+    "",
+    "tools = [",
+    "    {\"name\": \"tool1\", \"description\": \"Does college work.\"},",
+    "    {\"name\": \"tool2\", \"description\": \"Gets data.\"},",
+    "]",
+    "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "{\"final\": \"I have no tool for that.\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "",
+        "tools = [",
+        "    {\"name\": \"tool1\", \"description\": \"Does college work.\"},",
+        "    {\"name\": \"tool2\", \"description\": \"Gets data.\"},",
+        "]",
+        "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"final\": \"I have no tool for that.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Say what it does, its args and an example",
+   "text": "A good description has three parts: what the tool does in plain words, Args: with each argument's kind, and an example (like Maths). A clear name helps too: exam_date, not tool2. Now the LLM can match the goal to exam_date, and the example shows it how to write the subject.",
+   "program": true,
+   "prompt": [
+    "from llm import ask_llm",
+    "",
+    "tools = [",
+    "    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day (text), like Monday.\"},",
+    "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+    "]",
+    "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "",
+        "tools = [",
+        "    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day (text), like Monday.\"},",
+        "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+        "]",
+        "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Make the list from docstrings",
+   "text": "A docstring is the text in triple quotes at the top of a function. f.__doc__ gives it as text. If each tool's description lives in its docstring, one line builds the whole tool list from FUNCTIONS, and the list can never go out of date with the code.",
+   "program": true,
+   "prompt": [
+    "from llm import ask_llm",
+    "from tools import FUNCTIONS",
+    "",
+    "tools = [{\"name\": n, \"description\": f.__doc__.strip()} for n, f in FUNCTIONS.items()]",
+    "for t in tools:",
+    "    print(t[\"name\"], \"-\", t[\"description\"])",
+    "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "get_timetable - Classes on one day of the week, with times.",
+    "fee_calc - Total fee for one year of a course, with the hostel fee if hostel is true.",
+    "search_notices - College notices that have every word of the query.",
+    "exam_date - The exam date of one subject.",
+    "{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "from tools import FUNCTIONS",
+        "",
+        "tools = [{\"name\": n, \"description\": f.__doc__.strip()} for n, f in FUNCTIONS.items()]",
+        "for t in tools:",
+        "    print(t[\"name\"], \"-\", t[\"description\"])",
+        "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "get_timetable - Classes on one day of the week, with times.",
+        "fee_calc - Total fee for one year of a course, with the hostel fee if hostel is true.",
+        "search_notices - College notices that have every word of the query.",
+        "exam_date - The exam date of one subject.",
+        "{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Two tools that sound alike",
+   "text": "Now search_notices says it is about exams, fees and events, and it comes before exam_date in the list. The practice LLM, like a real one, takes the first tool whose description fits the goal. Guess which tool it picks.",
+   "program": true,
+   "prompt": [
+    "from llm import ask_llm",
+    "",
+    "tools = [",
+    "    {\"name\": \"search_notices\", \"description\": \"College notices about exams, fees and events. Args: query (text), like sports day.\"},",
+    "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+    "]",
+    "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "{\"tool\": \"search_notices\", \"args\": {\"subject\": \"Maths\"}}"
+   ],
+   "guess": {
+    "question": "The goal is When is the Maths exam? Which tool does the LLM pick?",
+    "options": [
+     "exam_date, because it is the right one",
+     "search_notices, because its description also fits and comes first",
+     "No tool: it is not sure"
+    ],
+    "answer": 1,
+    "explain": "Both descriptions talk about exams, so the model cannot tell them apart and takes the first, even sending subject, which search_notices does not take. The fix is in the description: say when not to use search_notices."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "",
+        "tools = [",
+        "    {\"name\": \"search_notices\", \"description\": \"College notices about exams, fees and events. Args: query (text), like sports day.\"},",
+        "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+        "]",
+        "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from llm import ask_llm",
+        "",
+        "tools = [",
+        "    {\"name\": \"search_notices\", \"description\": \"College notices about exams, fees and events. Args: query (text), like sports day.\"},",
+        "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+        "]",
+        "print(ask_llm(\"When is the Maths exam?\", tools, []))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"tool\": \"search_notices\", \"args\": {\"subject\": \"Maths\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a tool with no docstring",
+   "text": "Kiran adds a new tool, hostel_fee, but forgets its docstring. Then f.__doc__ is None, and None has no strip, so building the tool list stops with an error. Every tool needs a docstring: it is the tool's description.",
+   "program": true,
+   "prompt": [
+    "from tools import FUNCTIONS",
+    "",
+    "def hostel_fee(course):",
+    "    return \"Hostel fee: Rs 60000\"",
+    "",
+    "FUNCTIONS[\"hostel_fee\"] = hostel_fee",
+    "tools = [{\"name\": n, \"description\": f.__doc__.strip()} for n, f in FUNCTIONS.items()]",
+    "print(len(tools))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Line 7: AttributeError: 'NoneType' object has no attribute 'strip'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from tools import FUNCTIONS",
+        "",
+        "def hostel_fee(course):",
+        "    return \"Hostel fee: Rs 60000\"",
+        "",
+        "FUNCTIONS[\"hostel_fee\"] = hostel_fee",
+        "tools = [{\"name\": n, \"description\": f.__doc__.strip()} for n, f in FUNCTIONS.items()]",
+        "print(len(tools))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 7: AttributeError: 'NoneType' object has no attribute 'strip'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Writing good tool descriptions",
+   "text": "These are good tool descriptions: a clear name, what the tool does, Args: with kinds and an example, and Not for when two tools sound alike. search_notices now says Not for exam dates: use exam_date, so the LLM passes over it for this goal and picks exam_date. The LLM never sees your code, so the description is all it has.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import FUNCTIONS",
+    "",
+    "tools = [",
+    "    {\"name\": \"search_notices\", \"description\": \"College notices about exams, fees and events. Args: query (text), like sports day. Not for exam dates: use exam_date.\"},",
+    "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+    "]",
+    "goal = input()",
+    "action = json.loads(ask_llm(goal, tools, []))",
+    "print(\"Picked:\", action[\"tool\"])",
+    "print(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Picked: exam_date",
+    "Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import FUNCTIONS",
+        "",
+        "tools = [",
+        "    {\"name\": \"search_notices\", \"description\": \"College notices about exams, fees and events. Args: query (text), like sports day. Not for exam dates: use exam_date.\"},",
+        "    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject (text), like Maths.\"},",
+        "]",
+        "goal = input()",
+        "action = json.loads(ask_llm(goal, tools, []))",
+        "print(\"Picked:\", action[\"tool\"])",
+        "print(FUNCTIONS[action[\"tool\"]](**action[\"args\"]))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Picked: exam_date",
+        "Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The LLM picks a tool only from its name and description; it never sees the code.",
+  "A good description: what the tool does, Args: with each argument's kind and an example, and Not for when needed.",
+  "A clear name says what the tool does: exam_date, not tool2.",
+  "Keep descriptions in docstrings and build the list with f.__doc__.strip().",
+  "When two tools sound alike, add Not for ... : use the other tool."
+ ],
+ "recap": [
+  "Vague description, wrong or no tool; clear description, right tool.",
+  "Test descriptions with real goals and check which tool gets picked.",
+  "Every tool needs a docstring, or the list cannot be built."
+ ]
+}
