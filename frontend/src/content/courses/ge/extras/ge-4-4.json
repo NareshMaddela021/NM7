@@ -1,0 +1,93 @@
+{
+ "lesson": "ge-4-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Parsers: StrOutputParser (text), CommaSeparatedListOutputParser (list), JsonOutputParser (dict or list, fences removed), PydanticOutputParser (checked object).",
+   "parser.parse(text) works alone; in a chain the parser is the last link: prompt | model | parser.",
+   "parser.get_format_instructions() goes into the prompt through a {format_instructions} blank filled with partial.",
+   "A bad reply raises OutputParserException (e.llm_output is the reply); catch it, retry once with str(e), then give up.",
+   "Own format: class MyParser(BaseOutputParser) with def parse(self, text)."
+  ],
+  "syntax": [
+   {
+    "code": "# Real library, read only (not run here)\nfrom langchain_core.output_parsers import JsonOutputParser, CommaSeparatedListOutputParser\nfrom langchain_core.output_parsers import PydanticOutputParser\nfrom langchain_core.exceptions import OutputParserException",
+    "note": "Where the real parsers live. PydanticOutputParser takes a real pydantic BaseModel class."
+   },
+   {
+    "code": "# Read only: many chat models can return a checked object directly\nstructured = ChatOpenAI(model=\"mini-chat\").with_structured_output(FeeInfo)\ninfo = structured.invoke(\"Fee details of B.Tech\")",
+    "note": "with_structured_output uses the model's own JSON or tool calling (3.3) and gives a FeeInfo object, so you may not need a parser at all."
+   },
+   {
+    "code": "from minichain import BaseOutputParser, OutputParserException\n\n\nclass MarksParser(BaseOutputParser):\n    def parse(self, text):\n        if not text.strip().isdigit():\n            raise OutputParserException(\"Expected a whole number\", llm_output=text)\n        return int(text)",
+    "note": "A parser of your own: write parse, raise OutputParserException when the reply does not fit."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Pasting get_format_instructions() into the template text.",
+    "fix": "Its braces become blanks. Use a {format_instructions} blank and partial."
+   },
+   {
+    "mistake": "Catching json.JSONDecodeError around chain.invoke.",
+    "fix": "Parsers raise OutputParserException; catch that."
+   },
+   {
+    "mistake": "Retrying forever when the parser fails.",
+    "fix": "Retry once with the error message in the prompt, then give up and report it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which parser should end a chain whose answer you will loop over as a Python list of topics?",
+   "options": [
+    "StrOutputParser",
+    "CommaSeparatedListOutputParser",
+    "No parser at all"
+   ],
+   "answer": 1,
+   "explain": "CommaSeparatedListOutputParser splits a reply like a, b, c into [\"a\", \"b\", \"c\"]."
+  },
+  {
+   "q": "What is get_format_instructions() for?",
+   "options": [
+    "To check the reply after it comes",
+    "To print the parser's name",
+    "To give a sentence for the prompt that tells the model the shape to answer in"
+   ],
+   "answer": 2,
+   "explain": "It goes into the prompt; parse checks the reply afterwards."
+  },
+  {
+   "q": "The model replies The exam is on 4 December. and the chain ends with JsonOutputParser. What happens?",
+   "options": [
+    "The parser raises OutputParserException",
+    "The chain gives {\"date\": \"4 December\"}",
+    "The chain gives the sentence as text"
+   ],
+   "answer": 0,
+   "explain": "The reply is not JSON. The parser raises OutputParserException, and e.llm_output holds the sentence."
+  },
+  {
+   "q": "What does PydanticOutputParser add on top of JsonOutputParser?",
+   "options": [
+    "Nothing",
+    "It checks the fields and types with a model class and gives an object",
+    "It calls the model again by itself"
+   ],
+   "answer": 1,
+   "explain": "It validates the JSON with the class (3.1): \"40000\" becomes 40000, a bad field raises OutputParserException."
+  },
+  {
+   "q": "Why does PromptTemplate.from_template(\"Give the slot of {subject}. \" + JsonOutputParser().get_format_instructions()) go wrong?",
+   "options": [
+    "The instructions are too long",
+    "Templates cannot hold JSON",
+    "The JSON example's braces are read as blanks",
+    "JsonOutputParser has no format instructions"
+   ],
+   "answer": 2,
+   "explain": "Braces in a template are blanks. Fill a {format_instructions} blank with partial instead; a value is never read as a template."
+  }
+ ]
+}

@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, pmRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -281,6 +281,36 @@ describe('Upload many', () => {
     expect(m.get('10.1').id).toBe('pe-10-1');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.1 What AI, LLMs and chatbots are.mp4'), fakeFile('video/mp4', 50 * MB, '6.4 Prompt injection.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['pe-start-what', 'pe-6-4']);
+  });
+
+  it('GenAI engineering: 41 video slots, Start here 0.1 and 0.2, then Chapters 1 to 11, every lesson for Upload many', () => {
+    const rows = geRows();
+    expect(rows).toHaveLength(41);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(41);
+    expect(m.get('0.1').id).toBe('ge-start-what');
+    expect(m.get('0.2').id).toBe('ge-start-how');
+    expect(m.get('1.1').id).toBe('ge-1-1');
+    expect(m.get('7.2').id).toBe('ge-7-2');
+    expect(m.get('10.3').id).toBe('ge-10-3');
+    expect(m.get('11.1').id).toBe('ge-11-1');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Tools, keys and setup.mp4'), fakeFile('video/mp4', 50 * MB, '7.2 Chat with a PDF.mp4'), fakeFile('video/mp4', 50 * MB, '11.1 Capstone: doubt-solver bot.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['ge-start-how', 'ge-7-2', 'ge-11-1']);
+  });
+
+  it('Agentic AI: 29 video slots, Start here 0.1 and 0.2, then Chapters 1 to 9, every lesson for Upload many', () => {
+    const rows = agRows();
+    expect(rows).toHaveLength(29);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(29);
+    expect(m.get('0.1').id).toBe('ag-start-what');
+    expect(m.get('0.2').id).toBe('ag-start-kinds');
+    expect(m.get('1.1').id).toBe('ag-1-1');
+    expect(m.get('3.1').id).toBe('ag-3-1');
+    expect(m.get('5.4').id).toBe('ag-5-4');
+    expect(m.get('9.2').id).toBe('ag-9-2');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Chatbot, workflow or agent.mp4'), fakeFile('video/mp4', 50 * MB, '3.1 The agent loop.mp4'), fakeFile('video/mp4', 50 * MB, '9.1 A job-search agent for nm7.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['ag-start-kinds', 'ag-3-1', 'ag-9-1']);
   });
 
   it('AI product management: 30 video slots, Start here 0.1 and 0.2, then Chapters 1 to 9, every lesson for Upload many', () => {

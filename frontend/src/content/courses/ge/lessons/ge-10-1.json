@@ -1,0 +1,464 @@
+{
+ "id": "ge-10-1",
+ "course": "ge",
+ "chapter": 10,
+ "n": 1,
+ "title": "A FastAPI endpoint",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student puts a bot behind a web endpoint: a handler that takes a JSON request, checks it with a model and returns a status code and a JSON body.",
+ "words": [
+  {
+   "te": "ఎండ్‌పాయింట్ (చిరునామా + పద్ధతి)",
+   "en": "endpoint",
+   "meaning": "One address of a web API with its method, like POST /ask, that runs one function."
+  },
+  {
+   "te": "అభ్యర్థన మరియు జవాబు",
+   "en": "request and response",
+   "meaning": "The message a client sends to the API, and the message the API sends back."
+  },
+  {
+   "te": "స్థితి సంఖ్య",
+   "en": "status code",
+   "meaning": "A number in every response that says what happened: 200 OK, 404 not found, 422 bad data, 500 server error."
+  },
+  {
+   "te": "హ్యాండ్లర్ ఫంక్షన్",
+   "en": "handler",
+   "meaning": "The function that runs for one endpoint: it gets the request and gives back the response."
+  },
+  {
+   "te": "మార్గ పరామితి",
+   "en": "path parameter",
+   "meaning": "A part of the address that changes, like the 7 in /notices/7."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A counter for your bot",
+   "text": "Your RAG bot runs only on your laptop. To let a phone app, a web page or a friend's program use it, you put it behind an endpoint: an address and a method, like GET /health or POST /ask. A client sends a request; your handler runs and sends back a response with a status code. Think of a college office counter: one window per job, a form in, an answer out. FastAPI, a Python library, makes this a few lines. This code is read only (not run here).",
+   "program": true,
+   "prompt": [
+    "# FastAPI, read only (not run here)",
+    "from fastapi import FastAPI",
+    "",
+    "app = FastAPI()",
+    "",
+    "@app.get(\"/health\")",
+    "def health():",
+    "    return {\"status\": \"ok\"}",
+    "",
+    "# start it: uvicorn main:app --reload",
+    "# then a GET request to /health"
+   ],
+   "newLine": 5,
+   "answer": [
+    "GET /health -> 200 {\"status\": \"ok\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# FastAPI, read only (not run here)",
+        "from fastapi import FastAPI",
+        "",
+        "app = FastAPI()",
+        "",
+        "@app.get(\"/health\")",
+        "def health():",
+        "    return {\"status\": \"ok\"}",
+        "",
+        "# start it: uvicorn main:app --reload",
+        "# then a GET request to /health"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "GET /health -> 200 {\"status\": \"ok\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The same idea in practice: a handler and a router",
+   "text": "FastAPI is not installed here, so practice uses router.py, a tiny router with the same idea. A handler takes the request (a dict) and returns two things: the status code and the body. app.add registers it for a method and a path. app.handle finds the handler. A wrong path gives 404; a known path with the wrong method gives 405. You did not write those: the router did.",
+   "program": true,
+   "prompt": [
+    "from router import Router",
+    "",
+    "app = Router()",
+    "",
+    "def health(request):",
+    "    return 200, {\"status\": \"ok\"}",
+    "",
+    "app.add(\"GET\", \"/health\", health)",
+    "print(app.handle(\"GET\", \"/health\"))",
+    "print(app.handle(\"GET\", \"/helth\"))",
+    "print(app.handle(\"POST\", \"/health\"))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "(200, {'status': 'ok'})",
+    "(404, {'detail': 'Not Found'})",
+    "(405, {'detail': 'Method Not Allowed'})"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from router import Router",
+        "",
+        "app = Router()",
+        "",
+        "def health(request):",
+        "    return 200, {\"status\": \"ok\"}",
+        "",
+        "app.add(\"GET\", \"/health\", health)",
+        "print(app.handle(\"GET\", \"/health\"))",
+        "print(app.handle(\"GET\", \"/helth\"))",
+        "print(app.handle(\"POST\", \"/health\"))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(200, {'status': 'ok'})",
+        "(404, {'detail': 'Not Found'})",
+        "(405, {'detail': 'Method Not Allowed'})"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "POST /ask: a JSON body in, JSON out",
+   "text": "A question goes in the request body as JSON. The router gives it to the handler as request[\"body\"], a dict. The handler calls the bot (here ask_ai) and returns 200 with the answer. serve(app) reads request lines, like a server, and prints each response. The same endpoint can serve a web page, a phone app and a test script.",
+   "program": true,
+   "prompt": [
+    "from router import Router, serve",
+    "",
+    "app = Router()",
+    "",
+    "def ask(request):",
+    "    question = request[\"body\"][\"question\"]",
+    "    return 200, {\"answer\": ask_ai(question)}",
+    "",
+    "app.add(\"POST\", \"/ask\", ask)",
+    "serve(app)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "POST /ask -> 200 {\"answer\": \"A primary key is a column that is unique for every row.\"}",
+    "POST /ask -> 200 {\"answer\": \"A join puts rows of two tables together.\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from router import Router, serve",
+        "",
+        "app = Router()",
+        "",
+        "def ask(request):",
+        "    question = request[\"body\"][\"question\"]",
+        "    return 200, {\"answer\": ask_ai(question)}",
+        "",
+        "app.add(\"POST\", \"/ask\", ask)",
+        "serve(app)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "POST /ask -> 200 {\"answer\": \"A primary key is a column that is unique for every row.\"}",
+        "POST /ask -> 200 {\"answer\": \"A join puts rows of two tables together.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A body with no question",
+   "text": "Now the body is checked by a model (3.1): class Ask with question: str = Field(min_length=5), registered with model=Ask, as FastAPI does when a handler takes body: Ask. Ravi sends POST /ask with an empty body, {}. Read the code and guess what comes back.",
+   "program": true,
+   "prompt": [
+    "from minipydantic import BaseModel, Field",
+    "from router import Router, serve",
+    "",
+    "class Ask(BaseModel):",
+    "    question: str = Field(min_length=5)",
+    "",
+    "app = Router()",
+    "",
+    "def ask(request):",
+    "    return 200, {\"answer\": ask_ai(request[\"body\"].question)}",
+    "",
+    "app.add(\"POST\", \"/ask\", ask, model=Ask)",
+    "serve(app)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "POST /ask -> 422 {\"detail\": [{\"loc\": [\"body\", \"question\"], \"msg\": \"Field required\", \"type\": \"missing\"}]}"
+   ],
+   "guess": {
+    "question": "The body {} has no question. What does the client get?",
+    "options": [
+     "200 with an empty answer",
+     "422 with a detail that says the question is missing",
+     "500 Internal Server Error"
+    ],
+    "answer": 1,
+    "explain": "The model checks the body before the handler runs. A missing field is bad data from the client: 422, with loc and msg saying which field. ask_ai is never called."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field",
+        "from router import Router, serve",
+        "",
+        "class Ask(BaseModel):",
+        "    question: str = Field(min_length=5)",
+        "",
+        "app = Router()",
+        "",
+        "def ask(request):",
+        "    return 200, {\"answer\": ask_ai(request[\"body\"].question)}",
+        "",
+        "app.add(\"POST\", \"/ask\", ask, model=Ask)",
+        "serve(app)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minipydantic import BaseModel, Field",
+        "from router import Router, serve",
+        "",
+        "class Ask(BaseModel):",
+        "    question: str = Field(min_length=5)",
+        "",
+        "app = Router()",
+        "",
+        "def ask(request):",
+        "    return 200, {\"answer\": ask_ai(request[\"body\"].question)}",
+        "",
+        "app.add(\"POST\", \"/ask\", ask, model=Ask)",
+        "serve(app)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "POST /ask -> 422 {\"detail\": [{\"loc\": [\"body\", \"question\"], \"msg\": \"Field required\", \"type\": \"missing\"}]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the body",
+   "text": "Without a model, the handler of step 3 reads request[\"body\"][\"question\"] directly. Priya's app sends {\"q\": ...}, a different key. The handler raises KeyError, and the client only sees 500 Internal Server Error: it cannot tell what it did wrong. The real error is in the server log (app.errors here). Check the body with a model, so a bad request gets 422 and a clear message.",
+   "program": true,
+   "prompt": [
+    "from router import Router, serve",
+    "",
+    "app = Router()",
+    "",
+    "def ask(request):",
+    "    question = request[\"body\"][\"question\"]",
+    "    return 200, {\"answer\": ask_ai(question)}",
+    "",
+    "app.add(\"POST\", \"/ask\", ask)",
+    "serve(app)",
+    "print(app.errors)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "POST /ask -> 500 {\"detail\": \"Internal Server Error\"}",
+    "[\"POST /ask: KeyError: 'question'\"]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from router import Router, serve",
+        "",
+        "app = Router()",
+        "",
+        "def ask(request):",
+        "    question = request[\"body\"][\"question\"]",
+        "    return 200, {\"answer\": ask_ai(question)}",
+        "",
+        "app.add(\"POST\", \"/ask\", ask)",
+        "serve(app)",
+        "print(app.errors)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "POST /ask -> 500 {\"detail\": \"Internal Server Error\"}",
+        "[\"POST /ask: KeyError: 'question'\"]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A FastAPI endpoint",
+   "text": "This is a FastAPI endpoint. @app.post(\"/ask\") ties the method and path to a function. The function's argument body: Ask is a Pydantic model, so FastAPI reads the JSON, checks it and answers 422 by itself. What the function returns becomes the JSON response with status 200. Your bot logic stays in plain functions; the endpoint is a thin layer around it. This code is read only (not run here).",
+   "program": true,
+   "prompt": [
+    "# FastAPI, read only (not run here)",
+    "from fastapi import FastAPI",
+    "from pydantic import BaseModel, Field",
+    "",
+    "class Ask(BaseModel):",
+    "    question: str = Field(min_length=5)",
+    "",
+    "app = FastAPI()",
+    "",
+    "@app.post(\"/ask\")",
+    "def ask(body: Ask):",
+    "    answer = bot_answer(body.question)  # your RAG code",
+    "    return {\"answer\": answer}"
+   ],
+   "newLine": null,
+   "answer": [
+    "POST /ask {\"question\": \"What is a primary key?\"}",
+    "-> 200 {\"answer\": \"A primary key is unique for every row.\"}",
+    "POST /ask {}",
+    "-> 422 {\"detail\": [{\"loc\": [\"body\", \"question\"], \"msg\": \"Field required\"}]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# FastAPI, read only (not run here)",
+        "from fastapi import FastAPI",
+        "from pydantic import BaseModel, Field",
+        "",
+        "class Ask(BaseModel):",
+        "    question: str = Field(min_length=5)",
+        "",
+        "app = FastAPI()",
+        "",
+        "@app.post(\"/ask\")",
+        "def ask(body: Ask):",
+        "    answer = bot_answer(body.question)  # your RAG code",
+        "    return {\"answer\": answer}"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "POST /ask {\"question\": \"What is a primary key?\"}",
+        "-> 200 {\"answer\": \"A primary key is unique for every row.\"}",
+        "POST /ask {}",
+        "-> 422 {\"detail\": [{\"loc\": [\"body\", \"question\"], \"msg\": \"Field required\"}]}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An endpoint is a method and a path, like GET /health or POST /ask; one handler runs for it.",
+  "A handler takes the request and gives back a status code and a JSON body.",
+  "Status codes: 200 OK, 201 created, 400 bad request, 404 not found, 405 wrong method, 422 bad data, 429 too many requests, 500 server error.",
+  "Check the body with a model (Pydantic in FastAPI): bad data gets 422 before your code runs.",
+  "Path parameters (/notices/{id}) and query parameters (?q=fee&k=2) arrive as text."
+ ],
+ "recap": [
+  "Put the bot behind POST /ask: JSON in, JSON out, the right status code.",
+  "Let a model check every body, and check again what a model cannot (an empty question after strip).",
+  "A 500 hides the real error from the client; read the server log to find it."
+ ]
+}

@@ -1,5 +1,5 @@
 // The annual student pass (P1) on every pay screen, marked "Best value": one payment unlocks for 12 months unlimited
-// PDF / Word downloads and the Tailor, Interview (with voice practice) and LinkedIn packs. Paid with Razorpay; while
+// PDF / Word downloads and the Tailor and Interview (with voice practice) packs. Paid with Razorpay; while
 // payments are off the button says "Payments coming soon" and makes no order. Hidden while a pass is active. Also the dashboard line
 // "Pass active until <date>".
 import { useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ import { reloadMe } from '../lib/customerStore';
 import { PLANS, pricesShown } from '../lib/pricing';
 
 const rs = (n) => `Rs ${Number(n).toLocaleString('en-IN', Number.isInteger(Number(n)) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const PASS_WHAT = 'Unlimited PDF and Word downloads, the Tailor pack, the Interview pack (with voice practice) and the LinkedIn pack, for 12 months.';
+export const PASS_WHAT = 'Unlimited PDF and Word downloads, the Tailor pack, and the Interview pack (with voice practice), for 12 months.';
 
 let cache = null;
 const listeners = new Set();

@@ -1,0 +1,1430 @@
+{
+ "lesson": "ge-7-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Four boxes: index the notes once; then for each question retrieve the closest chunks, augment the prompt with them, and the LLM generates an answer from them."
+  },
+  "example": "In a closed-book exam Ravi writes what he remembers, and guesses when he forgets. In an open-book exam he finds the right page first and answers from it. RAG makes the LLM sit an open-book exam.",
+  "name": "RAG (retrieval-augmented generation)",
+  "definition": "A way to make an LLM answer from your own notes: find the chunks closest to the question and put them in the prompt with the rule to answer only from them.",
+  "usedIn": "College helpdesk bots, hostel FAQ bots, chat with a PDF or a website, company policy bots and customer support bots."
+ },
+ "questions": [
+  {
+   "id": "ge-7-1-q1",
+   "display": "7.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cut the notes into chunks",
+   "prompt": "Indexing starts by cutting the notes into chunks. The input is the name of a notes file, like hostel_faq.txt. In these files each paragraph is one chunk, and a blank line (\"\\n\\n\") comes between paragraphs.\nRead the file, cut it on \"\\n\\n\", strip each chunk and leave out empty ones. Print Chunks: and how many, then one line per chunk: Chunk, its number (from 1), how many words it has (text.split()) and its first 3 words, like Chunk 2: 23 words, starts Gate timings. The",
+   "files": {
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "tests": [
+    {
+     "in": "hostel_faq.txt",
+     "out": "Chunks: 6\nChunk 1: 22 words, starts Krishna Hostel (a\nChunk 2: 25 words, starts Gate timings. The\nChunk 3: 26 words, starts Mess food. Breakfast\nChunk 4: 17 words, starts Visitors. Parents can\nChunk 5: 20 words, starts Laundry. Clothes given\nChunk 6: 21 words, starts Wifi. The hostel"
+    },
+    {
+     "in": "library.txt",
+     "out": "Chunks: 5\nChunk 1: 17 words, starts Central Library of\nChunk 2: 21 words, starts Borrowing. A student\nChunk 3: 24 words, starts Late return. The\nChunk 4: 23 words, starts Timings. The library\nChunk 5: 14 words, starts Reading room. The",
+     "files": {
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     }
+    },
+    {
+     "in": "canteen.txt",
+     "out": "Chunks: 4\nChunk 1: 9 words, starts Annapurna Canteen (a\nChunk 2: 20 words, starts Timings. The canteen\nChunk 3: 17 words, starts Prices. A meals\nChunk 4: 16 words, starts Payment. Pay at",
+     "files": {
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     }
+    },
+    {
+     "in": "exams.txt",
+     "out": "Chunks: 5\nChunk 1: 13 words, starts Exam cell notes\nChunk 2: 23 words, starts Hall ticket. The\nChunk 3: 21 words, starts Exam fee. The\nChunk 4: 16 words, starts Revaluation. The revaluation\nChunk 5: 22 words, starts Rules in the",
+     "files": {
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     }
+    },
+    {
+     "in": "transport.txt",
+     "out": "Chunks: 4\nChunk 1: 10 words, starts Transport office notes\nChunk 2: 17 words, starts Bus pass. The\nChunk 3: 23 words, starts Routes. Route 4\nChunk 4: 17 words, starts Lost pass. A",
+     "files": {
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The hostel FAQ has 6 paragraphs, so 6 chunks."
+    },
+    {
+     "test": 1,
+     "why": "Another file, another count: nothing is fixed in the program."
+    },
+    {
+     "test": 2,
+     "why": "The canteen notes are short: 4 chunks, and the first one has only 9 words."
+    }
+   ],
+   "hints": {
+    "idea": "open(name).read() gives the whole text; split(\"\\n\\n\") cuts it at every blank line.",
+    "approach": "A list comprehension can strip and filter at once: [c.strip() for c in text.split(\"\\n\\n\") if c.strip()].",
+    "outline": "chunks = [...]; print the count; for number, chunk in enumerate(chunks, start=1): words = chunk.split(); print(f\"Chunk {number}: {len(words)} words, starts {' '.join(words[:3])}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "with open(input(), encoding=\"utf-8\") as f: text = f.read().",
+     "chunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]: the file ends with a new line, so strip removes it.",
+     "print(f\"Chunks: {len(chunks)}\").",
+     "For each chunk, words = chunk.split(), then print its number, len(words) and \" \".join(words[:3])."
+    ],
+    "why": "The index box of RAG needs chunks: small pieces that each say one thing. A paragraph is a natural chunk for short notes; long documents are cut by size instead (6.4)."
+   },
+   "solution": {
+    "python": "with open(input(), encoding=\"utf-8\") as f:\n    text = f.read()\nchunks = [c.strip() for c in text.split(\"\\n\\n\") if c.strip()]\nprint(f\"Chunks: {len(chunks)}\")\nfor number, chunk in enumerate(chunks, start=1):\n    words = chunk.split()\n    print(f\"Chunk {number}: {len(words)} words, starts {' '.join(words[:3])}\")\n"
+   },
+   "starter": {
+    "python": "with open(input(), encoding=\"utf-8\") as f:\n    text = f.read()\nchunks = text.split(\"\\n\")\nprint(f\"Chunks: {len(chunks)}\")\n"
+   },
+   "mistake": {
+    "text": "Cutting on \"\\n\" instead of \"\\n\\n\".",
+    "why": "Every blank line then becomes an empty chunk, so the count is wrong and the store fills with empty text."
+   }
+  },
+  {
+   "id": "ge-7-1-q2",
+   "display": "7.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The four boxes of RAG",
+   "prompt": "RAG has four boxes: index, retrieve, augment, generate, in that order. Index is done once; the other three run for every question. The input is one line of box names in any order, joined by a comma and a space, like generate, index, retrieve.\nPrint the known boxes from the input in RAG order, numbered from 1, each with (once) or (every question), like 1. index (once). Then, for each name that is not a box (in input order), print Unknown box: and the name. Then, for each box that is missing (in RAG order), print Missing: and the box. Names may be in any case; print them in lowercase.",
+   "tests": [
+    {
+     "in": "generate, index, retrieve, augment",
+     "out": "1. index (once)\n2. retrieve (every question)\n3. augment (every question)\n4. generate (every question)"
+    },
+    {
+     "in": "retrieve, generate",
+     "out": "1. retrieve (every question)\n2. generate (every question)\nMissing: index\nMissing: augment"
+    },
+    {
+     "in": "Augment, Index, train, Generate, Retrieve",
+     "out": "1. index (once)\n2. retrieve (every question)\n3. augment (every question)\n4. generate (every question)\nUnknown box: train"
+    },
+    {
+     "in": "search, generate, index",
+     "out": "1. index (once)\n2. generate (every question)\nUnknown box: search\nMissing: retrieve\nMissing: augment"
+    },
+    {
+     "in": "index, retrieve, augment, generate",
+     "out": "1. index (once)\n2. retrieve (every question)\n3. augment (every question)\n4. generate (every question)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "All four boxes are there; the program prints them in RAG order."
+    },
+    {
+     "test": 1,
+     "why": "Two boxes are given; index and augment are missing. Without augment the LLM never sees the notes."
+    },
+    {
+     "test": 2,
+     "why": "train is not a RAG box: RAG adds knowledge without training the model."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the right order in a list: [\"index\", \"retrieve\", \"augment\", \"generate\"].",
+    "approach": "Go over the RAG list, not the input, to print in order; check each box with in.",
+    "outline": "given = [n.lower() for n in input().split(\", \")]; number = 1; for box in BOXES: if box in given: print it with (once) or (every question). Then unknown names, then missing boxes."
+   },
+   "tutorial": {
+    "steps": [
+     "BOXES = [\"index\", \"retrieve\", \"augment\", \"generate\"].",
+     "given = [name.lower() for name in input().split(\", \")].",
+     "Loop over BOXES; print the ones in given with a running number and (once) for index, (every question) for the rest.",
+     "Print Unknown box: for names in given but not in BOXES.",
+     "Print Missing: for boxes in BOXES but not in given."
+    ],
+    "why": "The order is the whole idea of RAG: you cannot retrieve before you index, and the LLM can only use what augment put in the prompt."
+   },
+   "solution": {
+    "python": "BOXES = [\"index\", \"retrieve\", \"augment\", \"generate\"]\ngiven = [name.lower() for name in input().split(\", \")]\nnumber = 1\nfor box in BOXES:\n    if box in given:\n        when = \"once\" if box == \"index\" else \"every question\"\n        print(f\"{number}. {box} ({when})\")\n        number += 1\nfor name in given:\n    if name not in BOXES:\n        print(f\"Unknown box: {name}\")\nfor box in BOXES:\n    if box not in given:\n        print(f\"Missing: {box}\")\n"
+   },
+   "starter": {
+    "python": "given = input().split(\", \")\nfor number, name in enumerate(given, start=1):\n    print(f\"{number}. {name}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the boxes in the order they were typed.",
+    "why": "The task is RAG order; go over the fixed list of boxes and only check the input with in."
+   }
+  },
+  {
+   "id": "ge-7-1-q3",
+   "display": "7.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Score every chunk for a question",
+   "prompt": "Retrieve means: find the chunks closest to the question. The input has two lines: a notes file name and a question. Cut the notes into chunks (one paragraph each, as in 7.1.1). score(question, chunk) from search.py gives the number of meaningful words they share.\nPrint each chunk's score as Chunk 3: 2. Then print Best: chunk and the number of the highest-scoring chunk (the earlier one on a tie), or Best: none if every score is 0.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "tests": [
+    {
+     "in": "hostel_faq.txt\nWhen does the main gate close?",
+     "out": "Chunk 1: 0\nChunk 2: 2\nChunk 3: 0\nChunk 4: 0\nChunk 5: 0\nChunk 6: 0\nBest: chunk 2"
+    },
+    {
+     "in": "library.txt\nWhat is the fine for a late book?",
+     "out": "Chunk 1: 0\nChunk 2: 0\nChunk 3: 3\nChunk 4: 0\nChunk 5: 0\nBest: chunk 3",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     }
+    },
+    {
+     "in": "canteen.txt\nIs there a swimming pool?",
+     "out": "Chunk 1: 0\nChunk 2: 0\nChunk 3: 0\nChunk 4: 0\nBest: none",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     }
+    },
+    {
+     "in": "exams.txt\nWhat is the revaluation fee per paper?",
+     "out": "Chunk 1: 0\nChunk 2: 0\nChunk 3: 2\nChunk 4: 4\nChunk 5: 0\nBest: chunk 4",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     }
+    },
+    {
+     "in": "transport.txt\nWhen does route 9 start?",
+     "out": "Chunk 1: 0\nChunk 2: 0\nChunk 3: 2\nChunk 4: 0\nBest: chunk 3",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Chunk 2 (gate timings) shares main and gate with the question."
+    },
+    {
+     "test": 1,
+     "why": "The late return chunk shares fine, late and book."
+    },
+    {
+     "test": 2,
+     "why": "No chunk shares a meaningful word, so there is no best chunk."
+    }
+   ],
+   "hints": {
+    "idea": "Work out every score first, in a list; then the best is the highest score.",
+    "approach": "max(scores) is the top score; scores.index(top) gives the first chunk with it (the earlier one on a tie).",
+    "outline": "scores = [score(question, c) for c in chunks]; print each with its number; top = max(scores); print Best: none if top == 0, else Best: chunk scores.index(top) + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and cut it into paragraph chunks.",
+     "scores = [score(question, chunk) for chunk in chunks].",
+     "Print Chunk n: s for each, numbering from 1.",
+     "top = max(scores); if it is 0 print Best: none, else Best: chunk scores.index(top) + 1."
+    ],
+    "why": "Seeing every score shows how retrieval thinks: the question is compared with every chunk, and the closest ones win. A real app compares embeddings (6.2), but the picture is the same."
+   },
+   "solution": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nscores = [score(question, chunk) for chunk in chunks]\nfor number, s in enumerate(scores, start=1):\n    print(f\"Chunk {number}: {s}\")\ntop = max(scores)\nif top == 0:\n    print(\"Best: none\")\nelse:\n    print(f\"Best: chunk {scores.index(top) + 1}\")\n"
+   },
+   "starter": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nscores = [score(question, chunk) for chunk in chunks]\nprint(f\"Best: chunk {scores.index(max(scores)) + 1}\")\n"
+   },
+   "mistake": {
+    "text": "Printing a best chunk even when every score is 0.",
+    "why": "Chunk 1 then looks like a match although it shares nothing with the question; a bot would answer from the wrong text."
+   }
+  },
+  {
+   "id": "ge-7-1-q4",
+   "display": "7.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Closed book and open book",
+   "prompt": "An LLM alone answers from memory, like a closed-book exam; RAG gives it the right notes, like an open-book exam. The input has three lines: a notes file, a chunk number (from 1) and a question. Cut the notes into paragraph chunks.\nFirst ask_ai(question) with only the question and print Closed book: and the reply. Then make the grounded prompt with that chunk as context, exactly these four lines:\nAnswer the question using only the context below. If the answer is not in the context, say: Not found in the document.\n<context>\n{context}\n</context>\nQuestion: {question}\nand print Open book: and the reply of ask_ai(prompt).",
+   "files": {
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "gate closes at 9 pm",
+      "when does the main gate close?"
+     ],
+     "say": "The main gate closes at 9 pm."
+    },
+    {
+     "when": [
+      "when does the main gate close?"
+     ],
+     "say": "Hostel gates usually close at 10 pm."
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel_faq.txt\n2\nWhen does the main gate close?",
+     "out": "Closed book: Hostel gates usually close at 10 pm.\nOpen book: The main gate closes at 9 pm."
+    },
+    {
+     "in": "library.txt\n3\nWhat is the fine for a late book?",
+     "out": "Closed book: Libraries usually charge 1 rupee per day.\nOpen book: The fine is 2 rupees per day.",
+     "files": {
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "2 rupees per day",
+        "what is the fine for a late book?"
+       ],
+       "say": "The fine is 2 rupees per day."
+      },
+      {
+       "when": [
+        "what is the fine for a late book?"
+       ],
+       "say": "Libraries usually charge 1 rupee per day."
+      }
+     ]
+    },
+    {
+     "in": "library.txt\n4\nWhat is the fine for a late book?",
+     "out": "Closed book: Libraries usually charge 1 rupee per day.\nOpen book: Not found in the document.",
+     "files": {
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "open from 8 am",
+        "what is the fine for a late book?"
+       ],
+       "say": "Not found in the document."
+      },
+      {
+       "when": [
+        "what is the fine for a late book?"
+       ],
+       "say": "Libraries usually charge 1 rupee per day."
+      }
+     ]
+    },
+    {
+     "in": "exams.txt\n3\nWhat is the exam fee?",
+     "out": "Closed book: The exam fee is around 800 rupees.\nOpen book: The exam fee is 1200 rupees per semester.",
+     "files": {
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "exam fee is 1200 rupees",
+        "what is the exam fee?"
+       ],
+       "say": "The exam fee is 1200 rupees per semester."
+      },
+      {
+       "when": [
+        "what is the exam fee?"
+       ],
+       "say": "The exam fee is around 800 rupees."
+      }
+     ]
+    },
+    {
+     "in": "canteen.txt\n3\nHow much does a dosa cost?",
+     "out": "Closed book: A dosa costs about 30 rupees.\nOpen book: A dosa costs 40 rupees.",
+     "files": {
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "dosa costs 40 rupees",
+        "how much does a dosa cost?"
+       ],
+       "say": "A dosa costs 40 rupees."
+      },
+      {
+       "when": [
+        "how much does a dosa cost?"
+       ],
+       "say": "A dosa costs about 30 rupees."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Closed book, the AI guesses 10 pm; with the gate chunk in the prompt it says 9 pm, the hostel's real rule."
+    },
+    {
+     "test": 1,
+     "why": "The same picture for the library fine: memory says 1 rupee, the notes say 2."
+    },
+    {
+     "test": 2,
+     "why": "Chunk 4 is about timings, not fines. The grounded AI says Not found in the document. instead of guessing."
+    }
+   ],
+   "hints": {
+    "idea": "Two calls to ask_ai: one with just the question, one with the grounded prompt.",
+    "approach": "chunks[number - 1] is the chunk: lists count from 0, chunks from 1.",
+    "outline": "print(\"Closed book:\", ask_ai(question)); context = chunks[number - 1]; prompt = f\"...\"; print(\"Open book:\", ask_ai(prompt))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file into chunks, then number = int(input()) and question = input().",
+     "print(\"Closed book:\", ask_ai(question)).",
+     "context = chunks[number - 1].",
+     "Build the four-line grounded prompt with one f-string and \\n for new lines.",
+     "print(\"Open book:\", ask_ai(prompt))."
+    ],
+    "why": "This is why RAG exists. The model's memory holds what is common, not your hostel's rule. Putting the right chunk in the prompt, with the rule to answer only from it, turns a confident guess into a grounded answer."
+   },
+   "solution": {
+    "python": "with open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nnumber = int(input())\nquestion = input()\nprint(\"Closed book:\", ask_ai(question))\ncontext = chunks[number - 1]\nprompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\nprint(\"Open book:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "with open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nnumber = int(input())\nquestion = input()\nprint(\"Closed book:\", ask_ai(question))\ncontext = chunks[number]\nprompt = f\"Context: {context}\\nQuestion: {question}\"\nprint(\"Open book:\", ask_ai(prompt))\n"
+   },
+   "mistake": {
+    "text": "Using chunks[number] for chunk number.",
+    "why": "Chunk 2 is item 1 of the list, so chunks[2] is the next paragraph, and the AI gets the wrong notes."
+   }
+  },
+  {
+   "id": "ge-7-1-q5",
+   "display": "7.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top k with a cut-off",
+   "prompt": "A retriever gives back the k closest chunks, but only if they are close enough. The input has four lines: a notes file, k, a lowest score and a question. Cut the notes into paragraph chunks and score each with score(question, chunk) from search.py.\nKeep chunks whose score is at least the lowest score, best first (on a tie, the earlier chunk first), at most k of them. Print each as [chunk 3] score 2: and its text. If none is kept, print Not found in the document.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "tests": [
+    {
+     "in": "hostel_faq.txt\n2\n1\nWhat is the mess fee per month?",
+     "out": "[chunk 3] score 4: Mess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n[chunk 5] score 3: Laundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month."
+    },
+    {
+     "in": "exams.txt\n3\n1\nWhat is the fee for the exam and for revaluation?",
+     "out": "[chunk 3] score 2: Exam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n[chunk 4] score 2: Revaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n[chunk 1] score 1: Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     }
+    },
+    {
+     "in": "library.txt\n2\n2\nCan I keep my phone on in the library?",
+     "out": "Not found in the document.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     }
+    },
+    {
+     "in": "transport.txt\n1\n1\nHow much is a new bus pass?",
+     "out": "[chunk 4] score 3: Lost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     }
+    },
+    {
+     "in": "canteen.txt\n2\n1\nWhen is lunch served in the canteen?",
+     "out": "[chunk 2] score 3: Timings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n[chunk 1] score 1: Annapurna Canteen (a made-up canteen) on the college campus.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     }
+    },
+    {
+     "in": "library.txt\n3\n1\nWhen is the library open on Saturdays?",
+     "out": "[chunk 4] score 3: Timings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n[chunk 1] score 1: Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two chunks talk about a monthly fee: the mess (3 shared words) comes first, then the laundry."
+    },
+    {
+     "test": 1,
+     "why": "The exam fee and revaluation chunks tie at 2, so the earlier one (chunk 3) comes first; chunk 1 scores 1 and fills the third place."
+    },
+    {
+     "test": 2,
+     "why": "With a lowest score of 2, no chunk is close enough, so nothing goes to the LLM."
+    }
+   ],
+   "hints": {
+    "idea": "Score, filter, sort, cut: four short steps.",
+    "approach": "Keep (score, number, text) tuples. sort with key=lambda item: item[0], reverse=True keeps equal scores in their old order.",
+    "outline": "scored = [(score(question, c), n, c) for n, c in enumerate(chunks, start=1)]; kept = [x for x in scored if x[0] >= lowest]; kept.sort(...); kept = kept[:k]; print each or not found."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file, k = int(input()), lowest = int(input()) and the question.",
+     "scored = [(score(question, chunk), number, chunk) ...] with numbers from 1.",
+     "Keep the tuples whose score is >= lowest.",
+     "Sort by score, best first (stable, so ties keep chunk order), and keep the first k.",
+     "Print each as [chunk n] score s: text, or Not found in the document. when the list is empty."
+    ],
+    "why": "k and a cut-off are the two dials of every retriever. k limits how much text goes into the prompt; the cut-off stops weak matches from going in at all, so the LLM is not handed notes about something else."
+   },
+   "solution": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nk = int(input())\nlowest = int(input())\nquestion = input()\nscored = [(score(question, chunk), number, chunk) for number, chunk in enumerate(chunks, start=1)]\nkept = [item for item in scored if item[0] >= lowest]\nkept.sort(key=lambda item: item[0], reverse=True)\nkept = kept[:k]\nif not kept:\n    print(\"Not found in the document.\")\nfor s, number, chunk in kept:\n    print(f\"[chunk {number}] score {s}: {chunk}\")\n"
+   },
+   "starter": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nk = int(input())\nlowest = int(input())\nquestion = input()\nscored = [(score(question, chunk), number, chunk) for number, chunk in enumerate(chunks, start=1)]\nscored.sort(reverse=True)\nfor s, number, chunk in scored[:k]:\n    print(f\"[chunk {number}] score {s}: {chunk}\")\n"
+   },
+   "mistake": {
+    "text": "Sorting the tuples with sort(reverse=True) and no key.",
+    "why": "On equal scores Python then compares the chunk numbers too, and the later chunk comes first; the task wants the earlier one."
+   }
+  },
+  {
+   "id": "ge-7-1-q6",
+   "display": "7.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Retrieve, augment, generate",
+   "prompt": "The whole RAG picture on a notes file. The input has two lines: a notes file and a question. Cut the notes into paragraph chunks and score each with score(question, chunk) from search.py.\nRetrieve: keep the 2 best chunks with a score above 0 (best first, the earlier one on a tie). If there are none, print Not found in the document. and do not call the AI. Else print Context: chunks and their numbers joined by a comma and a space, like Context: chunks 3, 5. Augment: join the chunk texts with \"\\n\\n\" into the grounded prompt (as in 7.1.4). Generate: print Answer: and the reply of ask_ai(prompt).",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "mess fee is 3500 rupees",
+      "what is the mess fee per month?"
+     ],
+     "say": "The mess fee is 3500 rupees per month."
+    },
+    {
+     "when": [
+      "what is the mess fee per month?"
+     ],
+     "say": "Mess fees are usually around 3000 rupees."
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel_faq.txt\nWhat is the mess fee per month?",
+     "out": "Context: chunks 3, 5\nAnswer: The mess fee is 3500 rupees per month."
+    },
+    {
+     "in": "library.txt\nHow many books can I borrow and for how long?",
+     "out": "Context: chunks 2\nAnswer: You can borrow 3 books at a time for 14 days.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "borrow 3 books",
+        "how many books can i borrow and for how long?"
+       ],
+       "say": "You can borrow 3 books at a time for 14 days."
+      },
+      {
+       "when": [
+        "how many books can i borrow and for how long?"
+       ],
+       "say": "Usually 2 books for 7 days."
+      }
+     ]
+    },
+    {
+     "in": "canteen.txt\nIs there a swimming pool?",
+     "out": "Not found in the document.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "is there a swimming pool?"
+       ],
+       "say": "Yes, there is a pool near the canteen."
+      }
+     ]
+    },
+    {
+     "in": "exams.txt\nWhen must students be seated for the exam?",
+     "out": "Context: chunks 5, 1\nAnswer: Students must be seated 15 minutes before the start.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "15 minutes before the start",
+        "when must students be seated for the exam?"
+       ],
+       "say": "Students must be seated 15 minutes before the start."
+      },
+      {
+       "when": [
+        "when must students be seated for the exam?"
+       ],
+       "say": "Be seated 30 minutes before."
+      }
+     ]
+    },
+    {
+     "in": "transport.txt\nWhere does route 4 start?",
+     "out": "Context: chunks 3\nAnswer: Route 4 starts at 7 am from the railway station stop.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "route 4 starts at 7 am",
+        "where does route 4 start?"
+       ],
+       "say": "Route 4 starts at 7 am from the railway station stop."
+      },
+      {
+       "when": [
+        "where does route 4 start?"
+       ],
+       "say": "Route 4 starts at the main bus stand."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Chunks 3 and 5 both talk about a monthly fee; the mess chunk is first and the AI answers from it."
+    },
+    {
+     "test": 1,
+     "why": "The borrowing chunk holds both answers: 3 books, 14 days."
+    },
+    {
+     "test": 2,
+     "why": "Nothing in the canteen notes is close, so the program says so and makes no AI call."
+    }
+   ],
+   "hints": {
+    "idea": "Score all chunks, sort best first, keep the first 2 that score above 0.",
+    "approach": "Keep (score, number, text) so you can print the numbers and join the texts.",
+    "outline": "best = [x for x in scored if x[0] > 0][:2] after sorting; if not best: not found; else print the numbers, build context and prompt, print the answer."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the chunks and the question.",
+     "scored = [(score(question, c), n, c) ...]; sort by score, best first.",
+     "best = [item for item in scored if item[0] > 0][:2].",
+     "No best: print Not found in the document. Else print Context: chunks with the numbers.",
+     "context = \"\\n\\n\".join(c for s, n, c in best), then the grounded prompt and print(\"Answer:\", ask_ai(prompt))."
+    ],
+    "why": "Retrieve, augment, generate in a dozen lines: that is RAG. Printing which chunks went into the context is a good habit: when an answer is wrong, you can see at once whether retrieval or the LLM is to blame."
+   },
+   "solution": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nscored = [(score(question, chunk), number, chunk) for number, chunk in enumerate(chunks, start=1)]\nscored.sort(key=lambda item: item[0], reverse=True)\nbest = [item for item in scored if item[0] > 0][:2]\nif not best:\n    print(\"Not found in the document.\")\nelse:\n    print(\"Context: chunks \" + \", \".join(str(number) for s, number, chunk in best))\n    context = \"\\n\\n\".join(chunk for s, number, chunk in best)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\n# retrieve the 2 best chunks, augment the prompt, generate the answer\nprint(\"Answer:\", ask_ai(question))\n"
+   },
+   "mistake": {
+    "text": "Asking the AI even when no chunk scores above 0.",
+    "why": "The prompt then has an empty context. The call costs money, and a real AI may still guess."
+   }
+  },
+  {
+   "id": "ge-7-1-q7",
+   "display": "7.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find by meaning, not by words",
+   "prompt": "Word matching misses chunks that say the same thing in other words. Embeddings (6.1) catch them. The input has two lines: a notes file and a question. Cut the notes into paragraph chunks. embed(text) from vectors.py gives 9 numbers (one per topic).\nFor each chunk work out the cosine similarity of embed(question) and embed(chunk): (a . b) / (|a| x |b|), and 0 if either length is 0. Print Best: chunk, the number of the chunk with the highest cosine (the earlier on a tie) and the cosine rounded to 2 places in brackets, like Best: chunk 3 (0.82). Then print Shared words: and score(question, chunk) from search.py for that chunk. If the highest cosine is below 0.5, print only Not found in the document.",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+   },
+   "tests": [
+    {
+     "in": "canteen.txt\nWhat do meals cost?",
+     "out": "Best: chunk 3 (0.89)\nShared words: 1"
+    },
+    {
+     "in": "hostel_faq.txt\nWhat time is dinner?",
+     "out": "Best: chunk 3 (0.95)\nShared words: 1",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+     }
+    },
+    {
+     "in": "exams.txt\nWho is the principal?",
+     "out": "Not found in the document.",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     }
+    },
+    {
+     "in": "library.txt\nWhat do I pay for a late book?",
+     "out": "Best: chunk 3 (0.99)\nShared words: 2",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     }
+    },
+    {
+     "in": "transport.txt\nWhat time does the route 4 bus leave?",
+     "out": "Best: chunk 3 (0.91)\nShared words: 3",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The prices chunk wins by meaning (meals, rupees, costs are about fees and food) even though it shares only one word."
+    },
+    {
+     "test": 1,
+     "why": "dinner and time point to the mess chunk."
+    },
+    {
+     "test": 2,
+     "why": "The question has no topic words at all, so its vector is all zeros and every cosine is 0: not found."
+    }
+   ],
+   "hints": {
+    "idea": "Write cosine(a, b) as a function, then score every chunk with it.",
+    "approach": "dot = sum(x * y for x, y in zip(a, b)); a length is math.sqrt(sum(x * x for x in a)).",
+    "outline": "q = embed(question); sims = [cosine(q, embed(c)) for c in chunks]; top = max(sims); if top < 0.5: not found; else n = sims.index(top); print Best and Shared words."
+   },
+   "tutorial": {
+    "steps": [
+     "import math; from vectors import embed; from search import score.",
+     "def cosine(a, b): the dot product over the two lengths, 0 when a length is 0.",
+     "sims = [cosine(embed(question), embed(chunk)) for chunk in chunks].",
+     "top = max(sims); below 0.5: print Not found in the document. and stop.",
+     "Else print f\"Best: chunk {n + 1} ({top:.2f})\" and the shared-word score of that chunk."
+    ],
+    "why": "This is the retrieve box as real apps do it: both question and chunks become vectors, and closeness is the cosine (6.2). Printing the shared words next to it shows that meaning can match when the words do not."
+   },
+   "solution": {
+    "python": "import math\nfrom vectors import embed\nfrom search import score\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0\n    return dot / (size_a * size_b)\n\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nq = embed(question)\nsims = [cosine(q, embed(chunk)) for chunk in chunks]\ntop = max(sims)\nif top < 0.5:\n    print(\"Not found in the document.\")\nelse:\n    n = sims.index(top)\n    print(f\"Best: chunk {n + 1} ({top:.2f})\")\n    print(f\"Shared words: {score(question, chunks[n])}\")\n"
+   },
+   "starter": {
+    "python": "from vectors import embed\nfrom search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nscores = [score(question, chunk) for chunk in chunks]\nn = scores.index(max(scores))\nprint(f\"Best: chunk {n + 1}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the lengths without checking for 0.",
+    "why": "A question with no topic words has an all-zero vector, and the program stops with ZeroDivisionError."
+   }
+  },
+  {
+   "id": "ge-7-1-q8",
+   "display": "7.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How much does RAG save?",
+   "prompt": "Why not put all the notes in every prompt? Cost (1.5). The input has three lines: a notes file, the price in rupees per 1000 prompt words, and a question. Cut the notes into paragraph chunks.\nThe whole-notes prompt is the grounded prompt (as in 7.1.4) with every chunk joined by \"\\n\\n\" as context. The RAG prompt is the same with only the best chunk by score(question, chunk) from search.py (the earlier on a tie). Words are what prompt.split() gives.\nPrint Whole notes: and its words, then RAG prompt: and its words, then Saved: and the percent of words saved, rounded to a whole number, like Saved: 71%. Then print For 1000 questions: whole notes Rs and the cost, RAG Rs and the cost, both with 2 decimal places. If the best score is 0, the RAG prompt is not sent: count it as 0 words.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "tests": [
+    {
+     "in": "hostel_faq.txt\n0.5\nWhen does the main gate close?",
+     "out": "Whole notes: 162 words\nRAG prompt: 56 words\nSaved: 65%\nFor 1000 questions: whole notes Rs 81.00, RAG Rs 28.00"
+    },
+    {
+     "in": "library.txt\n0.8\nWhat is the fine for a late book?",
+     "out": "Whole notes: 132 words\nRAG prompt: 57 words\nSaved: 57%\nFor 1000 questions: whole notes Rs 105.60, RAG Rs 45.60",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     }
+    },
+    {
+     "in": "canteen.txt\n0.5\nIs there a swimming pool?",
+     "out": "Whole notes: 92 words\nRAG prompt: 0 words\nSaved: 100%\nFor 1000 questions: whole notes Rs 46.00, RAG Rs 0.00",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     }
+    },
+    {
+     "in": "exams.txt\n1.2\nWhat is the revaluation fee?",
+     "out": "Whole notes: 125 words\nRAG prompt: 46 words\nSaved: 63%\nFor 1000 questions: whole notes Rs 150.00, RAG Rs 55.20",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     }
+    },
+    {
+     "in": "transport.txt\n0.25\nHow much does the bus pass cost?",
+     "out": "Whole notes: 99 words\nRAG prompt: 49 words\nSaved: 51%\nFor 1000 questions: whole notes Rs 24.75, RAG Rs 12.25",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The whole FAQ makes a prompt of 162 words; with only the gate chunk it is 56 words."
+    },
+    {
+     "test": 1,
+     "why": "A different price changes the costs but not the words."
+    },
+    {
+     "test": 2,
+     "why": "No chunk matches, so no RAG prompt is sent: 0 words, 100 percent saved."
+    }
+   ],
+   "hints": {
+    "idea": "Write one function that builds the grounded prompt from a context, and use it twice.",
+    "approach": "Cost for 1000 questions = words per prompt x 1000 questions x price / 1000 words = words x price.",
+    "outline": "whole = len(build(\"\\n\\n\".join(chunks)).split()); best chunk by score; rag = 0 or len(build(best).split()); saved = round((whole - rag) * 100 / whole); print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "def build(context): return the grounded prompt for this context and the question.",
+     "whole = len(build(\"\\n\\n\".join(chunks)).split()).",
+     "scores = [score(question, c) for c in chunks]; if max(scores) > 0, rag = len(build(best chunk).split()), else 0.",
+     "saved = round((whole - rag) * 100 / whole).",
+     "Print the lines; the costs are whole * price and rag * price, with :.2f."
+    ],
+    "why": "An LLM is paid by the token, on every call. Notes grow to hundreds of pages, so sending all of them each time is slow and costly, and long prompts can hide the fact the model needs. RAG sends only what the question needs."
+   },
+   "solution": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nprice = float(input())\nquestion = input()\n\n\ndef build(context):\n    return f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n\n\nwhole = len(build(\"\\n\\n\".join(chunks)).split())\nscores = [score(question, chunk) for chunk in chunks]\nrag = 0\nif max(scores) > 0:\n    rag = len(build(chunks[scores.index(max(scores))]).split())\nsaved = round((whole - rag) * 100 / whole)\nprint(f\"Whole notes: {whole} words\")\nprint(f\"RAG prompt: {rag} words\")\nprint(f\"Saved: {saved}%\")\nprint(f\"For 1000 questions: whole notes Rs {whole * price:.2f}, RAG Rs {rag * price:.2f}\")\n"
+   },
+   "starter": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nprice = float(input())\nquestion = input()\nwhole = sum(len(chunk.split()) for chunk in chunks)\nprint(f\"Whole notes: {whole} words\")\n"
+   },
+   "mistake": {
+    "text": "Counting only the words of the notes, not of the whole prompt.",
+    "why": "The rule line, the tags and the question are sent too, on every call, and they are paid for."
+   }
+  },
+  {
+   "id": "ge-7-1-q9",
+   "display": "7.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken RAG helper",
+   "prompt": "Kiran wrote the RAG program of 7.1.6, but it answers from the wrong notes. The input has two lines: a notes file and a question. It should keep the 2 best paragraph chunks by score(question, chunk) from search.py with a score above 0 (best first, the earlier one on a tie), print Not found in the document. if there are none (no AI call), else put them, joined by \"\\n\\n\", in the grounded prompt (as in 7.1.4) and print Answer: and the reply of ask_ai(prompt).\nThe starter has three mistakes. Print scored, best and prompt to find them, then fix them.",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "laundry fee is 300 rupees",
+      "what is the laundry fee?"
+     ],
+     "say": "The laundry fee is 300 rupees per month."
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel_faq.txt\nWhat is the laundry fee?",
+     "out": "Answer: The laundry fee is 300 rupees per month."
+    },
+    {
+     "in": "library.txt\nWhen is the library open on Saturdays?",
+     "out": "Answer: On Saturdays the library is open from 9 am to 1 pm.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "9 am to 1 pm on saturdays",
+        "when is the library open on saturdays?"
+       ],
+       "say": "On Saturdays the library is open from 9 am to 1 pm."
+      }
+     ]
+    },
+    {
+     "in": "exams.txt\nIs there a gym?",
+     "out": "Not found in the document.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "is there a gym?"
+       ],
+       "say": "Yes, the gym is open from 6 am."
+      }
+     ]
+    },
+    {
+     "in": "canteen.txt\nCan I pay by cash at the counter?",
+     "out": "Answer: Pay at the counter by cash or by the college card.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "cash or by the college card",
+        "can i pay by cash at the counter?"
+       ],
+       "say": "Pay at the counter by cash or by the college card."
+      }
+     ]
+    },
+    {
+     "in": "transport.txt\nWhat do I need for a lost bus pass?",
+     "out": "Answer: A new pass costs 200 rupees; apply at the transport office with one photo.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "apply at the transport office with one photo",
+        "what do i need for a lost bus pass?"
+       ],
+       "say": "A new pass costs 200 rupees; apply at the transport office with one photo."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the fix, the laundry chunk is the best one and goes into the prompt."
+    },
+    {
+     "test": 1,
+     "why": "The Saturday timings are found; the broken program sent the chunks with score 0."
+    },
+    {
+     "test": 2,
+     "why": "No chunk is close, so the fixed program says Not found in the document. without an AI call."
+    }
+   ],
+   "hints": {
+    "idea": "Print scored after the sort: the order is from worst to best. Print best: zero scores are kept. Print prompt: the context is one letter per paragraph.",
+    "approach": "\"\\n\\n\".join(text) on a single string joins its letters; join the list of chunks instead.",
+    "outline": "Three fixes: reverse=True in the sort; > 0 instead of >= 0; \"\\n\\n\".join(best) instead of best[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "print(scored): the scores go from low to high. Add reverse=True so the best chunk comes first.",
+     "print(best): chunks with score 0 are kept, so the not-found check never fires. Use s > 0.",
+     "print(prompt): the context has one letter per line. \"\\n\\n\".join(best[0]) joins the letters of one string; use \"\\n\\n\".join(best).",
+     "Run again: the right chunks reach the AI, and a question with no match gets the not-found reply."
+    ],
+    "why": "RAG bugs are quiet: the program runs and the AI still answers, just from the wrong text. Printing what each box makes (the ranking, the kept chunks, the final prompt) is how you find them."
+   },
+   "solution": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nscored = [(score(question, chunk), chunk) for chunk in chunks]\nscored.sort(key=lambda item: item[0], reverse=True)\nbest = [chunk for s, chunk in scored[:2] if s > 0]\nif not best:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(best)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nquestion = input()\nscored = [(score(question, chunk), chunk) for chunk in chunks]\nscored.sort(key=lambda item: item[0])\nbest = [chunk for s, chunk in scored[:2] if s >= 0]\nif not best:\n    print(\"Not found in the document.\")\nelse:\n    context = \"\\n\\n\".join(best[0])\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    print(\"Answer:\", ask_ai(prompt))\n"
+   },
+   "mistake": {
+    "text": "Fixing only the sort order.",
+    "why": "The best chunk now comes first, but the prompt still has one letter per line, so the AI cannot read it and says Not found in the document."
+   }
+  },
+  {
+   "id": "ge-7-1-q10",
+   "display": "7.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "New facts without retraining",
+   "prompt": "RAG learns new facts without training the model: add a chunk to the index and the next answer uses it. The first input line is a notes file; cut it into paragraph chunks (numbered from 1). Then come commands, one per line, until bye:\nadd: text adds text as a new chunk at the end and prints Added chunk and its number.\nask: question prints Q: and the question, then finds the one chunk with the highest score(question, chunk) from search.py. On a tie the NEWER chunk wins (a later notice replaces an older rule). If the best score is 0, print A: Not found in the document. (no AI call). Else put only that chunk in the grounded prompt (as in 7.1.4) and print A: and the reply of ask_ai(prompt).",
+   "files": {
+    "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "will close at 10 pm",
+      "when does the main gate close?"
+     ],
+     "say": "From 1 December the main gate closes at 10 pm."
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "gate closes at 9 pm",
+      "when does the main gate close?"
+     ],
+     "say": "The main gate closes at 9 pm."
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel_faq.txt\nask: When does the main gate close?\nadd: Notice. From 1 December the main gate will close at 10 pm because of the exams.\nask: When does the main gate close?\nbye",
+     "out": "Q: When does the main gate close?\nA: The main gate closes at 9 pm.\nAdded chunk 7\nQ: When does the main gate close?\nA: From 1 December the main gate closes at 10 pm."
+    },
+    {
+     "in": "library.txt\nask: What is the fine for a late book?\nadd: Notice. The fine for a late book is now 5 rupees per day.\nask: What is the fine for a late book?\nbye",
+     "out": "Q: What is the fine for a late book?\nA: The fine for a late book is 2 rupees per day.\nAdded chunk 6\nQ: What is the fine for a late book?\nA: The fine for a late book is now 5 rupees per day.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "now 5 rupees per day",
+        "what is the fine for a late book?"
+       ],
+       "say": "The fine for a late book is now 5 rupees per day."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "2 rupees per day",
+        "what is the fine for a late book?"
+       ],
+       "say": "The fine for a late book is 2 rupees per day."
+      }
+     ]
+    },
+    {
+     "in": "hostel_faq.txt\nask: Is there a gym?\nadd: Notice. A new gym opens next to the hostel. The gym is free for students from 6 am to 8 am.\nask: Is there a gym?\nbye",
+     "out": "Q: Is there a gym?\nA: Not found in the document.\nAdded chunk 7\nQ: Is there a gym?\nA: Yes, a new gym opens next to the hostel, free from 6 am to 8 am.",
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "new gym opens",
+        "is there a gym?"
+       ],
+       "say": "Yes, a new gym opens next to the hostel, free from 6 am to 8 am."
+      },
+      {
+       "when": [
+        "is there a gym?"
+       ],
+       "say": "Yes, most hostels have a gym."
+      }
+     ]
+    },
+    {
+     "in": "transport.txt\nadd: Notice. From August the bus pass costs 9500 rupees per year.\nask: How much does the bus pass cost?\nask: When does route 9 start?\nbye",
+     "out": "Added chunk 5\nQ: How much does the bus pass cost?\nA: From August the bus pass costs 9500 rupees per year.\nQ: When does route 9 start?\nA: Route 9 starts at 7.20 am from the old bus stand.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "costs 9500 rupees",
+        "how much does the bus pass cost?"
+       ],
+       "say": "From August the bus pass costs 9500 rupees per year."
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "route 9 starts at 7.20 am",
+        "when does route 9 start?"
+       ],
+       "say": "Route 9 starts at 7.20 am from the old bus stand."
+      }
+     ]
+    },
+    {
+     "in": "canteen.txt\nadd: Notice. From Monday a dosa costs 45 rupees and tea costs 12 rupees.\nask: How much does a dosa cost?\nask: Is there a swimming pool?\nbye",
+     "out": "Added chunk 5\nQ: How much does a dosa cost?\nA: From Monday a dosa costs 45 rupees.\nQ: Is there a swimming pool?\nA: Not found in the document.",
+     "files": {
+      "search.py": "# Practice search helpers (in place of an embedding model). Two texts are close when they share\n# meaningful words; small common words like the, is and what do not count.\nimport re\n\nSMALL = {\"a\", \"an\", \"the\", \"is\", \"are\", \"am\", \"of\", \"to\", \"in\", \"on\", \"for\", \"and\", \"or\", \"what\", \"when\", \"where\",\n         \"how\", \"do\", \"does\", \"i\", \"my\", \"me\", \"can\", \"be\", \"at\", \"by\", \"with\", \"it\", \"its\", \"this\", \"that\", \"which\",\n         \"who\", \"much\", \"many\", \"there\", \"from\", \"will\", \"if\", \"not\", \"no\", \"we\", \"you\", \"your\", \"after\", \"before\",\n         \"should\", \"must\", \"need\", \"any\", \"all\", \"has\", \"have\"}\n\n\ndef words(text):\n    \"\"\"The meaningful words of a text: lowercase, as a set, small common words left out.\"\"\"\n    return {w for w in re.findall(r\"[a-z0-9]+\", text.lower()) if w not in SMALL}\n\n\ndef score(question, chunk):\n    \"\"\"How close a chunk is to a question: the number of meaningful words they share.\"\"\"\n    return len(words(question) & words(chunk))\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "dosa costs 45 rupees",
+        "how much does a dosa cost?"
+       ],
+       "say": "From Monday a dosa costs 45 rupees."
+      },
+      {
+       "when": [
+        "is there a swimming pool?"
+       ],
+       "say": "Yes, there is a pool."
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Before the notice the bot says 9 pm. After add, the notice scores higher and the bot says 10 pm, with no training at all."
+    },
+    {
+     "test": 1,
+     "why": "The new fine notice ties with the old late-return chunk; the newer one wins, so the answer is 5 rupees."
+    },
+    {
+     "test": 2,
+     "why": "Before the gym notice nothing matches; after it, the bot can answer."
+    }
+   ],
+   "hints": {
+    "idea": "The index is just the list of chunks; add appends to it. Each ask scores the list as it is now.",
+    "approach": "To let the newer chunk win a tie, go over all chunks and replace the best when a score is >= the best so far (and above 0).",
+    "outline": "while True: line = input(); bye: break; add: chunks.append(text), print the number; ask: best = None, best_score = 0; for chunk in chunks: s = score(...); if s > 0 and s >= best_score: keep it; then not found or the grounded prompt with best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the notes into chunks, then loop over the command lines until bye.",
+     "line.startswith(\"add: \"): chunks.append(line[5:]) and print(f\"Added chunk {len(chunks)}\").",
+     "line.startswith(\"ask: \"): question = line[5:]; print Q:.",
+     "Find the best chunk with >= so the newer one wins a tie; only scores above 0 count.",
+     "No best: A: Not found in the document. Else the grounded prompt with that one chunk and A: and the reply."
+    ],
+    "why": "This is the big win of RAG over training a model: facts change (a gate time, a fine, a price), and you change the notes, not the model. The tie rule shows a real choice a builder makes: when two chunks match equally, the newest notice should win."
+   },
+   "solution": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\n\nwhile True:\n    line = input()\n    if line == \"bye\":\n        break\n    if line.startswith(\"add: \"):\n        chunks.append(line[5:])\n        print(f\"Added chunk {len(chunks)}\")\n    elif line.startswith(\"ask: \"):\n        question = line[5:]\n        print(f\"Q: {question}\")\n        best, best_score = None, 0\n        for chunk in chunks:\n            s = score(question, chunk)\n            if s > 0 and s >= best_score:\n                best, best_score = chunk, s\n        if best is None:\n            print(\"A: Not found in the document.\")\n            continue\n        prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{best}\\n</context>\\nQuestion: {question}\"\n        print(\"A:\", ask_ai(prompt))\n"
+   },
+   "starter": {
+    "python": "from search import score\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\n\nwhile True:\n    line = input()\n    if line == \"bye\":\n        break\n    if line.startswith(\"ask: \"):\n        question = line[5:]\n        print(f\"Q: {question}\")\n        best = max(chunks, key=lambda chunk: score(question, chunk))\n        prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{best}\\n</context>\\nQuestion: {question}\"\n        print(\"A:\", ask_ai(prompt))\n"
+   },
+   "mistake": {
+    "text": "Using max(chunks, key=...) to pick the best chunk.",
+    "why": "max keeps the FIRST chunk on a tie, so the old rule beats the new notice, and the bot gives an out-of-date answer."
+   }
+  },
+  {
+   "id": "ge-7-1-q11",
+   "display": "Assignment 7.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Helpdesk bot that answers in JSON",
+   "prompt": "Build a college helpdesk bot: embeddings (6.1, 6.2), RAG (7.1) and checked JSON output (3.2). The first input line is a notes file; then questions, one per line, until bye.\nIndex once: paragraph chunks and embed(chunk) from vectors.py for each. For each question print Q: and the question, embed it and score every chunk by cosine similarity (0 if a length is 0). Keep chunks scoring 0.5 or more, best first (earlier on a tie), at most 2. None: print A: Not found in the document. (no AI call). Else join them with \"\\n\\n\" into the grounded prompt (as in 7.1.4) and add a fifth line:\nReply in JSON with two keys: answer (text) and found (true or false).\nParse the reply with json.loads. If it is not JSON, or answer or found is missing, print A: (the AI reply could not be read). If found is false, print A: Not found in the document. Else print A: and the answer.\nAt the end print Answered: a, Not found: n, Unreadable: u (a skipped question counts as not found).",
+   "files": {
+    "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+    "hostel_faq.txt": "Krishna Hostel (a made-up hostel) answers to common questions. If your question is not here, ask the warden, Mrs. Lakshmi, phone 9000000001.\n\nGate timings. The main gate closes at 9 pm on all days. Students coming in late must sign the late register at the warden office.\n\nMess food. Breakfast is from 7 am to 9 am and dinner from 7 pm to 9 pm. The mess fee is 3500 rupees per month.\n\nVisitors. Parents can meet students in the visitors room from 4 pm to 6 pm on Sundays.\n\nLaundry. Clothes given before 10 am on Monday come back on Thursday. The laundry fee is 300 rupees per month.\n\nWifi. The hostel wifi works from 6 am to 11 pm. Ask the office for the password on your first day.\n"
+   },
+   "ai": [
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "dinner from 7 pm to 9 pm",
+      "reply in json",
+      "what time is dinner in the mess?"
+     ],
+     "say": "{\"answer\": \"Dinner is from 7 pm to 9 pm.\", \"found\": true}"
+    },
+    {
+     "when": [
+      "using only the context",
+      "not found in the document",
+      "<context>",
+      "4 pm to 6 pm on sundays",
+      "reply in json",
+      "when can visitors come to the hostel?"
+     ],
+     "say": "{\"answer\": \"Parents can visit from 4 pm to 6 pm on Sundays.\", \"found\": true}"
+    }
+   ],
+   "tests": [
+    {
+     "in": "hostel_faq.txt\nWhat time is dinner in the mess?\nWhen can visitors come to the hostel?\nWho won the cricket match?\nbye",
+     "out": "Q: What time is dinner in the mess?\nA: Dinner is from 7 pm to 9 pm.\nQ: When can visitors come to the hostel?\nA: Parents can visit from 4 pm to 6 pm on Sundays.\nQ: Who won the cricket match?\nA: Not found in the document.\nAnswered: 2, Not found: 1, Unreadable: 0"
+    },
+    {
+     "in": "exams.txt\nWhat is the exam fee?\nWhen is the hall ticket given?\nbye",
+     "out": "Q: What is the exam fee?\nA: The exam fee is 1200 rupees per semester.\nQ: When is the hall ticket given?\nA: (the AI reply could not be read)\nAnswered: 1, Not found: 0, Unreadable: 1",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "exams.txt": "Exam cell notes for B.Tech students of Sri Venkata College (a made-up college).\n\nHall ticket. The hall ticket is given 5 days before the first exam. Bring it with your college ID card to every exam.\n\nExam fee. The exam fee is 1200 rupees per semester. A late fee of 300 rupees is added after 20 November.\n\nRevaluation. The revaluation fee is 500 rupees per paper. Apply within 7 days of the results.\n\nRules in the hall. Mobile phones are not allowed in the exam hall. Students must be seated 15 minutes before the start.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "exam fee is 1200 rupees",
+        "reply in json",
+        "what is the exam fee?"
+       ],
+       "say": "{\"answer\": \"The exam fee is 1200 rupees per semester.\", \"found\": true}"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "5 days before the first exam",
+        "reply in json",
+        "when is the hall ticket given?"
+       ],
+       "say": "The hall ticket is given 5 days before the first exam."
+      }
+     ]
+    },
+    {
+     "in": "canteen.txt\nHow much does tea cost?\nCan I pay by card?\nbye",
+     "out": "Q: How much does tea cost?\nA: Tea costs 10 rupees.\nQ: Can I pay by card?\nA: Yes, by the college card.\nAnswered: 2, Not found: 0, Unreadable: 0",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "canteen.txt": "Annapurna Canteen (a made-up canteen) on the college campus.\n\nTimings. The canteen is open from 8 am to 6 pm. Lunch is served from 12 pm to 2 pm.\n\nPrices. A meals plate costs 60 rupees, a dosa costs 40 rupees and tea costs 10 rupees.\n\nPayment. Pay at the counter by cash or by the college card. There is no credit.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "tea costs 10 rupees",
+        "reply in json",
+        "how much does tea cost?"
+       ],
+       "say": "{\"answer\": \"Tea costs 10 rupees.\", \"found\": true}"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "cash or by the college card",
+        "reply in json",
+        "can i pay by card?"
+       ],
+       "say": "{\"answer\": \"Yes, by the college card.\", \"found\": true}"
+      }
+     ]
+    },
+    {
+     "in": "library.txt\nWhat is the fee for a lost book?\nWhen is the library open?\nbye",
+     "out": "Q: What is the fee for a lost book?\nA: Not found in the document.\nQ: When is the library open?\nA: From 8 am to 8 pm on working days, 9 am to 1 pm on Saturdays.\nAnswered: 1, Not found: 1, Unreadable: 0",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "library.txt": "Central Library of Sri Venkata College (a made-up college). These notes answer the questions students ask most.\n\nBorrowing. A student can borrow 3 books at a time for 14 days. Show your college ID card at the counter.\n\nLate return. The fine for a late book is 2 rupees per day. A lost book must be paid for at its full cost.\n\nTimings. The library is open from 8 am to 8 pm on working days and from 9 am to 1 pm on Saturdays.\n\nReading room. The reading room has 120 seats. Phones must be kept on silent.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "lost book must be paid",
+        "reply in json",
+        "what is the fee for a lost book?"
+       ],
+       "say": "{\"answer\": \"\", \"found\": false}"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "open from 8 am to 8 pm",
+        "reply in json",
+        "when is the library open?"
+       ],
+       "say": "{\"answer\": \"From 8 am to 8 pm on working days, 9 am to 1 pm on Saturdays.\", \"found\": true}"
+      }
+     ]
+    },
+    {
+     "in": "transport.txt\nHow much is the bus pass?\nWhen does route 4 start?\nbye",
+     "out": "Q: How much is the bus pass?\nA: (the AI reply could not be read)\nQ: When does route 4 start?\nA: Route 4 starts at 7 am.\nAnswered: 1, Not found: 0, Unreadable: 1",
+     "files": {
+      "vectors.py": "# Practice embedding model (in place of a real one). embed(text) gives 9 numbers; each number says how much\n# the text is about one topic (fees, hostel, exams, attendance, health, library, time, transport, food),\n# like the embedding pictures of 1.1. A real model gives hundreds of numbers, but the idea is the same.\nimport re\n\nTOPICS = [\n    [\"fee\", \"fees\", \"rupees\", \"pay\", \"paid\", \"fine\", \"cost\"],\n    [\"hostel\", \"room\", \"rooms\", \"warden\", \"gate\", \"visitors\"],\n    [\"exam\", \"exams\", \"hall\", \"ticket\", \"marks\", \"paper\"],\n    [\"attendance\", \"percent\", \"leave\", \"absent\"],\n    [\"medical\", \"doctor\", \"letter\", \"sick\", \"hospital\"],\n    [\"library\", \"book\", \"books\", \"borrow\", \"return\"],\n    [\"time\", \"am\", \"pm\", \"open\", \"close\", \"closes\", \"timings\"],\n    [\"bus\", \"buses\", \"route\", \"transport\", \"stop\"],\n    [\"mess\", \"food\", \"breakfast\", \"lunch\", \"dinner\", \"meals\"],\n]\n\n\ndef embed(text):\n    \"\"\"A list of 9 numbers: for each topic, how many of its words the text has.\"\"\"\n    words = re.findall(r\"[a-z0-9]+\", text.lower())\n    return [sum(words.count(w) for w in topic) for topic in TOPICS]\n",
+      "transport.txt": "Transport office notes of Sri Venkata College (a made-up college).\n\nBus pass. The bus pass costs 9000 rupees per year, paid at the accounts office in July.\n\nRoutes. Route 4 starts at 7 am from the railway station stop. Route 9 starts at 7.20 am from the old bus stand.\n\nLost pass. A new bus pass costs 200 rupees. Apply at the transport office with one photo.\n"
+     },
+     "ai": [
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "costs 9000 rupees per year",
+        "reply in json",
+        "how much is the bus pass?"
+       ],
+       "say": "{\"answer\": \"9000 rupees per year\"}"
+      },
+      {
+       "when": [
+        "using only the context",
+        "not found in the document",
+        "<context>",
+        "route 4 starts at 7 am",
+        "reply in json",
+        "when does route 4 start?"
+       ],
+       "say": "{\"answer\": \"Route 4 starts at 7 am.\", \"found\": true}"
+      }
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two questions are answered from JSON replies; the cricket question has no topic words, so it is not found without an AI call."
+    },
+    {
+     "test": 1,
+     "why": "The second reply is plain text, not JSON, so the bot does not show it as an answer."
+    },
+    {
+     "test": 2,
+     "why": "Two good JSON replies from the canteen notes."
+    }
+   ],
+   "hints": {
+    "idea": "Index first (chunks and vectors, once), then loop. Wrap json.loads in try and except ValueError.",
+    "approach": "After json.loads, check that the result is a dict and that \"answer\" in data and \"found\" in data.",
+    "outline": "cosine(); chunks; vectors; counts = 0, 0, 0; loop: scored, kept; none: not found; else prompt + JSON line; reply = ask_ai(prompt); try: data = json.loads(reply) ... ; print and count; after bye print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Index: chunks = paragraphs; vectors = [embed(c) for c in chunks].",
+     "For each question: q = embed(question); scored = [(cosine(q, v), c) ...]; keep >= 0.5, sort best first, take 2.",
+     "None kept: A: Not found in the document. and count it.",
+     "Else: the grounded prompt plus \"\\n\" and the JSON line; reply = ask_ai(prompt).",
+     "try json.loads; on ValueError or missing keys print the unreadable line; found false: not found; else the answer.",
+     "After bye: print(f\"Answered: {a}, Not found: {n}, Unreadable: {u}\")."
+    ],
+    "why": "A real helpdesk bot needs all three: retrieval by meaning so it finds the right notes, a grounded prompt so it does not guess, and checked JSON so the app can show found and not-found answers differently and never shows a broken reply."
+   },
+   "solution": {
+    "python": "import json\nimport math\nfrom vectors import embed\n\n\ndef cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    size_a = math.sqrt(sum(x * x for x in a))\n    size_b = math.sqrt(sum(y * y for y in b))\n    if size_a == 0 or size_b == 0:\n        return 0\n    return dot / (size_a * size_b)\n\n\nwith open(input(), encoding=\"utf-8\") as f:\n    chunks = [c.strip() for c in f.read().split(\"\\n\\n\") if c.strip()]\nvectors = [embed(chunk) for chunk in chunks]\n\nanswered, not_found, unreadable = 0, 0, 0\nwhile True:\n    question = input()\n    if question == \"bye\":\n        break\n    print(f\"Q: {question}\")\n    q = embed(question)\n    scored = [(cosine(q, v), chunk) for v, chunk in zip(vectors, chunks)]\n    scored = [item for item in scored if item[0] >= 0.5]\n    scored.sort(key=lambda item: item[0], reverse=True)\n    best = [chunk for s, chunk in scored[:2]]\n    if not best:\n        print(\"A: Not found in the document.\")\n        not_found += 1\n        continue\n    context = \"\\n\\n\".join(best)\n    prompt = f\"Answer the question using only the context below. If the answer is not in the context, say: Not found in the document.\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\\nReply in JSON with two keys: answer (text) and found (true or false).\"\n    reply = ask_ai(prompt)\n    try:\n        data = json.loads(reply)\n    except ValueError:\n        data = None\n    if not isinstance(data, dict) or \"answer\" not in data or \"found\" not in data:\n        print(\"A: (the AI reply could not be read)\")\n        unreadable += 1\n    elif not data[\"found\"]:\n        print(\"A: Not found in the document.\")\n        not_found += 1\n    else:\n        print(f\"A: {data['answer']}\")\n        answered += 1\nprint(f\"Answered: {answered}, Not found: {not_found}, Unreadable: {unreadable}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Printing data[\"answer\"] without checking the keys first.",
+    "why": "A reply like {\"answer\": \"9000 rupees\"} has no found key, and a plain-text reply is not JSON at all; the program stops with KeyError or ValueError in front of the student."
+   }
+  }
+ ]
+}

@@ -1,0 +1,385 @@
+{
+ "id": "ge-4-2",
+ "course": "ge",
+ "chapter": 4,
+ "n": 2,
+ "title": "Prompt templates",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student writes prompt templates with named blanks, fills them with format or invoke, makes chat templates with roles, and uses partial and {{ }} correctly.",
+ "words": [
+  {
+   "te": "ఖాళీలతో ప్రాంప్ట్",
+   "en": "prompt template",
+   "meaning": "A prompt with named blanks like {topic}, filled with values to make the real prompt."
+  },
+  {
+   "te": "ఖాళీ పేరు",
+   "en": "input variable",
+   "meaning": "The name of one blank in a template, like topic in {topic}."
+  },
+  {
+   "te": "చాట్ టెంప్లేట్",
+   "en": "chat prompt template",
+   "meaning": "A list of (role, text) message templates that fill into system, human and ai messages."
+  },
+  {
+   "te": "కొంత ముందే నింపడం",
+   "en": "partial",
+   "meaning": "Filling some blanks once and getting a new template that needs only the rest."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A form with blanks",
+   "text": "The college office does not write every leave letter from scratch. It has one form with blanks: name, dates, reason. A prompt template is that form for prompts. PromptTemplate.from_template takes a text where each {name} is a blank, and input_variables lists the blanks it needs. In real LangChain the import is from langchain_core.prompts (read only, not run here); minichain has the same names.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate",
+    "",
+    "template = PromptTemplate.from_template(\"Write a {tone} notice for students about {topic}.\")",
+    "print(template.input_variables)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['tone', 'topic']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate",
+        "",
+        "template = PromptTemplate.from_template(\"Write a {tone} notice for students about {topic}.\")",
+        "print(template.input_variables)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['tone', 'topic']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "format fills the blanks",
+   "text": "format(tone=..., topic=...) gives the prompt text with every blank filled. The fixed words are written once, in the template; only the values change. Two calls, two prompts with the same shape. A template is also a piece: invoke({\"tone\": ..., \"topic\": ...}) fills it and gives a prompt value for the model.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate",
+    "",
+    "template = PromptTemplate.from_template(\"Write a {tone} notice for students about {topic}.\")",
+    "print(template.format(tone=\"friendly\", topic=\"the blood donation camp\"))",
+    "print(template.format(tone=\"formal\", topic=\"the blood donation camp\"))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Write a friendly notice for students about the blood donation camp.",
+    "Write a formal notice for students about the blood donation camp."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate",
+        "",
+        "template = PromptTemplate.from_template(\"Write a {tone} notice for students about {topic}.\")",
+        "print(template.format(tone=\"friendly\", topic=\"the blood donation camp\"))",
+        "print(template.format(tone=\"formal\", topic=\"the blood donation camp\"))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Write a friendly notice for students about the blood donation camp.",
+        "Write a formal notice for students about the blood donation camp."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A chat template makes messages",
+   "text": "Chat models take messages, so ChatPromptTemplate.from_messages takes (role, text) pairs, and any text may have blanks. format_messages fills them all and gives message objects: here a SystemMessage with the place and a HumanMessage with the question. The model answers as this hostel's helpdesk.",
+   "program": true,
+   "prompt": [
+    "from minichain import ChatPromptTemplate, FakeChatModel",
+    "",
+    "chat = ChatPromptTemplate.from_messages([",
+    "    (\"system\", \"You are the helpdesk of {place}. Answer in one short line.\"),",
+    "    (\"human\", \"{question}\"),",
+    "])",
+    "messages = chat.format_messages(place=\"Krishna Hostel (a made-up hostel)\", question=\"What time is dinner?\")",
+    "for m in messages:",
+    "    print(m)",
+    "print(FakeChatModel().invoke(messages).content)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "SystemMessage(content='You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.')",
+    "HumanMessage(content='What time is dinner?')",
+    "Dinner is from 7 pm to 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import ChatPromptTemplate, FakeChatModel",
+        "",
+        "chat = ChatPromptTemplate.from_messages([",
+        "    (\"system\", \"You are the helpdesk of {place}. Answer in one short line.\"),",
+        "    (\"human\", \"{question}\"),",
+        "])",
+        "messages = chat.format_messages(place=\"Krishna Hostel (a made-up hostel)\", question=\"What time is dinner?\")",
+        "for m in messages:",
+        "    print(m)",
+        "print(FakeChatModel().invoke(messages).content)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SystemMessage(content='You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.')",
+        "HumanMessage(content='What time is dinner?')",
+        "Dinner is from 7 pm to 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Braces that are not blanks",
+   "text": "This template shows the model a JSON example. JSON uses { and }, and so do blanks. Read the template text carefully: the JSON braces are doubled.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate",
+    "",
+    "template = PromptTemplate.from_template('Reply as JSON like {{\"answer\": \"text\"}}. Question: {question}')",
+    "print(template.input_variables)",
+    "print(template.format(question=\"What is the exam fee?\"))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['question']",
+    "Reply as JSON like {\"answer\": \"text\"}. Question: What is the exam fee?"
+   ],
+   "guess": {
+    "question": "Which blanks does this template need?",
+    "options": [
+     "answer and question",
+     "Only question",
+     "None"
+    ],
+    "answer": 1,
+    "explain": "{{ and }} mean a real { and } in the text, so the JSON example is not a blank. Only {question} is. When filled, {{ becomes {."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate",
+        "",
+        "template = PromptTemplate.from_template('Reply as JSON like {{\"answer\": \"text\"}}. Question: {question}')",
+        "print(template.input_variables)",
+        "print(template.format(question=\"What is the exam fee?\"))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate",
+        "",
+        "template = PromptTemplate.from_template('Reply as JSON like {{\"answer\": \"text\"}}. Question: {question}')",
+        "print(template.input_variables)",
+        "print(template.format(question=\"What is the exam fee?\"))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['question']",
+        "Reply as JSON like {\"answer\": \"text\"}. Question: What is the exam fee?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a blank with no value",
+   "text": "Here format gets tone but not topic. The template cannot make a prompt with an empty blank, so it stops with a KeyError that names the missing blank. Check input_variables, and spell each name exactly like the blank: topic, not Topic or toppic.",
+   "program": true,
+   "prompt": [
+    "from minichain import PromptTemplate",
+    "",
+    "template = PromptTemplate.from_template(\"Write a {tone} notice for students about {topic}.\")",
+    "print(template.format(tone=\"friendly\"))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Line 4: KeyError: \"Input to PromptTemplate is missing variables ['topic']. Expected: ['tone', 'topic'] Received: ['tone']\""
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import PromptTemplate",
+        "",
+        "template = PromptTemplate.from_template(\"Write a {tone} notice for students about {topic}.\")",
+        "print(template.format(tone=\"friendly\"))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 4: KeyError: \"Input to PromptTemplate is missing variables ['topic']. Expected: ['tone', 'topic'] Received: ['tone']\""
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Prompt templates",
+   "text": "These are prompt templates. PromptTemplate makes one text; ChatPromptTemplate makes a list of messages with roles. Blanks are {name}; real braces are {{ and }}. format or format_messages gives the filled prompt, invoke gives a prompt value for the model, and partial fills the fixed blanks once. In 4.3 the template becomes the first link of a chain.",
+   "program": true,
+   "prompt": [
+    "from minichain import ChatPromptTemplate, FakeChatModel",
+    "",
+    "chat = ChatPromptTemplate.from_messages([",
+    "    (\"system\", \"You are the helpdesk of {place}. Answer in one short line.\"),",
+    "    (\"human\", \"{question}\"),",
+    "])",
+    "desk = chat.partial(place=\"Krishna Hostel (a made-up hostel)\")",
+    "model = FakeChatModel()",
+    "question = input()",
+    "value = desk.invoke({\"question\": question})",
+    "print(\"Bot:\", model.invoke(value).content)"
+   ],
+   "newLine": null,
+   "answer": [
+    "Bot: The main gate closes at 9 pm."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minichain import ChatPromptTemplate, FakeChatModel",
+        "",
+        "chat = ChatPromptTemplate.from_messages([",
+        "    (\"system\", \"You are the helpdesk of {place}. Answer in one short line.\"),",
+        "    (\"human\", \"{question}\"),",
+        "])",
+        "desk = chat.partial(place=\"Krishna Hostel (a made-up hostel)\")",
+        "model = FakeChatModel()",
+        "question = input()",
+        "value = desk.invoke({\"question\": question})",
+        "print(\"Bot:\", model.invoke(value).content)"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: The main gate closes at 9 pm."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A prompt template is a prompt with named blanks: {topic}. input_variables lists them.",
+  "format(**values) gives the filled text; invoke(dict) gives a prompt value the model takes.",
+  "ChatPromptTemplate.from_messages([(\"system\", ...), (\"human\", \"{question}\")]) fills a list of messages.",
+  "partial(name=value) fills some blanks once and gives a new template.",
+  "Write a real brace as {{ or }}; a missing value stops the program with a KeyError."
+ ],
+ "recap": [
+  "Write the fixed words once, fill the blanks for every request.",
+  "Chat templates keep the rules in the system message and the question in the human message.",
+  "Double the braces of any JSON or code in a template."
+ ]
+}

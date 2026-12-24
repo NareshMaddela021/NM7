@@ -1,0 +1,97 @@
+{
+ "lesson": "ge-5-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Start a real app with streamlit run app.py; it opens in the browser.",
+   "Every action reruns the whole script from the top; st.session_state survives, nothing else does.",
+   "Make keys once: if \"messages\" not in st.session_state: st.session_state.messages = [...].",
+   "st.chat_input() gives the text only in the run it started (else None); st.button(label) is True only in the run its click started.",
+   "st.write_stream(stream) shows a streamed answer and returns the full text for the history."
+  ],
+  "syntax": [
+   {
+    "code": "# real Streamlit, read only (not run here)\nimport streamlit as st\n\nst.title(\"Krishna Hostel helpdesk\")\nif \"messages\" not in st.session_state:\n    st.session_state.messages = []\nfor m in st.session_state.messages:\n    with st.chat_message(m[\"role\"]):\n        st.write(m[\"content\"])",
+    "note": "The top of every Streamlit chat app: a title, the history made once, and every message drawn again in its bubble."
+   },
+   {
+    "code": "# real Streamlit, read only (not run here)\nwith st.sidebar:\n    model = st.selectbox(\"Model\", [\"mini-chat\", \"pro-chat\"])\n    if st.button(\"New chat\"):\n        st.session_state.messages = []",
+    "note": "Settings and buttons in the sidebar. A pick or a click reruns the script with the new value."
+   },
+   {
+    "code": "# real Streamlit, read only (not run here)\nif prompt := st.chat_input(\"Ask a question\"):\n    st.chat_message(\"user\").write(prompt)",
+    "note": "The chat box at the bottom of the page. := stores the text and tests it in one line; it is None when the run was not started by a message."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "st.session_state.messages = [] without the if, so every rerun wipes the chat.",
+    "fix": "Wrap it in if \"messages\" not in st.session_state:."
+   },
+   {
+    "mistake": "Keeping the chat in a normal variable.",
+    "fix": "Normal variables start again on each rerun; use st.session_state."
+   },
+   {
+    "mistake": "Drawing a total or the history before the change that this run makes.",
+    "fix": "Handle buttons first, draw totals last: the script runs top to bottom."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does Streamlit do when the user sends a message in st.chat_input?",
+   "options": [
+    "Runs only the line with chat_input",
+    "Runs the whole script again from the top",
+    "Calls a function named on_message",
+    "Nothing until the page is refreshed"
+   ],
+   "answer": 1,
+   "explain": "Every action causes a rerun of the whole script. The new message is what st.chat_input() returns in that run."
+  },
+  {
+   "q": "Where must a Streamlit chat app keep its history?",
+   "options": [
+    "In a normal list at the top of the script",
+    "In a text box on the page",
+    "In st.session_state",
+    "In the system message"
+   ],
+   "answer": 2,
+   "explain": "Only st.session_state survives a rerun. A normal list is made again, empty, on every run."
+  },
+  {
+   "q": "Which line makes the history only once, on the first run?",
+   "options": [
+    "if \"messages\" not in st.session_state: st.session_state.messages = []",
+    "st.session_state.messages = []",
+    "messages = st.session_state.get(\"messages\")",
+    "del st.session_state.messages"
+   ],
+   "answer": 0,
+   "explain": "The if is true only while the key is missing, so later runs keep the chat. Without it, every run wipes the history."
+  },
+  {
+   "q": "In a run started by a click on a button, what does st.chat_input() return?",
+   "options": [
+    "The last message the user sent",
+    "An empty string",
+    "An error",
+    "None"
+   ],
+   "answer": 3,
+   "explain": "st.chat_input() gives text only in the run that a sent message started. In a run started by a click it is None, so if question: is false."
+  },
+  {
+   "q": "A sidebar shows Tokens used, drawn at the top of the script, and it always seems one message behind. Why?",
+   "options": [
+    "Streamlit is slow",
+    "It is drawn before this run's call adds the new tokens",
+    "Tokens are counted twice",
+    "The sidebar has its own session_state"
+   ],
+   "answer": 1,
+   "explain": "The script runs top to bottom. Draw totals after the call, at the end of the script, so they include this run."
+  }
+ ]
+}

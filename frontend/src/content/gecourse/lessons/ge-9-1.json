@@ -1,0 +1,1074 @@
+{
+ "lesson": "ge-9-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A huge library shelf of models; each one has an id like godavari-ai/nila-3b and a card that says its task, size, licence and languages."
+  },
+  "example": "Before you borrow a book you read its back cover: what it is about, how long it is, who may borrow it. You do not take every book home to find out.",
+  "name": "The Hub and model cards",
+  "definition": "The Hugging Face Hub is a website of open models; each has an owner/name id and a model card with its task, size, licence, languages and limits.",
+  "usedIn": "Every project that runs an open model: finding a model for a task, checking its licence and size, and choosing between open models and an API."
+ },
+ "questions": [
+  {
+   "id": "ge-9-1-q1",
+   "display": "9.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a model id",
+   "prompt": "Every model on the Hub has an id made of two parts: the owner and the model name, with one / between them, like godavari-ai/nila-3b.\nThe input has one id per line. For each line print Owner: and Model: on one line, like Owner: godavari-ai | Model: nila-3b. If the line does not have exactly one /, or a part is empty, print Not a Hub id: and the line.",
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\nkrishna-labs/kavya-8b",
+     "out": "Owner: godavari-ai | Model: nila-3b\nOwner: krishna-labs | Model: kavya-8b"
+    },
+    {
+     "in": "deccan-nlp/megha-70b\nnila-3b\nkiran-ai/",
+     "out": "Owner: deccan-nlp | Model: megha-70b\nNot a Hub id: nila-3b\nNot a Hub id: kiran-ai/"
+    },
+    {
+     "in": "a/b/c\ntara-research/tara-13b",
+     "out": "Not a Hub id: a/b/c\nOwner: tara-research | Model: tara-13b"
+    },
+    {
+     "in": "godavari-ai/mini-embed",
+     "out": "Owner: godavari-ai | Model: mini-embed"
+    },
+    {
+     "in": "/kavya-8b\nsri-labs/swara-2b\nkavya 8b",
+     "out": "Not a Hub id: /kavya-8b\nOwner: sri-labs | Model: swara-2b\nNot a Hub id: kavya 8b"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two good ids: the part before / is the owner, the part after is the model."
+    },
+    {
+     "test": 1,
+     "why": "nila-3b has no owner, and kiran-ai/ has no model name: both are not Hub ids."
+    },
+    {
+     "test": 2,
+     "why": "a/b/c has two slashes, so it is not one owner and one name."
+    }
+   ],
+   "hints": {
+    "idea": "split(\"/\") gives the parts; a good id gives exactly two, and neither is empty.",
+    "approach": "Read all lines with sys.stdin.read().splitlines() and check each one.",
+    "outline": "for line in lines: parts = line.split(\"/\"); if len(parts) == 2 and all(parts): print(...) else: print(\"Not a Hub id:\", line)"
+   },
+   "tutorial": {
+    "steps": [
+     "import sys and read the lines.",
+     "Split each line on /.",
+     "Check len(parts) == 2 and that both parts are not empty.",
+     "Print the owner and model, or the Not a Hub id line."
+    ],
+    "why": "Code that downloads a model takes this id. A typo in it is the most common reason a download fails, so check it before you use it."
+   },
+   "solution": {
+    "python": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    parts = line.split(\"/\")\n    if len(parts) == 2 and parts[0] and parts[1]:\n        print(f\"Owner: {parts[0]} | Model: {parts[1]}\")\n    else:\n        print(f\"Not a Hub id: {line}\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nfor line in sys.stdin.read().splitlines():\n    owner, model = line.split(\"/\")\n    print(f\"Owner: {owner} | Model: {model}\")\n"
+   },
+   "mistake": {
+    "text": "Unpacking owner, model = line.split(\"/\") without checking.",
+    "why": "An id with no / or two of them stops the program with a ValueError; check the number of parts first."
+   }
+  },
+  {
+   "id": "ge-9-1-q2",
+   "display": "9.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Models for one task",
+   "prompt": "hub.py is the practice Hub: list_models(task) gives the models for one task, most downloaded first, each a dict with id, task and downloads.\nThe input is a task, like text-generation. Print each model as its id, a dash and its downloads, like godavari-ai/nila-3b - 52000 downloads. Then print Models: and how many. If there are none, print only No models for this task.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n"
+   },
+   "tests": [
+    {
+     "in": "text-generation",
+     "out": "krishna-labs/kavya-8b - 91000 downloads\ngodavari-ai/nila-3b - 52000 downloads\ndeccan-nlp/megha-70b - 40000 downloads\nkiran-ai/kiran-1b - 30000 downloads\ntara-research/tara-13b - 12000 downloads\nModels: 5"
+    },
+    {
+     "in": "translation",
+     "out": "krishna-labs/pallavi-translate - 22000 downloads\nModels: 1"
+    },
+    {
+     "in": "image-generation",
+     "out": "No models for this task."
+    },
+    {
+     "in": "feature-extraction",
+     "out": "godavari-ai/mini-embed - 150000 downloads\nvizag-ai/ganga-embed - 41000 downloads\nModels: 2",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n"
+     }
+    },
+    {
+     "in": "text-generation",
+     "out": "vizag-ai/ganga-7b - 98000 downloads\nsri-labs/swara-2b - 64000 downloads\nsri-labs/swara-20b - 7000 downloads\nModels: 3",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Five text-generation models, most downloaded first: the Hub list is already sorted."
+    },
+    {
+     "test": 1,
+     "why": "One translation model."
+    },
+    {
+     "test": 2,
+     "why": "No model does this task on this Hub, so the program says so in place of printing Models: 0."
+    }
+   ],
+   "hints": {
+    "idea": "list_models already filters and sorts; you only print.",
+    "approach": "from hub import list_models, then models = list_models(input()).",
+    "outline": "if not models: print the none line; else loop and print, then print(f\"Models: {len(models)}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "from hub import list_models.",
+     "models = list_models(input()).",
+     "If the list is empty, print No models for this task.",
+     "Else print each id and downloads, then the count."
+    ],
+    "why": "The Hub has hundreds of thousands of models. You never scroll through all of them: you filter by task first, then look at the most used ones."
+   },
+   "solution": {
+    "python": "from hub import list_models\n\nmodels = list_models(input())\nif not models:\n    print(\"No models for this task.\")\nelse:\n    for m in models:\n        print(f\"{m['id']} - {m['downloads']} downloads\")\n    print(f\"Models: {len(models)}\")\n"
+   },
+   "starter": {
+    "python": "from hub import list_models\n\nfor m in list_models():\n    print(f\"{m['id']} - {m['downloads']} downloads\")\n"
+   },
+   "mistake": {
+    "text": "Calling list_models() with no task.",
+    "why": "Without a task you get every model, embedding and translation models too; pass the task to filter."
+   }
+  },
+  {
+   "id": "ge-9-1-q3",
+   "display": "9.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a model card",
+   "prompt": "A model card starts with a header between two --- lines, one key: value per line (model, task, licence, parameters, languages). model_card(model_id) from hub.py gives the card text.\nThe input is a model id. Print four lines from its header: Task:, Licence:, Parameters: and Languages:, each with its value.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b",
+     "out": "Task: text-generation\nLicence: open-commercial\nParameters: 3B\nLanguages: en, te"
+    },
+    {
+     "in": "deccan-nlp/megha-70b",
+     "out": "Task: text-generation\nLicence: research-only\nParameters: 70B\nLanguages: en"
+    },
+    {
+     "in": "godavari-ai/mini-embed",
+     "out": "Task: feature-extraction\nLicence: open-commercial\nParameters: 110M\nLanguages: en, te"
+    },
+    {
+     "in": "kiran-ai/chitra-summarize",
+     "out": "Task: summarization\nLicence: non-commercial\nParameters: 400M\nLanguages: en"
+    },
+    {
+     "in": "vizag-ai/ganga-7b",
+     "out": "Task: text-generation\nLicence: research-only\nParameters: 7B\nLanguages: en, hi",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nila-3B: a 3B text-generation model with a licence that allows business use."
+    },
+    {
+     "test": 1,
+     "why": "Megha-70B is big and research-only: the card tells you before you download 140 GB."
+    },
+    {
+     "test": 2,
+     "why": "Mini-Embed is not a chat model at all: its task is feature-extraction (embeddings)."
+    }
+   ],
+   "hints": {
+    "idea": "The header is the lines between the first --- and the next ---.",
+    "approach": "lines.index(\"---\", 1) finds the closing ---; split each header line on the first colon only.",
+    "outline": "info = {}; for line in lines[1:end]: key, value = line.split(\":\", 1); info[key.strip()] = value.strip(); then print the four lines"
+   },
+   "tutorial": {
+    "steps": [
+     "from hub import model_card and read the card of input().",
+     "Split the text into lines; find the closing --- with lines.index(\"---\", 1).",
+     "For each header line split on the first : and keep key and value in a dict.",
+     "Print the four values."
+    ],
+    "why": "On the real Hub the header (YAML) is what the search filters read: task, licence, languages. Reading it in code lets you check many models in seconds."
+   },
+   "solution": {
+    "python": "from hub import model_card\n\nlines = model_card(input()).split(\"\\n\")\nend = lines.index(\"---\", 1)\ninfo = {}\nfor line in lines[1:end]:\n    key, value = line.split(\":\", 1)\n    info[key.strip()] = value.strip()\nprint(f\"Task: {info['task']}\")\nprint(f\"Licence: {info['licence']}\")\nprint(f\"Parameters: {info['parameters']}\")\nprint(f\"Languages: {info['languages']}\")\n"
+   },
+   "starter": {
+    "python": "from hub import model_card\n\ntext = model_card(input())\nprint(text)\n"
+   },
+   "mistake": {
+    "text": "Using lines.index(\"---\") to find the end of the header.",
+    "why": "It finds the first --- (line 0), so the header looks empty. Start the search from line 1."
+   }
+  },
+  {
+   "id": "ge-9-1-q4",
+   "display": "9.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Parameters as a number",
+   "prompt": "A card writes a model's size short: 3B is 3 billion parameters, 110M is 110 million, 1.2B is 1.2 billion.\nThe input has one size per line, ending in M or B. For each print the size, = and the full number with commas, then parameters, like 1.2B = 1,200,000,000 parameters.",
+   "tests": [
+    {
+     "in": "3B\n110M",
+     "out": "3B = 3,000,000,000 parameters\n110M = 110,000,000 parameters"
+    },
+    {
+     "in": "1.2B\n70B",
+     "out": "1.2B = 1,200,000,000 parameters\n70B = 70,000,000,000 parameters"
+    },
+    {
+     "in": "300M\n13B\n0.5B",
+     "out": "300M = 300,000,000 parameters\n13B = 13,000,000,000 parameters\n0.5B = 500,000,000 parameters"
+    },
+    {
+     "in": "8B",
+     "out": "8B = 8,000,000,000 parameters"
+    },
+    {
+     "in": "7.5B\n22M\n400M",
+     "out": "7.5B = 7,500,000,000 parameters\n22M = 22,000,000 parameters\n400M = 400,000,000 parameters"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "B means billion (1,000,000,000) and M means million (1,000,000)."
+    },
+    {
+     "test": 1,
+     "why": "1.2 times a billion: the decimal point is why you need float, not int."
+    },
+    {
+     "test": 2,
+     "why": "0.5B is the same as 500M."
+    }
+   ],
+   "hints": {
+    "idea": "The last letter is the unit; the rest is a number, maybe with a decimal point.",
+    "approach": "unit = 1_000_000_000 if size[-1] == \"B\" else 1_000_000; n = round(float(size[:-1]) * unit).",
+    "outline": "for size in lines: n = ...; print(f\"{size} = {n:,} parameters\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read every line.",
+     "Pick the unit from the last letter.",
+     "float(size[:-1]) * unit, then round() to a whole number.",
+     "Print with {n:,} to get the commas."
+    ],
+    "why": "Sizes as text cannot be compared or used in sums. As numbers they can: in 9.2 the parameter count gives the memory a model needs."
+   },
+   "solution": {
+    "python": "import sys\n\nfor size in sys.stdin.read().split():\n    unit = 1_000_000_000 if size[-1] == \"B\" else 1_000_000\n    n = round(float(size[:-1]) * unit)\n    print(f\"{size} = {n:,} parameters\")\n"
+   },
+   "starter": {
+    "python": "import sys\n\nfor size in sys.stdin.read().split():\n    n = int(size[:-1]) * 1_000_000_000\n    print(f\"{size} = {n:,} parameters\")\n"
+   },
+   "mistake": {
+    "text": "Using int(size[:-1]).",
+    "why": "int(\"1.2\") is an error; float handles both 3 and 1.2. Then round to a whole number of parameters."
+   }
+  },
+  {
+   "id": "ge-9-1-q5",
+   "display": "9.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Smallest models first",
+   "prompt": "Use hub.py (list_models, model_card). The input is a task, or all for every model. Read the parameters of each model from its card header and print the models from smallest to biggest, as id: size, like godavari-ai/nila-3b: 3B. Sort by the real number of parameters (110M is smaller than 3B). Two models of the same size keep the Hub order.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "text-generation",
+     "out": "kiran-ai/kiran-1b: 1B\ngodavari-ai/nila-3b: 3B\nkrishna-labs/kavya-8b: 8B\ntara-research/tara-13b: 13B\ndeccan-nlp/megha-70b: 70B"
+    },
+    {
+     "in": "all",
+     "out": "godavari-ai/mini-embed: 110M\ndeccan-nlp/sneha-sentiment: 300M\nkiran-ai/chitra-summarize: 400M\nkiran-ai/kiran-1b: 1B\nkrishna-labs/pallavi-translate: 1.2B\ngodavari-ai/nila-3b: 3B\nkrishna-labs/kavya-8b: 8B\ntara-research/tara-13b: 13B\ndeccan-nlp/megha-70b: 70B"
+    },
+    {
+     "in": "text-generation",
+     "out": "sri-labs/swara-2b: 2B\ngodavari-ai/nila-3b: 3B\nvizag-ai/ganga-7b: 7B\nkrishna-labs/kavya-8b: 8B\nsri-labs/swara-20b: 20B",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n"
+     }
+    },
+    {
+     "in": "feature-extraction",
+     "out": "godavari-ai/mini-embed: 110M\nvizag-ai/ganga-embed: 220M",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+      "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+      "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+      "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+      "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    },
+    {
+     "in": "all",
+     "out": "vizag-ai/ganga-embed: 220M\nvizag-ai/vani-qa: 350M\nsri-labs/swara-2b: 2B\nvizag-ai/ganga-7b: 7B\nsri-labs/swara-20b: 20B",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1B, 3B, 8B, 13B, 70B: sorted as numbers. Sorted as text, 13B would come before 3B."
+    },
+    {
+     "test": 1,
+     "why": "All nine: the 110M, 300M and 400M models come first."
+    },
+    {
+     "test": 2,
+     "why": "Another Hub: 2B, 3B, 7B, 8B, 20B."
+    }
+   ],
+   "hints": {
+    "idea": "Text sorts letter by letter: \"13B\" < \"3B\". Turn each size into a number first (9.1.4).",
+    "approach": "Parse each card header (9.1.3) and sort the (number, id, size) items by number.",
+    "outline": "rows = []; for m in models: size = parse_card(model_card(m['id']))['parameters']; rows.append((to_number(size), m['id'], size)); rows.sort(key=lambda r: r[0])"
+   },
+   "tutorial": {
+    "steps": [
+     "models = list_models() for all, else list_models(task).",
+     "For each, parse the card header and get parameters.",
+     "Turn the size into a number.",
+     "Sort by the number only (sort keeps ties in Hub order) and print."
+    ],
+    "why": "Smaller models are cheaper and faster to run. Starting from the smallest that does the job is the usual way to pick an open model."
+   },
+   "solution": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ndef to_number(size):\n    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]\n    return round(float(size[:-1]) * unit)\n\n\ntask = input()\nmodels = list_models() if task == \"all\" else list_models(task)\nrows = []\nfor m in models:\n    size = parse_card(model_card(m[\"id\"]))[\"parameters\"]\n    rows.append((to_number(size), m[\"id\"], size))\nrows.sort(key=lambda r: r[0])\nfor number, model_id, size in rows:\n    print(f\"{model_id}: {size}\")\n"
+   },
+   "starter": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ntask = input()\nmodels = list_models() if task == \"all\" else list_models(task)\nrows = []\nfor m in models:\n    size = parse_card(model_card(m[\"id\"]))[\"parameters\"]\n    rows.append((size, m[\"id\"]))\nrows.sort()\nfor size, model_id in rows:\n    print(f\"{model_id}: {size}\")\n"
+   },
+   "mistake": {
+    "text": "Sorting the size text.",
+    "why": "\"13B\" comes before \"3B\" and \"70B\" before \"8B\" as text. Convert to a number first."
+   }
+  },
+  {
+   "id": "ge-9-1-q6",
+   "display": "9.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Can a business use it?",
+   "prompt": "Kiran wants to sell an app. Only a licence of open-commercial allows that; research-only and non-commercial do not.\nThe input has model ids, one per line. For each, read the licence from its card (hub.py) and print id: yes, or id: no (and the licence in brackets), or, when the card has no licence line, id: unknown - ask the owner before you build. Last, print Business-ready: k of n.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b\ndeccan-nlp/megha-70b",
+     "out": "godavari-ai/nila-3b: yes\ndeccan-nlp/megha-70b: no (research-only)\nBusiness-ready: 1 of 2"
+    },
+    {
+     "in": "kiran-ai/kiran-1b\nkrishna-labs/kavya-8b\nkiran-ai/chitra-summarize",
+     "out": "kiran-ai/kiran-1b: no (non-commercial)\nkrishna-labs/kavya-8b: yes\nkiran-ai/chitra-summarize: no (non-commercial)\nBusiness-ready: 1 of 3"
+    },
+    {
+     "in": "kiran-ai/sita-4b\ngodavari-ai/mini-embed",
+     "out": "kiran-ai/sita-4b: unknown - ask the owner before you build\ngodavari-ai/mini-embed: yes\nBusiness-ready: 1 of 2",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\nkiran-ai/sita-4b,text-generation,2500\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+      "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+      "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+      "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+      "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n",
+      "sita_4b.md": "---\nmodel: kiran-ai/sita-4b\ntask: text-generation\nparameters: 4B\nlanguages: en, te\n---\n# Sita-4B\n\nA model someone uploaded without filling in its card.\n\n## Limits\nUnknown.\n"
+     }
+    },
+    {
+     "in": "vizag-ai/ganga-7b\nvizag-ai/vani-qa\nsri-labs/swara-2b",
+     "out": "vizag-ai/ganga-7b: no (research-only)\nvizag-ai/vani-qa: no (non-commercial)\nsri-labs/swara-2b: yes\nBusiness-ready: 1 of 3",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    },
+    {
+     "in": "tara-research/tara-13b",
+     "out": "tara-research/tara-13b: no (research-only)\nBusiness-ready: 0 of 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nila-3B allows business use; Megha-70B is research-only."
+    },
+    {
+     "test": 1,
+     "why": "non-commercial contains the word commercial, but it means the opposite: check the whole licence."
+    },
+    {
+     "test": 2,
+     "why": "Sita-4B's card has no licence line: no licence is not a yes."
+    }
+   ],
+   "hints": {
+    "idea": "Compare the whole licence with == \"open-commercial\"; a missing key is its own case.",
+    "approach": "info = parse_card(...); licence = info.get(\"licence\").",
+    "outline": "if licence is None: unknown; elif licence == \"open-commercial\": yes, count += 1; else: no (licence)"
+   },
+   "tutorial": {
+    "steps": [
+     "Parse each card header into a dict.",
+     "info.get(\"licence\") gives None when the line is missing.",
+     "Print yes, no (licence) or unknown.",
+     "Count the yes answers and print the last line."
+    ],
+    "why": "Building on a model you may not use for business is a real legal risk. The licence on the card is the first check, before size or quality."
+   },
+   "solution": {
+    "python": "import sys\nfrom hub import model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\nids = sys.stdin.read().split()\nready = 0\nfor model_id in ids:\n    licence = parse_card(model_card(model_id)).get(\"licence\")\n    if licence is None:\n        print(f\"{model_id}: unknown - ask the owner before you build\")\n    elif licence == \"open-commercial\":\n        print(f\"{model_id}: yes\")\n        ready += 1\n    else:\n        print(f\"{model_id}: no ({licence})\")\nprint(f\"Business-ready: {ready} of {len(ids)}\")\n"
+   },
+   "starter": {
+    "python": "import sys\nfrom hub import model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\nids = sys.stdin.read().split()\nready = 0\nfor model_id in ids:\n    licence = parse_card(model_card(model_id))[\"licence\"]\n    if \"commercial\" in licence:\n        print(f\"{model_id}: yes\")\n        ready += 1\n    else:\n        print(f\"{model_id}: no ({licence})\")\nprint(f\"Business-ready: {ready} of {len(ids)}\")\n"
+   },
+   "mistake": {
+    "text": "Testing \"commercial\" in licence.",
+    "why": "It is true for non-commercial too, so a model you may not sell with looks fine."
+   }
+  },
+  {
+   "id": "ge-9-1-q7",
+   "display": "9.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Models that know Telugu",
+   "prompt": "The languages line of a card lists language codes, like en, hi, te (te is Telugu, hi is Hindi).\nThe input has two lines: a task and a language code. Using hub.py, print every model of that task whose card lists the language, most downloaded first, like krishna-labs/kavya-8b (en, hi, te). Then print Found: n. If none, print only No <task> model for <code>.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "text-generation\nte",
+     "out": "krishna-labs/kavya-8b (en, hi, te)\ngodavari-ai/nila-3b (en, te)\nkiran-ai/kiran-1b (en, te)\ntara-research/tara-13b (en, te)\nFound: 4"
+    },
+    {
+     "in": "text-generation\nhi",
+     "out": "krishna-labs/kavya-8b (en, hi, te)\nFound: 1"
+    },
+    {
+     "in": "summarization\nte",
+     "out": "No summarization model for te"
+    },
+    {
+     "in": "feature-extraction\nhi",
+     "out": "vizag-ai/ganga-embed (en, hi)\nFound: 1",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+      "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+      "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+      "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+      "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    },
+    {
+     "in": "text-generation\nen",
+     "out": "vizag-ai/ganga-7b (en, hi)\nsri-labs/swara-2b (en, te)\nsri-labs/swara-20b (en, te)\nFound: 3",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four text-generation models list te; Megha-70B is English only."
+    },
+    {
+     "test": 1,
+     "why": "Only Kavya-8B lists hi."
+    },
+    {
+     "test": 2,
+     "why": "The one summarization model reads English only: say so."
+    }
+   ],
+   "hints": {
+    "idea": "Split the languages value into a list and check the code is in the list.",
+    "approach": "langs = [x.strip() for x in info[\"languages\"].split(\",\")].",
+    "outline": "found = [(m['id'], info['languages']) for each model if code in langs]; print them, then Found: len(found), or the none line"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the task and the code.",
+     "For each model of the task (already most downloaded first), parse its card.",
+     "Split languages on commas and strip spaces.",
+     "Keep the model if the code is in that list; print, then count."
+    ],
+    "why": "A Telugu bot on an English-only model gives poor answers whatever the prompt. The card tells you before you spend a day testing."
+   },
+   "solution": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ntask = input()\ncode = input()\nfound = []\nfor m in list_models(task):\n    info = parse_card(model_card(m[\"id\"]))\n    langs = [x.strip() for x in info[\"languages\"].split(\",\")]\n    if code in langs:\n        found.append((m[\"id\"], info[\"languages\"]))\nif not found:\n    print(f\"No {task} model for {code}\")\nelse:\n    for model_id, langs in found:\n        print(f\"{model_id} ({langs})\")\n    print(f\"Found: {len(found)}\")\n"
+   },
+   "starter": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ntask = input()\ncode = input()\nfor m in list_models(task):\n    info = parse_card(model_card(m[\"id\"]))\n    print(f\"{m['id']} ({info['languages']})\")\n"
+   },
+   "mistake": {
+    "text": "Testing code in info[\"languages\"] on the whole text.",
+    "why": "It works for te and hi here, but a short code can sit inside a longer one; split into a list and compare whole codes."
+   }
+  },
+  {
+   "id": "ge-9-1-q8",
+   "display": "9.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A model card in five lines",
+   "prompt": "After the header a card has a title line starting with # , a short paragraph about the model, and a ## Limits section with one line.\nThe input is a model id. Print:\n<title> (<id>)\nDoes: <task>, <parameters> parameters\nLicence: <licence>\nAbout: <the paragraph>\nLimits: <the line under ## Limits>\nIf a header key is missing, print unknown for it.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "godavari-ai/nila-3b",
+     "out": "Nila-3B (godavari-ai/nila-3b)\nDoes: text-generation, 3B parameters\nLicence: open-commercial\nAbout: A small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\nLimits: It can get numbers and dates wrong. It is not for medical or legal advice."
+    },
+    {
+     "in": "godavari-ai/mini-embed",
+     "out": "Mini-Embed (godavari-ai/mini-embed)\nDoes: feature-extraction, 110M parameters\nLicence: open-commercial\nAbout: A small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\nLimits: It reads at most 256 tokens of a text; the rest is cut off."
+    },
+    {
+     "in": "kiran-ai/sita-4b",
+     "out": "Sita-4B (kiran-ai/sita-4b)\nDoes: text-generation, 4B parameters\nLicence: unknown\nAbout: A model someone uploaded without filling in its card.\nLimits: Unknown.",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\nkiran-ai/sita-4b,text-generation,2500\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+      "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+      "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+      "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+      "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n",
+      "sita_4b.md": "---\nmodel: kiran-ai/sita-4b\ntask: text-generation\nparameters: 4B\nlanguages: en, te\n---\n# Sita-4B\n\nA model someone uploaded without filling in its card.\n\n## Limits\nUnknown.\n"
+     }
+    },
+    {
+     "in": "sri-labs/swara-20b",
+     "out": "Swara-20B (sri-labs/swara-20b)\nDoes: text-generation, 20B parameters\nLicence: open-commercial\nAbout: The big brother of Swara-2B.\nLimits: It needs a 48 GB GPU.",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    },
+    {
+     "in": "kiran-ai/chitra-summarize",
+     "out": "Chitra-Summarize (kiran-ai/chitra-summarize)\nDoes: summarization, 400M parameters\nLicence: non-commercial\nAbout: Makes a short summary of a long English text such as a notice or a report.\nLimits: Not for business use. It reads at most 1024 tokens."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every part of the card in one short summary."
+    },
+    {
+     "test": 1,
+     "why": "An embedding model: its limit is how much text it reads."
+    },
+    {
+     "test": 2,
+     "why": "Sita-4B's card has no licence line, so Licence: unknown."
+    }
+   ],
+   "hints": {
+    "idea": "Header first, as before. Then the title is the line starting with \"# \", the paragraph is two lines after it, and the limit is the line after \"## Limits\".",
+    "approach": "body = lines[end + 1:]; find the indexes with a loop or body.index(\"## Limits\").",
+    "outline": "title = body[0][2:]; about = body[2]; limits = body[body.index(\"## Limits\") + 1]; info.get(key, \"unknown\") for the header"
+   },
+   "tutorial": {
+    "steps": [
+     "Parse the header into info, as in 9.1.3.",
+     "body = the lines after the closing ---.",
+     "title = body[0] without \"# \"; about = body[2].",
+     "limits = the line after \"## Limits\".",
+     "Print the five lines with info.get(key, \"unknown\")."
+    ],
+    "why": "A good card says what a model does and what it does badly. Reading the Limits line before you build saves you from surprises in front of users."
+   },
+   "solution": {
+    "python": "from hub import model_card\n\nmodel_id = input()\nlines = model_card(model_id).split(\"\\n\")\nend = lines.index(\"---\", 1)\ninfo = {}\nfor line in lines[1:end]:\n    key, value = line.split(\":\", 1)\n    info[key.strip()] = value.strip()\nbody = lines[end + 1:]\ntitle = body[0][2:]\nabout = body[2]\nlimits = body[body.index(\"## Limits\") + 1]\nprint(f\"{title} ({model_id})\")\nprint(f\"Does: {info.get('task', 'unknown')}, {info.get('parameters', 'unknown')} parameters\")\nprint(f\"Licence: {info.get('licence', 'unknown')}\")\nprint(f\"About: {about}\")\nprint(f\"Limits: {limits}\")\n"
+   },
+   "starter": {
+    "python": "from hub import model_card\n\nmodel_id = input()\nlines = model_card(model_id).split(\"\\n\")\nend = lines.index(\"---\", 1)\ninfo = {}\nfor line in lines[1:end]:\n    key, value = line.split(\":\", 1)\n    info[key.strip()] = value.strip()\nprint(f\"{model_id}\")\nprint(f\"Does: {info['task']}, {info['parameters']} parameters\")\nprint(f\"Licence: {info['licence']}\")\n"
+   },
+   "mistake": {
+    "text": "Reading info[\"licence\"] with square brackets.",
+    "why": "A card with no licence line stops the program with a KeyError; info.get(\"licence\", \"unknown\") keeps going."
+   }
+  },
+  {
+   "id": "ge-9-1-q9",
+   "display": "9.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the model finder",
+   "prompt": "Priya's model finder gives wrong lists. The input has three lines: a task, the biggest size allowed (like 8B) and business (yes or no). It should print the models of that task that are not bigger than the size and, when business is yes, have the licence open-commercial; most downloaded first, as id - N downloads, then Found: n.\nThe starter has three mistakes. Find them by printing the values it compares, then fix them.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "text-generation\n8B\nyes",
+     "out": "krishna-labs/kavya-8b - 91000 downloads\ngodavari-ai/nila-3b - 52000 downloads\nFound: 2"
+    },
+    {
+     "in": "text-generation\n13B\nno",
+     "out": "krishna-labs/kavya-8b - 91000 downloads\ngodavari-ai/nila-3b - 52000 downloads\nkiran-ai/kiran-1b - 30000 downloads\ntara-research/tara-13b - 12000 downloads\nFound: 4"
+    },
+    {
+     "in": "text-generation\n10B\nyes",
+     "out": "krishna-labs/kavya-8b - 91000 downloads\nsri-labs/swara-2b - 64000 downloads\ngodavari-ai/nila-3b - 52000 downloads\nFound: 3",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\nkiran-ai/kiran-1b,text-generation,30000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+     }
+    },
+    {
+     "in": "text-generation\n2B\nno",
+     "out": "kiran-ai/kiran-1b - 30000 downloads\nFound: 1"
+    },
+    {
+     "in": "feature-extraction\n1B\nyes",
+     "out": "godavari-ai/mini-embed - 150000 downloads\nvizag-ai/ganga-embed - 41000 downloads\nFound: 2",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+      "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+      "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+      "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+      "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+      "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only Kavya-8B and Nila-3B are small enough and sellable; Kiran-1B is non-commercial."
+    },
+    {
+     "test": 1,
+     "why": "Without the business rule, everything up to 13B is fine, but not Megha-70B."
+    },
+    {
+     "test": 2,
+     "why": "As text, \"3B\" > \"10B\" is True (1 comes before 3), so the broken size check threw small models away."
+    }
+   ],
+   "hints": {
+    "idea": "Print info[\"parameters\"], max_size and the licence for each model. Two of the checks compare text where they should not.",
+    "approach": "Compare sizes as numbers with to_number. Compare the licence as a whole word. list_models is already most downloaded first.",
+    "outline": "Three fixes: to_number(...) > to_number(max_size); info[\"licence\"] != \"open-commercial\"; print kept in the order you got it."
+   },
+   "tutorial": {
+    "steps": [
+     "print the two sizes: \"70B\" > \"8B\" is False as text, so Megha-70B passes. Use to_number on both.",
+     "print the licence: non-commercial contains commercial, so Kiran-1B passes. Compare with != \"open-commercial\".",
+     "The output is least downloaded first: sorted(..., key=downloads) undid the Hub order. Loop over kept as it is.",
+     "Run all the tests again."
+    ],
+    "why": "Both text bugs pass the first test you try by luck and fail later. Printing the exact values a condition compares is the quickest way to see them."
+   },
+   "solution": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ndef to_number(size):\n    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]\n    return round(float(size[:-1]) * unit)\n\n\ntask = input()\nmax_size = input()\nbusiness = input() == \"yes\"\nkept = []\nfor m in list_models(task):\n    info = parse_card(model_card(m[\"id\"]))\n    if to_number(info[\"parameters\"]) > to_number(max_size):\n        continue\n    if business and info[\"licence\"] != \"open-commercial\":\n        continue\n    kept.append(m)\nfor m in kept:\n    print(f\"{m['id']} - {m['downloads']} downloads\")\nprint(f\"Found: {len(kept)}\")\n"
+   },
+   "starter": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ndef to_number(size):\n    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]\n    return round(float(size[:-1]) * unit)\n\n\ntask = input()\nmax_size = input()\nbusiness = input() == \"yes\"\nkept = []\nfor m in list_models(task):\n    info = parse_card(model_card(m[\"id\"]))\n    if info[\"parameters\"] > max_size:\n        continue\n    if business and \"commercial\" not in info[\"licence\"]:\n        continue\n    kept.append(m)\nfor m in sorted(kept, key=lambda m: m[\"downloads\"]):\n    print(f\"{m['id']} - {m['downloads']} downloads\")\nprint(f\"Found: {len(kept)}\")\n"
+   },
+   "mistake": {
+    "text": "Fixing only the size check.",
+    "why": "The list still has Kiran-1B (non-commercial) when business is yes, and it is in the wrong order."
+   }
+  },
+  {
+   "id": "ge-9-1-q10",
+   "display": "9.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A shortlist with reasons",
+   "prompt": "The input has four lines: a task, a language code, the biggest size allowed and business (yes or no). Go through the models of the task, most downloaded first. For each print id: OK, or id: no - and the first rule it breaks, checked in this order:\nbusiness yes and the licence is not open-commercial: <licence> licence\nbigger than the size: <size> is over <max>\nthe language is not on the card: no <code>\nLast, print Pick: and the first OK model, or Pick: none - relax a rule.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n"
+   },
+   "tests": [
+    {
+     "in": "text-generation\nte\n8B\nyes",
+     "out": "krishna-labs/kavya-8b: OK\ngodavari-ai/nila-3b: OK\ndeccan-nlp/megha-70b: no - research-only licence\nkiran-ai/kiran-1b: no - non-commercial licence\ntara-research/tara-13b: no - research-only licence\nPick: krishna-labs/kavya-8b"
+    },
+    {
+     "in": "text-generation\nhi\n13B\nno",
+     "out": "krishna-labs/kavya-8b: OK\ngodavari-ai/nila-3b: no - no hi\ndeccan-nlp/megha-70b: no - 70B is over 13B\nkiran-ai/kiran-1b: no - no hi\ntara-research/tara-13b: no - no hi\nPick: krishna-labs/kavya-8b"
+    },
+    {
+     "in": "text-generation\nte\n2B\nyes",
+     "out": "krishna-labs/kavya-8b: no - 8B is over 2B\ngodavari-ai/nila-3b: no - 3B is over 2B\ndeccan-nlp/megha-70b: no - research-only licence\nkiran-ai/kiran-1b: no - non-commercial licence\ntara-research/tara-13b: no - research-only licence\nPick: none - relax a rule"
+    },
+    {
+     "in": "text-generation\nte\n20B\nyes",
+     "out": "vizag-ai/ganga-7b: no - research-only licence\nsri-labs/swara-2b: OK\nsri-labs/swara-20b: OK\nPick: sri-labs/swara-2b",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n"
+     }
+    },
+    {
+     "in": "translation\nte\n2B\nyes",
+     "out": "krishna-labs/pallavi-translate: OK\nPick: krishna-labs/pallavi-translate"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Kavya-8B is the most downloaded model that passes all three rules."
+    },
+    {
+     "test": 1,
+     "why": "Business is no, so the licence rule is skipped; only Kavya-8B lists hi."
+    },
+    {
+     "test": 2,
+     "why": "Nothing passes: the user needs to allow a bigger model or a non-business use."
+    }
+   ],
+   "hints": {
+    "idea": "One function that returns the first broken rule as text, or None when all pass.",
+    "approach": "Check the rules in the given order and return at the first one that fails.",
+    "outline": "def problem_with(info): if business and ...: return f\"{lic} licence\"; if to_number(...) > ...: return f\"{size} is over {max}\"; if code not in langs: return f\"no {code}\"; return None"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four inputs; business = input() == \"yes\".",
+     "Write problem_with(info) with the three checks in order.",
+     "For each model: reason = problem_with(info); print OK or no - reason.",
+     "Keep the first OK id; print Pick: at the end."
+    ],
+    "why": "A shortlist that says why a model was dropped helps the team decide which rule to relax. The same idea appears in 1.4, now on real card data."
+   },
+   "solution": {
+    "python": "from hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ndef to_number(size):\n    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]\n    return round(float(size[:-1]) * unit)\n\n\ntask = input()\ncode = input()\nmax_size = input()\nbusiness = input() == \"yes\"\n\n\ndef problem_with(info):\n    if business and info[\"licence\"] != \"open-commercial\":\n        return f\"{info['licence']} licence\"\n    if to_number(info[\"parameters\"]) > to_number(max_size):\n        return f\"{info['parameters']} is over {max_size}\"\n    if code not in [x.strip() for x in info[\"languages\"].split(\",\")]:\n        return f\"no {code}\"\n    return None\n\n\npick = None\nfor m in list_models(task):\n    reason = problem_with(parse_card(model_card(m[\"id\"])))\n    if reason is None:\n        print(f\"{m['id']}: OK\")\n        if pick is None:\n            pick = m[\"id\"]\n    else:\n        print(f\"{m['id']}: no - {reason}\")\nprint(f\"Pick: {pick}\" if pick else \"Pick: none - relax a rule\")\n"
+   },
+   "starter": {
+    "python": "from hub import list_models, model_card\n\ntask = input()\ncode = input()\nmax_size = input()\nbusiness = input() == \"yes\"\nfor m in list_models(task):\n    print(f\"{m['id']}: OK\")\n"
+   },
+   "mistake": {
+    "text": "Printing every broken rule, or checking in a different order.",
+    "why": "The task asks for the first rule in the given order; the licence comes first because no size or language makes a forbidden model usable."
+   }
+  },
+  {
+   "id": "ge-9-1-q11",
+   "display": "Assignment 9.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Open model or API: the monthly bill",
+   "prompt": "Join 1.4, 1.5 and 9.1. The candidates are the text-generation models on the Hub (hub.py, open, you rent a server) and the closed models in apis.csv (you pay per 1000 tokens).\nThe input has three lines: tokens per month, private (yes or no) and business (yes or no).\nRules: private yes leaves out the closed models; business yes leaves out open models whose licence is not open-commercial.\nCost: a closed model costs tokens / 1000 x its price. An open model costs the rent of the first server in servers.csv whose max_billion is at least its size in billions (models bigger than every server are left out).\nPrint each candidate, cheapest first (ties keep the order: Hub models, then apis.csv), as name: Rs cost with no decimals and commas, then Cheapest: name, or No model fits these rules.",
+   "files": {
+    "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "hub.csv": "id,task,downloads\ngodavari-ai/nila-3b,text-generation,52000\nkrishna-labs/kavya-8b,text-generation,91000\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\ngodavari-ai/mini-embed,feature-extraction,150000\ndeccan-nlp/sneha-sentiment,text-classification,8000\nkrishna-labs/pallavi-translate,translation,22000\nkiran-ai/chitra-summarize,summarization,5000\nkiran-ai/kiran-1b,text-generation,30000\n",
+    "nila_3b.md": "---\nmodel: godavari-ai/nila-3b\ntask: text-generation\nlicence: open-commercial\nparameters: 3B\nlanguages: en, te\n---\n# Nila-3B\n\nA small chat model from Godavari AI (a made-up lab), trained on English and Telugu text about colleges, news and daily life.\n\n## Limits\nIt can get numbers and dates wrong. It is not for medical or legal advice.\n",
+    "kavya_8b.md": "---\nmodel: krishna-labs/kavya-8b\ntask: text-generation\nlicence: open-commercial\nparameters: 8B\nlanguages: en, hi, te\n---\n# Kavya-8B\n\nA general chat model from Krishna Labs (a made-up lab). It follows instructions well in English, Hindi and Telugu.\n\n## Limits\nAnswers about events after its training year may be out of date.\n",
+    "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+    "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+    "mini_embed.md": "---\nmodel: godavari-ai/mini-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 110M\nlanguages: en, te\n---\n# Mini-Embed\n\nA small embedding model: it turns a sentence into a list of 384 numbers for search by meaning.\n\n## Limits\nIt reads at most 256 tokens of a text; the rest is cut off.\n",
+    "sneha_sentiment.md": "---\nmodel: deccan-nlp/sneha-sentiment\ntask: text-classification\nlicence: open-commercial\nparameters: 300M\nlanguages: en, hi, te\n---\n# Sneha-Sentiment\n\nLabels a review or a feedback line as positive, negative or neutral.\n\n## Limits\nSarcasm is often labelled wrong.\n",
+    "pallavi_translate.md": "---\nmodel: krishna-labs/pallavi-translate\ntask: translation\nlicence: open-commercial\nparameters: 1.2B\nlanguages: en, hi, te\n---\n# Pallavi-Translate\n\nTranslates between English, Hindi and Telugu.\n\n## Limits\nNames of people and places are sometimes translated when they should stay as they are.\n",
+    "chitra_summarize.md": "---\nmodel: kiran-ai/chitra-summarize\ntask: summarization\nlicence: non-commercial\nparameters: 400M\nlanguages: en\n---\n# Chitra-Summarize\n\nMakes a short summary of a long English text such as a notice or a report.\n\n## Limits\nNot for business use. It reads at most 1024 tokens.\n",
+    "kiran_1b.md": "---\nmodel: kiran-ai/kiran-1b\ntask: text-generation\nlicence: non-commercial\nparameters: 1B\nlanguages: en, te\n---\n# Kiran-1B\n\nA tiny chat model from Kiran AI (a made-up lab) for learning and hobby projects.\n\n## Limits\nNot for business use. Short answers only.\n",
+    "apis.csv": "name,rupees_per_1000_tokens\nSutra-Pro,0.40\nVani-Chat,0.15\n",
+    "servers.csv": "max_billion,rupees_per_month\n3,6000\n8,12000\n13,20000\n70,90000\n"
+   },
+   "tests": [
+    {
+     "in": "20000000\nno\nyes",
+     "out": "Vani-Chat: Rs 3,000\ngodavari-ai/nila-3b: Rs 6,000\nSutra-Pro: Rs 8,000\nkrishna-labs/kavya-8b: Rs 12,000\nCheapest: Vani-Chat"
+    },
+    {
+     "in": "20000000\nyes\nyes",
+     "out": "godavari-ai/nila-3b: Rs 6,000\nkrishna-labs/kavya-8b: Rs 12,000\nCheapest: godavari-ai/nila-3b"
+    },
+    {
+     "in": "200000000\nno\nno",
+     "out": "godavari-ai/nila-3b: Rs 6,000\nkiran-ai/kiran-1b: Rs 6,000\nkrishna-labs/kavya-8b: Rs 12,000\ntara-research/tara-13b: Rs 20,000\nVani-Chat: Rs 30,000\nSutra-Pro: Rs 80,000\ndeccan-nlp/megha-70b: Rs 90,000\nCheapest: godavari-ai/nila-3b"
+    },
+    {
+     "in": "5000000\nno\nyes",
+     "out": "Vani-Chat: Rs 750\nSutra-Pro: Rs 2,000\nsri-labs/swara-2b: Rs 6,000\nsri-labs/swara-20b: Rs 90,000\nCheapest: Vani-Chat",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\nsri-labs/swara-2b,text-generation,64000\nsri-labs/swara-20b,text-generation,7000\nvizag-ai/ganga-7b,text-generation,98000\nvizag-ai/ganga-embed,feature-extraction,41000\nvizag-ai/vani-qa,question-answering,3000\n",
+      "swara_2b.md": "---\nmodel: sri-labs/swara-2b\ntask: text-generation\nlicence: open-commercial\nparameters: 2B\nlanguages: en, te\n---\n# Swara-2B\n\nA small model from Sri Labs (a made-up lab) for short answers in English and Telugu.\n\n## Limits\nShort answers only.\n",
+      "swara_20b.md": "---\nmodel: sri-labs/swara-20b\ntask: text-generation\nlicence: open-commercial\nparameters: 20B\nlanguages: en, te\n---\n# Swara-20B\n\nThe big brother of Swara-2B.\n\n## Limits\nIt needs a 48 GB GPU.\n",
+      "ganga_7b.md": "---\nmodel: vizag-ai/ganga-7b\ntask: text-generation\nlicence: research-only\nparameters: 7B\nlanguages: en, hi\n---\n# Ganga-7B\n\nA research model from Vizag AI (a made-up lab).\n\n## Limits\nResearch use only.\n",
+      "ganga_embed.md": "---\nmodel: vizag-ai/ganga-embed\ntask: feature-extraction\nlicence: open-commercial\nparameters: 220M\nlanguages: en, hi\n---\n# Ganga-Embed\n\nAn embedding model that gives 512 numbers per sentence.\n\n## Limits\nIt reads at most 512 tokens.\n",
+      "vani_qa.md": "---\nmodel: vizag-ai/vani-qa\ntask: question-answering\nlicence: non-commercial\nparameters: 350M\nlanguages: en\n---\n# Vani-QA\n\nFinds the answer to a question inside a given paragraph.\n\n## Limits\nNot for business use.\n",
+      "apis.csv": "name,rupees_per_1000_tokens\nSutra-Pro,0.40\nVani-Chat,0.15\n",
+      "servers.csv": "max_billion,rupees_per_month\n3,6000\n8,12000\n13,20000\n70,90000\n"
+     }
+    },
+    {
+     "in": "1000000\nyes\nyes",
+     "out": "No model fits these rules.",
+     "files": {
+      "hub.py": "# Practice Model Hub (in place of the Hugging Face Hub and the huggingface_hub library).\n# Nothing is downloaded: hub.csv lists the models, and each model card is a .md file next to this one\n# (godavari-ai/nila-3b has the card nila_3b.md).\nimport csv\n\n\ndef list_models(task=None):\n    \"\"\"The models on the Hub, most downloaded first: a list of dicts with id, task and downloads (an int).\n    list_models(task=\"text-generation\") keeps only the models for that task.\"\"\"\n    with open(\"hub.csv\", encoding=\"utf-8\") as f:\n        rows = [dict(r, downloads=int(r[\"downloads\"])) for r in csv.DictReader(f)]\n    if task is not None:\n        rows = [r for r in rows if r[\"task\"] == task]\n    return sorted(rows, key=lambda r: r[\"downloads\"], reverse=True)\n\n\ndef model_card(model_id):\n    \"\"\"The model card of a model, as one text (the file <name>.md, - written as _).\"\"\"\n    name = model_id.split(\"/\")[-1].replace(\"-\", \"_\")\n    with open(name + \".md\", encoding=\"utf-8\") as f:\n        return f.read()\n",
+      "hub.csv": "id,task,downloads\ndeccan-nlp/megha-70b,text-generation,40000\ntara-research/tara-13b,text-generation,12000\n",
+      "megha_70b.md": "---\nmodel: deccan-nlp/megha-70b\ntask: text-generation\nlicence: research-only\nparameters: 70B\nlanguages: en\n---\n# Megha-70B\n\nA large English model from Deccan NLP (a made-up lab) for research on reasoning.\n\n## Limits\nResearch use only. It needs several large GPUs.\n",
+      "tara_13b.md": "---\nmodel: tara-research/tara-13b\ntask: text-generation\nlicence: research-only\nparameters: 13B\nlanguages: en, te\n---\n# Tara-13B\n\nA mid-size model from Tara Research (a made-up group), tuned for school and college questions.\n\n## Limits\nResearch use only. It sometimes answers in English when asked in Telugu.\n",
+      "apis.csv": "name,rupees_per_1000_tokens\nSutra-Pro,0.40\nVani-Chat,0.15\n",
+      "servers.csv": "max_billion,rupees_per_month\n3,6000\n8,12000\n13,20000\n70,90000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At 2 crore tokens a month Vani-Chat costs Rs 3,000, less than any server."
+    },
+    {
+     "test": 1,
+     "why": "Private data: the APIs are out, so the cheapest open model with a business licence wins."
+    },
+    {
+     "test": 2,
+     "why": "Ten times more tokens: now the Rs 6,000 server for Nila-3B beats Rs 30,000 of API calls."
+    }
+   ],
+   "hints": {
+    "idea": "Make one list of (cost, name) for every candidate that passes the rules, then sort by cost.",
+    "approach": "Sizes: to_number(size) / 1e9 gives billions. Rent: loop over the servers (smallest first) and take the first that is big enough.",
+    "outline": "for each Hub model: skip by licence, find rent; for each API row (if not private): cost = tokens / 1000 * price; rows.sort(key=cost); print each, then the cheapest"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three inputs and both CSV files (csv.DictReader).",
+     "For each Hub text-generation model, parse its card; skip it on the business rule; find the rent.",
+     "If not private, add each API with tokens / 1000 x price.",
+     "Sort by cost (sort keeps ties in order).",
+     "Print each as Rs {cost:,.0f}, then the Cheapest line or No model fits these rules."
+    ],
+    "why": "This is the real build-or-buy sum: an API bill grows with use, a server costs the same every month. Below some traffic the API wins, above it your own open model wins, and private data or a licence can decide it before any sum."
+   },
+   "solution": {
+    "python": "import csv\nfrom hub import list_models, model_card\n\ndef parse_card(text):\n    lines = text.split(\"\\n\")\n    end = lines.index(\"---\", 1)\n    info = {}\n    for line in lines[1:end]:\n        key, value = line.split(\":\", 1)\n        info[key.strip()] = value.strip()\n    return info\n\n\ndef to_number(size):\n    unit = {\"M\": 1_000_000, \"B\": 1_000_000_000}[size[-1]]\n    return round(float(size[:-1]) * unit)\n\n\ntokens = int(input())\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\nwith open(\"servers.csv\", encoding=\"utf-8\") as f:\n    servers = [(float(r[\"max_billion\"]), int(r[\"rupees_per_month\"])) for r in csv.DictReader(f)]\nwith open(\"apis.csv\", encoding=\"utf-8\") as f:\n    apis = list(csv.DictReader(f))\n\nrows = []\nfor m in list_models(\"text-generation\"):\n    info = parse_card(model_card(m[\"id\"]))\n    if business and info[\"licence\"] != \"open-commercial\":\n        continue\n    billions = to_number(info[\"parameters\"]) / 1_000_000_000\n    rents = [rent for size, rent in servers if size >= billions]\n    if rents:\n        rows.append((rents[0], m[\"id\"]))\nif not private:\n    for api in apis:\n        rows.append((tokens / 1000 * float(api[\"rupees_per_1000_tokens\"]), api[\"name\"]))\nrows.sort(key=lambda r: r[0])\nif not rows:\n    print(\"No model fits these rules.\")\nelse:\n    for cost, name in rows:\n        print(f\"{name}: Rs {cost:,.0f}\")\n    print(f\"Cheapest: {rows[0][1]}\")\n"
+   },
+   "starter": {
+    "python": "import csv\nfrom hub import list_models, model_card\n\ntokens = int(input())\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\n# make the list of candidates and their monthly cost\n"
+   },
+   "mistake": {
+    "text": "Using the first server in the file for every open model.",
+    "why": "A 13B model does not fit on the 3B server; take the first server that is big enough."
+   }
+  }
+ ]
+}

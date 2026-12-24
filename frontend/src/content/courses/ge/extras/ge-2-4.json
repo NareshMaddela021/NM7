@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-2-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "429 rate limit: too many requests now. Wait (at least retry_after) and retry.",
+   "Timeout: no answer in time. Retry.",
+   "400 bad request: the request is wrong (empty content, bad role, too long). Fix it; do not retry.",
+   "Exponential backoff: wait = base * 2 ** (try - 1), capped; at most a few tries.",
+   "Count every call, retries included, and set limits per user."
+  ],
+  "syntax": [
+   {
+    "code": "from llm import Client, RateLimitError, APITimeoutError, BadRequestError\n\nclient = Client()\ntry:\n    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\nexcept (RateLimitError, APITimeoutError) as e:\n    print(\"Busy, try again:\", e)  # worth a retry\nexcept BadRequestError as e:\n    print(\"Fix the request:\", e)  # never retry",
+    "note": "Real client libraries have the same error classes, a timeout setting and a built-in max_retries with backoff for 429s and timeouts."
+   },
+   {
+    "code": "def backoff(attempt, base=1, cap=30):\n    return min(base * 2 ** (attempt - 1), cap)",
+    "note": "The wait after failed try 1, 2, 3 ... is 1, 2, 4 ... seconds, never more than cap. In a real app: time.sleep(backoff(attempt))."
+   },
+   {
+    "code": "def with_retries(call, tries=3):\n    for attempt in range(1, tries + 1):\n        try:\n            return call()\n        except (RateLimitError, APITimeoutError):\n            if attempt == tries:\n                raise\n            time.sleep(backoff(attempt))",
+    "note": "Wrap any call: with_retries(lambda: client.chat.completions.create(model=\"mini-chat\", messages=messages)). A bad request is not caught, so it fails at once."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "except Exception: retry, for every error.",
+    "fix": "Retry only RateLimitError and APITimeoutError; handle BadRequestError apart."
+   },
+   {
+    "mistake": "while True: retry with no limit and no wait.",
+    "fix": "Cap the tries (3 to 5) and double the wait each time."
+   },
+   {
+    "mistake": "Writing wait * 2 and forgetting to save it.",
+    "fix": "wait = wait * 2 (or wait *= 2)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The API answers with error 429. What should the program do?",
+   "options": [
+    "Change the messages and send again",
+    "Wait (at least retry_after) and try again, a limited number of times",
+    "Stop the app",
+    "Send the same request again at once, many times"
+   ],
+   "answer": 1,
+   "explain": "429 means too many requests right now. It passes with time, so wait and retry a few times."
+  },
+  {
+   "q": "Which error should never be retried as it is?",
+   "options": [
+    "APITimeoutError",
+    "RateLimitError",
+    "BadRequestError"
+   ],
+   "answer": 2,
+   "explain": "A bad request (400) is wrong in itself. The same request gives the same error every time."
+  },
+  {
+   "q": "With base 1 s and doubling, what are the waits after failed tries 1, 2 and 3?",
+   "options": [
+    "1, 2, 4 s",
+    "1, 1, 1 s",
+    "1, 2, 3 s",
+    "2, 4, 6 s"
+   ],
+   "answer": 0,
+   "explain": "Exponential backoff doubles the wait each time: base * 2 ** (try - 1)."
+  },
+  {
+   "q": "A request fails with BadRequestError: too long. What is the right fix?",
+   "options": [
+    "Retry it 5 times",
+    "Cut or split the text so it fits, then send the smaller request",
+    "Switch off the timeout"
+   ],
+   "answer": 1,
+   "explain": "Too long is a bad request: only a changed (smaller) request can pass."
+  },
+  {
+   "q": "Why does an app set a limit of calls per student per day, when the API already has a rate limit?",
+   "options": [
+    "The API's limit protects the provider; your limit protects your money and fair use",
+    "The API has no limit",
+    "It makes the answers better"
+   ],
+   "answer": 0,
+   "explain": "One student, or a bug in a loop, could otherwise use the whole budget. Your own limit keeps cost and use fair."
+  }
+ ]
+}

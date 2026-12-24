@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Prompt: Return only JSON with the keys ... and the type or allowed values of each.",
+   "Clean: strip; cut from the first { (or [) to the last } (or ]); fences go with it.",
+   "Parse and check together: Model.model_validate_json(text) raises ValidationError for bad JSON and bad fields.",
+   "Retry: base prompt plus Your last answer was not valid: ERR. Return only the corrected JSON.; at most 2 or 3 tries.",
+   "Lists: check item by item and keep the good ones."
+  ],
+  "syntax": [
+   {
+    "code": "try:\n    data = json.loads(text)\nexcept json.JSONDecodeError as e:\n    print(e.msg, e.lineno, e.colno)",
+    "note": "Plain JSON parsing with the reason and place of the error. Expecting value usually means chat text or fences before the JSON."
+   },
+   {
+    "code": "def err_text(e):\n    first = e.errors()[0]\n    where = \".\".join(str(p) for p in first[\"loc\"])\n    return f\"{where}: {first['msg']}\" if where else first[\"msg\"]",
+    "note": "One short line per error, ready to show a user or put in a retry prompt."
+   },
+   {
+    "code": "base = \"Return only JSON with the keys title (text) and seats (a whole number).\"\nretry = base + f\" Your last answer was not valid: {err_text(e)}. Return only the corrected JSON.\"",
+    "note": "The retry prompt is the first prompt plus the error, so the model knows exactly what to fix."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using the reply once json.loads works, without a model.",
+    "fix": "Validate with the model: missing keys, wrong types and out-of-range values all pass json.loads."
+   },
+   {
+    "mistake": "Retrying forever, or with the same prompt.",
+    "fix": "Put the error in the next prompt and stop after 2 or 3 tries."
+   },
+   {
+    "mistake": "Calling json.loads on a reply in ``` fences.",
+    "fix": "Clean first: cut from the first { to the last }."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The reply is ```json then {\"seats\": 40} then ```. What does json.loads(reply) do?",
+   "options": [
+    "Gives {\"seats\": 40}",
+    "Gives the text inside the fences",
+    "Raises JSONDecodeError"
+   ],
+   "answer": 2,
+   "explain": "Backticks are not JSON, so parsing stops at the first character. Clean the reply first."
+  },
+  {
+   "q": "json.loads worked, but the dict has no seats key. Which step catches this?",
+   "options": [
+    "Checking with the model (model_validate_json)",
+    "Cutting from { to }",
+    "Asking for JSON in the prompt",
+    "json.dumps"
+   ],
+   "answer": 0,
+   "explain": "Parsing checks only the JSON syntax. The model checks that every required field is there, with the right type and limits."
+  },
+  {
+   "q": "Try 1 fails with seats: Field required. What should the second prompt have?",
+   "options": [
+    "Exactly the same text as the first",
+    "Only the error message",
+    "The first prompt plus the error and a request for corrected JSON"
+   ],
+   "answer": 2,
+   "explain": "The LLM still needs the task and the text, and the error tells it what to fix."
+  },
+  {
+   "q": "Why stop after 2 or 3 tries?",
+   "options": [
+    "The LLM stops answering after 3 calls",
+    "Each try is a paid call, and a reply that failed 3 times needs a human",
+    "JSON allows only 3 retries",
+    "Pydantic counts the tries"
+   ],
+   "answer": 1,
+   "explain": "A limit keeps the cost and the waiting time bounded. Hard cases go to a person or a log."
+  },
+  {
+   "q": "A label field must be positive, negative or neutral. Which field type makes the model reject mixed?",
+   "options": [
+    "label: str",
+    "label: Literal[\"positive\", \"negative\", \"neutral\"]",
+    "label: list[str]"
+   ],
+   "answer": 1,
+   "explain": "Literal allows only the listed values; any other text raises ValidationError."
+  }
+ ]
+}

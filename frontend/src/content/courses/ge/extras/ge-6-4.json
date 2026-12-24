@@ -1,0 +1,95 @@
+{
+ "lesson": "ge-6-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Fixed size: chunks = [\" \".join(words[s:s + n]) for s in range(0, len(words), n)].",
+   "Overlap: step = size - overlap (must be > 0); break once start + size >= len(words).",
+   "Characters: pack whole words while len(current) + 1 + len(word) <= limit.",
+   "Recursive: paragraphs, then sentences, then words; then merge small neighbours up to the limit.",
+   "Keep metadata with each chunk: source, page or start position."
+  ],
+  "syntax": [
+   {
+    "code": "# LangChain's splitter, read only (not run here)\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)\nchunks = splitter.split_text(handbook_text)\nprint(len(chunks), chunks[0][:60])",
+    "note": "chunk_size and chunk_overlap are in characters. It tries paragraph breaks, then line breaks, then spaces, so chunks end at natural places."
+   },
+   {
+    "code": "import re\n\ntext = \" \".join(raw.split())\nsentences = re.split(r\"(?<=[.?!])\\s+\", text)",
+    "note": "Cut after . ? or ! followed by a space; the punctuation stays with its sentence."
+   },
+   {
+    "code": "paragraphs = [p.strip() for p in raw.split(\"\\n\\n\") if p.strip()]",
+    "note": "Blank lines separate paragraphs; drop the empty pieces that extra blank lines make."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Stopping the range at len(words) - size.",
+    "fix": "Use range(0, len(words), step) so the last words are in a chunk."
+   },
+   {
+    "mistake": "Overlap equal to or bigger than the size.",
+    "fix": "Check overlap < size first; the step would be 0 or negative."
+   },
+   {
+    "mistake": "Chunking all files as one list of words.",
+    "fix": "Chunk each file (or page) on its own and keep its name in the chunk's metadata."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why not embed a whole 40-page handbook as one vector?",
+   "options": [
+    "Embedding models refuse long text",
+    "One vector mixes every topic, so it is a weak match for any one question",
+    "It costs nothing, so it is fine",
+    "Vectors cannot hold numbers that big"
+   ],
+   "answer": 1,
+   "explain": "Chunks give one sharp vector per topic. They also keep the prompt short when the chunks are sent to an LLM."
+  },
+  {
+   "q": "Chunks of 20 words with an overlap of 5. Where does the second chunk start?",
+   "options": [
+    "At word 21",
+    "At word 6",
+    "At word 16"
+   ],
+   "answer": 2,
+   "explain": "The step is 20 - 5 = 15, so the starts are words 1, 16, 31 ... Each chunk repeats 5 words of the one before."
+  },
+  {
+   "q": "What does overlap protect against?",
+   "options": [
+    "A rule cut in two at a chunk boundary",
+    "Duplicate notices",
+    "Zero vectors",
+    "Wrong file names"
+   ],
+   "answer": 0,
+   "explain": "With overlap, text near a boundary is whole in one of the two neighbouring chunks."
+  },
+  {
+   "q": "A splitter is given chunk_size=100 and chunk_overlap=100. What goes wrong?",
+   "options": [
+    "Nothing",
+    "The chunks are twice as big",
+    "The step is 0, so the start never moves (an error or an endless loop)"
+   ],
+   "answer": 2,
+   "explain": "step = size - overlap must be more than 0. Real splitters refuse such settings."
+  },
+  {
+   "q": "Which order does a recursive splitter try?",
+   "options": [
+    "Words, then sentences, then paragraphs",
+    "Paragraphs, then sentences, then words",
+    "Characters only",
+    "Pages only"
+   ],
+   "answer": 1,
+   "explain": "It keeps the biggest natural unit that fits the limit and cuts finer only when it must; then it merges small pieces."
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "lesson": "ge-5-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "An LLM remembers nothing between calls; the chat history list is its memory.",
+   "Order: the system message first, then user, assistant, user, assistant ... and the newest question last.",
+   "Append the user message before the call and the assistant message after it, every turn.",
+   "Keep the history outside the loop (or in a file, or a dict per user), never inside it.",
+   "prompt_tokens grows each turn: the whole history is sent and paid for again."
+  ],
+  "syntax": [
+   {
+    "code": "messages = [{\"role\": \"system\", \"content\": rules}]\n\ndef turn(question):\n    messages.append({\"role\": \"user\", \"content\": question})\n    response = client.chat.completions.create(model=\"mini-chat\", messages=messages)\n    reply = response.choices[0].message.content\n    messages.append({\"role\": \"assistant\", \"content\": reply})\n    return reply",
+    "note": "One turn of a chat with memory: two appends around one call. The list lives outside the function."
+   },
+   {
+    "code": "import json\n\nwith open(path, \"w\", encoding=\"utf-8\") as f:\n    json.dump(messages, f, indent=1)\n\nwith open(path, encoding=\"utf-8\") as f:\n    messages = json.load(f)",
+    "note": "Save a chat to a JSON file and load it back. A list of dicts is plain JSON."
+   },
+   {
+    "code": "histories = {}\nmessages = histories.setdefault(user_id, [{\"role\": \"system\", \"content\": rules}])",
+    "note": "One history per user: setdefault gives the user's list, or makes a new one with the system message."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Making messages = [...] inside the loop, so every turn starts empty.",
+    "fix": "Make the list once, above the loop, and only append inside it."
+   },
+   {
+    "mistake": "Forgetting to append the bot's reply, or appending it with role user.",
+    "fix": "After each call append {\"role\": \"assistant\", \"content\": reply}."
+   },
+   {
+    "mistake": "One shared list for all users of a helpdesk.",
+    "fix": "Keep a dict of lists, one per user or chat id."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why must a chat program send the earlier messages again on every call?",
+   "options": [
+    "The API charges less for repeated text",
+    "The model remembers nothing between calls",
+    "The API needs at least 3 messages",
+    "To make the reply shorter"
+   ],
+   "answer": 1,
+   "explain": "An LLM is stateless. Each call is new, so the history must be in the messages, or follow-ups have no meaning."
+  },
+  {
+   "q": "A chat has the system message and 3 finished turns. After the 4th question is appended, how many messages are in the list?",
+   "options": [
+    "4",
+    "7",
+    "8",
+    "9"
+   ],
+   "answer": 2,
+   "explain": "1 system + 3 x 2 messages for the finished turns + 1 new user message = 8."
+  },
+  {
+   "q": "Ravi's program has messages = [system] as the first line inside while True. What happens?",
+   "options": [
+    "An error on the second turn",
+    "It works, but the bot forgets every earlier turn",
+    "The bot answers twice",
+    "The system message is sent twice"
+   ],
+   "answer": 1,
+   "explain": "The list is made new on every turn, so each call has only the newest question. No error shows, which is why this bug is easy to miss."
+  },
+  {
+   "q": "What should an /undo command do to the history?",
+   "options": [
+    "Remove only the last message",
+    "Remove all messages",
+    "Remove the last user message and its answer",
+    "Add a message saying undo"
+   ],
+   "answer": 2,
+   "explain": "A turn is two messages. Removing both keeps the list in user, assistant order and the model forgets that turn."
+  },
+  {
+   "q": "A helpdesk serves 50 students. How should it keep their chats?",
+   "options": [
+    "A dict with one list of messages per student",
+    "One list for all students",
+    "No history, to save tokens",
+    "One list per day"
+   ],
+   "answer": 0,
+   "explain": "Each student needs their own history; a shared list mixes their questions and can show one student another's answers."
+  }
+ ]
+}

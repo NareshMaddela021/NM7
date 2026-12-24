@@ -1,0 +1,99 @@
+{
+ "lesson": "ge-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "RAG = retrieval-augmented generation: find the right notes, put them in the prompt, let the LLM answer from them.",
+   "Index once (chunks, embeddings, store); retrieve, augment, generate for every question.",
+   "Keep only chunks that are close enough (a cut-off) and only a few of them (k = 2 or 3).",
+   "Grounded prompt: the rule (only the context, else Not found in the document.), <context> tags, the question.",
+   "RAG adds knowledge without training: update the notes and the answers change."
+  ],
+  "syntax": [
+   {
+    "code": "RULE = (\"Answer the question using only the context below. \"\n        \"If the answer is not in the context, say: Not found in the document.\")\n\ndef grounded_prompt(context, question):\n    return f\"{RULE}\\n<context>\\n{context}\\n</context>\\nQuestion: {question}\"",
+    "note": "The augment box as one function: every question gets the same rule, tags and order."
+   },
+   {
+    "code": "ranked = sorted(chunks, key=lambda chunk: score(question, chunk), reverse=True)\nclose = [chunk for chunk in ranked if score(question, chunk) >= cutoff]\ncontext = \"\\n\\n\".join(close[:k])",
+    "note": "The retrieve box: rank best first (sorted keeps ties in their old order), drop weak matches, keep at most k."
+   },
+   {
+    "code": "if not context:\n    reply = \"Not found in the document.\"\nelse:\n    reply = ask_ai(grounded_prompt(context, question))",
+    "note": "No close chunk: give the not-found reply yourself. No LLM call, no cost, no guess."
+   },
+   {
+    "code": "# LangChain, read only (not run here)\nretriever = db.as_retriever(search_kwargs={\"k\": 2})\nchain = {\"context\": retriever, \"question\": RunnablePassthrough()} | prompt | llm | StrOutputParser()\nanswer = chain.invoke(\"When does the main gate close?\")",
+    "note": "The same four boxes as an LCEL chain (4.3): the retriever fills context, the prompt template augments, the model generates, the parser gives text."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending only the question to the LLM.",
+    "fix": "Retrieve first and put the chunks in the prompt; the model does not know your notes."
+   },
+   {
+    "mistake": "Putting the context in the prompt without the rule line.",
+    "fix": "Always start with: answer using only the context, else say Not found in the document."
+   },
+   {
+    "mistake": "Sending all the notes in every prompt.",
+    "fix": "Send the few closest chunks: shorter prompts are cheaper, faster and easier for the model to use."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which RAG box runs only once, before any question?",
+   "options": [
+    "Retrieve",
+    "Index",
+    "Augment",
+    "Generate"
+   ],
+   "answer": 1,
+   "explain": "Cutting the notes into chunks and storing them is done once. Retrieve, augment and generate run for every question."
+  },
+  {
+   "q": "A plain LLM says the hostel gate closes at 10 pm; the hostel's notes say 9 pm. Why did the LLM say 10 pm?",
+   "options": [
+    "It answered from memory and has never seen these notes",
+    "The notes are wrong",
+    "Its temperature was 0"
+   ],
+   "answer": 0,
+   "explain": "Without the notes in the prompt, the model writes what is common. RAG puts the right chunk in the prompt."
+  },
+  {
+   "q": "What does the augment box do?",
+   "options": [
+    "Trains the model on the notes",
+    "Cuts the notes into chunks",
+    "Adds the found chunks to the prompt, with the rule and the question"
+   ],
+   "answer": 2,
+   "explain": "Augment means adding: the chunks go inside <context> tags in the prompt, under the grounding rule."
+  },
+  {
+   "q": "The best chunk for Is there a gym? scores 0. What should a RAG program do?",
+   "options": [
+    "Send the first chunk anyway",
+    "Print Not found in the document. without calling the LLM",
+    "Send all the notes",
+    "Ask the LLM with no context"
+   ],
+   "answer": 1,
+   "explain": "No chunk is close, so there is nothing to answer from. Saying not found yourself saves a call and stops a guess."
+  },
+  {
+   "q": "The library fine changes from 2 to 5 rupees a day. What must change for the RAG bot to say 5 rupees?",
+   "options": [
+    "Retrain the model",
+    "Only the notes (add or edit the chunk)",
+    "The grounding rule",
+    "Nothing; the model learns it by itself"
+   ],
+   "answer": 1,
+   "explain": "RAG reads the notes at question time. Update the notes and the next answer uses the new fact."
+  }
+ ]
+}

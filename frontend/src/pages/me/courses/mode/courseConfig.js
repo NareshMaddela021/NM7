@@ -1,7 +1,8 @@
 // PLAN DSA-BEGINNER: the course mode serves the courses with the same layout, rules and progress: SQL
 // (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
-// JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same) and AI product management
-// (/me/courses/pm, the same). What differs is here, never copied into the screens:
+// JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same), GenAI engineering
+// (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same) and AI product management (/me/courses/pm, the
+// same). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -48,6 +49,18 @@ const loadPe = () => {
   if (!peOrder) peOrder = import('../../../../lib/pecourse/load').then((m) => m.PE_LOAD.loadOrder()).then(dsaOrderOf, () => { peOrder = null; return null; });
   return peOrder;
 };
+// the GenAI engineering course's order the same way (content/gecourse/order.json)
+let geOrder = null;
+const loadGe = () => {
+  if (!geOrder) geOrder = import('../../../../lib/gecourse/load').then((m) => m.GE_LOAD.loadOrder()).then(dsaOrderOf, () => { geOrder = null; return null; });
+  return geOrder;
+};
+// the Agentic AI course's order the same way (content/agcourse/order.json)
+let agOrder = null;
+const loadAg = () => {
+  if (!agOrder) agOrder = import('../../../../lib/agcourse/load').then((m) => m.AG_LOAD.loadOrder()).then(dsaOrderOf, () => { agOrder = null; return null; });
+  return agOrder;
+};
 // the AI product management course's order the same way (content/pmcourse/order.json)
 let pmOrder = null;
 const loadPm = () => {
@@ -84,6 +97,19 @@ export const COURSE_MODES = {
     sideKey: 'nm7-pecourse-side', narrowKey: 'nm7-pecourse-side-narrow', rowsKey: 'nm7-pecourse-rows', loadOrder: loadPe,
     noGrand: true, practiseName: 'Prompt challenges',
   },
+  // the GenAI engineering course: like Prompt engineering (no Chapter 0, no quick check, no grand assignments), and
+  // every Practise is Python with stubs in place of the AI (Coding Practice)
+  ge: {
+    id: 'ge', base: '/me/courses/ge', brand: 'GenAI engineering, step by step', topics: false, startLabel: 'Start here · What a GenAI engineer builds',
+    sideKey: 'nm7-gecourse-side', narrowKey: 'nm7-gecourse-side-narrow', rowsKey: 'nm7-gecourse-rows', loadOrder: loadGe,
+    noGrand: true,
+  },
+  // the Agentic AI course: the same as GenAI engineering (Python practice with a scripted practice LLM and stub tools)
+  ag: {
+    id: 'ag', base: '/me/courses/ag', brand: 'Agentic AI, step by step', topics: false, startLabel: 'Start here · What an AI agent is',
+    sideKey: 'nm7-agcourse-side', narrowKey: 'nm7-agcourse-side-narrow', rowsKey: 'nm7-agcourse-rows', loadOrder: loadAg,
+    noGrand: true,
+  },
   // the AI product management course: built like the Prompt engineering course (no Chapter 0, no quick check, no grand
   // assignments) and no code at all; its Practise is practice tasks (a prompt or a short written PM task)
   pm: {
@@ -93,5 +119,5 @@ export const COURSE_MODES = {
   },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|pm)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

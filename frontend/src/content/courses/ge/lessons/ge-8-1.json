@@ -1,0 +1,455 @@
+{
+ "id": "ge-8-1",
+ "course": "ge",
+ "chapter": 8,
+ "n": 1,
+ "title": "Hybrid search",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student mixes a keyword score (rare exact words, like BM25) with a vector score (meaning) so a RAG search finds both CS202 and meals.",
+ "words": [
+  {
+   "te": "పదాల వెతుకులాట",
+   "en": "keyword search",
+   "meaning": "Search that matches the exact words of the question, like CS202 or route 9."
+  },
+  {
+   "te": "అరుదైన పదానికి ఎక్కువ విలువ",
+   "en": "rarity (IDF)",
+   "meaning": "A word on few chunks counts more than a word on every chunk: log(N / df)."
+  },
+  {
+   "te": "బీఎం25 పద స్కోరు",
+   "en": "BM25",
+   "meaning": "The usual keyword score in search engines: matched words, weighted by rarity and chunk length."
+  },
+  {
+   "te": "మిశ్రమ వెతుకులాట",
+   "en": "hybrid search",
+   "meaning": "Mixing a keyword score and a vector score into one ranking."
+  },
+  {
+   "te": "వాటా బరువు",
+   "en": "weight",
+   "meaning": "A number w from 0 to 1 that says how much to trust the vector score; the keyword score gets 1 - w."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Vector search cannot see the 9",
+   "text": "Ravi asks the bus guide: When does route 9 start? Vector search (6.2) compares meanings. All four pages are about buses and times, so they get the same score, 0.83, and the route 9 page is not first. Embeddings are good at meaning (meals and lunch are close) and bad at exact codes and numbers like route 9, CS202 or a roll number.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from pdf import load_pdf",
+    "from search import words",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    dot = sum(x * y for x, y in zip(a, b))",
+    "    size = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))",
+    "    return dot / size if size else 0",
+    "",
+    "pages = load_pdf(\"routes.pdf\")",
+    "question = \"When does route 9 start?\"",
+    "q = embed(question)",
+    "for number, page in enumerate(pages, start=1):",
+    "    print(f\"Page {number}: {cosine(q, embed(page)):.2f}\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Page 1: 0.83",
+    "Page 2: 0.83",
+    "Page 3: 0.83",
+    "Page 4: 0.83"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from pdf import load_pdf",
+        "from search import words",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    dot = sum(x * y for x, y in zip(a, b))",
+        "    size = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))",
+        "    return dot / size if size else 0",
+        "",
+        "pages = load_pdf(\"routes.pdf\")",
+        "question = \"When does route 9 start?\"",
+        "q = embed(question)",
+        "for number, page in enumerate(pages, start=1):",
+        "    print(f\"Page {number}: {cosine(q, embed(page)):.2f}\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Page 1: 0.83",
+        "Page 2: 0.83",
+        "Page 3: 0.83",
+        "Page 4: 0.83"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Keyword score: rare words count more",
+   "text": "Keyword search looks for the question's exact words. A word on every page (route) tells nothing, so each word gets a rarity: log(N / df), where N is the number of pages and df the pages that have the word. route is on 4 of 4 pages: log(1) = 0. 9 is on 1 page: log(4) = 1.39. A page's keyword score adds the rarities of the question words it has. Search engines use BM25, which adds word counts and page length to this idea.",
+   "program": true,
+   "prompt": [
+    "# pages, question and cosine are from the last step",
+    "page_words = [words(page) for page in pages]",
+    "",
+    "def rarity(word):",
+    "    df = sum(1 for seen in page_words if word in seen)",
+    "    return math.log(len(pages) / df) if df else 0",
+    "",
+    "keyword = [sum(rarity(w) for w in words(question) if w in seen) for seen in page_words]",
+    "print([round(k, 2) for k in keyword])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "[0.0, 0.0, 1.39, 0.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# pages, question and cosine are from the last step",
+        "page_words = [words(page) for page in pages]",
+        "",
+        "def rarity(word):",
+        "    df = sum(1 for seen in page_words if word in seen)",
+        "    return math.log(len(pages) / df) if df else 0",
+        "",
+        "keyword = [sum(rarity(w) for w in words(question) if w in seen) for seen in page_words]",
+        "print([round(k, 2) for k in keyword])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[0.0, 0.0, 1.39, 0.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Mix the two scores",
+   "text": "Keyword scores can be any size; cosine scores are 0 to 1. So first scale the keyword scores: divide by the largest. Then mix: hybrid = w x vector + (1 - w) x keyword, here with w = 0.5. Page 3 now wins clearly: 0.92 against 0.42. The vector half still counts, so a page with the right meaning but other words is not lost.",
+   "program": true,
+   "prompt": [
+    "# keyword is from the last step",
+    "top = max(keyword)",
+    "scaled = [k / top if top else 0 for k in keyword]",
+    "vector = [cosine(q, embed(page)) for page in pages]",
+    "hybrid = [0.5 * v + 0.5 * k for k, v in zip(scaled, vector)]",
+    "print([round(h, 2) for h in hybrid])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[0.42, 0.42, 0.92, 0.42]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# keyword is from the last step",
+        "top = max(keyword)",
+        "scaled = [k / top if top else 0 for k in keyword]",
+        "vector = [cosine(q, embed(page)) for page in pages]",
+        "hybrid = [0.5 * v + 0.5 * k for k, v in zip(scaled, vector)]",
+        "print([round(h, 2) for h in hybrid])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[0.42, 0.42, 0.92, 0.42]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A question with no shared word",
+   "text": "Asha asks the hostel PDF: What time are meals served? The mess page says breakfast, lunch and dinner, but never meals, served or time. So every keyword score is 0. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "pages = load_pdf(\"hostel.pdf\")",
+    "question = \"What time are meals served?\"",
+    "page_words = [words(page) for page in pages]",
+    "keyword = [sum(rarity(w) for w in words(question) if w in seen) for seen in page_words]",
+    "top = max(keyword)",
+    "scaled = [k / top if top else 0 for k in keyword]",
+    "q = embed(question)",
+    "hybrid = [0.5 * cosine(q, embed(p)) + 0.5 * k for p, k in zip(pages, scaled)]",
+    "best = hybrid.index(max(hybrid))",
+    "print(f\"Best: page {best + 1} ({hybrid[best]:.2f})\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Best: page 3 (0.46)"
+   ],
+   "guess": {
+    "question": "Every keyword score is 0. What does the program print?",
+    "options": [
+     "Best: page 3 (0.46), the mess page",
+     "Not found, because no keyword matched",
+     "ZeroDivisionError"
+    ],
+    "answer": 0,
+    "explain": "if top else 0 keeps the scaled scores at 0 without dividing. The vector half still knows that meals and time are close to breakfast and 7 am, so the mess page wins. This is why hybrid search keeps both halves."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "pages = load_pdf(\"hostel.pdf\")",
+        "question = \"What time are meals served?\"",
+        "page_words = [words(page) for page in pages]",
+        "keyword = [sum(rarity(w) for w in words(question) if w in seen) for seen in page_words]",
+        "top = max(keyword)",
+        "scaled = [k / top if top else 0 for k in keyword]",
+        "q = embed(question)",
+        "hybrid = [0.5 * cosine(q, embed(p)) + 0.5 * k for p, k in zip(pages, scaled)]",
+        "best = hybrid.index(max(hybrid))",
+        "print(f\"Best: page {best + 1} ({hybrid[best]:.2f})\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "pages = load_pdf(\"hostel.pdf\")",
+        "question = \"What time are meals served?\"",
+        "page_words = [words(page) for page in pages]",
+        "keyword = [sum(rarity(w) for w in words(question) if w in seen) for seen in page_words]",
+        "top = max(keyword)",
+        "scaled = [k / top if top else 0 for k in keyword]",
+        "q = embed(question)",
+        "hybrid = [0.5 * cosine(q, embed(p)) + 0.5 * k for p, k in zip(pages, scaled)]",
+        "best = hybrid.index(max(hybrid))",
+        "print(f\"Best: page {best + 1} ({hybrid[best]:.2f})\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Best: page 3 (0.46)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: dividing by a zero top score",
+   "text": "Here the keyword scores are scaled without the check. For the meals question the largest keyword score is 0, and the program stops. The bug hides in testing when every test question shares a word with some page, and then it crashes in real use on exactly the questions where the vector half should help. Always write k / top if top else 0.",
+   "program": true,
+   "prompt": [
+    "# the meals question again: every keyword score is 0",
+    "print(keyword)",
+    "scaled = [k / max(keyword) for k in keyword]"
+   ],
+   "newLine": 2,
+   "answer": [
+    "[0, 0, 0, 0]",
+    "ZeroDivisionError: division by zero"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# the meals question again: every keyword score is 0",
+        "print(keyword)",
+        "scaled = [k / max(keyword) for k in keyword]"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[0, 0, 0, 0]",
+        "ZeroDivisionError: division by zero"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Hybrid search",
+   "text": "This is hybrid search: a keyword score (BM25 in a real app) and a vector score (embeddings) mixed into one ranking, with a weight w you tune on real questions. A second way mixes only the ranks: reciprocal rank fusion, 1 / (60 + rank) from each list. Real tools have both: LangChain's ensemble retriever joins a BM25 retriever and a vector store retriever, and many vector databases have a hybrid mode. The rest of RAG does not change.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from pdf import load_pdf",
+    "from search import words",
+    "from vectors import embed",
+    "",
+    "def cosine(a, b):",
+    "    dot = sum(x * y for x, y in zip(a, b))",
+    "    size = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))",
+    "    return dot / size if size else 0",
+    "",
+    "def hybrid_search(pages, question, w=0.5, k=2):",
+    "    page_words = [words(page) for page in pages]",
+    "    def rarity(word):",
+    "        df = sum(1 for seen in page_words if word in seen)",
+    "        return math.log(len(pages) / df) if df else 0",
+    "    keyword = [sum(rarity(t) for t in words(question) if t in seen) for seen in page_words]",
+    "    top = max(keyword)",
+    "    scaled = [s / top if top else 0 for s in keyword]",
+    "    q = embed(question)",
+    "    hybrid = [w * cosine(q, embed(p)) + (1 - w) * s for p, s in zip(pages, scaled)]",
+    "    order = sorted(range(len(pages)), key=lambda i: hybrid[i], reverse=True)",
+    "    return [(i + 1, round(hybrid[i], 2)) for i in order[:k] if hybrid[i] > 0]",
+    "",
+    "print(hybrid_search(load_pdf(\"syllabus.pdf\"), \"Which day is the CS202 lab?\"))",
+    "print(hybrid_search(load_pdf(\"hostel.pdf\"), \"What time are meals served?\"))"
+   ],
+   "newLine": null,
+   "answer": [
+    "[(2, 0.5), (3, 0.09)]",
+    "[(3, 0.46), (2, 0.25)]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from pdf import load_pdf",
+        "from search import words",
+        "from vectors import embed",
+        "",
+        "def cosine(a, b):",
+        "    dot = sum(x * y for x, y in zip(a, b))",
+        "    size = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))",
+        "    return dot / size if size else 0",
+        "",
+        "def hybrid_search(pages, question, w=0.5, k=2):",
+        "    page_words = [words(page) for page in pages]",
+        "    def rarity(word):",
+        "        df = sum(1 for seen in page_words if word in seen)",
+        "        return math.log(len(pages) / df) if df else 0",
+        "    keyword = [sum(rarity(t) for t in words(question) if t in seen) for seen in page_words]",
+        "    top = max(keyword)",
+        "    scaled = [s / top if top else 0 for s in keyword]",
+        "    q = embed(question)",
+        "    hybrid = [w * cosine(q, embed(p)) + (1 - w) * s for p, s in zip(pages, scaled)]",
+        "    order = sorted(range(len(pages)), key=lambda i: hybrid[i], reverse=True)",
+        "    return [(i + 1, round(hybrid[i], 2)) for i in order[:k] if hybrid[i] > 0]",
+        "",
+        "print(hybrid_search(load_pdf(\"syllabus.pdf\"), \"Which day is the CS202 lab?\"))",
+        "print(hybrid_search(load_pdf(\"hostel.pdf\"), \"What time are meals served?\"))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[(2, 0.5), (3, 0.09)]",
+        "[(3, 0.46), (2, 0.25)]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Vector search finds meaning (meals and lunch) but misses exact codes and numbers (CS202, route 9).",
+  "Keyword search finds exact words; rare words count more: rarity = log(N / df).",
+  "Scale the keyword scores to 0 to 1 (divide by the largest, unless it is 0) before mixing.",
+  "hybrid = w x vector + (1 - w) x keyword; w = 0.5 is a start, tune it on test questions.",
+  "Reciprocal rank fusion mixes ranks instead of scores: 1 / (60 + rank) from each list."
+ ],
+ "recap": [
+  "Hybrid search = keyword score + vector score, scaled and mixed with a weight.",
+  "It finds both the exact code and the same meaning in other words.",
+  "Only the retrieve box changes; the grounded prompt and the answer stay as in 7.2."
+ ]
+}

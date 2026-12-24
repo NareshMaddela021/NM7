@@ -1,0 +1,829 @@
+{
+ "lesson": "ge-2-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two chat screens: one blank for three seconds and then the whole answer; the other shows the first words at once and the rest piece by piece."
+  },
+  "example": "A cricket score app shows each ball as it happens. Nobody waits for the match to end to see the score; the updates arrive one by one.",
+  "name": "Streaming answers",
+  "definition": "Asking the API with stream=True so the answer comes as small chunks, which the program shows as they arrive and joins into the full text.",
+  "usedIn": "Every chat screen, voice assistants that speak sentence by sentence, and Stop buttons that end an answer early."
+ },
+ "questions": [
+  {
+   "id": "ge-2-3-q1",
+   "display": "2.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Print the answer as it streams",
+   "prompt": "Stream an answer. The input is one question. Send messages = [a system message with exactly You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line., then the question as user] with client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True) (Client from llm). That gives chunks one by one: for chunk in stream: piece = chunk.choices[0].delta.content. The last chunk's piece is None (it only says the answer is finished).\nPrint each piece as soon as it comes, on the same line (print(piece, end=\"\")), and skip the None. After the stream ends, print() once to end the line.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What time is dinner?",
+     "out": "Dinner is from 7 pm to 9 pm in the main mess."
+    },
+    {
+     "in": "When does the main gate close?",
+     "out": "The main gate closes at 9 pm. Sign the late register if you come in after that."
+    },
+    {
+     "in": "How do I apply for a hostel room?",
+     "out": "Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees."
+    },
+    {
+     "in": "Who is the warden?",
+     "out": "The warden is Lakshmi Devi. Her phone number is 9000000001."
+    },
+    {
+     "in": "Explain what streaming means.",
+     "out": "Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The pieces join on one line into the full answer, as a chat app shows it."
+    },
+    {
+     "test": 1,
+     "why": "A longer answer: more pieces, still one line."
+    },
+    {
+     "test": 2,
+     "why": "Pieces are small, often part of a word, so they must be printed with end=\"\"."
+    }
+   ],
+   "hints": {
+    "idea": "A plain print adds a new line after every piece. end=\"\" prints the piece and stays on the line.",
+    "approach": "Inside the loop, take piece = chunk.choices[0].delta.content; if piece is None, skip it.",
+    "outline": "for chunk in stream: piece = ...; if piece is not None: print(piece, end=\"\", flush=True). After the loop: print()."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the two messages and call client.chat.completions.create with stream=True.",
+     "Loop: for chunk in stream.",
+     "piece = chunk.choices[0].delta.content; skip it when it is None.",
+     "print(piece, end=\"\", flush=True), then one print() after the loop."
+    ],
+    "why": "This is what every chat app does: the first words show in a fraction of a second, instead of a blank screen until the whole answer is ready. flush=True makes a real terminal show each piece at once."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is not None:\n        print(piece, end=\"\", flush=True)\nprint()\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    print(piece)\n"
+   },
+   "mistake": {
+    "text": "print(piece) without end=\"\".",
+    "why": "Every piece goes on its own line, and pieces are bits of words, so the answer is cut into a column of fragments."
+   }
+  },
+  {
+   "id": "ge-2-3-q2",
+   "display": "2.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Join the pieces into the full answer",
+   "prompt": "Stream an answer. The input is one question. Send messages = [a system message with exactly You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line., then the question as user] with client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True) (Client from llm). That gives chunks one by one: for chunk in stream: piece = chunk.choices[0].delta.content. The last chunk's piece is None (it only says the answer is finished).\nA program often needs the whole answer too, to save it or add it to the conversation. Collect the pieces (skip the None) and join them into one text. Print Pieces: and how many pieces had text, then Answer: and the full answer.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "When does the main gate close?",
+     "out": "Pieces: 19\nAnswer: The main gate closes at 9 pm. Sign the late register if you come in after that."
+    },
+    {
+     "in": "What time is dinner?",
+     "out": "Pieces: 13\nAnswer: Dinner is from 7 pm to 9 pm in the main mess."
+    },
+    {
+     "in": "Explain what streaming means.",
+     "out": "Pieces: 32\nAnswer: Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready."
+    },
+    {
+     "in": "Who is the warden?",
+     "out": "Pieces: 15\nAnswer: The warden is Lakshmi Devi. Her phone number is 9000000001."
+    },
+    {
+     "in": "Can I keep a cooler in my room?",
+     "out": "Pieces: 22\nAnswer: Yes, but only after the warden signs your request and you pay 200 rupees a month for power."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The gate answer comes in 19 pieces; joined, they are the full reply."
+    },
+    {
+     "test": 1,
+     "why": "A short answer: fewer pieces."
+    },
+    {
+     "test": 2,
+     "why": "The pieces already have their spaces, so join them with \"\", not with a space."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the pieces in a list, then \"\".join(parts) gives the answer exactly.",
+    "approach": "The None at the end is not a piece of text: skip it, or the join fails.",
+    "outline": "parts = []; for chunk in stream: piece = ...; if piece is not None: parts.append(piece). Then print(f\"Pieces: {len(parts)}\") and print(\"Answer:\", \"\".join(parts))."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the stream as in 2.3.1.",
+     "parts = [] before the loop.",
+     "Append each piece that is not None.",
+     "Print len(parts) and \"\".join(parts)."
+    ],
+    "why": "A streaming app shows the pieces and also keeps the full text: it goes into the chat history (2.2), a log or a database."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nparts = []\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is not None:\n        parts.append(piece)\nprint(f\"Pieces: {len(parts)}\")\nprint(\"Answer:\", \"\".join(parts))\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nparts = []\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is not None:\n        parts.append(piece)\nprint(f\"Pieces: {len(parts)}\")\nprint(\"Answer:\", \" \".join(parts))\n"
+   },
+   "mistake": {
+    "text": "Joining the pieces with a space.",
+    "why": "Pieces already carry their own spaces, and some are halves of words, so \" \".join splits words like Dinne r."
+   }
+  },
+  {
+   "id": "ge-2-3-q3",
+   "display": "2.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look at every chunk",
+   "prompt": "Stream an answer. The input is one question. Send messages = [a system message with exactly You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line., then the question as user] with client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True) (Client from llm). That gives chunks one by one: for chunk in stream: piece = chunk.choices[0].delta.content. The last chunk's piece is None (it only says the answer is finished).\nTo see what really arrives, print every piece with repr, numbered from 1: Piece 1: 'Dinne' (use {piece!r} in an f-string, so spaces show). Skip the None. Then print Finish: and the finish_reason of the last chunk (chunk.choices[0].finish_reason).",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What time is dinner?",
+     "out": "Piece 1: 'Dinne'\nPiece 2: 'r '\nPiece 3: 'is '\nPiece 4: 'from '\nPiece 5: '7 '\nPiece 6: 'pm '\nPiece 7: 'to '\nPiece 8: '9 '\nPiece 9: 'pm '\nPiece 10: 'in '\nPiece 11: 'the '\nPiece 12: 'main '\nPiece 13: 'mess.'\nFinish: stop"
+    },
+    {
+     "in": "Who is the warden?",
+     "out": "Piece 1: 'The '\nPiece 2: 'warde'\nPiece 3: 'n '\nPiece 4: 'is '\nPiece 5: 'Laksh'\nPiece 6: 'mi '\nPiece 7: 'Devi. '\nPiece 8: 'Her '\nPiece 9: 'phone '\nPiece 10: 'numbe'\nPiece 11: 'r '\nPiece 12: 'is '\nPiece 13: '90000'\nPiece 14: '00001'\nPiece 15: '.'\nFinish: stop"
+    },
+    {
+     "in": "What is the mess fee?",
+     "out": "Piece 1: 'The '\nPiece 2: 'mess '\nPiece 3: 'fee '\nPiece 4: 'is '\nPiece 5: '3500 '\nPiece 6: 'rupee'\nPiece 7: 's '\nPiece 8: 'per '\nPiece 9: 'month'\nPiece 10: '. '\nPiece 11: 'Pay '\nPiece 12: 'it '\nPiece 13: 'befor'\nPiece 14: 'e '\nPiece 15: 'the '\nPiece 16: '5th.'\nFinish: stop"
+    },
+    {
+     "in": "When does the main gate close?",
+     "out": "Piece 1: 'The '\nPiece 2: 'main '\nPiece 3: 'gate '\nPiece 4: 'close'\nPiece 5: 's '\nPiece 6: 'at '\nPiece 7: '9 '\nPiece 8: 'pm. '\nPiece 9: 'Sign '\nPiece 10: 'the '\nPiece 11: 'late '\nPiece 12: 'regis'\nPiece 13: 'ter '\nPiece 14: 'if '\nPiece 15: 'you '\nPiece 16: 'come '\nPiece 17: 'in '\nPiece 18: 'after '\nPiece 19: 'that.'\nFinish: stop"
+    },
+    {
+     "in": "Can I keep a cooler in my room?",
+     "out": "Piece 1: 'Yes, '\nPiece 2: 'but '\nPiece 3: 'only '\nPiece 4: 'after '\nPiece 5: 'the '\nPiece 6: 'warde'\nPiece 7: 'n '\nPiece 8: 'signs '\nPiece 9: 'your '\nPiece 10: 'reque'\nPiece 11: 'st '\nPiece 12: 'and '\nPiece 13: 'you '\nPiece 14: 'pay '\nPiece 15: '200 '\nPiece 16: 'rupee'\nPiece 17: 's '\nPiece 18: 'a '\nPiece 19: 'month '\nPiece 20: 'for '\nPiece 21: 'power'\nPiece 22: '.'\nFinish: stop"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pieces are short, sometimes half a word: 'Dinne' then 'r '. The last chunk says finish_reason stop."
+    },
+    {
+     "test": 1,
+     "why": "repr shows the space at the end of a piece inside the quotes."
+    },
+    {
+     "test": 2,
+     "why": "Another answer, other pieces: the count comes from the stream."
+    }
+   ],
+   "hints": {
+    "idea": "Every chunk has choices[0].delta.content and choices[0].finish_reason. The finish_reason is None until the last chunk.",
+    "approach": "Count with a variable that goes up only for pieces that are not None. After the loop, chunk still holds the last chunk.",
+    "outline": "n = 0; for chunk in stream: piece = ...; if piece is None: continue; n += 1; print(f\"Piece {n}: {piece!r}\"). After: print(\"Finish:\", chunk.choices[0].finish_reason)"
+   },
+   "tutorial": {
+    "steps": [
+     "Make the stream.",
+     "Loop, skip the None piece, count the others.",
+     "Print each as Piece n: with {piece!r}.",
+     "After the loop print the finish_reason of the last chunk."
+    ],
+    "why": "Printing chunks is how you learn what a stream gives: small pieces (tokens) that do not follow word boundaries, and a last chunk that only says stop."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nn = 0\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    n += 1\n    print(f\"Piece {n}: {piece!r}\")\nprint(\"Finish:\", chunk.choices[0].finish_reason)\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nn = 0\nfor chunk in stream:\n    n += 1\n    print(f\"Piece {n}: {chunk.choices[0].delta.content!r}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the None chunk as a piece.",
+    "why": "The last chunk has no text; it only says why the answer ended. Count and show only pieces that are text."
+   }
+  },
+  {
+   "id": "ge-2-3-q4",
+   "display": "2.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Time to the first piece",
+   "prompt": "Users feel an app is fast when the first words come quickly. The input has two lines: a model name and a question. Stream the answer as in 2.3.1 (same system message, but with this model). In practice every chunk also has chunk.at_ms: when it arrived, in milliseconds after the call.\nPrint First piece: and the at_ms of the first chunk with text, then Last piece: and the at_ms of the last chunk with text, then Pieces: and how many chunks had text, each with ms where it fits, like First piece: 238 ms.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "mini-chat\nWhat time is dinner?",
+     "out": "First piece: 238 ms\nLast piece: 598 ms\nPieces: 13"
+    },
+    {
+     "in": "pro-chat\nWhat time is dinner?",
+     "out": "First piece: 738 ms\nLast piece: 1038 ms\nPieces: 13"
+    },
+    {
+     "in": "tiny-chat\nWho is the warden?",
+     "out": "First piece: 138 ms\nLast piece: 1258 ms\nPieces: 15"
+    },
+    {
+     "in": "mini-chat\nExplain what streaming means.",
+     "out": "First piece: 238 ms\nLast piece: 1168 ms\nPieces: 32"
+    },
+    {
+     "in": "pro-chat\nHow do I apply for a hostel room?",
+     "out": "First piece: 746 ms\nLast piece: 1396 ms\nPieces: 27"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The small model starts in about a quarter of a second."
+    },
+    {
+     "test": 1,
+     "why": "The large model takes longer before the first piece comes."
+    },
+    {
+     "test": 2,
+     "why": "The tiny model starts fastest of all, but each piece comes slowly."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the at_ms of the first text piece once, and update the last one every time a text piece comes.",
+    "approach": "Start first = None. When a piece is text and first is None, set first. Always set last.",
+    "outline": "first = None; last = None; count = 0; for chunk in stream: if piece is None: continue; if first is None: first = chunk.at_ms; last = chunk.at_ms; count += 1"
+   },
+   "tutorial": {
+    "steps": [
+     "Read the model name and the question; stream with model=name.",
+     "Skip the None piece.",
+     "Set first only once, the first time; set last every time.",
+     "Print the three lines."
+    ],
+    "why": "Time to first piece (time to first token) is what a user feels. A model that starts fast but streams slowly can feel quicker than one that is faster overall."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmodel = input()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nfirst = None\nlast = None\ncount = 0\nfor chunk in client.chat.completions.create(model=model, messages=messages, stream=True):\n    if chunk.choices[0].delta.content is None:\n        continue\n    if first is None:\n        first = chunk.at_ms\n    last = chunk.at_ms\n    count += 1\nprint(f\"First piece: {first} ms\")\nprint(f\"Last piece: {last} ms\")\nprint(f\"Pieces: {count}\")\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmodel = input()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\ncount = 0\nfor chunk in client.chat.completions.create(model=model, messages=messages, stream=True):\n    first = chunk.at_ms\n    last = chunk.at_ms\n    count += 1\nprint(f\"First piece: {first} ms\")\nprint(f\"Last piece: {last} ms\")\nprint(f\"Pieces: {count}\")\n"
+   },
+   "mistake": {
+    "text": "Setting first on every chunk.",
+    "why": "Then first ends as the time of the last chunk. Set it only when it is still None."
+   }
+  },
+  {
+   "id": "ge-2-3-q5",
+   "display": "2.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Stop the stream at a word limit",
+   "prompt": "A preview shows only the start of an answer. The input has two lines: a number n and a question. Stream the answer as in 2.3.1. Print the pieces on one line as they come, but stop reading (break) before a piece that would make the text so far have more than n words (count words with text.split()). If you stopped, print [stopped] right after the last piece on the same line; if the answer fitted, just end the line. Then print Words shown: and the number of words printed.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "5\nExplain what streaming means.",
+     "out": "Streaming means the answer arrives [stopped]\nWords shown: 5"
+    },
+    {
+     "in": "3\nWhat time is dinner?",
+     "out": "Dinner is from [stopped]\nWords shown: 3"
+    },
+    {
+     "in": "50\nWhat time is dinner?",
+     "out": "Dinner is from 7 pm to 9 pm in the main mess.\nWords shown: 12"
+    },
+    {
+     "in": "8\nHow do I apply for a hostel room?",
+     "out": "Fill the hostel form at the warden office, [stopped]\nWords shown: 8"
+    },
+    {
+     "in": "1\nWho is the warden?",
+     "out": "The [stopped]\nWords shown: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only 5 words are shown, then [stopped]: the rest of the stream is never read."
+    },
+    {
+     "test": 1,
+     "why": "3 words: Dinner is from, then [stopped]."
+    },
+    {
+     "test": 2,
+     "why": "The answer has fewer than 50 words, so it is printed whole and the line just ends."
+    }
+   ],
+   "hints": {
+    "idea": "Keep text, all the pieces printed so far. Before printing a new piece, check len((text + piece).split()).",
+    "approach": "A piece can be half a word. Adding it may not change the word count, which is fine; it only matters when the count goes above n.",
+    "outline": "text = \"\"; stopped = False; for chunk: piece; skip None; if len((text + piece).split()) > n: stopped = True; break; print(piece, end=\"\"); text += piece. Then print(\"[stopped]\" if stopped else \"\") and the word count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n with int(input()) and the question; start the stream.",
+     "text = \"\" and stopped = False.",
+     "For each text piece: if text + piece has more than n words, set stopped and break.",
+     "Else print the piece with end=\"\" and add it to text.",
+     "After the loop print [stopped] or an empty print(), then Words shown:."
+    ],
+    "why": "Breaking out of the loop stops reading the stream; a real client then closes the connection. Apps do this for previews and for a Stop button, so you do not wait for (and pay for) text nobody reads."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nn = int(input())\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\ntext = \"\"\nstopped = False\nfor chunk in client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True):\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    if len((text + piece).split()) > n:\n        stopped = True\n        break\n    print(piece, end=\"\")\n    text += piece\nprint(\"[stopped]\" if stopped else \"\")\nprint(f\"Words shown: {len(text.split())}\")\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nn = int(input())\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\ntext = \"\"\ncount = 0\nfor chunk in client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True):\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    count += 1\n    if count > n:\n        break\n    print(piece, end=\"\")\n    text += piece\nprint(\"[stopped]\")\nprint(f\"Words shown: {len(text.split())}\")\n"
+   },
+   "mistake": {
+    "text": "Counting pieces instead of words.",
+    "why": "A piece is not a word: Dinne and r are two pieces of one word. Count the words of the text so far."
+   }
+  },
+  {
+   "id": "ge-2-3-q6",
+   "display": "2.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which model feels faster",
+   "prompt": "The input has three lines: two model names and a question. Stream the same question (messages as in 2.3.1) from each model in turn. For each, use the at_ms of the chunks: start is the at_ms of the first chunk with text, done is the at_ms of the last chunk (the None one).\nPrint one line per model: the name, a colon, then starts at 236 ms, done at 1136 ms. Then print Faster to start: and the model with the smaller start, and Faster to finish: and the model with the smaller done. On a tie, name the first model.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "mini-chat\npro-chat\nWhat time is dinner?",
+     "out": "mini-chat: starts at 238 ms, done at 628 ms\npro-chat: starts at 738 ms, done at 1063 ms\nFaster to start: mini-chat\nFaster to finish: mini-chat"
+    },
+    {
+     "in": "mini-chat\ntiny-chat\nHow do I apply for a hostel room?",
+     "out": "mini-chat: starts at 246 ms, done at 1056 ms\ntiny-chat: starts at 146 ms, done at 2306 ms\nFaster to start: tiny-chat\nFaster to finish: mini-chat"
+    },
+    {
+     "in": "pro-chat\ntiny-chat\nWho is the warden?",
+     "out": "pro-chat: starts at 738 ms, done at 1113 ms\ntiny-chat: starts at 138 ms, done at 1338 ms\nFaster to start: tiny-chat\nFaster to finish: pro-chat"
+    },
+    {
+     "in": "tiny-chat\nmini-chat\nWhat time is dinner?",
+     "out": "tiny-chat: starts at 138 ms, done at 1178 ms\nmini-chat: starts at 238 ms, done at 628 ms\nFaster to start: tiny-chat\nFaster to finish: mini-chat"
+    },
+    {
+     "in": "pro-chat\nmini-chat\nExplain what streaming means.",
+     "out": "pro-chat: starts at 738 ms, done at 1538 ms\nmini-chat: starts at 238 ms, done at 1198 ms\nFaster to start: mini-chat\nFaster to finish: mini-chat"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mini model is faster to start and to finish this short answer."
+    },
+    {
+     "test": 1,
+     "why": "The tiny model starts first, but its pieces come slowly, so mini finishes first: two different winners."
+    },
+    {
+     "test": 2,
+     "why": "The large model starts late but streams faster than tiny."
+    }
+   ],
+   "hints": {
+    "idea": "Write a function timing(model) that streams once and gives back (start, done). Call it for both models.",
+    "approach": "start is set once, at the first text piece; done is the at_ms of the very last chunk, which is the one after the loop.",
+    "outline": "def timing(model): start = None; for chunk in stream: if text and start is None: start = chunk.at_ms; return start, chunk.at_ms. Compare with <= so a tie names the first model."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two names and the question; build the messages once.",
+     "Write timing(model): stream, find the first text chunk's at_ms and the last chunk's at_ms.",
+     "Print a line per model.",
+     "Compare the starts and the dones with <= so the first model wins a tie."
+    ],
+    "why": "Picking a model (1.5) is not only price and quality. For a chat screen, time to the first piece matters most; for a long report, the time to finish does."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmodels = [input(), input()]\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\n\n\ndef timing(model):\n    start = None\n    for chunk in client.chat.completions.create(model=model, messages=messages, stream=True):\n        if chunk.choices[0].delta.content is not None and start is None:\n            start = chunk.at_ms\n    return start, chunk.at_ms\n\n\ntimes = {m: timing(m) for m in models}\nfor m in models:\n    print(f\"{m}: starts at {times[m][0]} ms, done at {times[m][1]} ms\")\na, b = models\nprint(\"Faster to start:\", a if times[a][0] <= times[b][0] else b)\nprint(\"Faster to finish:\", a if times[a][1] <= times[b][1] else b)\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmodels = [input(), input()]\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nfor m in models:\n    chunks = list(client.chat.completions.create(model=m, messages=messages, stream=True))\n    print(f\"{m}: starts at {chunks[0].at_ms} ms, done at {chunks[-1].at_ms} ms\")\nprint(\"Faster to start:\", models[0])\nprint(\"Faster to finish:\", models[0])\n"
+   },
+   "mistake": {
+    "text": "Deciding the winner by the total time only.",
+    "why": "A model can finish later and still feel faster, because its first words come sooner. Compare both numbers."
+   }
+  },
+  {
+   "id": "ge-2-3-q7",
+   "display": "2.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A streaming chat with memory",
+   "prompt": "Join 2.2 and 2.3. The input has questions, one per line, then bye. Keep one messages list that starts with the system message You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\nFor each question: add it (role user), stream the answer from mini-chat, print Bot: and then the pieces as they come on the same line, end the line, and add the full answer (all pieces joined) as an assistant message. After bye, print Messages: and the length of the list.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: thanks\"\n  ],\n  \"say\": \"You are welcome.\"\n },\n {\n  \"when\": [\n   \"user: what time is dinner?\",\n   \"assistant: dinner is from 7 pm to 9 pm in the main mess.\",\n   \"user: and breakfast?\"\n  ],\n  \"say\": \"Breakfast is from 7 am to 9 am in the same mess.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\",\n   \"assistant: the warden is lakshmi devi.\",\n   \"user: when can i meet her?\"\n  ],\n  \"say\": \"You can meet her in the warden office from 10 am to 1 pm.\"\n },\n {\n  \"when\": [\n   \"user: and breakfast?\"\n  ],\n  \"say\": \"Breakfast where? Please tell me what you are asking about.\"\n },\n {\n  \"when\": [\n   \"user: when can i meet her?\"\n  ],\n  \"say\": \"Who do you want to meet?\"\n },\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What time is dinner?\nAnd breakfast?\nbye",
+     "out": "Bot: Dinner is from 7 pm to 9 pm in the main mess.\nBot: Breakfast is from 7 am to 9 am in the same mess.\nMessages: 5"
+    },
+    {
+     "in": "Who is the warden?\nWhen can I meet her?\nThanks\nbye",
+     "out": "Bot: The warden is Lakshmi Devi. Her phone number is 9000000001.\nBot: You can meet her in the warden office from 10 am to 1 pm.\nBot: You are welcome.\nMessages: 7"
+    },
+    {
+     "in": "When does the main gate close?\nbye",
+     "out": "Bot: The main gate closes at 9 pm. Sign the late register if you come in after that.\nMessages: 3"
+    },
+    {
+     "in": "bye",
+     "out": "Messages: 1"
+    },
+    {
+     "in": "What is the mess fee?\nWhat time is dinner?\nAnd breakfast?\nbye",
+     "out": "Bot: The mess fee is 3500 rupees per month. Pay it before the 5th.\nBot: Dinner is from 7 pm to 9 pm in the main mess.\nBot: Breakfast is from 7 am to 9 am in the same mess.\nMessages: 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second answer is right only because the first full answer went into the list."
+    },
+    {
+     "test": 1,
+     "why": "Three questions: 7 messages at the end."
+    },
+    {
+     "test": 2,
+     "why": "One question: 3 messages."
+    }
+   ],
+   "hints": {
+    "idea": "Streaming changes only how the answer arrives. The conversation still needs the full answer as an assistant message.",
+    "approach": "Print Bot: with end=\" \" first, then the pieces with end=\"\", then print(). Join the pieces into reply as you go.",
+    "outline": "while True: q = input(); if bye: break; append user; print(\"Bot:\", end=\" \"); reply = \"\"; for chunk in stream: piece; skip None; print(piece, end=\"\"); reply += piece; print(); append assistant reply"
+   },
+   "tutorial": {
+    "steps": [
+     "Start messages with the system message.",
+     "Loop until bye; append each question as user.",
+     "Print Bot: then stream and print the pieces, keeping reply as the joined text.",
+     "End the line and append reply with role assistant.",
+     "After the loop print Messages:."
+    ],
+    "why": "A real chat screen streams every answer and still keeps the history. If you forget to save the streamed text, the next question loses its context."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [{\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}]\nwhile True:\n    question = input()\n    if question == \"bye\":\n        break\n    messages.append({\"role\": \"user\", \"content\": question})\n    print(\"Bot:\", end=\" \")\n    reply = \"\"\n    for chunk in client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True):\n        piece = chunk.choices[0].delta.content\n        if piece is None:\n            continue\n        print(piece, end=\"\")\n        reply += piece\n    print()\n    messages.append({\"role\": \"assistant\", \"content\": reply})\nprint(f\"Messages: {len(messages)}\")\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [{\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}]\nwhile True:\n    question = input()\n    if question == \"bye\":\n        break\n    messages.append({\"role\": \"user\", \"content\": question})\n    print(\"Bot:\", end=\" \")\n    for chunk in client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True):\n        piece = chunk.choices[0].delta.content\n        if piece is not None:\n            print(piece, end=\"\")\n    print()\nprint(f\"Messages: {len(messages)}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the stream but never saving the answer.",
+    "why": "The screen looks right, but the next call has no assistant message, so a follow-up like And breakfast? is not understood."
+   }
+  },
+  {
+   "id": "ge-2-3-q8",
+   "display": "2.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Show whole sentences",
+   "prompt": "A voice app reads answers aloud one sentence at a time, so it needs whole sentences, not pieces. Stream the answer to the input question as in 2.3.1. Add each piece to a buffer. Whenever the buffer, with spaces at the end removed, ends with . or ? or !, print the buffer with spaces trimmed (strip) and empty it. When the stream ends, if anything is left in the buffer (after strip), print it too. Then print Sentences: and how many lines you printed.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "When does the main gate close?",
+     "out": "The main gate closes at 9 pm.\nSign the late register if you come in after that.\nSentences: 2"
+    },
+    {
+     "in": "Who is the warden?",
+     "out": "The warden is Lakshmi Devi.\nHer phone number is 9000000001.\nSentences: 2"
+    },
+    {
+     "in": "What time is dinner?",
+     "out": "Dinner is from 7 pm to 9 pm in the main mess.\nSentences: 1"
+    },
+    {
+     "in": "What is the mess fee?",
+     "out": "The mess fee is 3500 rupees per month.\nPay it before the 5th.\nSentences: 2"
+    },
+    {
+     "in": "Is the gym open now?",
+     "out": "Yes!\nIt is open till 8 pm.\nDo you need the key\nSentences: 3",
+     "files": {
+      "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+      "replies.json": "[\n {\n  \"when\": [\n   \"user: is the gym open now\"\n  ],\n  \"say\": \"Yes! It is open till 8 pm. Do you need the key\"\n }\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two sentences, each printed as soon as its last piece arrives."
+    },
+    {
+     "test": 1,
+     "why": "Two sentences: the full stop after Devi ends the first one."
+    },
+    {
+     "test": 2,
+     "why": "One sentence: one line."
+    }
+   ],
+   "hints": {
+    "idea": "A sentence is done when the text so far ends with . ? or !. Pieces carry spaces, so rstrip before checking.",
+    "approach": "buffer.rstrip().endswith((\".\", \"?\", \"!\")) checks all three at once.",
+    "outline": "buffer = \"\"; count = 0; for each text piece: buffer += piece; if buffer.rstrip().endswith((\".\", \"?\", \"!\")): print(buffer.strip()); count += 1; buffer = \"\". After: if buffer.strip(): print it, count += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Stream the answer; skip the None piece.",
+     "Add each piece to buffer.",
+     "If buffer.rstrip() ends with . ? or !, print buffer.strip(), count it and reset buffer.",
+     "After the loop, print what is left (if not empty), then Sentences:."
+    ],
+    "why": "Buffering turns a stream of small pieces into units another part of the app needs: sentences for speech, lines for a terminal, or whole JSON objects (3.2)."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nbuffer = \"\"\ncount = 0\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    buffer += piece\n    if buffer.rstrip().endswith((\".\", \"?\", \"!\")):\n        print(buffer.strip())\n        count += 1\n        buffer = \"\"\nif buffer.strip():\n    print(buffer.strip())\n    count += 1\nprint(f\"Sentences: {count}\")\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nbuffer = \"\"\ncount = 0\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    buffer += piece\n    if buffer.endswith(\".\"):\n        print(buffer.strip())\n        count += 1\n        buffer = \"\"\nprint(f\"Sentences: {count}\")\n"
+   },
+   "mistake": {
+    "text": "Checking buffer.endswith(\".\") without rstrip.",
+    "why": "The piece with the full stop often ends with a space, like 'pm. ', so the sentence end is missed."
+   }
+  },
+  {
+   "id": "ge-2-3-q9",
+   "display": "2.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken stream printer",
+   "prompt": "Kiran wrote a program that streams the answer to the input question (as in 2.3.1), prints it on one line as it comes, and then prints Pieces: (the number of pieces with text) and Words: (the number of words in the full answer). Its output is a column of fragments, then it crashes.\nThe starter has three mistakes. Find and fix them.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What time is dinner?",
+     "out": "Dinner is from 7 pm to 9 pm in the main mess.\nPieces: 13\nWords: 12"
+    },
+    {
+     "in": "Who is the warden?",
+     "out": "The warden is Lakshmi Devi. Her phone number is 9000000001.\nPieces: 15\nWords: 10"
+    },
+    {
+     "in": "Explain what streaming means.",
+     "out": "Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\nPieces: 32\nWords: 23"
+    },
+    {
+     "in": "What is the mess fee?",
+     "out": "The mess fee is 3500 rupees per month. Pay it before the 5th.\nPieces: 16\nWords: 13"
+    },
+    {
+     "in": "Can I keep a cooler in my room?",
+     "out": "Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\nPieces: 22\nWords: 18"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fixed, the answer is one line, with 13 pieces and 12 words."
+    },
+    {
+     "test": 1,
+     "why": "Words are counted on the full answer, not the last piece."
+    },
+    {
+     "test": 2,
+     "why": "A long answer: the counts come from the stream."
+    }
+   ],
+   "hints": {
+    "idea": "Run it and read the output: one piece per line, None at the end, then an error about None.",
+    "approach": "Each line in the loop has one problem: how it prints, what it keeps, and that it does not skip the last chunk.",
+    "outline": "Three fixes: skip the piece when it is None (before anything else); print(piece, end=\"\") and a print() after the loop; answer += piece, not answer = piece."
+   },
+   "tutorial": {
+    "steps": [
+     "The last piece is None: add if piece is None: continue as the first line in the loop. Now the crash and the extra piece are gone.",
+     "Every piece is on its own line: use print(piece, end=\"\") and add print() after the loop.",
+     "Words: is too small: answer = piece keeps only the last piece. Use answer += piece.",
+     "Run again: one line, then the right counts."
+    ],
+    "why": "These three slips are the most common streaming bugs: the None chunk, printing with a new line, and keeping only the last piece."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nanswer = \"\"\npieces = 0\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    print(piece, end=\"\")\n    answer += piece\n    pieces += 1\nprint()\nprint(f\"Pieces: {pieces}\")\nprint(f\"Words: {len(answer.split())}\")\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nanswer = \"\"\npieces = 0\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    print(piece)\n    answer = piece\n    pieces += 1\nprint(f\"Pieces: {pieces}\")\nprint(f\"Words: {len(answer.split())}\")\n"
+   },
+   "mistake": {
+    "text": "Fixing the crash with if piece: inside print only.",
+    "why": "The count still includes the None chunk, and answer still keeps only one piece. Skip None at the top of the loop."
+   }
+  },
+  {
+   "id": "ge-2-3-q10",
+   "display": "2.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hide the notes after a marker",
+   "prompt": "The helpdesk model is told to end its answer with ### and a note for the app, which the student must never see. Stream the answer to the input question as in 2.3.1. Print the text before ### on one line, as the pieces come. A piece can hold only part of ###, like 'pm.##' then '#NOTE', so never print text that could be the start of the marker until you know it is not. When ### is found, stop printing but keep reading the stream. After the stream, end the line, then print Note: and the text after the first ### (strip spaces), or Note: none if there was no marker.",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm.###NOTE: asked about food\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Mrs. Lakshmi.###NOTE: give the office phone only\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, with the warden's signature. Pay 200 rupees a month.### NOTE: ask again in May\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"At 9 pm.### NOTE: late register\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the form at the office. Fees: 5000 # deposit.###NOTE: form 7\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "What time is dinner?",
+     "out": "Dinner is from 7 pm to 9 pm.\nNote: NOTE: asked about food"
+    },
+    {
+     "in": "Who is the warden?",
+     "out": "The warden is Mrs. Lakshmi.\nNote: NOTE: give the office phone only"
+    },
+    {
+     "in": "What is the mess fee?",
+     "out": "The mess fee is 3500 rupees per month.\nNote: none"
+    },
+    {
+     "in": "Can I keep a cooler in my room?",
+     "out": "Yes, with the warden's signature. Pay 200 rupees a month.\nNote: NOTE: ask again in May"
+    },
+    {
+     "in": "When does the main gate close?",
+     "out": "At 9 pm.\nNote: NOTE: late register"
+    },
+    {
+     "in": "How do I apply for a hostel room?",
+     "out": "Fill the form at the office. Fees: 5000 # deposit.\nNote: NOTE: form 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The marker is split over two pieces, yet no # is printed; the note goes on its own line."
+    },
+    {
+     "test": 1,
+     "why": "Another note, hidden the same way."
+    },
+    {
+     "test": 2,
+     "why": "No marker: the whole answer is shown and the note is none."
+    }
+   ],
+   "hints": {
+    "idea": "Keep all the text so far, and how much of it you have printed. You may safely print all but the last 2 characters, because they could be the start of ###.",
+    "approach": "After adding a piece: if \"###\" is in text, print up to text.index(\"###\") and stop printing. Else print text[shown:len(text) - 2] and move shown forward.",
+    "outline": "text = \"\"; shown = 0; found = False; for piece: text += piece; if found: continue; if marker in text: print(text[shown:text.index(marker)], end=\"\"); found = True; else: safe = max(shown, len(text) - 2); print(text[shown:safe], end=\"\"); shown = safe. After: if not found print(text[shown:], end=\"\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep text (all pieces) and shown (how many characters are printed).",
+     "After each piece, if the marker is in text: print up to it and set found.",
+     "Else print up to len(text) - 2: the last 2 characters wait, in case they are ##.",
+     "When the stream ends without a marker, print the held-back rest.",
+     "End the line, then print the note: text.split(\"###\", 1)[1].strip(), or none."
+    ],
+    "why": "Holding back a few characters is how apps hide stop markers, filter words and find tags in a stream: a marker can be cut across pieces, so you cannot check each piece alone."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nMARK = \"###\"\ntext = \"\"\nshown = 0\nfound = False\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    text += piece\n    if found:\n        continue\n    if MARK in text:\n        print(text[shown:text.index(MARK)], end=\"\")\n        found = True\n    else:\n        safe = max(shown, len(text) - (len(MARK) - 1))\n        print(text[shown:safe], end=\"\")\n        shown = safe\nif not found:\n    print(text[shown:], end=\"\")\nprint()\nprint(\"Note:\", text.split(MARK, 1)[1].strip() if found else \"none\")\n"
+   },
+   "starter": {
+    "python": "from llm import Client\n\nclient = Client()\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"},\n    {\"role\": \"user\", \"content\": input()},\n]\nstream = client.chat.completions.create(model=\"mini-chat\", messages=messages, stream=True)\nMARK = \"###\"\ntext = \"\"\nfor chunk in stream:\n    piece = chunk.choices[0].delta.content\n    if piece is None:\n        continue\n    text += piece\n    if MARK not in piece:\n        print(piece, end=\"\")\nprint()\nprint(\"Note:\", text.split(MARK, 1)[1].strip() if MARK in text else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Checking each piece for ### on its own.",
+    "why": "The marker is often cut across two pieces, so no single piece has it, and part of the note is shown to the student."
+   }
+  },
+  {
+   "id": "ge-2-3-q11",
+   "display": "Assignment 2.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Streaming helpdesk with a speed report",
+   "prompt": "Build a streaming hostel helpdesk that also measures itself. The first input line is a model name; then come questions, one per line, then bye. Keep the conversation as in 2.2 (system message You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line., each question as user, each full answer as assistant).\nFor each question, stream the answer with that model: print Bot: and the pieces on one line, end the line, then print (first piece after X ms, Y pieces) using at_ms of the first chunk with text.\nAfter bye print Answers: and the count, and, if there was at least one answer, Average first piece: and the average of the X values rounded to a whole number, with ms, and Slowest start: and the question whose first piece came last (the earlier one on a tie).",
+   "files": {
+    "llm.py": "# Practice LLM client (in place of an OpenAI-style client library), as in 2.1. No AI, no key, no network.\n# client.chat.completions.create(model=..., messages=[...]) checks the messages like a real API, then gives a reply\n# from replies.json: a list of {\"when\": [words], \"say\": \"the reply\"}. The reply is the \"say\" of the first rule whose\n# words ALL appear in the conversation, written as lowercase lines \"role: content\". plan.json (if there) says what\n# each call does, in order: \"ok\", \"rate_limit\" (or \"rate_limit:5\" to wait 5 s) or \"timeout\"; after the plan ends,\n# every call is \"ok\". One token = one word here (real tokenizers cut words into smaller pieces).\nimport json\nimport os\nimport re\n\nMODELS = {\"mini-chat\": (200, 30), \"pro-chat\": (700, 25), \"tiny-chat\": (100, 80)}  # ms to the first piece, ms per piece\nMAX_TOKENS = 400  # the most words all the messages may have together\n\n\nclass APIError(Exception):\n    pass\n\n\nclass BadRequestError(APIError):\n    \"\"\"400: something is wrong in the request itself. Sending it again gives the same error.\"\"\"\n\n\nclass NotFoundError(APIError):\n    \"\"\"404: there is no model with that name.\"\"\"\n\n\nclass RateLimitError(APIError):\n    \"\"\"429: too many requests right now. Wait retry_after seconds and try again.\"\"\"\n    def __init__(self, message, retry_after=1):\n        super().__init__(message)\n        self.retry_after = retry_after\n\n\nclass APITimeoutError(APIError):\n    \"\"\"The server took too long to answer. Trying again usually works.\"\"\"\n\n\nclass _Obj:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n\n    def __repr__(self):\n        return \"<\" + \", \".join(f\"{k}={v!r}\" for k, v in self.__dict__.items()) + \">\"\n\n\ndef _load(name):\n    if not os.path.exists(name):\n        return []\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef _check(model, messages):\n    if model not in MODELS:\n        raise NotFoundError(f\"Error code: 404 - there is no model named {model!r}. Models: \" + \", \".join(MODELS))\n    if not isinstance(messages, list) or not messages:\n        raise BadRequestError(\"Error code: 400 - messages must be a non-empty list\")\n    for n, m in enumerate(messages):\n        if not isinstance(m, dict) or set(m) != {\"role\", \"content\"}:\n            raise BadRequestError(f\"Error code: 400 - messages[{n}] must be a dict with role and content\")\n        if m[\"role\"] not in (\"system\", \"user\", \"assistant\"):\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].role must be system, user or assistant, not {m['role']}\")\n        if not isinstance(m[\"content\"], str) or not m[\"content\"].strip():\n            raise BadRequestError(f\"Error code: 400 - messages[{n}].content must be non-empty text\")\n    used = sum(len(m[\"content\"].split()) for m in messages)\n    if used > MAX_TOKENS:\n        raise BadRequestError(f\"Error code: 400 - too long: the messages have {used} tokens, this model takes at most {MAX_TOKENS}\")\n    return used\n\n\nclass _Completions:\n    def __init__(self, client):\n        self._client = client\n\n    def create(self, model, messages, temperature=1.0, max_tokens=None, stream=False):\n        \"\"\"Sends the messages; gives a response, or with stream=True the chunks one by one.\"\"\"\n        c = self._client\n        c.calls += 1\n        event = c.plan[c.calls - 1] if c.calls <= len(c.plan) else \"ok\"\n        used = _check(model, messages)\n        if event.startswith(\"rate_limit\"):\n            wait = int(event.split(\":\")[1]) if \":\" in event else 1\n            raise RateLimitError(f\"Error code: 429 - rate limit reached, try again in {wait} s\", retry_after=wait)\n        if event == \"timeout\":\n            raise APITimeoutError(\"Request timed out\")\n        talk = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in messages).lower()\n        text = next((r[\"say\"] for r in c.rules if all(w.lower() in talk for w in r[\"when\"])),\n                    \"(The practice LLM has no reply for this conversation.)\")\n        reason = \"stop\"\n        if max_tokens is not None and len(text.split()) > max_tokens:\n            text, reason = \" \".join(text.split()[:max_tokens]), \"length\"\n        if stream:\n            return _stream(model, text, used, reason)\n        usage = _Obj(prompt_tokens=used, completion_tokens=len(text.split()), total_tokens=used + len(text.split()))\n        message = _Obj(role=\"assistant\", content=text)\n        return _Obj(model=model, choices=[_Obj(message=message, finish_reason=reason)], usage=usage)\n\n\nclass _Chat:\n    def __init__(self, client):\n        self.completions = _Completions(client)\n\n\nclass Client:\n    def __init__(self, api_key=None):\n        self.rules = _load(\"replies.json\")\n        self.plan = _load(\"plan.json\")\n        self.calls = 0\n        self.chat = _Chat(self)\n\n\ndef _stream(model, text, used, reason):\n    \"\"\"Chunks one by one, like a real stream: each has choices[0].delta.content (a small piece of the reply)\n    and, in practice only, at_ms: when it arrived, in ms after the call. The last chunk's content is None.\"\"\"\n    first, per = MODELS[model]\n    first += 2 * used\n    pieces = re.findall(r\"\\S{1,5}\\s*|\\s+\", text)\n    for n, piece in enumerate(pieces):\n        yield _Obj(choices=[_Obj(delta=_Obj(content=piece), finish_reason=None)], at_ms=first + n * per)\n    yield _Obj(choices=[_Obj(delta=_Obj(content=None), finish_reason=reason)], at_ms=first + len(pieces) * per)\n",
+    "replies.json": "[\n {\n  \"when\": [\n   \"user: thanks\"\n  ],\n  \"say\": \"You are welcome.\"\n },\n {\n  \"when\": [\n   \"user: what time is dinner?\",\n   \"assistant: dinner is from 7 pm to 9 pm in the main mess.\",\n   \"user: and breakfast?\"\n  ],\n  \"say\": \"Breakfast is from 7 am to 9 am in the same mess.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\",\n   \"assistant: the warden is lakshmi devi.\",\n   \"user: when can i meet her?\"\n  ],\n  \"say\": \"You can meet her in the warden office from 10 am to 1 pm.\"\n },\n {\n  \"when\": [\n   \"user: and breakfast?\"\n  ],\n  \"say\": \"Breakfast where? Please tell me what you are asking about.\"\n },\n {\n  \"when\": [\n   \"user: when can i meet her?\"\n  ],\n  \"say\": \"Who do you want to meet?\"\n },\n {\n  \"when\": [\n   \"user: what time is dinner?\"\n  ],\n  \"say\": \"Dinner is from 7 pm to 9 pm in the main mess.\"\n },\n {\n  \"when\": [\n   \"user: when does the main gate close?\"\n  ],\n  \"say\": \"The main gate closes at 9 pm. Sign the late register if you come in after that.\"\n },\n {\n  \"when\": [\n   \"user: how do i apply for a hostel room?\"\n  ],\n  \"say\": \"Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\"\n },\n {\n  \"when\": [\n   \"user: who is the warden?\"\n  ],\n  \"say\": \"The warden is Lakshmi Devi. Her phone number is 9000000001.\"\n },\n {\n  \"when\": [\n   \"user: explain what streaming means.\"\n  ],\n  \"say\": \"Streaming means the answer arrives in small pieces, one after another, so the user can start reading before the whole answer is ready.\"\n },\n {\n  \"when\": [\n   \"user: can i keep a cooler in my room?\"\n  ],\n  \"say\": \"Yes, but only after the warden signs your request and you pay 200 rupees a month for power.\"\n },\n {\n  \"when\": [\n   \"user: what is the mess fee?\"\n  ],\n  \"say\": \"The mess fee is 3500 rupees per month. Pay it before the 5th.\"\n }\n]\n"
+   },
+   "tests": [
+    {
+     "in": "mini-chat\nWhat time is dinner?\nAnd breakfast?\nbye",
+     "out": "Bot: Dinner is from 7 pm to 9 pm in the main mess.\n(first piece after 238 ms, 13 pieces)\nBot: Breakfast is from 7 am to 9 am in the same mess.\n(first piece after 266 ms, 13 pieces)\nAnswers: 2\nAverage first piece: 252 ms\nSlowest start: And breakfast?"
+    },
+    {
+     "in": "pro-chat\nWho is the warden?\nWhen can I meet her?\nThanks\nbye",
+     "out": "Bot: The warden is Lakshmi Devi. Her phone number is 9000000001.\n(first piece after 738 ms, 15 pieces)\nBot: You can meet her in the warden office from 10 am to 1 pm.\n(first piece after 768 ms, 16 pieces)\nBot: You are welcome.\n(first piece after 798 ms, 4 pieces)\nAnswers: 3\nAverage first piece: 768 ms\nSlowest start: Thanks"
+    },
+    {
+     "in": "tiny-chat\nHow do I apply for a hostel room?\nbye",
+     "out": "Bot: Fill the hostel form at the warden office, attach two photos and pay the caution deposit of 5000 rupees.\n(first piece after 146 ms, 27 pieces)\nAnswers: 1\nAverage first piece: 146 ms\nSlowest start: How do I apply for a hostel room?"
+    },
+    {
+     "in": "mini-chat\nbye",
+     "out": "Answers: 0"
+    },
+    {
+     "in": "mini-chat\nWhat is the mess fee?\nWhat time is dinner?\nAnd breakfast?\nbye",
+     "out": "Bot: The mess fee is 3500 rupees per month. Pay it before the 5th.\n(first piece after 240 ms, 16 pieces)\nBot: Dinner is from 7 pm to 9 pm in the main mess.\n(first piece after 274 ms, 13 pieces)\nBot: Breakfast is from 7 am to 9 am in the same mess.\n(first piece after 302 ms, 13 pieces)\nAnswers: 3\nAverage first piece: 272 ms\nSlowest start: And breakfast?"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second call sends more tokens (the history), so its first piece comes a little later."
+    },
+    {
+     "test": 1,
+     "why": "The large model: slower starts, and the slowest start is the last, longest call."
+    },
+    {
+     "test": 2,
+     "why": "One answer from the tiny model: the average is that one start."
+    }
+   ],
+   "hints": {
+    "idea": "Each call sends the whole history, so later calls take a bit longer to start. Keep a list of (start, question) to report at the end.",
+    "approach": "Inside the stream loop keep reply (joined pieces), count and first. After the stream, print the bracket line and save (first, question).",
+    "outline": "starts = []; loop questions: append user; print(\"Bot:\", end=\" \"); stream; print(); print(f\"(first piece after {first} ms, {count} pieces)\"); append assistant; starts.append((first, question)). End: average = round(sum / len); slowest with max(starts, key=lambda s: s[0])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the model; start messages with the system message.",
+     "For each question: append it, stream and print the pieces after Bot:, keep reply, first and count.",
+     "End the line, print the bracket line, append reply as assistant, save (first, question).",
+     "After bye: print Answers:, and if any, the rounded average and the slowest start (max keeps the earlier on a tie)."
+    ],
+    "why": "This joins the messages list (2.2), streaming (2.3) and the speed side of picking a model (1.5). Measuring time to first piece on real questions is how teams choose a model for a chat screen."
+   },
+   "solution": {
+    "python": "from llm import Client\n\nclient = Client()\nmodel = input()\nmessages = [{\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}]\nstarts = []\nwhile True:\n    question = input()\n    if question == \"bye\":\n        break\n    messages.append({\"role\": \"user\", \"content\": question})\n    print(\"Bot:\", end=\" \")\n    reply = \"\"\n    first = None\n    count = 0\n    for chunk in client.chat.completions.create(model=model, messages=messages, stream=True):\n        piece = chunk.choices[0].delta.content\n        if piece is None:\n            continue\n        if first is None:\n            first = chunk.at_ms\n        print(piece, end=\"\")\n        reply += piece\n        count += 1\n    print()\n    print(f\"(first piece after {first} ms, {count} pieces)\")\n    messages.append({\"role\": \"assistant\", \"content\": reply})\n    starts.append((first, question))\nprint(f\"Answers: {len(starts)}\")\nif starts:\n    print(f\"Average first piece: {round(sum(s for s, q in starts) / len(starts))} ms\")\n    print(\"Slowest start:\", max(starts, key=lambda s: s[0])[1])\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Measuring the time of the first chunk even when it is the None chunk.",
+    "why": "With an empty answer that gives the finish time. Take at_ms only from a chunk that has text."
+   }
+  }
+ ]
+}

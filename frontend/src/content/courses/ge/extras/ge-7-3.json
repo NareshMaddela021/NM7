@@ -1,0 +1,99 @@
+{
+ "lesson": "ge-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Every chunk carries metadata: {\"source\": \"handbook\", \"page\": 3}, pages counted from 1.",
+   "Label format: [source pN]. Put it in front of each chunk in the context.",
+   "Citation rule line: After each fact, write the label of the chunk it came from, like [notes p1].",
+   "Sources = the labels the reply cites, checked against the hits, each once.",
+   "No real source for an answer? Do not show it as checked."
+  ],
+  "syntax": [
+   {
+    "code": "db.add(chunk, {\"source\": \"handbook\", \"page\": number})\nhits = db.search(question, k=3)\nhit[\"metadata\"][\"page\"]   # 3",
+    "note": "The practice store keeps a metadata dict with each chunk and gives it back with every hit."
+   },
+   {
+    "code": "def label(hit):\n    meta = hit[\"metadata\"]\n    return f\"[{meta['source']} p{meta['page']}]\"\n\ncontext = \"\\n\\n\".join(f\"{label(hit)} {hit['text']}\" for hit in hits)",
+    "note": "A labelled context: the LLM can only cite labels it can see."
+   },
+   {
+    "code": "import re\ncited = re.findall(r\"\\[(\\w+) p(\\d+)\\]\", reply)   # [(\"handbook\", \"2\"), ...]\nclean = re.sub(r\" ?\\[\\w+ p\\d+\\]\", \"\", reply)",
+    "note": "findall gets the cited (source, page) pairs; sub takes the labels out of the text when you show sources on their own line."
+   },
+   {
+    "code": "# LangChain, read only (not run here)\ndocs = PyPDFLoader(\"handbook.pdf\").load()\nprint(docs[1].metadata)   # {'source': 'handbook.pdf', 'page': 1}",
+    "note": "A real loader keeps the source and page in metadata, but its page counts from 0: add 1 before you show it."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Keeping only the chunk text in the store.",
+    "fix": "Add a metadata dict with the source and page for every chunk, at index time."
+   },
+   {
+    "mistake": "Listing every searched page as a source.",
+    "fix": "List only the labels the reply cites."
+   },
+   {
+    "mistake": "Trusting every label in the reply.",
+    "fix": "Keep a label only if that source and page were in the hits."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "When must the page number of a chunk be saved?",
+   "options": [
+    "When the answer is printed",
+    "When the chunk is added to the store (index time)",
+    "When the LLM is called",
+    "It is never needed"
+   ],
+   "answer": 1,
+   "explain": "Once a page is cut into chunks, the text alone cannot say which page it was. Save it in the metadata when you add the chunk."
+  },
+  {
+   "q": "Why does each chunk in the context start with a label like [handbook p2]?",
+   "options": [
+    "So the LLM can copy it after the facts it uses",
+    "To make the prompt shorter",
+    "Because the store needs it to search"
+   ],
+   "answer": 0,
+   "explain": "The LLM can only cite what it sees. The label in front of the chunk is what it copies."
+  },
+  {
+   "q": "The search gave handbook p1, p2 and p4. The reply cites only [handbook p2]. What should the Sources line show?",
+   "options": [
+    "handbook p1, handbook p2, handbook p4",
+    "handbook p1",
+    "handbook p2",
+    "none"
+   ],
+   "answer": 2,
+   "explain": "Sources are the pages the answer used, which is what the reply cites. Searched pages are not all evidence."
+  },
+  {
+   "q": "The hostel PDF has 4 pages, and the reply cites [hostel p5]. What is it?",
+   "options": [
+    "A page the store forgot",
+    "A made-up citation: it was never in the context",
+    "A correct citation from the warden"
+   ],
+   "answer": 1,
+   "explain": "Only labels of chunks that were in the prompt are real. Check each cited label against the hits."
+  },
+  {
+   "q": "In the citation rule, why is the example label [notes p1] and not [handbook p1]?",
+   "options": [
+    "notes is the default source",
+    "Labels must start with n",
+    "A real label in the rule could be copied as if it were a source",
+    "The store needs it"
+   ],
+   "answer": 2,
+   "explain": "If the rule showed a real label, the LLM might copy it, and a check would think the page was cited. A made-up name avoids that."
+  }
+ ]
+}

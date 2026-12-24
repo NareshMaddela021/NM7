@@ -1,0 +1,596 @@
+{
+ "id": "ge-5-2",
+ "course": "ge",
+ "chapter": 5,
+ "n": 2,
+ "title": "Trimming and summarising history",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student keeps each call small: a window of recent messages, a token budget, whole turns only, and a summary of older turns.",
+ "words": [
+  {
+   "te": "సందర్భ పరిమితి",
+   "en": "context window",
+   "meaning": "The most tokens a model takes in one call, all messages and the reply together."
+  },
+  {
+   "te": "కత్తిరించడం",
+   "en": "trimming",
+   "meaning": "Dropping the oldest messages from what is sent, so the call fits a limit."
+  },
+  {
+   "te": "టోకెన్ బడ్జెట్",
+   "en": "token budget",
+   "meaning": "The most tokens you allow one call to send; trim until the messages fit it."
+  },
+  {
+   "te": "సారాంశం",
+   "en": "summary",
+   "meaning": "A short text, made by the LLM, that keeps the facts of old turns in a few words."
+  },
+  {
+   "te": "కిటికీ",
+   "en": "window",
+   "meaning": "Sending only the last few messages of a chat, with the system message in front."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A long chat stops fitting",
+   "text": "Asha has chatted with the hostel helpdesk for weeks: with her new question, 74 messages. Every call sends them all, so each call costs more than the one before, and now the call is too long for the model. A model takes only so many tokens in one call (its context window); here the practice model takes 400. The call fails with a bad request.",
+   "program": true,
+   "prompt": [
+    "def tokens(msgs):",
+    "    return sum(len(m[\"content\"].split()) for m in msgs)",
+    "",
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "messages.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+    "print(len(messages), \"messages,\", tokens(messages), \"tokens\")",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "74 messages, 490 tokens",
+    "Line 12: llm.BadRequestError: Error code: 400 - too long: the messages have 490 tokens, this model takes at most 400"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def tokens(msgs):",
+        "    return sum(len(m[\"content\"].split()) for m in msgs)",
+        "",
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "messages.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+        "print(len(messages), \"messages,\", tokens(messages), \"tokens\")",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=messages)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "74 messages, 490 tokens",
+        "Line 12: llm.BadRequestError: Error code: 400 - too long: the messages have 490 tokens, this model takes at most 400"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Keep the last few messages",
+   "text": "The simplest cut is a window: send the system message and only the last 5 other messages (the question and the 2 turns before it). The full chat stays in messages; sent is a short copy for this call. The laundry turn is inside the window, so How much per kg? is understood, for a small number of tokens.",
+   "program": true,
+   "prompt": [
+    "def tokens(msgs):",
+    "    return sum(len(m[\"content\"].split()) for m in msgs)",
+    "",
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "messages.append({\"role\": \"user\", \"content\": \"How much per kg?\"})",
+    "sent = [messages[0]] + messages[1:][-5:]",
+    "print(len(sent), \"messages,\", tokens(sent), \"tokens\")",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "6 messages, 50 tokens",
+    "It is 40 rupees per kg."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def tokens(msgs):",
+        "    return sum(len(m[\"content\"].split()) for m in msgs)",
+        "",
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "messages.append({\"role\": \"user\", \"content\": \"How much per kg?\"})",
+        "sent = [messages[0]] + messages[1:][-5:]",
+        "print(len(sent), \"messages,\", tokens(sent), \"tokens\")",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6 messages, 50 tokens",
+        "It is 40 rupees per kg."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Trim to a token budget",
+   "text": "Messages are not all the same size, so a budget in tokens is fairer than a count of messages. While the copy has more than 50 tokens, drop the oldest message after the system message. Never drop the system message or the new question: the loop stops at 2. Here 50 tokens keep the same 6 messages as the window, but a chat of long answers would keep fewer.",
+   "program": true,
+   "prompt": [
+    "def tokens(msgs):",
+    "    return sum(len(m[\"content\"].split()) for m in msgs)",
+    "",
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "messages.append({\"role\": \"user\", \"content\": \"How much per kg?\"})",
+    "sent = list(messages)",
+    "while tokens(sent) > 50 and len(sent) > 2:",
+    "    del sent[1]",
+    "print(len(sent), \"messages,\", tokens(sent), \"tokens\")",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "6 messages, 50 tokens",
+    "It is 40 rupees per kg."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def tokens(msgs):",
+        "    return sum(len(m[\"content\"].split()) for m in msgs)",
+        "",
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "messages.append({\"role\": \"user\", \"content\": \"How much per kg?\"})",
+        "sent = list(messages)",
+        "while tokens(sent) > 50 and len(sent) > 2:",
+        "    del sent[1]",
+        "print(len(sent), \"messages,\", tokens(sent), \"tokens\")",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6 messages, 50 tokens",
+        "It is 40 rupees per kg."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What was trimmed away?",
+   "text": "Same budget of 50 tokens. This time Asha asks What is my name?. She told her name in the very first turn. Read the code and guess the reply.",
+   "program": true,
+   "prompt": [
+    "def tokens(msgs):",
+    "    return sum(len(m[\"content\"].split()) for m in msgs)",
+    "",
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "messages.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+    "sent = list(messages)",
+    "while tokens(sent) > 50 and len(sent) > 2:",
+    "    del sent[1]",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "I do not know your name. You have not told me."
+   ],
+   "guess": {
+    "question": "What does the helpdesk answer?",
+    "options": [
+     "Your name is Asha.",
+     "I do not know your name. You have not told me.",
+     "An error: the chat is too long"
+    ],
+    "answer": 1,
+    "explain": "The first turn was the oldest, so it was trimmed first. Trimming keeps calls small, but whatever is cut is forgotten."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def tokens(msgs):",
+        "    return sum(len(m[\"content\"].split()) for m in msgs)",
+        "",
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "messages.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+        "sent = list(messages)",
+        "while tokens(sent) > 50 and len(sent) > 2:",
+        "    del sent[1]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def tokens(msgs):",
+        "    return sum(len(m[\"content\"].split()) for m in msgs)",
+        "",
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "messages.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+        "sent = list(messages)",
+        "while tokens(sent) > 50 and len(sent) > 2:",
+        "    del sent[1]",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "I do not know your name. You have not told me."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Summarise the old turns",
+   "text": "To keep old facts without their tokens, ask the LLM once to summarise the old turns in one line. Put the summary in a second system message, then the last 4 messages word for word. The name is now in the summary, so What is my name? is answered, and the call is still small.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "SUMMARISE = \"Summarise this chat in one line. Keep names, numbers and times.\"",
+    "old, recent = messages[1:-4], messages[-4:]",
+    "lines = [f\"{m['role']}: {m['content']}\" for m in old]",
+    "ask = [{\"role\": \"user\", \"content\": SUMMARISE + \"\\n\" + \"\\n\".join(lines)}]",
+    "summary = client.chat.completions.create(model=\"mini-chat\", messages=ask).choices[0].message.content",
+    "print(\"Summary:\", summary)",
+    "sent = [messages[0], {\"role\": \"system\", \"content\": \"Summary of the earlier chat: \" + summary}] + recent",
+    "sent.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+    "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+    "print(response.choices[0].message.content)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Summary: The student's name is Asha; dinner is from 7 pm to 9 pm.",
+    "Your name is Asha."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "SUMMARISE = \"Summarise this chat in one line. Keep names, numbers and times.\"",
+        "old, recent = messages[1:-4], messages[-4:]",
+        "lines = [f\"{m['role']}: {m['content']}\" for m in old]",
+        "ask = [{\"role\": \"user\", \"content\": SUMMARISE + \"\\n\" + \"\\n\".join(lines)}]",
+        "summary = client.chat.completions.create(model=\"mini-chat\", messages=ask).choices[0].message.content",
+        "print(\"Summary:\", summary)",
+        "sent = [messages[0], {\"role\": \"system\", \"content\": \"Summary of the earlier chat: \" + summary}] + recent",
+        "sent.append({\"role\": \"user\", \"content\": \"What is my name?\"})",
+        "response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+        "print(response.choices[0].message.content)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Summary: The student's name is Asha; dinner is from 7 pm to 9 pm.",
+        "Your name is Asha."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: slicing the whole list",
+   "text": "Ravi cut the chat with messages[-5:]. That slice is taken on the whole list, so the system message, with the hostel rules, is cut off too. The slice also starts with an answer whose question was cut. Slice messages[1:] and put messages[0] in front.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+    "    messages = json.load(f)",
+    "sent = messages[-5:]",
+    "sent.append({\"role\": \"user\", \"content\": \"How much per kg?\"})",
+    "for m in sent:",
+    "    print(m[\"role\"])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "assistant",
+    "user",
+    "assistant",
+    "user",
+    "assistant",
+    "user"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "with open(\"chat.json\", encoding=\"utf-8\") as f:",
+        "    messages = json.load(f)",
+        "sent = messages[-5:]",
+        "sent.append({\"role\": \"user\", \"content\": \"How much per kg?\"})",
+        "for m in sent:",
+        "    print(m[\"role\"])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "assistant",
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Trimming and summarising history",
+   "text": "This is trimming and summarising history. Keep the full chat for saving and showing, but send a trimmed copy: the system message always, the newest turns that fit a token budget, whole turns only, and a short summary of older turns when old facts matter. The cost per call stays small and the call never goes over the model's limit. LangChain and other frameworks have ready-made versions of these same ideas.",
+   "program": true,
+   "prompt": [
+    "def tokens(msgs):",
+    "    return sum(len(m[\"content\"].split()) for m in msgs)",
+    "",
+    "from llm import Client",
+    "",
+    "client = Client()",
+    "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+    "history = [SYSTEM]",
+    "",
+    "def trimmed(history, budget):",
+    "    sent = list(history)",
+    "    while tokens(sent) > budget and len(sent) > 2:",
+    "        del sent[1]",
+    "    while len(sent) > 2 and sent[1][\"role\"] == \"assistant\":",
+    "        del sent[1]",
+    "    return sent",
+    "",
+    "while True:",
+    "    question = input()",
+    "    if question == \"bye\":",
+    "        break",
+    "    history.append({\"role\": \"user\", \"content\": question})",
+    "    sent = trimmed(history, 40)",
+    "    response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+    "    reply = response.choices[0].message.content",
+    "    print(f\"Bot: {reply} (sent {len(sent)} of {len(history)})\")",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})"
+   ],
+   "newLine": null,
+   "answer": [
+    "Bot: Dinner is from 7 pm to 9 pm. (sent 2 of 2)",
+    "Bot: Breakfast is from 7 am to 9 am. (sent 4 of 4)",
+    "Bot: Yes, the laundry is on the ground floor, open 8 am to 6 pm. (sent 4 of 6)",
+    "Bot: It is 40 rupees per kg. (sent 4 of 8)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def tokens(msgs):",
+        "    return sum(len(m[\"content\"].split()) for m in msgs)",
+        "",
+        "from llm import Client",
+        "",
+        "client = Client()",
+        "SYSTEM = {\"role\": \"system\", \"content\": \"You are the helpdesk of Krishna Hostel (a made-up hostel). Answer in one short line.\"}",
+        "history = [SYSTEM]",
+        "",
+        "def trimmed(history, budget):",
+        "    sent = list(history)",
+        "    while tokens(sent) > budget and len(sent) > 2:",
+        "        del sent[1]",
+        "    while len(sent) > 2 and sent[1][\"role\"] == \"assistant\":",
+        "        del sent[1]",
+        "    return sent",
+        "",
+        "while True:",
+        "    question = input()",
+        "    if question == \"bye\":",
+        "        break",
+        "    history.append({\"role\": \"user\", \"content\": question})",
+        "    sent = trimmed(history, 40)",
+        "    response = client.chat.completions.create(model=\"mini-chat\", messages=sent)",
+        "    reply = response.choices[0].message.content",
+        "    print(f\"Bot: {reply} (sent {len(sent)} of {len(history)})\")",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Bot: Dinner is from 7 pm to 9 pm. (sent 2 of 2)",
+        "Bot: Breakfast is from 7 am to 9 am. (sent 4 of 4)",
+        "Bot: Yes, the laundry is on the ground floor, open 8 am to 6 pm. (sent 4 of 6)",
+        "Bot: It is 40 rupees per kg. (sent 4 of 8)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Full history grows every turn: more tokens, more cost, and at last a too-long error.",
+  "Send a trimmed copy; keep the full history for saving and showing.",
+  "Always keep the system message and the new question; drop the oldest messages first.",
+  "Trim whole turns, so the copy never starts with an answer.",
+  "A summary of old turns, as a second system message, keeps old facts in a few tokens."
+ ],
+ "recap": [
+  "Window: last few messages. Budget: as many as fit. Summary: the old facts in one line.",
+  "Whatever you trim is forgotten, unless it is in the summary.",
+  "Print the roles and tokens you send to check a trim."
+ ]
+}

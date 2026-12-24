@@ -85,7 +85,7 @@ export function LiveDashboard() {
   );
 }
 
-const AI_FEATURES = [['photos', 'Snap photos'], ['summary', 'Summary writer'], ['linkedin', 'LinkedIn headlines']];
+const AI_FEATURES = [['photos', 'Snap photos'], ['summary', 'Summary writer']]; // LinkedIn headlines left with the LinkedIn page (23 Dec 2026)
 
 /** AI calls per day (Claude API): counted before each call, failed ones included; the site-wide cap is in code.
  *  Under each day's counts: why the first model's answer was unusable (the fallback did the work) and, for the
@@ -97,7 +97,7 @@ function AiUsage() {
       <section className="ops-card" aria-label="AI usage">
         <div className="ops-card-h">
           <strong>AI usage</strong>
-          <span className="xs muted">Today {u.days[0].total} of {u.cap} AI calls · per person a day: Snap photos {u.perPerson.photos}, summary writer {u.perPerson.summary}, LinkedIn headlines {u.perPerson.linkedin ?? 10}</span>
+          <span className="xs muted">Today {u.days[0].total} of {u.cap} AI calls · per person a day: Snap photos {u.perPerson.photos} and summary writer {u.perPerson.summary}</span>
         </div>
         {u.capReachedToday && <div className="ops-cap" role="status"><strong>AI daily cap reached.</strong> AI features are using their free fallback until midnight (India time).</div>}
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Table — scroll sideways to see all columns">

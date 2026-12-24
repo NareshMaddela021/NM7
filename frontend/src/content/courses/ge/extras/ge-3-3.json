@@ -1,0 +1,95 @@
+{
+ "lesson": "ge-3-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "tools=[{\"type\": \"function\", \"function\": {\"name\", \"description\", \"parameters\"}}]; parameters is a JSON schema with properties and required.",
+   "message.tool_calls is None for a text answer; else each call has id, function.name and function.arguments (JSON text).",
+   "After the calls: messages gets the assistant message, then {\"role\": \"tool\", \"tool_call_id\": id, \"content\": text} for each call.",
+   "A failed tool still gets a tool message: send the error text as the result.",
+   "Loop while the model asks for tools, with a limit on rounds."
+  ],
+  "syntax": [
+   {
+    "code": "weather_tool = {\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Today's weather in a city.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\"city\": {\"type\": \"string\"}},\n            \"required\": [\"city\"],\n        },\n    },\n}",
+    "note": "The description tells the model when to use the tool; parameters tells it what to send."
+   },
+   {
+    "code": "# The practice client of llm.py; a real OpenAI-style client takes tools the same way\nresponse = client.chat.completions.create(model=\"mini-chat\", messages=messages, tools=[weather_tool])\nmessage = response.choices[0].message\nif message.tool_calls:\n    call = message.tool_calls[0]\n    args = json.loads(call.function.arguments)",
+    "note": "The same names as the client of 2.1. Ollama (2.5) and other APIs take tools in a very similar shape."
+   },
+   {
+    "code": "# With Pydantic, read only (not run here)\nfrom pydantic import BaseModel\n\nclass WeatherArgs(BaseModel):\n    city: str\n\nparameters = WeatherArgs.model_json_schema()\nchecked = WeatherArgs.model_validate_json(call.function.arguments)",
+    "note": "One model gives the parameters schema (3.1) and checks the arguments that come back (3.2)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending tool messages without the assistant message that asked for them.",
+    "fix": "messages.append(message) first, then one tool message per call.id."
+   },
+   {
+    "mistake": "Passing call.function.arguments (text) straight to the function.",
+    "fix": "args = json.loads(call.function.arguments), then func(**args)."
+   },
+   {
+    "mistake": "Letting the model run any name: globals()[name](...).",
+    "fix": "Keep a TOOLS dict of the functions you allow; an unknown name is an error result."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The model replies to Is 12727 on time? with a tool call. Who runs get_train_status?",
+   "options": [
+    "The model, on its own server",
+    "Your program, with the arguments the model gave",
+    "Nobody; the model guesses",
+    "The user"
+   ],
+   "answer": 1,
+   "explain": "The model only asks. Your code decides to run the function and sends the result back."
+  },
+  {
+   "q": "What type is call.function.arguments?",
+   "options": [
+    "A dict",
+    "A list",
+    "JSON text (a str)"
+   ],
+   "answer": 2,
+   "explain": "Arguments come as JSON text. json.loads turns them into a dict for **."
+  },
+  {
+   "q": "Which message must come right before the tool messages?",
+   "options": [
+    "The assistant message that has the tool_calls",
+    "The system message",
+    "A second user message",
+    "Nothing"
+   ],
+   "answer": 0,
+   "explain": "Each tool message answers a tool_call_id from the assistant message just before it."
+  },
+  {
+   "q": "get_fare raises ValueError: no route from Guntur to Ooty. What should the program do?",
+   "options": [
+    "Stop with the traceback",
+    "Skip the tool message",
+    "Send Error: no route from Guntur to Ooty as the tool result"
+   ],
+   "answer": 2,
+   "explain": "The model can then explain the problem or ask the user. Skipping the tool message makes the next request fail."
+  },
+  {
+   "q": "Why keep a limit on tool rounds?",
+   "options": [
+    "The API allows only one round",
+    "A confused model may ask for tools forever, and each round is a paid call",
+    "Tools can run only once",
+    "JSON schemas expire"
+   ],
+   "answer": 1,
+   "explain": "A loop with a limit ends, keeps the bill small and tells the user when it could not finish."
+  }
+ ]
+}

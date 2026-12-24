@@ -1,0 +1,93 @@
+{
+ "lesson": "ge-8-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Two stages: search (fast, k = 10 to 50), then re-rank (slow, keep 3 to 5).",
+   "A cross-encoder reads question and chunk together, so it judges better than comparing two separate embeddings.",
+   "Cost: one re-ranker call per fetched chunk; never re-rank the whole store.",
+   "Use a cut-off on the re-ranker score; nothing above it means Not found.",
+   "Put the best chunk first in the context."
+  ],
+  "syntax": [
+   {
+    "code": "scored = [(relevance(question, hit[\"text\"]), hit) for hit in hits]\nkept = [item for item in scored if item[0] >= cut]\nkept.sort(key=lambda item: item[0], reverse=True)",
+    "note": "Score, cut, sort. sort is stable, so on a tie the hit the store ranked higher stays first."
+   },
+   {
+    "code": "old = list(enumerate(hits, start=1))\nnew = sorted(old, key=lambda item: score(item[1]), reverse=True)",
+    "note": "Pair each hit with its old rank before sorting, to see what moved."
+   },
+   {
+    "code": "seen = set()\nfor s, hit in ranked:\n    if hit[\"page\"] in seen:\n        continue\n    seen.add(hit[\"page\"])",
+    "note": "Skip near-repeats: at most one chunk per page keeps the context varied."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fetching only 3 chunks and re-ranking those 3.",
+    "fix": "Fetch more than you keep (10 or more), or the best chunk may never reach the re-ranker."
+   },
+   {
+    "mistake": "Re-ranking but building the context from the old hits list.",
+    "fix": "Use the list that sorted() returns."
+   },
+   {
+    "mistake": "Swapping the arguments: relevance(chunk, question).",
+    "fix": "Read the function: the question comes first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why does the re-ranker score only the 10 fetched chunks and not all 50,000 chunks in the store?",
+   "options": [
+    "It runs a model once per chunk, so scoring everything would take minutes",
+    "It can only read 10 chunks in its life",
+    "The store does not allow it",
+    "The LLM would refuse"
+   ],
+   "answer": 0,
+   "explain": "A cross-encoder is slow per chunk. The fast search narrows the list first; the re-ranker judges only that list."
+  },
+  {
+   "q": "What does a cross-encoder read to give its score?",
+   "options": [
+    "Only the chunk",
+    "The question and one chunk together",
+    "Only the question"
+   ],
+   "answer": 1,
+   "explain": "Reading both together lets it judge how well this chunk answers this question, better than comparing two separate embeddings."
+  },
+  {
+   "q": "After re-ranking, no chunk scores above the cut-off of 0.3. What should the bot do?",
+   "options": [
+    "Send the 3 best anyway",
+    "Lower the cut-off to 0",
+    "Say Not found in the document. without calling the LLM"
+   ],
+   "answer": 2,
+   "explain": "Weak chunks invite a guess. No good context means the not-found reply."
+  },
+  {
+   "q": "A program does ranked = sorted(hits, ...) and then builds the context from hits[0]. What happens?",
+   "options": [
+    "The re-ranked best chunk is used",
+    "The store's first chunk is used; the re-ranking is wasted",
+    "Python gives an error"
+   ],
+   "answer": 1,
+   "explain": "sorted() returns a new list and leaves hits unchanged. Use ranked[0]."
+  },
+  {
+   "q": "Searching with k=3 and keeping the best 3 after re-ranking. What is wrong?",
+   "options": [
+    "Nothing; it is the usual setup",
+    "The re-ranker gets too many chunks",
+    "The re-ranker can only reorder; a good chunk ranked 5th by the store never reaches it"
+   ],
+   "answer": 2,
+   "explain": "Fetch more than you keep, so the re-ranker has something to choose from."
+  }
+ ]
+}

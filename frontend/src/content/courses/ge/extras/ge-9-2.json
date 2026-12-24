@@ -1,0 +1,96 @@
+{
+ "lesson": "ge-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "pipeline(\"text-generation\", model=id)(prompt, max_new_tokens=n)[0][\"generated_text\"] is the prompt plus the new text.",
+   "Step by step: ids = tokenizer(prompt); out = model.generate(ids, max_new_tokens=n); tokenizer.decode(out[len(ids):], skip_special_tokens=True).",
+   "Generation stops at the end token or at max_new_tokens; an answer that hit the limit is cut off.",
+   "GB = billions x bytes (4, 2, 1, 0.5) x 1.2 while running. Try float16, then int8, then 4bit.",
+   "Loading is slow and needs the most memory: do it once when the program starts.",
+   "2.5's quick check (a pulled model's file size plus about 2 GB for the rest of the computer) and this sum agree: the sum works out that size from the parameters before you download."
+  ],
+  "syntax": [
+   {
+    "code": "# transformers, read only (not run here)\nfrom transformers import pipeline\n\ngen = pipeline(\"text-generation\", model=\"godavari-ai/nila-3b\")\nout = gen(\"The hostel gate closes at\", max_new_tokens=20)\nprint(out[0][\"generated_text\"])",
+    "note": "The first run downloads the weights and keeps them on disk; later runs load them from there. The practice textgen.pipeline has the same shape."
+   },
+   {
+    "code": "# transformers, read only (not run here)\nfrom transformers import AutoTokenizer, AutoModelForCausalLM\n\ntok = AutoTokenizer.from_pretrained(\"godavari-ai/nila-3b\")\nmodel = AutoModelForCausalLM.from_pretrained(\"godavari-ai/nila-3b\", torch_dtype=\"float16\", device_map=\"auto\")\ninputs = tok(\"The library opens at\", return_tensors=\"pt\").to(model.device)\nout = model.generate(**inputs, max_new_tokens=20)\nnew = out[0][inputs[\"input_ids\"].shape[1]:]\nprint(tok.decode(new, skip_special_tokens=True))",
+    "note": "The three steps by hand. torch_dtype picks the number format; device_map=\"auto\" puts the model on the GPU when there is one. The slice keeps only the new tokens."
+   },
+   {
+    "code": "BYTES = {\"float32\": 4, \"float16\": 2, \"int8\": 1, \"4bit\": 0.5}\nweights_gb = 13 * BYTES[\"4bit\"]       # 6.5\nrunning_gb = weights_gb * 1.2          # 7.8",
+    "note": "The memory sum for a 13B model in 4bit. 1 GB is about a billion bytes, so billions x bytes gives GB directly."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Multiplying by bits (16) in place of bytes (2).",
+    "fix": "8 bits make a byte: float16 is 2 bytes per parameter."
+   },
+   {
+    "mistake": "Showing tok.decode(out) to the user.",
+    "fix": "Decode only out[len(ids):] and pass skip_special_tokens=True."
+   },
+   {
+    "mistake": "Loading the model inside the request or question loop.",
+    "fix": "Load once at the start and reuse the same tokenizer and model."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What are the three steps inside a text-generation pipeline, in order?",
+   "options": [
+    "Generate, tokenize, decode",
+    "Tokenize, generate, decode",
+    "Decode, generate, tokenize",
+    "Download, train, decode"
+   ],
+   "answer": 1,
+   "explain": "Text becomes ids (tokenize), the model adds new ids (generate), and the ids become text again (decode)."
+  },
+  {
+   "q": "How much memory do the weights of a 3B model take in float16?",
+   "options": [
+    "3 GB",
+    "48 GB",
+    "1.5 GB",
+    "6 GB"
+   ],
+   "answer": 3,
+   "explain": "3 billion parameters x 2 bytes = 6 GB, and about 7.2 GB while it runs."
+  },
+  {
+   "q": "A 70B model needs 42 GB even in 4bit, and Asha's GPU has 16 GB. What is the best plan?",
+   "options": [
+    "Pick a smaller model that fits, or use an API",
+    "Load it in float32 for better quality",
+    "Load it again for every question"
+   ],
+   "answer": 0,
+   "explain": "No format makes it fit. A smaller open model (or a closed model through an API, 1.4) is the way out."
+  },
+  {
+   "q": "Why do you decode out[len(ids):] and not all of out?",
+   "options": [
+    "out is too long to decode",
+    "decode cannot read the prompt",
+    "out has the prompt ids first; the answer starts after them"
+   ],
+   "answer": 2,
+   "explain": "generate gives back the prompt and the new tokens together. The user wants only the new part."
+  },
+  {
+   "q": "An answer ends in the middle of a sentence and its last id is not the end token. What happened?",
+   "options": [
+    "The model ran out of GPU memory",
+    "It hit max_new_tokens",
+    "The tokenizer is wrong",
+    "The licence stopped it"
+   ],
+   "answer": 1,
+   "explain": "Generation stops at the end token or at the limit. No end token means the limit cut it off; raise max_new_tokens if answers need more room."
+  }
+ ]
+}

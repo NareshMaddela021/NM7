@@ -1,0 +1,956 @@
+{
+ "lesson": "ge-1-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two shelves: open models whose weights you download and run on your own machine, and closed models you can only call through their company's API."
+  },
+  "example": "A textbook you buy is yours: read it anywhere, write in it, no one sees your notes. A library book stays in the library: easy to use, but on its rules. Open models are the bought book; closed models are the library.",
+  "name": "Open and closed models",
+  "definition": "An open-weight model can be downloaded and run on your own machine under its licence; a closed model is used only through its company's API.",
+  "usedIn": "Choosing a model for a project: private student data, a business licence, the GPU you have and the monthly bill decide between open and closed."
+ },
+ "questions": [
+  {
+   "id": "ge-1-4-q1",
+   "display": "1.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Open or closed?",
+   "prompt": "models.csv is a list of models, one per row, with the columns name, kind, licence, commercial and gpu_gb. kind is open (the weights can be downloaded) or closed (API only).\nThe input is a model name. Find its row; the name may come in any case (kavya-8b is Kavya-8B). Print the name as the file writes it, then:\n- for open: Kavya-8B: open weights. You can download it and run it yourself.\n- for closed: Sutra-Pro: closed. You can use it only through its API.\nIf no row has that name, print the input and is not in the list., like Kavya-9B is not in the list.",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n"
+   },
+   "tests": [
+    {
+     "in": "Kavya-8B",
+     "out": "Kavya-8B: open weights. You can download it and run it yourself."
+    },
+    {
+     "in": "Sutra-Pro",
+     "out": "Sutra-Pro: closed. You can use it only through its API."
+    },
+    {
+     "in": "nila-3b",
+     "out": "Nila-3B: open weights. You can download it and run it yourself."
+    },
+    {
+     "in": "Kavya-9B",
+     "out": "Kavya-9B is not in the list."
+    },
+    {
+     "in": "SWARA-MAX",
+     "out": "Swara-Max: closed. You can use it only through its API.",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    },
+    {
+     "in": "Hima-2B",
+     "out": "Hima-2B: open weights. You can download it and run it yourself.",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Kavya-8B is open in the file: its weights can be downloaded."
+    },
+    {
+     "test": 1,
+     "why": "Sutra-Pro is closed: the only way to use it is the API."
+    },
+    {
+     "test": 2,
+     "why": "The input is in small letters; the program still finds Nila-3B and prints the name as the file has it."
+    }
+   ],
+   "hints": {
+    "idea": "csv.DictReader gives each row as a dictionary, so row[\"kind\"] is open or closed.",
+    "approach": "Compare row[\"name\"].lower() with the input in lowercase.",
+    "outline": "read the rows; name = input(); loop over rows; when the names match, print one of the two lines and stop; if none matched, print not in the list."
+   },
+   "tutorial": {
+    "steps": [
+     "import csv and read the rows with csv.DictReader.",
+     "wanted = input().lower().",
+     "Loop: if row[\"name\"].lower() == wanted, print the open or the closed line with row[\"name\"] and break.",
+     "Use for ... else (or a found flag) to print is not in the list. when no row matched."
+    ],
+    "why": "The first question about any model: can I get its weights, or only call it? Everything else (cost, privacy, licence) follows from that one column."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nwanted = input()\nfor row in models:\n    if row[\"name\"].lower() == wanted.lower():\n        if row[\"kind\"] == \"open\":\n            print(f\"{row['name']}: open weights. You can download it and run it yourself.\")\n        else:\n            print(f\"{row['name']}: closed. You can use it only through its API.\")\n        break\nelse:\n    print(f\"{wanted} is not in the list.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nwanted = input()\nfor row in models:\n    if row[\"name\"] == wanted:\n        print(row[\"name\"], row[\"kind\"])\n"
+   },
+   "mistake": {
+    "text": "Comparing the names without lowercasing both.",
+    "why": "nila-3b is not equal to Nila-3B, so the program says the model is not in the list when it is."
+   }
+  },
+  {
+   "id": "ge-1-4-q2",
+   "display": "1.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the open and closed models",
+   "prompt": "Read models.csv (columns name, kind, licence, commercial, gpu_gb). There is no input.\nPrint two lines: Open, the number of open models in brackets, a colon and their names joined by a comma and a space, in file order. Then the same for Closed. If a group is empty, write none after the colon.\nExample: Open (2): Kavya-8B, Nila-3B",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Open (4): Kavya-8B, Nila-3B, Megha-70B, Tara-13B\nClosed (2): Sutra-Pro, Vani-Chat"
+    },
+    {
+     "in": "",
+     "out": "Open (3): Deepa-7B, Hima-2B, Ganga-34B\nClosed (1): Swara-Max",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Open (2): Orbit-1B, Pavan-9B\nClosed (0): none",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nOrbit-1B,open,open-commercial,yes,3\nPavan-9B,open,research-only,no,18\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Open (0): none\nClosed (3): Swara-Max, Vani-Chat, Sutra-Pro",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nSwara-Max,closed,api-terms,yes,0\nVani-Chat,closed,api-terms,yes,0\nSutra-Pro,closed,api-terms,yes,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Open (3): Ruchi-4B, Kiran-20B, Ira-1B\nClosed (1): Sutra-Pro",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nRuchi-4B,open,open-commercial,yes,8\nSutra-Pro,closed,api-terms,yes,0\nKiran-20B,open,open-commercial,yes,40\nIra-1B,open,research-only,no,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four open models and two closed ones, in the order of the file."
+    },
+    {
+     "test": 1,
+     "why": "Another file, other counts: nothing is fixed in the program."
+    },
+    {
+     "test": 2,
+     "why": "This file has no closed model, so the second line says none."
+    }
+   ],
+   "hints": {
+    "idea": "Make two lists of names: one for open rows, one for closed rows.",
+    "approach": "A list comprehension with if row[\"kind\"] == \"open\" gives the open names.",
+    "outline": "open_names = [...]; closed_names = [...]; for label, names in ((\"Open\", open_names), (\"Closed\", closed_names)): print the label, len(names) and the join, or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows with csv.DictReader.",
+     "open_names = [row[\"name\"] for row in models if row[\"kind\"] == \"open\"]; the same for closed.",
+     "\", \".join(names) or \"none\" gives none for an empty list.",
+     "Print both lines with f-strings."
+    ],
+    "why": "Teams keep a list like this of the models they may use. Splitting it into open and closed is the first cut when a project has rules about data or hardware."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nfor label, kind in ((\"Open\", \"open\"), (\"Closed\", \"closed\")):\n    names = [row[\"name\"] for row in models if row[\"kind\"] == kind]\n    print(f\"{label} ({len(names)}): {', '.join(names) or 'none'}\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nopen_names = [row[\"name\"] for row in models if row[\"kind\"] == \"open\"]\nprint(f\"Open ({len(open_names)}): {', '.join(open_names)}\")\n"
+   },
+   "mistake": {
+    "text": "Printing ', '.join(names) for an empty list.",
+    "why": "It gives an empty text, so the line ends after the colon. Say none instead, so the reader knows the list is empty and not broken."
+   }
+  },
+  {
+   "id": "ge-1-4-q3",
+   "display": "1.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Can a business use it?",
+   "prompt": "A licence says who may use a model and for what. In models.csv the column commercial is yes or no: may a business use the model in a product it sells?\nThe input is a model name (any case). Print, with the name as the file writes it and the licence in brackets:\nKavya-8B: business use allowed (open-commercial)\nMegha-70B: business use not allowed (research-only)\nIf the model is not in the file, print the input and is not in the list.",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n"
+   },
+   "tests": [
+    {
+     "in": "Kavya-8B",
+     "out": "Kavya-8B: business use allowed (open-commercial)"
+    },
+    {
+     "in": "megha-70b",
+     "out": "Megha-70B: business use not allowed (research-only)"
+    },
+    {
+     "in": "Sutra-Pro",
+     "out": "Sutra-Pro: business use allowed (api-terms)"
+    },
+    {
+     "in": "Tara-13B",
+     "out": "Tara-13B: business use not allowed (research-only)"
+    },
+    {
+     "in": "Orbit-2B",
+     "out": "Orbit-2B is not in the list."
+    },
+    {
+     "in": "Hima-2B",
+     "out": "Hima-2B: business use not allowed (research-only)",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    },
+    {
+     "in": "Ganga-34B",
+     "out": "Ganga-34B: business use allowed (open-commercial)",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Kavya-8B has commercial yes under its open-commercial licence."
+    },
+    {
+     "test": 1,
+     "why": "Megha-70B is open, but its research-only licence does not allow business use: open does not mean free for everything."
+    },
+    {
+     "test": 2,
+     "why": "A closed model is used under its company's API terms, which allow business use."
+    }
+   ],
+   "hints": {
+    "idea": "The answer is in the commercial column; the licence column goes in the brackets.",
+    "approach": "Find the row as in 1.4.1, then pick allowed or not allowed from row[\"commercial\"].",
+    "outline": "for row in models: if names match: word = \"allowed\" if row[\"commercial\"] == \"yes\" else \"not allowed\"; print(...); break; else: print not in the list."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows and the wanted name.",
+     "Find the row with the same name in lowercase.",
+     "word = \"allowed\" if row[\"commercial\"] == \"yes\" else \"not allowed\".",
+     "Print the line with the name, the word and the licence; print not in the list. if no row matched."
+    ],
+    "why": "Many open models have licences that allow research but not business use. A student project may use them; a startup selling an app may not. Always read the licence before you build."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nwanted = input()\nfor row in models:\n    if row[\"name\"].lower() == wanted.lower():\n        word = \"allowed\" if row[\"commercial\"] == \"yes\" else \"not allowed\"\n        print(f\"{row['name']}: business use {word} ({row['licence']})\")\n        break\nelse:\n    print(f\"{wanted} is not in the list.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nwanted = input()\nfor row in models:\n    if row[\"name\"].lower() == wanted.lower():\n        word = \"allowed\" if row[\"kind\"] == \"open\" else \"not allowed\"\n        print(f\"{row['name']}: business use {word} ({row['licence']})\")\n"
+   },
+   "mistake": {
+    "text": "Thinking every open model may be used by a business.",
+    "why": "Open weights only mean you can download them. The licence decides what you may do with them; research-only licences forbid selling."
+   }
+  },
+  {
+   "id": "ge-1-4-q4",
+   "display": "1.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which open models fit our GPU?",
+   "prompt": "An open model runs on your own machine, and it needs a GPU (graphics card) with enough memory. The column gpu_gb of models.csv is the GPU memory, in GB, an open model needs (closed models show 0: they run on their company's machines).\nThe input is the GPU memory you have, in GB (a whole number). For each open model, in file order, that needs no more than that, print Fits: and its name with the GB in brackets, like Fits: Nila-3B (6 GB). If none fits, print No open model fits in 4 GB. (with the input number).",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n"
+   },
+   "tests": [
+    {
+     "in": "16",
+     "out": "Fits: Kavya-8B (16 GB)\nFits: Nila-3B (6 GB)"
+    },
+    {
+     "in": "24",
+     "out": "Fits: Kavya-8B (16 GB)\nFits: Nila-3B (6 GB)"
+    },
+    {
+     "in": "4",
+     "out": "No open model fits in 4 GB."
+    },
+    {
+     "in": "80",
+     "out": "Fits: Kavya-8B (16 GB)\nFits: Nila-3B (6 GB)\nFits: Megha-70B (80 GB)\nFits: Tara-13B (26 GB)"
+    },
+    {
+     "in": "14",
+     "out": "Fits: Deepa-7B (14 GB)\nFits: Hima-2B (4 GB)",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "No open model fits in 2 GB.",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nOrbit-1B,open,open-commercial,yes,3\nPavan-9B,open,research-only,no,18\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 16 GB, Kavya-8B (16) and Nila-3B (6) fit; the bigger models do not."
+    },
+    {
+     "test": 1,
+     "why": "24 GB is still not enough for Tara-13B (26 GB)."
+    },
+    {
+     "test": 2,
+     "why": "No open model needs 4 GB or less here; closed models are not counted, because they do not run on our GPU."
+    }
+   ],
+   "hints": {
+    "idea": "Keep only rows with kind open and int(row[\"gpu_gb\"]) <= the input.",
+    "approach": "Collect the lines first, so you know at the end whether the list is empty.",
+    "outline": "gb = int(input()); fits = [row for row in models if row[\"kind\"] == \"open\" and int(row[\"gpu_gb\"]) <= gb]; print each, or the none line."
+   },
+   "tutorial": {
+    "steps": [
+     "gb = int(input()).",
+     "Numbers in a CSV file are text: use int(row[\"gpu_gb\"]) before comparing.",
+     "Keep the open rows that need gb or less.",
+     "Print Fits: lines, or No open model fits in ... GB. when the list is empty."
+    ],
+    "why": "Open weights are free to download, but you pay for the machine. A model that needs 80 GB of GPU memory is out of reach for a college lab with a 16 GB card, whatever its licence says."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ngb = int(input())\nfits = [row for row in models if row[\"kind\"] == \"open\" and int(row[\"gpu_gb\"]) <= gb]\nfor row in fits:\n    print(f\"Fits: {row['name']} ({row['gpu_gb']} GB)\")\nif not fits:\n    print(f\"No open model fits in {gb} GB.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\ngb = input()\nfor row in models:\n    if row[\"gpu_gb\"] <= gb:\n        print(f\"Fits: {row['name']} ({row['gpu_gb']} GB)\")\n"
+   },
+   "mistake": {
+    "text": "Comparing row[\"gpu_gb\"] <= gb as text.",
+    "why": "Text compares letter by letter, so \"6\" <= \"16\" is False and \"80\" <= \"9\" is True. Turn both into int first."
+   }
+  },
+  {
+   "id": "ge-1-4-q5",
+   "display": "1.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Private data stays home",
+   "prompt": "With a closed model, every prompt goes to its company's servers. With an open model on our own server, the data stays with us. data.csv lists data fields (columns field and private, yes or no).\nThe input has two lines: a model name (as in models.csv), then the fields a request will send, joined by commas (spaces around them do not matter). A field that is not in data.csv counts as private: when unsure, keep it in.\n- open model: print OK: Kavya-8B runs on our server, so the data stays with us.\n- closed model, no private field: print OK: no private data goes to the API.\n- closed model with private fields: print Blocked: and the private fields in input order joined by a comma and a space, then on the next line Use an open model on our own server.",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n",
+    "data.csv": "field,private\nname,no\nroll_number,no\nquestion,no\nhostel_room,no\nmarks,yes\nphone,yes\naadhaar,yes\n"
+   },
+   "tests": [
+    {
+     "in": "Sutra-Pro\nname, question",
+     "out": "OK: no private data goes to the API."
+    },
+    {
+     "in": "Sutra-Pro\nname, marks, phone",
+     "out": "Blocked: marks, phone\nUse an open model on our own server."
+    },
+    {
+     "in": "Kavya-8B\nname, marks, aadhaar",
+     "out": "OK: Kavya-8B runs on our server, so the data stays with us."
+    },
+    {
+     "in": "Vani-Chat\nquestion,blood_group",
+     "out": "Blocked: blood_group\nUse an open model on our own server."
+    },
+    {
+     "in": "Vani-Chat\nhostel_room , roll_number",
+     "out": "OK: no private data goes to the API."
+    },
+    {
+     "in": "Swara-Max\ncourse, fee_due, question",
+     "out": "Blocked: fee_due\nUse an open model on our own server.",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n",
+      "data.csv": "field,private\ncourse,no\nquestion,no\nfee_due,yes\nbank_account,yes\n"
+     }
+    },
+    {
+     "in": "Deepa-7B\nbank_account",
+     "out": "OK: Deepa-7B runs on our server, so the data stays with us.",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n",
+      "data.csv": "field,private\ncourse,no\nquestion,no\nfee_due,yes\nbank_account,yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A closed model, but name and question are not private, so the request may go to the API."
+    },
+    {
+     "test": 1,
+     "why": "marks and phone are private: they must not leave our servers through a closed API."
+    },
+    {
+     "test": 2,
+     "why": "Kavya-8B is open and runs on our server, so even private fields are fine."
+    }
+   ],
+   "hints": {
+    "idea": "Make a set of the private fields and a set of all known fields from data.csv. A field is private if it is in the first set or not in the second.",
+    "approach": "fields = [x.strip() for x in input().split(\",\")]. The kind of the model comes from models.csv.",
+    "outline": "kind = the model's kind; if open: OK line; else bad = [f for f in fields if f in private or f not in known]; Blocked lines if bad, else the OK line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read models.csv into a dict name -> kind.",
+     "Read data.csv: private = fields with yes; known = all fields.",
+     "Split the second input line on commas and strip each field.",
+     "Open model: the data stays home. Closed model: list the fields that are private or unknown.",
+     "Print Blocked: ... and the advice, or the OK line."
+    ],
+    "why": "Marks, phone numbers and Aadhaar numbers are personal data. Sending them to an outside API can break college rules and India's data protection law. Many teams choose an open model only for this reason."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\nwith open(\"data.csv\", encoding=\"utf-8\") as f:\n    private = {row[\"field\"] for row in csv.DictReader(f) if row[\"private\"] == \"yes\"}\n    f.seek(0)\n    known = {row[\"field\"] for row in csv.DictReader(f)}\n\nkinds = {row[\"name\"]: row[\"kind\"] for row in models}\nname = input()\nfields = [x.strip() for x in input().split(\",\")]\nif kinds[name] == \"open\":\n    print(f\"OK: {name} runs on our server, so the data stays with us.\")\nelse:\n    bad = [x for x in fields if x in private or x not in known]\n    if bad:\n        print(\"Blocked: \" + \", \".join(bad))\n        print(\"Use an open model on our own server.\")\n    else:\n        print(\"OK: no private data goes to the API.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\nwith open(\"data.csv\", encoding=\"utf-8\") as f:\n    private = {row[\"field\"] for row in csv.DictReader(f) if row[\"private\"] == \"yes\"}\n    f.seek(0)\n    known = {row[\"field\"] for row in csv.DictReader(f)}\n\nkinds = {row[\"name\"]: row[\"kind\"] for row in models}\nname = input()\nfields = input().split(\",\")\nbad = [x for x in fields if x in private]\nif bad:\n    print(\"Blocked: \" + \", \".join(bad))\nelse:\n    print(\"OK: no private data goes to the API.\")\n"
+   },
+   "mistake": {
+    "text": "Letting a field that is not in data.csv through.",
+    "why": "A new field like blood_group is unknown, not safe. Treat it as private until someone marks it; a wrong guess the other way leaks data."
+   }
+  },
+  {
+   "id": "ge-1-4-q6",
+   "display": "1.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "API bill or own server?",
+   "prompt": "A closed model costs money per request. An open model on a rented server costs a fixed rent per month, however many requests come.\nThe input has three lines: requests per month (a whole number), the API price per request in rupees (a decimal like 0.4), and the server rent per month in rupees (a whole number).\nPrint, with 2 decimals:\nAPI: Rs 12000.00 per month\nOwn server: Rs 15000.00 per month\nThen Cheaper: API, Cheaper: own server or Cheaper: same cost. Last, print Break-even: and the smallest number of requests per month at which the API costs at least the rent, then requests, like Break-even: 37500 requests (math.ceil of rent / price).",
+   "tests": [
+    {
+     "in": "30000\n0.4\n15000",
+     "out": "API: Rs 12000.00 per month\nOwn server: Rs 15000.00 per month\nCheaper: API\nBreak-even: 37500 requests"
+    },
+    {
+     "in": "50000\n0.4\n15000",
+     "out": "API: Rs 20000.00 per month\nOwn server: Rs 15000.00 per month\nCheaper: own server\nBreak-even: 37500 requests"
+    },
+    {
+     "in": "60000\n0.25\n15000",
+     "out": "API: Rs 15000.00 per month\nOwn server: Rs 15000.00 per month\nCheaper: same cost\nBreak-even: 60000 requests"
+    },
+    {
+     "in": "1000\n2\n20000",
+     "out": "API: Rs 2000.00 per month\nOwn server: Rs 20000.00 per month\nCheaper: API\nBreak-even: 10000 requests"
+    },
+    {
+     "in": "200000\n0.5\n60000",
+     "out": "API: Rs 100000.00 per month\nOwn server: Rs 60000.00 per month\nCheaper: own server\nBreak-even: 120000 requests"
+    },
+    {
+     "in": "8000\n1.5\n9000",
+     "out": "API: Rs 12000.00 per month\nOwn server: Rs 9000.00 per month\nCheaper: own server\nBreak-even: 6000 requests"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "30000 requests at 40 paise is Rs 12000, less than the Rs 15000 rent: the API is cheaper."
+    },
+    {
+     "test": 1,
+     "why": "At 50000 requests the API bill passes the rent, so the own server is cheaper."
+    },
+    {
+     "test": 2,
+     "why": "60000 x 0.25 is exactly the rent: same cost, and the break-even is 60000."
+    }
+   ],
+   "hints": {
+    "idea": "API cost = requests x price. Server cost = rent, fixed.",
+    "approach": "Break-even is rent / price, rounded up to a whole request: math.ceil(rent / price).",
+    "outline": "api = n * price; print both with :.2f; compare with <, > and ==; print(f\"Break-even: {math.ceil(rent / price)} requests\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n = int(...), price = float(...), rent = int(...).",
+     "api = n * price; print the API and own server lines with :.2f.",
+     "Compare: api < rent, api > rent, else same cost.",
+     "import math; print the break-even with math.ceil(rent / price)."
+    ],
+    "why": "Below the break-even, pay per request (closed API); above it, a fixed server (open model) is cheaper. Small college projects are usually below it, big apps above it. Real numbers also need the time to run and update the server."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\nprice = float(input())\nrent = int(input())\napi = n * price\nprint(f\"API: Rs {api:.2f} per month\")\nprint(f\"Own server: Rs {rent:.2f} per month\")\nif api < rent:\n    print(\"Cheaper: API\")\nelif api > rent:\n    print(\"Cheaper: own server\")\nelse:\n    print(\"Cheaper: same cost\")\nprint(f\"Break-even: {math.ceil(rent / price)} requests\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nprice = float(input())\nrent = int(input())\napi = n * price\nprint(f\"API: Rs {api:.2f} per month\")\nprint(f\"Own server: Rs {rent:.2f} per month\")\nif api < rent:\n    print(\"Cheaper: API\")\nelse:\n    print(\"Cheaper: own server\")\n"
+   },
+   "mistake": {
+    "text": "Using rent // price for the break-even.",
+    "why": "// rounds down, so at that many requests the API still costs a little less than the rent. Round up with math.ceil."
+   }
+  },
+  {
+   "id": "ge-1-4-q7",
+   "display": "1.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A shortlist for a project",
+   "prompt": "The input has three lines about a project: does it send private data (yes or no), is it a business product (yes or no), and how many GB of GPU memory it has (0 for none).\nA model in models.csv is on the shortlist when all three hold:\n- private data: only open models (the data must stay on our server);\n- business product: only models with commercial yes;\n- an open model must fit: gpu_gb no more than the GPU memory (closed models need no GPU of ours).\nPrint Shortlist: and the names in file order, joined by a comma and a space. If no model passes, print Shortlist: none. Change a need or get a bigger GPU.",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n"
+   },
+   "tests": [
+    {
+     "in": "no\nyes\n0",
+     "out": "Shortlist: Sutra-Pro, Vani-Chat"
+    },
+    {
+     "in": "yes\nyes\n16",
+     "out": "Shortlist: Kavya-8B, Nila-3B"
+    },
+    {
+     "in": "yes\nno\n32",
+     "out": "Shortlist: Kavya-8B, Nila-3B, Tara-13B"
+    },
+    {
+     "in": "yes\nyes\n4",
+     "out": "Shortlist: none. Change a need or get a bigger GPU."
+    },
+    {
+     "in": "no\nno\n100",
+     "out": "Shortlist: Kavya-8B, Sutra-Pro, Nila-3B, Megha-70B, Vani-Chat, Tara-13B"
+    },
+    {
+     "in": "yes\nyes\n40",
+     "out": "Shortlist: Deepa-7B, Ganga-34B",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n"
+     }
+    },
+    {
+     "in": "yes\nno\n4",
+     "out": "Shortlist: Orbit-1B",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nOrbit-1B,open,open-commercial,yes,3\nPavan-9B,open,research-only,no,18\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No private data and no GPU: only the closed models are left, and both allow business use."
+    },
+    {
+     "test": 1,
+     "why": "Private data rules out the closed models; of the open ones, only those with commercial yes that fit 16 GB stay."
+    },
+    {
+     "test": 2,
+     "why": "Not a business, so research-only models are fine; Tara-13B needs 26 GB and fits 32."
+    }
+   ],
+   "hints": {
+    "idea": "Write one function ok(row) that returns False as soon as a rule fails, and True at the end.",
+    "approach": "Rule 1: if private and kind is closed, fail. Rule 2: if business and commercial is no, fail. Rule 3: if open and int(gpu_gb) > gb, fail.",
+    "outline": "def ok(row): ...; names = [row[\"name\"] for row in models if ok(row)]; print(\"Shortlist: \" + (\", \".join(names) or \"none. ...\"))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three answers: private and business as True or False, gb as int.",
+     "Write ok(row) with the three rules, each returning False when it fails.",
+     "Keep the names of the rows where ok(row) is True.",
+     "Print the joined names, or the none line."
+    ],
+    "why": "Choosing between open and closed is not about which is better. It is about the project's needs: data, licence and hardware. Writing the rules as code makes the choice clear and easy to check."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\ngb = int(input())\n\n\ndef ok(row):\n    if private and row[\"kind\"] == \"closed\":\n        return False\n    if business and row[\"commercial\"] == \"no\":\n        return False\n    if row[\"kind\"] == \"open\" and int(row[\"gpu_gb\"]) > gb:\n        return False\n    return True\n\n\nnames = [row[\"name\"] for row in models if ok(row)]\nif names:\n    print(\"Shortlist: \" + \", \".join(names))\nelse:\n    print(\"Shortlist: none. Change a need or get a bigger GPU.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\n\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\ngb = int(input())\n\nnames = [row[\"name\"] for row in models if int(row[\"gpu_gb\"]) <= gb]\nprint(\"Shortlist: \" + \", \".join(names))\n"
+   },
+   "mistake": {
+    "text": "Checking the GPU rule for closed models too.",
+    "why": "Closed models show gpu_gb 0 in the file, which hides the bug, but the rule is about our hardware: a closed model never runs on it."
+   }
+  },
+  {
+   "id": "ge-1-4-q8",
+   "display": "1.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check a licence before you build",
+   "prompt": "licence.txt is a model licence as key: value lines, such as Commercial use: allowed, Monthly users limit: 50000 and Credit needed: yes. A licence may have no users limit line (then there is no limit).\nThe input has three lines: users per month (a whole number), is it a business product (yes or no), will the app show credit to the model (yes or no).\nPrint three checks, each OK or Problem:\nBusiness use: OK, or Business use: Problem (not allowed for business) when it is a business and commercial use is not allowed (not a business: always OK).\nUsers: OK (12000 of 50000), Users: OK (no limit) or Users: Problem (60000 is over 50000).\nCredit: OK, or Credit: Problem (the licence needs credit) when credit is needed and the app does not show it.\nLast: Result: OK to use, or Result: 2 problem(s) to fix with the count.",
+   "files": {
+    "licence.txt": "Licence: Kavya Community Licence\nCommercial use: allowed\nMonthly users limit: 50000\nCredit needed: yes\n"
+   },
+   "tests": [
+    {
+     "in": "12000\nyes\nyes",
+     "out": "Business use: OK\nUsers: OK (12000 of 50000)\nCredit: OK\nResult: OK to use"
+    },
+    {
+     "in": "60000\nyes\nno",
+     "out": "Business use: OK\nUsers: Problem (60000 is over 50000)\nCredit: Problem (the licence needs credit)\nResult: 2 problem(s) to fix"
+    },
+    {
+     "in": "300\nyes\nno",
+     "out": "Business use: Problem (not allowed for business)\nUsers: OK (no limit)\nCredit: OK\nResult: 1 problem(s) to fix",
+     "files": {
+      "licence.txt": "Licence: Tara Research Licence\nCommercial use: not allowed\nCredit needed: no\n"
+     }
+    },
+    {
+     "in": "300\nno\nno",
+     "out": "Business use: OK\nUsers: OK (no limit)\nCredit: OK\nResult: OK to use",
+     "files": {
+      "licence.txt": "Licence: Tara Research Licence\nCommercial use: not allowed\nCredit needed: no\n"
+     }
+    },
+    {
+     "in": "900000\nyes\nno",
+     "out": "Business use: OK\nUsers: OK (no limit)\nCredit: OK\nResult: OK to use",
+     "files": {
+      "licence.txt": "Licence: Ganga Open Licence\nCommercial use: allowed\nCredit needed: no\n"
+     }
+    },
+    {
+     "in": "2500\nno\nyes",
+     "out": "Business use: OK\nUsers: Problem (2500 is over 2000)\nCredit: OK\nResult: 1 problem(s) to fix",
+     "files": {
+      "licence.txt": "Licence: Hima Lab Licence\nCommercial use: allowed\nMonthly users limit: 2000\nCredit needed: yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Business use is allowed, 12000 users is under the limit, and the app shows credit: OK to use."
+    },
+    {
+     "test": 1,
+     "why": "60000 users is over the 50000 limit and the credit is missing: two problems."
+    },
+    {
+     "test": 2,
+     "why": "A research licence: a business product may not use it, even for 300 users."
+    }
+   ],
+   "hints": {
+    "idea": "Turn the file into a dictionary: the part before \": \" is the key, the part after it is the value.",
+    "approach": "line.split(\": \", 1) splits only at the first colon. terms.get(\"Monthly users limit\") is None when the line is missing.",
+    "outline": "terms = {...}; problems = 0; three if/else blocks that print OK or Problem and add 1 to problems; then the Result line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the lines of licence.txt, skip empty ones, and split each at the first \": \" into terms[key] = value.",
+     "Read users = int(input()), business and credit as yes or no.",
+     "Business check: a problem only when business is yes and terms[\"Commercial use\"] is not allowed.",
+     "Users check: no limit line means OK (no limit); else compare with int(limit).",
+     "Credit check, then print Result: with the count of problems."
+    ],
+    "why": "Open-weight licences often have small conditions: a users limit, a credit line, no use for business. Checking them before you build is much cheaper than finding out after launch."
+   },
+   "solution": {
+    "python": "terms = {}\nwith open(\"licence.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        if \": \" in line:\n            key, value = line.strip().split(\": \", 1)\n            terms[key] = value\n\nusers = int(input())\nbusiness = input() == \"yes\"\ncredit = input() == \"yes\"\nproblems = 0\n\nif business and terms[\"Commercial use\"] != \"allowed\":\n    print(\"Business use: Problem (not allowed for business)\")\n    problems += 1\nelse:\n    print(\"Business use: OK\")\n\nlimit = terms.get(\"Monthly users limit\")\nif limit is None:\n    print(\"Users: OK (no limit)\")\nelif users > int(limit):\n    print(f\"Users: Problem ({users} is over {limit})\")\n    problems += 1\nelse:\n    print(f\"Users: OK ({users} of {limit})\")\n\nif terms[\"Credit needed\"] == \"yes\" and not credit:\n    print(\"Credit: Problem (the licence needs credit)\")\n    problems += 1\nelse:\n    print(\"Credit: OK\")\n\nprint(\"Result: OK to use\" if problems == 0 else f\"Result: {problems} problem(s) to fix\")\n"
+   },
+   "starter": {
+    "python": "terms = {}\nwith open(\"licence.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        if \": \" in line:\n            key, value = line.strip().split(\": \", 1)\n            terms[key] = value\n\nusers = int(input())\nbusiness = input() == \"yes\"\ncredit = input() == \"yes\"\n# print the three checks and the result\n"
+   },
+   "mistake": {
+    "text": "Reading terms[\"Monthly users limit\"] with square brackets.",
+    "why": "A licence with no limit has no such line, so the program stops with KeyError. Use terms.get(...) and treat None as no limit."
+   }
+  },
+  {
+   "id": "ge-1-4-q9",
+   "display": "1.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the request router",
+   "prompt": "Fix this broken program. A college app has two models: a closed one through an API (cheap, no server to run) and an open one on its own server. A request with any private field must go to the own server. data.csv lists fields with private yes or no; a field not in data.csv counts as private.\nThe input is one request per line, its fields joined by commas (spaces around them do not matter), until a line done. For each request print Request 1: API, or Request 1: own server (private: marks, phone) with the private fields in input order (numbers from 1). At the end print API: 2, Own server: 1.\nThe starter runs, but it sends marks to the API and numbers the requests wrong. Find every bug.",
+   "files": {
+    "data.csv": "field,private\nname,no\nroll_number,no\nquestion,no\nhostel_room,no\nmarks,yes\nphone,yes\naadhaar,yes\n"
+   },
+   "tests": [
+    {
+     "in": "name, question\nname, marks\ndone",
+     "out": "Request 1: API\nRequest 2: own server (private: marks)\nAPI: 1, Own server: 1"
+    },
+    {
+     "in": "roll_number,question\nphone\nhostel_room, aadhaar, marks\ndone",
+     "out": "Request 1: API\nRequest 2: own server (private: phone)\nRequest 3: own server (private: aadhaar, marks)\nAPI: 1, Own server: 2"
+    },
+    {
+     "in": "question, caste\ndone",
+     "out": "Request 1: own server (private: caste)\nAPI: 0, Own server: 1"
+    },
+    {
+     "in": "done",
+     "out": "API: 0, Own server: 0"
+    },
+    {
+     "in": "course, question\nfee_due\nbank_account, course\ndone",
+     "out": "Request 1: API\nRequest 2: own server (private: fee_due)\nRequest 3: own server (private: bank_account)\nAPI: 1, Own server: 2",
+     "files": {
+      "data.csv": "field,private\ncourse,no\nquestion,no\nfee_due,yes\nbank_account,yes\n"
+     }
+    },
+    {
+     "in": "question\nquestion\nquestion\ndone",
+     "out": "Request 1: API\nRequest 2: API\nRequest 3: API\nAPI: 3, Own server: 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first request has no private field and goes to the API; the second has marks and goes to the own server."
+    },
+    {
+     "test": 1,
+     "why": "Three requests: the second has a phone number and the third has two private fields, listed in input order."
+    },
+    {
+     "test": 2,
+     "why": "caste is not in data.csv, so it counts as private: when unsure, keep it in."
+    }
+   ],
+   "hints": {
+    "idea": "Print the parts as you go: what are private and known after reading the file? What is fields for \"name, marks\"?",
+    "approach": "Each line of the file ends with a newline, so flag is \"yes\\n\", not \"yes\", and the header line is read as a field. The input fields keep their spaces. number never grows.",
+    "outline": "Read data.csv with csv.DictReader (or strip each line and skip the header); strip each input field; treat unknown fields as private; add 1 to number before printing."
+   },
+   "tutorial": {
+    "steps": [
+     "Read data.csv with csv.DictReader, so the header is used as keys and the newline is gone.",
+     "private = fields with yes; known = all fields.",
+     "Split each request line and strip every field.",
+     "bad = the fields that are private or not known.",
+     "number += 1 for each request, before the print."
+    ],
+    "why": "The broken version runs without an error and looks fine, yet it sends marks to an outside API: the worst kind of bug. Tests with private fields, unknown fields and an empty run catch it."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"data.csv\", encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nprivate = {row[\"field\"] for row in rows if row[\"private\"] == \"yes\"}\nknown = {row[\"field\"] for row in rows}\n\napi, own = 0, 0\nnumber = 0\nwhile True:\n    line = input()\n    if line == \"done\":\n        break\n    number += 1\n    fields = [x.strip() for x in line.split(\",\")]\n    bad = [x for x in fields if x in private or x not in known]\n    if bad:\n        print(f\"Request {number}: own server (private: {', '.join(bad)})\")\n        own += 1\n    else:\n        print(f\"Request {number}: API\")\n        api += 1\nprint(f\"API: {api}, Own server: {own}\")\n"
+   },
+   "starter": {
+    "python": "with open(\"data.csv\", encoding=\"utf-8\") as f:\n    lines = f.readlines()\nprivate = set()\nknown = set()\nfor line in lines:\n    field, flag = line.split(\",\")\n    known.add(field)\n    if flag == \"yes\":\n        private.add(field)\n\napi, own = 0, 0\nnumber = 0\nwhile True:\n    line = input()\n    if line == \"done\":\n        break\n    fields = line.split(\",\")\n    bad = [x for x in fields if x in private]\n    if bad:\n        print(f\"Request {number}: own server (private: {', '.join(bad)})\")\n        own += 1\n    else:\n        print(f\"Request {number}: API\")\n        api += 1\nprint(f\"API: {api}, Own server: {own}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the flag from line.split(\",\") with \"yes\".",
+    "why": "readlines() keeps the newline, so the flag is \"yes\\n\" and never equals \"yes\": no field is private, and everything goes to the API."
+   }
+  },
+  {
+   "id": "ge-1-4-q10",
+   "display": "1.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Open or closed: the full decision",
+   "prompt": "Join 1.4.7 and 1.4.6. The input has four lines: private data (yes or no), business product (yes or no), GPU memory in GB, and requests per month.\nShortlist the models of models.csv with the three rules of 1.4.7. costs.csv has, for each model, price_per_request (closed models) and server_rent per month (open models). The monthly cost of a closed model is requests x price_per_request; of an open model, its server_rent.\nPrint each shortlisted model as Kavya-8B: Rs 18000.00 per month, cheapest first (on a tie, file order). Then Choose: and the first one. If the shortlist is empty, print No model meets all the needs.",
+   "files": {
+    "models.csv": "name,kind,licence,commercial,gpu_gb\nKavya-8B,open,open-commercial,yes,16\nSutra-Pro,closed,api-terms,yes,0\nNila-3B,open,open-commercial,yes,6\nMegha-70B,open,research-only,no,80\nVani-Chat,closed,api-terms,yes,0\nTara-13B,open,research-only,no,26\n",
+    "costs.csv": "name,price_per_request,server_rent\nKavya-8B,0,18000\nSutra-Pro,0.8,0\nNila-3B,0,9000\nMegha-70B,0,90000\nVani-Chat,0.3,0\nTara-13B,0,30000\n"
+   },
+   "tests": [
+    {
+     "in": "no\nyes\n16\n20000",
+     "out": "Vani-Chat: Rs 6000.00 per month\nNila-3B: Rs 9000.00 per month\nSutra-Pro: Rs 16000.00 per month\nKavya-8B: Rs 18000.00 per month\nChoose: Vani-Chat"
+    },
+    {
+     "in": "no\nyes\n16\n100000",
+     "out": "Nila-3B: Rs 9000.00 per month\nKavya-8B: Rs 18000.00 per month\nVani-Chat: Rs 30000.00 per month\nSutra-Pro: Rs 80000.00 per month\nChoose: Nila-3B"
+    },
+    {
+     "in": "yes\nyes\n16\n5000",
+     "out": "Nila-3B: Rs 9000.00 per month\nKavya-8B: Rs 18000.00 per month\nChoose: Nila-3B"
+    },
+    {
+     "in": "yes\nyes\n4\n5000",
+     "out": "No model meets all the needs."
+    },
+    {
+     "in": "no\nno\n100\n40000",
+     "out": "Nila-3B: Rs 9000.00 per month\nVani-Chat: Rs 12000.00 per month\nKavya-8B: Rs 18000.00 per month\nTara-13B: Rs 30000.00 per month\nSutra-Pro: Rs 32000.00 per month\nMegha-70B: Rs 90000.00 per month\nChoose: Nila-3B"
+    },
+    {
+     "in": "no\nyes\n40\n70000",
+     "out": "Deepa-7B: Rs 15000.00 per month\nSwara-Max: Rs 35000.00 per month\nGanga-34B: Rs 45000.00 per month\nChoose: Deepa-7B",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n",
+      "costs.csv": "name,price_per_request,server_rent\nDeepa-7B,0,15000\nSwara-Max,0.5,0\nHima-2B,0,6000\nGanga-34B,0,45000\n"
+     }
+    },
+    {
+     "in": "yes\nno\n8\n1000",
+     "out": "Hima-2B: Rs 6000.00 per month\nChoose: Hima-2B",
+     "files": {
+      "models.csv": "name,kind,licence,commercial,gpu_gb\nDeepa-7B,open,open-commercial,yes,14\nSwara-Max,closed,api-terms,yes,0\nHima-2B,open,research-only,no,4\nGanga-34B,open,open-commercial,yes,40\n",
+      "costs.csv": "name,price_per_request,server_rent\nDeepa-7B,0,15000\nSwara-Max,0.5,0\nHima-2B,0,6000\nGanga-34B,0,45000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At 20000 requests the cheap API (Vani-Chat, Rs 6000) beats renting a server."
+    },
+    {
+     "test": 1,
+     "why": "At 100000 requests the API costs Rs 30000, so Nila-3B on a Rs 9000 server is the better choice."
+    },
+    {
+     "test": 2,
+     "why": "Private data allows only open models: Nila-3B and Kavya-8B fit 16 GB and allow business use."
+    }
+   ],
+   "hints": {
+    "idea": "First filter with the three rules, then work out a cost for each model left, then sort by cost.",
+    "approach": "costs.csv gives a dict name -> row. sorted(...) with key=lambda item: item[1] keeps file order on a tie.",
+    "outline": "short = [row for row in models if ok(row)]; priced = [(row[\"name\"], cost(row)) for row in short]; priced.sort(key=...); print each; print Choose: priced[0][0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files; make a dict from name to its costs row.",
+     "Read the four inputs; write ok(row) with the rules of 1.4.7.",
+     "cost: closed = requests * float(price_per_request); open = float(server_rent).",
+     "Sort the shortlist by cost (sort is stable, so ties keep file order).",
+     "Print each with :.2f, then Choose:, or No model meets all the needs."
+    ],
+    "why": "This is the real decision: needs first (privacy, licence, hardware), then money. The same project can pick a closed API at 20000 requests a month and its own open model at 100000."
+   },
+   "solution": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\nwith open(\"costs.csv\", encoding=\"utf-8\") as f:\n    costs = {row[\"name\"]: row for row in csv.DictReader(f)}\n\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\ngb = int(input())\nrequests = int(input())\n\n\ndef ok(row):\n    if private and row[\"kind\"] == \"closed\":\n        return False\n    if business and row[\"commercial\"] == \"no\":\n        return False\n    if row[\"kind\"] == \"open\" and int(row[\"gpu_gb\"]) > gb:\n        return False\n    return True\n\n\ndef cost(row):\n    c = costs[row[\"name\"]]\n    if row[\"kind\"] == \"closed\":\n        return requests * float(c[\"price_per_request\"])\n    return float(c[\"server_rent\"])\n\n\npriced = [(row[\"name\"], cost(row)) for row in models if ok(row)]\npriced.sort(key=lambda item: item[1])\nfor name, rupees in priced:\n    print(f\"{name}: Rs {rupees:.2f} per month\")\nif priced:\n    print(f\"Choose: {priced[0][0]}\")\nelse:\n    print(\"No model meets all the needs.\")\n"
+   },
+   "starter": {
+    "python": "import csv\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\nwith open(\"costs.csv\", encoding=\"utf-8\") as f:\n    costs = {row[\"name\"]: row for row in csv.DictReader(f)}\n\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\ngb = int(input())\nrequests = int(input())\n# shortlist, price each model, sort, choose\n"
+   },
+   "mistake": {
+    "text": "Using server_rent for every model.",
+    "why": "Closed models have rent 0 in the file, so they always look free. Their cost grows with the number of requests."
+   }
+  },
+  {
+   "id": "ge-1-4-q11",
+   "display": "Assignment 1.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which model can read the whole hostel handbook?",
+   "prompt": "Join 1.3 (tokens) and 1.4. A model reads text as tokens (1.3), and it can read at most a fixed number of tokens at once: its context, the last column of models.csv. count_tokens(text) from tokens.py gives the number of tokens of a text.\nThe input has three lines: private data (yes or no), business product (yes or no) and GPU memory in GB. Shortlist the models with the three rules of 1.4.7.\nCount the tokens of handbook.txt and print Handbook: 140 tokens. Then for each shortlisted model, in file order, print Kavya-8B: fits in one go when the handbook's tokens are no more than its context, else Nila-3B: needs 2 parts, where parts = math.ceil(tokens / context).\nLast print Choose: and the shortlisted model needing the fewest parts (on a tie, file order). If the shortlist is empty, print No model meets all the needs. after the Handbook line.",
+   "files": {
+    "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+    "models.csv": "name,kind,licence,commercial,gpu_gb,context\nKavya-8B,open,open-commercial,yes,16,8000\nSutra-Pro,closed,api-terms,yes,0,128000\nNila-3B,open,open-commercial,yes,6,64\nMegha-70B,open,research-only,no,80,32000\nVani-Chat,closed,api-terms,yes,0,100\nTara-13B,open,research-only,no,26,60\n",
+    "handbook.txt": "Hostel rules of Sri Sai Hostel (a made-up hostel). The main gate closes at 9 pm. Students who come late must sign the late register at the gate.\nBreakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7.30 pm to 9.30 pm. The mess fee is 3500 rupees per month, paid before the 5th.\nVisitors may meet students in the common room from 4 pm to 6 pm on Sundays. Cooking in rooms is not allowed. The warden, Mrs. Lakshmi, can be called on 9000000001.\n"
+   },
+   "tests": [
+    {
+     "in": "yes\nyes\n16",
+     "out": "Handbook: 140 tokens\nKavya-8B: fits in one go\nNila-3B: needs 3 parts\nChoose: Kavya-8B"
+    },
+    {
+     "in": "no\nyes\n0",
+     "out": "Handbook: 140 tokens\nSutra-Pro: fits in one go\nVani-Chat: needs 2 parts\nChoose: Sutra-Pro"
+    },
+    {
+     "in": "yes\nno\n100",
+     "out": "Handbook: 70 tokens\nKavya-8B: fits in one go\nNila-3B: needs 2 parts\nMegha-70B: fits in one go\nTara-13B: needs 2 parts\nChoose: Kavya-8B",
+     "files": {
+      "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+      "models.csv": "name,kind,licence,commercial,gpu_gb,context\nKavya-8B,open,open-commercial,yes,16,8000\nSutra-Pro,closed,api-terms,yes,0,128000\nNila-3B,open,open-commercial,yes,6,64\nMegha-70B,open,research-only,no,80,32000\nVani-Chat,closed,api-terms,yes,0,100\nTara-13B,open,research-only,no,26,60\n",
+      "handbook.txt": "Library rules. Students may borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. Reference books stay in the library.\nThe reading room is open from 8 am to 10 pm on all days, including exam weeks. Bags must be kept at the counter.\n"
+     }
+    },
+    {
+     "in": "yes\nyes\n4",
+     "out": "Handbook: 70 tokens\nNo model meets all the needs.",
+     "files": {
+      "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+      "models.csv": "name,kind,licence,commercial,gpu_gb,context\nKavya-8B,open,open-commercial,yes,16,8000\nSutra-Pro,closed,api-terms,yes,0,128000\nNila-3B,open,open-commercial,yes,6,64\nMegha-70B,open,research-only,no,80,32000\nVani-Chat,closed,api-terms,yes,0,100\nTara-13B,open,research-only,no,26,60\n",
+      "handbook.txt": "Library rules. Students may borrow 3 books at a time for 14 days. The fine for a late book is 2 rupees per day. Reference books stay in the library.\nThe reading room is open from 8 am to 10 pm on all days, including exam weeks. Bags must be kept at the counter.\n"
+     }
+    },
+    {
+     "in": "yes\nyes\n40",
+     "out": "Handbook: 140 tokens\nDeepa-7B: needs 3 parts\nGanga-34B: needs 2 parts\nChoose: Ganga-34B",
+     "files": {
+      "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+      "models.csv": "name,kind,licence,commercial,gpu_gb,context\nDeepa-7B,open,open-commercial,yes,14,50\nSwara-Max,closed,api-terms,yes,0,64000\nHima-2B,open,research-only,no,4,20\nGanga-34B,open,open-commercial,yes,40,100\n",
+      "handbook.txt": "Hostel rules of Sri Sai Hostel (a made-up hostel). The main gate closes at 9 pm. Students who come late must sign the late register at the gate.\nBreakfast is from 7 am to 9 am, lunch from 12 pm to 2 pm and dinner from 7.30 pm to 9.30 pm. The mess fee is 3500 rupees per month, paid before the 5th.\nVisitors may meet students in the common room from 4 pm to 6 pm on Sundays. Cooking in rooms is not allowed. The warden, Mrs. Lakshmi, can be called on 9000000001.\n"
+     }
+    },
+    {
+     "in": "no\nno\n8",
+     "out": "Handbook: 24 tokens\nSwara-Max: fits in one go\nHima-2B: needs 2 parts\nChoose: Swara-Max",
+     "files": {
+      "tokens.py": "# Practice tokenizer (in place of a real model's tokenizer, 1.3). A token is a short piece of text:\n# a word of up to 6 letters, each further 6 letters of a long word, a number digit, or a punctuation mark.\nimport re\n\n\ndef tokenize(text):\n    \"\"\"The tokens of a text, as a list of strings.\"\"\"\n    return re.findall(r\"[A-Za-z]{1,6}|[0-9]|[^\\sA-Za-z0-9]\", text)\n\n\ndef count_tokens(text):\n    \"\"\"How many tokens a text has.\"\"\"\n    return len(tokenize(text))\n",
+      "models.csv": "name,kind,licence,commercial,gpu_gb,context\nDeepa-7B,open,open-commercial,yes,14,50\nSwara-Max,closed,api-terms,yes,0,64000\nHima-2B,open,research-only,no,4,20\nGanga-34B,open,open-commercial,yes,40,100\n",
+      "handbook.txt": "Notice: the college bus for route 9 starts at 7.20 am from the old bus stand from Monday.\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Private data allows only open models; Kavya-8B reads the whole handbook at once; Nila-3B, with a context of 64 tokens, would need it cut into 3 parts."
+    },
+    {
+     "test": 1,
+     "why": "Without private data or a GPU, the closed models are left; Sutra-Pro's large context fits the handbook in one go."
+    },
+    {
+     "test": 2,
+     "why": "Megha-70B and Tara-13B are research-only, but this is not a business product, so they stay on the shortlist."
+    }
+   ],
+   "hints": {
+    "idea": "Two separate jobs: the shortlist (rules of 1.4.7), then a parts count for each model on it.",
+    "approach": "tokens = count_tokens(text of the file); parts = math.ceil(tokens / int(row[\"context\"])); one part means it fits in one go.",
+    "outline": "print Handbook; short = [...]; if not short: print none line; else: for each, parts and its line; best = min(short, key=parts) (min keeps the first on a tie); print Choose."
+   },
+   "tutorial": {
+    "steps": [
+     "Read models.csv, handbook.txt and the three inputs.",
+     "tokens = count_tokens(handbook); print(f\"Handbook: {tokens} tokens\").",
+     "Shortlist with ok(row) from 1.4.7.",
+     "For each shortlisted model, parts = math.ceil(tokens / int(row[\"context\"])) and its line.",
+     "Choose the model with the fewest parts; min() keeps the first one on a tie."
+    ],
+    "why": "Context size is another real difference between models: some closed models read a whole book at once, while small open models need the text cut into parts. Cutting text into parts and searching them is what RAG does in Chapters 6 and 7."
+   },
+   "solution": {
+    "python": "import csv\nimport math\nfrom tokens import count_tokens\n\nwith open(\"models.csv\", encoding=\"utf-8\") as f:\n    models = list(csv.DictReader(f))\nwith open(\"handbook.txt\", encoding=\"utf-8\") as f:\n    handbook = f.read()\n\nprivate = input() == \"yes\"\nbusiness = input() == \"yes\"\ngb = int(input())\n\n\ndef ok(row):\n    if private and row[\"kind\"] == \"closed\":\n        return False\n    if business and row[\"commercial\"] == \"no\":\n        return False\n    if row[\"kind\"] == \"open\" and int(row[\"gpu_gb\"]) > gb:\n        return False\n    return True\n\n\ndef parts(row):\n    return math.ceil(tokens / int(row[\"context\"]))\n\n\ntokens = count_tokens(handbook)\nprint(f\"Handbook: {tokens} tokens\")\nshort = [row for row in models if ok(row)]\nif not short:\n    print(\"No model meets all the needs.\")\nelse:\n    for row in short:\n        n = parts(row)\n        if n == 1:\n            print(f\"{row['name']}: fits in one go\")\n        else:\n            print(f\"{row['name']}: needs {n} parts\")\n    best = min(short, key=parts)\n    print(f\"Choose: {best['name']}\")\n"
+   },
+   "starter": {
+    "python": "# Write your program below\n"
+   },
+   "mistake": {
+    "text": "Counting words with split() instead of tokens.",
+    "why": "Models count tokens, not words. A long word or a number like 9000000001 is many tokens, so a word count says the text fits when it does not."
+   }
+  }
+ ]
+}

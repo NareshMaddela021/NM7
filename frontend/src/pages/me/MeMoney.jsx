@@ -1,14 +1,13 @@
 // Payments & orders (PR D1: one page, one menu item, /me/orders): tabs Orders (?tab= none), Payments & refunds
 // (?tab=payments) and Upgrade (?tab=upgrade). The old addresses /me/payments and /me/upgrade open their tab
 // (lib/movedPages.js). The Upgrade tab also holds the Career Pass (moved from Home; /me?pass=1 opens it here).
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/ui';
 import { useMe, payments, orderView, buyAddon, upgradeOrder, getMe } from '../../lib/customerStore';
 import { useExpertOrders } from '../../lib/expertStore';
 import { PLANS, ADDONS, PROMISES, RESUME_PLANS, inr, upgradePrice, pricesShown } from '../../lib/pricing';
-import { COMING_SOON, buyPack, packStatus } from '../../lib/linkedin/pack';
-import { PAY_SOON, payErrorLine, usePayMode } from '../../lib/payMode';
+import { PAY_SOON, usePayMode } from '../../lib/payMode';
 import { MeHead, usePageOff } from './MeLayout';
 import { OrdersList, PayDialog } from './MeOrders';
 import PageTabs, { pickTab } from './PageTabs';
@@ -81,10 +80,9 @@ export function MeUpgrade({ head = true }) {
       <>
         {head && <MeHead title="Upgrade & add-ons" sub="Nothing to buy right now: everything for job seekers is free for now." />}
         <MeCard as="section" label="Free for now" icon={<IcCheck />} title="Free for now" sub="AI features have a fair daily limit per person, so they stay free for everyone.">
-          <ul className="mplan-feat" data-testid="up-free">{['PDF and Word downloads', 'Every template', 'AI line fixes and the live ATS score', 'Cover letters and share links', 'Tailor, Interview and LinkedIn packs'].map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="mplan-feat" data-testid="up-free">{['PDF and Word downloads', 'Every template', 'AI line fixes and the live ATS score', 'Cover letters and share links', 'Tailor and Interview packs'].map((x) => <li key={x}>{x}</li>)}</ul>
           <Link to="/me/builder" className="btn btn-signal" style={{ alignSelf: 'flex-start' }}>Open the builder</Link>
         </MeCard>
-        <PackCard />
       </>
     );
   }
@@ -115,7 +113,6 @@ export function MeUpgrade({ head = true }) {
           );
         })}
       </div>
-      <PackCard />
       {o && (
         <MeCard as="section" label="Add-ons" icon="+" title={`Add-ons for ${o.id}`} sub="Small extras for the order in progress.">
           <ul className="mlist">
@@ -132,32 +129,6 @@ export function MeUpgrade({ head = true }) {
       )}
       {pay && <PayDialog title={pay.title} amount={pay.amount} orderId={o.id} item={pay.kind === 'addon' ? pay.id : `upgrade:${pay.id}`} onClose={() => setPay(null)} onPaid={() => { if (pay.kind === 'addon') buyAddon(o.id, pay.id); else upgradeOrder(o.id, pay.id); setPay(null); toast(pay.kind === 'addon' ? `${pay.title} added — your expert is told` : `Upgraded to ${PLANS[pay.id].name}`); }} />}
     </>
-  );
-}
-
-/** The LinkedIn pack on Upgrade & add-ons: open it, buy it (payments on) or "Payments coming soon". */
-function PackCard() {
-  const toast = useToast();
-  const [st, setSt] = useState(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { packStatus().then(setSt); }, []);
-  if (!st) return null;
-  const buy = async () => {
-    if (busy) return;
-    setBusy(true);
-    try { await buyPack(); toast('LinkedIn pack unlocked'); setSt(await packStatus()); } catch (e) { toast(payErrorLine(e)); } finally { setBusy(false); }
-  };
-  return (
-    <section className="mcard mcard-accent acc-pack" aria-label="LinkedIn pack" data-testid="up-li-pack">
-      <span className="mcard-ic blue" aria-hidden="true">in</span>
-      <span className="stack g4" style={{ flex: '1 1 240px', minWidth: 0 }}>
-        <strong className="mserif acc-pack-t">LinkedIn pack{pricesShown() ? ` · ${inr(st.price)}` : ''}</strong>
-        <span className="small muted">Headlines, About in 3 styles, experience, skills, a banner and URL ideas, from your own details.{pricesShown() ? '' : ' Free for now.'}</span>
-      </span>
-      {st.owned ? <Link to="/linkedin#pack" className="btn btn-signal">Open my LinkedIn pack</Link>
-        : st.onSale ? <button type="button" className="btn btn-signal" onClick={buy} disabled={busy}>{busy ? 'Waiting for your payment…' : `Buy ${inr(st.price)}`}</button>
-          : <span className="btn btn-outline" aria-disabled="true" style={{ opacity: 0.7, cursor: 'not-allowed' }}>{COMING_SOON}</span>}
-    </section>
   );
 }
 

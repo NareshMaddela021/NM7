@@ -7,7 +7,7 @@ import { guard, recorder, menuLinks } from './journeys-common.mjs';
 /** Whether this site has Google sign-in on (live: yes; a local copy: no client ID, so no button). */
 const googleOn = async (request) => { try { return !!(await (await request.get(`${API}/api/public/site-flags`, { timeout: 60_000 })).json()).googleClientId; } catch { return true; } };
 
-const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/linkedin', '/for-companies', '/for-orgs', '/pricing', '/grievance', '/login', '/signup',
+const PUBLIC = ['/', '/jobs', '/salaries', '/templates', '/builder', '/for-companies', '/for-orgs', '/pricing', '/grievance', '/login', '/signup',
   '/signup?role=expert', '/forgot-password', '/admin/login', '/terms', '/privacy', '/refund-policy', '/delivery-policy', '/company-terms', '/contact', '/blog',
   '/status', '/accessibility', '/partners', '/partner', '/recruiter', '/new-home', '/old-home', '/scan', '/checkout', '/editor', '/start/jobseeker', '/start/student',
   '/demo-student', '/org/demo-login'];

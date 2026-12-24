@@ -1,0 +1,94 @@
+{
+ "lesson": "ge-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "LangChain gives ready pieces: chat models, message objects, prompt templates (4.2), parsers (4.4) and chains (4.3).",
+   "One plug for all: piece.invoke(input) gives an output; piece.batch([...]) does it for a list.",
+   "Roles as objects: SystemMessage (rules), HumanMessage (the person), AIMessage (the model).",
+   "reply = model.invoke(messages) is an AIMessage: reply.content is the text, reply.usage_metadata the token counts.",
+   "Practice uses minichain.py (FakeChatModel) in place of the real library: same names, no key, no network."
+  ],
+  "syntax": [
+   {
+    "code": "# Real library, read only (not run here)\nfrom langchain_openai import ChatOpenAI\nfrom langchain_core.messages import SystemMessage, HumanMessage\n\nmodel = ChatOpenAI(model=\"mini-chat\")  # the key comes from an environment variable\nreply = model.invoke([SystemMessage(\"Answer in one line.\"), HumanMessage(\"What is RAG?\")])\nprint(reply.content)",
+    "note": "A real chat model piece. The key is read from the environment, never written in the code (0.2)."
+   },
+   {
+    "code": "# Read only: a local model, same pieces\nfrom langchain_ollama import ChatOllama\n\nmodel = ChatOllama(model=\"nila:3b\")\nreply = model.invoke(\"What is RAG?\")",
+    "note": "Swap the model piece for a local one (2.5); the invoke line does not change."
+   },
+   {
+    "code": "from minichain import FakeChatModel, StrOutputParser\n\nmodel = FakeChatModel()\nparser = StrOutputParser()\ntexts = [parser.invoke(r) for r in model.batch([\"Hi\", \"What is an API?\"])]",
+    "note": "batch calls invoke on each item; a parser turns each AIMessage into text."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "print(reply) shows AIMessage(content='...').",
+    "fix": "Print reply.content, or pass the reply through StrOutputParser."
+   },
+   {
+    "mistake": "Putting the rules in a HumanMessage.",
+    "fix": "Rules go in a SystemMessage, first in the list."
+   },
+   {
+    "mistake": "Making a new model piece for every question.",
+    "fix": "Make it once and reuse it; it keeps its settings (and, in practice, its call count)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does model.invoke(messages) give in LangChain?",
+   "options": [
+    "A plain string",
+    "An AIMessage, with the text in .content",
+    "A dict with choices",
+    "Nothing; it prints the answer"
+   ],
+   "answer": 1,
+   "explain": "Chat models give an AIMessage. Use .content for the text, or a StrOutputParser."
+  },
+  {
+   "q": "Which message class holds the rules for the bot?",
+   "options": [
+    "HumanMessage",
+    "AIMessage",
+    "SystemMessage"
+   ],
+   "answer": 2,
+   "explain": "SystemMessage is the system role of 2.2: the app's rules, first in the list."
+  },
+  {
+   "q": "Why does code written with LangChain pieces make it easy to try another model?",
+   "options": [
+    "Every model piece has the same invoke and takes the same messages",
+    "LangChain picks the best model for you",
+    "LangChain models need no key"
+   ],
+   "answer": 0,
+   "explain": "Same plug for every piece: swap the model piece and keep the rest."
+  },
+  {
+   "q": "Where are the token counts of a reply in LangChain?",
+   "options": [
+    "reply.content",
+    "reply.usage_metadata",
+    "model.calls"
+   ],
+   "answer": 1,
+   "explain": "usage_metadata has input_tokens, output_tokens and total_tokens, for any model."
+  },
+  {
+   "q": "What does StrOutputParser().invoke(reply) give?",
+   "options": [
+    "The reply as a list of words",
+    "The reply's text as a str",
+    "A new AIMessage",
+    "The token count"
+   ],
+   "answer": 1,
+   "explain": "StrOutputParser gives reply.content as plain text. Other parsers (4.4) give lists or dicts."
+  }
+ ]
+}

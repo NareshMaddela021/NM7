@@ -1,0 +1,440 @@
+{
+ "id": "ge-8-2",
+ "course": "ge",
+ "chapter": 8,
+ "n": 2,
+ "title": "Re-ranking",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student fetches a wide list of chunks with a fast search, re-scores them with a slower, better re-ranker and keeps only the best few for the prompt.",
+ "words": [
+  {
+   "te": "రెండు దశల వెతుకులాట",
+   "en": "two-stage retrieval",
+   "meaning": "A fast search fetches many chunks (say 10), then a careful scorer keeps the best few (say 3)."
+  },
+  {
+   "te": "మళ్లీ వరుస కట్టడం",
+   "en": "re-ranking",
+   "meaning": "Scoring the fetched chunks again with a better scorer and putting them in a new order."
+  },
+  {
+   "te": "ప్రశ్నను, భాగాన్ని కలిపి చదివే మోడల్",
+   "en": "cross-encoder",
+   "meaning": "A model that reads the question and one chunk together and gives a relevance score; slow, but accurate."
+  },
+  {
+   "te": "సంబంధ స్కోరు",
+   "en": "relevance score",
+   "meaning": "A number from 0 to 1 that says how well a chunk answers the question."
+  },
+  {
+   "te": "కనీస స్కోరు",
+   "en": "cut-off",
+   "meaning": "The lowest score a chunk needs to go into the prompt, like 0.3."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A wide net first",
+   "text": "For a placement drive, the office first shortlists resumes quickly by marks, then a senior reads only the shortlist carefully. Search works the same way. Stage 1: the store's quick search fetches up to 10 chunks. Look at the order: the store counts shared words, so the chunk about the visitors room comes second, although it has the timing the question asks for.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "from store import VectorStore",
+    "from rerank import relevance",
+    "",
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"hostel.pdf\"), start=1):",
+    "    words = page.split()",
+    "    for start in range(0, len(words), 12):",
+    "        db.add(\" \".join(words[start:start + 12]), number)",
+    "",
+    "question = \"When can visitors meet students?\"",
+    "hits = db.search(question, k=10)",
+    "for hit in hits:",
+    "    print(f\"[page {hit['page']}] {hit['text']}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "[page 2] must sign the late register at the warden office. Visitors can meet",
+    "[page 2] students in the visitors room from 4 pm to 6 pm.",
+    "[page 2] Timings. The main gate closes at 9 pm. Students coming in late",
+    "[page 4] Rooms. Each room has two students. Cooking in the rooms is not"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "from store import VectorStore",
+        "from rerank import relevance",
+        "",
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"hostel.pdf\"), start=1):",
+        "    words = page.split()",
+        "    for start in range(0, len(words), 12):",
+        "        db.add(\" \".join(words[start:start + 12]), number)",
+        "",
+        "question = \"When can visitors meet students?\"",
+        "hits = db.search(question, k=10)",
+        "for hit in hits:",
+        "    print(f\"[page {hit['page']}] {hit['text']}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[page 2] must sign the late register at the warden office. Visitors can meet",
+        "[page 2] students in the visitors room from 4 pm to 6 pm.",
+        "[page 2] Timings. The main gate closes at 9 pm. Students coming in late",
+        "[page 4] Rooms. Each room has two students. Cooking in the rooms is not"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A careful judge: the re-ranker",
+   "text": "Stage 2: a re-ranker reads the question and each chunk together and gives a relevance score from 0 to 1. A real one is a cross-encoder model; it is slow, so it only sees the 10 fetched chunks, never the whole store. The practice relevance() in rerank.py also checks word pairs and whether the chunk has the kind of answer asked for: a time for when, rupees for how much.",
+   "program": true,
+   "prompt": [
+    "# hits are the store's results from the last step",
+    "for hit in hits:",
+    "    score = relevance(question, hit[\"text\"])",
+    "    print(f\"{score:.2f} {hit['text'][:45]}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "0.50 must sign the late register at the warden off",
+    "0.60 students in the visitors room from 4 pm to 6 ",
+    "0.40 Timings. The main gate closes at 9 pm. Studen",
+    "0.20 Rooms. Each room has two students. Cooking in"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# hits are the store's results from the last step",
+        "for hit in hits:",
+        "    score = relevance(question, hit[\"text\"])",
+        "    print(f\"{score:.2f} {hit['text'][:45]}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.50 must sign the late register at the warden off",
+        "0.60 students in the visitors room from 4 pm to 6 ",
+        "0.40 Timings. The main gate closes at 9 pm. Studen",
+        "0.20 Rooms. Each room has two students. Cooking in"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Keep the best 3, in the new order",
+   "text": "Now keep the chunks with a score of 0.3 or more, best first, at most 3. The chunk with 4 pm to 6 pm is first. Fewer, better chunks make a shorter, cheaper prompt, and the best one sits at the top, where the LLM reads most carefully.",
+   "program": true,
+   "prompt": [
+    "scored = [(relevance(question, hit[\"text\"]), hit) for hit in hits]",
+    "kept = [item for item in scored if item[0] >= 0.3]",
+    "kept.sort(key=lambda item: item[0], reverse=True)",
+    "for score, hit in kept[:3]:",
+    "    print(f\"{score:.2f} {hit['text']}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "0.60 students in the visitors room from 4 pm to 6 pm.",
+    "0.50 must sign the late register at the warden office. Visitors can meet",
+    "0.40 Timings. The main gate closes at 9 pm. Students coming in late"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "scored = [(relevance(question, hit[\"text\"]), hit) for hit in hits]",
+        "kept = [item for item in scored if item[0] >= 0.3]",
+        "kept.sort(key=lambda item: item[0], reverse=True)",
+        "for score, hit in kept[:3]:",
+        "    print(f\"{score:.2f} {hit['text']}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.60 students in the visitors room from 4 pm to 6 pm.",
+        "0.50 must sign the late register at the warden office. Visitors can meet",
+        "0.40 Timings. The main gate closes at 9 pm. Students coming in late"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which chunk wins?",
+   "text": "Both chunks have the words route and 9, so a shared-word search ties them and keeps the first. Read the code and guess which chunk the re-ranker picks.",
+   "program": true,
+   "prompt": [
+    "from rerank import relevance",
+    "",
+    "question = \"When does route 9 start?\"",
+    "chunks = [",
+    "    \"Bus timings for route 4 and route 9 are given below.\",",
+    "    \"Route 9. The bus starts at 7.20 am from the old bus stand.\",",
+    "]",
+    "best = max(chunks, key=lambda chunk: relevance(question, chunk))",
+    "print(best)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Route 9. The bus starts at 7.20 am from the old bus stand."
+   ],
+   "guess": {
+    "question": "Which chunk does max() with relevance pick?",
+    "options": [
+     "Bus timings for route 4 and route 9 are given below.",
+     "Route 9. The bus starts at 7.20 am from the old bus stand.",
+     "Both score the same, so the first one"
+    ],
+    "answer": 1,
+    "explain": "The question starts with When, and only the second chunk has a time (7.20 am). The re-ranker rewards a chunk that holds the kind of answer asked for."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from rerank import relevance",
+        "",
+        "question = \"When does route 9 start?\"",
+        "chunks = [",
+        "    \"Bus timings for route 4 and route 9 are given below.\",",
+        "    \"Route 9. The bus starts at 7.20 am from the old bus stand.\",",
+        "]",
+        "best = max(chunks, key=lambda chunk: relevance(question, chunk))",
+        "print(best)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from rerank import relevance",
+        "",
+        "question = \"When does route 9 start?\"",
+        "chunks = [",
+        "    \"Bus timings for route 4 and route 9 are given below.\",",
+        "    \"Route 9. The bus starts at 7.20 am from the old bus stand.\",",
+        "]",
+        "best = max(chunks, key=lambda chunk: relevance(question, chunk))",
+        "print(best)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Route 9. The bus starts at 7.20 am from the old bus stand."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: re-ranking, then using the old list",
+   "text": "sorted() returns a new list and leaves hits as it was. Here the program re-ranks, but takes the context from hits, so the prompt gets the store's first chunk, about the late register, not the visitors' timing. The re-ranker's work is thrown away and nothing warns you. Use the list sorted() returns: ranked[0].",
+   "program": true,
+   "prompt": [
+    "# question and hits as in the first steps",
+    "ranked = sorted(hits, key=lambda hit: relevance(question, hit[\"text\"]), reverse=True)",
+    "context = hits[0][\"text\"]",
+    "print(context)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "must sign the late register at the warden office. Visitors can meet"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# question and hits as in the first steps",
+        "ranked = sorted(hits, key=lambda hit: relevance(question, hit[\"text\"]), reverse=True)",
+        "context = hits[0][\"text\"]",
+        "print(context)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "must sign the late register at the warden office. Visitors can meet"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Re-ranking",
+   "text": "This is re-ranking: fetch wide and cheap (k = 10 to 50), re-score with a cross-encoder, keep few (3 to 5) above a cut-off, best first. Search tools offer it as one more step after the retriever, and a re-ranker model is a small, free download or a paid API. The grounded prompt and the answer stay as in 7.2.",
+   "program": true,
+   "prompt": [
+    "from pdf import load_pdf",
+    "from store import VectorStore",
+    "from rerank import relevance",
+    "",
+    "def two_stage(db, question, fetch=10, keep=3, cut=0.3):",
+    "    hits = db.search(question, k=fetch)",
+    "    scored = [(relevance(question, hit[\"text\"]), hit) for hit in hits]",
+    "    kept = [item for item in scored if item[0] >= cut]",
+    "    kept.sort(key=lambda item: item[0], reverse=True)",
+    "    return [hit for score, hit in kept[:keep]]",
+    "",
+    "db = VectorStore()",
+    "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+    "    words = page.split()",
+    "    for start in range(0, len(words), 12):",
+    "        db.add(\" \".join(words[start:start + 12]), number)",
+    "",
+    "for hit in two_stage(db, \"How much is the revaluation fee?\"):",
+    "    print(f\"[page {hit['page']}] {hit['text']}\")",
+    "print(two_stage(db, \"Is there a swimming pool?\"))"
+   ],
+   "newLine": null,
+   "answer": [
+    "[page 3] fee is 500 rupees per paper.",
+    "[page 3] exam. Mobile phones are not allowed in the exam hall. The revaluation",
+    "[]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from pdf import load_pdf",
+        "from store import VectorStore",
+        "from rerank import relevance",
+        "",
+        "def two_stage(db, question, fetch=10, keep=3, cut=0.3):",
+        "    hits = db.search(question, k=fetch)",
+        "    scored = [(relevance(question, hit[\"text\"]), hit) for hit in hits]",
+        "    kept = [item for item in scored if item[0] >= cut]",
+        "    kept.sort(key=lambda item: item[0], reverse=True)",
+        "    return [hit for score, hit in kept[:keep]]",
+        "",
+        "db = VectorStore()",
+        "for number, page in enumerate(load_pdf(\"handbook.pdf\"), start=1):",
+        "    words = page.split()",
+        "    for start in range(0, len(words), 12):",
+        "        db.add(\" \".join(words[start:start + 12]), number)",
+        "",
+        "for hit in two_stage(db, \"How much is the revaluation fee?\"):",
+        "    print(f\"[page {hit['page']}] {hit['text']}\")",
+        "print(two_stage(db, \"Is there a swimming pool?\"))"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[page 3] fee is 500 rupees per paper.",
+        "[page 3] exam. Mobile phones are not allowed in the exam hall. The revaluation",
+        "[]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Stage 1: a fast search fetches many chunks (k = 10 or more) from the whole store.",
+  "Stage 2: a re-ranker reads the question with each fetched chunk and gives a relevance score.",
+  "Keep the best few (3) above a cut-off, best first; say Not found when none is left.",
+  "A re-ranker is slow per chunk, so it never scores the whole store, only the fetched list.",
+  "Build the context from the re-ranked list, not the store's list."
+ ],
+ "recap": [
+  "Fetch wide and cheap, then judge carefully and keep few.",
+  "The re-ranker changes the order and drops weak chunks; the prompt gets better context.",
+  "Check what moved: if nothing ever moves, the re-ranker may not be worth its cost."
+ ]
+}
