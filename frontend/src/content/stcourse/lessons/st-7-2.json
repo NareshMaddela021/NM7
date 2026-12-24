@@ -1,0 +1,825 @@
+{
+ "lesson": "st-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Cool drink sales and fever cases climb together week after week, with a hot sun above both: a third thing pushing two numbers at once."
+  },
+  "example": "Over eight weeks the canteen sells more cool drinks exactly when the clinic sees more fevers. r is 0.99. Do cool drinks cause fevers? No: hot weeks raise both.",
+  "name": "Correlation is not causation",
+  "definition": "Two columns moving together does not mean one causes the other: a third variable, a reverse cause or a coincidence can make r strong.",
+  "usedIn": "Reading reports and dashboards, checking claims like this course raises salaries, and deciding when an A/B test is needed instead of more correlations."
+ },
+ "questions": [
+  {
+   "id": "st-7-2-q1",
+   "display": "7.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Say it the careful way",
+   "prompt": "A strong r tells you two columns move together, not that one causes the other. The first line is two names, like drinks fevers. The second and third lines are the values of the first and the second column, in the same order (not all the same).\nPrint r: with exactly 3 decimals and the words in brackets, like r: 0.912 (strong positive). Words for the unrounded r: abs(r) >= 0.7 strong, >= 0.4 moderate, >= 0.1 weak (then positive or negative from the sign), below 0.1 no clear link. Then, if the link is not no clear link, print A and B move together; r alone does not show that one causes the other. with the two names in place of A and B. Otherwise print A and B show no clear straight-line link.",
+   "tests": [
+    {
+     "in": "drinks fevers\n120 150 180 210 170 130\n4 6 9 11 8 5",
+     "out": "r: 0.996 (strong positive)\ndrinks and fevers move together; r alone does not show that one causes the other."
+    },
+    {
+     "in": "tuition marks\n0 2 4 6 8\n70 66 61 58 52",
+     "out": "r: -0.996 (strong negative)\ntuition and marks move together; r alone does not show that one causes the other."
+    },
+    {
+     "in": "shoesize marks\n6 7 8 9 10 7\n60 72 55 70 64 66",
+     "out": "r: 0.097 (no clear link)\nshoesize and marks show no clear straight-line link."
+    },
+    {
+     "in": "phones admissions\n200 260\n510 640",
+     "out": "r: 1.000 (strong positive)\nphones and admissions move together; r alone does not show that one causes the other."
+    },
+    {
+     "in": "library absences\n3 5 2 8 6 1 4\n6 4 7 2 3 9 5",
+     "out": "r: -0.980 (strong negative)\nlibrary and absences move together; r alone does not show that one causes the other."
+    },
+    {
+     "in": "bus rain\n10 15 12 18 9 14\n3 3 2 4 2 2",
+     "out": "r: 0.659 (moderate positive)\nbus and rain move together; r alone does not show that one causes the other."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Drinks and fevers rise together, r 0.996. Hot weeks raise both; drinks do not cause fevers. Say only that they move together."
+    },
+    {
+     "test": 1,
+     "why": "More tuition hours go with lower marks: r -0.996. Maybe weaker students take more tuition, so the careful sentence still applies."
+    },
+    {
+     "test": 2,
+     "why": "Shoe size and marks: r 0.097 is below 0.1, so no clear link."
+    }
+   ],
+   "hints": {
+    "idea": "Report the size and direction of r, then say what it does not show.",
+    "approach": "Work out r with statistics.correlation, turn it into words, and choose the sentence by whether the words are no clear link.",
+    "outline": "a, b = names; r; print r and words(r); if no clear link: one sentence, else the careful one."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two names, then the two lines of values.",
+     "r = statistics.correlation(xs, ys).",
+     "Print r with :.3f and words(r) in brackets.",
+     "Print the careful sentence with the two names, or the no clear link sentence."
+    ],
+    "why": "Analysts are asked does X drive Y? all the time. The honest first answer from r is they move together; finding out why needs more work."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\na, b = input().split()\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nr = statistics.correlation(xs, ys)\nprint(f\"r: {r:.3f} ({words(r)})\")\nif words(r) == \"no clear link\":\n    print(f\"{a} and {b} show no clear straight-line link.\")\nelse:\n    print(f\"{a} and {b} move together; r alone does not show that one causes the other.\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\na, b = input().split()\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nr = statistics.correlation(xs, ys)\nprint(f\"r: {r:.3f}\")\nprint(f\"{a} causes {b}.\")\n"
+   },
+   "mistake": {
+    "text": "Writing drinks cause fevers because r is 0.99.",
+    "why": "r measures moving together, nothing else. Heat, a third variable, can push both up at once."
+   }
+  },
+  {
+   "id": "st-7-2-q2",
+   "display": "7.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Too few points",
+   "prompt": "With very few points, a big r can happen by pure chance: two points always lie on a line. The input is two lines of numbers in the same order (at least 2 values each, not all the same).\nPrint Points: and the count, and r: with exactly 3 decimals. Then if there are fewer than 8 points, print Warning: only n points, a strong r can be chance (with the count in place of n); otherwise print Enough points to look closer.",
+   "tests": [
+    {
+     "in": "4 9\n70 52",
+     "out": "Points: 2\nr: -1.000\nWarning: only 2 points, a strong r can be chance"
+    },
+    {
+     "in": "1 2 3 4 5 6 7 8 9 10\n55 60 58 65 63 70 68 74 72 80",
+     "out": "Points: 10\nr: 0.955\nEnough points to look closer"
+    },
+    {
+     "in": "3 5 4\n10 30 20",
+     "out": "Points: 3\nr: 1.000\nWarning: only 3 points, a strong r can be chance"
+    },
+    {
+     "in": "12 15 11 18 20 14 16 13\n40 42 39 47 50 41 46 44",
+     "out": "Points: 8\nr: 0.930\nEnough points to look closer"
+    },
+    {
+     "in": "2 8 5 6 1 9 7\n33 35 30 38 31 36 34",
+     "out": "Points: 7\nr: 0.607\nWarning: only 7 points, a strong r can be chance"
+    },
+    {
+     "in": "5 6 7 8 9 10 11 12 13\n9 3 7 1 8 2 6 4 5",
+     "out": "Points: 9\nr: -0.233\nEnough points to look closer"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two points always sit on a straight line, so r is -1.000. It means nothing: only 2 points."
+    },
+    {
+     "test": 1,
+     "why": "Ten points that climb steadily: r 0.955, and 10 is enough to look closer."
+    },
+    {
+     "test": 2,
+     "why": "Three points give r 1.000 here, but with only 3 points that can easily be chance."
+    }
+   ],
+   "hints": {
+    "idea": "A strong r from a handful of points is weak evidence.",
+    "approach": "Print the count and r first, then compare the count with 8.",
+    "outline": "n = len(xs); print Points and r; if n < 8: Warning with n, else Enough points."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines as floats.",
+     "n = len(xs); print Points: n.",
+     "Print statistics.correlation(xs, ys) with :.3f.",
+     "If n < 8, print the warning with n in it; else the enough line."
+    ],
+    "why": "With 3 or 4 points, random numbers often give r above 0.8. Before believing an r, ask how many points it rests on."
+   },
+   "solution": {
+    "python": "import statistics\n\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nn = len(xs)\nprint(\"Points:\", n)\nprint(f\"r: {statistics.correlation(xs, ys):.3f}\")\nif n < 8:\n    print(f\"Warning: only {n} points, a strong r can be chance\")\nelse:\n    print(\"Enough points to look closer\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nprint(f\"r: {statistics.correlation(xs, ys):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Trusting r = 1.000 from two points as a perfect link.",
+    "why": "Any two points make a perfect line. r only starts to mean something when there are many points."
+   }
+  },
+  {
+   "id": "st-7-2-q3",
+   "display": "7.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Both just grow with time",
+   "prompt": "Two things that both grow year after year get a big r even when they have nothing to do with each other. The input is two lines: the yearly values of two things over the same years, like phones sold in town and admissions at a college (at least 2 years, not all the same).\nPrint r: with exactly 3 decimals. Then print Both rise every year: yes if every value in both lines is bigger than the one before it, else no. If yes, print one more line: Warning: a shared trend can make r big.",
+   "tests": [
+    {
+     "in": "120 135 150 170 190\n800 840 900 930 1000",
+     "out": "r: 0.993\nBoth rise every year: yes\nWarning: a shared trend can make r big"
+    },
+    {
+     "in": "50 48 55 60 58\n20 25 22 30 35",
+     "out": "r: 0.685\nBoth rise every year: no"
+    },
+    {
+     "in": "10 20\n300 280",
+     "out": "r: -1.000\nBoth rise every year: no"
+    },
+    {
+     "in": "5 7 9 12 15 19\n40 44 50 53 60 61",
+     "out": "r: 0.969\nBoth rise every year: yes\nWarning: a shared trend can make r big"
+    },
+    {
+     "in": "30 31 33 33 36\n15 16 18 19 21",
+     "out": "r: 0.982\nBoth rise every year: no"
+    },
+    {
+     "in": "8 9 10 11\n4 3 6 9",
+     "out": "r: 0.878\nBoth rise every year: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Phones sold and admissions both grow every year, and r is 0.993. That says time moved both, not that phones bring students."
+    },
+    {
+     "test": 1,
+     "why": "The first line goes down from 50 to 48, so not both rise every year: no warning."
+    },
+    {
+     "test": 2,
+     "why": "Two years: phones go up, admissions go down. Not both rising, r -1.000."
+    }
+   ],
+   "hints": {
+    "idea": "Check if each value is bigger than the one before, in both lines.",
+    "approach": "all() with a range from 1 to len(a) compares each year with the year before.",
+    "outline": "r; rise = all(a[k] > a[k - 1] and b[k] > b[k - 1] for k in range(1, len(a))); print yes or no; warning if yes."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines.",
+     "Print r with :.3f.",
+     "rise = all(...) over k from 1, comparing year k with year k - 1 in both lines.",
+     "Print yes or no, and the warning line if yes."
+    ],
+    "why": "Population, prices and phones all grow with time. Any two of them correlate strongly: this is one of the most common traps in yearly data."
+   },
+   "solution": {
+    "python": "import statistics\n\na = [float(v) for v in input().split()]\nb = [float(v) for v in input().split()]\nprint(f\"r: {statistics.correlation(a, b):.3f}\")\nrise = all(a[k] > a[k - 1] and b[k] > b[k - 1] for k in range(1, len(a)))\nprint(\"Both rise every year:\", \"yes\" if rise else \"no\")\nif rise:\n    print(\"Warning: a shared trend can make r big\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\na = [float(v) for v in input().split()]\nb = [float(v) for v in input().split()]\nprint(f\"r: {statistics.correlation(a, b):.3f}\")\nprint(\"Both rise every year: yes\")\n"
+   },
+   "mistake": {
+    "text": "Using >= so a year with the same value still counts as rising.",
+    "why": "The task says bigger than the one before. 33 then 33 is not a rise, so that line is not rising every year."
+   }
+  },
+  {
+   "id": "st-7-2-q4",
+   "display": "7.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count by the hidden group",
+   "prompt": "Before you trust a link, look at the groups inside the data. The first line is n. Each of the next n lines is a student's name, where they live (hostel or day), weekly library hours and test mark.\nFor each group, in the order it first appears, print a line like hostel: 3 students, mean hours 6.00, mean marks 72.50 (2 decimals).",
+   "tests": [
+    {
+     "in": "5\nAsha hostel 8 78\nRavi day 2 60\nPriya hostel 7 74\nKiran day 3 58\nDivya hostel 9 80",
+     "out": "hostel: 3 students, mean hours 8.00, mean marks 77.33\nday: 2 students, mean hours 2.50, mean marks 59.00"
+    },
+    {
+     "in": "3\nAnil day 4 65\nMeena day 6 70\nRaju day 5 68",
+     "out": "day: 3 students, mean hours 5.00, mean marks 67.67"
+    },
+    {
+     "in": "4\nSita day 1 50\nVamsi hostel 6 72\nRekha day 2 55\nArjun hostel 5 70",
+     "out": "day: 2 students, mean hours 1.50, mean marks 52.50\nhostel: 2 students, mean hours 5.50, mean marks 71.00"
+    },
+    {
+     "in": "2\nUma hostel 10 90\nVenu hostel 8 84",
+     "out": "hostel: 2 students, mean hours 9.00, mean marks 87.00"
+    },
+    {
+     "in": "6\nTeja hostel 6 70\nRani day 3 62\nHari hostel 8 75\nJaya day 1 58\nMohan hostel 7 73\nLatha day 2 61",
+     "out": "hostel: 3 students, mean hours 7.00, mean marks 72.67\nday: 3 students, mean hours 2.00, mean marks 60.33"
+    },
+    {
+     "in": "4\nGopi day 3 64\nBindu hostel 3 64\nKavya day 5 60\nNaveen hostel 5 72",
+     "out": "day: 2 students, mean hours 4.00, mean marks 62.00\nhostel: 2 students, mean hours 4.00, mean marks 68.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hostel students spend 8 hours on average and score 77.33; day students 2.5 hours and 59. The groups differ on both."
+    },
+    {
+     "test": 1,
+     "why": "Only day students: one line."
+    },
+    {
+     "test": 2,
+     "why": "day comes first in the input, so its line comes first."
+    }
+   ],
+   "hints": {
+    "idea": "Group the rows by where the student lives, then take the means inside each group.",
+    "approach": "A dict from group to a list of (hours, marks) pairs. A dict keeps the order the groups first appeared.",
+    "outline": "groups.setdefault(group, []).append((h, m)); for group, rows in groups.items(): means; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line, split it and add (hours, marks) to groups[group] with setdefault.",
+     "Loop over groups.items() in first-seen order.",
+     "Print the count and the two means with :.2f."
+    ],
+    "why": "If one group is high on both columns, the overall r can come from the group, not from hours causing marks. Splitting by group is the first check."
+   },
+   "solution": {
+    "python": "n = int(input())\ngroups = {}\nfor _ in range(n):\n    name, group, h, m = input().split()\n    groups.setdefault(group, []).append((float(h), float(m)))\nfor group, rows in groups.items():\n    mh = sum(r[0] for r in rows) / len(rows)\n    mm = sum(r[1] for r in rows) / len(rows)\n    print(f\"{group}: {len(rows)} students, mean hours {mh:.2f}, mean marks {mm:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ngroups = {}\nfor _ in range(n):\n    name, group, h, m = input().split()\n    groups[group] = groups.get(group, 0) + 1\nfor group, count in groups.items():\n    print(f\"{group}: {count} students\")\n"
+   },
+   "mistake": {
+    "text": "Sorting the groups alphabetically.",
+    "why": "The task asks for the order they first appear. A dict already keeps that order; do not sort."
+   }
+  },
+  {
+   "id": "st-7-2-q5",
+   "display": "7.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the third variable",
+   "prompt": "Two columns can move together because a third one pushes both. The input is three lines, each a name and then its values, all in the same order: first the possible third variable Z, then A, then B. For example temperature, drinks and fevers. No line has all values the same.\nPrint three lines: A and B: r, Z and A: r, Z and B: r, with the names, r with exactly 3 decimals and the words in brackets, like drinks and fevers: 0.912 (strong positive). Words for the unrounded r: abs(r) >= 0.7 strong, >= 0.4 moderate, >= 0.1 weak (then positive or negative from the sign), below 0.1 no clear link. Then, if abs(r) of Z with A and of Z with B are both at least 0.7, print Likely third variable: and Z's name, else print Z's name, then does not explain the link.",
+   "tests": [
+    {
+     "in": "temperature 28 31 34 36 33 30\ndrinks 110 140 175 200 160 125\nfevers 3 5 8 10 7 4",
+     "out": "drinks and fevers: 0.998 (strong positive)\ntemperature and drinks: 0.996 (strong positive)\ntemperature and fevers: 0.993 (strong positive)\nLikely third variable: temperature"
+    },
+    {
+     "in": "rain 2 8 5 1 7 3\numbrellas 10 40 26 6 35 15\nlate 4 12 9 3 11 6",
+     "out": "umbrellas and late: 0.996 (strong positive)\nrain and umbrellas: 0.999 (strong positive)\nrain and late: 0.995 (strong positive)\nLikely third variable: rain"
+    },
+    {
+     "in": "exams 0 1 0 1 1 0 0\ntea 50 52 48 55 51 49 53\nlibrary 20 24 19 26 22 21 23",
+     "out": "tea and library: 0.943 (strong positive)\nexams and tea: 0.591 (moderate positive)\nexams and library: 0.721 (strong positive)\nexams does not explain the link"
+    },
+    {
+     "in": "fees 10 12 11 13\nbooks 5 9 7 8\nmarks 60 72 66 70",
+     "out": "books and marks: 0.996 (strong positive)\nfees and books: 0.832 (strong positive)\nfees and marks: 0.878 (strong positive)\nLikely third variable: fees"
+    },
+    {
+     "in": "festival 0 0 1 1 0 1 0 1\nsweets 40 42 90 85 38 95 45 88\nleaves 2 3 9 8 2 10 3 9",
+     "out": "sweets and leaves: 0.997 (strong positive)\nfestival and sweets: 0.992 (strong positive)\nfestival and leaves: 0.983 (strong positive)\nLikely third variable: festival"
+    },
+    {
+     "in": "hours 1 2 3 4 5 6\nsleep 8 7 7 6 6 5\nmarks 55 60 66 70 74 80",
+     "out": "sleep and marks: -0.968 (strong negative)\nhours and sleep: -0.968 (strong negative)\nhours and marks: 0.998 (strong positive)\nLikely third variable: hours"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Drinks and fevers: 0.998. But hot days sell more drinks (0.996 with temperature) and bring more fevers (0.993): temperature likely drives both."
+    },
+    {
+     "test": 1,
+     "why": "Rainy days bring more umbrellas and more late students. Rain is strongly linked with both, so it is the likely third variable."
+    },
+    {
+     "test": 2,
+     "why": "Tea and library visits move together (0.943), but exam days are only moderately linked with tea (0.591): exams do not explain it."
+    }
+   ],
+   "hints": {
+    "idea": "If Z is strongly linked with A and with B, the A-B link may only be Z showing through.",
+    "approach": "Read the three lines with one small function, work out the three r values, print them, then apply the 0.7 rule to the two links with Z.",
+    "outline": "z, a, b = read() x 3; rab, rza, rzb; print three lines; if abs(rza) >= 0.7 and abs(rzb) >= 0.7: Likely ..., else ... does not explain."
+   },
+   "tutorial": {
+    "steps": [
+     "Write read() that splits a line into a name and a list of floats.",
+     "Read Z, A and B in that order.",
+     "Work out r(A, B), r(Z, A) and r(Z, B).",
+     "Print each with the names, :.3f and the words.",
+     "Apply the rule and print the verdict."
+    ],
+    "why": "A third variable (a confounder) is the most common reason a correlation misleads. Checking a candidate like weather, season or exams is quick."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\ndef read():\n    parts = input().split()\n    return parts[0], [float(v) for v in parts[1:]]\n\n\nz, zs = read()\na, xs = read()\nb, ys = read()\nrab = statistics.correlation(xs, ys)\nrza = statistics.correlation(zs, xs)\nrzb = statistics.correlation(zs, ys)\nfor n1, n2, r in [(a, b, rab), (z, a, rza), (z, b, rzb)]:\n    print(f\"{n1} and {n2}: {r:.3f} ({words(r)})\")\nif abs(rza) >= 0.7 and abs(rzb) >= 0.7:\n    print(\"Likely third variable:\", z)\nelse:\n    print(z, \"does not explain the link\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nparts = input().split()\na, xs = parts[0], [float(v) for v in parts[1:]]\nparts = input().split()\nb, ys = parts[0], [float(v) for v in parts[1:]]\nprint(f\"{a} and {b}: {statistics.correlation(xs, ys):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Checking only r(A, B) and stopping when it is strong.",
+    "why": "A strong A-B link is where the question starts. You must also check how each of them moves with the candidate third variable."
+   }
+  },
+  {
+   "id": "st-7-2-q6",
+   "display": "7.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Inside each group",
+   "prompt": "A link across everyone can vanish inside each group. The first line is n. Each of the next n lines is a student's name, group, weekly library hours and test mark.\nPrint Overall r: with exactly 3 decimals. Then for each group in alphabetical order print the group name, a colon and r inside it with 3 decimals, like day: 0.215; if the group has fewer than 3 students, or its hours or marks are all the same, print day: not enough data. Last: if no group has an r, print Not enough data inside the groups. Else, if some group's r has the same sign as the overall r and abs(r) >= 0.4, print The link is still there inside a group. Else print The link mostly comes from the groups.",
+   "tests": [
+    {
+     "in": "6\nAsha hostel 8 76\nPriya hostel 9 74\nDivya hostel 7 77\nRavi day 2 60\nKiran day 3 58\nSuresh day 1 59",
+     "out": "Overall r: 0.932\nday: -0.500\nhostel: -0.982\nThe link mostly comes from the groups"
+    },
+    {
+     "in": "6\nAnil hostel 5 70\nMeena hostel 7 78\nRaju hostel 9 85\nLatha day 1 50\nGopi day 3 58\nBindu day 5 66",
+     "out": "Overall r: 0.993\nday: 1.000\nhostel: 0.999\nThe link is still there inside a group"
+    },
+    {
+     "in": "4\nSita day 2 55\nVamsi hostel 8 80\nRekha day 3 57\nArjun hostel 9 79",
+     "out": "Overall r: 0.988\nday: not enough data\nhostel: not enough data\nNot enough data inside the groups"
+    },
+    {
+     "in": "7\nUma pg 4 62\nTeja pg 6 64\nRani pg 5 70\nHari home 2 55\nJaya home 3 61\nMohan home 1 58\nKavya home 4 52",
+     "out": "Overall r: 0.551\nhome: -0.400\npg: 0.240\nThe link mostly comes from the groups"
+    },
+    {
+     "in": "6\nAmar hostel 6 70\nEsha hostel 6 75\nChitra hostel 6 72\nDeepa day 2 50\nNaveen day 4 60\nPavan day 6 70",
+     "out": "Overall r: 0.980\nday: 1.000\nhostel: not enough data\nThe link is still there inside a group"
+    },
+    {
+     "in": "5\nLalitha a 1 40\nVenu a 2 50\nSrinu b 3 60\nHema b 4 70\nKalyan b 5 80",
+     "out": "Overall r: 1.000\na: not enough data\nb: 1.000\nThe link is still there inside a group"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Overall r is 0.932, but inside the groups it even goes the other way: day -0.500, hostel -0.982. The link mostly comes from the groups."
+    },
+    {
+     "test": 1,
+     "why": "Inside both groups more hours still go with higher marks (r near 1): the link is still there inside a group."
+    },
+    {
+     "test": 2,
+     "why": "Each group has only 2 students: not enough data inside the groups."
+    }
+   ],
+   "hints": {
+    "idea": "Work out r for everyone, then again for each group on its own.",
+    "approach": "Keep rows as (group, hours, marks). For each group in sorted order, pick its rows with a list comprehension and check the data rule before r.",
+    "outline": "overall r; for group in sorted(set(...)): hs, ms; too few or constant: not enough data; else r, keep it; verdict: none kept, any same sign with abs >= 0.4, else."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows as (group, hours, marks).",
+     "Print the overall r.",
+     "For each group in sorted order, collect its hours and marks.",
+     "Fewer than 3 or all the same: print not enough data. Else print r and keep it.",
+     "Print the verdict: no kept r; some r with the same sign as the overall r (r x overall > 0) and abs(r) >= 0.4; or else."
+    ],
+    "why": "Hostel students may both study in the library more and score higher because of something about hostel life. If the link disappears inside each group, the group was doing the work."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, group, h, m = input().split()\n    rows.append((group, float(h), float(m)))\noverall = statistics.correlation([r[1] for r in rows], [r[2] for r in rows])\nprint(f\"Overall r: {overall:.3f}\")\ninside = []\nfor group in sorted(set(r[0] for r in rows)):\n    hs = [r[1] for r in rows if r[0] == group]\n    ms = [r[2] for r in rows if r[0] == group]\n    if len(hs) < 3 or len(set(hs)) == 1 or len(set(ms)) == 1:\n        print(f\"{group}: not enough data\")\n        continue\n    r = statistics.correlation(hs, ms)\n    inside.append(r)\n    print(f\"{group}: {r:.3f}\")\nif not inside:\n    print(\"Not enough data inside the groups\")\nelif any(r * overall > 0 and abs(r) >= 0.4 for r in inside):\n    print(\"The link is still there inside a group\")\nelse:\n    print(\"The link mostly comes from the groups\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, group, h, m = input().split()\n    rows.append((group, float(h), float(m)))\nprint(f\"Overall r: {statistics.correlation([r[1] for r in rows], [r[2] for r in rows]):.3f}\")\nprint(\"The link is still there inside a group\")\n"
+   },
+   "mistake": {
+    "text": "Calling statistics.correlation on a group with one student, or where everyone has the same hours.",
+    "why": "correlation() needs at least 2 points and raises an error if a list never changes. Check the group's data first."
+   }
+  },
+  {
+   "id": "st-7-2-q7",
+   "display": "7.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which comes first?",
+   "prompt": "A cause comes before its effect. If A drives B, this week's A should match next week's B. The first line is two names A and B. The next two lines are A's and B's weekly values, in the same order (at least 4 weeks; no shifted list is all the same).\nPrint Same week: and r of A and B. Print A leads: and r of A for weeks 1 to n-1 with B for weeks 2 to n. Print B leads: and r of B for weeks 1 to n-1 with A for weeks 2 to n. Every r with exactly 3 decimals. Then print Leader: and the name whose leading r has the bigger abs(r), or Leader: unclear if the two abs(r), rounded to 3 decimals, are equal.",
+   "tests": [
+    {
+     "in": "offers footfall\n2 5 3 6 4 7\n300 320 410 340 450 380",
+     "out": "Same week: 0.056\noffers leads: 0.995\nfootfall leads: 0.822\nLeader: offers"
+    },
+    {
+     "in": "rain late\n1 4 2 7 3 5 9 2\n2 7 3 12 5 8 15 3",
+     "out": "Same week: 0.998\nrain leads: -0.400\nlate leads: -0.425\nLeader: late"
+    },
+    {
+     "in": "practice score\n1 3 2 5 4\n50 55 65 60 75",
+     "out": "Same week: 0.493\npractice leads: 1.000\nscore leads: 0.800\nLeader: practice"
+    },
+    {
+     "in": "posters signups\n4 8 2 6 9 3 7 5\n20 22 40 12 30 44 16 35",
+     "out": "Same week: -0.538\nposters leads: 0.999\nsignups leads: -0.115\nLeader: posters"
+    },
+    {
+     "in": "tests stress\n1 2 3 4\n1 2 3 4",
+     "out": "Same week: 1.000\ntests leads: 1.000\nstress leads: 1.000\nLeader: unclear"
+    },
+    {
+     "in": "fees visits\n10 14 11 16 12 15 13\n70 60 85 55 80 62 75",
+     "out": "Same week: -0.772\nfees leads: 0.856\nvisits leads: 0.937\nLeader: visits"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Canteen offers match next week's footfall (0.995) much better than the same week's (0.056), and better than footfall leading offers (0.822): offers lead."
+    },
+    {
+     "test": 1,
+     "why": "Rain and late students move in the same week (0.998). Shifted by a week, both r values are near -0.4: timing gives no real clue here, and the rule just names the bigger one."
+    },
+    {
+     "test": 2,
+     "why": "Practice this week matches next week's score perfectly (1.000), better than the other way (0.800): practice leads."
+    }
+   ],
+   "hints": {
+    "idea": "Shift one list by one week and correlate again; do it both ways.",
+    "approach": "Slices do the shifting: xs[:-1] drops the last week, ys[1:] drops the first, so week k of A meets week k + 1 of B.",
+    "outline": "same = r(xs, ys); a_leads = r(xs[:-1], ys[1:]); b_leads = r(ys[:-1], xs[1:]); compare rounded abs values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names and both lists.",
+     "same = statistics.correlation(xs, ys).",
+     "a_leads uses xs[:-1] and ys[1:]; b_leads uses ys[:-1] and xs[1:].",
+     "Print the three r values with :.3f.",
+     "Compare round(abs(...), 3) of the two leading r values to pick the leader or unclear."
+    ],
+    "why": "Reverse cause is a classic trap: maybe B drives A. Timing is one clue an analyst can check in data; it still does not prove cause."
+   },
+   "solution": {
+    "python": "import statistics\n\na, b = input().split()\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nsame = statistics.correlation(xs, ys)\na_leads = statistics.correlation(xs[:-1], ys[1:])\nb_leads = statistics.correlation(ys[:-1], xs[1:])\nprint(f\"Same week: {same:.3f}\")\nprint(f\"{a} leads: {a_leads:.3f}\")\nprint(f\"{b} leads: {b_leads:.3f}\")\nif round(abs(a_leads), 3) == round(abs(b_leads), 3):\n    print(\"Leader: unclear\")\nelif abs(a_leads) > abs(b_leads):\n    print(\"Leader:\", a)\nelse:\n    print(\"Leader:\", b)\n"
+   },
+   "starter": {
+    "python": "import statistics\n\na, b = input().split()\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nprint(f\"Same week: {statistics.correlation(xs, ys):.3f}\")\nprint(\"Leader:\", a)\n"
+   },
+   "mistake": {
+    "text": "Shifting both lists the same way (xs[1:] with ys[1:]).",
+    "why": "That is still the same week, minus one week. To test who leads, one list must start a week later than the other."
+   }
+  },
+  {
+   "id": "st-7-2-q8",
+   "display": "7.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Changes, not levels",
+   "prompt": "To remove a shared trend, correlate the year-to-year changes instead of the values. The input is two lines: the yearly values of two things over the same years (at least 3 years; neither line nor its changes are all the same).\nPrint Levels r: and r of the values. Work out the changes: each year's value minus the year before (one fewer than the values). Print Changes r: and r of the changes. Both with exactly 3 decimals. Then, if abs(levels r) >= 0.7 and abs(changes r) < 0.4, print Shared trend: the link fades once the trend is removed. Otherwise print The link is still there in the changes.",
+   "tests": [
+    {
+     "in": "100 112 118 133 140 155\n20 22 26 29 31 35",
+     "out": "Levels r: 0.991\nChanges r: 0.116\nShared trend: the link fades once the trend is removed"
+    },
+    {
+     "in": "50 60 55 70 65\n30 36 33 42 39",
+     "out": "Levels r: 1.000\nChanges r: 1.000\nThe link is still there in the changes"
+    },
+    {
+     "in": "10 12 15 19 22 27 30\n200 206 209 216 220 226 231",
+     "out": "Levels r: 0.995\nChanges r: 0.351\nShared trend: the link fades once the trend is removed"
+    },
+    {
+     "in": "5 9 8\n7 6 10",
+     "out": "Levels r: 0.038\nChanges r: -1.000\nThe link is still there in the changes"
+    },
+    {
+     "in": "300 310 330 335 360 370 395 400\n12 15 16 18 21 22 25 27",
+     "out": "Levels r: 0.991\nChanges r: 0.328\nShared trend: the link fades once the trend is removed"
+    },
+    {
+     "in": "40 35 45 38 50\n60 66 52 70 50",
+     "out": "Levels r: -0.909\nChanges r: -0.978\nThe link is still there in the changes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both grow every year, levels r 0.991. But the yearly changes barely match (r 0.116): a shared trend, not a real link."
+    },
+    {
+     "test": 1,
+     "why": "When one goes up the other goes up the same year: changes r 1.000, so the link is real in the changes."
+    },
+    {
+     "test": 2,
+     "why": "Two growing lines again: levels r 0.995, changes r 0.351, below 0.4. The link fades."
+    }
+   ],
+   "hints": {
+    "idea": "A trend makes both lists rise; the changes show whether they rise in the same years.",
+    "approach": "Build the change lists with a comprehension over k from 1. Correlate values and changes, then apply the rule.",
+    "outline": "da = [a[k] - a[k - 1] ...]; db the same; levels = r(a, b); changes = r(da, db); print; rule."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines.",
+     "da and db: each value minus the one before it.",
+     "levels = statistics.correlation(a, b); changes = statistics.correlation(da, db).",
+     "Print both with :.3f.",
+     "Apply the rule: big levels r and small changes r means a shared trend."
+    ],
+    "why": "Analysts working with monthly or yearly data use differences all the time. A link that survives in the changes is much more believable."
+   },
+   "solution": {
+    "python": "import statistics\n\na = [float(v) for v in input().split()]\nb = [float(v) for v in input().split()]\nda = [a[k] - a[k - 1] for k in range(1, len(a))]\ndb = [b[k] - b[k - 1] for k in range(1, len(b))]\nlevels = statistics.correlation(a, b)\nchanges = statistics.correlation(da, db)\nprint(f\"Levels r: {levels:.3f}\")\nprint(f\"Changes r: {changes:.3f}\")\nif abs(levels) >= 0.7 and abs(changes) < 0.4:\n    print(\"Shared trend: the link fades once the trend is removed\")\nelse:\n    print(\"The link is still there in the changes\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\na = [float(v) for v in input().split()]\nb = [float(v) for v in input().split()]\nprint(f\"Levels r: {statistics.correlation(a, b):.3f}\")\nprint(f\"Changes r: {statistics.correlation(a, b):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out the changes as a[k] - a[k + 1].",
+    "why": "That is last year minus this year: every change gets the wrong sign. Use this year minus last year, starting from k = 1."
+   }
+  },
+  {
+   "id": "st-7-2-q9",
+   "display": "7.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Search enough and you will find one",
+   "prompt": "Test enough pairs of columns and some will look strongly linked by pure coincidence. The first line is m. Each of the next m lines is a column: a name and its values (every line has the same count; none all the same).\nTest every pair of columns once: the first with the second, the first with the third, and so on, then the second with the third, and so on. For each pair with abs(r) >= 0.7, print a line like snacks & rain: 0.812 (r with exactly 3 decimals). Then print Pairs tested: and the count, Strong pairs: and how many were printed, and Share: and strong pairs divided by pairs tested with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "4\nsnacks 5 9 2 7 4\nrain 3 8 1 9 5\nbuses 6 2 7 4 3\nmarks 60 52 70 58 61",
+     "out": "snacks & rain: 0.874\nsnacks & buses: -0.750\nsnacks & marks: -0.960\nrain & buses: -0.807\nrain & marks: -0.830\nbuses & marks: 0.828\nPairs tested: 6\nStrong pairs: 6\nShare: 1.00"
+    },
+    {
+     "in": "3\ntea 1 2 3 4 5 6\ncoffee 6 5 4 3 2 1\nwifi 4 1 6 2 5 3",
+     "out": "tea & coffee: -1.000\nPairs tested: 3\nStrong pairs: 1\nShare: 0.33"
+    },
+    {
+     "in": "5\na 4 7 1 8 3\nb 2 9 5 1 6\nc 7 3 8 2 6\nd 5 5 9 1 2\ne 1 6 3 7 4",
+     "out": "a & c: -0.959\na & e: 0.741\nc & e: -0.898\nPairs tested: 10\nStrong pairs: 3\nShare: 0.30"
+    },
+    {
+     "in": "2\nfans 3 6 4 8\nsales 10 9 12 7",
+     "out": "fans & sales: -0.830\nPairs tested: 1\nStrong pairs: 1\nShare: 1.00"
+    },
+    {
+     "in": "6\nmon 12 15 11 18 14 16\ntue 30 28 35 25 31 27\nwed 7 9 6 10 8 9\nthu 50 44 55 41 48 46\nfri 2 6 5 1 3 4\nsat 20 22 19 25 21 23",
+     "out": "mon & tue: -0.922\nmon & wed: 0.982\nmon & thu: -0.946\nmon & sat: 0.992\ntue & wed: -0.944\ntue & thu: 0.951\ntue & sat: -0.934\nwed & thu: -0.983\nwed & sat: 0.964\nthu & sat: -0.935\nPairs tested: 15\nStrong pairs: 10\nShare: 0.67"
+    },
+    {
+     "in": "4\nx1 2 4 6 8 10 12 14\nx2 9 3 7 1 8 5 2\nx3 6 6 2 9 1 5 8\nx4 3 8 5 1 9 4 7",
+     "out": "x2 & x3: -0.751\nPairs tested: 6\nStrong pairs: 1\nShare: 0.17"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 columns of only 5 values give 6 pairs, and all 6 pass 0.7. With so few values, strong links are easy to get by chance."
+    },
+    {
+     "test": 1,
+     "why": "3 pairs: tea and coffee are a perfect falling line, -1.000. wifi is strong with neither, so 1 of 3 pairs."
+    },
+    {
+     "test": 2,
+     "why": "5 columns give 10 pairs; 3 of them pass 0.7 even though the numbers were made up at random: share 0.30."
+    }
+   ],
+   "hints": {
+    "idea": "Two loops over the columns, with j starting after i, test every pair exactly once.",
+    "approach": "Keep the columns as (name, values). Count every pair tested, and count and print the strong ones as you go.",
+    "outline": "for i in range(m): for j in range(i + 1, m): tested += 1; r; if abs(r) >= 0.7: strong += 1, print. Then the three totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read m columns as (name, values).",
+     "Loop i over all columns and j from i + 1, so no pair is tested twice.",
+     "Work out r; if abs(r) >= 0.7, print the pair and add to strong.",
+     "Count every pair in tested.",
+     "Print Pairs tested, Strong pairs and Share with :.2f."
+    ],
+    "why": "With m columns there are m x (m - 1) / 2 pairs. Search 50 columns and you test 1225 pairs: some strong links are certain to be coincidence. This is the same trap as running many tests with p < 0.05 (6.2)."
+   },
+   "solution": {
+    "python": "import statistics\n\nm = int(input())\ncols = []\nfor _ in range(m):\n    parts = input().split()\n    cols.append((parts[0], [float(v) for v in parts[1:]]))\ntested = strong = 0\nfor i in range(m):\n    for j in range(i + 1, m):\n        tested += 1\n        r = statistics.correlation(cols[i][1], cols[j][1])\n        if abs(r) >= 0.7:\n            strong += 1\n            print(f\"{cols[i][0]} & {cols[j][0]}: {r:.3f}\")\nprint(\"Pairs tested:\", tested)\nprint(\"Strong pairs:\", strong)\nprint(f\"Share: {strong / tested:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nm = int(input())\ncols = []\nfor _ in range(m):\n    parts = input().split()\n    cols.append((parts[0], [float(v) for v in parts[1:]]))\nr = statistics.correlation(cols[0][1], cols[1][1])\nprint(f\"{cols[0][0]} & {cols[1][0]}: {r:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Looping j from 0, so every pair is tested twice and each column with itself.",
+    "why": "A column with itself always has r = 1, and A & B is the same as B & A. Start j at i + 1."
+   }
+  },
+  {
+   "id": "st-7-2-q10",
+   "display": "7.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Remove the third variable",
+   "prompt": "The partial correlation of A and B given Z is the link left after removing Z: (rAB - rAZ x rBZ) / sqrt((1 - rAZ squared) x (1 - rBZ squared)). The input is three lines, each a name and its values in the same order: Z, then A, then B (none all the same; abs(rAZ) and abs(rBZ) are never 1).\nPrint r AB:, r AZ:, r BZ: and Partial r: with exactly 3 decimals each. Then if abs(rAB) >= 0.7 and abs(partial) < 0.4, print Most of the link comes from and Z's name. Else if abs(rAB) >= 0.7, print A link remains after removing and Z's name. Else print No strong link to explain.",
+   "tests": [
+    {
+     "in": "temperature 28 31 34 36 33 30 29 35\ndrinks 110 138 176 199 160 128 118 186\nfevers 3 5 8 10 8 4 4 9",
+     "out": "r AB: 0.985\nr AZ: 0.998\nr BZ: 0.987\nPartial r: 0.026\nMost of the link comes from temperature"
+    },
+    {
+     "in": "family 1 2 3 4 5 6\nhours 3 7 4 9 6 10\nmarks 55 70 62 80 72 88",
+     "out": "r AB: 0.978\nr AZ: 0.722\nr BZ: 0.848\nPartial r: 0.999\nA link remains after removing family"
+    },
+    {
+     "in": "exams 0 1 0 1 0 1 0\nsnacks 40 42 41 39 43 40 42\nsleep 7 6 8 5 7 6 8",
+     "out": "r AB: 0.530\nr AZ: -0.441\nr BZ: -0.881\nPartial r: 0.332\nNo strong link to explain"
+    },
+    {
+     "in": "season 1 2 3 1 2 3 1 2 3\nsales 20 30 41 22 29 40 19 31 42\nrepairs 5 7 10 6 7 9 5 8 11",
+     "out": "r AB: 0.976\nr AZ: 0.993\nr BZ: 0.950\nPartial r: 0.877\nA link remains after removing season"
+    },
+    {
+     "in": "age 18 19 20 21 22 23\npractice 2 5 3 6 4 7\nscore 50 62 58 70 64 77",
+     "out": "r AB: 0.964\nr AZ: 0.714\nr BZ: 0.872\nPartial r: 0.995\nA link remains after removing age"
+    },
+    {
+     "in": "rain 1 3 2 5 4 6 2\nlate 4 9 6 14 11 16 5\nabsent 2 4 3 7 5 8 3",
+     "out": "r AB: 0.989\nr AZ: 0.993\nr BZ: 0.993\nPartial r: 0.193\nMost of the link comes from rain"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Drinks and fevers: r AB 0.985. Both follow temperature closely; once temperature is removed, the partial r is only 0.026: the heat explains the link."
+    },
+    {
+     "test": 1,
+     "why": "Hours and marks stay linked even after removing family income: r AB 0.978 and partial r 0.999."
+    },
+    {
+     "test": 2,
+     "why": "Snacks and sleep have only a moderate link to start with (r AB 0.530): no strong link to explain."
+    }
+   ],
+   "hints": {
+    "idea": "The partial r asks: if everyone had the same Z, how would A and B move together?",
+    "approach": "Work out the three plain r values first, then put them into the formula. math.sqrt does the square root.",
+    "outline": "rab, raz, rbz from statistics.correlation; partial = (rab - raz * rbz) / math.sqrt((1 - raz ** 2) * (1 - rbz ** 2)); print; three-way rule."
+   },
+   "tutorial": {
+    "steps": [
+     "Read Z, A and B with a small read() function.",
+     "rab = r(A, B), raz = r(A, Z), rbz = r(B, Z).",
+     "partial = (rab - raz * rbz) / math.sqrt((1 - raz ** 2) * (1 - rbz ** 2)).",
+     "Print the four values with :.3f.",
+     "Apply the rule in order: fades, remains, or no strong link."
+    ],
+    "why": "Analysts control for a variable they suspect is a confounder. The partial correlation does this for one Z."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\n\ndef read():\n    parts = input().split()\n    return parts[0], [float(v) for v in parts[1:]]\n\n\nz, zs = read()\na, xs = read()\nb, ys = read()\nrab = statistics.correlation(xs, ys)\nraz = statistics.correlation(xs, zs)\nrbz = statistics.correlation(ys, zs)\npartial = (rab - raz * rbz) / math.sqrt((1 - raz ** 2) * (1 - rbz ** 2))\nprint(f\"r AB: {rab:.3f}\")\nprint(f\"r AZ: {raz:.3f}\")\nprint(f\"r BZ: {rbz:.3f}\")\nprint(f\"Partial r: {partial:.3f}\")\nif abs(rab) >= 0.7 and abs(partial) < 0.4:\n    print(\"Most of the link comes from\", z)\nelif abs(rab) >= 0.7:\n    print(\"A link remains after removing\", z)\nelse:\n    print(\"No strong link to explain\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nz = input().split()\na = input().split()\nb = input().split()\nxs = [float(v) for v in a[1:]]\nys = [float(v) for v in b[1:]]\nrab = statistics.correlation(xs, ys)\nprint(f\"r AB: {rab:.3f}\")\nprint(f\"Partial r: {rab:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking rAB - rAZ x rBZ and forgetting to divide.",
+    "why": "The difference alone is not on the -1 to 1 scale. Dividing by the square root rescales it so you can use the same strength words."
+   }
+  },
+  {
+   "id": "st-7-2-q11",
+   "display": "Assignment 7.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Check the library claim",
+   "prompt": "A poster says: the library makes you score higher. Check the data. It joins means (1.1), r (7.1) and groups as a third variable (7.2). The first line is n. Each next line is a name, hostel or day, library hours and mark.\nPrint Overall r: with 3 decimals and the words in brackets. Words for the unrounded r: abs(r) >= 0.7 strong, >= 0.4 moderate, >= 0.1 weak (then positive or negative from the sign), below 0.1 no clear link. Then for hostel and then day print like hostel: 4 students, mean hours 7.25, mean marks 76.50, r 0.120 (2 decimals for means, 3 for r); use r not enough data if the group has fewer than 3 students or its hours or marks are all the same, and hostel: 0 students if none. Last, Verdict: weak overall link if abs(overall r) < 0.7; else not enough data in the groups if no group has an r; else the link holds inside the groups, but only an experiment can show cause if some group's r has the same sign as the overall r and abs(r) >= 0.4; else the link may come from where students live.",
+   "tests": [
+    {
+     "in": "7\nAsha hostel 8 76\nPriya hostel 9 74\nDivya hostel 7 77\nSuma hostel 8 75\nRavi day 2 60\nKiran day 3 58\nSuresh day 1 59",
+     "out": "Overall r: 0.939 (strong positive)\nhostel: 4 students, mean hours 8.00, mean marks 75.50, r -0.949\nday: 3 students, mean hours 2.00, mean marks 59.00, r -0.500\nVerdict: the link may come from where students live"
+    },
+    {
+     "in": "6\nAnil hostel 5 70\nMeena hostel 7 78\nRaju hostel 9 85\nLatha day 1 50\nGopi day 3 58\nBindu day 5 66",
+     "out": "Overall r: 0.993 (strong positive)\nhostel: 3 students, mean hours 7.00, mean marks 77.67, r 0.999\nday: 3 students, mean hours 3.00, mean marks 58.00, r 1.000\nVerdict: the link holds inside the groups, but only an experiment can show cause"
+    },
+    {
+     "in": "5\nSita day 2 55\nVamsi day 6 52\nRekha day 4 60\nArjun day 3 50\nUma day 5 58",
+     "out": "Overall r: 0.077 (no clear link)\nhostel: 0 students\nday: 5 students, mean hours 4.00, mean marks 55.00, r 0.077\nVerdict: weak overall link"
+    },
+    {
+     "in": "4\nTeja hostel 6 70\nRani hostel 8 76\nHari day 1 55\nJaya day 3 58",
+     "out": "Overall r: 0.990 (strong positive)\nhostel: 2 students, mean hours 7.00, mean marks 73.00, r not enough data\nday: 2 students, mean hours 2.00, mean marks 56.50, r not enough data\nVerdict: not enough data in the groups"
+    },
+    {
+     "in": "8\nMohan hostel 6 72\nKavya hostel 6 75\nNaveen hostel 6 70\nPavan day 2 52\nBala day 3 56\nEsha day 4 60\nAmar day 5 63\nGita day 2 54",
+     "out": "Overall r: 0.966 (strong positive)\nhostel: 3 students, mean hours 6.00, mean marks 72.33, r not enough data\nday: 5 students, mean hours 3.20, mean marks 57.00, r 0.986\nVerdict: the link holds inside the groups, but only an experiment can show cause"
+    },
+    {
+     "in": "6\nLalitha hostel 9 70\nVenu hostel 7 74\nSrinu hostel 8 72\nHema day 3 60\nKalyan day 1 64\nRoja day 2 62",
+     "out": "Overall r: 0.836 (strong positive)\nhostel: 3 students, mean hours 8.00, mean marks 72.00, r -1.000\nday: 3 students, mean hours 2.00, mean marks 62.00, r -1.000\nVerdict: the link may come from where students live"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Overall r is 0.939, but inside each group more library hours go with slightly lower marks (hostel -0.949, day -0.500): the link may come from where students live."
+    },
+    {
+     "test": 1,
+     "why": "Inside both groups more hours still go with higher marks. The link holds, yet only an experiment (like an A/B test) could show the library causes it."
+    },
+    {
+     "test": 2,
+     "why": "Only day students, and r overall is weak: weak overall link. The hostel line shows 0 students."
+    }
+   ],
+   "hints": {
+    "idea": "First the overall r, then the same question inside each group, then a verdict that follows fixed rules in order.",
+    "approach": "Keep rows as (where, hours, marks). Loop over [\"hostel\", \"day\"] in that order; build the start of each line, then add r or not enough data.",
+    "outline": "overall r and words; for where in hostel, day: hs, ms; 0 students; means; r or not enough data; verdict rules in the order given."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows and print the overall r with its words.",
+     "For hostel then day, collect that group's hours and marks.",
+     "No rows: print 0 students. Else print the count and the two means, then r or not enough data.",
+     "Keep each group's r in a list.",
+     "Apply the verdict rules in the order of the task and print Verdict."
+    ],
+    "why": "This is how an analyst answers a causal claim: measure the link, look for a third variable, and say clearly what the data can and cannot show."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, where, h, m = input().split()\n    rows.append((where, float(h), float(m)))\noverall = statistics.correlation([r[1] for r in rows], [r[2] for r in rows])\nprint(f\"Overall r: {overall:.3f} ({words(overall)})\")\ninside = []\nfor where in [\"hostel\", \"day\"]:\n    hs = [r[1] for r in rows if r[0] == where]\n    ms = [r[2] for r in rows if r[0] == where]\n    if not hs:\n        print(f\"{where}: 0 students\")\n        continue\n    line = f\"{where}: {len(hs)} students, mean hours {statistics.mean(hs):.2f}, mean marks {statistics.mean(ms):.2f}, r \"\n    if len(hs) < 3 or len(set(hs)) == 1 or len(set(ms)) == 1:\n        print(line + \"not enough data\")\n    else:\n        r = statistics.correlation(hs, ms)\n        inside.append(r)\n        print(line + f\"{r:.3f}\")\nif abs(overall) < 0.7:\n    verdict = \"weak overall link\"\nelif not inside:\n    verdict = \"not enough data in the groups\"\nelif any(r * overall > 0 and abs(r) >= 0.4 for r in inside):\n    verdict = \"the link holds inside the groups, but only an experiment can show cause\"\nelse:\n    verdict = \"the link may come from where students live\"\nprint(\"Verdict:\", verdict)\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, where, h, m = input().split()\n    rows.append((where, float(h), float(m)))\noverall = statistics.correlation([r[1] for r in rows], [r[2] for r in rows])\nprint(f\"Overall r: {overall:.3f}\")\nprint(\"Verdict: the library makes you score higher\")\n"
+   },
+   "mistake": {
+    "text": "Printing the verdict the library makes you score higher because the overall r is strong.",
+    "why": "Hostel life could push both library hours and marks up. Observational data can only say the link holds inside groups; cause needs an experiment."
+   }
+  }
+ ]
+}

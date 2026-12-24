@@ -1,0 +1,409 @@
+{
+ "id": "st-7-3",
+ "course": "st",
+ "chapter": 7,
+ "n": 3,
+ "title": "Simple linear regression",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student fits the best straight line with the formula and statistics.linear_regression, predicts with it, reads residuals and R squared, and refuses to extrapolate.",
+ "words": [
+  {
+   "te": "సరళ రేఖా తిరోగమనం",
+   "en": "simple linear regression",
+   "meaning": "Fitting one straight line y = intercept + slope x x to predict y from x."
+  },
+  {
+   "te": "వాలు",
+   "en": "slope",
+   "meaning": "How much y changes, on average, for one more unit of x."
+  },
+  {
+   "te": "అంతర ఖండం",
+   "en": "intercept",
+   "meaning": "Where the line is when x is 0: the starting value of the line."
+  },
+  {
+   "te": "శేషం",
+   "en": "residual",
+   "meaning": "Actual minus predicted: how far a point is above or below the line."
+  },
+  {
+   "te": "పరిధి దాటి అంచనా",
+   "en": "extrapolation",
+   "meaning": "Predicting for an x outside the range of the data; not to be trusted."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A line through the points",
+   "text": "Five students noted study hours and marks. The marks climb with the hours, but not exactly in a line. Asha tries a line by eye: marks = 40 + 6 x hours. For each student, the line gives a predicted mark. The gap, actual minus predicted, is the residual.",
+   "program": true,
+   "prompt": [
+    "hours = [1, 2, 3, 4, 5]",
+    "marks = [45, 53, 56, 65, 70]",
+    "for h, m in zip(hours, marks):",
+    "    pred = 40 + 6 * h",
+    "    print(h, m, pred, m - pred)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "1 45 46 -1",
+    "2 53 52 1",
+    "3 56 58 -2",
+    "4 65 64 1",
+    "5 70 70 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "for h, m in zip(hours, marks):",
+        "    pred = 40 + 6 * h",
+        "    print(h, m, pred, m - pred)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 45 46 -1",
+        "2 53 52 1",
+        "3 56 58 -2",
+        "4 65 64 1",
+        "5 70 70 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The best slope and intercept",
+   "text": "The best line has the smallest sum of squared residuals. Its slope is Sxy / Sxx, using the same products of deviations as r. The intercept, intercept = my - slope x mx, makes the line pass through the mean point. The slope is marks per extra hour.",
+   "program": true,
+   "prompt": [
+    "hours = [1, 2, 3, 4, 5]",
+    "marks = [45, 53, 56, 65, 70]",
+    "mx = sum(hours) / 5",
+    "my = sum(marks) / 5",
+    "sxy = sum((x - mx) * (y - my) for x, y in zip(hours, marks))",
+    "sxx = sum((x - mx) ** 2 for x in hours)",
+    "slope = sxy / sxx",
+    "intercept = my - slope * mx",
+    "print(\"slope:\", round(slope, 2))",
+    "print(\"intercept:\", round(intercept, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "slope: 6.2",
+    "intercept: 39.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "mx = sum(hours) / 5",
+        "my = sum(marks) / 5",
+        "sxy = sum((x - mx) * (y - my) for x, y in zip(hours, marks))",
+        "sxx = sum((x - mx) ** 2 for x in hours)",
+        "slope = sxy / sxx",
+        "intercept = my - slope * mx",
+        "print(\"slope:\", round(slope, 2))",
+        "print(\"intercept:\", round(intercept, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "slope: 6.2",
+        "intercept: 39.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "statistics.linear_regression",
+   "text": "Python's statistics module finds the same line: linear_regression(x, y) returns the slope and then the intercept. Using it to predict Ravi's mark at 3.5 hours is one multiplication and one addition.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "hours = [1, 2, 3, 4, 5]",
+    "marks = [45, 53, 56, 65, 70]",
+    "slope, intercept = statistics.linear_regression(hours, marks)",
+    "print(round(slope, 2), round(intercept, 2))",
+    "print(\"3.5 hours:\", round(intercept + slope * 3.5, 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "6.2 39.2",
+    "3.5 hours: 60.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "slope, intercept = statistics.linear_regression(hours, marks)",
+        "print(round(slope, 2), round(intercept, 2))",
+        "print(\"3.5 hours:\", round(intercept + slope * 3.5, 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6.2 39.2",
+        "3.5 hours: 60.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The residuals of the best line",
+   "text": "Work out every residual of the best line and add them up. Read the code and guess the total.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "hours = [1, 2, 3, 4, 5]",
+    "marks = [45, 53, 56, 65, 70]",
+    "slope, intercept = statistics.linear_regression(hours, marks)",
+    "res = [m - (intercept + slope * h) for h, m in zip(hours, marks)]",
+    "print([round(e, 2) for e in res])",
+    "print(\"total is 0:\", abs(sum(res)) < 1e-9)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "[-0.4, 1.4, -1.8, 1.0, -0.2]",
+    "total is 0: True"
+   ],
+   "guess": {
+    "question": "What do the residuals of the best line add up to?",
+    "options": [
+     "0: the points above and below the line balance out",
+     "A big positive number",
+     "The slope"
+    ],
+    "answer": 0,
+    "explain": "The best line passes through the mean point, so the residuals above it and below it cancel exactly. That is why we square them to measure the fit."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "slope, intercept = statistics.linear_regression(hours, marks)",
+        "res = [m - (intercept + slope * h) for h, m in zip(hours, marks)]",
+        "print([round(e, 2) for e in res])",
+        "print(\"total is 0:\", abs(sum(res)) < 1e-9)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "slope, intercept = statistics.linear_regression(hours, marks)",
+        "res = [m - (intercept + slope * h) for h, m in zip(hours, marks)]",
+        "print([round(e, 2) for e in res])",
+        "print(\"total is 0:\", abs(sum(res)) < 1e-9)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[-0.4, 1.4, -1.8, 1.0, -0.2]",
+        "total is 0: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: predicting far outside the data",
+   "text": "Kiran uses the same line for a student who studies 20 hours. The line says 163 marks, out of 100. The data only went from 1 to 5 hours; outside that range nobody knows if the line still holds. Predicting outside the data is extrapolation: do not trust it.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "hours = [1, 2, 3, 4, 5]",
+    "marks = [45, 53, 56, 65, 70]",
+    "slope, intercept = statistics.linear_regression(hours, marks)",
+    "print(\"20 hours:\", round(intercept + slope * 20, 2))",
+    "print(\"data range:\", min(hours), \"to\", max(hours))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "20 hours: 163.2",
+    "data range: 1 to 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "slope, intercept = statistics.linear_regression(hours, marks)",
+        "print(\"20 hours:\", round(intercept + slope * 20, 2))",
+        "print(\"data range:\", min(hours), \"to\", max(hours))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "20 hours: 163.2",
+        "data range: 1 to 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Simple linear regression",
+   "text": "This is simple linear regression: one x, one y, one straight line y = intercept + slope x x. The slope is the change in y for one more x; residuals are actual minus predicted; R squared = 1 - SSE / SST (SSE adds the squared residuals, SST the squared distances of y from its mean) is the share of the spread the line explains, and equals r squared. Predict only inside the data.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "hours = [1, 2, 3, 4, 5]",
+    "marks = [45, 53, 56, 65, 70]",
+    "slope, intercept = statistics.linear_regression(hours, marks)",
+    "sse = sum((m - (intercept + slope * h)) ** 2 for h, m in zip(hours, marks))",
+    "sst = sum((m - statistics.mean(marks)) ** 2 for m in marks)",
+    "print(\"R squared:\", round(1 - sse / sst, 3))",
+    "print(\"r squared:\", round(statistics.correlation(hours, marks) ** 2, 3))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "R squared: 0.984",
+    "r squared: 0.984"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "hours = [1, 2, 3, 4, 5]",
+        "marks = [45, 53, 56, 65, 70]",
+        "slope, intercept = statistics.linear_regression(hours, marks)",
+        "sse = sum((m - (intercept + slope * h)) ** 2 for h, m in zip(hours, marks))",
+        "sst = sum((m - statistics.mean(marks)) ** 2 for m in marks)",
+        "print(\"R squared:\", round(1 - sse / sst, 3))",
+        "print(\"r squared:\", round(statistics.correlation(hours, marks) ** 2, 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "R squared: 0.984",
+        "r squared: 0.984"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The line: predicted y = intercept + slope x x.",
+  "slope = Sxy / Sxx and intercept = mean y - slope x mean x; the line goes through the mean point.",
+  "statistics.linear_regression(x, y) returns (slope, intercept), x first.",
+  "Residual = actual - predicted; the best line has the smallest sum of squared residuals, and its residuals add to 0.",
+  "R squared = 1 - SSE / SST = r squared; predict only inside the range of x in the data."
+ ],
+ "recap": [
+  "Regression draws the best straight line and uses it to predict y from x.",
+  "The slope is y per one more x; residuals show who the line misses.",
+  "R squared says how much the line explains; never predict far outside the data."
+ ]
+}

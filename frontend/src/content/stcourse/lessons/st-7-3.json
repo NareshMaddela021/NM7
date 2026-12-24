@@ -1,0 +1,825 @@
+{
+ "lesson": "st-7-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Points for study hours and marks with one straight line through the middle of them; short vertical gaps from each point to the line are the residuals."
+  },
+  "example": "Ravi studies 5 hours a week. Last term's students show marks climbing with hours. What mark can he expect? Draw the best straight line through last term's points and read it at 5 hours.",
+  "name": "Simple linear regression",
+  "definition": "The best straight line y = intercept + slope x x through the points: the one with the smallest sum of squared residuals. It is used to predict y from x.",
+  "usedIn": "Sales forecasts from temperature or price, salary from experience, delivery time from distance, and the first model in every data analyst's toolkit."
+ },
+ "questions": [
+  {
+   "id": "st-7-3-q1",
+   "display": "7.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Slope and intercept",
+   "prompt": "statistics.linear_regression(x, y) finds the best straight line y = intercept + slope x x. It returns the slope first, then the intercept. The input is two lines: study hours of some students, then their marks, in the same order (at least 2 students; the hours are not all the same).\nPrint Slope:, Intercept: and then Line: marks = INTERCEPT + SLOPE x hours with the two numbers in place (a negative slope prints as + -3.40). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5\n42 50 55 62 71",
+     "out": "Slope: 7.00\nIntercept: 35.00\nLine: marks = 35.00 + 7.00 x hours"
+    },
+    {
+     "in": "2 4 6\n50 60 70",
+     "out": "Slope: 5.00\nIntercept: 40.00\nLine: marks = 40.00 + 5.00 x hours"
+    },
+    {
+     "in": "1 3 5 7\n80 74 66 60",
+     "out": "Slope: -3.40\nIntercept: 83.60\nLine: marks = 83.60 + -3.40 x hours"
+    },
+    {
+     "in": "0 10\n35 85",
+     "out": "Slope: 5.00\nIntercept: 35.00\nLine: marks = 35.00 + 5.00 x hours"
+    },
+    {
+     "in": "3 8 5 10 6 2\n55 78 66 90 70 48",
+     "out": "Slope: 5.04\nIntercept: 39.25\nLine: marks = 39.25 + 5.04 x hours"
+    },
+    {
+     "in": "4 4 6 6 8\n60 64 66 70 75",
+     "out": "Slope: 3.21\nIntercept: 49.00\nLine: marks = 49.00 + 3.21 x hours"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The marks climb about 7 per hour: slope 7.00. At 0 hours the line gives 35.00, the intercept."
+    },
+    {
+     "test": 1,
+     "why": "Each 2 hours add exactly 10 marks: slope 5.00, and the line starts at 40.00."
+    },
+    {
+     "test": 2,
+     "why": "Marks fall as hours rise here: the slope is negative, -3.40, and the intercept 83.60."
+    }
+   ],
+   "hints": {
+    "idea": "slope, intercept = statistics.linear_regression(x, y): x first, y second.",
+    "approach": "The x list is what you know (hours), the y list what you want to predict (marks).",
+    "outline": "slope, intercept = statistics.linear_regression(hours, marks); print three lines with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "import statistics and read the two lines as floats.",
+     "slope, intercept = statistics.linear_regression(hours, marks).",
+     "Print Slope and Intercept with :.2f.",
+     "Print the line with both numbers in place."
+    ],
+    "why": "The slope says how many marks one more hour is worth on average; the intercept is where the line starts at 0 hours."
+   },
+   "solution": {
+    "python": "import statistics\n\nhours = [float(v) for v in input().split()]\nmarks = [float(v) for v in input().split()]\nslope, intercept = statistics.linear_regression(hours, marks)\nprint(f\"Slope: {slope:.2f}\")\nprint(f\"Intercept: {intercept:.2f}\")\nprint(f\"Line: marks = {intercept:.2f} + {slope:.2f} x hours\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nhours = [float(v) for v in input().split()]\nmarks = [float(v) for v in input().split()]\nintercept, slope = statistics.linear_regression(hours, marks)\nprint(f\"Slope: {slope:.2f}\")\nprint(f\"Intercept: {intercept:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing intercept, slope = statistics.linear_regression(...).",
+    "why": "The function returns the slope first. Unpacking in the wrong order swaps the two numbers and every prediction is wrong."
+   }
+  },
+  {
+   "id": "st-7-3-q2",
+   "display": "7.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Predict from a line",
+   "prompt": "A line is a rule for predicting: predicted y = intercept + slope x x. The first line is the intercept and the slope of a line that predicts the canteen bill in rupees from the number of items bought. The second line is some item counts.\nFor each count, in order, print a line like Bill for 3: 85.50 (the count as typed, then the predicted bill). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "10 25\n1 2 3",
+     "out": "Bill for 1: 35.00\nBill for 2: 60.00\nBill for 3: 85.00"
+    },
+    {
+     "in": "12.5 18.75\n4",
+     "out": "Bill for 4: 87.50"
+    },
+    {
+     "in": "0 30\n0 5 10",
+     "out": "Bill for 0: 0.00\nBill for 5: 150.00\nBill for 10: 300.00"
+    },
+    {
+     "in": "8 22.4\n2 7",
+     "out": "Bill for 2: 52.80\nBill for 7: 164.80"
+    },
+    {
+     "in": "15 20\n6 1 3 9",
+     "out": "Bill for 6: 135.00\nBill for 1: 35.00\nBill for 3: 75.00\nBill for 9: 195.00"
+    },
+    {
+     "in": "5.5 19.9\n0 4 8",
+     "out": "Bill for 0: 5.50\nBill for 4: 85.10\nBill for 8: 164.70"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each item adds 25 rupees on top of a base of 10: 35, 60 and 85."
+    },
+    {
+     "test": 1,
+     "why": "One count: 12.5 + 18.75 x 4 = 87.50."
+    },
+    {
+     "test": 2,
+     "why": "An intercept of 0: the bill is just 30 rupees per item, so 0 items cost 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "Put each x into intercept + slope x x.",
+    "approach": "Read the two numbers of the line, then loop over the counts. Keep the count as typed for printing.",
+    "outline": "intercept, slope = the first line; for part in the second line: x = float(part); print part and intercept + slope * x."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the intercept and the slope.",
+     "Loop over the parts of the second line.",
+     "Work out intercept + slope * x.",
+     "Print the count as typed and the prediction with :.2f."
+    ],
+    "why": "Once a line is fitted, predicting is one multiplication and one addition. This is what a model does when it is used."
+   },
+   "solution": {
+    "python": "intercept, slope = [float(v) for v in input().split()]\nfor part in input().split():\n    x = float(part)\n    print(f\"Bill for {part}: {intercept + slope * x:.2f}\")\n"
+   },
+   "starter": {
+    "python": "intercept, slope = [float(v) for v in input().split()]\nfor part in input().split():\n    x = float(part)\n    print(f\"Bill for {part}: {slope * x:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the intercept and printing slope x x.",
+    "why": "The intercept is the part of the bill that is there even with few items. Without it, every prediction is too low by the same amount."
+   }
+  },
+  {
+   "id": "st-7-3-q3",
+   "display": "7.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Slope by the formula",
+   "prompt": "Find the best line yourself. With mx and my the means: slope = Sxy / Sxx, where Sxy = sum((x - mx) x (y - my)) and Sxx = sum((x - mx) squared); intercept = my - slope x mx. The input is two lines: the distance in km from home to college for some students, then their bus fare in rupees, in the same order (distances not all the same).\nPrint Slope: and Intercept:. Then print Mean point: (mx, my) and Line at mean x: and intercept + slope x mx, to see that the line goes through the mean point. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "2 5 8 12\n10 18 25 34",
+     "out": "Slope: 2.39\nIntercept: 5.63\nMean point: (6.75, 21.75)\nLine at mean x: 21.75"
+    },
+    {
+     "in": "1 3\n8 14",
+     "out": "Slope: 3.00\nIntercept: 5.00\nMean point: (2.00, 11.00)\nLine at mean x: 11.00"
+    },
+    {
+     "in": "4 6 10 15 20\n15 20 26 35 44",
+     "out": "Slope: 1.77\nIntercept: 8.49\nMean point: (11.00, 28.00)\nLine at mean x: 28.00"
+    },
+    {
+     "in": "3 3 9 9\n12 14 24 26",
+     "out": "Slope: 2.00\nIntercept: 7.00\nMean point: (6.00, 19.00)\nLine at mean x: 19.00"
+    },
+    {
+     "in": "5 7 2 11 14 9\n20 25 12 30 38 27",
+     "out": "Slope: 2.04\nIntercept: 8.99\nMean point: (8.00, 25.33)\nLine at mean x: 25.33"
+    },
+    {
+     "in": "6 1 4\n18 9 15",
+     "out": "Slope: 1.82\nIntercept: 7.34\nMean point: (3.67, 14.00)\nLine at mean x: 14.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Means 6.75 km and 21.75 rupees. The slope is 2.39 rupees per km and the intercept 5.63; at 6.75 km the line gives 21.75, the mean fare."
+    },
+    {
+     "test": 1,
+     "why": "Two students: the line goes through both points: slope (14 - 8) / (3 - 1) = 3.00, intercept 5.00."
+    },
+    {
+     "test": 2,
+     "why": "Slope 1.77 rupees per km, intercept 8.49. At the mean distance 11, the line gives exactly the mean fare 28."
+    }
+   ],
+   "hints": {
+    "idea": "The slope is Sxy / Sxx, and the line always passes through (mean x, mean y).",
+    "approach": "Means first, then the two sums with zip(), then slope and intercept.",
+    "outline": "mx, my; sxy; sxx; slope = sxy / sxx; intercept = my - slope * mx; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two lists and find their means.",
+     "sxy = sum((x - mx) * (y - my) ...), sxx = sum((x - mx) ** 2 ...).",
+     "slope = sxy / sxx and intercept = my - slope * mx.",
+     "Print slope, intercept, the mean point and the line's value at mx."
+    ],
+    "why": "This line makes the sum of squared residuals as small as possible (least squares). Knowing the formula shows the slope uses the same Sxy as r."
+   },
+   "solution": {
+    "python": "km = [float(v) for v in input().split()]\nfare = [float(v) for v in input().split()]\nmx = sum(km) / len(km)\nmy = sum(fare) / len(fare)\nsxy = sum((x - mx) * (y - my) for x, y in zip(km, fare))\nsxx = sum((x - mx) ** 2 for x in km)\nslope = sxy / sxx\nintercept = my - slope * mx\nprint(f\"Slope: {slope:.2f}\")\nprint(f\"Intercept: {intercept:.2f}\")\nprint(f\"Mean point: ({mx:.2f}, {my:.2f})\")\nprint(f\"Line at mean x: {intercept + slope * mx:.2f}\")\n"
+   },
+   "starter": {
+    "python": "km = [float(v) for v in input().split()]\nfare = [float(v) for v in input().split()]\nmx = sum(km) / len(km)\nmy = sum(fare) / len(fare)\nslope = my / mx\nintercept = 0\nprint(f\"Slope: {slope:.2f}\")\nprint(f\"Intercept: {intercept:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing Sxy by Syy, or by sqrt(Sxx x Syy).",
+    "why": "Sxy / sqrt(Sxx x Syy) is r, which has no units. The slope must be in rupees per km, so it is Sxy / Sxx."
+   }
+  },
+  {
+   "id": "st-7-3-q4",
+   "display": "7.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Residuals",
+   "prompt": "A residual is how far a real value is from the line: residual = actual - predicted. The first line is the intercept and slope of a line that predicts marks from study hours. The second line is n. Each of the next n lines is a name, hours and the actual mark.\nFor each student, in order, print a line like Asha: predicted 62.00, residual 3.00 (2 decimals; a negative residual means the student scored below the line). Then print Above the line: and how many residuals are more than 0.",
+   "tests": [
+    {
+     "in": "40 5\n3\nAsha 4 65\nRavi 2 46\nPriya 6 70",
+     "out": "Asha: predicted 60.00, residual 5.00\nRavi: predicted 50.00, residual -4.00\nPriya: predicted 70.00, residual 0.00\nAbove the line: 1"
+    },
+    {
+     "in": "30 8\n2\nKiran 5 70\nDivya 1 41",
+     "out": "Kiran: predicted 70.00, residual 0.00\nDivya: predicted 38.00, residual 3.00\nAbove the line: 1"
+    },
+    {
+     "in": "50 2.5\n4\nAnil 2 52\nMeena 8 75\nRaju 4 61\nLatha 6 63",
+     "out": "Anil: predicted 55.00, residual -3.00\nMeena: predicted 70.00, residual 5.00\nRaju: predicted 60.00, residual 1.00\nLatha: predicted 65.00, residual -2.00\nAbove the line: 2"
+    },
+    {
+     "in": "35 6\n1\nSita 5 66",
+     "out": "Sita: predicted 65.00, residual 1.00\nAbove the line: 1"
+    },
+    {
+     "in": "45 3.5\n5\nVamsi 3 60\nRekha 7 66\nArjun 5 61\nUma 1 50\nTeja 9 79",
+     "out": "Vamsi: predicted 55.50, residual 4.50\nRekha: predicted 69.50, residual -3.50\nArjun: predicted 62.50, residual -1.50\nUma: predicted 48.50, residual 1.50\nTeja: predicted 76.50, residual 2.50\nAbove the line: 3"
+    },
+    {
+     "in": "20 7\n3\nRani 10 88\nHari 6 64\nJaya 8 77",
+     "out": "Rani: predicted 90.00, residual -2.00\nHari: predicted 62.00, residual 2.00\nJaya: predicted 76.00, residual 1.00\nAbove the line: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha: 40 + 5 x 4 = 60 predicted, she scored 65, so 5.00. Ravi is 4 below (-4.00), Priya 0 exactly. One above the line."
+    },
+    {
+     "test": 1,
+     "why": "Kiran is predicted 70 and scored 70: residual 0.00, not above. Divya scored 3 more than predicted."
+    },
+    {
+     "test": 2,
+     "why": "Meena (predicted 70, scored 75) and Raju are above; Anil and Latha are below."
+    }
+   ],
+   "hints": {
+    "idea": "Residual = actual - predicted. Positive: above the line. Negative: below it.",
+    "approach": "Read the line, then for each student work out the prediction and the residual, and count the positive ones.",
+    "outline": "intercept, slope; n; for each line: pred = intercept + slope * h; res = m - pred; count res > 0; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the intercept and slope, then n.",
+     "For each student, pred = intercept + slope * hours.",
+     "res = actual - pred; add 1 to above if res > 0.",
+     "Print the name, prediction and residual with :.2f.",
+     "Print Above the line: and the count."
+    ],
+    "why": "Residuals show who the line does not explain. Students far above the line are doing something that hours alone do not capture."
+   },
+   "solution": {
+    "python": "intercept, slope = [float(v) for v in input().split()]\nn = int(input())\nabove = 0\nfor _ in range(n):\n    name, h, m = input().split()\n    pred = intercept + slope * float(h)\n    res = float(m) - pred\n    if res > 0:\n        above += 1\n    print(f\"{name}: predicted {pred:.2f}, residual {res:.2f}\")\nprint(\"Above the line:\", above)\n"
+   },
+   "starter": {
+    "python": "intercept, slope = [float(v) for v in input().split()]\nn = int(input())\nfor _ in range(n):\n    name, h, m = input().split()\n    pred = intercept + slope * float(h)\n    print(f\"{name}: predicted {pred:.2f}, residual {pred - float(m):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out predicted - actual.",
+    "why": "That flips every sign, so students above the line look below it. The rule is actual minus predicted."
+   }
+  },
+  {
+   "id": "st-7-3-q5",
+   "display": "7.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fit and predict",
+   "prompt": "The input is three lines: the daily temperature on some days, the cool drinks sold on those days (in the same order; temperatures not all the same), and some temperatures of the coming days.\nFit the best line with statistics.linear_regression(temperature, drinks). Print Line: drinks = INTERCEPT + SLOPE x temperature, then for each coming temperature, in order, a line like 34 degrees: 152.40 (the temperature as typed). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "30 32 35 31 38 36\n100 115 140 108 170 150\n33 37",
+     "out": "Line: drinks = -160.90 + 8.66 x temperature\n33 degrees: 124.73\n37 degrees: 159.35"
+    },
+    {
+     "in": "28 30 32\n90 100 110\n29 31",
+     "out": "Line: drinks = -50.00 + 5.00 x temperature\n29 degrees: 95.00\n31 degrees: 105.00"
+    },
+    {
+     "in": "25 30 35 40\n60 80 110 130\n27 33 39",
+     "out": "Line: drinks = -61.00 + 4.80 x temperature\n27 degrees: 68.60\n33 degrees: 97.40\n39 degrees: 126.20"
+    },
+    {
+     "in": "31 35\n120 140\n33",
+     "out": "Line: drinks = -35.00 + 5.00 x temperature\n33 degrees: 130.00"
+    },
+    {
+     "in": "29 33 36 34 31 37 32 35\n118 152 190 160 140 201 150 170\n30 34 36",
+     "out": "Line: drinks = -168.86 + 9.86 x temperature\n30 degrees: 126.86\n34 degrees: 166.29\n36 degrees: 186.00"
+    },
+    {
+     "in": "26 28 27 29 30\n70 74 75 82 80\n28.5",
+     "out": "Line: drinks = 0.60 + 2.70 x temperature\n28.5 degrees: 77.55"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line is drinks = -160.90 + 8.66 x temperature: about 9 more drinks per degree. 33 degrees gives 124.73."
+    },
+    {
+     "test": 1,
+     "why": "Exactly 5 drinks per degree from 90 at 28: 29 gives 95.00 and 31 gives 105.00."
+    },
+    {
+     "test": 2,
+     "why": "Slope 4.80: 27 degrees gives 68.60, 39 gives 126.20."
+    }
+   ],
+   "hints": {
+    "idea": "Fit once with linear_regression, then use the line for every new x.",
+    "approach": "The third line is read after fitting; keep each temperature as typed for the label.",
+    "outline": "slope, intercept = linear_regression(temp, drinks); print the line; for part in input().split(): print part and intercept + slope * float(part)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the temperatures and the drinks.",
+     "slope, intercept = statistics.linear_regression(temp, drinks).",
+     "Print the line with :.2f.",
+     "Read the coming temperatures and print each prediction."
+    ],
+    "why": "This is the everyday use of regression: learn a rule from past data, then plan stock for the coming days."
+   },
+   "solution": {
+    "python": "import statistics\n\ntemp = [float(v) for v in input().split()]\ndrinks = [float(v) for v in input().split()]\nslope, intercept = statistics.linear_regression(temp, drinks)\nprint(f\"Line: drinks = {intercept:.2f} + {slope:.2f} x temperature\")\nfor part in input().split():\n    print(f\"{part} degrees: {intercept + slope * float(part):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ntemp = [float(v) for v in input().split()]\ndrinks = [float(v) for v in input().split()]\nslope, intercept = statistics.linear_regression(temp, drinks)\nprint(f\"Line: drinks = {intercept:.2f} + {slope:.2f} x temperature\")\nfor part in input().split():\n    print(f\"{part} degrees: {statistics.mean(drinks):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Fitting the line with the lists in the other order, linear_regression(drinks, temp).",
+    "why": "That line predicts temperature from drinks. Put what you know (x) first and what you predict (y) second."
+   }
+  },
+  {
+   "id": "st-7-3-q6",
+   "display": "7.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which line fits best?",
+   "prompt": "The best line is the one with the smallest sum of squared residuals (SSE). The first line is n. Each of the next n lines is hours and marks. The next line is k, and each of the next k lines is a name, an intercept and a slope that someone guessed.\nFor each guessed line, in order, print a line like Ravi: SSE 52.00. Then fit the best line with statistics.linear_regression and print Best fit: SSE and its SSE. Last, print Smallest: and the name with the smallest SSE among all of them, Best fit included (on a tie, the first printed). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "4\n1 45\n2 52\n3 55\n4 64\n2\nRavi 40 5\nPriya 38 6",
+     "out": "Ravi: SSE 20.00\nPriya: SSE 10.00\nBest fit: SSE 6.00\nSmallest: Best fit"
+    },
+    {
+     "in": "3\n2 60\n4 70\n6 80\n1\nAsha 50 5",
+     "out": "Asha: SSE 0.00\nBest fit: SSE 0.00\nSmallest: Asha"
+    },
+    {
+     "in": "5\n1 70\n2 66\n3 61\n4 58\n5 52\n2\nKiran 75 -4\nDivya 70 -3",
+     "out": "Kiran: SSE 16.00\nDivya: SSE 22.00\nBest fit: SSE 1.60\nSmallest: Best fit"
+    },
+    {
+     "in": "4\n2 50\n4 58\n6 61\n8 71\n3\nAnil 45 3\nMeena 44 3.2\nRaju 40 4",
+     "out": "Anil: SSE 10.00\nMeena: SSE 8.40\nRaju: SSE 18.00\nBest fit: SSE 8.20\nSmallest: Best fit"
+    },
+    {
+     "in": "6\n1 30\n3 42\n4 45\n6 60\n7 62\n9 75\n2\nLatha 25 5\nGopi 28 5.5",
+     "out": "Latha: SSE 58.00\nGopi: SSE 71.00\nBest fit: SSE 10.45\nSmallest: Best fit"
+    },
+    {
+     "in": "3\n1 10\n2 20\n3 31\n1\nSita 0 10",
+     "out": "Sita: SSE 1.00\nBest fit: SSE 0.17\nSmallest: Best fit"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi's line misses by 0, 2, 0 and 4: SSE 20.00. Priya's does better, 10.00, and the best fit gets 6.00, the smallest."
+    },
+    {
+     "test": 1,
+     "why": "Asha's guess goes exactly through all three points: SSE 0.00. The best fit is the same line, but Asha is printed first, so she wins the tie."
+    },
+    {
+     "test": 2,
+     "why": "Two guesses for falling marks. Kiran's line is closer (SSE 16.00) but the best fit (1.60) still beats it."
+    }
+   ],
+   "hints": {
+    "idea": "SSE adds the squared residuals of a line; least squares picks the line with the smallest SSE.",
+    "approach": "Write a small sse(a, b, xs, ys) function and use it for every guess and for the fitted line. Keep the smallest with <, so the first wins a tie.",
+    "outline": "read the points; for each guess: sse, print, keep the smallest; fit; print Best fit SSE; if it is smaller, it wins; print Smallest."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n points into xs and ys.",
+     "Write sse() that adds (y - (a + b * x)) ** 2 over the points.",
+     "For each guess, print its SSE and keep the smallest so far.",
+     "Fit with linear_regression and print its SSE.",
+     "If the best fit's SSE is smaller, it is the smallest; print the winner."
+    ],
+    "why": "This is what best means in best-fit line: no other straight line has a smaller sum of squared residuals. Squaring makes big misses count much more than small ones."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef sse(a, b, xs, ys):\n    return sum((y - (a + b * x)) ** 2 for x, y in zip(xs, ys))\n\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nk = int(input())\nbest_name, best_sse = None, None\nfor _ in range(k):\n    name, a, b = input().split()\n    e = sse(float(a), float(b), xs, ys)\n    print(f\"{name}: SSE {e:.2f}\")\n    if best_sse is None or e < best_sse:\n        best_name, best_sse = name, e\nslope, intercept = statistics.linear_regression(xs, ys)\ne = sse(intercept, slope, xs, ys)\nprint(f\"Best fit: SSE {e:.2f}\")\nif e < best_sse:\n    best_name = \"Best fit\"\nprint(\"Smallest:\", best_name)\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nk = int(input())\nfor _ in range(k):\n    name, a, b = input().split()\n    e = sum(y - (float(a) + float(b) * x) for x, y in zip(xs, ys))\n    print(f\"{name}: SSE {e:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding the residuals without squaring them.",
+    "why": "Positive and negative residuals cancel, so a terrible line can get a total near 0. Squares are never negative."
+   }
+  },
+  {
+   "id": "st-7-3-q7",
+   "display": "7.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How much does the line explain?",
+   "prompt": "R squared says what share of the spread in y the line explains: R squared = 1 - SSE / SST, where SSE is the sum of squared residuals and SST = sum((y - mean y) squared). The input is two lines: hours of sleep and marks of some students, in the same order (neither all the same).\nFit the line with statistics.linear_regression. Print r: (statistics.correlation), SSE:, SST: and R squared:, then Explained: and R squared as a percent with 1 decimal and a % sign, like Explained: 81.2%. r and R squared with exactly 3 decimals, SSE and SST with 2.",
+   "tests": [
+    {
+     "in": "5 6 7 8 9\n55 62 66 70 72",
+     "out": "r: 0.979\nSSE: 7.60\nSST: 184.00\nR squared: 0.959\nExplained: 95.9%"
+    },
+    {
+     "in": "4 6 8\n70 60 50",
+     "out": "r: -1.000\nSSE: 0.00\nSST: 200.00\nR squared: 1.000\nExplained: 100.0%"
+    },
+    {
+     "in": "6 7 8 5 9 7\n64 60 70 58 66 72",
+     "out": "r: 0.568\nSSE: 101.60\nSST: 150.00\nR squared: 0.323\nExplained: 32.3%"
+    },
+    {
+     "in": "5 9\n50 70",
+     "out": "r: 1.000\nSSE: 0.00\nSST: 200.00\nR squared: 1.000\nExplained: 100.0%"
+    },
+    {
+     "in": "4.5 5 6 6.5 7 7.5 8 9\n48 55 58 66 63 70 74 71",
+     "out": "r: 0.931\nSSE: 73.99\nSST: 556.88\nR squared: 0.867\nExplained: 86.7%"
+    },
+    {
+     "in": "6 6 7 7 8 8\n60 70 62 68 64 66",
+     "out": "r: 0.000\nSSE: 70.00\nSST: 70.00\nR squared: 0.000\nExplained: 0.0%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "r is 0.979 and R squared 0.959: the line explains 95.9% of the spread in marks."
+    },
+    {
+     "test": 1,
+     "why": "A perfect falling line: SSE is 0.00, so R squared is 1.000 even though r is -1.000. R squared is r squared, so the sign goes away."
+    },
+    {
+     "test": 2,
+     "why": "A moderate link (r 0.568): the line explains only 32.3% of the spread; most of it comes from other things."
+    }
+   ],
+   "hints": {
+    "idea": "SST is the total spread around the mean; SSE is what is left around the line. R squared is the share removed.",
+    "approach": "Fit, then two sums: one over residuals, one over deviations from the mean. For a straight line, R squared also equals r squared.",
+    "outline": "slope, intercept; sse; sst; r2 = 1 - sse / sst; print r, sse, sst, r2 and r2 * 100 with :.1f and %."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lists and fit the line.",
+     "sse adds (y - (intercept + slope * x)) ** 2.",
+     "sst adds (y - mean y) ** 2.",
+     "r2 = 1 - sse / sst.",
+     "Print r, SSE, SST, R squared and the percent."
+    ],
+    "why": "Reports say hours explain 60% of the variation in marks. That 60% is R squared; the other 40% is everything the line does not know."
+   },
+   "solution": {
+    "python": "import statistics\n\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nslope, intercept = statistics.linear_regression(xs, ys)\nmy = statistics.mean(ys)\nsse = sum((y - (intercept + slope * x)) ** 2 for x, y in zip(xs, ys))\nsst = sum((y - my) ** 2 for y in ys)\nr2 = 1 - sse / sst\nprint(f\"r: {statistics.correlation(xs, ys):.3f}\")\nprint(f\"SSE: {sse:.2f}\")\nprint(f\"SST: {sst:.2f}\")\nprint(f\"R squared: {r2:.3f}\")\nprint(f\"Explained: {r2 * 100:.1f}%\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nr = statistics.correlation(xs, ys)\nprint(f\"r: {r:.3f}\")\nprint(f\"R squared: {r:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Reporting r as the share explained.",
+    "why": "r = 0.7 explains only 0.49, about half, not 70%. Square r (or use 1 - SSE / SST) to get the share."
+   }
+  },
+  {
+   "id": "st-7-3-q8",
+   "display": "7.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Biggest miss",
+   "prompt": "The first line is n (at least 2). Each of the next n lines is a student's name, practice tests taken and final mark. The practice counts are not all the same.\nFit the best line with statistics.linear_regression. Print Line: mark = INTERCEPT + SLOPE x tests. Then print Biggest miss: and the student with the biggest abs(residual) (residual = actual - predicted; the first one on a tie), a comma, and the residual with a sign, like Biggest miss: Ravi, -8.40 (f\"{res:+.2f}\"). Last, print Above: and Below: with how many residuals are more than 0.005 and less than -0.005. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "5\nAsha 1 50\nRavi 2 62\nPriya 3 60\nKiran 4 75\nDivya 5 78",
+     "out": "Line: mark = 44.30 + 6.90 x tests\nBiggest miss: Priya, -5.00\nAbove: 2\nBelow: 3"
+    },
+    {
+     "in": "3\nAnil 0 40\nMeena 2 52\nRaju 4 60",
+     "out": "Line: mark = 40.67 + 5.00 x tests\nBiggest miss: Meena, +1.33\nAbove: 1\nBelow: 2"
+    },
+    {
+     "in": "6\nSita 2 55\nVamsi 4 52\nRekha 3 60\nArjun 6 80\nUma 5 66\nTeja 1 48",
+     "out": "Line: mark = 41.67 + 5.29 x tests\nBiggest miss: Vamsi, -10.81\nAbove: 4\nBelow: 2"
+    },
+    {
+     "in": "3\nRani 3 60\nHari 5 70\nJaya 4 62",
+     "out": "Line: mark = 44.00 + 5.00 x tests\nBiggest miss: Jaya, -2.00\nAbove: 2\nBelow: 1"
+    },
+    {
+     "in": "7\nJaya 1 45\nMohan 2 49\nLatha 3 58\nGopi 4 60\nBindu 5 64\nKavya 6 66\nNaveen 7 40",
+     "out": "Line: mark = 51.00 + 0.89 x tests\nBiggest miss: Naveen, -17.25\nAbove: 4\nBelow: 3"
+    },
+    {
+     "in": "4\nPavan 2 61\nSirisha 4 69\nBala 6 70\nEsha 8 82",
+     "out": "Line: mark = 54.50 + 3.20 x tests\nBiggest miss: Bala, -3.70\nAbove: 3\nBelow: 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line is 44.30 + 6.90 x tests. Priya scored 5 below it: the biggest miss, -5.00."
+    },
+    {
+     "test": 1,
+     "why": "The line is 40.67 + 5.00 x tests. Meena is 1.33 above it, Anil and Raju 0.67 below: Meena is the biggest miss, with one above and two below."
+    },
+    {
+     "test": 2,
+     "why": "Vamsi took 4 tests but scored 52, about 10 below the line: the biggest miss is negative."
+    }
+   ],
+   "hints": {
+    "idea": "Fit once, then loop over the students: residual = actual - predicted.",
+    "approach": "Keep the student with the biggest abs(residual) using > so a tie keeps the first. Count residuals above 0.005 and below -0.005 so rounding noise is not counted.",
+    "outline": "fit; print line; for each student: res; if abs(res) > abs(best): keep; count above and below; print with :+.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read names, tests and marks into three lists.",
+     "Fit with linear_regression and print the line.",
+     "For each student, res = y - (intercept + slope * x).",
+     "Keep the biggest abs(res), and count res > 0.005 and res < -0.005.",
+     "Print Biggest miss with :+.2f, then Above and Below."
+    ],
+    "why": "The biggest residuals are where an analyst looks next: a data entry mistake, a student who needs help, or something the line is missing."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nnames, xs, ys = [], [], []\nfor _ in range(n):\n    name, t, m = input().split()\n    names.append(name)\n    xs.append(float(t))\n    ys.append(float(m))\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(f\"Line: mark = {intercept:.2f} + {slope:.2f} x tests\")\nbest, best_res = None, None\nabove = below = 0\nfor name, x, y in zip(names, xs, ys):\n    res = y - (intercept + slope * x)\n    if best_res is None or abs(res) > abs(best_res):\n        best, best_res = name, res\n    if res > 0.005:\n        above += 1\n    elif res < -0.005:\n        below += 1\nprint(f\"Biggest miss: {best}, {best_res:+.2f}\")\nprint(\"Above:\", above)\nprint(\"Below:\", below)\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nnames, xs, ys = [], [], []\nfor _ in range(n):\n    name, t, m = input().split()\n    names.append(name)\n    xs.append(float(t))\n    ys.append(float(m))\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(f\"Line: mark = {intercept:.2f} + {slope:.2f} x tests\")\nprint(f\"Biggest miss: {names[ys.index(max(ys))]}, +0.00\")\n"
+   },
+   "mistake": {
+    "text": "Picking the biggest residual, not the biggest abs(residual).",
+    "why": "A student 15 marks below the line is a bigger miss than one 5 above. Compare abs() and keep the sign for printing."
+   }
+  },
+  {
+   "id": "st-7-3-q9",
+   "display": "7.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Do not predict too far",
+   "prompt": "A line fitted on 2 to 8 hours says nothing sure about 30 hours. The first line is n. Each of the next n lines is hours and marks (hours not all the same). The last line is some hours to predict for.\nFit the best line with statistics.linear_regression and print Line: marks = INTERCEPT + SLOPE x hours. Then for each query, in order: if it is between the smallest and the biggest hours in the data (both included), print like Hours 5: 66.40; else print like Hours 30: outside the data (2 to 8), no prediction, with the query as typed and the smallest and biggest data hours as typed in the data. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "4\n2 50\n4 58\n6 66\n8 71\n5 30",
+     "out": "Line: marks = 43.50 + 3.55 x hours\nHours 5: 61.25\nHours 30: outside the data (2 to 8), no prediction"
+    },
+    {
+     "in": "3\n1 40\n3 52\n5 61\n0 1 5 6",
+     "out": "Line: marks = 35.25 + 5.25 x hours\nHours 0: outside the data (1 to 5), no prediction\nHours 1: 40.50\nHours 5: 61.50\nHours 6: outside the data (1 to 5), no prediction"
+    },
+    {
+     "in": "5\n3 60\n5 62\n4 61\n7 70\n6 66\n3 7 2.5",
+     "out": "Line: marks = 51.30 + 2.50 x hours\nHours 3: 58.80\nHours 7: 68.80\nHours 2.5: outside the data (3 to 7), no prediction"
+    },
+    {
+     "in": "2\n10 80\n12 86\n11 9 13",
+     "out": "Line: marks = 50.00 + 3.00 x hours\nHours 11: 83.00\nHours 9: outside the data (10 to 12), no prediction\nHours 13: outside the data (10 to 12), no prediction"
+    },
+    {
+     "in": "6\n2.5 48\n4 55\n5.5 60\n7 68\n8.5 72\n10 79\n10 12 1",
+     "out": "Line: marks = 38.19 + 4.08 x hours\nHours 10: 78.95\nHours 12: outside the data (2.5 to 10), no prediction\nHours 1: outside the data (2.5 to 10), no prediction"
+    },
+    {
+     "in": "4\n6 70\n2 52\n8 77\n4 60\n2 8 4.5 20",
+     "out": "Line: marks = 43.50 + 4.25 x hours\nHours 2: 52.00\nHours 8: 77.50\nHours 4.5: 62.62\nHours 20: outside the data (2 to 8), no prediction"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Data hours go from 2 to 8. 5 is inside: 61.25. 30 is far outside, where the line would give an impossible 150 marks."
+    },
+    {
+     "test": 1,
+     "why": "0 is below the smallest hours, 1, so no prediction. 1 and 5 are the ends of the data and count as inside. 6 is outside."
+    },
+    {
+     "test": 2,
+     "why": "3 and 7 are the ends, so both are predicted. 2.5 is below 3: outside."
+    }
+   ],
+   "hints": {
+    "idea": "Only predict inside the range of x the line was fitted on: from min(xs) to max(xs).",
+    "approach": "Keep the hours as typed (raw) so the message can show them exactly. Compare each query with min(xs) and max(xs), both included.",
+    "outline": "read raw and float lists; fit; print line; lo, hi as typed; for each query: inside: predict; else the outside message."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n points, keeping each hours value as typed too.",
+     "Fit and print the line.",
+     "Find the smallest and biggest hours, and their typed form.",
+     "For each query: if min(xs) <= x <= max(xs), print the prediction.",
+     "Else print the outside message with the range."
+    ],
+    "why": "Predicting outside the data is called extrapolation. The straight line may bend outside the range: marks cannot pass 100 however long you study."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nraw, xs, ys = [], [], []\nfor _ in range(n):\n    h, m = input().split()\n    raw.append(h)\n    xs.append(float(h))\n    ys.append(float(m))\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(f\"Line: marks = {intercept:.2f} + {slope:.2f} x hours\")\nlo = raw[xs.index(min(xs))]\nhi = raw[xs.index(max(xs))]\nfor part in input().split():\n    x = float(part)\n    if min(xs) <= x <= max(xs):\n        print(f\"Hours {part}: {intercept + slope * x:.2f}\")\n    else:\n        print(f\"Hours {part}: outside the data ({lo} to {hi}), no prediction\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(f\"Line: marks = {intercept:.2f} + {slope:.2f} x hours\")\nfor part in input().split():\n    print(f\"Hours {part}: {intercept + slope * float(part):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Checking only that the query is not bigger than the biggest hours.",
+    "why": "A query below the smallest hours is just as outside. Check both ends."
+   }
+  },
+  {
+   "id": "st-7-3-q10",
+   "display": "7.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken regression",
+   "prompt": "Kiran wrote his own best-line code, but its predictions are wrong. The starter is his program: fix it. Do not use statistics.linear_regression. The input is three lines: the number of buses late each week, the number of students late to class each week (same order), and one more count of late buses.\nPrint Slope: and Intercept: and then Prediction: and the predicted students late for the last line's count. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. If every buses-late value is the same, print only Slope: undefined (all x are the same). If the first two lines have a different count, print only Error: different counts.",
+   "tests": [
+    {
+     "in": "2 4 6 8\n10 18 25 34\n5",
+     "out": "Slope: 3.95\nIntercept: 2.00\nPrediction: 21.75"
+    },
+    {
+     "in": "3 3 3\n12 15 11\n4",
+     "out": "Slope: undefined (all x are the same)"
+    },
+    {
+     "in": "1 2 3\n5 9\n2",
+     "out": "Error: different counts"
+    },
+    {
+     "in": "5 1 3 7 4\n22 8 15 30 18\n6",
+     "out": "Slope: 3.65\nIntercept: 4.00\nPrediction: 25.90"
+    },
+    {
+     "in": "0 10\n4 44\n2.5",
+     "out": "Slope: 4.00\nIntercept: 4.00\nPrediction: 14.00"
+    },
+    {
+     "in": "6 2 9 4 7 3\n28 12 40 20 30 14\n0",
+     "out": "Slope: 4.02\nIntercept: 3.23\nPrediction: 3.23"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Slope 3.95 students per late bus, intercept 2.00. For 5 late buses: 21.75. Kiran's code divided by Syy and used my in the intercept."
+    },
+    {
+     "test": 1,
+     "why": "Every week had 3 late buses: Sxx is 0, so no slope can be worked out."
+    },
+    {
+     "test": 2,
+     "why": "Three bus counts but only two student counts: the pairs do not line up."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: the slope uses Syy instead of Sxx, the intercept uses my instead of mx, and there is no check for equal x or different counts.",
+    "approach": "slope = Sxy / Sxx; intercept = my - slope * mx. Check the counts first, then Sxx == 0, before dividing.",
+    "outline": "if len differs: Error; mx, my, sxy, sxx; if sxx == 0: undefined; else slope, intercept, prediction."
+   },
+   "tutorial": {
+    "steps": [
+     "Check len(buses) == len(late) first.",
+     "Work out mx, my, Sxy and Sxx (not Syy).",
+     "If Sxx is 0, print the undefined line and stop.",
+     "slope = sxy / sxx and intercept = my - slope * mx.",
+     "Print slope, intercept and intercept + slope * x_new."
+    ],
+    "why": "Swapping x and y in one formula gives a line that predicts the wrong way round. Small bugs like this are why analysts test their code on data with a known answer."
+   },
+   "solution": {
+    "python": "buses = [float(v) for v in input().split()]\nlate = [float(v) for v in input().split()]\nx_new = float(input())\nif len(buses) != len(late):\n    print(\"Error: different counts\")\nelse:\n    mx = sum(buses) / len(buses)\n    my = sum(late) / len(late)\n    sxy = sum((x - mx) * (y - my) for x, y in zip(buses, late))\n    sxx = sum((x - mx) ** 2 for x in buses)\n    if sxx == 0:\n        print(\"Slope: undefined (all x are the same)\")\n    else:\n        slope = sxy / sxx\n        intercept = my - slope * mx\n        print(f\"Slope: {slope:.2f}\")\n        print(f\"Intercept: {intercept:.2f}\")\n        print(f\"Prediction: {intercept + slope * x_new:.2f}\")\n"
+   },
+   "starter": {
+    "python": "buses = [float(v) for v in input().split()]\nlate = [float(v) for v in input().split()]\nx_new = float(input())\nmx = sum(buses) / len(buses)\nmy = sum(late) / len(late)\nsxy = sum((x - mx) * (y - my) for x, y in zip(buses, late))\nsyy = sum((y - my) ** 2 for y in late)\nslope = sxy / syy\nintercept = my - slope * my\nprint(f\"Slope: {slope:.2f}\")\nprint(f\"Intercept: {intercept:.2f}\")\nprint(f\"Prediction: {intercept + slope * x_new:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Fixing the slope but leaving intercept = my - slope * my.",
+    "why": "The line must pass through (mean x, mean y), so the intercept uses mean x: my - slope * mx."
+   }
+  },
+  {
+   "id": "st-7-3-q11",
+   "display": "Assignment 7.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Placement salary model",
+   "prompt": "Build a small model of starting salary (lakh rupees a year) from CGPA. It joins the sd (1.2), outliers (1.4), r (7.1) and regression (7.3). The first line is n (at least 3). Each next line is a name, CGPA and salary. The last line is CGPAs to predict for. CGPAs and salaries are not all the same.\nPrint: Students: n. r: with 3 decimals. Line: salary = INTERCEPT + SLOPE x cgpa. R squared: with 3 decimals. Residual sd: the statistics.stdev of the residuals (actual - predicted). Unusual: names whose abs(residual) is more than 2 x residual sd, joined by a comma and a space in input order, or none. Then for each query, like CGPA 8.5: 6.20, or like CGPA 4: outside the data, when it is below the smallest or above the biggest CGPA. Every other number with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "6\nAsha 7.0 4.2\nRavi 8.0 5.0\nPriya 9.0 6.1\nKiran 6.5 3.8\nDivya 8.5 5.6\nSuresh 7.5 4.5\n8 10",
+     "out": "Students: 6\nr: 0.994\nLine: salary = -2.31 + 0.93 x cgpa\nR squared: 0.988\nResidual sd: 0.09\nUnusual: none\nCGPA 8: 5.10\nCGPA 10: outside the data"
+    },
+    {
+     "in": "5\nAnil 6.0 3.5\nMeena 7.0 4.1\nRaju 8.0 4.4\nLatha 9.0 5.1\nGopi 7.5 4.2\n7.2 5.5",
+     "out": "Students: 5\nr: 0.988\nLine: salary = 0.43 + 0.51 x cgpa\nR squared: 0.976\nResidual sd: 0.09\nUnusual: none\nCGPA 7.2: 4.11\nCGPA 5.5: outside the data"
+    },
+    {
+     "in": "8\nSita 6.2 3.6\nVamsi 7.1 4.1\nRekha 8.4 5.2\nArjun 9.2 6.0\nUma 7.8 4.6\nTeja 6.8 9.5\nRani 8.9 5.7\nHari 7.4 4.3\n6.2 9.2 9.5",
+     "out": "Students: 8\nr: 0.086\nLine: salary = 4.21 + 0.15 x cgpa\nR squared: 0.007\nResidual sd: 1.85\nUnusual: Teja\nCGPA 6.2: 5.14\nCGPA 9.2: 5.60\nCGPA 9.5: outside the data"
+    },
+    {
+     "in": "3\nJaya 7 4\nMohan 8 6\nBindu 9 5\n8.5",
+     "out": "Students: 3\nr: 0.500\nLine: salary = 1.00 + 0.50 x cgpa\nR squared: 0.250\nResidual sd: 0.87\nUnusual: none\nCGPA 8.5: 5.25"
+    },
+    {
+     "in": "7\nKavya 8.1 5.4\nNaveen 7.3 4.4\nPavan 9.5 6.9\nSirisha 6.9 4.0\nBala 8.8 6.0\nEsha 7.6 4.8\nAmar 8.4 5.5\n7 9 10",
+     "out": "Students: 7\nr: 0.997\nLine: salary = -3.55 + 1.09 x cgpa\nR squared: 0.993\nResidual sd: 0.08\nUnusual: none\nCGPA 7: 4.10\nCGPA 9: 6.28\nCGPA 10: outside the data"
+    },
+    {
+     "in": "4\nGita 6 3\nLalitha 7 4\nVenu 8 5\nSrinu 9 7\n6 9 8",
+     "out": "Students: 4\nr: 0.983\nLine: salary = -5.00 + 1.30 x cgpa\nR squared: 0.966\nResidual sd: 0.32\nUnusual: none\nCGPA 6: 2.80\nCGPA 9: 6.70\nCGPA 8: 5.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A strong link (r 0.994). The line predicts 5.10 lakh at CGPA 8; CGPA 10 is above the biggest, 9.0, so outside the data."
+    },
+    {
+     "test": 1,
+     "why": "r 0.988 and R squared 0.976. Nobody is more than 2 residual sds off the line. CGPA 7.2 gives 4.11 lakh; 5.5 is below 6.0: outside the data."
+    },
+    {
+     "test": 2,
+     "why": "Teja has a modest CGPA but a 9.5 lakh offer, far above the line: his residual is more than 2 residual sds, so he is unusual."
+    }
+   ],
+   "hints": {
+    "idea": "Fit the line, keep a list of residuals, and use their sd to flag students the line misses by a lot.",
+    "approach": "Residuals in a list comprehension; R squared = 1 - sum of squared residuals / SST; statistics.stdev(res) for the residual sd.",
+    "outline": "read; fit; r; res; r2; sd = stdev(res); print; unusual = names with abs(e) > 2 * sd; for each query: inside or outside."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names, CGPAs and salaries, and fit the line.",
+     "r = statistics.correlation(xs, ys).",
+     "res = actual - predicted for each student; R squared from res and SST.",
+     "sd = statistics.stdev(res); unusual students have abs(e) > 2 * sd.",
+     "Print everything, then each query: a prediction inside the CGPA range, else outside the data."
+    ],
+    "why": "A placement cell would use exactly this: a simple model, how much it explains, who does far better than the model, and a refusal to predict outside the data."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nnames, xs, ys = [], [], []\nfor _ in range(n):\n    name, c, s = input().split()\n    names.append(name)\n    xs.append(float(c))\n    ys.append(float(s))\nslope, intercept = statistics.linear_regression(xs, ys)\nr = statistics.correlation(xs, ys)\nres = [y - (intercept + slope * x) for x, y in zip(xs, ys)]\nmy = statistics.mean(ys)\nr2 = 1 - sum(e ** 2 for e in res) / sum((y - my) ** 2 for y in ys)\nsd = statistics.stdev(res)\nprint(\"Students:\", n)\nprint(f\"r: {r:.3f}\")\nprint(f\"Line: salary = {intercept:.2f} + {slope:.2f} x cgpa\")\nprint(f\"R squared: {r2:.3f}\")\nprint(f\"Residual sd: {sd:.2f}\")\nunusual = [nm for nm, e in zip(names, res) if abs(e) > 2 * sd]\nprint(\"Unusual:\", \", \".join(unusual) if unusual else \"none\")\nfor part in input().split():\n    x = float(part)\n    if min(xs) <= x <= max(xs):\n        print(f\"CGPA {part}: {intercept + slope * x:.2f}\")\n    else:\n        print(f\"CGPA {part}: outside the data\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    name, c, s = input().split()\n    xs.append(float(c))\n    ys.append(float(s))\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(\"Students:\", n)\nprint(f\"Line: salary = {intercept:.2f} + {slope:.2f} x cgpa\")\n# r, R squared, residual sd, unusual students and the predictions\n"
+   },
+   "mistake": {
+    "text": "Flagging unusual students by their salary alone (the biggest salaries).",
+    "why": "A high salary with a high CGPA is what the line expects. Unusual means far from the line: a big residual, above or below."
+   }
+  }
+ ]
+}
