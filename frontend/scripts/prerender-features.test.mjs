@@ -236,7 +236,7 @@ describe('the build output', () => {
     const type = (src) => vercel.headers.find((h) => h.source === src)?.headers.find((x) => x.key === 'Content-Type')?.value;
     expect(type('/llms-full.txt')).toBe('text/plain; charset=utf-8');
     expect(type('/pricing.md')).toBe('text/markdown; charset=utf-8');
-    expect(vercel.rewrites).toContainEqual({ source: '/playground/s/:token', destination: '/index.html' }); // shared snippets stay app-only
+    expect(vercel.rewrites).toContainEqual({ source: '/playground/s/:token', destination: '/app-shell.html' }); // shared snippets stay app-only
   });
 });
 
