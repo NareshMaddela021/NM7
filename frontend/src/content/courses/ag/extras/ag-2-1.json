@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-2-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "ReAct = reason and act: a thought, one action, one observation, then a new thought.",
+   "Reply shapes: {\"thought\": ..., \"tool\": ..., \"args\": {...}} or {\"thought\": ..., \"final\": ...}; the thought is optional.",
+   "Your program runs the action, never the thought.",
+   "Send each reply (role assistant) and its observation (role tool) back in history.",
+   "Ask for thoughts in the prompt, and print the trace: Thought, Act, Observe."
+  ],
+  "syntax": [
+   {
+    "code": "action = json.loads('{\"thought\": \"I need the exam list.\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}')\nprint(\"Thought:\", action.get(\"thought\", \"(none)\"))\nprint(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+    "note": "Read a ReAct reply: .get keeps a missing thought from crashing the program."
+   },
+   {
+    "code": "history.append({\"role\": \"assistant\", \"content\": reply})\n# run the action, then\nhistory.append({\"role\": \"tool\", \"content\": observation})",
+    "note": "One round in history: the reply first, then what the tool gave back."
+   },
+   {
+    "code": "text = goal + \" Think first: give your reason as thought.\"",
+    "note": "Thoughts start in the prompt: ask for them."
+   },
+   {
+    "code": "# The same idea with LangGraph's prebuilt ReAct agent, read only (not run here)\nfrom langgraph.prebuilt import create_react_agent\n\nagent = create_react_agent(model, tools=[exam_date, get_timetable])\nresult = agent.invoke({\"messages\": [(\"user\", \"When is my Maths exam?\")]})\nfor message in result[\"messages\"]:\n    print(message.type, message.content)",
+    "note": "Libraries run think, act, observe for you and keep the messages as the trace. Chapter 5 shows how they work inside."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Printing action[\"thought\"] when a reply may have no thought.",
+    "fix": "Use action.get(\"thought\", \"(none)\")."
+   },
+   {
+    "mistake": "Running the tool the thought names, not the action's tool.",
+    "fix": "Run action[\"tool\"] only; show a warning when the two disagree."
+   },
+   {
+    "mistake": "Asking again without the observation in history.",
+    "fix": "Append the reply, then the observation, before the next ask."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In a ReAct reply, what is the \"thought\"?",
+   "options": [
+    "A command your program must run",
+    "The LLM's short reason for its next step",
+    "The tool's answer",
+    "A secret the user cannot see"
+   ],
+   "answer": 1,
+   "explain": "The thought is the LLM's reason, written as text. It runs nothing; it helps people follow the agent."
+  },
+  {
+   "q": "The thought says exam_date, but the action asks for search_notices. What does your program run?",
+   "options": [
+    "search_notices, the tool in the action",
+    "exam_date, the tool in the thought",
+    "Nothing: it asks the LLM again"
+   ],
+   "answer": 0,
+   "explain": "Only the action is run. The mismatch is worth a warning in the trace."
+  },
+  {
+   "q": "What are the three parts of one ReAct round, in order?",
+   "options": [
+    "Act, observe, think",
+    "Observe, think, act",
+    "Think, act, observe"
+   ],
+   "answer": 2,
+   "explain": "The LLM thinks, picks one action, and then reads the observation before it thinks again."
+  },
+  {
+   "q": "Why does the observation go back to the LLM in history?",
+   "options": [
+    "To make the reply longer",
+    "So the next thought can use what the tool really gave back",
+    "Because tools only work with history",
+    "So the LLM can run the tool itself"
+   ],
+   "answer": 1,
+   "explain": "The LLM remembers nothing between calls. The next thought is built on the observation it sees in history."
+  },
+  {
+   "q": "A reply has no \"thought\" key. Which line prints it safely?",
+   "options": [
+    "print(action[\"thought\"])",
+    "print(action.thought)",
+    "print(json.dumps(action))",
+    "print(action.get(\"thought\", \"(none)\"))"
+   ],
+   "answer": 3,
+   "explain": "action[\"thought\"] raises KeyError when the key is missing; .get gives (none) instead."
+  }
+ ]
+}

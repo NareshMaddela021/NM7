@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Check stop rules every step, in a fixed order, and print which one fired.",
+   "Step limit: before step k, stop if k > MAX_STEPS.",
+   "Budget: add the call's tokens first, then stop if the total is over.",
+   "Repeat: (name, json.dumps(args, sort_keys=True)) equals the last call.",
+   "No progress: K errors or old observations in a row. Enough: every needed fact seen."
+  ],
+  "syntax": [
+   {
+    "code": "call = (\"fee_calc\", json.dumps({\"hostel\": True, \"course\": \"BTech\"}, sort_keys=True))\nlast = (\"fee_calc\", json.dumps({\"course\": \"BTech\", \"hostel\": True}, sort_keys=True))\nprint(call == last)",
+    "note": "sort_keys=True makes the same args equal whatever the key order: this prints True."
+   },
+   {
+    "code": "obs = \"Error: Sunday is a holiday: no classes\"\nno_progress = obs.startswith(\"Error:\") or obs in seen",
+    "note": "An error, or a text already seen, teaches the agent nothing new."
+   },
+   {
+    "code": "needed = [\"maths\", \"10 march\"]\ntext = \" \".join(seen).lower()\nenough = all(word in text for word in needed)",
+    "note": "A goal check: stop when every needed fact has appeared."
+   },
+   {
+    "code": "# A step limit in a real framework (LangChain), read only (not run here)\nagent = AgentExecutor(agent=llm_agent, tools=tools, max_iterations=5)",
+    "note": "Frameworks give you a step limit; the smarter rules (repeat, budget, no progress) you often add yourself."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "No stop rule except the final answer.",
+    "fix": "Always add a step limit; add a budget and a repeat check too."
+   },
+   {
+    "mistake": "Comparing args with json.dumps(args) only.",
+    "fix": "Use json.dumps(args, sort_keys=True), or the same args in another order look different."
+   },
+   {
+    "mistake": "A step limit far too small for real goals.",
+    "fix": "Replay real runs and set the limit a little above what good runs need."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which of these is NOT a stop rule?",
+   "options": [
+    "A final answer",
+    "A step limit",
+    "Printing the thought",
+    "The same call twice in a row"
+   ],
+   "answer": 2,
+   "explain": "Printing a thought helps people read the trace, but it never ends a run."
+  },
+  {
+   "q": "The LLM asks for fee_calc with {\"course\": \"BTech\", \"hostel\": true}, then with {\"hostel\": true, \"course\": \"BTech\"}. Is it a repeat?",
+   "options": [
+    "No, the texts differ",
+    "Yes: the same tool and the same args in another key order",
+    "Only if the observation changes"
+   ],
+   "answer": 1,
+   "explain": "Key order does not change the args. json.dumps(args, sort_keys=True) gives the same text for both."
+  },
+  {
+   "q": "Why add the step's tokens before checking the budget?",
+   "options": [
+    "Because the LLM call has already happened and been paid for",
+    "Because tokens are free",
+    "So the budget is never reached"
+   ],
+   "answer": 0,
+   "explain": "The cost of a call is known only after it. Count it, then decide whether to go on."
+  },
+  {
+   "q": "Four steps in a row give Error: Sunday is a holiday. Which rule catches this even though every call's args differ?",
+   "options": [
+    "The repeat rule",
+    "The final answer rule",
+    "The step limit only",
+    "The no-progress rule"
+   ],
+   "answer": 3,
+   "explain": "The calls differ, so the repeat check misses them, but every observation is an error: no progress."
+  },
+  {
+   "q": "A goal needs two facts, and both appear after step 2 of 6. What does a goal check do?",
+   "options": [
+    "Runs all 6 steps anyway",
+    "Stops after step 2 and asks the LLM for the answer now",
+    "Stops at step 1"
+   ],
+   "answer": 1,
+   "explain": "When the needed facts are in, more steps only cost time and money."
+  }
+ ]
+}

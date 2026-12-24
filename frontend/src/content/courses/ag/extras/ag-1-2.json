@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-1-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Description = what it does + Args: name (kind), like example + Not for ... (when two tools overlap).",
+   "Names: small letters and _, saying what the tool does (exam_date, fee_calc).",
+   "Tool list from code: {\"name\": n, \"description\": f.__doc__.strip()} for each n, f in FUNCTIONS.items().",
+   "Show True/False examples as true or false, the way JSON writes them.",
+   "Test the list: goals with the tool each should pick, run after every change."
+  ],
+  "syntax": [
+   {
+    "code": "def exam_date(subject):\n    \"\"\"The exam date of one subject. Args: subject (text), like Maths.\"\"\"\n    ...\n\nexam_date.__doc__.strip()   # the description",
+    "note": "The docstring is the description, kept next to the code."
+   },
+   {
+    "code": "{\"name\": \"search_notices\",\n \"description\": \"College notices about events and holidays. Args: query (text), like sports day. \"\n                \"Not for exam dates: use exam_date.\"}",
+    "note": "A Not for sentence names the goals that belong to another tool, and that tool."
+   },
+   {
+    "code": "bad  = {\"name\": \"tool2\", \"description\": \"Gets data.\"}\ngood = {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course (text), like BTech; hostel (true or false), like true.\"}",
+    "note": "The same tool, described badly and well."
+   },
+   {
+    "code": "# A real framework reads the docstring too (LangChain), read only (not run here)\nfrom langchain_core.tools import tool\n\n@tool\ndef exam_date(subject: str) -> str:\n    \"\"\"The exam date of one subject. Use for exam dates, not for notices.\"\"\"\n    return EXAMS[subject.lower()]",
+    "note": "Frameworks build the tool's description from the docstring and its args from the type hints, so a good docstring is the description."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Descriptions like Gets data. or Helper tool.",
+    "fix": "Say what it does, its args with an example, and when not to use it."
+   },
+   {
+    "mistake": "Two tools whose descriptions both fit the same goal.",
+    "fix": "Add Not for ...: use other_tool. to the wrong one, then test again."
+   },
+   {
+    "mistake": "A tool function with no docstring.",
+    "fix": "Write one: f.__doc__ is None without it, and the list cannot be built."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "How does an LLM decide which tool to call?",
+   "options": [
+    "It reads the Python code of each tool",
+    "It reads each tool's name and description",
+    "It tries every tool and keeps the best result"
+   ],
+   "answer": 1,
+   "explain": "The model only gets the tool list. If the description is vague, the pick is a guess."
+  },
+  {
+   "q": "Which is the best description for exam_date?",
+   "options": [
+    "Exam tool.",
+    "Gets data from the college.",
+    "Helps students.",
+    "The exam date of one subject. Args: subject (text), like Maths."
+   ],
+   "answer": 3,
+   "explain": "It says what the tool does, what to send and an example of how to write it."
+  },
+  {
+   "q": "search_notices and exam_date both talk about exams, and the LLM keeps picking search_notices for exam dates. What is the best fix?",
+   "options": [
+    "Add Not for exam dates: use exam_date. to search_notices",
+    "Delete exam_date",
+    "Rename search_notices to tool1",
+    "Ask the LLM to try harder"
+   ],
+   "answer": 0,
+   "explain": "A Not for sentence tells the model which goals belong to the other tool, and names it."
+  },
+  {
+   "q": "Why build the tool list from docstrings, with f.__doc__.strip()?",
+   "options": [
+    "It makes the tools run faster",
+    "The description lives with the code, so it changes when the code changes",
+    "LLMs can only read docstrings"
+   ],
+   "answer": 1,
+   "explain": "One place for the description means the LLM never sees an old one."
+  },
+  {
+   "q": "Why give an example value, like course (text), like BTech?",
+   "options": [
+    "The LLM copies its shape, so it sends values the tool can use",
+    "Examples are needed for json.loads",
+    "The tool runs the example first"
+   ],
+   "answer": 0,
+   "explain": "Without an example the model may send btech, B.Tech or Bachelor of Technology. An example shows the exact form."
+  }
+ ]
+}
