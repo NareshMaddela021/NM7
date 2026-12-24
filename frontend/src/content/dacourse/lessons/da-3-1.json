@@ -1,0 +1,1088 @@
+{
+ "lesson": "da-3-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Canteen bills dropped into one box per item (Dosa, Samosa, Tea). Each box is added up, and the totals sit together in one small table."
+  },
+  "example": "The canteen manager asks Ravi: how much did tea earn this week, and how much did samosas earn? Ravi sorts the bills into one pile per item, then adds up each pile.",
+  "name": "groupby",
+  "definition": "Split the rows into groups by the values of a column, work out one number for each group (sum, mean, count, max), and put the answers together.",
+  "usedIn": "Every report: sales by item, marks by branch, orders by month, spend by customer. SQL's GROUP BY and spreadsheet pivot tables do the same job."
+ },
+ "questions": [
+  {
+   "id": "da-3-1-q1",
+   "display": "3.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Total sales by item",
+   "prompt": "Godavari Stores (a made-up college shop) writes every bill into sales.csv with the columns item, qty and amount (rupees for that bill). The owner wants one total for each item, not one for the whole shop.\nRead sales.csv, group the rows by item and add up the amount of each group. Print one line per item: the item and its total, separated by a space, like Pen 60. Print the items in the order groupby gives them (alphabetical).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,qty,amount\nPen,2,20\nNotebook,1,45\nPen,4,40\nEraser,1,5\nNotebook,2,90\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Eraser 5\nNotebook 135\nPen 60",
+     "files": {
+      "sales.csv": "item,qty,amount\nPen,2,20\nNotebook,1,45\nPen,4,40\nEraser,1,5\nNotebook,2,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Stapler 120",
+     "files": {
+      "sales.csv": "item,qty,amount\nStapler,1,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Graph sheet 25\nPencil 30\nRuler 30",
+     "files": {
+      "sales.csv": "item,qty,amount\nPencil,3,15\nRuler,1,10\nPencil,1,5\nRuler,2,20\nPencil,2,10\nGraph sheet,5,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen 30",
+     "files": {
+      "sales.csv": "item,qty,amount\nPen,1,10\nPen,1,10\nPen,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Chart paper 50\nGlue 75\nInk 30\nMarker 105",
+     "files": {
+      "sales.csv": "item,qty,amount\nMarker,2,70\nChart paper,4,40\nGlue,1,25\nMarker,1,35\nChart paper,1,10\nGlue,2,50\nInk,1,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A4 pad 110\nZip file 160",
+     "files": {
+      "sales.csv": "item,qty,amount\nZip file,1,40\nA4 pad,2,110\nZip file,3,120\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen 20 + 40 = 60, Notebook 45 + 90 = 135, Eraser 5. groupby puts the items in alphabetical order: Eraser, Notebook, Pen."
+    },
+    {
+     "test": 1,
+     "why": "Only one bill, so one group with one row: its total is its own amount."
+    },
+    {
+     "test": 2,
+     "why": "Three groups. Pencil has three bills: 15 + 5 + 10 = 30."
+    }
+   ],
+   "hints": {
+    "idea": "One total per item means: split the rows into one group per item, then add up the amount in each group.",
+    "approach": "sales.groupby(\"item\")[\"amount\"].sum() gives one number per item. .items() gives each item with its total.",
+    "outline": "read the CSV; totals = group by item, pick amount, sum; for item, total in totals.items(): print(item, total)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file: sales = pd.read_csv(\"sales.csv\").",
+     "Group by item and pick the amount column: sales.groupby(\"item\")[\"amount\"].",
+     "Add up each group with .sum(). The result has one value per item, with the item as its label.",
+     "Loop over totals.items() and print each item and its total."
+    ],
+    "why": "groupby splits the rows by item, sum() works on each group, and pandas puts the answers together with the item names as labels. It reads every row once: O(n) time and O(g) extra memory for g items."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntotals = sales.groupby(\"item\")[\"amount\"].sum()\nfor item, total in totals.items():\n    print(item, total)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# group the rows by item, then add up the amount in each group\nprint(sales[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Writing sales.groupby(\"item\").sum() without picking the amount column.",
+    "why": "That adds up every number column, so qty is summed too, and printing the result gives a whole table instead of one total per item. Pick [\"amount\"] before .sum()."
+   }
+  },
+  {
+   "id": "da-3-1-q2",
+   "display": "3.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Average marks by branch",
+   "prompt": "Kaveri College (made up) keeps the mid-term marks in marks.csv with the columns name, branch and marks. The principal wants the average mark of each branch.\nRead marks.csv, group by branch and take the mean of marks. Print one line per branch, in the order groupby gives (alphabetical): the branch and its average rounded to 1 decimal place with round(avg, 1), like CSE 71.5.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\nKiran,ECE,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE 71.5\nECE 81.5\nMECH 88.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\nKiran,ECE,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT 72.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\nPriya,IT,75\nTeja,IT,81\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CIVIL 62.5\nCSE 85.3",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,CIVIL,55\nDivya,CSE,92\nMeena,CIVIL,70\nSuresh,CSE,85\nKavya,CSE,79\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ECE 40.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nHarsha,ECE,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE 90.0\nECE 59.5\nMECH 67.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nBhavya,MECH,66\nNaveen,ECE,59\nSwathi,MECH,67\nRahul,CSE,90\nAsha,ECE,60\nRavi,MECH,68\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "AIML 88.5\nCSE 50.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nSita,AIML,88\nKiran,AIML,89\nLata,CSE,100\nAnil,CSE,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE (78 + 65) / 2 = 71.5, ECE (91 + 72) / 2 = 81.5, MECH has one student: 88.0."
+    },
+    {
+     "test": 1,
+     "why": "One branch only: (60 + 75 + 81) / 3 = 72.0."
+    },
+    {
+     "test": 2,
+     "why": "CSE has three students: (92 + 85 + 79) / 3 = 85.333..., rounded to 85.3."
+    }
+   ],
+   "hints": {
+    "idea": "Split the rows by branch, then take the mean of marks in each group.",
+    "approach": "marks.groupby(\"branch\")[\"marks\"].mean() gives one average per branch.",
+    "outline": "averages = group by branch, pick marks, mean; loop over averages.items(); print(branch, round(avg, 1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "Group by branch and pick the marks column.",
+     ".mean() gives the average of each branch.",
+     "Loop over the result with .items() and print each branch with round(avg, 1)."
+    ],
+    "why": "The same split-apply-combine as a total, with mean() in place of sum(). O(n) time and O(g) extra memory for g branches."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\naverages = marks.groupby(\"branch\")[\"marks\"].mean()\nfor branch, avg in averages.items():\n    print(branch, round(avg, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# one average per branch, not one for the whole college\nprint(round(marks[\"marks\"].mean(), 1))\n"
+   },
+   "mistake": {
+    "text": "Writing marks.groupby(\"branch\").mean() on the whole table.",
+    "why": "The name column is text, and text has no mean, so pandas stops with a TypeError. Pick the marks column first: groupby(\"branch\")[\"marks\"].mean()."
+   }
+  },
+  {
+   "id": "da-3-1-q3",
+   "display": "3.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Students in each hostel block",
+   "prompt": "The hostel office of Tungabhadra Degree College (made up) has a list of students in hostel.csv with the columns name, block and room. The warden wants to know how many students live in each block.\nRead hostel.csv and count the rows in each block with groupby and .size(). Print one line per block, in the order groupby gives (alphabetical), like Block A: 3.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "hostel.csv": "name,block,room\nRavi,A,101\nKiran,B,204\nAnil,A,102\nTeja,C,301\nVamsi,A,101\nNaveen,B,210\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Block A: 3\nBlock B: 2\nBlock C: 1",
+     "files": {
+      "hostel.csv": "name,block,room\nRavi,A,101\nKiran,B,204\nAnil,A,102\nTeja,C,301\nVamsi,A,101\nNaveen,B,210\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Block D: 1",
+     "files": {
+      "hostel.csv": "name,block,room\nAsha,D,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Block A: 1\nBlock B: 3",
+     "files": {
+      "hostel.csv": "name,block,room\nSita,B,5\nLata,A,7\nPriya,B,5\nMeena,B,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Block C: 3",
+     "files": {
+      "hostel.csv": "name,block,room\nHarsha,C,30\nSuresh,C,31\nRahul,C,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Block A: 2\nBlock B: 1\nBlock D: 1\nBlock E: 3",
+     "files": {
+      "hostel.csv": "name,block,room\nDivya,E,1\nKavya,A,2\nBhavya,D,3\nSwathi,E,1\nAsha,A,4\nSita,E,2\nLata,B,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Block A: 1\nBlock B: 1",
+     "files": {
+      "hostel.csv": "name,block,room\nRavi,B,1\nKiran,A,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Block A has Ravi, Anil and Vamsi: 3 rows. B has 2 and C has 1."
+    },
+    {
+     "test": 1,
+     "why": "One student, so one block with one row: Block D: 1."
+    },
+    {
+     "test": 2,
+     "why": "B has three students. Two of them share room 5, but they are still two rows."
+    }
+   ],
+   "hints": {
+    "idea": "How many in each group is the size of each group.",
+    "approach": "hostel.groupby(\"block\").size() counts the rows in every block. No column needs to be picked.",
+    "outline": "counts = hostel.groupby(\"block\").size(); for block, n in counts.items(): print(f\"Block {block}: {n}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read hostel.csv.",
+     "Group by block.",
+     ".size() counts how many rows each group has.",
+     "Loop over the result and print f\"{block}: {n} students\"."
+    ],
+    "why": "size() is the simplest aggregation: it does not look at any column, only at how many rows fell into each group. O(n) time and O(g) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\ncounts = hostel.groupby(\"block\").size()\nfor block, n in counts.items():\n    print(f\"Block {block}: {n}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\n# count the students of each block, not the whole hostel\nprint(f\"All blocks: {len(hostel)}\")\n"
+   },
+   "mistake": {
+    "text": "Counting the rooms with groupby(\"block\")[\"room\"].nunique() or adding up room numbers.",
+    "why": "The question is how many students, and each student is one row. Two students can share a room, so count rows with size()."
+   }
+  },
+  {
+   "id": "da-3-1-q4",
+   "display": "3.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Biggest canteen bill of each day",
+   "prompt": "The college canteen writes each student's bill into canteen.csv with the columns day, student and bill (rupees). The manager wants the biggest single bill of each day.\nRead canteen.csv, group by day and take the max of bill. Print one line per day in the order groupby gives (alphabetical, so Fri comes before Mon), like Mon: 120.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "canteen.csv": "day,student,bill\nMon,Asha,45\nMon,Ravi,120\nTue,Asha,60\nTue,Kiran,35\nWed,Priya,80\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Mon: 120\nTue: 60\nWed: 80",
+     "files": {
+      "canteen.csv": "day,student,bill\nMon,Asha,45\nMon,Ravi,120\nTue,Asha,60\nTue,Kiran,35\nWed,Priya,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fri: 30",
+     "files": {
+      "canteen.csv": "day,student,bill\nFri,Teja,30\nFri,Sita,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Mon: 55\nSat: 40\nThu: 95",
+     "files": {
+      "canteen.csv": "day,student,bill\nThu,Lata,25\nMon,Lata,55\nThu,Anil,95\nSat,Vamsi,40\nMon,Divya,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Wed: 150",
+     "files": {
+      "canteen.csv": "day,student,bill\nWed,Meena,150\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fri: 75\nMon: 60\nTue: 85",
+     "files": {
+      "canteen.csv": "day,student,bill\nTue,Kavya,20\nFri,Suresh,75\nTue,Harsha,85\nFri,Naveen,15\nMon,Swathi,60\nTue,Bhavya,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sat: 7",
+     "files": {
+      "canteen.csv": "day,student,bill\nSat,Rahul,5\nSat,Asha,7\nSat,Ravi,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mon has 45 and 120, so 120. Tue has 60 and 35, so 60. Wed has one bill: 80."
+    },
+    {
+     "test": 1,
+     "why": "Both Friday bills are 30, so the biggest is 30."
+    },
+    {
+     "test": 2,
+     "why": "Days come in alphabetical order: Mon, Sat, Thu. Thu has 25 and 95, so 95."
+    }
+   ],
+   "hints": {
+    "idea": "The biggest bill of a day is the max of that day's group.",
+    "approach": "canteen.groupby(\"day\")[\"bill\"].max() gives one max per day.",
+    "outline": "biggest = group by day, pick bill, max; loop over biggest.items(); print(f\"{day}: {bill}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read canteen.csv.",
+     "Group by day and pick the bill column.",
+     ".max() keeps the biggest bill of each day.",
+     "Loop and print f\"{day}: {bill}\"."
+    ],
+    "why": "Any summary works on groups the same way: sum, mean, count, size, max, min. O(n) time and O(g) extra memory for g days."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\nbiggest = canteen.groupby(\"day\")[\"bill\"].max()\nfor day, bill in biggest.items():\n    print(f\"{day}: {bill}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\n# one biggest bill per day\nprint(canteen[\"bill\"].max())\n"
+   },
+   "mistake": {
+    "text": "Expecting the days in week order, Mon, Tue, Wed.",
+    "why": "groupby sorts the group labels, and text sorts alphabetically: Fri, Mon, Sat, Thu, Tue, Wed. That is the order this problem asks for."
+   }
+  },
+  {
+   "id": "da-3-1-q5",
+   "display": "3.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Branch report: students, average, top mark",
+   "prompt": "The principal of Kaveri College wants one small table with three numbers for every branch. marks.csv has the columns name, branch and marks.\nGroup by branch and use .agg() with named results to make a table with three columns, in this order: students (the count of marks), average (the mean of marks) and top (the max of marks). Round the average column to 1 decimal place with .round(1). Then print the table with print(report.to_string()).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\nKiran,ECE,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "        students  average  top\nbranch\nCSE            2     71.5   78\nECE            2     81.5   91\nMECH           1     88.0   88",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\nKiran,ECE,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        students  average  top\nbranch\nIT             3     72.0   81",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\nPriya,IT,75\nTeja,IT,81\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        students  average  top\nbranch\nCIVIL          2     62.5   70\nCSE            3     85.3   92",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,CIVIL,55\nDivya,CSE,92\nMeena,CIVIL,70\nSuresh,CSE,85\nKavya,CSE,79\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        students  average  top\nbranch\nECE            1     40.0   40",
+     "files": {
+      "marks.csv": "name,branch,marks\nHarsha,ECE,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        students  average  top\nbranch\nCSE            1     90.0   90\nECE            2     59.5   60\nMECH           3     67.0   68",
+     "files": {
+      "marks.csv": "name,branch,marks\nBhavya,MECH,66\nNaveen,ECE,59\nSwathi,MECH,67\nRahul,CSE,90\nAsha,ECE,60\nRavi,MECH,68\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        students  average  top\nbranch\nAIML           2     88.5   89\nCSE            3     50.0  100",
+     "files": {
+      "marks.csv": "name,branch,marks\nSita,AIML,88\nKiran,AIML,89\nLata,CSE,100\nAnil,CSE,0\nTeja,CSE,50\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three branches, three rows. CSE: 2 students, (78 + 65) / 2 = 71.5, top 78."
+    },
+    {
+     "test": 1,
+     "why": "One branch: 3 students, average 72.0, top 81."
+    },
+    {
+     "test": 2,
+     "why": "CIVIL comes first (alphabetical). CSE: 3 students, average 85.3, top 92."
+    }
+   ],
+   "hints": {
+    "idea": ".agg() can make several summaries at once, each with its own column name.",
+    "approach": "Inside .agg(), write new_name=(\"column\", \"function\") for each summary: count, mean and max of marks.",
+    "outline": "report = marks.groupby(\"branch\").agg(students=(\"marks\", \"count\"), average=(\"marks\", \"mean\"), top=(\"marks\", \"max\")); round average; print(report.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv and group by branch.",
+     "Call .agg() with three named results: students=(\"marks\", \"count\"), average=(\"marks\", \"mean\"), top=(\"marks\", \"max\").",
+     "The result is a table: one row per branch, one column per name, in the order you wrote them.",
+     "Round the average column: report[\"average\"] = report[\"average\"].round(1).",
+     "Print it with print(report.to_string())."
+    ],
+    "why": "Named aggregation gives a report with clear column names in one step, which is what most real summaries look like. O(n) time for the three summaries and O(g) extra memory for g branches."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nreport = marks.groupby(\"branch\").agg(\n    students=(\"marks\", \"count\"),\n    average=(\"marks\", \"mean\"),\n    top=(\"marks\", \"max\"),\n)\nreport[\"average\"] = report[\"average\"].round(1)\nprint(report.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nreport = marks.groupby(\"branch\").agg(\n    students=(\"marks\", \"count\"),\n)\n# add the average and top columns, then round the average\nprint(report.to_string())\n"
+   },
+   "mistake": {
+    "text": "Calling groupby three times and trying to print three separate results side by side.",
+    "why": "That works but the rows may not line up and the columns have no names. One .agg() call builds the whole table, already lined up by branch."
+   }
+  },
+  {
+   "id": "da-3-1-q6",
+   "display": "3.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Marks by branch and year",
+   "prompt": "results.csv has the columns name, branch, year (1 to 4) and marks. The exam cell wants the average for every branch and year pair, like CSE second years.\nGroup by two columns, [\"branch\", \"year\"], and take the mean of marks. Each label of the result is a pair (branch, year). Print one line per pair, in the order groupby gives (by branch, then by year): the branch, the year and the average rounded with round(avg, 1), separated by spaces, like CSE 2 75.5.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,branch,year,marks\nRavi,CSE,2,70\nAsha,CSE,2,81\nKiran,CSE,1,64\nSita,ECE,2,77\nAnil,ECE,1,58\nLata,ECE,1,69\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE 1 64.0\nCSE 2 75.5\nECE 1 63.5\nECE 2 77.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nRavi,CSE,2,70\nAsha,CSE,2,81\nKiran,CSE,1,64\nSita,ECE,2,77\nAnil,ECE,1,58\nLata,ECE,1,69\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT 3 90.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nTeja,IT,3,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MECH 1 63.5\nMECH 4 69.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nPriya,MECH,4,55\nVamsi,MECH,1,61\nDivya,MECH,4,72\nMeena,MECH,1,66\nSuresh,MECH,4,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "AIML 2 70.0\nAIML 3 79.0\nCSE 3 90.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nKavya,CSE,3,88\nHarsha,AIML,3,79\nBhavya,CSE,3,92\nNaveen,AIML,2,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE 1 49.0\nCSE 2 51.0\nECE 2 50.5\nECE 3 75.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nSwathi,ECE,2,50\nRahul,CSE,2,50\nAsha,ECE,2,51\nRavi,CSE,1,49\nSita,CSE,2,52\nKiran,ECE,3,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CIVIL 1 34.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nLata,CIVIL,1,33\nAnil,CIVIL,1,34\nTeja,CIVIL,1,35\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE first years: only Kiran, 64.0. CSE second years: (70 + 81) / 2 = 75.5. Then ECE 1 and ECE 2."
+    },
+    {
+     "test": 1,
+     "why": "One student, one pair: IT 3 90.0."
+    },
+    {
+     "test": 2,
+     "why": "MECH has two years. Year 4: (55 + 72 + 80) / 3 = 69.0. Year 1 comes first because groupby sorts the years too."
+    }
+   ],
+   "hints": {
+    "idea": "Pass a list of columns to groupby: every different (branch, year) pair becomes a group.",
+    "approach": "results.groupby([\"branch\", \"year\"])[\"marks\"].mean(). In the loop, the label is a tuple, so unpack it: for (branch, year), avg in ... .items().",
+    "outline": "averages = group by [branch, year], pick marks, mean; for (branch, year), avg in averages.items(): print(branch, year, round(avg, 1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read results.csv.",
+     "Group by the list [\"branch\", \"year\"] and pick marks.",
+     ".mean() gives one average per pair that appears in the data (pairs with no students do not appear).",
+     "Each label is a tuple like (\"CSE\", 2). Unpack it in the for loop.",
+     "Print the branch, the year and round(avg, 1)."
+    ],
+    "why": "Grouping by two columns is the same as grouping by one, with pairs as labels. pandas sorts by the first column, then the second. O(n) time and O(g) extra memory for g pairs."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\naverages = results.groupby([\"branch\", \"year\"])[\"marks\"].mean()\nfor (branch, year), avg in averages.items():\n    print(branch, year, round(avg, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\naverages = results.groupby(\"branch\")[\"marks\"].mean()\n# group by branch and year together, so each label is a (branch, year) pair\nfor branch, avg in averages.items():\n    print(branch, round(avg, 1))\n"
+   },
+   "mistake": {
+    "text": "Writing groupby(\"branch\", \"year\") with two separate strings.",
+    "why": "groupby takes one argument for the columns, so the second string is read as something else and pandas stops with an error. Put both names in one list: groupby([\"branch\", \"year\"])."
+   }
+  },
+  {
+   "id": "da-3-1-q7",
+   "display": "3.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Branches above the college average",
+   "prompt": "marks.csv has the columns name, branch and marks. The principal asks: which branches did better than the college as a whole?\nFirst print College average: and the mean of all marks with 1 decimal (f\"{x:.1f}\"). Then find the average of each branch with groupby, keep only the branches whose average is more than the college average, and sort them from the highest average to the lowest. Print each as the branch and its average with 1 decimal, like ECE 81.5. If no branch is above the college average, print No branch is above the college average.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\nKiran,ECE,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "College average: 78.8\nMECH 88.0\nECE 81.5",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\nKiran,ECE,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "College average: 67.5\nNo branch is above the college average",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\nPriya,IT,75\nTeja,CSE,60\nVamsi,CSE,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "College average: 79.3\nCSE 88.5\nAIML 87.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nDivya,CIVIL,55\nMeena,CSE,92\nSuresh,CIVIL,70\nKavya,CSE,85\nHarsha,AIML,79\nBhavya,AIML,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "College average: 40.0\nNo branch is above the college average",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,ECE,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "College average: 70.5\nCSE 90.0\nIT 80.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nSwathi,MECH,66\nRahul,ECE,59\nAsha,MECH,67\nRavi,CSE,90\nSita,ECE,61\nKiran,IT,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "College average: 62.4\nCSE 70.5\nMECH 69.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nLata,CSE,70\nAnil,ECE,50\nTeja,CSE,71\nPriya,ECE,52\nVamsi,MECH,69\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The college average is 394 / 5 = 78.8. ECE (81.5) and MECH (88.0) are above it; CSE (71.5) is not. MECH is higher, so it comes first."
+    },
+    {
+     "test": 1,
+     "why": "Both branches have an average of 67.5, the same as the college, and more than means strictly more, so no branch is above it."
+    },
+    {
+     "test": 2,
+     "why": "College 79.3. AIML 87.0 and CSE 88.5 are above it; CSE is higher, so it comes first."
+    }
+   ],
+   "hints": {
+    "idea": "Two numbers to compare: the mean of the whole column, and the mean of each group.",
+    "approach": "averages[averages > college] keeps only the groups above the college mean, the same filtering you use on rows. Then .sort_values(ascending=False).",
+    "outline": "college = marks[\"marks\"].mean(); averages = group mean; above = averages[averages > college].sort_values(ascending=False); print the message if it is empty, else each line."
+   },
+   "tutorial": {
+    "steps": [
+     "college = marks[\"marks\"].mean(), and print it with :.1f.",
+     "averages = marks.groupby(\"branch\")[\"marks\"].mean().",
+     "Filter the result like a column: averages[averages > college].",
+     "Sort it with .sort_values(ascending=False) so the best branch is first.",
+     "If len(above) is 0 print the message, else print each branch with :.1f."
+    ],
+    "why": "A groupby result is a normal pandas Series, so everything from Chapter 1 works on it: filtering with a condition and sort_values. O(n) time for the means, O(g log g) to sort g branches, O(g) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ncollege = marks[\"marks\"].mean()\nprint(f\"College average: {college:.1f}\")\naverages = marks.groupby(\"branch\")[\"marks\"].mean()\nabove = averages[averages > college].sort_values(ascending=False)\nif len(above) == 0:\n    print(\"No branch is above the college average\")\nfor branch, avg in above.items():\n    print(f\"{branch} {avg:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ncollege = marks[\"marks\"].mean()\nprint(f\"College average: {college:.1f}\")\n# the average of each branch, then keep the ones above college, highest first\n"
+   },
+   "mistake": {
+    "text": "Comparing each student's mark with the college average, then grouping.",
+    "why": "That answers a different question (how many good students each branch has). The task compares each branch's average, so group first, then filter the averages."
+   }
+  },
+  {
+   "id": "da-3-1-q8",
+   "display": "3.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top 3 items by revenue",
+   "prompt": "Godavari Stores keeps sales.csv with the columns item, qty and price (rupees for one piece). Revenue for a row is qty times price.\nMake a revenue column, add it up for each item with groupby, and find the 3 items with the most revenue. Sort by revenue, highest first; when two items have the same revenue, the one that comes first in alphabetical order goes first. Print them numbered, like 1. Notebook: Rs 450. If the shop sold fewer than 3 items, print all of them. Tip: .reset_index() turns the grouped result back into a table with an item column, so you can sort_values by two columns.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,qty,price\nPen,10,10\nNotebook,6,45\nPen,5,10\nEraser,20,5\nNotebook,4,45\nStapler,1,120\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1. Notebook: Rs 450\n2. Pen: Rs 150\n3. Stapler: Rs 120",
+     "files": {
+      "sales.csv": "item,qty,price\nPen,10,10\nNotebook,6,45\nPen,5,10\nEraser,20,5\nNotebook,4,45\nStapler,1,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Glue: Rs 60\n2. Ink: Rs 60",
+     "files": {
+      "sales.csv": "item,qty,price\nInk,2,30\nGlue,3,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Graph sheet: Rs 70\n2. Marker: Rs 70\n3. Pencil: Rs 70",
+     "files": {
+      "sales.csv": "item,qty,price\nMarker,2,35\nRuler,7,10\nPencil,14,5\nMarker,0,35\nGraph sheet,10,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. A4 pad: Rs 110\n2. Chart paper: Rs 110\n3. Zip file: Rs 80",
+     "files": {
+      "sales.csv": "item,qty,price\nA4 pad,1,55\nA4 pad,1,55\nZip file,2,40\nChart paper,11,10\nPen,4,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Calculator: Rs 650",
+     "files": {
+      "sales.csv": "item,qty,price\nCalculator,1,650\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Eraser: Rs 30\n2. Ink: Rs 30\n3. Pen: Rs 30",
+     "files": {
+      "sales.csv": "item,qty,price\nPen,3,10\nPencil,6,5\nEraser,6,5\nRuler,3,10\nGlue,1,25\nInk,1,30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Notebook (6 + 4) x 45 = 450, Pen 150, Stapler 120, Eraser 100. The top 3 are Notebook, Pen and Stapler."
+    },
+    {
+     "test": 1,
+     "why": "Only two items were sold, so both are printed. Glue earned 60, Ink 60: a tie, so Glue (alphabetical) comes first."
+    },
+    {
+     "test": 2,
+     "why": "Marker 70, Ruler 70, Graph sheet 70, Pencil 70: a four-way tie. Alphabetical order decides: Graph sheet, Marker, Pencil."
+    }
+   ],
+   "hints": {
+    "idea": "Make the revenue column first, then group and sum it, then sort the totals.",
+    "approach": "After the sum, .reset_index() gives a table with item and revenue columns. sort_values([\"revenue\", \"item\"], ascending=[False, True]) sorts by revenue down and breaks ties by name. .head(3) keeps 3 (or fewer).",
+    "outline": "revenue column; totals = group by item, sum revenue, reset_index; top = sort by [revenue, item] with ascending=[False, True], head(3); print numbered lines."
+   },
+   "tutorial": {
+    "steps": [
+     "sales[\"revenue\"] = sales[\"qty\"] * sales[\"price\"] (one value per row).",
+     "totals = sales.groupby(\"item\")[\"revenue\"].sum().reset_index(): a table with columns item and revenue.",
+     "Sort it with sort_values([\"revenue\", \"item\"], ascending=[False, True]) so ties go alphabetical.",
+     ".head(3) keeps the first 3 rows, or all of them if there are fewer.",
+     "Loop over zip(top[\"item\"], top[\"revenue\"]) with a counter and print each line."
+    ],
+    "why": "Real reports mix steps: a new column (1.3), a groupby (3.1) and a sort with a tie rule (1.4). O(n) time to build and group, O(g log g) to sort g items, O(n) extra memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"revenue\"] = sales[\"qty\"] * sales[\"price\"]\ntotals = sales.groupby(\"item\")[\"revenue\"].sum().reset_index()\ntop = totals.sort_values([\"revenue\", \"item\"], ascending=[False, True]).head(3)\nrank = 1\nfor item, revenue in zip(top[\"item\"], top[\"revenue\"]):\n    print(f\"{rank}. {item}: Rs {revenue}\")\n    rank += 1\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"revenue\"] = sales[\"qty\"] * sales[\"price\"]\n# total revenue per item, sorted highest first (ties: alphabetical), then the first 3\n"
+   },
+   "mistake": {
+    "text": "Grouping first and multiplying the summed qty by the summed price.",
+    "why": "Sum of qty times sum of price is not the revenue when an item sold at different prices or in many bills. Multiply on every row first, then add up."
+   }
+  },
+  {
+   "id": "da-3-1-q9",
+   "display": "3.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean first, then group",
+   "prompt": "The class representatives typed survey.csv by hand (columns name, branch, marks), and it is messy: the same branch is written as CSE, cse and \" Cse \", some rows were typed twice, and some marks are blank.\nClean it in this order: 1. make every branch upper case with no spaces around it (.str.strip().str.upper()), 2. drop rows that are exact duplicates (after step 1), 3. drop rows with a missing mark. Then group by branch and print one line per branch, alphabetical, like CSE: students 3, average 71.0, where students is how many rows are left in that branch and the average has 1 decimal (f\"{x:.1f}\").",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "name,branch,marks\nRavi,CSE,70\nAsha,cse,80\nRavi,CSE,70\nKiran, Cse ,63\nSita,ECE,\nAnil,ece,75\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE: students 3, average 71.0\nECE: students 1, average 75.0",
+     "files": {
+      "survey.csv": "name,branch,marks\nRavi,CSE,70\nAsha,cse,80\nRavi,CSE,70\nKiran, Cse ,63\nSita,ECE,\nAnil,ece,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT: students 2, average 85.5",
+     "files": {
+      "survey.csv": "name,branch,marks\nTeja,it,90\nTeja,IT ,90\nPriya, It,81\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CIVIL: students 2, average 59.5\nMECH: students 2, average 69.0",
+     "files": {
+      "survey.csv": "name,branch,marks\nDivya,Mech,66\nMeena,MECH,\nSuresh,mech,72\nKavya,civil,58\nKavya,civil,58\nHarsha,CIVIL,61\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "AIML: students 1, average 88.0",
+     "files": {
+      "survey.csv": "name,branch,marks\nBhavya,AIML,88\nNaveen,aiml,\nNaveen,aiml,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE: students 2, average 87.0\nECE: students 3, average 59.7",
+     "files": {
+      "survey.csv": "name,branch,marks\nSwathi,ECE,59\nRahul,eCe,61\nAsha,CSE,90\nAsha,CSE,90\nAsha,CSE,90\nRavi, cse,84\nSita,ECE,59\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT: students 2, average 70.5",
+     "files": {
+      "survey.csv": "name,branch,marks\nLata,IT,70\nLata,it,70\nAnil, IT,71\nKiran,MECH,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning, Ravi's two rows are the same, so one goes. CSE has Ravi, Asha and Kiran: (70 + 80 + 63) / 3 = 71.0. Sita has no mark, so ECE has only Anil."
+    },
+    {
+     "test": 1,
+     "why": "\"it\", \"IT \" and \" It\" all become IT. Teja's two rows become exact duplicates only after cleaning, which is why cleaning comes first."
+    },
+    {
+     "test": 2,
+     "why": "Kavya was typed twice: one row stays. Meena has no mark and is dropped, so MECH has 2 students."
+    }
+   ],
+   "hints": {
+    "idea": "Groups are only right when the labels are clean. \"cse\" and \"CSE\" would be two different groups.",
+    "approach": "Fix the text with .str.strip().str.upper(), then drop_duplicates(), then dropna(subset=[\"marks\"]). Only then group, and use .agg([\"count\", \"mean\"]) for both numbers.",
+    "outline": "clean branch; drop_duplicates; dropna on marks; report = group by branch, marks, agg count and mean; print each row with zip(report.index, ...)."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean the labels: survey[\"branch\"] = survey[\"branch\"].str.strip().str.upper().",
+     "survey.drop_duplicates() now also catches rows that only looked different before cleaning.",
+     "survey.dropna(subset=[\"marks\"]) drops rows with no mark.",
+     "report = survey.groupby(\"branch\")[\"marks\"].agg([\"count\", \"mean\"]) gives both columns at once.",
+     "Loop over zip(report.index, report[\"count\"], report[\"mean\"]) and print each line."
+    ],
+    "why": "Most real data needs Chapter 2's cleaning before a groupby gives true numbers. The order matters: clean, then remove duplicates, then group. O(n) time and O(n) extra memory for the cleaned copy."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nsurvey[\"branch\"] = survey[\"branch\"].str.strip().str.upper()\nsurvey = survey.drop_duplicates()\nsurvey = survey.dropna(subset=[\"marks\"])\nreport = survey.groupby(\"branch\")[\"marks\"].agg([\"count\", \"mean\"])\nfor branch, students, avg in zip(report.index, report[\"count\"], report[\"mean\"]):\n    print(f\"{branch}: students {students}, average {avg:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# 1. clean the branch text  2. drop duplicate rows  3. drop missing marks\nreport = survey.groupby(\"branch\")[\"marks\"].agg([\"count\", \"mean\"])\nfor branch, students, avg in zip(report.index, report[\"count\"], report[\"mean\"]):\n    print(f\"{branch}: students {students}, average {avg:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Grouping before cleaning the branch text.",
+    "why": "groupby treats \"CSE\", \"cse\" and \" Cse \" as three different branches, so the counts and averages split into wrong small groups."
+   }
+  },
+  {
+   "id": "da-3-1-q10",
+   "display": "3.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Month by month sales",
+   "prompt": "orders.csv from Godavari Stores has the columns date (like 2026-01-15), item and amount (rupees). The owner wants a month-by-month view.\nTurn date into real dates with pd.to_datetime, then make a month column with .dt.strftime(\"%Y-%m\") (like 2026-01; these sort in time order). Group by month and find, for each month, the number of orders and the total amount. Print one line per month in time order, like 2026-01: orders 3, total Rs 450. Then print Best month: and the month with the biggest total. If two months tie, the earlier month wins (.idxmax() gives the first one).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "date,item,amount\n2026-01-05,Pen,100\n2026-01-20,Notebook,250\n2026-02-02,Ink,90\n2026-01-28,Glue,100\n2026-03-11,Marker,300\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2026-01: orders 3, total Rs 450\n2026-02: orders 1, total Rs 90\n2026-03: orders 1, total Rs 300\nBest month: 2026-01",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-01-05,Pen,100\n2026-01-20,Notebook,250\n2026-02-02,Ink,90\n2026-01-28,Glue,100\n2026-03-11,Marker,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-06: orders 1, total Rs 650\nBest month: 2026-06",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-06-30,Calculator,650\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-12: orders 2, total Rs 220\n2026-01: orders 2, total Rs 220\nBest month: 2025-12",
+     "files": {
+      "orders.csv": "date,item,amount\n2025-12-31,Pen,200\n2026-01-01,Pen,150\n2026-01-15,Pencil,70\n2025-12-01,Eraser,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-04: orders 2, total Rs 60\n2026-05: orders 2, total Rs 60\nBest month: 2026-04",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-04-10,Ruler,60\n2026-05-10,Ruler,30\n2026-05-11,Glue,30\n2026-04-12,Ink,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-07: orders 3, total Rs 170\n2026-08: orders 2, total Rs 120\n2026-09: orders 1, total Rs 70\nBest month: 2026-07",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-08-01,A4 pad,110\n2026-07-15,Zip file,40\n2026-08-19,Pen,10\n2026-07-02,Chart paper,100\n2026-09-09,Marker,70\n2026-07-30,Ink,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-10: orders 1, total Rs 75\n2026-11: orders 1, total Rs 75\nBest month: 2026-10",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-11-03,Pen,75\n2026-10-21,Pen,75\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "January has three orders: 100 + 250 + 100 = 450, the biggest total, so it is the best month."
+    },
+    {
+     "test": 1,
+     "why": "One order in June: one month, and it is the best."
+    },
+    {
+     "test": 2,
+     "why": "December 2025 comes before January 2026 because \"2025-12\" sorts before \"2026-01\". Both total 220: a tie, so the earlier month wins."
+    }
+   ],
+   "hints": {
+    "idea": "To group by month, first make a column that holds the month of each row.",
+    "approach": "pd.to_datetime turns the text into dates; .dt.strftime(\"%Y-%m\") gives text like 2026-01 that sorts in time order. Group by it and .agg([\"count\", \"sum\"]) on amount.",
+    "outline": "to_datetime; month column with strftime; monthly = group by month, amount, agg count and sum; print each row; print monthly[\"sum\"].idxmax()."
+   },
+   "tutorial": {
+    "steps": [
+     "orders[\"date\"] = pd.to_datetime(orders[\"date\"]).",
+     "orders[\"month\"] = orders[\"date\"].dt.strftime(\"%Y-%m\"): the year first, so the months sort in time order across years.",
+     "monthly = orders.groupby(\"month\")[\"amount\"].agg([\"count\", \"sum\"]).",
+     "Print each month with zip(monthly.index, monthly[\"count\"], monthly[\"sum\"]).",
+     "monthly[\"sum\"].idxmax() gives the label of the biggest total; on a tie, the first, which is the earlier month."
+    ],
+    "why": "Grouping by time is just grouping by a column you make from the date (2.3). Year-first labels keep time order even across a new year. O(n) time and O(n) extra memory for the new columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"date\"] = pd.to_datetime(orders[\"date\"])\norders[\"month\"] = orders[\"date\"].dt.strftime(\"%Y-%m\")\nmonthly = orders.groupby(\"month\")[\"amount\"].agg([\"count\", \"sum\"])\nfor month, n, total in zip(monthly.index, monthly[\"count\"], monthly[\"sum\"]):\n    print(f\"{month}: orders {n}, total Rs {total}\")\nprint(\"Best month:\", monthly[\"sum\"].idxmax())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# real dates, a month column, then group by month\nprint(\"Best month:\", orders[\"date\"].max())\n"
+   },
+   "mistake": {
+    "text": "Grouping by .dt.month (the month number) or by the month name.",
+    "why": "The month number puts December 2025 and December 2026 in one group, and month names sort alphabetically (April before January). Year-month text like 2026-01 avoids both."
+   }
+  },
+  {
+   "id": "da-3-1-q11",
+   "display": "Assignment 3.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Canteen report for the principal",
+   "prompt": "The canteen of Kaveri College sends canteen.csv: date (like 2026-02-02), student, branch, item and amount (rupees). It is typed by hand: branch has mixed case and spaces, some rows were typed twice, and some amounts are blank.\n1. Clean: branch upper case with no spaces around it; drop exact duplicate rows; drop rows with a blank amount; make amount whole numbers with .astype(int). Print Bills: and how many rows are left.\n2. Print Spend by branch:, then one line per branch like CSE: Rs 240, bills 3, highest total first (ties: alphabetical).\n3. Make a day column with .dt.day_name() and print Busiest day: with the day that has the most bills and its count, like Busiest day: Monday, bills 4. On a tie, the day first in alphabetical order.\n4. Print Above average: and the branches whose average bill is more than the average of all bills, alphabetical, joined with \", \", or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "canteen.csv": "date,student,branch,item,amount\n2026-02-02,Ravi,CSE,Meals,60\n2026-02-02,Asha,cse ,Tea,10\n2026-02-02,Ravi,CSE,Meals,60\n2026-02-03,Sita,ECE,Biryani,120\n2026-02-03,Kiran, Cse,Samosa,20\n2026-02-04,Anil,ece,Tea,\n2026-02-09,Lata,MECH,Meals,60\n2026-02-09,Priya,ece,Dosa,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Bills: 6\nSpend by branch:\nECE: Rs 160, bills 2\nCSE: Rs 90, bills 3\nMECH: Rs 60, bills 1\nBusiest day: Monday, bills 4\nAbove average: ECE, MECH",
+     "files": {
+      "canteen.csv": "date,student,branch,item,amount\n2026-02-02,Ravi,CSE,Meals,60\n2026-02-02,Asha,cse ,Tea,10\n2026-02-02,Ravi,CSE,Meals,60\n2026-02-03,Sita,ECE,Biryani,120\n2026-02-03,Kiran, Cse,Samosa,20\n2026-02-04,Anil,ece,Tea,\n2026-02-09,Lata,MECH,Meals,60\n2026-02-09,Priya,ece,Dosa,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 2\nSpend by branch:\nIT: Rs 80, bills 2\nBusiest day: Friday, bills 1\nAbove average: none",
+     "files": {
+      "canteen.csv": "date,student,branch,item,amount\n2026-03-05,Teja,it,Tea,10\n2026-03-05,Teja,IT,Tea,10\n2026-03-06,Vamsi,IT ,Meals,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 5\nSpend by branch:\nCSE: Rs 160, bills 2\nAIML: Rs 60, bills 2\nCIVIL: Rs 30, bills 1\nBusiest day: Tuesday, bills 2\nAbove average: CSE",
+     "files": {
+      "canteen.csv": "date,student,branch,item,amount\n2026-01-12,Divya,civil,Idli,30\n2026-01-13,Meena,CSE,Idli,30\n2026-01-12,Suresh,Civil,Meals,\n2026-01-14,Kavya,CSE,Biryani,130\n2026-01-13,Harsha,aiml,Tea,10\n2026-01-14,Bhavya,AIML,Dosa,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 3\nSpend by branch:\nECE: Rs 30, bills 2\nMECH: Rs 15, bills 1\nBusiest day: Monday, bills 2\nAbove average: none",
+     "files": {
+      "canteen.csv": "date,student,branch,item,amount\n2026-04-06,Naveen,ECE,Tea,15\n2026-04-06,Swathi,ECE,Tea,15\n2026-04-07,Rahul,MECH,Tea,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 6\nSpend by branch:\nIT: Rs 190, bills 2\nECE: Rs 110, bills 2\nCSE: Rs 100, bills 2\nBusiest day: Friday, bills 2\nAbove average: IT",
+     "files": {
+      "canteen.csv": "date,student,branch,item,amount\n2026-05-01,Asha, it ,Meals,65\n2026-05-02,Ravi,CSE,Meals,65\n2026-05-04,Sita,cse,Juice,35\n2026-05-04,Sita,cse,Juice,35\n2026-05-08,Kiran,IT,Biryani,125\n2026-05-08,Anil,ECE,Tea,\n2026-05-11,Lata,ECE,Dosa,45\n2026-05-02,Priya,Ece,Meals,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 2\nSpend by branch:\nCSE: Rs 10, bills 1\nECE: Rs 10, bills 1\nBusiest day: Monday, bills 1\nAbove average: none",
+     "files": {
+      "canteen.csv": "date,student,branch,item,amount\n2026-06-01,Teja,CSE,Tea,10\n2026-06-02,Vamsi,ECE,Tea,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning: 6 bills (one duplicate and one blank amount go). CSE has 60 + 10 + 20 = 90 in 3 bills; ECE 120 + 40 = 160 in 2, so ECE is first. Monday has 4 bills (2 and 9 February). The average bill is 310 / 6 = 51.67: ECE (80) and MECH (60) are above it."
+    },
+    {
+     "test": 1,
+     "why": "Teja's rows become duplicates after cleaning, so 2 bills, both IT. Thursday and Friday have 1 bill each: Friday comes first alphabetically."
+    },
+    {
+     "test": 2,
+     "why": "Suresh's blank amount goes, leaving 5 bills. CSE: 160, AIML: 60, CIVIL: 30. The average bill is 250 / 5 = 50, and only CSE's average bill (80) is above it."
+    }
+   ],
+   "hints": {
+    "idea": "Clean first (2.1 to 2.3), then answer each question with its own groupby.",
+    "approach": "groupby(\"branch\") with .agg([\"sum\", \"count\"]) for spend; a day column from dates and groupby(\"day\").size() for the busiest day; group means compared with the overall mean for the last line.",
+    "outline": "clean; Bills; spend table sorted by [sum, branch]; day_name column, size, idxmax; overall mean vs branch means, join the names."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean in order: branch text (.str.strip().str.upper()), drop_duplicates(), dropna(subset=[\"amount\"]), astype(int).",
+     "Spend: groupby(\"branch\")[\"amount\"].agg([\"sum\", \"count\"]).reset_index(), sorted by [\"sum\", \"branch\"] with ascending=[False, True].",
+     "Busiest day: pd.to_datetime(date).dt.day_name() as a day column, then groupby(\"day\").size() and .idxmax(); the days are in alphabetical order, so a tie gives the first.",
+     "Above average: compare canteen.groupby(\"branch\")[\"amount\"].mean() with canteen[\"amount\"].mean(), keep the labels with .index and join them."
+    ],
+    "why": "This is a real analyst's task in small: clean, then several groupbys, each answering one question. O(n) time for cleaning and grouping, O(g log g) for sorting g branches, O(n) extra memory for the cleaned copy."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\ncanteen[\"branch\"] = canteen[\"branch\"].str.strip().str.upper()\ncanteen = canteen.drop_duplicates()\ncanteen = canteen.dropna(subset=[\"amount\"])\ncanteen[\"amount\"] = canteen[\"amount\"].astype(int)\nprint(\"Bills:\", len(canteen))\n\nprint(\"Spend by branch:\")\nspend = canteen.groupby(\"branch\")[\"amount\"].agg([\"sum\", \"count\"]).reset_index()\nspend = spend.sort_values([\"sum\", \"branch\"], ascending=[False, True])\nfor branch, total, n in zip(spend[\"branch\"], spend[\"sum\"], spend[\"count\"]):\n    print(f\"{branch}: Rs {total}, bills {n}\")\n\ncanteen[\"day\"] = pd.to_datetime(canteen[\"date\"]).dt.day_name()\ndays = canteen.groupby(\"day\").size()\nbusiest = days.idxmax()\nprint(f\"Busiest day: {busiest}, bills {days[busiest]}\")\n\noverall = canteen[\"amount\"].mean()\naverages = canteen.groupby(\"branch\")[\"amount\"].mean()\nabove = list(averages[averages > overall].index)\nprint(\"Above average:\", \", \".join(above) if above else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\n# 1. clean: branch text, duplicates, blank amounts, whole numbers\nprint(\"Bills:\", len(canteen))\n# 2. spend by branch  3. busiest day  4. branches above the average bill\n"
+   },
+   "mistake": {
+    "text": "Counting bills with count on a column that still has blanks, before dropping them.",
+    "why": "count() skips blanks, so the counts and the Bills line disagree. Drop the blank amounts first, then every count is the number of real bills."
+   }
+  }
+ ]
+}

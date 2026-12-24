@@ -842,7 +842,7 @@ PRACTICE.update(
 # PLAN PY: the Python course is the second code course built the same way (pycourse_keys.json, written by
 # scripts/dsacourse_keys.py --course py from content/pycourse/). CODE_CHAPTERS[course] lists every planned lesson of a
 # code course by chapter, live or not (videos can be uploaded before a lesson's content exists).
-# (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI and AI product management)
+# (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management and Data analysis)
 CODE_KEYS = {
     "dsa": "dsacourse_keys.json",
     "py": "pycourse_keys.json",
@@ -851,6 +851,7 @@ CODE_KEYS = {
     "ge": "gecourse_keys.json",
     "ag": "agcourse_keys.json",
     "pm": "pmcourse_keys.json",
+    "da": "dacourse_keys.json",
 }
 
 
