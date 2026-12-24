@@ -59,13 +59,17 @@ function mustHaveProblems(m, at) {
   if (!Array.isArray(c) || !c.length || !c.every((g) => Array.isArray(g) && g.length && g.every((x) => text(x, 60)))) at(`mustHaves ${m?.id}: concepts, a list of synonym groups`);
 }
 
-/** One prompt challenge (practice or assignment). ctx: { lessonId, k (1-5; 99 the assignment), kind }. */
+/** One prompt challenge (practice or assignment). ctx: { lessonId, k (1-10; 99 the assignment), kind }, and for another
+ *  course that reuses these rules (the AI product management course, lib/pmcourse/check.js): ctx.early (the ideas a
+ *  text uses before their lesson, this course's earlyIdeas by default) and ctx.answerKinds (the "answerKind" values a
+ *  question may carry: "prompt" or "written"; none in this course). */
 export function challengeProblems(q, ctx) {
   const bad = [];
   const at = (s) => bad.push(`${q?.id || '?'}: ${s}`);
   if (!q || typeof q !== 'object') return ['not an object'];
-  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'output', 'samples', 'examples', 'mustHaves', 'hints', 'tutorial', 'reference', 'refTokens', 'mistake', 'starter'];
+  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'output', 'samples', 'examples', 'mustHaves', 'hints', 'tutorial', 'reference', 'refTokens', 'mistake', 'starter', ...(ctx.answerKinds ? ['answerKind'] : [])];
   for (const k of Object.keys(q)) if (!known.includes(k)) at(`unknown key ${k}`);
+  if (ctx.answerKinds && !ctx.answerKinds.includes(q.answerKind)) at(`answerKind: one of ${ctx.answerKinds.join(', ')}`);
   if (q.kind !== ctx.kind) at(`kind must be ${ctx.kind}`);
   if (q.type !== 'prompt') at('type: "prompt"');
   if (ctx.kind === 'practice' && q.level !== LEVELS[ctx.k - 1]) at(`level: challenge ${ctx.k} is ${LEVELS[ctx.k - 1]}`);
@@ -99,7 +103,7 @@ export function challengeProblems(q, ctx) {
     }
   }
   if (NO_LINKS.test(JSON.stringify(q))) at('no links out of nm7');
-  const used = earlyIdeas(ctx.lessonId, [q.reference, ...(m || []).flatMap((x) => [x?.text, x?.hint])].join('\n'));
+  const used = (ctx.early || earlyIdeas)(ctx.lessonId, [q.reference, ...(m || []).flatMap((x) => [x?.text, x?.hint])].join('\n'));
   if (used.length) at(`uses what comes later: ${used.join('; ')}`);
   return bad;
 }
@@ -248,8 +252,9 @@ export function stepsProblems(lesson, lessonId) {
   return bad;
 }
 
-/** A finished lesson's extras: a one-page cheat sheet (key points, 1 to 5 example prompts, common mistakes) and 5 MCQs. */
-export function extrasProblems(x, lessonId) {
+/** A finished lesson's extras: a one-page cheat sheet (key points, 1 to 5 example prompts, common mistakes) and 5 MCQs.
+ *  early: the ideas a text uses before their lesson (this course's earlyIdeas; another course passes its own). */
+export function extrasProblems(x, lessonId, early = earlyIdeas) {
   const bad = [];
   if (!x) return ['extras: missing'];
   for (const k of Object.keys(x)) if (!['_note', 'lesson', 'cheatSheet', 'quiz'].includes(k)) bad.push(`extras: unknown key ${k}`);
@@ -261,7 +266,7 @@ export function extrasProblems(x, lessonId) {
     if (!Array.isArray(c.syntax) || c.syntax.length < 1 || c.syntax.length > 5) bad.push('cheatSheet.syntax: 1 to 5 example prompts');
     for (const s of c.syntax || []) if (!text(s.code, 800) || !text(s.note, 300) || s.langs !== undefined) bad.push('cheatSheet.syntax: { code (a prompt), note }');
     if (!Array.isArray(c.mistakes) || c.mistakes.length < 1 || c.mistakes.length > 3 || !c.mistakes.every((m) => text(m?.mistake, 300) && text(m?.fix, 300))) bad.push('cheatSheet.mistakes: 1 to 3 { mistake, fix }');
-    const used = earlyIdeas(lessonId, (c.syntax || []).map((s) => s.code).join('\n'));
+    const used = early(lessonId, (c.syntax || []).map((s) => s.code).join('\n'));
     if (used.length) bad.push(`cheatSheet.syntax: uses what comes later: ${used.join('; ')}`);
   }
   const q = x.quiz;

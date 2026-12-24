@@ -354,6 +354,7 @@ COURSE_TITLES = {
     "pe": "Prompt engineering, step by step",
     "ge": "GenAI engineering, step by step",
     "ag": "Agentic AI, step by step",
+    "pm": "AI product management, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",

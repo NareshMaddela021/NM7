@@ -156,6 +156,7 @@ from app.lessons import gecourse as lessons_gecourse
 from app.lessons import gittasks as lessons_git
 from app.lessons import jscourse as lessons_jscourse
 from app.lessons import pecourse as lessons_pecourse
+from app.lessons import pmcourse as lessons_pmcourse
 from app.lessons import pycourse as lessons_pycourse
 from app.lessons import router as lessons_router
 from app.lessons import sqlcourse as lessons_sqlcourse
@@ -569,6 +570,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_pecourse.me)  # /api/me/pecourse (the Prompt engineering course, the same API)
     app.include_router(lessons_gecourse.me)  # /api/me/gecourse (the GenAI engineering course, the same API)
     app.include_router(lessons_agcourse.me)  # /api/me/agcourse (the Agentic AI course, the same API)
+    app.include_router(lessons_pmcourse.me)  # /api/me/pmcourse (the AI product management course, the same API)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)
