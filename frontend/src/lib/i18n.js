@@ -2,9 +2,9 @@
 // page, phase 1) and src/i18n/pages.json (the rest of the home page, /for-orgs, the builder's Start step, sign-in); a
 // missing string falls back to English. Telugu and Hindi are AI drafts until a native speaker reviews them
 // (docs/translations-review.md). The choice is remembered in this browser; the first visit follows the phone's
-// language (te-IN -> Telugu, hi-IN -> Hindi), else English. Noto Sans Telugu / Devanagari load only when that language
+// language (te-IN -> Telugu, hi-IN -> Hindi), else English. Noto Sans Devanagari loads only when Hindi
 // is picked, with font-display: optional — the text never re-flows when the font arrives (it would shift the whole
-// hero); until it is cached, the phone's own Telugu / Devanagari font is used (Android ships Noto itself).
+// hero); until it is cached, the phone's own Devanagari font is used. Noto Sans Telugu is self-hosted (base.css).
 // Telugu and Hindi (home.json's and pages.json's) are not in the main bundle: each loads (a few KB) the first time that
 // language is on, and its strings show as soon as it arrives (English until then). Round L: home.json's moved out of
 // the main bundle too, so React Router 7 fits the Easy dashboard's 150 KB budget.
@@ -19,8 +19,8 @@ export const STORE_KEY = 'nm7-lang';
 // Off: no language switch anywhere and everything is English; saved Telugu / Hindi choices are kept for later.
 export const FLAG_KEY = 'nm7site.langs';
 const CODES = LANGS.map(([c]) => c);
+// Telugu needs no entry: Noto Sans Telugu is self-hosted (styles/base.css @font-face).
 const FONTS = {
-  te: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&display=optional',
   hi: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=optional',
 };
 

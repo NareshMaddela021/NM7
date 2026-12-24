@@ -49,7 +49,9 @@ for (const [label, size] of SIZES) {
       await expect(page.locator('html')).toHaveAttribute('lang', 'te');
       await expect(page.locator('main')).toHaveAttribute('lang', 'en'); // the parts still in English say so
       await expect(page.getByRole('link', { name: 'నా రెజ్యూమ్ తయారు చేయండి — ఉచితం' }).first()).toBeVisible();
-      await expect(page.locator('link[data-lang-font="te"]')).toHaveCount(1); // Noto Sans Telugu, only now
+      // Noto Sans Telugu is self-hosted (base.css @font-face): it loads for the Telugu text, with no Google Fonts link
+      await expect.poll(() => page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((x) => x.family.replace(/"/g, '') === 'Noto Sans Telugu' && x.status === 'loaded'); })).toBe(true);
+      await expect(page.locator('link[data-lang-font="te"]')).toHaveCount(0);
       await page.reload();
       await expect(h1).toContainText('ఉద్యోగం');
       await page.getByRole('group', { name: 'భాష' }).getByRole('button', { name: 'हिन्दी' }).click();
