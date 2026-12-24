@@ -1,0 +1,1624 @@
+{
+ "lesson": "pm-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A stack of old complaint slips, each with a coloured label, goes into a model; below it, a scoreboard reads 172 right out of 200."
+  },
+  "example": "A new cashier learns prices by watching the owner bill 500 customers. If the owner billed some wrongly, the cashier learns those mistakes too. You find out how good the cashier is by watching new customers.",
+  "name": "Data, training and accuracy",
+  "definition": "A model learns from labelled examples (training data). Accuracy is how many it gets right out of the total, on new examples. Bad or unreal data makes a bad model.",
+  "usedIn": "Every time you judge an AI feature: in the spec (4.3), in measuring quality (Chapter 5) and in checking fairness (7.1)."
+ },
+ "questions": [
+  {
+   "id": "pm-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Work out accuracy: crop photo models",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Polam Guru (a made-up company) has two models that name the leaf disease in a photo. Work out the accuracy of each model and how many photos it got wrong, then say which did better and how you know.",
+   "output": "Two short lines of working (right out of total, the percentage, how many wrong) and one line naming the better model.",
+   "samples": [
+    "Model A: checked on 250 new leaf photos, 215 right.",
+    "Model B: checked on 400 new leaf photos, 352 right."
+   ],
+   "examples": [
+    {
+     "input": "Model A: checked on 250 new leaf photos, 215 right.",
+     "answer": "215 right out of 250 = 215 / 250 = 86%. Wrong: 250 - 215 = 35.",
+     "explain": "Accuracy is right divided by total, then shown as a percentage."
+    },
+    {
+     "input": "Model B: checked on 400 new leaf photos, 352 right.",
+     "answer": "352 right out of 400 = 352 / 400 = 88%. Wrong: 400 - 352 = 48.",
+     "explain": "More wrong photos (48) can still mean higher accuracy, because the total is bigger."
+    },
+    {
+     "input": "Model C: checked on 100 new leaf photos, 91 right.",
+     "answer": "91 out of 100 = 91%. Wrong: 9. On only 100 photos, though, one or two photos move the number a lot.",
+     "explain": "A small check gives a shaky number."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "a-acc",
+     "text": "Model A: 86%",
+     "hint": "Work out Model A: right divided by total.",
+     "concepts": [
+      [
+       "86"
+      ]
+     ]
+    },
+    {
+     "id": "b-acc",
+     "text": "Model B: 88%",
+     "hint": "Work out Model B: right divided by total.",
+     "concepts": [
+      [
+       "88"
+      ]
+     ]
+    },
+    {
+     "id": "wrong",
+     "text": "Says how many each got wrong (35 and 48)",
+     "hint": "Take right from total to get the wrong ones for each model.",
+     "concepts": [
+      [
+       "35"
+      ],
+      [
+       "48"
+      ]
+     ]
+    },
+    {
+     "id": "better",
+     "text": "Says Model B did better",
+     "hint": "Say which model did better.",
+     "concepts": [
+      [
+       "model b",
+       "b"
+      ],
+      [
+       "better",
+       "higher",
+       "more accurate",
+       "wins",
+       "best"
+      ]
+     ]
+    },
+    {
+     "id": "formula",
+     "text": "Shows accuracy as right out of total",
+     "hint": "Show the working: right out of total.",
+     "concepts": [
+      [
+       "right",
+       "correct"
+      ],
+      [
+       "out of",
+       "divided by",
+       "total"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Accuracy = number right / total. Do it for each model.",
+    "Wrong = total - right.",
+    "Compare the percentages, not the number wrong."
+   ],
+   "tutorial": {
+    "steps": [
+     "Model A: 215 right out of 250 = 86%; 35 wrong.",
+     "Model B: 352 right out of 400 = 88%; 48 wrong.",
+     "Model B did better: its accuracy is higher."
+    ],
+    "why": "Percentages let you compare models checked on different numbers of examples. The count of wrong ones still matters, because each one is a farmer with a wrong answer."
+   },
+   "reference": "Model A: 215 right out of 250 = 86%, 35 wrong.\nModel B: 352 right out of 400 = 88%, 48 wrong.\nModel B did better: its accuracy is higher.",
+   "refTokens": 46,
+   "mistake": "Picking Model A because it got fewer photos wrong (35 against 48). It was checked on fewer photos; compare the percentages."
+  },
+  {
+   "id": "pm-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Describe the training data: hospital",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sunvalley Hospital (a made-up company) wants a machine learning feature (below). Write a short training data note: which past examples, about how many, what each example has (2 or 3 details), its label, and where the labels come from.",
+   "output": "3 short lines: the examples and how many, the details in each, and the label with where it comes from.",
+   "samples": [
+    "Feature: guess whether a patient will come to the appointment or miss it.",
+    "Feature: guess whether a lab report will be ready on time or late."
+   ],
+   "examples": [
+    {
+     "input": "Feature: guess whether a patient will come to the appointment or miss it.",
+     "answer": "Examples: 20,000 past appointments from the hospital records.\nEach has: the day and time, how many days before it was booked, and how far the patient lives.\nLabel: came or missed, from the reception register.",
+     "explain": "The label is what really happened, written down by people at the time."
+    },
+    {
+     "input": "Feature: guess whether a lab report will be ready on time or late.",
+     "answer": "Examples: 15,000 past lab reports from the lab system.\nEach has: the test name, the day, and how busy the lab was.\nLabel: on time or late, from the lab's report log.",
+     "explain": "The same three parts for a different feature."
+    },
+    {
+     "input": "Feature: guess how long a patient will wait at the counter.",
+     "answer": "Examples: 30,000 past visits from the token system.\nEach has: the hour, the day and the number of patients waiting.\nLabel: the minutes each patient really waited.",
+     "explain": "For a number, the label is the real number."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "past",
+     "text": "Uses past cases as examples",
+     "hint": "Say which past cases the model learns from.",
+     "concepts": [
+      [
+       "past",
+       "old",
+       "previous",
+       "earlier",
+       "history",
+       "last year",
+       "last month",
+       "records",
+       "last"
+      ],
+      [
+       "appointment",
+       "appointments",
+       "visits",
+       "bookings",
+       "reports",
+       "report"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Says about how many",
+     "hint": "Say about how many examples.",
+     "concepts": [
+      [
+       "thousand",
+       "thousands",
+       "lakh",
+       "lakhs",
+       "000",
+       "1000",
+       "2000",
+       "3000",
+       "4000",
+       "5000",
+       "6000",
+       "10000",
+       "20000",
+       "50000"
+      ]
+     ]
+    },
+    {
+     "id": "details",
+     "text": "Lists details of each example",
+     "hint": "Name 2 or 3 details each example has.",
+     "concepts": [
+      [
+       "day",
+       "time",
+       "distance",
+       "booked",
+       "days before",
+       "weekday",
+       "hour",
+       "doctor",
+       "department",
+       "test",
+       "lab",
+       "busy"
+      ]
+     ]
+    },
+    {
+     "id": "label",
+     "text": "Gives the label (came or missed, on time or late)",
+     "hint": "Say what the label of each example is.",
+     "concepts": [
+      [
+       "label",
+       "labels",
+       "labelled",
+       "labeled",
+       "labelling",
+       "right answer"
+      ],
+      [
+       "came",
+       "come",
+       "missed",
+       "miss",
+       "no show",
+       "on time",
+       "late",
+       "ready"
+      ]
+     ]
+    },
+    {
+     "id": "who",
+     "text": "Says where the labels come from",
+     "hint": "Say who or what recorded the right answer.",
+     "concepts": [
+      [
+       "hospital records",
+       "register",
+       "attendance",
+       "front desk",
+       "reception",
+       "system",
+       "staff",
+       "log"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Training data is past examples with the right answer. Which past cases fit this feature?",
+    "Say about how many, and 2 or 3 details each example has.",
+    "Then the label (what really happened) and where it was written down."
+   ],
+   "tutorial": {
+    "steps": [
+     "Examples: 20,000 past appointments from the hospital records.",
+     "Each has: the day and time, days booked before, distance.",
+     "Label: came or missed, from the reception register."
+    ],
+    "why": "A training data note makes ML real for the team: it shows whether the examples and labels exist at all. If nobody wrote down what happened, there is nothing to learn from."
+   },
+   "reference": "Examples: 20,000 past appointments from the hospital records.\nEach has: the day and time, days booked before, and distance.\nLabel: came or missed, from the reception register.",
+   "refTokens": 39,
+   "mistake": "Forgetting the label. Thousands of appointments without came or missed teach the model nothing."
+  },
+  {
+   "id": "pm-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Spot the wrong labels",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Here are rows from training data. Pick one list below. Find the wrong labels and give the right ones. Then say what wrong labels do to the model, and one way to stop them.",
+   "output": "3 short lines: the wrong rows with their right labels, the effect on the model, and one fix.",
+   "samples": [
+    "1. My refund is still not in my account. Label: Refund\n2. Bus came 3 hours late to Tirupati. Label: Seat\n3. My seat number was given to someone else. Label: Seat\n4. Ticket cancelled 2 weeks ago, money not back. Label: Delay",
+    "1. Rider was very rude. Label: Delivery\n2. The curry was too salty. Label: Payment\n3. Paid twice for one order. Label: Payment\n4. Food came 50 minutes late. Label: Food"
+   ],
+   "examples": [
+    {
+     "input": "1. My refund is still not in my account. Label: Refund\n2. Bus came 3 hours late to Tirupati. Label: Seat\n3. My seat number was given to someone else. Label: Seat\n4. Ticket cancelled 2 weeks ago, money not back. Label: Delay",
+     "answer": "Wrong: row 2 should be Delay, and row 4 should be Refund.\nWrong labels teach the model the wrong pattern, so it gets worse.\nFix: a second support person re-checks the labels.",
+     "explain": "Two of four rows are wrong here: that is a lot of bad data."
+    },
+    {
+     "input": "1. Rider was very rude. Label: Delivery\n2. The curry was too salty. Label: Payment\n3. Paid twice for one order. Label: Payment\n4. Food came 50 minutes late. Label: Food",
+     "answer": "Wrong: row 2 should be Food, and row 4 should be Delivery.\nThe model learns wrong patterns and makes more mistakes.\nFix: give the people labelling a short guide with examples of each label.",
+     "explain": "A clear guide stops many labelling mistakes before they happen."
+    },
+    {
+     "input": "1. AC not working in the bus. Label: Seat\n2. Driver drove too fast. Label: Delay",
+     "answer": "Row 1 and row 2 need a label we do not have, such as Bus condition or Safety. Add a new label or use Other.",
+     "explain": "Sometimes the label list itself is missing a group."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "fix",
+     "text": "Gives the right labels",
+     "hint": "Say what each wrong row should be.",
+     "concepts": [
+      [
+       "should be",
+       "right label",
+       "correct label",
+       "change to",
+       "changed to",
+       "instead",
+       "actually",
+       "really"
+      ],
+      [
+       "delay",
+       "refund",
+       "food",
+       "delivery"
+      ]
+     ]
+    },
+    {
+     "id": "which",
+     "text": "Points to the wrong rows (2 and 4)",
+     "hint": "Say which rows are wrong.",
+     "concepts": [
+      [
+       "2"
+      ],
+      [
+       "4"
+      ]
+     ]
+    },
+    {
+     "id": "effect",
+     "text": "Says the model learns the wrong pattern",
+     "hint": "Say what the model does with wrong labels.",
+     "concepts": [
+      [
+       "learn",
+       "learns",
+       "learning",
+       "model"
+      ],
+      [
+       "wrong",
+       "mistake",
+       "mistakes",
+       "confused",
+       "bad",
+       "wrong pattern"
+      ]
+     ]
+    },
+    {
+     "id": "worse",
+     "text": "Says the model gets worse",
+     "hint": "Say what happens to the model's answers.",
+     "concepts": [
+      [
+       "accuracy",
+       "worse",
+       "drops",
+       "lower",
+       "more mistakes",
+       "more errors",
+       "less accurate",
+       "bad answers"
+      ]
+     ]
+    },
+    {
+     "id": "stop",
+     "text": "Gives a way to stop bad labels",
+     "hint": "Give one way to catch or prevent wrong labels.",
+     "concepts": [
+      [
+       "check",
+       "checks",
+       "recheck",
+       "re-check",
+       "review",
+       "second person",
+       "double check",
+       "verify",
+       "guide",
+       "clear rules",
+       "train the staff"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read each row and ask: what is this complaint really about?",
+    "Write the wrong rows and their right labels.",
+    "Then: what will a model learn from these rows? And how would you catch this next time?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Wrong: row 2 should be Delay; row 4 should be Refund.",
+     "Effect: the model learns the wrong pattern, so its accuracy drops.",
+     "Fix: a second person re-checks the labels."
+    ],
+    "why": "Labels are the model's teacher. A PM who looks at a few rows of data before training catches problems that no amount of extra data would fix."
+   },
+   "reference": "Wrong: row 2 should be Delay, and row 4 should be Refund.\nWrong labels teach the model the wrong pattern, so its accuracy drops.\nFix: a second person re-checks the labels.",
+   "refTokens": 43,
+   "mistake": "Deleting every row with a doubt. Fix the labels instead; you lose good examples otherwise."
+  },
+  {
+   "id": "pm-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Explain accuracy to a principal",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "CampusDesk (a made-up company) sells AI tools to colleges. Answer one principal below in plain words: what the percentage means out of 100, how many wrong answers a day that is, ask whether it was counted on new questions, and say what to plan for.",
+   "output": "A plain reply of 3 or 4 short lines with one worked number.",
+   "samples": [
+    "Principal: The vendor says the question sorter is 92% accurate. Is that good? We get about 1,000 student questions a day.",
+    "Principal: The fee bot is 97% accurate and answers 3,000 questions a day. So it is almost never wrong?"
+   ],
+   "examples": [
+    {
+     "input": "Principal: The vendor says the question sorter is 92% accurate. Is that good? We get about 1,000 student questions a day.",
+     "answer": "92% means 92 of every 100 questions are sorted right and 8 wrong. At 1,000 a day, that is about 80 wrong a day. Ask whether it was counted on new questions like ours. We should plan for those 80.",
+     "explain": "A percentage becomes real when you turn it into wrong answers a day."
+    },
+    {
+     "input": "Principal: The fee bot is 97% accurate and answers 3,000 questions a day. So it is almost never wrong?",
+     "answer": "97% means 97 of every 100 right and 3 wrong. At 3,000 a day, that is about 90 wrong answers a day, so it is not almost never wrong. Ask if it was counted on new questions. Plan for those 90.",
+     "explain": "A higher percentage with more questions can mean more wrong answers."
+    },
+    {
+     "input": "Principal: The bot is 99% accurate and answers 200 questions a day.",
+     "answer": "99 of every 100 right, 1 wrong. At 200 a day, about 2 wrong a day. Small, but still plan for them.",
+     "explain": "Small volume, small number of mistakes."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "per100",
+     "text": "Says it in plain words out of 100",
+     "hint": "Say the percentage as a number out of 100.",
+     "concepts": [
+      [
+       "out of 100",
+       "of every 100",
+       "in 100",
+       "every hundred",
+       "per 100"
+      ]
+     ]
+    },
+    {
+     "id": "wrong",
+     "text": "Gives the wrong ones out of 100",
+     "hint": "Say how many of every 100 are wrong.",
+     "concepts": [
+      [
+       "8",
+       "3"
+      ],
+      [
+       "wrong",
+       "mistake",
+       "mistakes",
+       "incorrect"
+      ]
+     ]
+    },
+    {
+     "id": "daily",
+     "text": "Says how many wrong a day (80 or 90)",
+     "hint": "Multiply: wrong share x questions a day.",
+     "concepts": [
+      [
+       "80",
+       "90"
+      ],
+      [
+       "day",
+       "daily"
+      ]
+     ]
+    },
+    {
+     "id": "new",
+     "text": "Asks if it was counted on new questions",
+     "hint": "Ask what the number was counted on.",
+     "concepts": [
+      [
+       "new",
+       "unseen",
+       "never saw",
+       "not seen",
+       "real",
+       "like ours"
+      ]
+     ]
+    },
+    {
+     "id": "plan",
+     "text": "Says to plan for the wrong ones",
+     "hint": "Close with what the college must plan for.",
+     "concepts": [
+      [
+       "plan",
+       "handle",
+       "prepare",
+       "ready for"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Turn the percentage into right and wrong out of 100.",
+    "Then multiply the wrong share by the questions a day.",
+    "Ask what it was counted on, and say what to plan for."
+   ],
+   "tutorial": {
+    "steps": [
+     "92% = 92 of every 100 right, 8 wrong.",
+     "At 1,000 a day: about 80 wrong answers a day.",
+     "Ask: was it counted on new questions like ours?",
+     "Plan for those 80 a day."
+    ],
+    "why": "Leaders hear a big percentage and relax. Turning it into wrong answers a day shows the real size of the problem, and starts the right conversation."
+   },
+   "reference": "92% means 92 of every 100 questions are sorted right and 8 wrong. At 1,000 questions a day, that is about 80 wrong a day. Ask whether it was counted on new questions like ours, and plan for those 80 a day.",
+   "refTokens": 56,
+   "mistake": "Saying 92% is good, so no worries. 80 students a day get a wrong answer; that needs a plan."
+  },
+  {
+   "id": "pm-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Find the data problems: crop photos",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Polam Guru (a made-up company) is training a leaf disease model. Read one data note below. Find the data quality problems, give a fix for each, and say why they matter.",
+   "output": "3 or 4 short lines: each problem with its fix, and why it matters.",
+   "samples": [
+    "Data note: 8,000 leaf photos. All are cotton leaves, taken in good daylight by our staff. Labels were added by two summer interns who are not farm experts. The app will be used for cotton and chilli, by farmers on basic phones, often in the evening.",
+    "Data note: 6,000 leaf photos of paddy. Many are blurry. About 1,000 have no label. The labels that exist were added by an agriculture officer. The app will be used for paddy across Telangana."
+   ],
+   "examples": [
+    {
+     "input": "Data note: 8,000 leaf photos. All are cotton leaves, taken in good daylight by our staff. Labels were added by two summer interns who are not farm experts. The app will be used for cotton and chilli, by farmers on basic phones, often in the evening.",
+     "answer": "1. Only cotton in daylight, but farmers will send chilli from basic phones in the evening. Fix: collect photos of both crops from basic phones in evening light.\n2. Labels by interns who are not experts. Fix: an agriculture officer checks the labels.\nWhy: the model learns only what the data shows.",
+     "explain": "Two problems: the photos do not look like real use, and the labels may be wrong."
+    },
+    {
+     "input": "Data note: 6,000 leaf photos of paddy. Many are blurry. About 1,000 have no label. The labels that exist were added by an agriculture officer. The app will be used for paddy across Telangana.",
+     "answer": "1. Many blurry photos. Fix: remove them or take clear ones again.\n2. 1,000 photos have no label. Fix: the officer labels them, or leave them out.\nWhy: the model learns only from clear, labelled examples.",
+     "explain": "Different problems, the same thinking."
+    },
+    {
+     "input": "Data note: 5,000 photos from one village in Krishna district. The app is for all of Andhra Pradesh.",
+     "answer": "One village may have different soil and diseases. Fix: collect photos from many districts. Why: the model learns only what it sees.",
+     "explain": "Data from one place does not look like the whole state."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "unlike",
+     "text": "Names a photo problem: unlike real use, or blurry",
+     "hint": "Compare the photos with what farmers will really send.",
+     "concepts": [
+      [
+       "chilli",
+       "phone",
+       "phones",
+       "evening",
+       "light",
+       "real farmers",
+       "real users",
+       "real use",
+       "real conditions",
+       "blurry",
+       "blur",
+       "not clear",
+       "one crop",
+       "only cotton"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Names a label problem: non-experts or missing labels",
+     "hint": "Look at who added the labels, and whether all photos have one.",
+     "concepts": [
+      [
+       "label",
+       "labels",
+       "labelled",
+       "labeled",
+       "labelling"
+      ],
+      [
+       "intern",
+       "interns",
+       "not expert",
+       "not experts",
+       "non expert",
+       "missing",
+       "no label",
+       "without label",
+       "unlabelled"
+      ]
+     ]
+    },
+    {
+     "id": "fix-collect",
+     "text": "Fix: collect photos like the real ones",
+     "hint": "Say how to get better photos.",
+     "concepts": [
+      [
+       "collect",
+       "add",
+       "gather",
+       "take",
+       "get",
+       "retake"
+      ],
+      [
+       "photos",
+       "photo",
+       "pictures",
+       "images",
+       "examples"
+      ]
+     ]
+    },
+    {
+     "id": "fix-label",
+     "text": "Fix: an expert checks or adds the labels",
+     "hint": "Say who should check or add the labels.",
+     "concepts": [
+      [
+       "expert",
+       "experts",
+       "officer",
+       "agronomist",
+       "scientist",
+       "specialist"
+      ],
+      [
+       "check",
+       "checks",
+       "recheck",
+       "label",
+       "labels",
+       "review",
+       "verify"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why: the model learns only what the data shows",
+     "hint": "Say why these problems matter.",
+     "concepts": [
+      [
+       "learn",
+       "learns",
+       "learned",
+       "model"
+      ],
+      [
+       "only",
+       "never saw",
+       "never seen",
+       "not seen",
+       "what it sees",
+       "from the data"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Compare the data with real use: which crops, which phones, what light?",
+    "Look at the labels: who added them, and are any missing?",
+    "Give a fix for each problem, and end with why it matters."
+   ],
+   "tutorial": {
+    "steps": [
+     "Problem: only cotton photos in daylight; farmers will send chilli from basic phones in the evening.",
+     "Fix: collect photos of both crops from basic phones in evening light.",
+     "Problem: labels by interns who are not experts. Fix: an agriculture officer checks the labels.",
+     "Why: the model learns only what the data shows."
+    ],
+    "why": "Most AI failures start in the data, long before any model is trained. A PM who reads the data note and compares it with real use can save months of work."
+   },
+   "reference": "1. Only cotton photos in daylight; farmers will send chilli from basic phones in the evening. Fix: collect photos of both crops from basic phones in evening light.\n2. Labels by interns, not experts. Fix: an agriculture officer checks the labels.\nWhy: the model learns only what the data shows.",
+   "refTokens": 63,
+   "mistake": "Asking for 20,000 more photos of the same kind. More cotton photos in daylight do not teach the model chilli in the evening."
+  },
+  {
+   "id": "pm-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "When high accuracy misleads: bank",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sahaya Bank (a made-up company) got a model from a vendor, who reports a very high accuracy. Pick one case below. Work out the accuracy, say why it is misleading, and say what number the bank should ask for instead.",
+   "output": "3 or 4 short lines with the working and the better question to ask.",
+   "samples": [
+    "A new fraud model was checked on 50,000 new messages: 49,880 safe and 120 fraud. It marked every message as safe.",
+    "A loan model was checked on 10,000 new loans: 9,700 repaid and 300 not repaid. It said every loan will be repaid."
+   ],
+   "examples": [
+    {
+     "input": "A new fraud model was checked on 50,000 new messages: 49,880 safe and 120 fraud. It marked every message as safe.",
+     "answer": "Accuracy: 49,880 / 50,000 = 99.76%. But it caught 0 of the 120 fraud messages. The number is misleading: almost all messages are safe, so saying safe every time looks great. Ask: how many of the 120 fraud messages does it catch?",
+     "explain": "The model is right almost always and useless for its one job."
+    },
+    {
+     "input": "A loan model was checked on 10,000 new loans: 9,700 repaid and 300 not repaid. It said every loan will be repaid.",
+     "answer": "Accuracy: 9,700 / 10,000 = 97%. But it found 0 of the 300 loans that were not repaid. Most loans are repaid, so the high number hides this. Ask: how many of the 300 bad loans does it find?",
+     "explain": "Same trap, different numbers."
+    },
+    {
+     "input": "A model checked on 1,000 messages: 990 safe, 10 fraud. It caught 8 of the 10 fraud and wrongly flagged 20 safe ones.",
+     "answer": "Right: 8 + (990 - 20) = 978, so 97.8%. It catches 8 of 10 frauds, which is useful; 20 safe messages flagged is the cost.",
+     "explain": "Lower accuracy than 99.76%, but far more useful."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "acc",
+     "text": "Works out the accuracy (99.76% or 97%)",
+     "hint": "Work out right out of total.",
+     "concepts": [
+      [
+       "99.76",
+       "99 76",
+       "97"
+      ]
+     ]
+    },
+    {
+     "id": "caught",
+     "text": "Says it caught none of the rare cases",
+     "hint": "Say how many of the rare cases it found.",
+     "concepts": [
+      [
+       "0",
+       "none",
+       "zero",
+       "not 1",
+       "no fraud",
+       "nothing"
+      ],
+      [
+       "fraud",
+       "frauds",
+       "bad loans",
+       "not repaid",
+       "defaults",
+       "120",
+       "300"
+      ]
+     ]
+    },
+    {
+     "id": "misleading",
+     "text": "Says the high accuracy is misleading",
+     "hint": "Say what is wrong with the high number.",
+     "concepts": [
+      [
+       "misleading",
+       "mislead",
+       "fools",
+       "useless",
+       "means nothing",
+       "looks good",
+       "looks great",
+       "hides",
+       "hide",
+       "not useful",
+       "trick"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why: almost all cases are the common kind",
+     "hint": "Explain how a model that does nothing scores so high.",
+     "concepts": [
+      [
+       "almost all",
+       "most",
+       "nearly all",
+       "rare",
+       "few",
+       "only 120",
+       "only 300",
+       "very few"
+      ],
+      [
+       "safe",
+       "repaid",
+       "normal"
+      ]
+     ]
+    },
+    {
+     "id": "ask",
+     "text": "Asks how many of the rare cases it catches",
+     "hint": "Say the better question to ask the vendor.",
+     "concepts": [
+      [
+       "how many"
+      ],
+      [
+       "caught",
+       "catch",
+       "catches",
+       "found",
+       "finds",
+       "detected",
+       "detect",
+       "spot",
+       "spots"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Work out the accuracy: right out of total.",
+    "Now look at the rare cases, the ones the bank cares about. How many did it find?",
+    "Why is the accuracy so high anyway? And what should the bank ask instead?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Accuracy: 49,880 / 50,000 = 99.76%.",
+     "But it caught 0 of the 120 fraud messages.",
+     "Misleading: almost all messages are safe, so saying safe every time scores high.",
+     "Ask: how many of the 120 fraud messages does it catch?"
+    ],
+    "why": "When the thing you care about is rare, accuracy alone can hide a useless model. A PM always asks about the cases that matter most."
+   },
+   "reference": "Accuracy: 49,880 / 50,000 = 99.76%. But it caught 0 of the 120 fraud messages. Misleading: almost all messages are safe, so saying safe every time looks great. Ask: how many of the 120 fraud messages does it catch?",
+   "refTokens": 60,
+   "mistake": "Accepting 99.76% because it is higher than any other model's number. A model that does nothing can score that."
+  },
+  {
+   "id": "pm-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Data like real users: hospital messages",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sunvalley Hospital (a made-up company) has a message sorter. Read one data note below and write a short note for the team: the problem, what it does to patients, how to fix the data, and how to check the fix worked.",
+   "output": "4 short lines: problem, impact on patients, fix, and check.",
+   "samples": [
+    "Data note: the message sorter (Booking, Report, Bill) learned from 6,000 English messages typed by hospital staff. Patients write in Telugu, in English, and in Telugu typed in English letters.",
+    "Data note: the message sorter learned from messages sent in March to May. In the monsoon months, many messages are about dengue and fever tests, which it never saw."
+   ],
+   "examples": [
+    {
+     "input": "Data note: the message sorter (Booking, Report, Bill) learned from 6,000 English messages typed by hospital staff. Patients write in Telugu, in English, and in Telugu typed in English letters.",
+     "answer": "Problem: the data is English typed by staff, not real patients' Telugu and Tenglish messages.\nImpact: patients' messages get sorted wrong, so bookings are delayed.\nFix: collect 2,000 real patient messages in Telugu and Tenglish and label them.\nCheck: count the accuracy again on new real messages.",
+     "explain": "The data must look like what patients really send."
+    },
+    {
+     "input": "Data note: the message sorter learned from messages sent in March to May. In the monsoon months, many messages are about dengue and fever tests, which it never saw.",
+     "answer": "Problem: the data is from March to May only; it never saw monsoon fever messages.\nImpact: dengue test requests go to the wrong desk.\nFix: add labelled messages from the monsoon months.\nCheck: count the accuracy again on new monsoon messages.",
+     "explain": "Seasons change what users send."
+    },
+    {
+     "input": "Data note: the sorter learned only from messages sent on weekdays.",
+     "answer": "Problem: weekend messages may differ, such as emergency bookings.\nFix: add labelled weekend messages.\nCheck: count accuracy on new weekend messages.",
+     "explain": "Even the day of the week can matter."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "problem",
+     "text": "Names the problem: data unlike real patients' messages",
+     "hint": "Say how the data differs from real use.",
+     "concepts": [
+      [
+       "not like",
+       "unlike",
+       "different",
+       "does not match",
+       "doesn t match",
+       "missing",
+       "never saw",
+       "never seen",
+       "only english",
+       "only staff",
+       "only march",
+       "not real",
+       "not from real"
+      ]
+     ]
+    },
+    {
+     "id": "impact",
+     "text": "Says what it does to patients",
+     "hint": "Say what a patient feels when the sorter is wrong.",
+     "concepts": [
+      [
+       "patient",
+       "patients"
+      ],
+      [
+       "wrong",
+       "mistake",
+       "mistakes",
+       "sorted badly",
+       "wrong place",
+       "delay",
+       "delayed",
+       "wait",
+       "lost",
+       "miss"
+      ]
+     ]
+    },
+    {
+     "id": "collect",
+     "text": "Fix: add real examples (Telugu, monsoon)",
+     "hint": "Say what examples to add.",
+     "concepts": [
+      [
+       "add",
+       "collect",
+       "gather",
+       "include",
+       "get"
+      ],
+      [
+       "telugu",
+       "tenglish",
+       "monsoon",
+       "fever",
+       "dengue",
+       "real messages",
+       "patient messages",
+       "patients messages"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "The new examples get labels",
+     "hint": "Say that the new examples need their right answers.",
+     "concepts": [
+      [
+       "label",
+       "labels",
+       "labelled",
+       "labeled",
+       "labelling"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Checks accuracy again on new real messages",
+     "hint": "Say how you will know the fix worked.",
+     "concepts": [
+      [
+       "accuracy",
+       "check",
+       "recheck",
+       "measure",
+       "count"
+      ],
+      [
+       "new",
+       "real",
+       "unseen",
+       "fresh"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Compare who wrote the training messages with who sends real ones.",
+    "What happens to a patient whose message goes to the wrong desk?",
+    "Fix the data (real examples, with labels), then say how you will check it worked."
+   ],
+   "tutorial": {
+    "steps": [
+     "Problem: the sorter learned from staff's English messages, not real patients' Telugu and Tenglish.",
+     "Impact: patients' messages get sorted wrong and their bookings are delayed.",
+     "Fix: collect real patient messages in Telugu and Tenglish, labelled by staff.",
+     "Check: count the accuracy again on new real messages."
+    ],
+    "why": "Data unlike your real users is the quietest way to fail: the model looks fine in the lab and breaks with the people who need it most. Naming the gap and the check closes it."
+   },
+   "reference": "Problem: the sorter learned from staff's English messages, not real patients' Telugu and Tenglish ones.\nImpact: patients' messages get sorted wrong and bookings are delayed.\nFix: collect real patient messages in Telugu and Tenglish and label them.\nCheck: count the accuracy again on new real messages.",
+   "refTokens": 62,
+   "mistake": "Translating the English messages into Telugu with a tool. Real patients' words, spelling and mix of languages are different; collect real ones."
+  },
+  {
+   "id": "pm-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Write a data request: result app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "ResultMitra (a made-up company) wants a sorter (below). Write a data request to the engineering team: which past examples, about how many, where they come from, the labels, and who gives the labels.",
+   "output": "4 short lines: examples and how many, where from, the labels, who labels.",
+   "samples": [
+    "Feature: sort student questions into Revaluation, Marks memo, Supplementary or Other.",
+    "Feature: sort student messages to the exam cell as Urgent or Not urgent."
+   ],
+   "examples": [
+    {
+     "input": "Feature: sort student questions into Revaluation, Marks memo, Supplementary or Other.",
+     "answer": "Examples: 5,000 past student questions from last year.\nFrom: the exam cell's email inbox and helpdesk chats.\nLabels: Revaluation, Marks memo, Supplementary or Other.\nWho labels: two exam cell staff, who know the topics best.",
+     "explain": "Every line answers a question the engineers would otherwise ask."
+    },
+    {
+     "input": "Feature: sort student messages to the exam cell as Urgent or Not urgent.",
+     "answer": "Examples: 3,000 past messages to the exam cell.\nFrom: the exam cell inbox.\nLabels: Urgent or Not urgent.\nWho labels: the exam cell officer, with a one-page guide on what counts as urgent.",
+     "explain": "For a fuzzy label like Urgent, a guide keeps labels the same."
+    },
+    {
+     "input": "Feature: sort hostel complaints into Food, Water, Room or Other.",
+     "answer": "Examples: 2,000 past hostel complaints from the warden's register.\nLabels: Food, Water, Room, Other.\nWho labels: the warden's office staff.",
+     "explain": "The same request for a hostel feature."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "past",
+     "text": "Asks for past questions or messages",
+     "hint": "Say which past examples you need.",
+     "concepts": [
+      [
+       "past",
+       "old",
+       "previous",
+       "earlier",
+       "history",
+       "last year",
+       "last month",
+       "records",
+       "last"
+      ],
+      [
+       "question",
+       "questions",
+       "messages",
+       "message",
+       "emails",
+       "queries"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Says about how many",
+     "hint": "Say about how many examples you need.",
+     "concepts": [
+      [
+       "thousand",
+       "thousands",
+       "lakh",
+       "lakhs",
+       "000",
+       "1000",
+       "2000",
+       "3000",
+       "4000",
+       "5000",
+       "6000",
+       "10000",
+       "20000",
+       "50000"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Says where they come from",
+     "hint": "Say where the past examples are kept.",
+     "concepts": [
+      [
+       "email",
+       "emails",
+       "inbox",
+       "helpdesk",
+       "help desk",
+       "portal",
+       "whatsapp",
+       "chat",
+       "chats",
+       "register"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Lists the labels",
+     "hint": "List the labels each example gets.",
+     "concepts": [
+      [
+       "label",
+       "labels",
+       "labelled",
+       "labeled",
+       "labelling"
+      ],
+      [
+       "revaluation",
+       "urgent",
+       "memo",
+       "supplementary",
+       "other"
+      ]
+     ]
+    },
+    {
+     "id": "who",
+     "text": "Says who gives the labels",
+     "hint": "Say who gives each example its label.",
+     "concepts": [
+      [
+       "staff",
+       "exam cell",
+       "clerk",
+       "clerks",
+       "officer",
+       "team",
+       "person",
+       "people",
+       "experts"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start with the examples: past questions, about how many.",
+    "Say where they are kept today.",
+    "List the labels, and name the people who know the right answer best."
+   ],
+   "tutorial": {
+    "steps": [
+     "Examples: 5,000 past student questions from last year.",
+     "From: the exam cell's email inbox and helpdesk chats.",
+     "Labels: Revaluation, Marks memo, Supplementary or Other.",
+     "Who labels: two exam cell staff."
+    ],
+    "why": "Engineers cannot train anything without data. A clear data request, with the source and the people who give labels, is often the PM's first real step in an ML project."
+   },
+   "reference": "Examples: 5,000 past student questions from last year.\nFrom: the exam cell's email inbox and helpdesk chats.\nLabels: Revaluation, Marks memo, Supplementary or Other.\nWho labels: two exam cell staff.",
+   "refTokens": 46,
+   "mistake": "Asking the engineers to label the data. The people who know the right answers are the exam cell staff."
+  },
+  {
+   "id": "pm-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix this weak status note",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The starter is a status note a teammate wrote. Rewrite it as an honest status note using one set of facts below: the accuracy and what it was counted on, how many wrong answers a day, the data quality problems, and what you will do next.",
+   "output": "4 or 5 short lines: accuracy with its working, wrong a day, data problems, next steps.",
+   "samples": [
+    "Facts: complaint sorter for SafarBus (a made-up company). Checked on 400 new complaints, 380 right. 12,000 complaints a day. Labels came from one agent and were never re-checked. Training data was English only, but 4 in 10 customers write in Telugu.",
+    "Facts: leaf photo model for Polam Guru (a made-up company). Checked on 500 new photos, 470 right. 3,000 photos a day. Labels added by an agriculture officer. Photos come from only one district."
+   ],
+   "examples": [
+    {
+     "input": "Facts: complaint sorter for SafarBus (a made-up company). Checked on 400 new complaints, 380 right. 12,000 complaints a day. Labels came from one agent and were never re-checked. Training data was English only, but 4 in 10 customers write in Telugu.",
+     "answer": "Accuracy: 380 right out of 400 new complaints, 95%.\nAt 12,000 a day, about 600 will be sorted wrong each day.\nData problems: labels from one agent, never re-checked; English only, while 4 in 10 customers write in Telugu.\nNext: re-check the labels, add labelled Telugu complaints, and count the accuracy again.",
+     "explain": "Honest numbers and named problems, then a plan."
+    },
+    {
+     "input": "Facts: leaf photo model for Polam Guru (a made-up company). Checked on 500 new photos, 470 right. 3,000 photos a day. Labels added by an agriculture officer. Photos come from only one district.",
+     "answer": "Accuracy: 470 right out of 500 new photos, 94%.\nAt 3,000 a day, about 180 wrong each day.\nData problem: photos from only one district, so other districts may do worse. Labels are fine (an officer added them).\nNext: collect labelled photos from more districts and count the accuracy again.",
+     "explain": "Good labels are worth saying too; the gap is the districts."
+    },
+    {
+     "input": "Facts: checked on 50 new questions, 48 right. 500 questions a day.",
+     "answer": "Accuracy: 48 out of 50 = 96%, but 50 is a small check. About 20 wrong a day. Next: check on many more new questions before trusting 96%.",
+     "explain": "A tiny check gives a shaky number; say so."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "acc",
+     "text": "Gives the accuracy and what it was counted on",
+     "hint": "Give the accuracy with the number of new examples it was counted on.",
+     "concepts": [
+      [
+       "95",
+       "94"
+      ],
+      [
+       "new",
+       "400",
+       "500",
+       "never saw"
+      ]
+     ]
+    },
+    {
+     "id": "daily",
+     "text": "Says how many wrong a day (600 or 180)",
+     "hint": "Work out wrong answers a day.",
+     "concepts": [
+      [
+       "600",
+       "180"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Says how the labels were checked",
+     "hint": "Say who gave the labels and whether anyone checked them.",
+     "concepts": [
+      [
+       "label",
+       "labels",
+       "labelled",
+       "labeled",
+       "labelling"
+      ],
+      [
+       "check",
+       "checked",
+       "re-check",
+       "recheck",
+       "re-checked",
+       "one agent",
+       "never",
+       "single",
+       "officer",
+       "nobody"
+      ]
+     ]
+    },
+    {
+     "id": "unlike",
+     "text": "Names data unlike real users",
+     "hint": "Compare the data with real users.",
+     "concepts": [
+      [
+       "telugu",
+       "district",
+       "districts",
+       "english only",
+       "only english",
+       "real users",
+       "not like",
+       "unlike"
+      ]
+     ]
+    },
+    {
+     "id": "next",
+     "text": "Says what happens next",
+     "hint": "End with your next steps.",
+     "concepts": [
+      [
+       "next",
+       "will",
+       "plan",
+       "then",
+       "before"
+      ],
+      [
+       "collect",
+       "add",
+       "re-check",
+       "recheck",
+       "check",
+       "measure",
+       "count",
+       "label"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The starter gives one number and no facts. Start from the facts you have.",
+    "Work out the accuracy and the wrong answers a day.",
+    "Name the data problems honestly, then say what you will do next."
+   ],
+   "tutorial": {
+    "steps": [
+     "Accuracy: 380 right out of 400 new complaints, 95%.",
+     "At 12,000 a day, about 600 wrong each day.",
+     "Data problems: labels from one agent, never re-checked; English only, while 4 in 10 write in Telugu.",
+     "Next: re-check labels, add labelled Telugu complaints, count accuracy again."
+    ],
+    "why": "95% and ready is the most dangerous status line in AI work. An honest note shows what the number means, where it may be weak, and what you will do, so leaders decide with open eyes."
+   },
+   "reference": "Accuracy: 380 right out of 400 new complaints, 95%.\nAt 12,000 a day, about 600 will be sorted wrong each day.\nData problems: labels from one agent, never re-checked; English only, while 4 in 10 customers write in Telugu.\nNext: re-check the labels, add labelled Telugu complaints, and count the accuracy again.",
+   "refTokens": 80,
+   "starter": "Our model is 95% accurate, so it is ready. We trained it on all the data we had.",
+   "mistake": "Keeping so it is ready and adding the problems below it. A note with known data problems cannot end in ready."
+  },
+  {
+   "id": "pm-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Vendor number or your number: college app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "CampusDesk (a made-up company) must buy a question sorter from Vendor A or Vendor B (below). Work out each one's accuracy on your own students' questions, pick one, and explain why the vendor's number and yours differ.",
+   "output": "3 or 4 short lines: both accuracies, your pick, and why the numbers differ.",
+   "samples": [
+    "Vendor A says: 95% accurate on our own data. Your check on 500 real questions from your students: 380 right.",
+    "Vendor B says: 90% accurate. Your check on the same 500 real questions from your students: 440 right."
+   ],
+   "examples": [
+    {
+     "input": "Vendor A says: 95% accurate on our own data. Your check on 500 real questions from your students: 380 right.",
+     "answer": "Vendor A on our questions: 380 / 500 = 76%, far from the 95% it claims.",
+     "explain": "The vendor's number was counted on its own data."
+    },
+    {
+     "input": "Vendor B says: 90% accurate. Your check on the same 500 real questions from your students: 440 right.",
+     "answer": "Vendor B on our questions: 440 / 500 = 88%, close to the 90% it claims.",
+     "explain": "Vendor B's data must be closer to ours."
+    },
+    {
+     "input": "Vendor C says 99%. Your check on 500 real questions: 300 right.",
+     "answer": "300 / 500 = 60%. The 99% means nothing for us; it was counted on different data.",
+     "explain": "The bigger the gap, the less like your users the vendor's data was."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "a-acc",
+     "text": "Vendor A: 76% on your questions",
+     "hint": "Work out Vendor A on your own check.",
+     "concepts": [
+      [
+       "76"
+      ]
+     ]
+    },
+    {
+     "id": "b-acc",
+     "text": "Vendor B: 88% on your questions",
+     "hint": "Work out Vendor B on your own check.",
+     "concepts": [
+      [
+       "88"
+      ]
+     ]
+    },
+    {
+     "id": "pick",
+     "text": "Picks Vendor B",
+     "hint": "Pick one vendor.",
+     "concepts": [
+      [
+       "vendor b",
+       "b"
+      ],
+      [
+       "pick",
+       "choose",
+       "chose",
+       "go with",
+       "better",
+       "higher",
+       "buy"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says the vendor counted on its own data, unlike yours",
+     "hint": "Explain why the vendor's number differs from yours.",
+     "concepts": [
+      [
+       "their own data",
+       "their data",
+       "own data",
+       "vendor s data",
+       "different data",
+       "not our",
+       "not like",
+       "unlike",
+       "different questions",
+       "different students",
+       "their questions"
+      ]
+     ]
+    },
+    {
+     "id": "trust",
+     "text": "Trusts the check on your own real questions",
+     "hint": "Say which number to trust.",
+     "concepts": [
+      [
+       "real questions",
+       "our questions",
+       "own questions",
+       "our students",
+       "our own",
+       "real students",
+       "real data",
+       "our check",
+       "my check"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Work out each vendor's accuracy on your own 500 questions.",
+    "Compare with what each vendor claims. Why would they differ?",
+    "Pick one and say which number you trust."
+   ],
+   "tutorial": {
+    "steps": [
+     "Vendor A: 380 / 500 = 76% on our students' questions.",
+     "Vendor B: 440 / 500 = 88%.",
+     "Pick Vendor B.",
+     "Vendor A's 95% was counted on its own data, not like our students' questions. Trust our own check."
+    ],
+    "why": "A vendor's accuracy is counted on the vendor's data. Only a check on your own real users' data tells you how it will do for you."
+   },
+   "reference": "Vendor A: 380 / 500 = 76% on our students' questions. Vendor B: 440 / 500 = 88%. Pick Vendor B. Vendor A's 95% was counted on its own data, not like our students' questions. Trust the check on our own real questions.",
+   "refTokens": 63,
+   "mistake": "Picking Vendor A because 95% is the biggest number on the sales slide."
+  },
+  {
+   "id": "pm-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Plan a complaint sorter: bus app",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "SafarBus (a made-up company) wants a complaint sorter (Refund, Delay, Seat). Using one set of facts, write a short plan. From 1.1: its kind and why. From 1.2: one job the AI must not do here (refund amounts) and where that comes from. From this lesson: the training data, the accuracy and wrong answers a day, and one data quality check.",
+   "output": "5 short lines: kind, training data, accuracy and wrong a day, a data check, and the AI's limit.",
+   "samples": [
+    "Facts: 6,000 old complaints with labels from the support team. 300 new complaints checked, 255 right. 2,000 complaints a day.",
+    "Facts: 9,000 old complaints with labels from the support team. 400 new complaints checked, 352 right. 5,000 complaints a day."
+   ],
+   "examples": [
+    {
+     "input": "Facts: 6,000 old complaints with labels from the support team. 300 new complaints checked, 255 right. 2,000 complaints a day.",
+     "answer": "Kind: ML predicting a label (Refund, Delay or Seat), learned from past complaints.\nTraining data: 6,000 old complaints with labels from the support team.\nAccuracy: 255 / 300 = 85%; at 2,000 a day, about 300 wrong a day.\nData check: a second person re-checks a sample of labels.\nLimit: the AI never works out a refund amount; it comes from the booking system.",
+     "explain": "Each line uses one earlier lesson."
+    },
+    {
+     "input": "Facts: 9,000 old complaints with labels from the support team. 400 new complaints checked, 352 right. 5,000 complaints a day.",
+     "answer": "Kind: ML predicting a label, from past complaints.\nTraining data: 9,000 old labelled complaints.\nAccuracy: 352 / 400 = 88%; at 5,000 a day, about 600 wrong a day.\nData check: make sure Telugu complaints are in the data, with labels.\nLimit: refund money comes from the refund policy in the booking system, not the AI.",
+     "explain": "Same plan, new numbers."
+    },
+    {
+     "input": "Facts: 500 old complaints, no labels. 1,000 complaints a day.",
+     "answer": "No labels means no training data yet. First: the support team labels the 500 and more. Until then, no accuracy to report.",
+     "explain": "Sometimes the plan starts with getting labels."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "kind",
+     "text": "Says its kind: ML predicting a label",
+     "hint": "From 1.1: name the kind of AI.",
+     "concepts": [
+      [
+       "label",
+       "labels",
+       "classify",
+       "sort",
+       "category"
+      ],
+      [
+       "ml",
+       "machine learning",
+       "model",
+       "predict",
+       "predicts",
+       "llm"
+      ]
+     ]
+    },
+    {
+     "id": "data",
+     "text": "Describes the training data with labels",
+     "hint": "Say what the model learns from.",
+     "concepts": [
+      [
+       "past",
+       "old",
+       "previous",
+       "earlier",
+       "history",
+       "last year",
+       "last month",
+       "records"
+      ],
+      [
+       "label",
+       "labels",
+       "labelled",
+       "labeled",
+       "labelling"
+      ]
+     ]
+    },
+    {
+     "id": "acc",
+     "text": "Gives the accuracy and wrong a day",
+     "hint": "Work out the accuracy and the wrong answers a day.",
+     "concepts": [
+      [
+       "85",
+       "88"
+      ],
+      [
+       "300",
+       "600"
+      ]
+     ]
+    },
+    {
+     "id": "quality",
+     "text": "Gives one data quality check",
+     "hint": "Add one check on the data.",
+     "concepts": [
+      [
+       "check",
+       "re-check",
+       "recheck",
+       "re-checks",
+       "rechecks",
+       "review",
+       "verify"
+      ],
+      [
+       "label",
+       "labels",
+       "telugu",
+       "real",
+       "language"
+      ]
+     ]
+    },
+    {
+     "id": "limit",
+     "text": "Refund amounts come from the system, not the AI",
+     "hint": "From 1.2: name what the AI must not work out, and where it comes from.",
+     "concepts": [
+      [
+       "refund amount",
+       "amount",
+       "amounts",
+       "money",
+       "refund"
+      ],
+      [
+       "system",
+       "policy",
+       "booking system",
+       "records",
+       "staff",
+       "team"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "From 1.1: what comes out of a sorter, a label or new text?",
+    "From this lesson: the training data, then accuracy = right / total, then wrong a day.",
+    "Add one data check, and from 1.2 the job the AI must not do: refund amounts."
+   ],
+   "tutorial": {
+    "steps": [
+     "Kind: ML predicting a label, from past complaints.",
+     "Training data: 6,000 old complaints with labels from the support team.",
+     "Accuracy: 255 / 300 = 85%; about 300 wrong a day.",
+     "Data check: re-check a sample of labels.",
+     "Limit: refund amounts come from the booking system."
+    ],
+    "why": "A small ML plan touches everything so far: the kind of AI, its limits, its data and its accuracy. Putting them on one page is what an AI PM does before any engineer starts."
+   },
+   "reference": "Kind: ML predicting a label (Refund, Delay or Seat), learned from past complaints.\nTraining data: 6,000 old complaints with labels from the support team.\nAccuracy: 255 / 300 = 85%. At 2,000 a day, about 300 wrong a day.\nData check: a second person re-checks a sample of labels.\nLimit: the AI never works out a refund amount; it comes from the booking system.",
+   "refTokens": 93
+  }
+ ]
+}

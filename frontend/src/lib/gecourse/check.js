@@ -11,7 +11,7 @@
 // pdf.py, vectors.py ...) in place of an LLM client, a PDF loader, an embedding model or a vector store. Heavy
 // libraries (LangChain, Streamlit, transformers, FastAPI, pydantic ...) are never imported in practice: only the
 // Python standard library and the problem's own stub modules.
-// The Statistics course (lib/stcourse/check.js) keeps the same rules: courseFileProblems and stepsProblems take its
+// The Agentic AI and Statistics courses (lib/agcourse, lib/stcourse) keep the same rules: courseFileProblems and stepsProblems take its
 // course id and order as a third argument ({ id, lessonEntry }; this course's by default).
 import { lessonEntry } from './order';
 import { framesOf } from './frames';

@@ -1,0 +1,117 @@
+// @vitest-environment happy-dom
+// The Agentic AI course in the course mode (/me/courses/ag/...), on the DSA course's screens like the GenAI engineering
+// course (GeCourseMode.test.jsx): Start here with its two videos and no quick check (no "No coding before?" note,
+// nothing to skip), Chapters 1 to 9 with Coding Practice in Python and no Grand Assignment, the sample lesson 3.1
+// written, and a lesson not written yet shows "coming soon".
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+vi.setConfig({ testTimeout: 40_000 });
+const progress = { loading: false, done: {}, steps: {}, quizzes: {}, reload: vi.fn() };
+vi.mock('../../../../lib/lessons/store', () => ({ useLessons: () => progress, finishLesson: vi.fn(async () => ({ points: 5 })), loadOverrides: async () => null }));
+vi.mock('../../../../lib/lessons/stepStore', () => ({
+  loadLessonState: vi.fn(async () => ({ steps: [], quiz: null, assignment: null, note: null })),
+  saveStep: vi.fn(async () => ({ steps: [] })),
+  saveNote: vi.fn(async () => ({})),
+}));
+vi.mock('../../../../lib/lessons/exam', async (orig) => ({ ...(await orig()), loadExams: vi.fn(async () => null), loadGrandList: vi.fn(async () => null), loadExam: vi.fn(async () => null) }));
+vi.mock('../../MeLayout', () => ({ MeHead: ({ title }) => <header><h1>{title}</h1></header> }));
+const checks = [];
+vi.mock('../../../../lib/dsacourse/apiOf', () => ({ apiOf: (name) => ({
+  loadStart: vi.fn(async () => null), loadMine: vi.fn(async () => null),
+  sendResult: vi.fn(async () => null), sendGrand: vi.fn(async () => null),
+  sendCheck: vi.fn(async (...a) => { checks.push([name, ...a]); return null; }),
+}) }));
+
+const { default: CourseMode } = await import('./CourseMode');
+const { _resetProgress, _resetLessonData } = await import('./progress');
+const { _resetLocalCourse } = await import('./localStore');
+const { _resetCourseLang } = await import('../../../../lib/dsacourse/lang');
+
+let host; let root; let shown = 0;
+const q = (id) => host.querySelector(`[data-testid="${id}"]`);
+const wait = async (fn, what) => {
+  for (let i = 0; i < 1500 && !fn(); i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 4)); });
+  if (!fn()) throw new Error(`the page never showed ${what}`);
+};
+const ready = (id) => wait(() => q(id), id);
+const show = async (path, sel = 'course-mode') => {
+  await act(async () => {
+    root.render(
+      <MemoryRouter key={(shown += 1)} initialEntries={[path]}>
+        <Routes><Route path="/me/courses/ag/*" element={<CourseMode courseId="ag" />} /></Routes>
+      </MemoryRouter>,
+    );
+  });
+  await ready(sel);
+};
+
+beforeEach(() => {
+  progress.done = {}; progress.steps = {}; progress.quizzes = {};
+  checks.length = 0;
+  try { localStorage.clear(); } catch { /* none */ }
+  _resetLocalCourse(); _resetProgress(); _resetLessonData(); _resetCourseLang();
+  window.matchMedia = (m) => ({ matches: m.includes('reduce'), media: m, addEventListener() {}, removeEventListener() {} });
+  window.IntersectionObserver = undefined;
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+afterEach(() => { act(() => root.unmount()); host.remove(); });
+
+describe('the Agentic AI course in the course mode', () => {
+  it('the sidebar: Start here with two videos and no quick check, Chapters 1 to 9, no grand assignments', async () => {
+    await show('/me/courses/ag/start/ag-start-what', 'cm-start-points');
+    expect(q('cm-side-start')).toBeNull(); // no "No coding before? Start with Chapter 0." note
+    expect(q('cm-start-check')).toBeNull();
+    const text = host.textContent;
+    expect(text).not.toContain('No coding before?');
+    expect(text).not.toContain('Quick check');
+    expect(text).toContain('What an AI agent is');
+    expect(text).toContain('Chatbot, workflow or agent');
+    expect(text).toContain('Chapter 1 · Tools');
+    expect(text).toContain('Chapter 3 · Building an agent');
+    expect(text).toContain('Chapter 9 · Capstone');
+    expect(text).not.toContain('Chapter 0');
+    expect(text).not.toContain('Grand Assignment');
+    expect(text).not.toContain('Prompt challenges');
+  });
+
+  it('Chatbot, workflow or agent: the three kinds, the six steps, practice with no key', async () => {
+    await show('/me/courses/ag/start/ag-start-kinds', 'cm-start-reading');
+    expect(host.textContent).toContain('Three kinds of LLM apps');
+    expect(host.textContent).toContain('Every lesson has 6 steps');
+    expect(host.textContent).toContain('How you practise here: no key needed');
+    expect(host.textContent).not.toContain('Take the quick check');
+  });
+
+  it('a lesson not written yet is coming soon', async () => {
+    await show('/me/courses/ag/ag-1-1?part=practise', 'cm-soon');
+    expect(q('cm-soon').textContent).toContain('coming soon');
+    await show('/me/courses/ag/ag-9-2?part=assignment', 'cm-soon');
+    expect(q('cm-soon').textContent).toContain('coming soon');
+  });
+
+  it('the sample lesson 3.1: Coding Practice lists its 10 problems and the assignment', async () => {
+    await show('/me/courses/ag/ag-3-1?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 3.1');
+    expect(host.textContent).toContain('Tool call or final answer?');
+    expect(host.textContent).toContain('Fix this broken agent');
+  });
+
+  it('the course kit: Python only, no quick check, Coding Practice', async () => {
+    const { kitOf } = await import('../../../../lib/dsacourse/kits');
+    const kit = kitOf('ag');
+    expect(kit.id).toBe('ag');
+    expect(kit.quickCheckId).toBeNull();
+    expect(kit.skipChapter).toBeNull();
+    expect(kit.onlyLang).toBe('python');
+    expect(kit.pythonOnly).toBe(true);
+    await show('/me/courses/ag/ag-3-2?part=practise', 'cm-soon');
+    expect(host.textContent).toContain('Coding Practice · 3.2');
+    expect(checks).toEqual([]);
+  });
+});

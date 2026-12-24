@@ -9,13 +9,16 @@ import PY from '../../content/courses/py/course.json';
 import JS from '../../content/courses/js/course.json';
 import PE from '../../content/courses/pe/course.json';
 import GE from '../../content/courses/ge/course.json';
+import AG from '../../content/courses/ag/course.json';
+import PM from '../../content/courses/pm/course.json';
 import ST from '../../content/courses/st/course.json';
 
 const QUIZ_RANGES = { ai: [1, 8], aptitude: [0, 10], excel: [1, 11], git: [1, 10], sql: [1, 10], web: [0, 9] };
 // PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives), and
-// the JavaScript course (js-q<n>), the Prompt engineering course (pe-q<n>) and the GenAI engineering course (ge-q<n>)
+// the JavaScript course (js-q<n>), the Prompt engineering course (pe-q<n>) the GenAI engineering course (ge-q<n>),
+// the Agentic AI course (ag-q<n>) and the AI product management course (pm-q<n>)
 const named = (course) => new Set(course.chapters.map((c) => c.quiz).filter(Boolean));
-const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), st: named(ST) }; // and the Statistics course (st-q<n>)
+const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), st: named(ST) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 

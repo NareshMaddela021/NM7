@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, stRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, stRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -296,6 +296,36 @@ describe('Upload many', () => {
     expect(m.get('11.1').id).toBe('ge-11-1');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Tools, keys and setup.mp4'), fakeFile('video/mp4', 50 * MB, '7.2 Chat with a PDF.mp4'), fakeFile('video/mp4', 50 * MB, '11.1 Capstone: doubt-solver bot.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['ge-start-how', 'ge-7-2', 'ge-11-1']);
+  });
+
+  it('Agentic AI: 29 video slots, Start here 0.1 and 0.2, then Chapters 1 to 9, every lesson for Upload many', () => {
+    const rows = agRows();
+    expect(rows).toHaveLength(29);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(29);
+    expect(m.get('0.1').id).toBe('ag-start-what');
+    expect(m.get('0.2').id).toBe('ag-start-kinds');
+    expect(m.get('1.1').id).toBe('ag-1-1');
+    expect(m.get('3.1').id).toBe('ag-3-1');
+    expect(m.get('5.4').id).toBe('ag-5-4');
+    expect(m.get('9.2').id).toBe('ag-9-2');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Chatbot, workflow or agent.mp4'), fakeFile('video/mp4', 50 * MB, '3.1 The agent loop.mp4'), fakeFile('video/mp4', 50 * MB, '9.1 A job-search agent for nm7.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['ag-start-kinds', 'ag-3-1', 'ag-9-1']);
+  });
+
+  it('AI product management: 30 video slots, Start here 0.1 and 0.2, then Chapters 1 to 9, every lesson for Upload many', () => {
+    const rows = pmRows();
+    expect(rows).toHaveLength(30);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(30);
+    expect(m.get('0.1').id).toBe('pm-start-what');
+    expect(m.get('0.2').id).toBe('pm-start-how');
+    expect(m.get('1.1').id).toBe('pm-1-1');
+    expect(m.get('3.2').id).toBe('pm-3-2');
+    expect(m.get('5.4').id).toBe('pm-5-4');
+    expect(m.get('9.2').id).toBe('pm-9-2');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 AI PM and a normal PM.mp4'), fakeFile('video/mp4', 50 * MB, "7.2 Privacy and India's DPDP Act.mp4")], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['pm-start-how', 'pm-7-2']);
   });
 
   it('Statistics: 25 video slots, Start here 0.1 and 0.2, then Chapters 1 to 8, every lesson for Upload many', () => {
