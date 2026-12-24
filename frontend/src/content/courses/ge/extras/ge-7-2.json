@@ -1,0 +1,98 @@
+{
+ "lesson": "ge-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Chat with a PDF = RAG on a PDF: load, split, store (once), then retrieve, augment, generate (each question).",
+   "Keep the page number with every chunk; it costs nothing now and lets the bot show sources later (7.3).",
+   "Search for k = 2 or 3 chunks: enough to answer, small enough for a short, cheap prompt.",
+   "Grounded prompt: the rule (only the context, else Not found in the document.), the chunks in <context> tags, then the question.",
+   "No close chunk: give the not-found reply yourself and skip the LLM call."
+  ],
+  "syntax": [
+   {
+    "code": "# Real library, read only (not run here)\nfrom pypdf import PdfReader\n\nreader = PdfReader(\"handbook.pdf\")\npages = [page.extract_text() for page in reader.pages]",
+    "note": "pypdf reads a real PDF file; extract_text() gives the text of one page. The practice load_pdf gives the same list of page texts."
+   },
+   {
+    "code": "# The same flow with LangChain, read only (not run here)\nfrom langchain_community.document_loaders import PyPDFLoader\nfrom langchain_text_splitters import RecursiveCharacterTextSplitter\nfrom langchain_chroma import Chroma\n\ndocs = PyPDFLoader(\"handbook.pdf\").load()\nchunks = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50).split_documents(docs)\ndb = Chroma.from_documents(chunks, embedding_model)\nhits = db.similarity_search(question, k=3)",
+    "note": "Load, split and store in four lines. Each chunk keeps its page in its metadata. similarity_search gives the k closest chunks, like db.search in practice."
+   },
+   {
+    "code": "def grounded_prompt(context, question):\n    return (\n        \"Answer the question using only the context below. \"\n        \"If the answer is not in the context, say: Not found in the document.\\n\"\n        f\"<context>\\n{context}\\n</context>\\nQuestion: {question}\"\n    )",
+    "note": "One function builds the grounded prompt, so every question gets the same rule and tags. Join the chunks with a blank line for context."
+   },
+   {
+    "code": "scored = [(score(question, chunk), chunk) for chunk in chunks]\nscored.sort(key=lambda item: item[0], reverse=True)\nbest = [chunk for s, chunk in scored[:2] if s > 0]",
+    "note": "Rank chunks best first. sort keeps equal items in their old order, so on a tie the earlier chunk stays first. Leave out chunks that score 0."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Searching the chunks but sending only the question to the LLM.",
+    "fix": "Put the found chunks in the prompt inside <context> tags; print the prompt once to check."
+   },
+   {
+    "mistake": "Loading and splitting the PDF again for every question.",
+    "fix": "Index once before the question loop; each question only searches the store."
+   },
+   {
+    "mistake": "Calling the LLM when the search found nothing.",
+    "fix": "Check if not hits first and give the not-found reply yourself."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In a chat-with-a-PDF program, what does the PDF loader (pypdf, or load_pdf in practice) give?",
+   "options": [
+    "The text of each page, as a list",
+    "An embedding for each page",
+    "The answer to the question",
+    "The 2 closest chunks"
+   ],
+   "answer": 0,
+   "explain": "The loader only reads the PDF. Splitting, embedding and searching come after it."
+  },
+  {
+   "q": "Why is the PDF split and stored once, before the questions, and not again for every question?",
+   "options": [
+    "The LLM can read a PDF only once",
+    "Splitting again gives different answers",
+    "Loading, splitting and embedding are the slow, costly part; a search is quick"
+   ],
+   "answer": 2,
+   "explain": "Indexing is done once when the PDF is uploaded. Each question then only searches the store."
+  },
+  {
+   "q": "Ravi asks about a swimming pool, and the search finds no chunk close to the question. What should the bot do?",
+   "options": [
+    "Ask the LLM anyway with an empty context",
+    "Say Not found in the document. without calling the LLM",
+    "Send the whole PDF in the prompt"
+   ],
+   "answer": 1,
+   "explain": "With nothing to go on, a call only costs money and invites a guess. The bot gives the not-found reply itself."
+  },
+  {
+   "q": "In the LangChain line hits = db.similarity_search(question, k=3), what is k?",
+   "options": [
+    "The chunk size in words",
+    "How many closest chunks come back",
+    "The page to search",
+    "The number of questions"
+   ],
+   "answer": 1,
+   "explain": "k is how many of the closest chunks the store returns, best first. In practice db.search(question, k=2) works the same way."
+  },
+  {
+   "q": "The handbook says 80 percent attendance, but the bot says 75 percent. The search found the right chunks. What is the most likely bug?",
+   "options": [
+    "The chunks were never put into the prompt",
+    "The chunk size is 40 words",
+    "k is 2 and not 3"
+   ],
+   "answer": 0,
+   "explain": "Without the chunks the LLM answers from its own memory. 75 percent is a common rule, not this college's rule."
+  }
+ ]
+}
