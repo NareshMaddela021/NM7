@@ -1,0 +1,1436 @@
+{
+ "lesson": "pm-6-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A big table of chats, rows and columns, with a short question beside it and the one number it gives back."
+  },
+  "example": "In a library register, you ask: how many Telugu books were borrowed in November? You run a finger down the month column, keep only Telugu, and count. A query does the same, in seconds.",
+  "name": "SQL questions a PM asks",
+  "definition": "Turning a business question into a short query: SELECT what, FROM which table, WHERE which rows, with COUNT, GROUP BY and ORDER BY as needed, and reading it back to check.",
+  "usedIn": "Bias checks by group in 7.1, pilot results in 8.1, weekly reviews with engineers in 8.3 and the interview practice in 9.2."
+ },
+ "questions": [
+  {
+   "id": "pm-6-3-q1",
+   "display": "6.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count chats in a week: bank chatbot",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sahaya Bank (a made-up company) keeps every chatbot chat in a table (below). Write the business question in one sentence, then a simple query that answers it, and one line saying what the query gives back.",
+   "output": "The question in words, a query of 3 short lines (SELECT, FROM, WHERE), and one line on what it gives back.",
+   "samples": [
+    "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).\nThe head of support asks: how many chats did the chatbot have in week 51?",
+    "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).\nThe head of support asks: how many chats did the chatbot have in week 50?"
+   ],
+   "examples": [
+    {
+     "input": "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).\nThe head of support asks: how many chats did the chatbot have in week 51?",
+     "answer": "Question: how many chatbot chats were there in week 51?\nSELECT COUNT(*)\nFROM chats\nWHERE week = 51;\nIt gives one number: the total chats in week 51.",
+     "explain": "COUNT(*) counts rows; one row is one chat. WHERE keeps only week 51."
+    },
+    {
+     "input": "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no).\nThe head of support asks: how many chats did the chatbot have in week 50?",
+     "answer": "Question: how many chats in week 50?\nSELECT COUNT(*) FROM chats WHERE week = 50;\nIt returns one number, the chats in week 50.",
+     "explain": "The same query; only the week changes."
+    },
+    {
+     "input": "Table bookings: booking_id, month, clinic. Question: how many bookings in December (month 12)?",
+     "answer": "SELECT COUNT(*) FROM bookings WHERE month = 12; It gives the number of bookings in December.",
+     "explain": "The same shape works for any table: count the rows, keep the ones you asked about."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "question",
+     "text": "Writes the question in words",
+     "hint": "Start with the business question in words: how many ...",
+     "concepts": [
+      [
+       "how many",
+       "number of",
+       "how much",
+       "count of"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Uses SELECT COUNT",
+     "hint": "Ask for a count: SELECT COUNT(*).",
+     "concepts": [
+      [
+       "select"
+      ],
+      [
+       "count"
+      ]
+     ]
+    },
+    {
+     "id": "from",
+     "text": "Uses the chats table",
+     "hint": "Say which table: FROM chats.",
+     "concepts": [
+      [
+       "from chats",
+       "from the chats",
+       "from chat"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Keeps only that week",
+     "hint": "Keep only that week's rows with WHERE.",
+     "concepts": [
+      [
+       "where"
+      ],
+      [
+       "51",
+       "50"
+      ]
+     ]
+    },
+    {
+     "id": "gives",
+     "text": "Says what it gives back",
+     "hint": "Say in one line what the query gives back.",
+     "concepts": [
+      [
+       "gives",
+       "returns",
+       "shows",
+       "tells",
+       "result",
+       "answer",
+       "output"
+      ],
+      [
+       "number",
+       "total",
+       "how many",
+       "count",
+       "one"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start with the question: how many chats, in which week?",
+    "One row is one chat, so counting rows counts chats.",
+    "Keep only the week you asked about, then say what comes back."
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: how many chats in week 51?",
+     "SELECT COUNT(*)",
+     "FROM chats",
+     "WHERE week = 51;",
+     "It gives one number: the chats in week 51."
+    ],
+    "why": "The question decides the query: how many means COUNT, in week 51 means WHERE week = 51. Saying what comes back checks that the query answers the question."
+   },
+   "reference": "Question: how many chats did the chatbot have in week 51? SELECT COUNT(*) FROM chats WHERE week = 51; It gives one number: the total chats in week 51.",
+   "refTokens": 39,
+   "mistake": "Writing SELECT COUNT(*) FROM chats; with no WHERE. It counts every chat since the chatbot started."
+  },
+  {
+   "id": "pm-6-3-q2",
+   "display": "6.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "List the failed chats: WHERE",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sahaya Bank (a made-up company) wants to read some failed chatbot chats (table below). Write the business question in one sentence, then a query that lists the chat id and the question text of only those chats.",
+   "output": "The question in words and a query of 3 lines: SELECT two columns, FROM the table, WHERE with three conditions.",
+   "samples": [
+    "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no), question_text.\nThe PM wants to read the Telugu chats from week 51 that were not solved.",
+    "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no), question_text.\nThe PM wants to read the Hindi chats from week 51 that were not solved."
+   ],
+   "examples": [
+    {
+     "input": "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no), question_text.\nThe PM wants to read the Telugu chats from week 51 that were not solved.",
+     "answer": "Question: which Telugu chats in week 51 were not solved, and what did customers ask?\nSELECT chat_id, question_text\nFROM chats\nWHERE week = 51 AND language = 'Telugu' AND solved = 'no';",
+     "explain": "SELECT names the two columns to read. WHERE has all three conditions of the question, joined with AND."
+    },
+    {
+     "input": "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, solved (yes or no), question_text.\nThe PM wants to read the Hindi chats from week 51 that were not solved.",
+     "answer": "Question: which Hindi chats were not solved in week 51?\nSELECT chat_id, question_text FROM chats WHERE week = 51 AND language = 'Hindi' AND solved = 'no';",
+     "explain": "Only the language changes."
+    },
+    {
+     "input": "Table bookings: booking_id, day, clinic, cancelled. Question: which Ameerpet bookings were cancelled on Monday?",
+     "answer": "SELECT booking_id FROM bookings WHERE day = 'Monday' AND clinic = 'Ameerpet' AND cancelled = 'yes';",
+     "explain": "Text values go in single quotes; every condition goes in WHERE."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "question",
+     "text": "Writes the question in words",
+     "hint": "Start with the question in words: which chats ...",
+     "concepts": [
+      [
+       "which",
+       "what",
+       "list",
+       "show",
+       "find"
+      ]
+     ]
+    },
+    {
+     "id": "columns",
+     "text": "Selects the id and question text",
+     "hint": "SELECT the two columns you want to read.",
+     "concepts": [
+      [
+       "select"
+      ],
+      [
+       "chat_id",
+       "chat id",
+       "question_text",
+       "question text"
+      ]
+     ]
+    },
+    {
+     "id": "from",
+     "text": "Uses the chats table",
+     "hint": "Say which table: FROM chats.",
+     "concepts": [
+      [
+       "from chats",
+       "from the chats",
+       "from chat"
+      ]
+     ]
+    },
+    {
+     "id": "lang",
+     "text": "Keeps only that language",
+     "hint": "Add the language condition in WHERE.",
+     "concepts": [
+      [
+       "where"
+      ],
+      [
+       "telugu",
+       "hindi"
+      ]
+     ]
+    },
+    {
+     "id": "failed",
+     "text": "Keeps only unsolved chats from week 51",
+     "hint": "Add the other two conditions: not solved, and week 51.",
+     "concepts": [
+      [
+       "solved no",
+       "solved = no",
+       "not solved",
+       "unsolved",
+       "solved false"
+      ],
+      [
+       "51"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What does the PM want to see: a number, or the chats themselves?",
+    "SELECT the columns to read: the id and the question text.",
+    "WHERE needs every condition of the question: week, language, not solved."
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: which Telugu chats in week 51 were not solved?",
+     "SELECT chat_id, question_text",
+     "FROM chats",
+     "WHERE week = 51 AND language = 'Telugu' AND solved = 'no';"
+    ],
+    "why": "Reading real failed chats is how a PM finds out why an AI fails. WHERE with every condition gives exactly the chats to read, not thousands of others."
+   },
+   "reference": "Question: which Telugu chats in week 51 were not solved? SELECT chat_id, question_text FROM chats WHERE week = 51 AND language = 'Telugu' AND solved = 'no';",
+   "refTokens": 40,
+   "mistake": "Forgetting solved = 'no'. Then the list mixes solved and unsolved chats."
+  },
+  {
+   "id": "pm-6-3-q3",
+   "display": "6.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Count each language: GROUP BY",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sahaya Bank (a made-up company) wants a segment split (6.2) of its chats (table below). Write the business question in one sentence, then a query that gives one row per group with its count.",
+   "output": "The question in words and a query of 4 lines: SELECT the group and COUNT, FROM, WHERE the week, GROUP BY the group.",
+   "samples": [
+    "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, app (phone, tablet or website), solved (yes or no).\nThe PM wants the number of chats in each language in week 51.",
+    "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, app (phone, tablet or website), solved (yes or no).\nThe PM wants the number of chats from each app in week 51."
+   ],
+   "examples": [
+    {
+     "input": "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, app (phone, tablet or website), solved (yes or no).\nThe PM wants the number of chats in each language in week 51.",
+     "answer": "Question: how many chats were there in each language in week 51?\nSELECT language, COUNT(*)\nFROM chats\nWHERE week = 51\nGROUP BY language;",
+     "explain": "GROUP BY language makes one row per language; COUNT(*) counts the chats in each."
+    },
+    {
+     "input": "Sahaya Bank. Table chats: one row per chat. Columns: chat_id, week, language, app (phone, tablet or website), solved (yes or no).\nThe PM wants the number of chats from each app in week 51.",
+     "answer": "Question: how many chats came from each app in week 51?\nSELECT app, COUNT(*) FROM chats WHERE week = 51 GROUP BY app;",
+     "explain": "The same query, grouped by app."
+    },
+    {
+     "input": "Table orders: order_id, week, city. Question: orders per city in week 51?",
+     "answer": "SELECT city, COUNT(*) FROM orders WHERE week = 51 GROUP BY city;",
+     "explain": "Put the group column in SELECT too, so each count has its name next to it."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "question",
+     "text": "Writes the question in words",
+     "hint": "Start with the question: how many, in each group.",
+     "concepts": [
+      [
+       "how many",
+       "number of",
+       "how much",
+       "count of"
+      ],
+      [
+       "each",
+       "per",
+       "every",
+       "by language",
+       "by app"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Selects the group and COUNT",
+     "hint": "SELECT the group column and COUNT(*).",
+     "concepts": [
+      [
+       "select"
+      ],
+      [
+       "count"
+      ],
+      [
+       "language",
+       "app"
+      ]
+     ]
+    },
+    {
+     "id": "from",
+     "text": "Uses the chats table",
+     "hint": "Say which table: FROM chats.",
+     "concepts": [
+      [
+       "from chats",
+       "from the chats",
+       "from chat"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Keeps only week 51",
+     "hint": "Keep only week 51 with WHERE.",
+     "concepts": [
+      [
+       "where"
+      ],
+      [
+       "51"
+      ]
+     ]
+    },
+    {
+     "id": "group",
+     "text": "Groups by the column",
+     "hint": "Add GROUP BY with the group column.",
+     "concepts": [
+      [
+       "group by language",
+       "group by app"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The question says in each: that is a split into groups.",
+    "SELECT the group column and the count.",
+    "Keep week 51, then GROUP BY the same column."
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: how many chats in each language in week 51?",
+     "SELECT language, COUNT(*)",
+     "FROM chats",
+     "WHERE week = 51",
+     "GROUP BY language;"
+    ],
+    "why": "GROUP BY is the segment split of 6.2 in a query. One query gives every group at once, so you can see which one stands out."
+   },
+   "reference": "Question: how many chats were there in each language in week 51? SELECT language, COUNT(*) FROM chats WHERE week = 51 GROUP BY language;",
+   "refTokens": 31,
+   "mistake": "Writing GROUP BY without the column in SELECT. You get counts with no names next to them."
+  },
+  {
+   "id": "pm-6-3-q4",
+   "display": "6.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Top dishes first: ORDER BY",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "PlateRun (a made-up company) wants to know which dishes its AI should suggest first in one city (table below). Write the business question in one sentence, then a query that lists dishes and orders, the most ordered first.",
+   "output": "The question in words and a query of 4 lines: SELECT, FROM, WHERE city and week, ORDER BY orders DESC.",
+   "samples": [
+    "PlateRun. Table dishes: one row per dish per city per week. Columns: dish, city, week, orders.\nThe PM asks: which dishes were ordered most in Vijayawada in week 51?",
+    "PlateRun. Table dishes: one row per dish per city per week. Columns: dish, city, week, orders.\nThe PM asks: which dishes were ordered most in Guntur in week 51?"
+   ],
+   "examples": [
+    {
+     "input": "PlateRun. Table dishes: one row per dish per city per week. Columns: dish, city, week, orders.\nThe PM asks: which dishes were ordered most in Vijayawada in week 51?",
+     "answer": "Question: which dishes had the most orders in Vijayawada in week 51?\nSELECT dish, orders\nFROM dishes\nWHERE city = 'Vijayawada' AND week = 51\nORDER BY orders DESC;",
+     "explain": "ORDER BY orders DESC puts the most ordered dish at the top."
+    },
+    {
+     "input": "PlateRun. Table dishes: one row per dish per city per week. Columns: dish, city, week, orders.\nThe PM asks: which dishes were ordered most in Guntur in week 51?",
+     "answer": "Question: which dishes were ordered most in Guntur in week 51?\nSELECT dish, orders FROM dishes WHERE city = 'Guntur' AND week = 51 ORDER BY orders DESC;",
+     "explain": "Only the city changes."
+    },
+    {
+     "input": "Table doctors: doctor, clinic, bookings. Question: which doctors at Ameerpet have the most bookings?",
+     "answer": "SELECT doctor, bookings FROM doctors WHERE clinic = 'Ameerpet' ORDER BY bookings DESC;",
+     "explain": "Without DESC the smallest would come first."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "question",
+     "text": "Writes the question in words",
+     "hint": "Start with the question: which dishes, most orders.",
+     "concepts": [
+      [
+       "which",
+       "what",
+       "top"
+      ],
+      [
+       "most",
+       "highest",
+       "top",
+       "best"
+      ]
+     ]
+    },
+    {
+     "id": "select",
+     "text": "Selects dish and orders",
+     "hint": "SELECT the dish and its orders.",
+     "concepts": [
+      [
+       "select"
+      ],
+      [
+       "dish"
+      ],
+      [
+       "orders",
+       "order"
+      ]
+     ]
+    },
+    {
+     "id": "from",
+     "text": "Uses the dishes table",
+     "hint": "Say which table: FROM dishes.",
+     "concepts": [
+      [
+       "from dishes",
+       "from dish",
+       "from the dishes"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Keeps that city",
+     "hint": "Keep only that city in WHERE.",
+     "concepts": [
+      [
+       "where"
+      ],
+      [
+       "vijayawada",
+       "guntur"
+      ]
+     ]
+    },
+    {
+     "id": "order",
+     "text": "Sorts the most first",
+     "hint": "Sort with ORDER BY ... DESC.",
+     "concepts": [
+      [
+       "order by"
+      ],
+      [
+       "desc",
+       "descending"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The question says most: you need a sort.",
+    "Keep one city and one week with WHERE.",
+    "ORDER BY orders, and DESC for the biggest first."
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: which dishes had the most orders in Vijayawada in week 51?",
+     "SELECT dish, orders",
+     "FROM dishes",
+     "WHERE city = 'Vijayawada' AND week = 51",
+     "ORDER BY orders DESC;"
+    ],
+    "why": "Sorting turns a long list into a ranking, so the top of the result answers the question at a glance."
+   },
+   "reference": "Question: which dishes had the most orders in Vijayawada in week 51? SELECT dish, orders FROM dishes WHERE city = 'Vijayawada' AND week = 51 ORDER BY orders DESC;",
+   "refTokens": 44,
+   "mistake": "Leaving out DESC. Then the least ordered dishes come first."
+  },
+  {
+   "id": "pm-6-3-q5",
+   "display": "6.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Read a query in plain words",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "An analyst sends you a query (below) from KiranaMitra (a made-up company) or PlateRun (a made-up company). Write, in plain words with no query words, the business question it answers, what one row of the result means, and why the order of the rows helps.",
+   "output": "Three lines in plain words: the business question, what one row means, and why the order helps.",
+   "samples": [
+    "KiranaMitra. Table lists: one row per AI list. Columns: list_id, week, city, ordered (yes or no).\nSELECT city, COUNT(*)\nFROM lists\nWHERE week = 51 AND ordered = 'no'\nGROUP BY city\nORDER BY COUNT(*) DESC;",
+    "PlateRun. Table chats: one row per chat. Columns: chat_id, week, language, thumbs (up, down or none).\nSELECT language, COUNT(*)\nFROM chats\nWHERE week = 51 AND thumbs = 'down'\nGROUP BY language\nORDER BY COUNT(*) DESC;"
+   ],
+   "examples": [
+    {
+     "input": "KiranaMitra. Table lists: one row per AI list. Columns: list_id, week, city, ordered (yes or no).\nSELECT city, COUNT(*)\nFROM lists\nWHERE week = 51 AND ordered = 'no'\nGROUP BY city\nORDER BY COUNT(*) DESC;",
+     "answer": "Question: in week 51, how many AI lists did not become an order in each city, the city with the most first?\nOne row: a city and its number of AI lists with no order that week.\nThe order puts the worst city at the top, so we know where to look first.",
+     "explain": "Every line of the query is in the sentence: the week, the condition, the split and the sort."
+    },
+    {
+     "input": "PlateRun. Table chats: one row per chat. Columns: chat_id, week, language, thumbs (up, down or none).\nSELECT language, COUNT(*)\nFROM chats\nWHERE week = 51 AND thumbs = 'down'\nGROUP BY language\nORDER BY COUNT(*) DESC;",
+     "answer": "In week 51, how many thumbs-down chats were there in each language, the most first? Each row is a language with its thumbs-down count. The top row is the language with the most unhappy customers: look there first.",
+     "explain": "The same reading for a different query."
+    },
+    {
+     "input": "SELECT clinic, COUNT(*) FROM bookings WHERE month = 12 GROUP BY clinic;",
+     "answer": "How many bookings did each clinic have in December? One row per clinic. No sort, so the rows come in no set order.",
+     "explain": "Reading a query back in words is how you check it asks what you meant."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "split",
+     "text": "Says it is per city or language",
+     "hint": "Say the split: for each city, or each language.",
+     "concepts": [
+      [
+       "each city",
+       "per city",
+       "by city",
+       "every city",
+       "each language",
+       "per language",
+       "by language",
+       "every language"
+      ]
+     ]
+    },
+    {
+     "id": "week",
+     "text": "Says which week",
+     "hint": "Say which week it is about.",
+     "concepts": [
+      [
+       "51"
+      ]
+     ]
+    },
+    {
+     "id": "filter",
+     "text": "Says which rows it keeps",
+     "hint": "Say which rows it counts: lists with no order, or thumbs-down chats.",
+     "concepts": [
+      [
+       "no order",
+       "not ordered",
+       "did not become",
+       "didn t become",
+       "did not order",
+       "didn t order",
+       "without an order",
+       "not become",
+       "never ordered",
+       "thumbs down",
+       "thumbs-down",
+       "thumb down",
+       "unhappy"
+      ]
+     ]
+    },
+    {
+     "id": "row",
+     "text": "Says what one row means",
+     "hint": "Say what one row of the result is.",
+     "concepts": [
+      [
+       "row",
+       "rows",
+       "each line",
+       "one line"
+      ],
+      [
+       "count",
+       "number",
+       "how many",
+       "total"
+      ]
+     ]
+    },
+    {
+     "id": "order",
+     "text": "Says why the order helps",
+     "hint": "Say what the sort does: the biggest first, so you know where to look.",
+     "concepts": [
+      [
+       "most first",
+       "biggest first",
+       "largest first",
+       "highest first",
+       "worst first",
+       "top",
+       "at the top",
+       "first row"
+      ],
+      [
+       "look",
+       "first",
+       "worst",
+       "fix",
+       "focus",
+       "start"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read the query line by line: WHERE is the condition, GROUP BY is the split, ORDER BY is the sort.",
+    "Turn it into one plain question starting with how many.",
+    "What is one row, and why put the biggest first?"
+   ],
+   "tutorial": {
+    "steps": [
+     "WHERE week = 51 AND ordered = 'no': AI lists in week 51 with no order.",
+     "GROUP BY city: one count per city.",
+     "ORDER BY COUNT(*) DESC: the city with the most first.",
+     "Question: how many AI lists did not become an order in each city in week 51?"
+    ],
+    "why": "A PM who can read a query can check that a number on a slide answers the right question. Turning it into plain words is the check."
+   },
+   "reference": "Question: in week 51, how many AI lists did not become an order in each city, most first? One row: a city and its count of lists with no order. The order puts the worst city at the top, so we know where to look first.",
+   "refTokens": 55,
+   "mistake": "Reading it as how many orders in each city. ordered = 'no' means the lists that did not become orders."
+  },
+  {
+   "id": "pm-6-3-q6",
+   "display": "6.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Prompt: a query from a chat tool",
+   "type": "prompt",
+   "answerKind": "prompt",
+   "prompt": "A PM at KiranaMitra (a made-up company) asks a chat tool to write the query for a question (like the ones below) and then checks it. Write the prompt: give a role, give the table and its columns, ask for a short simple query, tell it to use only those columns, and ask it to explain the query in plain words.",
+   "output": "A short prompt: the role, the table and columns, a simple query, only those columns, and an explanation in plain words.",
+   "samples": [
+    "Question: in week 51, how many AI lists in each city became an order?\nTable lists: list_id, week, city, ordered (yes or no).",
+    "Question: which doctors had the most bot bookings in December?\nTable bookings: booking_id, month, doctor, clinic."
+   ],
+   "examples": [
+    {
+     "input": "Question: in week 51, how many AI lists in each city became an order?\nTable lists: list_id, week, city, ordered (yes or no).",
+     "answer": "You are a data analyst. Table lists has columns list_id, week, city, ordered (yes or no). Write a short, simple SQL query for this question: in week 51, how many AI lists in each city became an order? Use only these columns; do not invent any. Then explain each line in plain words.",
+     "explain": "The tool now knows the real column names, so it cannot make up a column like order_status, and the explanation lets the PM check it."
+    },
+    {
+     "input": "Question: which doctors had the most bot bookings in December?\nTable bookings: booking_id, month, doctor, clinic.",
+     "answer": "Act as a SQL analyst. Table bookings: booking_id, month, doctor, clinic. Question: which doctors had the most bookings in December? Give a simple query using only these columns, and explain it line by line.",
+     "explain": "The same parts, shorter."
+    },
+    {
+     "input": "Table fees: student_id, term, paid_late. Question: how many paid late in term 2?",
+     "answer": "You are a data analyst. Using only the columns of table fees (student_id, term, paid_late), write a simple query for the question and explain it in plain words.",
+     "explain": "One prompt shape for any table and question."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "role",
+     "text": "Gives a role",
+     "hint": "Start with a role, such as a data analyst.",
+     "concepts": [
+      [
+       "you are",
+       "act as",
+       "as a",
+       "role"
+      ],
+      [
+       "analyst",
+       "sql",
+       "data"
+      ]
+     ]
+    },
+    {
+     "id": "table",
+     "text": "Gives the table and its columns",
+     "hint": "Name the table and list its columns.",
+     "concepts": [
+      [
+       "table"
+      ],
+      [
+       "column",
+       "columns",
+       "list_id",
+       "booking_id"
+      ]
+     ]
+    },
+    {
+     "id": "simple",
+     "text": "Asks for a short, simple query",
+     "hint": "Ask for a short, simple query.",
+     "concepts": [
+      [
+       "simple",
+       "short",
+       "basic",
+       "easy"
+      ],
+      [
+       "query",
+       "sql"
+      ]
+     ]
+    },
+    {
+     "id": "only",
+     "text": "Uses only those columns",
+     "hint": "Tell it to use only the columns given.",
+     "concepts": [
+      [
+       "only these columns",
+       "only the columns",
+       "only those columns",
+       "using only",
+       "use only",
+       "only use",
+       "do not invent",
+       "don t invent",
+       "not invent",
+       "not make up",
+       "no other columns"
+      ]
+     ]
+    },
+    {
+     "id": "explain",
+     "text": "Asks for an explanation in plain words",
+     "hint": "Ask it to explain the query in plain words, so you can check it.",
+     "concepts": [
+      [
+       "explain",
+       "explanation",
+       "plain words",
+       "plain english",
+       "in words",
+       "line by line",
+       "what each line"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "From 3.3: role, task, context, format. The context here is the table and its columns.",
+    "LLMs make things up (1.2): a column name that does not exist is a common one. Stop that.",
+    "Ask for an explanation so you can check the query yourself."
+   ],
+   "tutorial": {
+    "steps": [
+     "Role: a data analyst.",
+     "Table lists: list_id, week, city, ordered.",
+     "Task: a short, simple query for the question.",
+     "Only these columns.",
+     "Explain each line in plain words."
+    ],
+    "why": "The table and columns are the context the tool cannot guess. Asking for plain words lets the PM read the query back against the question, as this lesson teaches, before trusting the number."
+   },
+   "reference": "You are a data analyst. Table lists has columns list_id, week, city, ordered (yes or no). Write a short, simple SQL query for the question below. Use only these columns; do not invent any. Then explain each line in plain words.",
+   "refTokens": 53,
+   "mistake": "Asking write SQL for: how many lists became orders? without the table. The tool will invent table and column names that do not exist."
+  },
+  {
+   "id": "pm-6-3-q7",
+   "display": "6.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "From a dashboard drop to a query",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "A dashboard at PlateRun (a made-up company) shows a drop (6.2), and the PM wants to find which segment it is in (below). Write the business question, then two queries: one that counts all chats in each group in week 51, one that counts only solved chats in each group. Say how you get the percent.",
+   "output": "The question in words, two short queries with GROUP BY, and one line on working out the percent.",
+   "samples": [
+    "PlateRun. Dashboard: solved with no agent fell from 75 to 70 percent in week 51.\nTable chats: chat_id, week, language, solved (yes or no).\nThe PM wants solved chats as a percent of all chats for each language in week 51.",
+    "LunchLine. Dashboard: solved with no agent fell from 77 to 72 percent in week 51.\nTable chats: chat_id, week, day, solved (yes or no).\nThe PM wants solved chats as a percent of all chats for each day of week 51."
+   ],
+   "examples": [
+    {
+     "input": "PlateRun. Dashboard: solved with no agent fell from 75 to 70 percent in week 51.\nTable chats: chat_id, week, language, solved (yes or no).\nThe PM wants solved chats as a percent of all chats for each language in week 51.",
+     "answer": "Question: in week 51, what share of chats were solved in each language?\nAll chats: SELECT language, COUNT(*) FROM chats WHERE week = 51 GROUP BY language;\nSolved: SELECT language, COUNT(*) FROM chats WHERE week = 51 AND solved = 'yes' GROUP BY language;\nPercent: solved / all x 100 for each language.",
+     "explain": "Two counts per group, then divide. The language with the lowest percent is where the drop is."
+    },
+    {
+     "input": "LunchLine. Dashboard: solved with no agent fell from 77 to 72 percent in week 51.\nTable chats: chat_id, week, day, solved (yes or no).\nThe PM wants solved chats as a percent of all chats for each day of week 51.",
+     "answer": "Question: what share of chats were solved on each day of week 51?\nSELECT day, COUNT(*) FROM chats WHERE week = 51 GROUP BY day;\nSELECT day, COUNT(*) FROM chats WHERE week = 51 AND solved = 'yes' GROUP BY day;\nDivide solved by all, times 100, for each day.",
+     "explain": "Grouping by day finds when the drop started, like the trend by day in 6.2."
+    },
+    {
+     "input": "Table lists: list_id, week, city, ordered. Question: what share of lists became orders in each city?",
+     "answer": "Count lists per city, count ordered = 'yes' per city, divide and times 100.",
+     "explain": "The same two-count method gives a conversion per segment (6.1)."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "question",
+     "text": "Writes the question in words",
+     "hint": "Write the question in words: what share were solved, in each group.",
+     "concepts": [
+      [
+       "share",
+       "percent",
+       "what part",
+       "how many"
+      ],
+      [
+       "each",
+       "per",
+       "every",
+       "by"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Keeps week 51",
+     "hint": "Keep only week 51 in WHERE.",
+     "concepts": [
+      [
+       "where"
+      ],
+      [
+       "51"
+      ]
+     ]
+    },
+    {
+     "id": "solved",
+     "text": "Counts only solved chats in the second query",
+     "hint": "In the second query, keep only solved chats.",
+     "concepts": [
+      [
+       "solved yes",
+       "solved = yes",
+       "solved true"
+      ]
+     ]
+    },
+    {
+     "id": "group",
+     "text": "Groups by the segment",
+     "hint": "GROUP BY the segment column in both queries.",
+     "concepts": [
+      [
+       "group by language",
+       "group by day"
+      ]
+     ]
+    },
+    {
+     "id": "percent",
+     "text": "Says how to get the percent",
+     "hint": "Say how to get the percent: solved divided by all, times 100.",
+     "concepts": [
+      [
+       "divide",
+       "divided",
+       "times 100",
+       "x 100",
+       "into 100",
+       "over all",
+       "out of"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A percent needs two numbers per group: all chats and solved chats.",
+    "Write the same query twice; the second one adds solved = 'yes' to WHERE.",
+    "Then divide, for each group."
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: what share of chats were solved in each language in week 51?",
+     "Query 1: count all chats per language in week 51.",
+     "Query 2: the same, with solved = 'yes'.",
+     "Percent: solved / all x 100 per language."
+    ],
+    "why": "A count alone can mislead: a big group has more of everything. Solved as a percent of all chats in each group shows which group really got worse."
+   },
+   "reference": "Question: in week 51, what share of chats were solved in each language? SELECT language, COUNT(*) FROM chats WHERE week = 51 GROUP BY language; then the same with AND solved = 'yes'. Percent: solved divided by all, x 100.",
+   "refTokens": 54,
+   "mistake": "Comparing solved counts only. English has three times the chats of Telugu, so it will always have more solved chats."
+  },
+  {
+   "id": "pm-6-3-q8",
+   "display": "6.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Conversion with two counts",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "KiranaMitra (a made-up company) wants a conversion from 6.1 worked out from its table (below; the second case is Sunvalley Hospital, a made-up company). Write the business question, two queries (all rows in week 51, and the rows that converted), and how you get the conversion.",
+   "output": "The question in words, two short queries, and one line that divides them.",
+   "samples": [
+    "KiranaMitra. Table lists: one row per AI list. Columns: list_id, week, city, ordered (yes or no).\nThe PM wants the conversion from AI list to order in week 51 (6.1).",
+    "Sunvalley Hospital. Table bot_chats: one row per booking chat. Columns: chat_id, week, clinic, booked (yes or no).\nThe PM wants the conversion from chat to booking in week 51 (6.1)."
+   ],
+   "examples": [
+    {
+     "input": "KiranaMitra. Table lists: one row per AI list. Columns: list_id, week, city, ordered (yes or no).\nThe PM wants the conversion from AI list to order in week 51 (6.1).",
+     "answer": "Question: in week 51, what share of AI lists became an order?\nAll lists: SELECT COUNT(*) FROM lists WHERE week = 51;\nOrdered: SELECT COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes';\nConversion = ordered / all lists x 100.",
+     "explain": "Conversion needs two counts from the same week: the step you start from and the step you want."
+    },
+    {
+     "input": "Sunvalley Hospital. Table bot_chats: one row per booking chat. Columns: chat_id, week, clinic, booked (yes or no).\nThe PM wants the conversion from chat to booking in week 51 (6.1).",
+     "answer": "Question: what share of booking chats ended in a booking in week 51?\nSELECT COUNT(*) FROM bot_chats WHERE week = 51;\nSELECT COUNT(*) FROM bot_chats WHERE week = 51 AND booked = 'yes';\nConversion: booked divided by all chats, times 100.",
+     "explain": "The same two counts in another table."
+    },
+    {
+     "input": "If the first query gives 20,000 and the second 14,000:",
+     "answer": "Conversion = 14,000 / 20,000 x 100 = 70 percent.",
+     "explain": "The queries give the two numbers; the sum from 6.1 does the rest."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "conversion",
+     "text": "Names it conversion",
+     "hint": "Name the metric: conversion, or what share converted.",
+     "concepts": [
+      [
+       "conversion",
+       "convert",
+       "converted",
+       "what share",
+       "what percent"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Counts with SELECT COUNT",
+     "hint": "Use SELECT COUNT(*) for both numbers.",
+     "concepts": [
+      [
+       "select"
+      ],
+      [
+       "count"
+      ]
+     ]
+    },
+    {
+     "id": "from",
+     "text": "Uses the right table",
+     "hint": "Say which table: FROM lists (or FROM bot_chats).",
+     "concepts": [
+      [
+       "from lists",
+       "from list",
+       "from bot_chats",
+       "from bot chats",
+       "from bot chat"
+      ]
+     ]
+    },
+    {
+     "id": "converted",
+     "text": "Second query keeps only the rows that converted",
+     "hint": "In the second query keep week 51 and only the rows that became an order or booking.",
+     "concepts": [
+      [
+       "ordered yes",
+       "ordered = yes",
+       "booked yes",
+       "booked = yes"
+      ],
+      [
+       "51"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides the two counts",
+     "hint": "Say how to get the conversion: the second count divided by the first, times 100.",
+     "concepts": [
+      [
+       "divide",
+       "divided",
+       "times 100",
+       "x 100",
+       "over all",
+       "out of"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Conversion from 6.1: people who did the next step / people at this step x 100.",
+    "Query 1 counts all lists in week 51. Query 2 adds ordered = 'yes'.",
+    "Divide the second by the first."
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: what share of AI lists became an order in week 51?",
+     "SELECT COUNT(*) FROM lists WHERE week = 51;",
+     "SELECT COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes';",
+     "Conversion = ordered / all x 100."
+    ],
+    "why": "Every metric from 6.1 is a count or a share of counts. Two short queries plus the sum give the number without waiting for anyone."
+   },
+   "reference": "Question: in week 51, what share of AI lists became an order? SELECT COUNT(*) FROM lists WHERE week = 51; SELECT COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes'; Conversion = ordered divided by all, x 100.",
+   "refTokens": 54,
+   "mistake": "Counting ordered lists from week 51 but all lists from every week. Both counts must use the same week."
+  },
+  {
+   "id": "pm-6-3-q9",
+   "display": "6.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix a weak query",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "At Sahaya Bank (a made-up company), a teammate wrote the question and query in the editor, but they do not answer the real question (below). Rewrite both: the question in words and a query that keeps the right week and rows, splits by the segment and puts the biggest first. Then say in one line what was wrong.",
+   "output": "The real question in words, a query of 5 or 6 lines, and one line on what the old query got wrong.",
+   "samples": [
+    "Sahaya Bank. Table chats: chat_id, week, language, solved (yes or no).\nThe real question: in week 51, which language had the most unsolved chats?",
+    "KiranaMitra. Table lists: list_id, week, city, ordered (yes or no).\nThe real question: in week 51, which city had the most AI lists that did not become an order?"
+   ],
+   "examples": [
+    {
+     "input": "Sahaya Bank. Table chats: chat_id, week, language, solved (yes or no).\nThe real question: in week 51, which language had the most unsolved chats?",
+     "answer": "Question: in week 51, which language had the most unsolved chats?\nSELECT language, COUNT(*)\nFROM chats\nWHERE week = 51 AND solved = 'no'\nGROUP BY language\nORDER BY COUNT(*) DESC;\nWrong before: it counted every chat in every week, with no split and no sort.",
+     "explain": "Each part of the question maps to a line: week 51 and unsolved to WHERE, which language to GROUP BY, the most to ORDER BY DESC."
+    },
+    {
+     "input": "KiranaMitra. Table lists: list_id, week, city, ordered (yes or no).\nThe real question: in week 51, which city had the most AI lists that did not become an order?",
+     "answer": "Question: which city had the most AI lists with no order in week 51?\nSELECT city, COUNT(*) FROM lists WHERE week = 51 AND ordered = 'no' GROUP BY city ORDER BY COUNT(*) DESC;\nThe old one counted all chats ever, not lists by city.",
+     "explain": "The same fix on another table."
+    },
+    {
+     "input": "Weak: SELECT language FROM chats WHERE week = 51;",
+     "answer": "It lists a language for every chat, thousands of rows. Add COUNT(*), solved = 'no', GROUP BY language and ORDER BY COUNT(*) DESC.",
+     "explain": "Name what is missing, then add it line by line."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "where",
+     "text": "Keeps week 51",
+     "hint": "Keep only week 51 in WHERE.",
+     "concepts": [
+      [
+       "where"
+      ],
+      [
+       "51"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Keeps only the failed rows",
+     "hint": "Keep only unsolved chats (or lists with no order).",
+     "concepts": [
+      [
+       "solved no",
+       "solved = no",
+       "not solved",
+       "unsolved",
+       "solved false",
+       "ordered no",
+       "ordered = no",
+       "not ordered"
+      ]
+     ]
+    },
+    {
+     "id": "group",
+     "text": "Splits by the segment",
+     "hint": "GROUP BY the segment column.",
+     "concepts": [
+      [
+       "group by language",
+       "group by city"
+      ]
+     ]
+    },
+    {
+     "id": "order",
+     "text": "Puts the biggest first",
+     "hint": "Sort with ORDER BY COUNT(*) DESC.",
+     "concepts": [
+      [
+       "order by"
+      ],
+      [
+       "desc",
+       "descending"
+      ]
+     ]
+    },
+    {
+     "id": "wrong",
+     "text": "Says what was wrong",
+     "hint": "Say what the old query got wrong.",
+     "concepts": [
+      [
+       "every chat",
+       "all chats",
+       "all weeks",
+       "every week",
+       "no where",
+       "without where",
+       "no split",
+       "no sort",
+       "missing",
+       "forgot",
+       "wrong",
+       "did not",
+       "didn t",
+       "counted all",
+       "counts all"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write the real question first. It has a week, a condition, a split and a most.",
+    "Each part becomes a line: WHERE, GROUP BY, ORDER BY ... DESC.",
+    "Compare with the old query: what did it leave out?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Question: which language had the most unsolved chats in week 51?",
+     "SELECT language, COUNT(*) FROM chats",
+     "WHERE week = 51 AND solved = 'no'",
+     "GROUP BY language ORDER BY COUNT(*) DESC;",
+     "Wrong before: no week, no condition, no split, no sort."
+    ],
+    "why": "A query that runs is not a query that is right. Mapping every part of the question to a line, then saying what the old one missed, catches the silent mistakes that give big, wrong numbers."
+   },
+   "reference": "Question: in week 51, which language had the most unsolved chats? SELECT language, COUNT(*) FROM chats WHERE week = 51 AND solved = 'no' GROUP BY language ORDER BY COUNT(*) DESC; Wrong before: it counted all chats in every week, with no split and no sort.",
+   "refTokens": 61,
+   "starter": "Question: how many chats? SELECT COUNT(*) FROM chats;",
+   "mistake": "Adding only WHERE week = 51. It still gives one total, not which language has the most."
+  },
+  {
+   "id": "pm-6-3-q10",
+   "display": "6.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Three queries to find why: refund AI",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "SafarBus (a made-up company) sees a drop on its dashboard (below; the second case is KiranaMitra, a made-up company). Write three business questions and a short query for each: the failures by day, by segment (language or city), and by version. Each query keeps week 51 and only the failed rows.",
+   "output": "Three pairs: a question in words and its query, grouped by day, by segment and by version.",
+   "samples": [
+    "SafarBus. Dashboard: refund chats solved with no agent fell from Thursday of week 51.\nTable refund_chats: chat_id, week, day, language, prompt_version, solved (yes or no).",
+    "KiranaMitra. Dashboard: orders from AI lists fell from Tuesday of week 51.\nTable lists: list_id, week, day, city, app_version, ordered (yes or no)."
+   ],
+   "examples": [
+    {
+     "input": "SafarBus. Dashboard: refund chats solved with no agent fell from Thursday of week 51.\nTable refund_chats: chat_id, week, day, language, prompt_version, solved (yes or no).",
+     "answer": "1. On which day did unsolved refund chats rise?\nSELECT day, COUNT(*) FROM refund_chats WHERE week = 51 AND solved = 'no' GROUP BY day;\n2. Which language has the most unsolved chats?\nSELECT language, COUNT(*) FROM refund_chats WHERE week = 51 AND solved = 'no' GROUP BY language ORDER BY COUNT(*) DESC;\n3. Which prompt version fails more?\nSELECT prompt_version, COUNT(*) FROM refund_chats WHERE week = 51 AND solved = 'no' GROUP BY prompt_version;",
+     "explain": "When, who and which change: the three reading steps of 6.2, each as a query."
+    },
+    {
+     "input": "KiranaMitra. Dashboard: orders from AI lists fell from Tuesday of week 51.\nTable lists: list_id, week, day, city, app_version, ordered (yes or no).",
+     "answer": "1. Which day did unordered lists rise? SELECT day, COUNT(*) FROM lists WHERE week = 51 AND ordered = 'no' GROUP BY day;\n2. Which city? SELECT city, COUNT(*) FROM lists WHERE week = 51 AND ordered = 'no' GROUP BY city ORDER BY COUNT(*) DESC;\n3. Which app version? SELECT app_version, COUNT(*) FROM lists WHERE week = 51 AND ordered = 'no' GROUP BY app_version;",
+     "explain": "The same three splits on another table."
+    },
+    {
+     "input": "Is one query by language and day together enough?",
+     "answer": "Start with one split at a time; each answer is easy to read. Combine them only if you need to.",
+     "explain": "Simple queries, read one by one, find the cause faster than one big query."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "words",
+     "text": "Writes each question in words",
+     "hint": "Write each question in words before its query.",
+     "concepts": [
+      [
+       "which",
+       "when",
+       "what",
+       "how many",
+       "on which"
+      ],
+      [
+       "day",
+       "language",
+       "city",
+       "version"
+      ]
+     ]
+    },
+    {
+     "id": "day",
+     "text": "Groups by day",
+     "hint": "One query with GROUP BY day.",
+     "concepts": [
+      [
+       "group by day",
+       "group by date"
+      ]
+     ]
+    },
+    {
+     "id": "segment",
+     "text": "Groups by the segment",
+     "hint": "One query with GROUP BY language (or city).",
+     "concepts": [
+      [
+       "group by language",
+       "group by city"
+      ]
+     ]
+    },
+    {
+     "id": "version",
+     "text": "Groups by version",
+     "hint": "One query with GROUP BY the version column.",
+     "concepts": [
+      [
+       "group by prompt_version",
+       "group by prompt version",
+       "group by version",
+       "group by app_version",
+       "group by app version"
+      ]
+     ]
+    },
+    {
+     "id": "failed",
+     "text": "Keeps week 51 and the failed rows",
+     "hint": "In WHERE keep week 51 and only the failed rows.",
+     "concepts": [
+      [
+       "solved no",
+       "solved = no",
+       "not solved",
+       "unsolved",
+       "solved false",
+       "ordered no",
+       "ordered = no",
+       "not ordered"
+      ],
+      [
+       "51"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "In 6.2 you read a drop by day (when), by segment (who) and by what changed (why).",
+    "Each becomes a query with the same WHERE and a different GROUP BY.",
+    "Keep only the failed rows, so the counts show where failures sit."
+   ],
+   "tutorial": {
+    "steps": [
+     "Q1: on which day did failures rise? GROUP BY day.",
+     "Q2: which language? GROUP BY language, ORDER BY COUNT(*) DESC.",
+     "Q3: which prompt version? GROUP BY prompt_version.",
+     "Every query: WHERE week = 51 AND solved = 'no'."
+    ],
+    "why": "Three small queries answer when, who and which change. Together they point at a cause the PM can check with the team, instead of a guess."
+   },
+   "reference": "1. Which day? SELECT day, COUNT(*) FROM refund_chats WHERE week = 51 AND solved = 'no' GROUP BY day; 2. Which language? Same, GROUP BY language ORDER BY COUNT(*) DESC; 3. Which prompt version? Same, GROUP BY prompt_version.",
+   "refTokens": 60,
+   "mistake": "Writing one query grouped by day, language and version together. The result has hundreds of small rows and is hard to read."
+  },
+  {
+   "id": "pm-6-3-q11",
+   "display": "Assignment 6.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "North star and segment queries",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "KiranaMitra (a made-up company) wants its weekly north star from the table (below; the second case is SafarBus, a made-up company). Write: the north star in words and a query for week 51; a query for it split by segment, the biggest first; and how you read the result (6.2): what you compare it with, and what you ask if one segment fell.",
+   "output": "The north star in words with its query, a segment query sorted biggest first, and two lines on reading the result.",
+   "samples": [
+    "KiranaMitra AI list helper. North star (6.1): orders from AI lists each week.\nTable lists: list_id, week, city, ordered (yes or no).",
+    "SafarBus refund AI. North star (6.1): refund questions solved with no agent each week.\nTable refund_chats: chat_id, week, language, solved (yes or no)."
+   ],
+   "examples": [
+    {
+     "input": "KiranaMitra AI list helper. North star (6.1): orders from AI lists each week.\nTable lists: list_id, week, city, ordered (yes or no).",
+     "answer": "North star: orders placed from AI lists in week 51.\nSELECT COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes';\nBy city: SELECT city, COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes' GROUP BY city ORDER BY COUNT(*) DESC;\nReading: run the same queries for week 50 and compare each city with last week.\nIf one city fell, ask what changed there that week, and check before fixing.",
+     "explain": "6.1 gives the number, 6.3 the queries, 6.2 the way to read them."
+    },
+    {
+     "input": "SafarBus refund AI. North star (6.1): refund questions solved with no agent each week.\nTable refund_chats: chat_id, week, language, solved (yes or no).",
+     "answer": "North star: refund questions solved with no agent in week 51.\nSELECT COUNT(*) FROM refund_chats WHERE week = 51 AND solved = 'yes';\nSELECT language, COUNT(*) FROM refund_chats WHERE week = 51 AND solved = 'yes' GROUP BY language ORDER BY COUNT(*) DESC;\nCompare with week 50; if a language fell, ask what changed, such as a new prompt.",
+     "explain": "The same plan for a different north star."
+    },
+    {
+     "input": "What if every city fell by the same share?",
+     "answer": "Then the cause is probably not in one city: compare by day to find when it started, and ask what changed for everyone.",
+     "explain": "The segment query tells you whether to look at one group or at all of them."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "north",
+     "text": "States the north star in words",
+     "hint": "Write the north star in words (6.1).",
+     "concepts": [
+      [
+       "north star"
+      ],
+      [
+       "order",
+       "orders",
+       "ordered",
+       "solved",
+       "refund",
+       "refunds"
+      ]
+     ]
+    },
+    {
+     "id": "nsquery",
+     "text": "Counts the north star for week 51",
+     "hint": "Count it: SELECT COUNT(*) with week 51 and only the rows that count.",
+     "concepts": [
+      [
+       "count"
+      ],
+      [
+       "ordered yes",
+       "ordered = yes",
+       "solved yes",
+       "solved = yes"
+      ],
+      [
+       "51"
+      ]
+     ]
+    },
+    {
+     "id": "segment",
+     "text": "Splits by segment",
+     "hint": "Add a query with GROUP BY city (or language).",
+     "concepts": [
+      [
+       "group by city",
+       "group by language"
+      ]
+     ]
+    },
+    {
+     "id": "order",
+     "text": "Sorts the biggest first",
+     "hint": "Sort the segments with ORDER BY ... DESC.",
+     "concepts": [
+      [
+       "order by"
+      ],
+      [
+       "desc",
+       "descending"
+      ]
+     ]
+    },
+    {
+     "id": "read",
+     "text": "Compares with last week and asks why",
+     "hint": "Say what you compare with (last week) and what you ask if a segment fell.",
+     "concepts": [
+      [
+       "week 50",
+       "last week",
+       "previous week",
+       "week before"
+      ],
+      [
+       "why",
+       "what changed",
+       "ask",
+       "check"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start from 6.1: what is the north star, in words?",
+    "Count it for week 51, then split it by segment with GROUP BY and sort it.",
+    "From 6.2: compare with last week; if a segment fell, ask what changed."
+   ],
+   "tutorial": {
+    "steps": [
+     "North star: orders from AI lists in week 51.",
+     "SELECT COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes';",
+     "Same, with city in SELECT, GROUP BY city ORDER BY COUNT(*) DESC.",
+     "Compare with week 50; if a city fell, ask what changed there."
+    ],
+    "why": "The north star is only useful if the team can count it every week and see where it moves. Two short queries and a reading plan turn it into a weekly habit."
+   },
+   "reference": "North star: orders from AI lists in week 51. SELECT COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes'; By city: SELECT city, COUNT(*) FROM lists WHERE week = 51 AND ordered = 'yes' GROUP BY city ORDER BY COUNT(*) DESC; Compare with week 50; if a city fell, ask what changed there.",
+   "refTokens": 74
+  }
+ ]
+}
