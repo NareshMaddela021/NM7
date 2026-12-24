@@ -1,0 +1,1044 @@
+{
+ "lesson": "ag-2-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A road of agent steps with five stop signs along it: final answer, step limit, budget, repeated call and no progress."
+  },
+  "example": "Kiran asks a friend to find the hostel notice. The friend checks the board, checks it again, and again. A good friend stops: when he finds it, after a few tries, or when he sees he is checking the same board.",
+  "name": "Knowing when to stop",
+  "definition": "Stop rules end an agent's run: a final answer, a step limit, a token budget, a repeated call, no progress, or enough facts for the goal.",
+  "usedIn": "Every agent loop and framework: max iterations, recursion limits, cost budgets, loop detection and goal checks all keep agents from running, and spending, forever."
+ },
+ "questions": [
+  {
+   "id": "ag-2-3-q1",
+   "display": "2.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Stop at the final answer",
+   "prompt": "recording.py holds a recorded run: GOAL and STEPS, each step a dict with \"reply\" (the LLM's JSON text), \"observation\" and \"tokens\". The agent that made it forgot to check for a final answer, so some recordings go on after it. Replay it properly, with no input.\nGo through STEPS in order, numbered from 1. json.loads each reply. A tool call: print Step k: name json.dumps(args), then Observation: and the step's observation. A final answer: print Answer: and its text, then Steps: k, and stop: ignore every step after it.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\nSteps: 3"
+    },
+    {
+     "in": "",
+     "out": "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}\nObservation: BTech fee with hostel: Rs 145000\nAnswer: BTech fee with hostel: Rs 145000.\nSteps: 2",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Fee for BTech with hostel'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Answer: Hello! Ask me about classes, fees or exams.\nSteps: 1",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hello'\n\nSTEPS = [\n    {'reply': '{\"final\": \"Hello! Ask me about classes, fees or exams.\"}', 'observation': None, 'tokens': 240},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hello\"}}', 'observation': 'No notices match hello', 'tokens': 262},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: search_notices {\"query\": \"sports\"}\nObservation: Sports day on 21 February\nStep 2: exam_date {\"subject\": \"Physics\"}\nObservation: Physics exam: 6 April\nAnswer: Sports day is on 21 February; Physics exam on 6 April.\nSteps: 3",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Sports day and the Physics exam'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"sports\"}}', 'observation': 'Sports day on 21 February', 'tokens': 265},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Physics\"}}', 'observation': 'Physics exam: 6 April', 'tokens': 251},\n    {'reply': '{\"final\": \"Sports day is on 21 February; Physics exam on 6 April.\"}', 'observation': None, 'tokens': 260},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Physics\"}}', 'observation': 'Physics exam: 6 April', 'tokens': 251},\n    {'reply': '{\"final\": \"Physics exam on 6 April.\"}', 'observation': None, 'tokens': 210},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: exam_date {\"subject\": \"Statistics\"}\nObservation: Statistics exam: 28 February\nAnswer: The Statistics exam is on 28 February.\nSteps: 2",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Statistics exam date'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Statistics\"}}', 'observation': 'Statistics exam: 28 February', 'tokens': 268},\n    {'reply': '{\"final\": \"The Statistics exam is on 28 February.\"}', 'observation': None, 'tokens': 230},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: fee_calc {\"course\": \"BCom\"}\nObservation: BCom fee: Rs 42000\nStep 2: fee_calc {\"course\": \"BBA\"}\nObservation: BBA fee: Rs 56000\nStep 3: fee_calc {\"course\": \"BA\"}\nObservation: BA fee: Rs 30000\nAnswer: BCom Rs 42000, BBA Rs 56000.\nSteps: 4",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'BCom and BBA fees'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BCom\"}}', 'observation': 'BCom fee: Rs 42000', 'tokens': 248},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BBA\"}}', 'observation': 'BBA fee: Rs 56000', 'tokens': 237},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BA\"}}', 'observation': 'BA fee: Rs 30000', 'tokens': 236},\n    {'reply': '{\"final\": \"BCom Rs 42000, BBA Rs 56000.\"}', 'observation': None, 'tokens': 210},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two tool steps, then the final answer at step 3."
+    },
+    {
+     "test": 1,
+     "why": "The old agent kept going after its answer at step 2. Your replay stops there."
+    },
+    {
+     "test": 2,
+     "why": "The very first reply is final: no tool steps, Steps: 1."
+    }
+   ],
+   "hints": {
+    "idea": "A final answer is a stop rule: the goal is done, so nothing after it should run.",
+    "approach": "for k, step in enumerate(STEPS, start=1), and break right after printing the answer.",
+    "outline": "for k, step in enumerate(STEPS, start=1): action = json.loads(step[\"reply\"]); if \"final\" in action: print Answer and Steps; break; else print Step and Observation."
+   },
+   "tutorial": {
+    "steps": [
+     "from recording import GOAL, STEPS (and import json).",
+     "for k, step in enumerate(STEPS, start=1): action = json.loads(step[\"reply\"]).",
+     "If \"final\" in action: print(\"Answer:\", action[\"final\"]), print(\"Steps:\", k), break.",
+     "Else print the Step line and Observation: step[\"observation\"]."
+    ],
+    "why": "The first and most important stop rule: when the LLM says it is done, stop. An agent that keeps asking after its answer wastes calls and can even change a right answer into a wrong one."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        print(\"Steps:\", k)\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    print(action)\n"
+   },
+   "mistake": {
+    "text": "Printing the last final answer in the recording.",
+    "why": "The answer is the first final reply. Everything after it should never have happened."
+   }
+  },
+  {
+   "id": "ag-2-3-q2",
+   "display": "2.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A step limit",
+   "prompt": "Replay recording.py (see Stop at the final answer) with a step limit. The input is n, the most LLM calls allowed. Go through STEPS, numbered from 1. Before step k, if k is more than n, print Stopped: no answer after n steps and stop. Else, for a final answer print Answer: and its text and stop; for a tool call print Step k: name json.dumps(args) and Observation: and the observation.\nIf the recording runs out with no answer, print Stopped: the recording ended.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "5",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March."
+    },
+    {
+     "in": "3",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStep 2: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStep 3: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStopped: no answer after 3 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n]\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nStopped: no answer after 2 steps"
+    },
+    {
+     "in": "4",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 4: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStopped: no answer after 4 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n]\n"
+     }
+    },
+    {
+     "in": "1",
+     "out": "Answer: Hi! Ask me anything about the college.",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hi'\n\nSTEPS = [\n    {'reply': '{\"final\": \"Hi! Ask me anything about the college.\"}', 'observation': None, 'tokens': 230},\n]\n"
+     }
+    },
+    {
+     "in": "6",
+     "out": "Step 1: exam_date {\"subject\": \"Economics\"}\nObservation: Economics exam: 26 February\nStep 2: exam_date {\"subject\": \"economics\"}\nObservation: Economics exam: 26 February\nStopped: the recording ended",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Keep checking Economics'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Economics\"}}', 'observation': 'Economics exam: 26 February', 'tokens': 267},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"economics\"}}', 'observation': 'Economics exam: 26 February', 'tokens': 267},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The answer comes at step 3, inside the limit of 5."
+    },
+    {
+     "test": 1,
+     "why": "The LLM asks for the same search again and again. After 3 steps the replay stops."
+    },
+    {
+     "test": 2,
+     "why": "The same run as the first example, but a limit of 2 stops it one step before its answer."
+    }
+   ],
+   "hints": {
+    "idea": "The limit is checked before each step: step n is allowed, step n + 1 is not.",
+    "approach": "Keep answered = False, or use a for ... else: the else part runs only when the loop did not break.",
+    "outline": "n = int(input()); for k, step in enumerate(STEPS, start=1): if k > n: print Stopped; break. final? print Answer; break. Else print Step and Observation. else: print Stopped: the recording ended."
+   },
+   "tutorial": {
+    "steps": [
+     "n = int(input()).",
+     "for k, step in enumerate(STEPS, start=1):",
+     "If k > n: print(f\"Stopped: no answer after {n} steps\") and break.",
+     "action = json.loads(step[\"reply\"]); a final answer: print Answer: and break; a tool call: print the Step and Observation lines.",
+     "After the loop (for ... else, or a flag): Stopped: the recording ended."
+    ],
+    "why": "A step limit is the safety belt of every agent: whatever the LLM does, the loop ends. Replaying recordings shows what a limit would have done, without paying for new LLM calls."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn = int(input())\nfor k, step in enumerate(STEPS, start=1):\n    if k > n:\n        print(f\"Stopped: no answer after {n} steps\")\n        break\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nelse:\n    print(\"Stopped: the recording ended\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn = int(input())\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "mistake": {
+    "text": "Checking k >= n instead of k > n.",
+    "why": "Then only n - 1 steps run. A limit of n means steps 1 to n are allowed."
+   }
+  },
+  {
+   "id": "ag-2-3-q3",
+   "display": "2.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The same call twice",
+   "prompt": "An LLM that asks for the same tool with the same args twice in a row is stuck: it will get the same observation and ask again. Replay recording.py, numbered from 1 (no input). A final answer: print Answer: and its text and stop. A tool call: if it is the same as the tool call just before it (the same name, and the same args in any key order: compare json.dumps(args, sort_keys=True)), print Stopped: the agent repeated NAME and stop. Else print Step k: name json.dumps(args) and Observation: and the observation.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStopped: the agent repeated search_notices"
+    },
+    {
+     "in": "",
+     "out": "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}\nObservation: BTech fee with hostel: Rs 145000\nStopped: the agent repeated fee_calc",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Fee with hostel'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"hostel\": true, \"course\": \"BTech\"}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 2 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: Hostel day on 2 February\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 2 February\nStep 4: search_notices {\"query\": \"hostel day\"}\nObservation: Hostel day on 2 February\nStep 5: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 2 February",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 10:00 Data structures, 12:00 English\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 3 April\nAnswer: First class: Monday: 10:00 Data structures, 12:00 English. Exam: Maths exam: 3 April.",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 10:00 Data structures, 12:00 English', 'tokens': 274},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 3 April', 'tokens': 249},\n    {'reply': '{\"final\": \"First class: Monday: 10:00 Data structures, 12:00 English. Exam: Maths exam: 3 April.\"}', 'observation': None, 'tokens': 310},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: exam_date {\"subject\": \"Python\"}\nObservation: Python exam: 2 March\nStopped: the agent repeated exam_date",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Python exam'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Python\"}}', 'observation': 'Python exam: 2 March', 'tokens': 250},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Python\"}}', 'observation': 'Python exam: 2 March', 'tokens': 250},\n    {'reply': '{\"final\": \"Python exam: 2 March.\"}', 'observation': None, 'tokens': 200},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: get_timetable {\"day\": \"Sunday\"}\nObservation: Error: Sunday is a holiday: no classes\nStep 2: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 8:30 Accounts, 10:00 Economics\nStopped: the agent repeated get_timetable",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Sunday and Monday'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 8:30 Accounts, 10:00 Economics', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 8:30 Accounts, 10:00 Economics', 'tokens': 268},\n    {'reply': '{\"final\": \"Done.\"}', 'observation': None, 'tokens': 180},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Step 2 is the same search as step 1, so the replay stops there."
+    },
+    {
+     "test": 1,
+     "why": "The args of step 2 are in another order, but they are the same args: a repeat."
+    },
+    {
+     "test": 2,
+     "why": "hostel, hostel day, hostel ...: never the same as the step just before, so this rule never fires."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the last call as a pair: (name, json.dumps(args, sort_keys=True)).",
+    "approach": "Compare the new pair with the last one before printing anything for the step; then remember the new one.",
+    "outline": "last = None; for k, step: final? Answer, break. call = (name, json.dumps(args, sort_keys=True)); if call == last: Stopped, break; last = call; print Step and Observation."
+   },
+   "tutorial": {
+    "steps": [
+     "last = None before the loop.",
+     "In the loop: json.loads the reply; a final answer prints Answer: and breaks.",
+     "call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True)).",
+     "If call == last: print(f\"Stopped: the agent repeated {action['tool']}\") and break.",
+     "Else last = call, and print the Step and Observation lines."
+    ],
+    "why": "A repeated call is the clearest sign of a stuck agent. Stopping at the first repeat saves every call the step limit would have wasted. 3.1 uses this exact rule."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nlast = None\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n    if call == last:\n        print(f\"Stopped: the agent repeated {action['tool']}\")\n        break\n    last = call\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nlast = None\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    call = (action[\"tool\"], json.dumps(action[\"args\"]))\n    if call == last:\n        print(f\"Stopped: the agent repeated {action['tool']}\")\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "mistake": {
+    "text": "Comparing only the tool's name.",
+    "why": "search_notices for hostel and then for hostel day is not stuck: the args differ, so the observation may too."
+   }
+  },
+  {
+   "id": "ag-2-3-q4",
+   "display": "2.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Stay within a token budget",
+   "prompt": "Every LLM call costs tokens, and tokens cost money. The input is b, the token budget. Replay recording.py, numbered from 1, adding each step's \"tokens\" to a total (the call already happened, so it always counts).\nA final answer: print Answer: and its text, and stop. A tool call: if the total is now more than b, print Stopped: budget used up (TOTAL of b tokens) and stop without running it; else print Step k: name json.dumps(args) and Observation: and the observation.\nAt the end, print Tokens used: and the total. If the recording runs out with no answer, print Stopped: the recording ended before that.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "2000",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\nTokens used: 851"
+    },
+    {
+     "in": "1000",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStep 2: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStep 3: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStopped: budget used up (1028 of 1000 tokens)\nTokens used: 1028",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n]\n"
+     }
+    },
+    {
+     "in": "500",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStopped: budget used up (531 of 500 tokens)\nTokens used: 531"
+    },
+    {
+     "in": "5000",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 4: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStep 5: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStopped: the recording ended\nTokens used: 1368",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n]\n"
+     }
+    },
+    {
+     "in": "400",
+     "out": "Step 1: fee_calc {\"course\": \"BCom\"}\nObservation: BCom fee: Rs 42000\nStopped: budget used up (485 of 400 tokens)\nTokens used: 485",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'BCom and BBA fees'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BCom\"}}', 'observation': 'BCom fee: Rs 42000', 'tokens': 248},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BBA\"}}', 'observation': 'BBA fee: Rs 56000', 'tokens': 237},\n    {'reply': '{\"final\": \"BCom Rs 42000, BBA Rs 56000.\"}', 'observation': None, 'tokens': 210},\n]\n"
+     }
+    },
+    {
+     "in": "900",
+     "out": "Step 1: exam_date {\"subject\": \"Accounts\"}\nObservation: Accounts exam: 24 February\nAnswer: The Accounts exam is on 24 February.\nTokens used: 496",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Accounts exam'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Accounts\"}}', 'observation': 'Accounts exam: 24 February', 'tokens': 266},\n    {'reply': '{\"final\": \"The Accounts exam is on 24 February.\"}', 'observation': None, 'tokens': 230},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The whole run fits in 2000 tokens."
+    },
+    {
+     "test": 1,
+     "why": "The runaway agent goes over 1000 tokens and is stopped before it can run more searches."
+    },
+    {
+     "test": 2,
+     "why": "With a budget of 500 the same run as the first example is stopped at step 2."
+    }
+   ],
+   "hints": {
+    "idea": "Add the tokens first, then decide: the LLM call has already been paid for.",
+    "approach": "A final answer is kept even when it pushes the total over the budget: the work is done.",
+    "outline": "b = int(input()); total = 0; for k, step: total += step[\"tokens\"]; final? Answer; break. if total > b: Stopped; break. Step and Observation. else: recording ended. Tokens used: total."
+   },
+   "tutorial": {
+    "steps": [
+     "b = int(input()), total = 0.",
+     "In the loop: total += step[\"tokens\"], then json.loads the reply.",
+     "A final answer: print Answer: and break.",
+     "If total > b: print(f\"Stopped: budget used up ({total} of {b} tokens)\") and break; else print Step and Observation.",
+     "for ... else: Stopped: the recording ended. Then print Tokens used:."
+    ],
+    "why": "A step limit counts calls, but calls differ in size. A token budget limits what you really pay. Real agents often have both."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nb = int(input())\ntotal = 0\nfor k, step in enumerate(STEPS, start=1):\n    total += step[\"tokens\"]\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    if total > b:\n        print(f\"Stopped: budget used up ({total} of {b} tokens)\")\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nelse:\n    print(\"Stopped: the recording ended\")\nprint(\"Tokens used:\", total)\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nb = int(input())\ntotal = 0\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nprint(\"Tokens used:\", total)\n"
+   },
+   "mistake": {
+    "text": "Checking the budget before adding the step's tokens.",
+    "why": "The call has already used those tokens. Checking first lets one more call slip past the budget."
+   }
+  },
+  {
+   "id": "ag-2-3-q5",
+   "display": "2.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "No progress",
+   "prompt": "An agent that learns nothing new for a while is wasting calls, even if it never repeats a call exactly. The input is K. Replay recording.py, numbered from 1. A final answer: print Answer: and stop. A tool call: print Step k: name json.dumps(args) and Observation: and the observation.\nAn observation is no progress if it starts with Error: or is the same text as an earlier observation of this run. Count no-progress observations in a row; a useful one sets the count back to 0. When the count reaches K, print Stopped: no progress in K steps and stop.\nIf the recording runs out, print Stopped: the recording ended.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Classes on Sunday?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"sunday \"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"SUNDAY\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sun\"}}', 'observation': 'Error: Sun is not a day of the week', 'tokens': 265},\n    {'reply': '{\"final\": \"No classes on Sunday.\"}', 'observation': None, 'tokens': 200},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "3",
+     "out": "Step 1: get_timetable {\"day\": \"Sunday\"}\nObservation: Error: Sunday is a holiday: no classes\nStep 2: get_timetable {\"day\": \"sunday \"}\nObservation: Error: Sunday is a holiday: no classes\nStep 3: get_timetable {\"day\": \"SUNDAY\"}\nObservation: Error: Sunday is a holiday: no classes\nStopped: no progress in 3 steps"
+    },
+    {
+     "in": "3",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStep 2: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStep 3: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStopped: no progress in 2 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n]\n"
+     }
+    },
+    {
+     "in": "3",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 4: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStep 5: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStopped: no progress in 3 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n]\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "Step 1: exam_date {\"subject\": \"Biology\"}\nObservation: Error: no exam found for Biology\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 3 April\nStep 3: exam_date {\"subject\": \"Chemistry\"}\nObservation: Error: no exam found for Chemistry\nStep 4: exam_date {\"subject\": \"Physics\"}\nObservation: Physics exam: 6 April\nStep 5: exam_date {\"subject\": \"Zoology\"}\nObservation: Error: no exam found for Zoology\nStep 6: exam_date {\"subject\": \"Botany\"}\nObservation: Error: no exam found for Botany\nStopped: no progress in 2 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Exam dates'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Biology\"}}', 'observation': 'Error: no exam found for Biology', 'tokens': 262},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 3 April', 'tokens': 249},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Chemistry\"}}', 'observation': 'Error: no exam found for Chemistry', 'tokens': 274},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Physics\"}}', 'observation': 'Physics exam: 6 April', 'tokens': 251},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Zoology\"}}', 'observation': 'Error: no exam found for Zoology', 'tokens': 262},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Botany\"}}', 'observation': 'Error: no exam found for Botany', 'tokens': 261},\n    {'reply': '{\"final\": \"Maths 3 April, Physics 6 April.\"}', 'observation': None, 'tokens': 220},\n]\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "Step 1: fee_calc {\"course\": \"B.A\"}\nObservation: Error: no course called B.A; courses are BCom, BA, BBA\nStep 2: fee_calc {\"course\": \"BA\"}\nObservation: BA fee: Rs 30000\nStep 3: fee_calc {\"course\": \"BA\"}\nObservation: BA fee: Rs 30000\nAnswer: BA fee: Rs 30000.",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'BA fee'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"B.A\"}}', 'observation': 'Error: no course called B.A; courses are BCom, BA, BBA', 'tokens': 274},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BA\"}}', 'observation': 'BA fee: Rs 30000', 'tokens': 236},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BA\"}}', 'observation': 'BA fee: Rs 30000', 'tokens': 236},\n    {'reply': '{\"final\": \"BA fee: Rs 30000.\"}', 'observation': None, 'tokens': 200},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four ways of writing Sunday, all errors: after 3 in a row the replay stops."
+    },
+    {
+     "test": 1,
+     "why": "Every observation is new: no stop until the answer."
+    },
+    {
+     "test": 2,
+     "why": "The same search gives the same text: the first one is useful, the next two are not."
+    }
+   ],
+   "hints": {
+    "idea": "Two things to keep: a set of observations seen so far, and a count of no-progress steps in a row.",
+    "approach": "Decide no progress before adding the observation to the set.",
+    "outline": "seen = set(); stuck = 0; for k, step: final? break. print; obs = step[\"observation\"]; if obs.startswith(\"Error:\") or obs in seen: stuck += 1 else: stuck = 0; seen.add(obs); if stuck == K: Stopped; break."
+   },
+   "tutorial": {
+    "steps": [
+     "K = int(input()), seen = set(), stuck = 0.",
+     "In the loop: a final answer prints Answer: and breaks; else print the Step and Observation lines.",
+     "obs = step[\"observation\"]; no progress if obs.startswith(\"Error:\") or obs in seen.",
+     "No progress: stuck += 1; else stuck = 0. Then seen.add(obs).",
+     "If stuck == K: print(f\"Stopped: no progress in {K} steps\") and break. for ... else: the recording ended."
+    ],
+    "why": "Agents get stuck in ways a simple repeat check misses: different args that all fail, or different calls that bring back the same text. Watching what the agent learns, not only what it asks, catches these."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nK = int(input())\nseen = set()\nstuck = 0\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n    obs = step[\"observation\"]\n    if obs.startswith(\"Error:\") or obs in seen:\n        stuck += 1\n    else:\n        stuck = 0\n    seen.add(obs)\n    if stuck == K:\n        print(f\"Stopped: no progress in {K} steps\")\n        break\nelse:\n    print(\"Stopped: the recording ended\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nK = int(input())\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "mistake": {
+    "text": "Not setting the count back to 0 after a useful observation.",
+    "why": "Then three errors spread over a long, useful run would stop it. The rule is about no progress in a row."
+   }
+  },
+  {
+   "id": "ag-2-3-q6",
+   "display": "2.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which stop rule comes first?",
+   "prompt": "Put four stop rules together. The input is one line: n and b (the step limit and the token budget). Replay recording.py, numbered from 1. For each step, in this order:\n1. if k is more than n: Stopped: no answer after n steps, and stop (this step is not counted);\n2. count the step and add its tokens;\n3. a final answer: Answer: and its text, and stop;\n4. if the total is more than b: Stopped: budget used up (TOTAL of b tokens), and stop;\n5. the same tool call as the one just before (name and sorted args): Stopped: the agent repeated NAME, and stop;\n6. else print Step k: name json.dumps(args) and Observation:.\nIf the recording runs out, print Stopped: the recording ended. Last, print Steps: S, tokens: T (the counted steps and their tokens).",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "5 3000",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\nSteps: 3, tokens: 851"
+    },
+    {
+     "in": "10 5000",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Mid exams start on 10 March\nStopped: the agent repeated search_notices\nSteps: 2, tokens: 514",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n]\n"
+     }
+    },
+    {
+     "in": "2 5000",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nStopped: no answer after 2 steps\nSteps: 2, tokens: 531"
+    },
+    {
+     "in": "10 900",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: No notices match hostel day\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel water supply off on 18 February\nStopped: budget used up (1090 of 900 tokens)\nSteps: 4, tokens: 1090",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n]\n"
+     }
+    },
+    {
+     "in": "3 3000",
+     "out": "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}\nObservation: BTech fee with hostel: Rs 170000\nStopped: the agent repeated fee_calc\nSteps: 2, tokens: 564",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Fee with hostel'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 170000', 'tokens': 282},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"hostel\": true, \"course\": \"BTech\"}}', 'observation': 'BTech fee with hostel: Rs 170000', 'tokens': 282},\n    {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n]\n"
+     }
+    },
+    {
+     "in": "4 500",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: No notices match exam\nStopped: budget used up (502 of 500 tokens)\nSteps: 2, tokens: 502",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'No notices match exam', 'tokens': 251},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'No notices match exam', 'tokens': 251},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'No notices match exam', 'tokens': 251},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'No notices match exam', 'tokens': 251},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'No notices match exam', 'tokens': 251},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'No notices match exam', 'tokens': 251},\n]\n"
+     }
+    },
+    {
+     "in": "6 6000",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 14 March\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: Hostel day on 14 March\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 14 March\nStep 4: search_notices {\"query\": \"hostel day\"}\nObservation: Hostel day on 14 March\nStep 5: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 14 March\nStopped: the recording ended\nSteps: 5, tokens: 1310",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 262},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 262},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 262},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 262},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 262},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No rule fires before the answer: 3 steps."
+    },
+    {
+     "test": 1,
+     "why": "The repeat rule fires at step 2, long before the limit or the budget."
+    },
+    {
+     "test": 2,
+     "why": "The limit of 2 fires before the answer at step 3, and step 3 is not counted."
+    }
+   ],
+   "hints": {
+    "idea": "The order matters: the first rule that fires decides the line, and only one stop line is ever printed.",
+    "approach": "One for loop; each rule is an if that prints its line and breaks. The summary line comes after the loop for every run.",
+    "outline": "n, b = map(int, input().split()); for k, step: limit; count; final; budget; repeat; print. else: recording ended. Steps and tokens."
+   },
+   "tutorial": {
+    "steps": [
+     "n, b = map(int, input().split()); total = calls = 0; last = None.",
+     "In the loop: if k > n: the limit line, break.",
+     "calls += 1, total += step[\"tokens\"], action = json.loads(...); a final answer: Answer:, break.",
+     "If total > b: the budget line, break. If the call equals last: the repeat line, break. Else last = call and print the Step and Observation lines.",
+     "for ... else: the recording ended. Then print(f\"Steps: {calls}, tokens: {total}\")."
+    ],
+    "why": "A real agent loop checks several stop rules every step. Writing them in a clear order, and reporting which one fired, makes the agent's behaviour easy to explain and to test."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn, b = map(int, input().split())\ntotal = 0\ncalls = 0\nlast = None\nfor k, step in enumerate(STEPS, start=1):\n    if k > n:\n        print(f\"Stopped: no answer after {n} steps\")\n        break\n    calls += 1\n    total += step[\"tokens\"]\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    if total > b:\n        print(f\"Stopped: budget used up ({total} of {b} tokens)\")\n        break\n    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n    if call == last:\n        print(f\"Stopped: the agent repeated {action['tool']}\")\n        break\n    last = call\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nelse:\n    print(\"Stopped: the recording ended\")\nprint(f\"Steps: {calls}, tokens: {total}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn, b = map(int, input().split())\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "mistake": {
+    "text": "Counting the step before checking the limit.",
+    "why": "Step n + 1 is never asked, so it costs nothing. Check the limit first, then count."
+   }
+  },
+  {
+   "id": "ag-2-3-q7",
+   "display": "2.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Going round in circles",
+   "prompt": "Some agents go round in circles: search hostel, search hostel day, search hostel again. The check in The same call twice only looks at the step just before, so it misses this. Replay recording.py, numbered from 1 (no input). A final answer: print Answer: and stop. A tool call that is the same (name and sorted args) as ANY earlier tool call of the run, say step j: print Stopped: NAME with the same args already ran at step j and stop (j is the first time it ran). Else print Step k: name json.dumps(args) and Observation:.\nIf the recording runs out, print Stopped: the recording ended.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 2 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: Hostel day on 2 February\nStopped: search_notices with the same args already ran at step 1"
+    },
+    {
+     "in": "",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Semester exams start on 3 April\nStopped: search_notices with the same args already ran at step 1",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}\nObservation: BTech fee with hostel: Rs 170000\nStopped: fee_calc with the same args already ran at step 1",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Fee with hostel'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 170000', 'tokens': 282},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"hostel\": true, \"course\": \"BTech\"}}', 'observation': 'BTech fee with hostel: Rs 170000', 'tokens': 282},\n    {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 8:30 Accounts, 10:00 Economics\nStep 2: get_timetable {\"day\": \"Tuesday\"}\nObservation: Tuesday: 8:30 Statistics\nStep 3: exam_date {\"subject\": \"Python\"}\nObservation: Python exam: 2 March\nStopped: get_timetable with the same args already ran at step 2",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Plan my week'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 8:30 Accounts, 10:00 Economics', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Tuesday\"}}', 'observation': 'Tuesday: 8:30 Statistics', 'tokens': 254},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Python\"}}', 'observation': 'Python exam: 2 March', 'tokens': 250},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Tuesday\"}}', 'observation': 'Tuesday: 8:30 Statistics', 'tokens': 254},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Wednesday\"}}', 'observation': 'Wednesday: 8:30 Accounts, 11:00 Python', 'tokens': 278},\n]\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Step 1: fee_calc {\"course\": \"BCom\"}\nObservation: BCom fee: Rs 42000\nStep 2: fee_calc {\"course\": \"BCom\", \"hostel\": true}\nObservation: BCom fee with hostel: Rs 90000\nStep 3: fee_calc {\"course\": \"BBA\"}\nObservation: BBA fee: Rs 56000\nStopped: the recording ended",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Fees'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BCom\"}}', 'observation': 'BCom fee: Rs 42000', 'tokens': 248},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BCom\", \"hostel\": true}}', 'observation': 'BCom fee with hostel: Rs 90000', 'tokens': 280},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BBA\"}}', 'observation': 'BBA fee: Rs 56000', 'tokens': 237},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Step 3 searches hostel again, the same as step 1, even though step 2 was different."
+    },
+    {
+     "test": 1,
+     "why": "No call comes twice: the replay reaches the answer."
+    },
+    {
+     "test": 2,
+     "why": "A plain repeat is caught too: step 2 is the same as step 1."
+    }
+   ],
+   "hints": {
+    "idea": "A dict from each call's key to the step where it first ran.",
+    "approach": "Look the key up before you print the step. Store it only the first time.",
+    "outline": "first = {}; for k, step: final? break. key = (name, json.dumps(args, sort_keys=True)); if key in first: Stopped ... first[key]; break. first[key] = k; print Step and Observation. else: recording ended."
+   },
+   "tutorial": {
+    "steps": [
+     "first = {} before the loop.",
+     "A final answer prints Answer: and breaks.",
+     "key = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True)).",
+     "If key in first: print(f\"Stopped: {action['tool']} with the same args already ran at step {first[key]}\") and break.",
+     "Else first[key] = k and print the Step and Observation lines. for ... else: the recording ended."
+    ],
+    "why": "Loops of two or three calls are common: the LLM forgets it already tried something. Remembering every call, not only the last one, catches them all."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nfirst = {}\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    key = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n    if key in first:\n        print(f\"Stopped: {action['tool']} with the same args already ran at step {first[key]}\")\n        break\n    first[key] = k\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nelse:\n    print(\"Stopped: the recording ended\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nlast = None\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n    if call == last:\n        print(f\"Stopped: {action['tool']} with the same args already ran at step {k - 1}\")\n        break\n    last = call\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nelse:\n    print(\"Stopped: the recording ended\")\n"
+   },
+   "mistake": {
+    "text": "Storing the step number every time a call is seen.",
+    "why": "Then j would be the latest time, not the first. Store a key only when it is new."
+   }
+  },
+  {
+   "id": "ag-2-3-q8",
+   "display": "2.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A stop report for many runs",
+   "prompt": "To compare stop rules, replay many runs at once. Here recording.py has RUNS: a list of runs, each {\"goal\": ..., \"steps\": [...]}, steps as before. The input is n, the step limit. For run i (from 1), go through its steps, numbered from 1, printing nothing per step: if k is more than n it stops with no answer; a final answer stops it answered; a tool call the same as the one just before (name and sorted args) stops it as a repeat. Print one line per run:\nRun i: answer at step k\nRun i: repeated NAME at step k\nRun i: no answer after n steps\nRun i: recording ended after k steps (no rule fired; k is its number of steps)\nLast, print Answered: A of R runs.\nImport RUNS with from recording import RUNS.",
+   "files": {
+    "recording.py": "# recording.py: recordings of several runs of a campus helper agent (made-up data), saved step by step.\n# The agent that made them had NO stop rules. RUNS is a list of runs; each run has its goal and its steps.\n# Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used\n\nRUNS = [\n    {\"goal\": 'Exam of my first Monday class', \"steps\": [\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n        {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n        {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n    ]},\n    {\"goal\": 'Exam notice', \"steps\": [\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    ]},\n    {\"goal\": 'Hostel notices', \"steps\": [\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    ]},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "5",
+     "out": "Run 1: answer at step 3\nRun 2: repeated search_notices at step 2\nRun 3: recording ended after 5 steps\nAnswered: 1 of 3 runs"
+    },
+    {
+     "in": "2",
+     "out": "Run 1: no answer after 2 steps\nRun 2: repeated fee_calc at step 2\nRun 3: answer at step 1\nAnswered: 1 of 3 runs",
+     "files": {
+      "recording.py": "# recording.py: recordings of several runs of a campus helper agent (made-up data), saved step by step.\n# The agent that made them had NO stop rules. RUNS is a list of runs; each run has its goal and its steps.\n# Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used\n\nRUNS = [\n    {\"goal\": 'Exam of my first Monday class', \"steps\": [\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n        {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n        {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n    ]},\n    {\"goal\": 'Fee with hostel', \"steps\": [\n        {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n        {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"hostel\": true, \"course\": \"BTech\"}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n        {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n    ]},\n    {\"goal\": 'Hi', \"steps\": [\n        {'reply': '{\"final\": \"Hi there!\"}', 'observation': None, 'tokens': 180},\n    ]},\n]\n"
+     }
+    },
+    {
+     "in": "4",
+     "out": "Run 1: no answer after 4 steps\nRun 2: answer at step 3\nAnswered: 1 of 2 runs",
+     "files": {
+      "recording.py": "# recording.py: recordings of several runs of a campus helper agent (made-up data), saved step by step.\n# The agent that made them had NO stop rules. RUNS is a list of runs; each run has its goal and its steps.\n# Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used\n\nRUNS = [\n    {\"goal\": 'Sunday', \"steps\": [\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"sunday \"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"SUNDAY\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sun\"}}', 'observation': 'Error: Sun is not a day of the week', 'tokens': 265},\n        {'reply': '{\"final\": \"No classes on Sunday.\"}', 'observation': None, 'tokens': 200},\n    ]},\n    {\"goal\": 'Exam of my first Monday class', \"steps\": [\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 10:00 Data structures, 12:00 English', 'tokens': 274},\n        {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 3 April', 'tokens': 249},\n        {'reply': '{\"final\": \"First class: Monday: 10:00 Data structures, 12:00 English. Exam: Maths exam: 3 April.\"}', 'observation': None, 'tokens': 310},\n    ]},\n]\n"
+     }
+    },
+    {
+     "in": "6",
+     "out": "Run 1: recording ended after 5 steps\nRun 2: repeated fee_calc at step 2\nRun 3: repeated search_notices at step 2\nRun 4: answer at step 5\nAnswered: 1 of 4 runs",
+     "files": {
+      "recording.py": "# recording.py: recordings of several runs of a campus helper agent (made-up data), saved step by step.\n# The agent that made them had NO stop rules. RUNS is a list of runs; each run has its goal and its steps.\n# Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used\n\nRUNS = [\n    {\"goal\": 'Hostel notices', \"steps\": [\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 267},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 278},\n    ]},\n    {\"goal\": 'Fee with hostel', \"steps\": [\n        {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 170000', 'tokens': 282},\n        {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"hostel\": true, \"course\": \"BTech\"}}', 'observation': 'BTech fee with hostel: Rs 170000', 'tokens': 282},\n        {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n    ]},\n    {\"goal\": 'Exam notice', \"steps\": [\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n        {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    ]},\n    {\"goal\": 'Sunday', \"steps\": [\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"sunday \"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"SUNDAY\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sun\"}}', 'observation': 'Error: Sun is not a day of the week', 'tokens': 265},\n        {'reply': '{\"final\": \"No classes on Sunday.\"}', 'observation': None, 'tokens': 200},\n    ]},\n]\n"
+     }
+    },
+    {
+     "in": "3",
+     "out": "Run 1: answer at step 2\nAnswered: 1 of 1 runs",
+     "files": {
+      "recording.py": "# recording.py: recordings of several runs of a campus helper agent (made-up data), saved step by step.\n# The agent that made them had NO stop rules. RUNS is a list of runs; each run has its goal and its steps.\n# Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used\n\nRUNS = [\n    {\"goal\": 'Accounts exam', \"steps\": [\n        {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Accounts\"}}', 'observation': 'Accounts exam: 24 February', 'tokens': 266},\n        {'reply': '{\"final\": \"24 February.\"}', 'observation': None, 'tokens': 190},\n    ]},\n]\n"
+     }
+    },
+    {
+     "in": "10",
+     "out": "Run 1: recording ended after 2 steps\nRun 2: answer at step 1\nAnswered: 1 of 2 runs",
+     "files": {
+      "recording.py": "# recording.py: recordings of several runs of a campus helper agent (made-up data), saved step by step.\n# The agent that made them had NO stop rules. RUNS is a list of runs; each run has its goal and its steps.\n# Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used\n\nRUNS = [\n    {\"goal\": 'Week', \"steps\": [\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 8:30 Accounts, 10:00 Economics', 'tokens': 268},\n        {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Tuesday\"}}', 'observation': 'Tuesday: 8:30 Statistics', 'tokens': 254},\n    ]},\n    {\"goal\": 'Hi', \"steps\": [\n        {'reply': '{\"final\": \"Hello!\"}', 'observation': None, 'tokens': 180},\n    ]},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One run answers, one repeats at step 2, one goes past the limit of 5."
+    },
+    {
+     "test": 1,
+     "why": "With a limit of 2, the first run never reaches its answer at step 3."
+    },
+    {
+     "test": 2,
+     "why": "The four Sunday spellings are all different calls, so only the limit stops that run."
+    }
+   ],
+   "hints": {
+    "idea": "Write one function, check(steps, n), that returns the line's text for one run.",
+    "approach": "Inside it, return as soon as a rule fires. If the loop ends, return the recording-ended text.",
+    "outline": "def check(steps, n): last = None; for k, step: limit? final? repeat? return text; last = call. return ended. Then loop over RUNS with enumerate, print, count answers."
+   },
+   "tutorial": {
+    "steps": [
+     "from recording import RUNS; n = int(input()).",
+     "def check(steps, n): the same rules as before, but each returns its text instead of printing.",
+     "Return f\"answer at step {k}\", f\"repeated {name} at step {k}\" or f\"no answer after {n} steps\"; after the loop, f\"recording ended after {len(steps)} steps\".",
+     "for i, run in enumerate(RUNS, start=1): text = check(run[\"steps\"], n); print(f\"Run {i}: {text}\").",
+     "Count the texts that start with answer; print(f\"Answered: {a} of {len(RUNS)} runs\")."
+    ],
+    "why": "One recording tells you little. Replaying many runs against your stop rules shows how often they save you, and how often they cut off a run just before its answer. This is how agents are tested (8.2)."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import RUNS\n\n\ndef check(steps, n):\n    last = None\n    for k, step in enumerate(steps, start=1):\n        if k > n:\n            return f\"no answer after {n} steps\"\n        action = json.loads(step[\"reply\"])\n        if \"final\" in action:\n            return f\"answer at step {k}\"\n        call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n        if call == last:\n            return f\"repeated {action['tool']} at step {k}\"\n        last = call\n    return f\"recording ended after {len(steps)} steps\"\n\n\nn = int(input())\nanswered = 0\nfor i, run in enumerate(RUNS, start=1):\n    text = check(run[\"steps\"], n)\n    print(f\"Run {i}: {text}\")\n    if text.startswith(\"answer\"):\n        answered += 1\nprint(f\"Answered: {answered} of {len(RUNS)} runs\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import RUNS\n\nn = int(input())\nfor i, run in enumerate(RUNS, start=1):\n    print(f\"Run {i}: {run['goal']}\")\n"
+   },
+   "mistake": {
+    "text": "Keeping last from one run to the next.",
+    "why": "Each run starts fresh. Set last = None at the start of every run, which a function does for you."
+   }
+  },
+  {
+   "id": "ag-2-3-q9",
+   "display": "2.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix this stop checker",
+   "prompt": "Priya wrote a replay with three stop rules, but it is broken in 5 places. Fix it. What it should do: the input is n, the step limit. Go through recording.py's STEPS numbered from 1. If k is more than n, stop with Stopped: no answer after n steps. A final answer stops with Answer: and its text. A tool call that is the same as the tool call just before it (the same name and the same args in any key order) stops with Stopped: the agent repeated NAME. Else print Step k: name json.dumps(args) and Observation:. At the end print exactly one line: the answer, the stop line, or Stopped: the recording ended.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"final\": \"First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March.\"}', 'observation': None, 'tokens': 320},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "5",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nAnswer: First class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Exam: Maths exam: 10 March."
+    },
+    {
+     "in": "5",
+     "out": "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}\nObservation: BTech fee with hostel: Rs 145000\nStopped: the agent repeated fee_calc",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Fee with hostel'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"hostel\": true, \"course\": \"BTech\"}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"final\": \"BTech fee with hostel: Rs 145000.\"}', 'observation': None, 'tokens': 220},\n]\n"
+     }
+    },
+    {
+     "in": "3",
+     "out": "Step 1: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 2 February\nStep 2: search_notices {\"query\": \"hostel day\"}\nObservation: Hostel day on 2 February\nStep 3: search_notices {\"query\": \"hostel\"}\nObservation: Hostel day on 2 February\nStopped: no answer after 3 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 2 February', 'tokens': 264},\n]\n"
+     }
+    },
+    {
+     "in": "4",
+     "out": "Step 1: search_notices {\"query\": \"exam\"}\nObservation: Semester exams start on 3 April\nStopped: the agent repeated search_notices",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Semester exams start on 3 April', 'tokens': 261},\n]\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 10:00 Data structures, 12:00 English\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 3 April\nStopped: no answer after 2 steps",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 10:00 Data structures, 12:00 English', 'tokens': 274},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 3 April', 'tokens': 249},\n    {'reply': '{\"final\": \"First class: Monday: 10:00 Data structures, 12:00 English. Exam: Maths exam: 3 April.\"}', 'observation': None, 'tokens': 310},\n]\n"
+     }
+    },
+    {
+     "in": "9",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 8:30 Accounts, 10:00 Economics\nStep 2: get_timetable {\"day\": \"Tuesday\"}\nObservation: Tuesday: 8:30 Statistics\nStopped: the recording ended",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Week'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 8:30 Accounts, 10:00 Economics', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Tuesday\"}}', 'observation': 'Tuesday: 8:30 Statistics', 'tokens': 254},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two tool steps and the answer: only the Answer line at the end."
+    },
+    {
+     "test": 1,
+     "why": "Step 2 has the same args in another order: it is a repeat."
+    },
+    {
+     "test": 2,
+     "why": "hostel and hostel day take turns, so only the limit of 3 stops it."
+    }
+   ],
+   "hints": {
+    "idea": "Run the examples one at a time and read the first error. Each fix shows the next bug.",
+    "approach": "Look for: numbering from 0, reading the reply from the wrong place, comparing only names, never remembering the last call, and two end lines.",
+    "outline": "enumerate(STEPS, start=1); json.loads(step[\"reply\"]); call = (name, json.dumps(args, sort_keys=True)); last = call after the check; print one end line with if / elif / else."
+   },
+   "tutorial": {
+    "steps": [
+     "Use enumerate(STEPS, start=1), so the numbers and the limit are right.",
+     "json.loads(step[\"reply\"]), not json.loads(step).",
+     "Make call the name and json.dumps(args, sort_keys=True), not the name alone.",
+     "After the repeat check, set last = call.",
+     "At the end print one line: Answer if there is one, else the stop line, else the recording ended."
+    ],
+    "why": "Stop rules are small code with big effects: one off-by-one or a missing line lets an agent run, and spend, far longer than it should. Fixing them teaches you to test each rule on its own."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn = int(input())\nanswer = None\nstopped = None\nlast = None\nfor k, step in enumerate(STEPS, start=1):\n    if k > n:\n        stopped = f\"Stopped: no answer after {n} steps\"\n        break\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        answer = action[\"final\"]\n        break\n    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n    if call == last:\n        stopped = f\"Stopped: the agent repeated {action['tool']}\"\n        break\n    last = call\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nif answer is not None:\n    print(\"Answer:\", answer)\nelif stopped:\n    print(stopped)\nelse:\n    print(\"Stopped: the recording ended\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn = int(input())\nanswer = None\nstopped = None\nlast = None\nfor k, step in enumerate(STEPS):\n    if k > n:\n        stopped = f\"Stopped: no answer after {n} steps\"\n        break\n    action = json.loads(step)\n    if \"final\" in action:\n        answer = action[\"final\"]\n        break\n    call = action[\"tool\"]\n    if call == last:\n        stopped = f\"Stopped: the agent repeated {action['tool']}\"\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\nprint(\"Answer:\", answer)\nprint(stopped or \"Stopped: the recording ended\")\n"
+   },
+   "mistake": {
+    "text": "Moving last = call above the repeat check.",
+    "why": "Then the new call is always equal to last, and every run stops at its first tool call."
+   }
+  },
+  {
+   "id": "ag-2-3-q10",
+   "display": "2.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Enough facts: stop and answer",
+   "prompt": "Agents often keep looking after they already have what the goal needs. Stop as soon as there is enough. The first input line is the needed words, joined by commas, like maths, 10 march. Replay recording.py, numbered from 1, printing Step k: name json.dumps(args) and Observation: for each tool call, and adding its reply (role assistant) and observation (role tool) to a history list.\nAfter each observation, check: is every needed word (trimmed, any case) in the observations so far? If yes, print Enough after step k, then ask the practice LLM for the answer now: ask_llm(GOAL, TOOLS, history) (TOOLS from tools.py), print Answer: and its final text, and stop.\nIf the recording reaches its own final answer first, print Answer: and that text. If it runs out, print Stopped: not enough facts.",
+   "files": {
+    "llm.py": "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.\n#\n# ask_llm(goal, tools, history) gives the model's next reply as JSON text, in one of two shapes:\n#   {\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}   a tool call: run this tool with these args\n#   {\"final\": \"The BTech fee is Rs 85000.\"}                            the final answer: the goal is done\n# A reply may also carry \"thought\": why the model picked this step (ReAct).\n#   goal     the task, as text\n#   tools    the tools the model may use: [{\"name\": ..., \"description\": ...}, ...] (TOOLS in tools.py)\n#   history  everything since the goal, in order: each reply as {\"role\": \"assistant\", \"content\": reply}, then its\n#            observation (what the tool gave back, or its error, as text) as {\"role\": \"tool\", \"content\": text}\n#\n# This model is scripted, so the same history always gets the same reply. It reads the newest text (the goal at the\n# start, else the last observation) and answers with the first rule in RULES whose \"when\" words are all in it (any\n# case); a rule with \"at\": n is used only when n observations have come so far. In a reply, {obs} is that newest\n# text, and {obs1}, {obs2} ... are the observations so far, in order.\nimport json\n\nRULES = [{'when': [], 'reply': {'final': 'Your first Monday class is Maths. {obs2}.'}, 'at': 2}]\n\nFALLBACK = {\"final\": \"Sorry, I could not work this out.\"}\ncalls = 0  # how many times ask_llm was called\n\n\ndef _fill(x, latest, seen):\n    if isinstance(x, str):\n        for k, text in enumerate(seen, start=1):\n            x = x.replace(\"{obs\" + str(k) + \"}\", text)\n        return x.replace(\"{obs}\", latest)\n    if isinstance(x, dict):\n        return {k: _fill(v, latest, seen) for k, v in x.items()}\n    return x\n\n\ndef _check(goal, tools, history):\n    if not isinstance(goal, str) or not goal.strip():\n        raise TypeError(\"ask_llm(goal, tools, history): goal is the task, as text\")\n    if not isinstance(tools, list) or not all(isinstance(t, dict) and \"name\" in t and \"description\" in t for t in tools):\n        raise TypeError(\"ask_llm(goal, tools, history): tools is a list of {\\\"name\\\": ..., \\\"description\\\": ...}\")\n    if not isinstance(history, list):\n        raise TypeError(\"ask_llm(goal, tools, history): history is a list (empty at the start)\")\n    for k, item in enumerate(history):\n        if not isinstance(item, dict) or item.get(\"role\") not in (\"assistant\", \"tool\"):\n            raise ValueError(f\"history[{k}]: each item is a dict with role assistant or tool, and content\")\n        if not isinstance(item.get(\"content\"), str):\n            raise ValueError(f\"history[{k}]: content must be text (use str() on a tool's result)\")\n        want = \"assistant\" if k % 2 == 0 else \"tool\"\n        if item[\"role\"] != want:\n            raise ValueError(f\"history[{k}]: should be role {want}: each reply is followed by its observation\")\n    if history and history[-1][\"role\"] != \"tool\":\n        raise ValueError(\"history ends with the model's own reply: add the tool's observation before asking again\")\n\n\ndef ask_llm(goal, tools, history):\n    \"\"\"The model's next reply, as JSON text: a tool call or a final answer.\"\"\"\n    global calls\n    _check(goal, tools, history)\n    calls += 1\n    seen = [item[\"content\"] for item in history if item[\"role\"] == \"tool\"]\n    latest = seen[-1] if seen else goal\n    names = [t[\"name\"] for t in tools]\n    for rule in RULES:\n        if \"at\" in rule and rule[\"at\"] != len(seen):\n            continue\n        if all(word.lower() in latest.lower() for word in rule[\"when\"]):\n            reply = rule[\"reply\"]\n            if isinstance(reply, str):\n                return _fill(reply, latest, seen)\n            if \"tool\" in reply and reply[\"tool\"] not in names and not rule.get(\"any\"):\n                reply = {\"final\": \"I have no tool for that.\"}\n            return json.dumps(_fill(reply, latest, seen))\n    return json.dumps(FALLBACK)\n",
+    "tools.py": "# tools.py: the practice tools of the Agentic AI course, with made-up data of Kaveri College (a made-up college).\n# No network. Each tool is a plain Python function that gives back text. When a tool cannot do its job, it raises an\n# error (ValueError) whose message says why.\n# TOOLS is what the LLM is shown: each tool's name and description. FUNCTIONS maps each name to its function, so a\n# program can run the tool the LLM asked for: FUNCTIONS[name](**args).\n\nTIMETABLE = {'monday': ['9:00 Maths', '10:00 Physics', '11:30 Python lab'],\n 'tuesday': ['9:00 Chemistry', '11:00 English'],\n 'wednesday': ['10:00 Maths', '2:00 Sports'],\n 'thursday': ['9:00 Physics', '10:00 Electronics'],\n 'friday': ['9:00 Python', '11:00 Maths', '2:00 Library hour'],\n 'saturday': []}\nFEES = {'BTech': 85000, 'BSc': 40000, 'BCom': 35000, 'MBA': 120000}\nHOSTEL_FEE = 60000\nNOTICES = ['Mid exams start on 10 March',\n 'Fee due date is 15 February',\n 'Hostel day on 2 February',\n 'Library closed on Sunday 9 February',\n 'Placement talk by Nirmaan Tech on 5 February']\nEXAMS = {'maths': '10 March', 'physics': '12 March', 'python': '14 March', 'chemistry': '17 March'}\n\n\ndef get_timetable(day):\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    key = str(day).strip().lower()\n    if key == \"sunday\":\n        raise ValueError(\"Sunday is a holiday: no classes\")\n    if key not in TIMETABLE:\n        raise ValueError(f\"{day} is not a day of the week\")\n    if not TIMETABLE[key]:\n        return f\"{key.title()}: no classes\"\n    return f\"{key.title()}: \" + \", \".join(TIMETABLE[key])\n\n\ndef fee_calc(course, hostel=False):\n    \"\"\"Total fee for one year of a course, with the hostel fee if hostel is true.\"\"\"\n    for name, fee in FEES.items():\n        if name.lower() == str(course).strip().lower():\n            if hostel:\n                return f\"{name} fee with hostel: Rs {fee + HOSTEL_FEE}\"\n            return f\"{name} fee: Rs {fee}\"\n    raise ValueError(f\"no course called {course}; courses are \" + \", \".join(FEES))\n\n\ndef search_notices(query):\n    \"\"\"College notices that have every word of the query.\"\"\"\n    words = str(query).lower().split()\n    found = [n for n in NOTICES if all(w in n.lower() for w in words)]\n    if not found:\n        return f\"No notices match {query}\"\n    return \"; \".join(found)\n\n\ndef exam_date(subject):\n    \"\"\"The exam date of one subject.\"\"\"\n    key = str(subject).strip().lower()\n    if key not in EXAMS:\n        raise ValueError(f\"no exam found for {subject}\")\n    return f\"{key.title()} exam: {EXAMS[key]}\"\n\n\nTOOLS = [\n    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day, like Monday.\"},\n    {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course, like BTech; hostel, true or false.\"},\n    {\"name\": \"search_notices\", \"description\": \"College notices that have every word of the query. Args: query, a few words.\"},\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"get_timetable\": get_timetable, \"fee_calc\": fee_calc, \"search_notices\": search_notices, \"exam_date\": exam_date}\n",
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 281},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 250},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 257},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Physics\"}}', 'observation': 'Physics exam: 12 March', 'tokens': 252},\n    {'reply': '{\"final\": \"Maths is first on Monday; its exam is on 10 March.\"}', 'observation': None, 'tokens': 250},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "maths, 10 march",
+     "out": "Step 1: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 10 March\nEnough after step 2\nAnswer: Your first Monday class is Maths. Maths exam: 10 March."
+    },
+    {
+     "in": "BTech, hostel",
+     "out": "Step 1: fee_calc {\"course\": \"BTech\", \"hostel\": true}\nObservation: BTech fee with hostel: Rs 145000\nEnough after step 1\nAnswer: BTech fee with hostel: Rs 145000.",
+     "files": {
+      "llm.py": "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.\n#\n# ask_llm(goal, tools, history) gives the model's next reply as JSON text, in one of two shapes:\n#   {\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}   a tool call: run this tool with these args\n#   {\"final\": \"The BTech fee is Rs 85000.\"}                            the final answer: the goal is done\n# A reply may also carry \"thought\": why the model picked this step (ReAct).\n#   goal     the task, as text\n#   tools    the tools the model may use: [{\"name\": ..., \"description\": ...}, ...] (TOOLS in tools.py)\n#   history  everything since the goal, in order: each reply as {\"role\": \"assistant\", \"content\": reply}, then its\n#            observation (what the tool gave back, or its error, as text) as {\"role\": \"tool\", \"content\": text}\n#\n# This model is scripted, so the same history always gets the same reply. It reads the newest text (the goal at the\n# start, else the last observation) and answers with the first rule in RULES whose \"when\" words are all in it (any\n# case); a rule with \"at\": n is used only when n observations have come so far. In a reply, {obs} is that newest\n# text, and {obs1}, {obs2} ... are the observations so far, in order.\nimport json\n\nRULES = [{'when': [], 'reply': {'final': '{obs1}.'}, 'at': 1}]\n\nFALLBACK = {\"final\": \"Sorry, I could not work this out.\"}\ncalls = 0  # how many times ask_llm was called\n\n\ndef _fill(x, latest, seen):\n    if isinstance(x, str):\n        for k, text in enumerate(seen, start=1):\n            x = x.replace(\"{obs\" + str(k) + \"}\", text)\n        return x.replace(\"{obs}\", latest)\n    if isinstance(x, dict):\n        return {k: _fill(v, latest, seen) for k, v in x.items()}\n    return x\n\n\ndef _check(goal, tools, history):\n    if not isinstance(goal, str) or not goal.strip():\n        raise TypeError(\"ask_llm(goal, tools, history): goal is the task, as text\")\n    if not isinstance(tools, list) or not all(isinstance(t, dict) and \"name\" in t and \"description\" in t for t in tools):\n        raise TypeError(\"ask_llm(goal, tools, history): tools is a list of {\\\"name\\\": ..., \\\"description\\\": ...}\")\n    if not isinstance(history, list):\n        raise TypeError(\"ask_llm(goal, tools, history): history is a list (empty at the start)\")\n    for k, item in enumerate(history):\n        if not isinstance(item, dict) or item.get(\"role\") not in (\"assistant\", \"tool\"):\n            raise ValueError(f\"history[{k}]: each item is a dict with role assistant or tool, and content\")\n        if not isinstance(item.get(\"content\"), str):\n            raise ValueError(f\"history[{k}]: content must be text (use str() on a tool's result)\")\n        want = \"assistant\" if k % 2 == 0 else \"tool\"\n        if item[\"role\"] != want:\n            raise ValueError(f\"history[{k}]: should be role {want}: each reply is followed by its observation\")\n    if history and history[-1][\"role\"] != \"tool\":\n        raise ValueError(\"history ends with the model's own reply: add the tool's observation before asking again\")\n\n\ndef ask_llm(goal, tools, history):\n    \"\"\"The model's next reply, as JSON text: a tool call or a final answer.\"\"\"\n    global calls\n    _check(goal, tools, history)\n    calls += 1\n    seen = [item[\"content\"] for item in history if item[\"role\"] == \"tool\"]\n    latest = seen[-1] if seen else goal\n    names = [t[\"name\"] for t in tools]\n    for rule in RULES:\n        if \"at\" in rule and rule[\"at\"] != len(seen):\n            continue\n        if all(word.lower() in latest.lower() for word in rule[\"when\"]):\n            reply = rule[\"reply\"]\n            if isinstance(reply, str):\n                return _fill(reply, latest, seen)\n            if \"tool\" in reply and reply[\"tool\"] not in names and not rule.get(\"any\"):\n                reply = {\"final\": \"I have no tool for that.\"}\n            return json.dumps(_fill(reply, latest, seen))\n    return json.dumps(FALLBACK)\n",
+      "tools.py": "# tools.py: the practice tools of the Agentic AI course, with made-up data of Kaveri College (a made-up college).\n# No network. Each tool is a plain Python function that gives back text. When a tool cannot do its job, it raises an\n# error (ValueError) whose message says why.\n# TOOLS is what the LLM is shown: each tool's name and description. FUNCTIONS maps each name to its function, so a\n# program can run the tool the LLM asked for: FUNCTIONS[name](**args).\n\nTIMETABLE = {'monday': ['9:00 Maths', '10:00 Physics', '11:30 Python lab'],\n 'tuesday': ['9:00 Chemistry', '11:00 English'],\n 'wednesday': ['10:00 Maths', '2:00 Sports'],\n 'thursday': ['9:00 Physics', '10:00 Electronics'],\n 'friday': ['9:00 Python', '11:00 Maths', '2:00 Library hour'],\n 'saturday': []}\nFEES = {'BTech': 85000, 'BSc': 40000, 'BCom': 35000, 'MBA': 120000}\nHOSTEL_FEE = 60000\nNOTICES = ['Mid exams start on 10 March',\n 'Fee due date is 15 February',\n 'Hostel day on 2 February',\n 'Library closed on Sunday 9 February',\n 'Placement talk by Nirmaan Tech on 5 February']\nEXAMS = {'maths': '10 March', 'physics': '12 March', 'python': '14 March', 'chemistry': '17 March'}\n\n\ndef get_timetable(day):\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    key = str(day).strip().lower()\n    if key == \"sunday\":\n        raise ValueError(\"Sunday is a holiday: no classes\")\n    if key not in TIMETABLE:\n        raise ValueError(f\"{day} is not a day of the week\")\n    if not TIMETABLE[key]:\n        return f\"{key.title()}: no classes\"\n    return f\"{key.title()}: \" + \", \".join(TIMETABLE[key])\n\n\ndef fee_calc(course, hostel=False):\n    \"\"\"Total fee for one year of a course, with the hostel fee if hostel is true.\"\"\"\n    for name, fee in FEES.items():\n        if name.lower() == str(course).strip().lower():\n            if hostel:\n                return f\"{name} fee with hostel: Rs {fee + HOSTEL_FEE}\"\n            return f\"{name} fee: Rs {fee}\"\n    raise ValueError(f\"no course called {course}; courses are \" + \", \".join(FEES))\n\n\ndef search_notices(query):\n    \"\"\"College notices that have every word of the query.\"\"\"\n    words = str(query).lower().split()\n    found = [n for n in NOTICES if all(w in n.lower() for w in words)]\n    if not found:\n        return f\"No notices match {query}\"\n    return \"; \".join(found)\n\n\ndef exam_date(subject):\n    \"\"\"The exam date of one subject.\"\"\"\n    key = str(subject).strip().lower()\n    if key not in EXAMS:\n        raise ValueError(f\"no exam found for {subject}\")\n    return f\"{key.title()} exam: {EXAMS[key]}\"\n\n\nTOOLS = [\n    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day, like Monday.\"},\n    {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course, like BTech; hostel, true or false.\"},\n    {\"name\": \"search_notices\", \"description\": \"College notices that have every word of the query. Args: query, a few words.\"},\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"get_timetable\": get_timetable, \"fee_calc\": fee_calc, \"search_notices\": search_notices, \"exam_date\": exam_date}\n",
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'BTech fee with hostel'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"fee due\"}}', 'observation': 'Fee due date is 15 February', 'tokens': 267},\n    {'reply': '{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}', 'observation': 'BTech fee with hostel: Rs 145000', 'tokens': 282},\n]\n"
+     }
+    },
+    {
+     "in": "sports day, 21 february, physics",
+     "out": "Step 1: search_notices {\"query\": \"sports\"}\nObservation: Sports day on 21 February\nStep 2: exam_date {\"subject\": \"Maths\"}\nObservation: Maths exam: 3 April\nAnswer: Sports day 21 February; Maths exam 3 April.",
+     "files": {
+      "llm.py": "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.\n#\n# ask_llm(goal, tools, history) gives the model's next reply as JSON text, in one of two shapes:\n#   {\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}   a tool call: run this tool with these args\n#   {\"final\": \"The BTech fee is Rs 85000.\"}                            the final answer: the goal is done\n# A reply may also carry \"thought\": why the model picked this step (ReAct).\n#   goal     the task, as text\n#   tools    the tools the model may use: [{\"name\": ..., \"description\": ...}, ...] (TOOLS in tools.py)\n#   history  everything since the goal, in order: each reply as {\"role\": \"assistant\", \"content\": reply}, then its\n#            observation (what the tool gave back, or its error, as text) as {\"role\": \"tool\", \"content\": text}\n#\n# This model is scripted, so the same history always gets the same reply. It reads the newest text (the goal at the\n# start, else the last observation) and answers with the first rule in RULES whose \"when\" words are all in it (any\n# case); a rule with \"at\": n is used only when n observations have come so far. In a reply, {obs} is that newest\n# text, and {obs1}, {obs2} ... are the observations so far, in order.\nimport json\n\nRULES = []\n\nFALLBACK = {\"final\": \"Sorry, I could not work this out.\"}\ncalls = 0  # how many times ask_llm was called\n\n\ndef _fill(x, latest, seen):\n    if isinstance(x, str):\n        for k, text in enumerate(seen, start=1):\n            x = x.replace(\"{obs\" + str(k) + \"}\", text)\n        return x.replace(\"{obs}\", latest)\n    if isinstance(x, dict):\n        return {k: _fill(v, latest, seen) for k, v in x.items()}\n    return x\n\n\ndef _check(goal, tools, history):\n    if not isinstance(goal, str) or not goal.strip():\n        raise TypeError(\"ask_llm(goal, tools, history): goal is the task, as text\")\n    if not isinstance(tools, list) or not all(isinstance(t, dict) and \"name\" in t and \"description\" in t for t in tools):\n        raise TypeError(\"ask_llm(goal, tools, history): tools is a list of {\\\"name\\\": ..., \\\"description\\\": ...}\")\n    if not isinstance(history, list):\n        raise TypeError(\"ask_llm(goal, tools, history): history is a list (empty at the start)\")\n    for k, item in enumerate(history):\n        if not isinstance(item, dict) or item.get(\"role\") not in (\"assistant\", \"tool\"):\n            raise ValueError(f\"history[{k}]: each item is a dict with role assistant or tool, and content\")\n        if not isinstance(item.get(\"content\"), str):\n            raise ValueError(f\"history[{k}]: content must be text (use str() on a tool's result)\")\n        want = \"assistant\" if k % 2 == 0 else \"tool\"\n        if item[\"role\"] != want:\n            raise ValueError(f\"history[{k}]: should be role {want}: each reply is followed by its observation\")\n    if history and history[-1][\"role\"] != \"tool\":\n        raise ValueError(\"history ends with the model's own reply: add the tool's observation before asking again\")\n\n\ndef ask_llm(goal, tools, history):\n    \"\"\"The model's next reply, as JSON text: a tool call or a final answer.\"\"\"\n    global calls\n    _check(goal, tools, history)\n    calls += 1\n    seen = [item[\"content\"] for item in history if item[\"role\"] == \"tool\"]\n    latest = seen[-1] if seen else goal\n    names = [t[\"name\"] for t in tools]\n    for rule in RULES:\n        if \"at\" in rule and rule[\"at\"] != len(seen):\n            continue\n        if all(word.lower() in latest.lower() for word in rule[\"when\"]):\n            reply = rule[\"reply\"]\n            if isinstance(reply, str):\n                return _fill(reply, latest, seen)\n            if \"tool\" in reply and reply[\"tool\"] not in names and not rule.get(\"any\"):\n                reply = {\"final\": \"I have no tool for that.\"}\n            return json.dumps(_fill(reply, latest, seen))\n    return json.dumps(FALLBACK)\n",
+      "tools.py": "# tools.py: the practice tools of the Agentic AI course, with made-up data of Godavari Institute (a made-up college).\n# No network. Each tool is a plain Python function that gives back text. When a tool cannot do its job, it raises an\n# error (ValueError) whose message says why.\n# TOOLS is what the LLM is shown: each tool's name and description. FUNCTIONS maps each name to its function, so a\n# program can run the tool the LLM asked for: FUNCTIONS[name](**args).\n\nTIMETABLE = {'monday': ['10:00 Data structures', '12:00 English'],\n 'tuesday': ['9:30 Maths', '11:00 Python lab', '3:00 Sports'],\n 'wednesday': [],\n 'thursday': ['9:30 Electronics', '11:30 Maths'],\n 'friday': ['10:00 Physics'],\n 'saturday': ['9:30 Python', '11:00 Seminar']}\nFEES = {'BTech': 98000, 'BSc': 52000, 'BCA': 61000}\nHOSTEL_FEE = 72000\nNOTICES = ['Fee due date is 28 February',\n 'Semester exams start on 3 April',\n 'Sports day on 21 February',\n 'Hostel water supply off on 18 February']\nEXAMS = {'maths': '3 April', 'physics': '6 April', 'data structures': '8 April', 'python': '10 April'}\n\n\ndef get_timetable(day):\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    key = str(day).strip().lower()\n    if key == \"sunday\":\n        raise ValueError(\"Sunday is a holiday: no classes\")\n    if key not in TIMETABLE:\n        raise ValueError(f\"{day} is not a day of the week\")\n    if not TIMETABLE[key]:\n        return f\"{key.title()}: no classes\"\n    return f\"{key.title()}: \" + \", \".join(TIMETABLE[key])\n\n\ndef fee_calc(course, hostel=False):\n    \"\"\"Total fee for one year of a course, with the hostel fee if hostel is true.\"\"\"\n    for name, fee in FEES.items():\n        if name.lower() == str(course).strip().lower():\n            if hostel:\n                return f\"{name} fee with hostel: Rs {fee + HOSTEL_FEE}\"\n            return f\"{name} fee: Rs {fee}\"\n    raise ValueError(f\"no course called {course}; courses are \" + \", \".join(FEES))\n\n\ndef search_notices(query):\n    \"\"\"College notices that have every word of the query.\"\"\"\n    words = str(query).lower().split()\n    found = [n for n in NOTICES if all(w in n.lower() for w in words)]\n    if not found:\n        return f\"No notices match {query}\"\n    return \"; \".join(found)\n\n\ndef exam_date(subject):\n    \"\"\"The exam date of one subject.\"\"\"\n    key = str(subject).strip().lower()\n    if key not in EXAMS:\n        raise ValueError(f\"no exam found for {subject}\")\n    return f\"{key.title()} exam: {EXAMS[key]}\"\n\n\nTOOLS = [\n    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day, like Monday.\"},\n    {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course, like BTech; hostel, true or false.\"},\n    {\"name\": \"search_notices\", \"description\": \"College notices that have every word of the query. Args: query, a few words.\"},\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"get_timetable\": get_timetable, \"fee_calc\": fee_calc, \"search_notices\": search_notices, \"exam_date\": exam_date}\n",
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Sports day and the exam start'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"sports\"}}', 'observation': 'Sports day on 21 February', 'tokens': 265},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 3 April', 'tokens': 249},\n    {'reply': '{\"final\": \"Sports day 21 February; Maths exam 3 April.\"}', 'observation': None, 'tokens': 240},\n]\n"
+     }
+    },
+    {
+     "in": "monday, english, data structures",
+     "out": "Step 1: get_timetable {\"day\": \"Sunday\"}\nObservation: Error: Sunday is a holiday: no classes\nStep 2: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 10:00 Data structures, 12:00 English\nEnough after step 2\nAnswer: Monday: 10:00 Data structures, 12:00 English.",
+     "files": {
+      "llm.py": "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.\n#\n# ask_llm(goal, tools, history) gives the model's next reply as JSON text, in one of two shapes:\n#   {\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}   a tool call: run this tool with these args\n#   {\"final\": \"The BTech fee is Rs 85000.\"}                            the final answer: the goal is done\n# A reply may also carry \"thought\": why the model picked this step (ReAct).\n#   goal     the task, as text\n#   tools    the tools the model may use: [{\"name\": ..., \"description\": ...}, ...] (TOOLS in tools.py)\n#   history  everything since the goal, in order: each reply as {\"role\": \"assistant\", \"content\": reply}, then its\n#            observation (what the tool gave back, or its error, as text) as {\"role\": \"tool\", \"content\": text}\n#\n# This model is scripted, so the same history always gets the same reply. It reads the newest text (the goal at the\n# start, else the last observation) and answers with the first rule in RULES whose \"when\" words are all in it (any\n# case); a rule with \"at\": n is used only when n observations have come so far. In a reply, {obs} is that newest\n# text, and {obs1}, {obs2} ... are the observations so far, in order.\nimport json\n\nRULES = [{'when': [], 'reply': {'final': '{obs2}.'}, 'at': 2}]\n\nFALLBACK = {\"final\": \"Sorry, I could not work this out.\"}\ncalls = 0  # how many times ask_llm was called\n\n\ndef _fill(x, latest, seen):\n    if isinstance(x, str):\n        for k, text in enumerate(seen, start=1):\n            x = x.replace(\"{obs\" + str(k) + \"}\", text)\n        return x.replace(\"{obs}\", latest)\n    if isinstance(x, dict):\n        return {k: _fill(v, latest, seen) for k, v in x.items()}\n    return x\n\n\ndef _check(goal, tools, history):\n    if not isinstance(goal, str) or not goal.strip():\n        raise TypeError(\"ask_llm(goal, tools, history): goal is the task, as text\")\n    if not isinstance(tools, list) or not all(isinstance(t, dict) and \"name\" in t and \"description\" in t for t in tools):\n        raise TypeError(\"ask_llm(goal, tools, history): tools is a list of {\\\"name\\\": ..., \\\"description\\\": ...}\")\n    if not isinstance(history, list):\n        raise TypeError(\"ask_llm(goal, tools, history): history is a list (empty at the start)\")\n    for k, item in enumerate(history):\n        if not isinstance(item, dict) or item.get(\"role\") not in (\"assistant\", \"tool\"):\n            raise ValueError(f\"history[{k}]: each item is a dict with role assistant or tool, and content\")\n        if not isinstance(item.get(\"content\"), str):\n            raise ValueError(f\"history[{k}]: content must be text (use str() on a tool's result)\")\n        want = \"assistant\" if k % 2 == 0 else \"tool\"\n        if item[\"role\"] != want:\n            raise ValueError(f\"history[{k}]: should be role {want}: each reply is followed by its observation\")\n    if history and history[-1][\"role\"] != \"tool\":\n        raise ValueError(\"history ends with the model's own reply: add the tool's observation before asking again\")\n\n\ndef ask_llm(goal, tools, history):\n    \"\"\"The model's next reply, as JSON text: a tool call or a final answer.\"\"\"\n    global calls\n    _check(goal, tools, history)\n    calls += 1\n    seen = [item[\"content\"] for item in history if item[\"role\"] == \"tool\"]\n    latest = seen[-1] if seen else goal\n    names = [t[\"name\"] for t in tools]\n    for rule in RULES:\n        if \"at\" in rule and rule[\"at\"] != len(seen):\n            continue\n        if all(word.lower() in latest.lower() for word in rule[\"when\"]):\n            reply = rule[\"reply\"]\n            if isinstance(reply, str):\n                return _fill(reply, latest, seen)\n            if \"tool\" in reply and reply[\"tool\"] not in names and not rule.get(\"any\"):\n                reply = {\"final\": \"I have no tool for that.\"}\n            return json.dumps(_fill(reply, latest, seen))\n    return json.dumps(FALLBACK)\n",
+      "tools.py": "# tools.py: the practice tools of the Agentic AI course, with made-up data of Godavari Institute (a made-up college).\n# No network. Each tool is a plain Python function that gives back text. When a tool cannot do its job, it raises an\n# error (ValueError) whose message says why.\n# TOOLS is what the LLM is shown: each tool's name and description. FUNCTIONS maps each name to its function, so a\n# program can run the tool the LLM asked for: FUNCTIONS[name](**args).\n\nTIMETABLE = {'monday': ['10:00 Data structures', '12:00 English'],\n 'tuesday': ['9:30 Maths', '11:00 Python lab', '3:00 Sports'],\n 'wednesday': [],\n 'thursday': ['9:30 Electronics', '11:30 Maths'],\n 'friday': ['10:00 Physics'],\n 'saturday': ['9:30 Python', '11:00 Seminar']}\nFEES = {'BTech': 98000, 'BSc': 52000, 'BCA': 61000}\nHOSTEL_FEE = 72000\nNOTICES = ['Fee due date is 28 February',\n 'Semester exams start on 3 April',\n 'Sports day on 21 February',\n 'Hostel water supply off on 18 February']\nEXAMS = {'maths': '3 April', 'physics': '6 April', 'data structures': '8 April', 'python': '10 April'}\n\n\ndef get_timetable(day):\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    key = str(day).strip().lower()\n    if key == \"sunday\":\n        raise ValueError(\"Sunday is a holiday: no classes\")\n    if key not in TIMETABLE:\n        raise ValueError(f\"{day} is not a day of the week\")\n    if not TIMETABLE[key]:\n        return f\"{key.title()}: no classes\"\n    return f\"{key.title()}: \" + \", \".join(TIMETABLE[key])\n\n\ndef fee_calc(course, hostel=False):\n    \"\"\"Total fee for one year of a course, with the hostel fee if hostel is true.\"\"\"\n    for name, fee in FEES.items():\n        if name.lower() == str(course).strip().lower():\n            if hostel:\n                return f\"{name} fee with hostel: Rs {fee + HOSTEL_FEE}\"\n            return f\"{name} fee: Rs {fee}\"\n    raise ValueError(f\"no course called {course}; courses are \" + \", \".join(FEES))\n\n\ndef search_notices(query):\n    \"\"\"College notices that have every word of the query.\"\"\"\n    words = str(query).lower().split()\n    found = [n for n in NOTICES if all(w in n.lower() for w in words)]\n    if not found:\n        return f\"No notices match {query}\"\n    return \"; \".join(found)\n\n\ndef exam_date(subject):\n    \"\"\"The exam date of one subject.\"\"\"\n    key = str(subject).strip().lower()\n    if key not in EXAMS:\n        raise ValueError(f\"no exam found for {subject}\")\n    return f\"{key.title()} exam: {EXAMS[key]}\"\n\n\nTOOLS = [\n    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day, like Monday.\"},\n    {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course, like BTech; hostel, true or false.\"},\n    {\"name\": \"search_notices\", \"description\": \"College notices that have every word of the query. Args: query, a few words.\"},\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"get_timetable\": get_timetable, \"fee_calc\": fee_calc, \"search_notices\": search_notices, \"exam_date\": exam_date}\n",
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Monday classes'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 268},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 10:00 Data structures, 12:00 English', 'tokens': 274},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Tuesday\"}}', 'observation': 'Tuesday: 9:30 Maths, 11:00 Python lab, 3:00 Sports', 'tokens': 280},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"sports\"}}', 'observation': 'Sports day on 21 February', 'tokens': 265},\n]\n"
+     }
+    },
+    {
+     "in": "vistara, placement",
+     "out": "Step 1: search_notices {\"query\": \"talk\"}\nObservation: Placement talk by Vistara Soft on 20 February\nEnough after step 1\nAnswer: The talk: Placement talk by Vistara Soft on 20 February.",
+     "files": {
+      "llm.py": "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.\n#\n# ask_llm(goal, tools, history) gives the model's next reply as JSON text, in one of two shapes:\n#   {\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}   a tool call: run this tool with these args\n#   {\"final\": \"The BTech fee is Rs 85000.\"}                            the final answer: the goal is done\n# A reply may also carry \"thought\": why the model picked this step (ReAct).\n#   goal     the task, as text\n#   tools    the tools the model may use: [{\"name\": ..., \"description\": ...}, ...] (TOOLS in tools.py)\n#   history  everything since the goal, in order: each reply as {\"role\": \"assistant\", \"content\": reply}, then its\n#            observation (what the tool gave back, or its error, as text) as {\"role\": \"tool\", \"content\": text}\n#\n# This model is scripted, so the same history always gets the same reply. It reads the newest text (the goal at the\n# start, else the last observation) and answers with the first rule in RULES whose \"when\" words are all in it (any\n# case); a rule with \"at\": n is used only when n observations have come so far. In a reply, {obs} is that newest\n# text, and {obs1}, {obs2} ... are the observations so far, in order.\nimport json\n\nRULES = [{'when': [], 'reply': {'final': 'The talk: {obs1}.'}, 'at': 1}]\n\nFALLBACK = {\"final\": \"Sorry, I could not work this out.\"}\ncalls = 0  # how many times ask_llm was called\n\n\ndef _fill(x, latest, seen):\n    if isinstance(x, str):\n        for k, text in enumerate(seen, start=1):\n            x = x.replace(\"{obs\" + str(k) + \"}\", text)\n        return x.replace(\"{obs}\", latest)\n    if isinstance(x, dict):\n        return {k: _fill(v, latest, seen) for k, v in x.items()}\n    return x\n\n\ndef _check(goal, tools, history):\n    if not isinstance(goal, str) or not goal.strip():\n        raise TypeError(\"ask_llm(goal, tools, history): goal is the task, as text\")\n    if not isinstance(tools, list) or not all(isinstance(t, dict) and \"name\" in t and \"description\" in t for t in tools):\n        raise TypeError(\"ask_llm(goal, tools, history): tools is a list of {\\\"name\\\": ..., \\\"description\\\": ...}\")\n    if not isinstance(history, list):\n        raise TypeError(\"ask_llm(goal, tools, history): history is a list (empty at the start)\")\n    for k, item in enumerate(history):\n        if not isinstance(item, dict) or item.get(\"role\") not in (\"assistant\", \"tool\"):\n            raise ValueError(f\"history[{k}]: each item is a dict with role assistant or tool, and content\")\n        if not isinstance(item.get(\"content\"), str):\n            raise ValueError(f\"history[{k}]: content must be text (use str() on a tool's result)\")\n        want = \"assistant\" if k % 2 == 0 else \"tool\"\n        if item[\"role\"] != want:\n            raise ValueError(f\"history[{k}]: should be role {want}: each reply is followed by its observation\")\n    if history and history[-1][\"role\"] != \"tool\":\n        raise ValueError(\"history ends with the model's own reply: add the tool's observation before asking again\")\n\n\ndef ask_llm(goal, tools, history):\n    \"\"\"The model's next reply, as JSON text: a tool call or a final answer.\"\"\"\n    global calls\n    _check(goal, tools, history)\n    calls += 1\n    seen = [item[\"content\"] for item in history if item[\"role\"] == \"tool\"]\n    latest = seen[-1] if seen else goal\n    names = [t[\"name\"] for t in tools]\n    for rule in RULES:\n        if \"at\" in rule and rule[\"at\"] != len(seen):\n            continue\n        if all(word.lower() in latest.lower() for word in rule[\"when\"]):\n            reply = rule[\"reply\"]\n            if isinstance(reply, str):\n                return _fill(reply, latest, seen)\n            if \"tool\" in reply and reply[\"tool\"] not in names and not rule.get(\"any\"):\n                reply = {\"final\": \"I have no tool for that.\"}\n            return json.dumps(_fill(reply, latest, seen))\n    return json.dumps(FALLBACK)\n",
+      "tools.py": "# tools.py: the practice tools of the Agentic AI course, with made-up data of Tungabhadra Degree College (a made-up college).\n# No network. Each tool is a plain Python function that gives back text. When a tool cannot do its job, it raises an\n# error (ValueError) whose message says why.\n# TOOLS is what the LLM is shown: each tool's name and description. FUNCTIONS maps each name to its function, so a\n# program can run the tool the LLM asked for: FUNCTIONS[name](**args).\n\nTIMETABLE = {'monday': ['8:30 Accounts', '10:00 Economics'],\n 'tuesday': ['8:30 Statistics'],\n 'wednesday': ['8:30 Accounts', '11:00 Python'],\n 'thursday': [],\n 'friday': ['9:00 Economics', '10:30 Statistics', '1:00 Python lab'],\n 'saturday': ['9:00 Seminar']}\nFEES = {'BCom': 42000, 'BA': 30000, 'BBA': 56000}\nHOSTEL_FEE = 48000\nNOTICES = ['Unit tests start on 24 February',\n 'Fee due date is 10 March',\n 'Hostel day on 14 March',\n 'Placement talk by Vistara Soft on 20 February']\nEXAMS = {'accounts': '24 February', 'economics': '26 February', 'statistics': '28 February', 'python': '2 March'}\n\n\ndef get_timetable(day):\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    key = str(day).strip().lower()\n    if key == \"sunday\":\n        raise ValueError(\"Sunday is a holiday: no classes\")\n    if key not in TIMETABLE:\n        raise ValueError(f\"{day} is not a day of the week\")\n    if not TIMETABLE[key]:\n        return f\"{key.title()}: no classes\"\n    return f\"{key.title()}: \" + \", \".join(TIMETABLE[key])\n\n\ndef fee_calc(course, hostel=False):\n    \"\"\"Total fee for one year of a course, with the hostel fee if hostel is true.\"\"\"\n    for name, fee in FEES.items():\n        if name.lower() == str(course).strip().lower():\n            if hostel:\n                return f\"{name} fee with hostel: Rs {fee + HOSTEL_FEE}\"\n            return f\"{name} fee: Rs {fee}\"\n    raise ValueError(f\"no course called {course}; courses are \" + \", \".join(FEES))\n\n\ndef search_notices(query):\n    \"\"\"College notices that have every word of the query.\"\"\"\n    words = str(query).lower().split()\n    found = [n for n in NOTICES if all(w in n.lower() for w in words)]\n    if not found:\n        return f\"No notices match {query}\"\n    return \"; \".join(found)\n\n\ndef exam_date(subject):\n    \"\"\"The exam date of one subject.\"\"\"\n    key = str(subject).strip().lower()\n    if key not in EXAMS:\n        raise ValueError(f\"no exam found for {subject}\")\n    return f\"{key.title()} exam: {EXAMS[key]}\"\n\n\nTOOLS = [\n    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day, like Monday.\"},\n    {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course, like BTech; hostel, true or false.\"},\n    {\"name\": \"search_notices\", \"description\": \"College notices that have every word of the query. Args: query, a few words.\"},\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"get_timetable\": get_timetable, \"fee_calc\": fee_calc, \"search_notices\": search_notices, \"exam_date\": exam_date}\n",
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the placement talk?'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"talk\"}}', 'observation': 'Placement talk by Vistara Soft on 20 February', 'tokens': 275},\n    {'reply': '{\"tool\": \"search_notices\", \"args\": {\"query\": \"placement talk\"}}', 'observation': 'Placement talk by Vistara Soft on 20 February', 'tokens': 295},\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Python\"}}', 'observation': 'Python exam: 2 March', 'tokens': 250},\n]\n"
+     }
+    },
+    {
+     "in": "accounts, 24 february, bcom",
+     "out": "Step 1: exam_date {\"subject\": \"Accounts\"}\nObservation: Accounts exam: 24 February\nStep 2: get_timetable {\"day\": \"Monday\"}\nObservation: Monday: 8:30 Accounts, 10:00 Economics\nStopped: not enough facts",
+     "files": {
+      "llm.py": "# llm.py: the practice LLM of the Agentic AI course, in place of a real model API. No AI, no key, no network.\n#\n# ask_llm(goal, tools, history) gives the model's next reply as JSON text, in one of two shapes:\n#   {\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}   a tool call: run this tool with these args\n#   {\"final\": \"The BTech fee is Rs 85000.\"}                            the final answer: the goal is done\n# A reply may also carry \"thought\": why the model picked this step (ReAct).\n#   goal     the task, as text\n#   tools    the tools the model may use: [{\"name\": ..., \"description\": ...}, ...] (TOOLS in tools.py)\n#   history  everything since the goal, in order: each reply as {\"role\": \"assistant\", \"content\": reply}, then its\n#            observation (what the tool gave back, or its error, as text) as {\"role\": \"tool\", \"content\": text}\n#\n# This model is scripted, so the same history always gets the same reply. It reads the newest text (the goal at the\n# start, else the last observation) and answers with the first rule in RULES whose \"when\" words are all in it (any\n# case); a rule with \"at\": n is used only when n observations have come so far. In a reply, {obs} is that newest\n# text, and {obs1}, {obs2} ... are the observations so far, in order.\nimport json\n\nRULES = []\n\nFALLBACK = {\"final\": \"Sorry, I could not work this out.\"}\ncalls = 0  # how many times ask_llm was called\n\n\ndef _fill(x, latest, seen):\n    if isinstance(x, str):\n        for k, text in enumerate(seen, start=1):\n            x = x.replace(\"{obs\" + str(k) + \"}\", text)\n        return x.replace(\"{obs}\", latest)\n    if isinstance(x, dict):\n        return {k: _fill(v, latest, seen) for k, v in x.items()}\n    return x\n\n\ndef _check(goal, tools, history):\n    if not isinstance(goal, str) or not goal.strip():\n        raise TypeError(\"ask_llm(goal, tools, history): goal is the task, as text\")\n    if not isinstance(tools, list) or not all(isinstance(t, dict) and \"name\" in t and \"description\" in t for t in tools):\n        raise TypeError(\"ask_llm(goal, tools, history): tools is a list of {\\\"name\\\": ..., \\\"description\\\": ...}\")\n    if not isinstance(history, list):\n        raise TypeError(\"ask_llm(goal, tools, history): history is a list (empty at the start)\")\n    for k, item in enumerate(history):\n        if not isinstance(item, dict) or item.get(\"role\") not in (\"assistant\", \"tool\"):\n            raise ValueError(f\"history[{k}]: each item is a dict with role assistant or tool, and content\")\n        if not isinstance(item.get(\"content\"), str):\n            raise ValueError(f\"history[{k}]: content must be text (use str() on a tool's result)\")\n        want = \"assistant\" if k % 2 == 0 else \"tool\"\n        if item[\"role\"] != want:\n            raise ValueError(f\"history[{k}]: should be role {want}: each reply is followed by its observation\")\n    if history and history[-1][\"role\"] != \"tool\":\n        raise ValueError(\"history ends with the model's own reply: add the tool's observation before asking again\")\n\n\ndef ask_llm(goal, tools, history):\n    \"\"\"The model's next reply, as JSON text: a tool call or a final answer.\"\"\"\n    global calls\n    _check(goal, tools, history)\n    calls += 1\n    seen = [item[\"content\"] for item in history if item[\"role\"] == \"tool\"]\n    latest = seen[-1] if seen else goal\n    names = [t[\"name\"] for t in tools]\n    for rule in RULES:\n        if \"at\" in rule and rule[\"at\"] != len(seen):\n            continue\n        if all(word.lower() in latest.lower() for word in rule[\"when\"]):\n            reply = rule[\"reply\"]\n            if isinstance(reply, str):\n                return _fill(reply, latest, seen)\n            if \"tool\" in reply and reply[\"tool\"] not in names and not rule.get(\"any\"):\n                reply = {\"final\": \"I have no tool for that.\"}\n            return json.dumps(_fill(reply, latest, seen))\n    return json.dumps(FALLBACK)\n",
+      "tools.py": "# tools.py: the practice tools of the Agentic AI course, with made-up data of Tungabhadra Degree College (a made-up college).\n# No network. Each tool is a plain Python function that gives back text. When a tool cannot do its job, it raises an\n# error (ValueError) whose message says why.\n# TOOLS is what the LLM is shown: each tool's name and description. FUNCTIONS maps each name to its function, so a\n# program can run the tool the LLM asked for: FUNCTIONS[name](**args).\n\nTIMETABLE = {'monday': ['8:30 Accounts', '10:00 Economics'],\n 'tuesday': ['8:30 Statistics'],\n 'wednesday': ['8:30 Accounts', '11:00 Python'],\n 'thursday': [],\n 'friday': ['9:00 Economics', '10:30 Statistics', '1:00 Python lab'],\n 'saturday': ['9:00 Seminar']}\nFEES = {'BCom': 42000, 'BA': 30000, 'BBA': 56000}\nHOSTEL_FEE = 48000\nNOTICES = ['Unit tests start on 24 February',\n 'Fee due date is 10 March',\n 'Hostel day on 14 March',\n 'Placement talk by Vistara Soft on 20 February']\nEXAMS = {'accounts': '24 February', 'economics': '26 February', 'statistics': '28 February', 'python': '2 March'}\n\n\ndef get_timetable(day):\n    \"\"\"Classes on one day of the week, with times.\"\"\"\n    key = str(day).strip().lower()\n    if key == \"sunday\":\n        raise ValueError(\"Sunday is a holiday: no classes\")\n    if key not in TIMETABLE:\n        raise ValueError(f\"{day} is not a day of the week\")\n    if not TIMETABLE[key]:\n        return f\"{key.title()}: no classes\"\n    return f\"{key.title()}: \" + \", \".join(TIMETABLE[key])\n\n\ndef fee_calc(course, hostel=False):\n    \"\"\"Total fee for one year of a course, with the hostel fee if hostel is true.\"\"\"\n    for name, fee in FEES.items():\n        if name.lower() == str(course).strip().lower():\n            if hostel:\n                return f\"{name} fee with hostel: Rs {fee + HOSTEL_FEE}\"\n            return f\"{name} fee: Rs {fee}\"\n    raise ValueError(f\"no course called {course}; courses are \" + \", \".join(FEES))\n\n\ndef search_notices(query):\n    \"\"\"College notices that have every word of the query.\"\"\"\n    words = str(query).lower().split()\n    found = [n for n in NOTICES if all(w in n.lower() for w in words)]\n    if not found:\n        return f\"No notices match {query}\"\n    return \"; \".join(found)\n\n\ndef exam_date(subject):\n    \"\"\"The exam date of one subject.\"\"\"\n    key = str(subject).strip().lower()\n    if key not in EXAMS:\n        raise ValueError(f\"no exam found for {subject}\")\n    return f\"{key.title()} exam: {EXAMS[key]}\"\n\n\nTOOLS = [\n    {\"name\": \"get_timetable\", \"description\": \"Classes on one day of the week, with times. Args: day, like Monday.\"},\n    {\"name\": \"fee_calc\", \"description\": \"Total fee for one year of a course. Args: course, like BTech; hostel, true or false.\"},\n    {\"name\": \"search_notices\", \"description\": \"College notices that have every word of the query. Args: query, a few words.\"},\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"get_timetable\": get_timetable, \"fee_calc\": fee_calc, \"search_notices\": search_notices, \"exam_date\": exam_date}\n",
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Accounts exam and BCom fee'\n\nSTEPS = [\n    {'reply': '{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Accounts\"}}', 'observation': 'Accounts exam: 24 February', 'tokens': 266},\n    {'reply': '{\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 8:30 Accounts, 10:00 Economics', 'tokens': 268},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After step 2 both maths and 10 march have been seen. The rest of the recording is skipped and the LLM answers at once."
+    },
+    {
+     "test": 1,
+     "why": "Step 1 already has BTech and hostel: enough after one step."
+    },
+    {
+     "test": 2,
+     "why": "The recording reaches its own final answer at step 3 (the needed words never all appear in an observation)."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the observations so far in one lower-case text; a needed word is there if w in text.",
+    "approach": "Build history from the recording as you go, so it is ready (reply, observation, reply, observation) when you ask the LLM.",
+    "outline": "needed = [w.strip().lower() ...]; for k, step: final? Answer, break. print; append both; seen.append(obs.lower()); if all(...): Enough; ask_llm; Answer; break. else: not enough facts."
+   },
+   "tutorial": {
+    "steps": [
+     "needed = [w.strip().lower() for w in input().split(\",\")]; history = [], seen = [].",
+     "In the loop: a final answer in the recording prints Answer: and breaks.",
+     "Else print the Step and Observation lines and add the reply and observation to history.",
+     "seen.append(obs.lower()); if all(w in \" \".join(seen) for w in needed): print Enough after step k.",
+     "Then print(\"Answer:\", json.loads(ask_llm(GOAL, TOOLS, history))[\"final\"]) and break. for ... else: Stopped: not enough facts."
+    ],
+    "why": "The best stop is a goal check: the agent stops because the job is done, not because a limit ran out. It saves calls and returns the answer sooner. Research agents (3.2) stop this way when they have enough sources."
+   },
+   "solution": {
+    "python": "import json\nfrom llm import ask_llm\nfrom tools import TOOLS\nfrom recording import GOAL, STEPS\n\nneeded = [w.strip().lower() for w in input().split(\",\")]\nhistory = []\nseen = []\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n    history.append({\"role\": \"assistant\", \"content\": step[\"reply\"]})\n    history.append({\"role\": \"tool\", \"content\": step[\"observation\"]})\n    seen.append(step[\"observation\"].lower())\n    text = \" \".join(seen)\n    if all(w in text for w in needed):\n        print(f\"Enough after step {k}\")\n        print(\"Answer:\", json.loads(ask_llm(GOAL, TOOLS, history))[\"final\"])\n        break\nelse:\n    print(\"Stopped: not enough facts\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom llm import ask_llm\nfrom tools import TOOLS\nfrom recording import GOAL, STEPS\n\nneeded = [w.strip().lower() for w in input().split(\",\")]\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n    print(f\"Step {k}: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observation:\", step[\"observation\"])\n"
+   },
+   "mistake": {
+    "text": "Checking only the newest observation for the needed words.",
+    "why": "The facts often come from different steps: maths from the timetable, 10 march from the exam list. Check all the observations so far."
+   }
+  },
+  {
+   "id": "ag-2-3-q11",
+   "display": "Assignment 2.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Exam-week agent check: every stop rule",
+   "prompt": "Check a recorded exam-week agent against every stop rule of this lesson, with its ReAct trace (2.1). The input is one line: n, b and K (step limit, token budget, no-progress limit). Replay recording.py's STEPS, numbered from 1. For each step, in this order:\n1. k more than n: Stopped: no answer after n steps (the step is not counted);\n2. count the step, add its tokens; json.loads the reply; if it has a thought, print Thought: and it;\n3. a final answer: Answer: and its text;\n4. total more than b: Stopped: budget used up (TOTAL of b tokens);\n5. the same call as the one just before (name and sorted args): Stopped: the agent repeated NAME;\n6. else print Act: name json.dumps(args) and Observe: and the observation; then the no-progress rule of No progress (Error: or seen before, K in a row): Stopped: no progress in K steps.\nEach of 1, 3, 4, 5, 6 that fires ends the replay. Print its line (or Stopped: the recording ended), then Steps: S, tokens: T.",
+   "files": {
+    "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"First Monday\\'s classes.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'tokens': 351},\n    {'reply': '{\"thought\": \"Maths is first. Now its exam.\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 10 March', 'tokens': 320},\n    {'reply': '{\"thought\": \"I have both facts.\", \"final\": \"Your first Monday class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Maths exam: 10 March.\"}', 'observation': None, 'tokens': 390},\n]\n"
+   },
+   "tests": [
+    {
+     "in": "5 3000 2",
+     "out": "Thought: First Monday's classes.\nAct: get_timetable {\"day\": \"Monday\"}\nObserve: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\nThought: Maths is first. Now its exam.\nAct: exam_date {\"subject\": \"Maths\"}\nObserve: Maths exam: 10 March\nThought: I have both facts.\nAnswer: Your first Monday class: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Maths exam: 10 March.\nSteps: 3, tokens: 1061"
+    },
+    {
+     "in": "5 3000 2",
+     "out": "Thought: Search the exam notice.\nAct: search_notices {\"query\": \"exam\"}\nObserve: Mid exams start on 10 March\nThought: Search again to be sure.\nStopped: the agent repeated search_notices\nSteps: 2, tokens: 654",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Find the exam notice'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"Search the exam notice.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 327},\n    {'reply': '{\"thought\": \"Search again to be sure.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 327},\n    {'reply': '{\"thought\": \"Once more.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}', 'observation': 'Mid exams start on 10 March', 'tokens': 307},\n]\n"
+     }
+    },
+    {
+     "in": "6 5000 3",
+     "out": "Thought: Try Sunday.\nAct: get_timetable {\"day\": \"Sunday\"}\nObserve: Error: Sunday is a holiday: no classes\nThought: Maybe lower case works.\nAct: get_timetable {\"day\": \"sunday\"}\nObserve: Error: Sunday is a holiday: no classes\nThought: Try SUNDAY.\nAct: get_timetable {\"day\": \"SUNDAY\"}\nObserve: Error: Sunday is a holiday: no classes\nStopped: no progress in 3 steps\nSteps: 3, tokens: 974",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Kaveri College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Classes on Sunday?'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"Try Sunday.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 318},\n    {'reply': '{\"thought\": \"Maybe lower case works.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 338},\n    {'reply': '{\"thought\": \"Try SUNDAY.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"SUNDAY\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 318},\n    {'reply': '{\"final\": \"No classes on Sunday.\"}', 'observation': None, 'tokens': 200},\n]\n"
+     }
+    },
+    {
+     "in": "10 4000 2",
+     "out": "Thought: Hostel notices.\nAct: search_notices {\"query\": \"hostel\"}\nObserve: Hostel water supply off on 18 February\nThought: Hostel day notices.\nAct: search_notices {\"query\": \"hostel day\"}\nObserve: No notices match hostel day\nThought: Hostel again.\nAct: search_notices {\"query\": \"hostel\"}\nObserve: Hostel water supply off on 18 February\nThought: And hostel day again.\nAct: search_notices {\"query\": \"hostel day\"}\nObserve: No notices match hostel day\nStopped: no progress in 2 steps\nSteps: 4, tokens: 1300",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"Hostel notices.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 328},\n    {'reply': '{\"thought\": \"Hostel day notices.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 327},\n    {'reply': '{\"thought\": \"Hostel again.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel water supply off on 18 February', 'tokens': 318},\n    {'reply': '{\"thought\": \"And hostel day again.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'No notices match hostel day', 'tokens': 327},\n    {'reply': '{\"final\": \"See the hostel notices.\"}', 'observation': None, 'tokens': 210},\n]\n"
+     }
+    },
+    {
+     "in": "2 3000 2",
+     "out": "Thought: First Monday's classes.\nAct: get_timetable {\"day\": \"Monday\"}\nObserve: Monday: 10:00 Data structures, 12:00 English\nThought: Maths is first. Now its exam.\nAct: exam_date {\"subject\": \"Maths\"}\nObserve: Maths exam: 3 April\nStopped: no answer after 2 steps\nSteps: 2, tokens: 663",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Godavari Institute (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'When is the exam of my first Monday class?'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"First Monday\\'s classes.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}', 'observation': 'Monday: 10:00 Data structures, 12:00 English', 'tokens': 344},\n    {'reply': '{\"thought\": \"Maths is first. Now its exam.\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}', 'observation': 'Maths exam: 3 April', 'tokens': 319},\n    {'reply': '{\"thought\": \"I have both facts.\", \"final\": \"Your first Monday class: Monday: 10:00 Data structures, 12:00 English. Maths exam: 3 April.\"}', 'observation': None, 'tokens': 370},\n]\n"
+     }
+    },
+    {
+     "in": "9 600 3",
+     "out": "Thought: Hostel notices.\nAct: search_notices {\"query\": \"hostel\"}\nObserve: Hostel day on 14 March\nThought: Hostel day notices.\nStopped: budget used up (634 of 600 tokens)\nSteps: 2, tokens: 634",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Hostel notices'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"Hostel notices.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 312},\n    {'reply': '{\"thought\": \"Hostel day notices.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 322},\n    {'reply': '{\"thought\": \"Hostel again.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 302},\n    {'reply': '{\"thought\": \"And hostel day again.\", \"tool\": \"search_notices\", \"args\": {\"query\": \"hostel day\"}}', 'observation': 'Hostel day on 14 March', 'tokens': 322},\n    {'reply': '{\"final\": \"See the hostel notices.\"}', 'observation': None, 'tokens': 210},\n]\n"
+     }
+    },
+    {
+     "in": "9 9000 4",
+     "out": "Thought: Try Sunday.\nAct: get_timetable {\"day\": \"Sunday\"}\nObserve: Error: Sunday is a holiday: no classes\nThought: Maybe lower case works.\nAct: get_timetable {\"day\": \"sunday\"}\nObserve: Error: Sunday is a holiday: no classes\nThought: Try SUNDAY.\nAct: get_timetable {\"day\": \"SUNDAY\"}\nObserve: Error: Sunday is a holiday: no classes\nAnswer: No classes on Sunday.\nSteps: 4, tokens: 1174",
+     "files": {
+      "recording.py": "# recording.py: a recording of one run of a campus helper agent at Tungabhadra Degree College (made-up data), saved step by step.\n# The agent that made it had NO stop rules: it kept asking the LLM until something outside stopped it.\n# GOAL is the task. STEPS are its steps in order. Each step is one call to the LLM:\n#   reply        the LLM's reply, JSON text, as ask_llm gives it: a tool call or a final answer\n#   observation  what the tool gave back (or \"Error: ...\"); None after a final answer\n#   tokens       how many tokens that LLM call used (tokens cost money)\n# Replaying a recording lets you test stop rules without calling any LLM.\n\nGOAL = 'Classes on Sunday?'\n\nSTEPS = [\n    {'reply': '{\"thought\": \"Try Sunday.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 318},\n    {'reply': '{\"thought\": \"Maybe lower case works.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"sunday\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 338},\n    {'reply': '{\"thought\": \"Try SUNDAY.\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"SUNDAY\"}}', 'observation': 'Error: Sunday is a holiday: no classes', 'tokens': 318},\n    {'reply': '{\"final\": \"No classes on Sunday.\"}', 'observation': None, 'tokens': 200},\n]\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Thought, act, observe twice, then the answer: no rule fires."
+    },
+    {
+     "test": 1,
+     "why": "Step 2 repeats step 1's search exactly. Its thought is printed, but nothing runs."
+    },
+    {
+     "test": 2,
+     "why": "Three Sunday spellings, three errors in a row: the no-progress rule stops it before the answer."
+    }
+   ],
+   "hints": {
+    "idea": "Keep one end text, set by whichever rule fires, and print it after the loop with the summary.",
+    "approach": "Follow the order in the task exactly: limit, count, thought, final, budget, repeat, act and observe, no progress.",
+    "outline": "n, b, K = map(int, input().split()); end = recording ended; for k, step: each rule sets end and breaks; print Act and Observe; no-progress count. print(end); Steps and tokens."
+   },
+   "tutorial": {
+    "steps": [
+     "n, b, K = map(int, input().split()); total = calls = stuck = 0; last = None; seen = set(); end = \"Stopped: the recording ended\".",
+     "In the loop: the limit check first, then count the step and add its tokens.",
+     "json.loads the reply and print Thought: if there is one; a final answer sets end to the Answer line and breaks.",
+     "The budget and repeat checks set their end lines and break; else last = call and print Act: and Observe:.",
+     "No progress: update stuck and seen; if stuck == K, set its line and break.",
+     "After the loop print end, then Steps: S, tokens: T."
+    ],
+    "why": "This is the full set of stop rules a real agent needs: done, too many steps, too much money, stuck on one call, and stuck learning nothing. In 3.1 you put rules like these inside a live agent loop."
+   },
+   "solution": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn, b, K = map(int, input().split())\ntotal = 0\ncalls = 0\nlast = None\nseen = set()\nstuck = 0\nend = \"Stopped: the recording ended\"\nfor k, step in enumerate(STEPS, start=1):\n    if k > n:\n        end = f\"Stopped: no answer after {n} steps\"\n        break\n    calls += 1\n    total += step[\"tokens\"]\n    action = json.loads(step[\"reply\"])\n    if \"thought\" in action:\n        print(\"Thought:\", action[\"thought\"])\n    if \"final\" in action:\n        end = f\"Answer: {action['final']}\"\n        break\n    if total > b:\n        end = f\"Stopped: budget used up ({total} of {b} tokens)\"\n        break\n    call = (action[\"tool\"], json.dumps(action[\"args\"], sort_keys=True))\n    if call == last:\n        end = f\"Stopped: the agent repeated {action['tool']}\"\n        break\n    last = call\n    obs = step[\"observation\"]\n    print(f\"Act: {action['tool']} {json.dumps(action['args'])}\")\n    print(\"Observe:\", obs)\n    if obs.startswith(\"Error:\") or obs in seen:\n        stuck += 1\n    else:\n        stuck = 0\n    seen.add(obs)\n    if stuck == K:\n        end = f\"Stopped: no progress in {K} steps\"\n        break\nprint(end)\nprint(f\"Steps: {calls}, tokens: {total}\")\n"
+   },
+   "starter": {
+    "python": "import json\nfrom recording import GOAL, STEPS\n\nn, b, K = map(int, input().split())\nfor k, step in enumerate(STEPS, start=1):\n    action = json.loads(step[\"reply\"])\n    if \"final\" in action:\n        print(\"Answer:\", action[\"final\"])\n        break\n"
+   },
+   "mistake": {
+    "text": "Checking the repeat rule before the final answer.",
+    "why": "A final answer is never a repeat. Check for the answer first, so a finished agent is never reported as stuck."
+   }
+  }
+ ]
+}

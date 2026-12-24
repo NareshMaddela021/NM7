@@ -1,0 +1,484 @@
+{
+ "id": "ag-2-1",
+ "course": "ag",
+ "chapter": 2,
+ "n": 1,
+ "title": "ReAct: think, act, observe",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student reads the LLM's thought, runs its action, prints the observation, sends it back, and prints a Thought, Act, Observe trace.",
+ "words": [
+  {
+   "te": "ఆలోచించు, చేయి, గమనించు",
+   "en": "ReAct",
+   "meaning": "A way of working: the LLM writes a thought, takes one action, reads the observation, and thinks again."
+  },
+  {
+   "te": "ఆలోచన",
+   "en": "thought",
+   "meaning": "The LLM's short reason for its next step, sent in the reply as \"thought\". It runs nothing."
+  },
+  {
+   "te": "చర్య",
+   "en": "action",
+   "meaning": "The tool call the LLM asks for: a tool name and its args. Your program runs it."
+  },
+  {
+   "te": "టూల్ ఇచ్చిన ఫలితం",
+   "en": "observation",
+   "meaning": "What a tool gave back, or its error message, as text that goes back to the LLM."
+  },
+  {
+   "te": "ఇప్పటివరకు జరిగిన దాని జాబితా",
+   "en": "history",
+   "meaning": "The LLM's replies and the observations so far, in order, sent with every call."
+  },
+  {
+   "te": "జరిగిన అడుగుల నమోదు",
+   "en": "trace",
+   "meaning": "The printed thoughts, actions and observations of one run, in order, for people to read."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Priya thinks out loud",
+   "text": "Priya wants her Maths exam date. She says to herself: the exam list will have it. Then she opens the list. A ReAct agent works the same way: before each action, the LLM writes a short reason, its thought. Here the program asks the LLM once with the goal and the tool list. Look at the reply: next to the tool call there is a \"thought\" key with the reason.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is my Maths exam?\"",
+    "reply = ask_llm(goal, TOOLS, [])",
+    "print(reply)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "{\"thought\": \"Exam dates are in the exam list, so I need exam_date.\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is my Maths exam?\"",
+        "reply = ask_llm(goal, TOOLS, [])",
+        "print(reply)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"thought\": \"Exam dates are in the exam list, so I need exam_date.\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Think, act, observe",
+   "text": "The program reads the reply and prints the three parts of one ReAct round. Think: the thought, the LLM's reason. Act: the tool call, which your program runs with FUNCTIONS[name](**args). Observe: what the tool gave back. The thought itself runs nothing. It is text for people, so they can see why the agent acted.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is my Maths exam?\"",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "action = json.loads(reply)",
+    "print(\"Thought:\", action[\"thought\"])",
+    "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+    "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "print(\"Observe:\", observation)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Thought: Exam dates are in the exam list, so I need exam_date.",
+    "Act: exam_date {\"subject\": \"Maths\"}",
+    "Observe: Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is my Maths exam?\"",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "action = json.loads(reply)",
+        "print(\"Thought:\", action[\"thought\"])",
+        "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+        "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "print(\"Observe:\", observation)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Thought: Exam dates are in the exam list, so I need exam_date.",
+        "Act: exam_date {\"subject\": \"Maths\"}",
+        "Observe: Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The observation goes back, the LLM thinks again",
+   "text": "The LLM can only think about what it has seen. So the program keeps a history: the LLM's reply (role assistant), then the observation (role tool). It asks again with that history. Now the second thought reads the observation, and the LLM gives a final answer. Thought, action, observation, then a new thought: that is ReAct.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is my Maths exam?\"",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "action = json.loads(reply)",
+    "print(\"Thought:\", action[\"thought\"])",
+    "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+    "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "print(\"Observe:\", observation)",
+    "history.append({\"role\": \"tool\", \"content\": observation})",
+    "action = json.loads(ask_llm(goal, TOOLS, history))",
+    "print(\"Thought:\", action[\"thought\"])",
+    "print(\"Answer:\", action[\"final\"])"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Thought: Exam dates are in the exam list, so I need exam_date.",
+    "Act: exam_date {\"subject\": \"Maths\"}",
+    "Observe: Maths exam: 10 March",
+    "Thought: The tool says 10 March. That answers the question.",
+    "Answer: Your Maths exam is on 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is my Maths exam?\"",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "action = json.loads(reply)",
+        "print(\"Thought:\", action[\"thought\"])",
+        "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+        "observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "print(\"Observe:\", observation)",
+        "history.append({\"role\": \"tool\", \"content\": observation})",
+        "action = json.loads(ask_llm(goal, TOOLS, history))",
+        "print(\"Thought:\", action[\"thought\"])",
+        "print(\"Answer:\", action[\"final\"])"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Thought: Exam dates are in the exam list, so I need exam_date.",
+        "Act: exam_date {\"subject\": \"Maths\"}",
+        "Observe: Maths exam: 10 March",
+        "Thought: The tool says 10 March. That answers the question.",
+        "Answer: Your Maths exam is on 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "The thought says one tool, the action another",
+   "text": "Here the LLM's thought says it needs exam_date, but its action asks for search_notices. Read the code and guess what runs.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the Maths exam?\"",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "print(\"Thought:\", action[\"thought\"])",
+    "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+    "print(\"Observe:\", FUNCTIONS[action[\"tool\"]](**action[\"args\"]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Thought: I need exam_date for the exam date.",
+    "Act: search_notices {\"query\": \"maths exam\"}",
+    "Observe: No notices match maths exam"
+   ],
+   "guess": {
+    "question": "The thought names exam_date. The action asks for search_notices. Which tool runs?",
+    "options": [
+     "exam_date, because the thought names it",
+     "search_notices: the program runs the action",
+     "Both tools, one after the other"
+    ],
+    "answer": 1,
+    "explain": "The program only runs action[\"tool\"]. A thought is words, not a command. When the two disagree, the printed trace shows it, and that is a clue that the agent is confused."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the Maths exam?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "print(\"Thought:\", action[\"thought\"])",
+        "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+        "print(\"Observe:\", FUNCTIONS[action[\"tool\"]](**action[\"args\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the Maths exam?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "print(\"Thought:\", action[\"thought\"])",
+        "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+        "print(\"Observe:\", FUNCTIONS[action[\"tool\"]](**action[\"args\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Thought: I need exam_date for the exam date.",
+        "Act: search_notices {\"query\": \"maths exam\"}",
+        "Observe: No notices match maths exam"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: expecting a thought every time",
+   "text": "Ravi's program prints action[\"thought\"]. But an LLM does not always write a thought, and this reply has none. Python stops with KeyError at that line. The fix: action.get(\"thought\", \"(none)\") gives the thought, or (none) when it is missing. Never let a missing thought crash the agent.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"Do I have classes on Sunday?\"",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "print(\"Thought:\", action[\"thought\"])",
+    "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Line 7: KeyError: 'thought'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"Do I have classes on Sunday?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "print(\"Thought:\", action[\"thought\"])",
+        "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 7: KeyError: 'thought'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "ReAct: think, act, observe",
+   "text": "This is ReAct, short for reasoning and acting. The LLM writes a thought, takes one action, reads the observation, then thinks again. A tool error is an observation too: here the second thought reads the Sunday error and explains it. The printed lines are the trace of the run. In 2.2 the LLM plans many steps at once, and in 2.3 you decide when an agent must stop.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = input()",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "action = json.loads(reply)",
+    "print(\"Thought:\", action.get(\"thought\", \"(none)\"))",
+    "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+    "try:",
+    "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "except Exception as e:",
+    "    observation = f\"Error: {e}\"",
+    "print(\"Observe:\", observation)",
+    "history.append({\"role\": \"tool\", \"content\": observation})",
+    "action = json.loads(ask_llm(goal, TOOLS, history))",
+    "print(\"Thought:\", action.get(\"thought\", \"(none)\"))",
+    "print(\"Answer:\", action[\"final\"])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Thought: Classes are in the timetable, so I check Sunday.",
+    "Act: get_timetable {\"day\": \"Sunday\"}",
+    "Observe: Error: Sunday is a holiday: no classes",
+    "Thought: The tool says Sunday is a holiday, so there are no classes.",
+    "Answer: No classes on Sunday: it is a holiday. Enjoy the day!"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = input()",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "action = json.loads(reply)",
+        "print(\"Thought:\", action.get(\"thought\", \"(none)\"))",
+        "print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))",
+        "try:",
+        "    observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "except Exception as e:",
+        "    observation = f\"Error: {e}\"",
+        "print(\"Observe:\", observation)",
+        "history.append({\"role\": \"tool\", \"content\": observation})",
+        "action = json.loads(ask_llm(goal, TOOLS, history))",
+        "print(\"Thought:\", action.get(\"thought\", \"(none)\"))",
+        "print(\"Answer:\", action[\"final\"])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Thought: Classes are in the timetable, so I check Sunday.",
+        "Act: get_timetable {\"day\": \"Sunday\"}",
+        "Observe: Error: Sunday is a holiday: no classes",
+        "Thought: The tool says Sunday is a holiday, so there are no classes.",
+        "Answer: No classes on Sunday: it is a holiday. Enjoy the day!"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A ReAct reply can carry a thought: the LLM's reason for its next action.",
+  "The thought runs nothing. Your program runs only the action: FUNCTIONS[name](**args).",
+  "The observation, or Error: and the message, goes back in history so the next thought can use it.",
+  "Read thoughts with action.get(\"thought\", \"(none)\"): some replies have none.",
+  "Print Thought, Act and Observe lines: the trace shows why an agent did what it did."
+ ],
+ "recap": [
+  "Think, act, observe, then think again with the new observation.",
+  "History order: the reply (role assistant), then its observation (role tool).",
+  "When the thought and the action disagree, the action is what runs."
+ ]
+}

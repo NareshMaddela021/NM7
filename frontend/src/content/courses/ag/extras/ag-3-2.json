@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "web_search(query) gives results as text (or No results for ...); fetch_page(page) gives one whole page.",
+   "Read pages before you answer: snippets are hints, not facts.",
+   "Keep sources in your program, from fetch_page calls that worked, once each, in order.",
+   "Handle no results: let the LLM try other words, then stop after a few empty searches.",
+   "Long pages cost time and money: send the LLM a cut page, and set a page budget."
+  ],
+  "syntax": [
+   {
+    "code": "results = search(\"BTech fee\")   # a list of {\"page\", \"title\", \"snippet\"}\nif not results:\n    ...  # no results: an empty list, not None\ntop = results[0][\"page\"]",
+    "note": "search gives a plain list; check for an empty list before taking the first result."
+   },
+   {
+    "code": "try:\n    observation = FUNCTIONS[name](**args)\n    if name == \"fetch_page\" and args[\"page\"] not in sources:\n        sources.append(args[\"page\"])\nexcept Exception as e:\n    observation = f\"Error: {e}\"",
+    "note": "A page becomes a source only after fetch_page worked, and only once."
+   },
+   {
+    "code": "words = \"Kaveri College fees 2025: The BTech fee is Rs 85000 a year.\".split()\nshort = \" \".join(words[:6]) + \" ...\"",
+    "note": "Cut by words, not letters, so a number like Rs 85000 is never cut in half."
+   },
+   {
+    "code": "# A real search tool, read only (not run here): the key comes from the environment, never from the code\nimport os\nimport requests\n\ndef web_search(query):\n    r = requests.get(SEARCH_URL, params={\"q\": query, \"count\": 3},\n                     headers={\"Authorization\": \"Bearer \" + os.environ[\"SEARCH_API_KEY\"]}, timeout=10)\n    r.raise_for_status()\n    items = r.json()[\"results\"]\n    if not items:\n        return f\"No results for {query}\"\n    return \" | \".join(f\"{i['url']}: {i['title']} - {i['snippet']}\" for i in items)",
+    "note": "A real search API works the same way: query in, a few results out, as text for the LLM. Add a timeout, and turn no results into a clear observation."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Printing the LLM's own list of sources.",
+    "fix": "Cite only pages your program fetched without an error."
+   },
+   {
+    "mistake": "Answering from search snippets alone.",
+    "fix": "Fetch the page and read it; the snippet is only the first sentence."
+   },
+   {
+    "mistake": "Searching again and again when nothing is found.",
+    "fix": "Count searches with no results in a row and stop after 2 or 3."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is the difference between web_search and fetch_page?",
+   "options": [
+    "web_search finds pages and gives short hints; fetch_page gives one whole page",
+    "They are the same tool with two names",
+    "fetch_page searches the web; web_search reads one page"
+   ],
+   "answer": 0,
+   "explain": "Search to find which pages exist, then fetch to read the one that looks right."
+  },
+  {
+   "q": "The LLM's final reply says its sources are kaveri-fees and godavari-fees, but the agent only fetched kaveri-fees. What should the program cite?",
+   "options": [
+    "Both, because the LLM said so",
+    "None, because the LLM may be wrong",
+    "Only kaveri-fees, the page it really read",
+    "godavari-fees, because it was named last"
+   ],
+   "answer": 2,
+   "explain": "The program saw every tool call, so it knows which pages were read. Cite only those."
+  },
+  {
+   "q": "A search gives No results for canteen menu. What is the best next move?",
+   "options": [
+    "Crash with an error",
+    "Make up a menu",
+    "Stop the agent at once",
+    "Let the LLM try other words, and stop after a few empty searches"
+   ],
+   "answer": 3,
+   "explain": "No results is an observation. Other words may work; if they also find nothing, the honest answer is that it could not be found."
+  },
+  {
+   "q": "The college fee page says Rs 85000 and a student's 2023 blog says Rs 80000. Which should the agent trust for this year's fee?",
+   "options": [
+    "The blog, because it is a real student",
+    "The college's own fee page for 2025",
+    "The bigger number, to be safe"
+   ],
+   "answer": 1,
+   "explain": "Prefer the official, newer source. Good agents also say when sources disagree."
+  },
+  {
+   "q": "Why do research agents often cut a page to its first few hundred words before sending it to the LLM?",
+   "options": [
+    "Pages are not allowed to be long",
+    "The LLM can only read one sentence",
+    "Every word sent costs time and money, and the context has a limit"
+   ],
+   "answer": 2,
+   "explain": "Long pages make each call slower and dearer and can overflow the context. Cut by words, and say that the page was cut."
+  }
+ ]
+}

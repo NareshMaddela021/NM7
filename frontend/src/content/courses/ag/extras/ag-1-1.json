@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Tool = a Python function; tool list = [{\"name\", \"description\"}, ...], what the LLM sees.",
+   "Reply shapes: {\"tool\": name, \"args\": {...}} or {\"final\": text}, as JSON text.",
+   "json.loads(reply) gives a dict; check \"final\" in it first.",
+   "FUNCTIONS[name](**args) runs the tool with each argument passed by name.",
+   "Only the tools in the list you send can be asked for."
+  ],
+  "syntax": [
+   {
+    "code": "TOOLS = [\n    {\"name\": \"exam_date\", \"description\": \"The exam date of one subject. Args: subject, like Maths.\"},\n]\nFUNCTIONS = {\"exam_date\": exam_date}",
+    "note": "The list the LLM is shown, and the dict your program runs from. The same name links the two."
+   },
+   {
+    "code": "action = json.loads('{\"tool\": \"fee_calc\", \"args\": {\"course\": \"BTech\", \"hostel\": true}}')\naction[\"args\"][\"hostel\"]   # True: JSON true is Python True",
+    "note": "The reply is text until json.loads turns it into a dict."
+   },
+   {
+    "code": "FUNCTIONS[\"exam_date\"](**{\"subject\": \"Maths\"})\n# is the same as\nexam_date(subject=\"Maths\")",
+    "note": "** unpacks a dict into arguments by name. Without it, the whole dict is one argument."
+   },
+   {
+    "code": "# The same tool as a real function-calling API wants it (GenAI engineering), read only (not run here)\ntools = [{\"type\": \"function\", \"function\": {\n    \"name\": \"fee_calc\",\n    \"description\": \"Total fee for one year of a course.\",\n    \"parameters\": {\"type\": \"object\",\n                   \"properties\": {\"course\": {\"type\": \"string\"}, \"hostel\": {\"type\": \"boolean\"}},\n                   \"required\": [\"course\"]}}}]",
+    "note": "Real APIs want a JSON schema for the args, but the idea is the same: a name, a description and the arguments."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading reply[\"tool\"] on the reply text.",
+    "fix": "action = json.loads(reply), then action[\"tool\"]."
+   },
+   {
+    "mistake": "FUNCTIONS[name](args) without the two stars.",
+    "fix": "FUNCTIONS[name](**args) passes each argument by name."
+   },
+   {
+    "mistake": "Writing a new tool but not adding it to the list sent to the LLM.",
+    "fix": "Add {\"name\", \"description\"} to the list and the function to FUNCTIONS."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does the LLM see of a tool?",
+   "options": [
+    "Its Python code",
+    "Its name and description from the tool list",
+    "Nothing: it guesses the tools"
+   ],
+   "answer": 1,
+   "explain": "The LLM never sees or runs the code. It picks tools only from the names and descriptions you send."
+  },
+  {
+   "q": "The reply is {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}. Who runs exam_date?",
+   "options": [
+    "Your program, with FUNCTIONS[\"exam_date\"](**args)",
+    "The LLM, before it replies",
+    "Nobody: the reply is the answer"
+   ],
+   "answer": 0,
+   "explain": "The reply is only a request. Your program looks the function up by name and runs it."
+  },
+  {
+   "q": "fee_calc is not in the list you send. The goal asks for a fee. What can the LLM do?",
+   "options": [
+    "Call fee_calc anyway",
+    "Run fee_calc on its own",
+    "Only use the tools in the list, or give a final answer",
+    "Add fee_calc to the list"
+   ],
+   "answer": 2,
+   "explain": "The tool list is the LLM's whole menu. A tool left out cannot be asked for."
+  },
+  {
+   "q": "Which line runs the tool with the args {\"course\": \"BTech\", \"hostel\": true}?",
+   "options": [
+    "FUNCTIONS[name](args)",
+    "FUNCTIONS(name, args)",
+    "FUNCTIONS[name](\"args\")",
+    "FUNCTIONS[name](**args)"
+   ],
+   "answer": 3,
+   "explain": "** passes each key of the dict as an argument by name: fee_calc(course=\"BTech\", hostel=True)."
+  },
+  {
+   "q": "Why does a program call json.loads on the LLM's reply?",
+   "options": [
+    "The reply is JSON text, and json.loads turns it into a dict",
+    "To make the reply shorter",
+    "To send it back to the LLM"
+   ],
+   "answer": 0,
+   "explain": "An LLM only writes text. json.loads reads that text as a dict so the program can find tool, args or final."
+  }
+ ]
+}
