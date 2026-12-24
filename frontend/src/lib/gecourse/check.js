@@ -12,9 +12,12 @@
 // libraries (LangChain, Streamlit, transformers, FastAPI, pydantic ...) are never imported in practice: only the
 // Python standard library and the problem's own stub modules.
 // The Agentic AI course (lib/agcourse/check.js) keeps the same rules: courseFileProblems and stepsProblems take its
-// course id and order as a third argument ({ id, lessonEntry }; this course's by default).
+// course id and order as a third argument ({ id, lessonEntry }; this course's by default). The Data analysis course
+// (lib/dacourse/check.js) too, with one more key: "packages": ["pandas"] (loaded before the program runs,
+// lib/coding/engine-coding.js), so its programs may import pandas.
 import { lessonEntry } from './order';
 import { framesOf } from './frames';
+import { RUN_PACKAGES } from '../coding/harnessStdio';
 
 const GE = { id: 'ge', lessonEntry };
 
@@ -78,7 +81,7 @@ export function programProblems(q, ctx) {
   const bad = [];
   const at = (m) => bad.push(`${q?.id || '?'}: ${m}`);
   if (!q || typeof q !== 'object') return ['not an object'];
-  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'ai', 'files', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
+  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'ai', 'files', 'packages', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
   for (const k of Object.keys(q)) if (!known.includes(k)) at(`unknown key ${k}`);
   if (q.kind !== ctx.kind) at(`kind must be ${ctx.kind}`);
   if (ctx.kind === 'practice' && q.level !== LEVELS[ctx.k - 1]) at(`level: problem ${ctx.k} is ${LEVELS[ctx.k - 1]}`);
@@ -89,6 +92,8 @@ export function programProblems(q, ctx) {
   if (NO_LINKS.test(JSON.stringify(q))) at('no links');
   if (q.ai !== undefined && !okAi(q.ai)) at('ai: [{ when: ["word", ...], say: "the canned reply" }]');
   if (q.files !== undefined && !okFiles(q.files)) at('files: { "name.py": "the stub module", "notes.txt": "..." }');
+  const pkgs = Array.isArray(q.packages) ? q.packages : [];
+  if (q.packages !== undefined && !(pkgs.length > 0 && pkgs.every((x) => RUN_PACKAGES.includes(x)) && new Set(pkgs).size === pkgs.length)) at(`packages: some of ${RUN_PACKAGES.join(', ')}`);
   const tests = Array.isArray(q.tests) ? q.tests : [];
   if (tests.length < 5 || !tests.every((t) => typeof t?.in === 'string' && typeof t?.out === 'string')) at('tests: at least 5 { in, out } (3 examples and hidden ones)');
   for (const [k, t] of tests.entries()) {
@@ -113,7 +118,7 @@ export function programProblems(q, ctx) {
   const stubs = [q.files, ...tests.map((t) => t?.files)].flatMap((f) => Object.entries(f || {})).filter(([n]) => n.endsWith('.py'));
   for (const [where, code] of [['solution', q.solution?.python], ['starter', q.starter?.python], ...stubs]) {
     if (typeof code !== 'string') continue;
-    const odd = importsOf(code).filter((m) => !STDLIB.has(m) && !mods.has(m));
+    const odd = importsOf(code).filter((m) => !STDLIB.has(m) && !mods.has(m) && !pkgs.includes(m));
     if (odd.length) at(`${where}: imports ${odd.join(', ')}; only the standard library and the problem's stub files (no LangChain, Streamlit, transformers, FastAPI or other installs)`);
   }
   return bad;
