@@ -57,6 +57,6 @@ describe('ready resume page title', () => {
   });
   it('the address is served by the app on Vercel (status 200, not a missing file)', () => {
     const v = JSON.parse(readFileSync(`${process.cwd()}/vercel.json`, 'utf8'));
-    expect(v.rewrites).toContainEqual({ source: '/ready-resumes/:id', destination: '/index.html' });
+    expect(v.rewrites).toContainEqual({ source: '/ready-resumes/:id', destination: '/app-shell.html' });
   });
 });

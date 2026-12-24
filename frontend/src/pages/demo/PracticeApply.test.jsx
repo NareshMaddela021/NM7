@@ -59,7 +59,7 @@ describe('practice apply pages', () => {
     expect(src('./PracticeApply.jsx')).toMatch(/usePageMeta\(\{[^\n]*noindex: true \}\)/);
     const rule = vercel.headers.find((h) => h.source === '/demo/(.*)');
     expect(rule.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
-    expect(vercel.rewrites).toContainEqual({ source: '/demo/apply/:slug', destination: '/index.html' });
+    expect(vercel.rewrites).toContainEqual({ source: '/demo/apply/:slug', destination: '/app-shell.html' });
     expect(STATIC_PAGES.map(([p]) => p).some((p) => p.startsWith('/demo'))).toBe(false);
     const app = src('../../App.jsx');
     expect(app).toContain("const PracticeApply = lazy(() => import('./pages/demo/PracticeApply'))");

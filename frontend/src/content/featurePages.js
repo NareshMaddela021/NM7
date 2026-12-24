@@ -94,6 +94,7 @@ export const PAGES = {
       ['Is Nm7 free?', 'Yes, to start. Building a resume, the ATS scan, the job board and applying for jobs are free. Some extras are paid once, with a GST invoice. See nm7.si/pricing.'],
       ['Who runs Nm7?', `${COMPANY_SENTENCE} The founder and CEO is ${COMPANY.grievance.name}.`],
       ['Does Nm7 apply to jobs without asking me?', 'Not by default. Approve before apply is the default: Auto Apply prepares each application and waits for your approval. Nm7 never signs in to other websites and never presses Submit on a company’s form.'],
+      ['Is Nm7 the same as other companies called NM7?', 'No. Nm7 (nm7.si) is the hiring and career platform for India run by AsuraaX AI Private Limited in Bengaluru. It is not connected to other businesses that use the name NM7 in other countries.'],
       ['Is Nm7 only for freshers?', 'No. The job board has internships, fresher jobs and experienced roles. The experience range on this page is read from the open jobs right now.'],
       ['How does Nm7 handle my data?', 'Under India’s DPDP Act: you agree to each use of your data, can withdraw that consent, and can download or delete your data from Settings.'],
     ],
