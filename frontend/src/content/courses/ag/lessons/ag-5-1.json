@@ -1,0 +1,512 @@
+{
+ "id": "ag-5-1",
+ "course": "ag",
+ "chapter": 5,
+ "n": 1,
+ "title": "Graphs, nodes and edges",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a graph of nodes and edges over a state dict, compiles it, runs it with invoke and stream, and reads its errors.",
+ "words": [
+  {
+   "te": "పనుల పటం",
+   "en": "graph",
+   "meaning": "Steps (nodes) joined by edges that say which step runs next."
+  },
+  {
+   "te": "ఒక పని చేసే మెట్టు",
+   "en": "node",
+   "meaning": "A function that gets the state and returns a dict of the keys it changes."
+  },
+  {
+   "te": "తర్వాతి మెట్టుకు దారి",
+   "en": "edge",
+   "meaning": "add_edge(a, b): after node a, run node b."
+  },
+  {
+   "te": "అందరూ పంచుకునే స్థితి",
+   "en": "state",
+   "meaning": "One dict that moves from node to node; each node's update is merged into it."
+  },
+  {
+   "te": "మొదలు, ముగింపు",
+   "en": "START and END",
+   "meaning": "The special names where every run begins and stops."
+  },
+  {
+   "te": "సరిచూసి సిద్ధం చేయడం",
+   "en": "compile",
+   "meaning": "Check the graph (every node has a way out, no unknown names) and make a runnable app."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Desks in a row",
+   "text": "Ravi pays his fee: the token desk, then the fee counter, then the receipt desk. Each desk does one job and passes his file on, and the path is drawn on the wall. A LangGraph app is built the same way. Each desk is a node: a plain function that gets the state (a dict) and returns a dict of what it adds. Edges are the path: START to timetable, timetable to END. compile() checks the path, and invoke() runs it and gives the final state. minigraph.py is our practice LangGraph with the same names.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable, exam_date",
+    "",
+    "def timetable(state):",
+    "    return {\"classes\": get_timetable(state[\"day\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", END)",
+    "app = graph.compile()",
+    "print(app.invoke({\"day\": \"Monday\"}))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "{'day': 'Monday', 'classes': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    return {\"classes\": get_timetable(state[\"day\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", END)",
+        "app = graph.compile()",
+        "print(app.invoke({\"day\": \"Monday\"}))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'day': 'Monday', 'classes': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A second node reads the first one's work",
+   "text": "Add a second node, exam, and an edge from timetable to exam. The nodes never call each other. timetable returns {\"classes\": ...}; minigraph adds it to the state; then exam gets the state and returns {\"date\": ...}. The final state has every key: the two we gave and the two the nodes added. The edges, not the order of add_node, decide what runs first.",
+   "program": true,
+   "prompt": [
+    "# timetable as before",
+    "",
+    "def exam(state):",
+    "    return {\"date\": exam_date(state[\"subject\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_node(\"exam\", exam)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", \"exam\")",
+    "graph.add_edge(\"exam\", END)",
+    "app = graph.compile()",
+    "final = app.invoke({\"day\": \"Monday\", \"subject\": \"Maths\"})",
+    "print(final)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "{'day': 'Monday', 'subject': 'Maths', 'classes': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'date': 'Maths exam: 10 March'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# timetable as before",
+        "",
+        "def exam(state):",
+        "    return {\"date\": exam_date(state[\"subject\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_node(\"exam\", exam)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", \"exam\")",
+        "graph.add_edge(\"exam\", END)",
+        "app = graph.compile()",
+        "final = app.invoke({\"day\": \"Monday\", \"subject\": \"Maths\"})",
+        "print(final)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'day': 'Monday', 'subject': 'Maths', 'classes': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab', 'date': 'Maths exam: 10 March'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Watch each node with stream",
+   "text": "invoke gives only the end. stream runs the same graph and gives one update after each node: a dict with the node's name and what it returned. Now you can see the order the nodes ran and exactly what each one did. When a graph gives a wrong answer, this is the first thing to print.",
+   "program": true,
+   "prompt": [
+    "# timetable, exam and the graph as before",
+    "app = graph.compile()",
+    "for update in app.stream({\"day\": \"Monday\", \"subject\": \"Maths\"}):",
+    "    print(update)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "{'timetable': {'classes': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab'}}",
+    "{'exam': {'date': 'Maths exam: 10 March'}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# timetable, exam and the graph as before",
+        "app = graph.compile()",
+        "for update in app.stream({\"day\": \"Monday\", \"subject\": \"Maths\"}):",
+        "    print(update)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'timetable': {'classes': 'Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab'}}",
+        "{'exam': {'date': 'Maths exam: 10 March'}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "An edge that goes back",
+   "text": "Kiran makes one change: the edge out of exam goes back to timetable instead of to END. compile() allows it, because loops are useful (5.2 gives them a way out). The run is given a recursion limit of 4: at most 4 node runs. Read the code and guess what happens.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable, exam_date",
+    "",
+    "def timetable(state):",
+    "    return {\"classes\": get_timetable(state[\"day\"])}",
+    "",
+    "def exam(state):",
+    "    return {\"date\": exam_date(state[\"subject\"])}",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_node(\"exam\", exam)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", \"exam\")",
+    "graph.add_edge(\"exam\", \"timetable\")",
+    "app = graph.compile()",
+    "state = {\"day\": \"Monday\", \"subject\": \"Maths\"}",
+    "for update in app.stream(state, {\"recursion_limit\": 4}):",
+    "    print(list(update))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "['timetable']",
+    "['exam']",
+    "['timetable']",
+    "['exam']",
+    "Line 18: minigraph.GraphRecursionError: Recursion limit of 4 reached without hitting END: is there a loop with no way out?"
+   ],
+   "guess": {
+    "question": "exam now leads back to timetable, and the limit is 4. What happens?",
+    "options": [
+     "It runs timetable and exam once, then stops",
+     "It runs forever",
+     "4 node runs, then GraphRecursionError"
+    ],
+    "answer": 2,
+    "explain": "With no edge to END the path is a circle. minigraph counts node runs, and on the fifth it raises GraphRecursionError. LangGraph does the same, with a default limit of 25."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    return {\"classes\": get_timetable(state[\"day\"])}",
+        "",
+        "def exam(state):",
+        "    return {\"date\": exam_date(state[\"subject\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_node(\"exam\", exam)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", \"exam\")",
+        "graph.add_edge(\"exam\", \"timetable\")",
+        "app = graph.compile()",
+        "state = {\"day\": \"Monday\", \"subject\": \"Maths\"}",
+        "for update in app.stream(state, {\"recursion_limit\": 4}):",
+        "    print(list(update))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    return {\"classes\": get_timetable(state[\"day\"])}",
+        "",
+        "def exam(state):",
+        "    return {\"date\": exam_date(state[\"subject\"])}",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_node(\"exam\", exam)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", \"exam\")",
+        "graph.add_edge(\"exam\", \"timetable\")",
+        "app = graph.compile()",
+        "state = {\"day\": \"Monday\", \"subject\": \"Maths\"}",
+        "for update in app.stream(state, {\"recursion_limit\": 4}):",
+        "    print(list(update))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['timetable']",
+        "['exam']",
+        "['timetable']",
+        "['exam']",
+        "Line 18: minigraph.GraphRecursionError: Recursion limit of 4 reached without hitting END: is there a loop with no way out?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: changing the state and returning nothing",
+   "text": "Asha's timetable node writes state[\"classes\"] = ... and returns nothing. It looks right, but the final state has no classes. Each node gets a copy of the state; only what it returns is merged back. Returning None means no change. The fix: return {\"classes\": get_timetable(state[\"day\"])}. Real LangGraph works the same way: a node returns its update.",
+   "program": true,
+   "prompt": [
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable, exam_date",
+    "",
+    "def timetable(state):",
+    "    state[\"classes\"] = get_timetable(state[\"day\"])",
+    "",
+    "graph = StateGraph(dict)",
+    "graph.add_node(\"timetable\", timetable)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", END)",
+    "app = graph.compile()",
+    "print(app.invoke({\"day\": \"Monday\"}))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "{'day': 'Monday'}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    state[\"classes\"] = get_timetable(state[\"day\"])",
+        "",
+        "graph = StateGraph(dict)",
+        "graph.add_node(\"timetable\", timetable)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", END)",
+        "app = graph.compile()",
+        "print(app.invoke({\"day\": \"Monday\"}))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'day': 'Monday'}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Graphs, nodes and edges",
+   "text": "This is a graph. Nodes are functions that take the state and return what they change. Edges say what runs next, from START to END. compile() checks that every node has a way out and every name exists; invoke() and stream() run it. In real LangGraph the code is the same, with from langgraph.graph import StateGraph, START, END and a typed state. Here a loop adds the three nodes, and stream prints each update as JSON.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minigraph import StateGraph, START, END",
+    "from tools import get_timetable, exam_date",
+    "",
+    "def timetable(state):",
+    "    return {\"classes\": get_timetable(state[\"day\"])}",
+    "",
+    "def exam(state):",
+    "    return {\"date\": exam_date(state[\"subject\"])}",
+    "",
+    "def reply(state):",
+    "    return {\"reply\": f\"{state['classes']}. {state['date']}.\"}",
+    "",
+    "graph = StateGraph(dict)",
+    "for name, fn in [(\"timetable\", timetable), (\"exam\", exam), (\"reply\", reply)]:",
+    "    graph.add_node(name, fn)",
+    "graph.add_edge(START, \"timetable\")",
+    "graph.add_edge(\"timetable\", \"exam\")",
+    "graph.add_edge(\"exam\", \"reply\")",
+    "graph.add_edge(\"reply\", END)",
+    "app = graph.compile()",
+    "",
+    "state = {\"day\": input(), \"subject\": input()}",
+    "for update in app.stream(state):",
+    "    for name, change in update.items():",
+    "        print(f\"{name}: {json.dumps(change)}\")"
+   ],
+   "newLine": 25,
+   "answer": [
+    "timetable: {\"classes\": \"Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\"}",
+    "exam: {\"date\": \"Maths exam: 10 March\"}",
+    "reply: {\"reply\": \"Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Maths exam: 10 March.\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minigraph import StateGraph, START, END",
+        "from tools import get_timetable, exam_date",
+        "",
+        "def timetable(state):",
+        "    return {\"classes\": get_timetable(state[\"day\"])}",
+        "",
+        "def exam(state):",
+        "    return {\"date\": exam_date(state[\"subject\"])}",
+        "",
+        "def reply(state):",
+        "    return {\"reply\": f\"{state['classes']}. {state['date']}.\"}",
+        "",
+        "graph = StateGraph(dict)",
+        "for name, fn in [(\"timetable\", timetable), (\"exam\", exam), (\"reply\", reply)]:",
+        "    graph.add_node(name, fn)",
+        "graph.add_edge(START, \"timetable\")",
+        "graph.add_edge(\"timetable\", \"exam\")",
+        "graph.add_edge(\"exam\", \"reply\")",
+        "graph.add_edge(\"reply\", END)",
+        "app = graph.compile()",
+        "",
+        "state = {\"day\": input(), \"subject\": input()}",
+        "for update in app.stream(state):",
+        "    for name, change in update.items():",
+        "        print(f\"{name}: {json.dumps(change)}\")"
+       ],
+       "cur": 25
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "timetable: {\"classes\": \"Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\"}",
+        "exam: {\"date\": \"Maths exam: 10 March\"}",
+        "reply: {\"reply\": \"Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab. Maths exam: 10 March.\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A node is a plain function: it gets the state and returns a dict of only the keys it changes.",
+  "Edges set the order: add_edge(START, first), add_edge(a, b), add_edge(last, END).",
+  "compile() checks the graph; invoke(state) gives the final state; stream(state) gives each node's update.",
+  "A node's changes to its copy of the state are lost: return them.",
+  "A loop with no way to END stops at the recursion limit with GraphRecursionError."
+ ],
+ "recap": [
+  "State in, update out: that is every node.",
+  "The edges, not the order you add nodes, decide what runs next.",
+  "When the answer is wrong, stream the run and see which node made it."
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Manager list: one {\"name\": worker, \"description\": ...} per worker; ask with role=\"manager\".",
+   "Task list reply: {\"tasks\": [{\"worker\": \"fees\", \"task\": \"...\"}, ...]}; a small goal may get a final answer at once.",
+   "A worker = an agent loop with role=worker and only its own tools; it returns a result and the steps it used.",
+   "Results go back as one observation, one line per task, joined by a newline.",
+   "Check worker names, fill {n} with earlier results, and pass max_steps=left from one team budget."
+  ],
+  "syntax": [
+   {
+    "code": "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]\nreply = ask_llm(goal, managers, history, role=\"manager\")",
+    "note": "To the manager, each worker looks like a tool. The role picks which agent the model plays."
+   },
+   {
+    "code": "tools = [t for t in TOOLS if t[\"name\"] in WORKERS[\"fees\"][\"tools\"]]\nreply = ask_llm(\"Find the BTech fee\", tools, [], role=\"fees\")",
+    "note": "A worker sees only its own tools. Still check each call against that list before running it."
+   },
+   {
+    "code": "item = {\"worker\": \"transport\", \"task\": \"Find the bus timings\"}\nif item[\"worker\"] not in WORKERS:\n    result = \"Error: no worker called transport\"",
+    "note": "The manager can make up a worker. A missing one gets an Error result, never a crash."
+   },
+   {
+    "code": "# A manager and workers in LangGraph, read only (not run here)\nfrom langgraph.graph import StateGraph, START, END\ngraph = StateGraph(TeamState)\ngraph.add_node(\"manager\", manager_node)\ngraph.add_node(\"fees\", fees_agent)\ngraph.add_node(\"exams\", exams_agent)\ngraph.add_edge(START, \"manager\")\ngraph.add_conditional_edges(\"manager\", pick_worker, {\"fees\": \"fees\", \"exams\": \"exams\", \"done\": END})\ngraph.add_edge(\"fees\", \"manager\")\ngraph.add_edge(\"exams\", \"manager\")\napp = graph.compile()",
+    "note": "The same team as a graph (Chapter 5): the manager node picks a worker node, each worker reports back, until the manager routes to END."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Giving every worker the full tool list.",
+    "fix": "Each worker gets only its own tools, and the program checks every call against them."
+   },
+   {
+    "mistake": "Handing a task to a worker name without checking it.",
+    "fix": "Check the name in WORKERS; a missing worker gets an Error result line."
+   },
+   {
+    "mistake": "A step limit per worker but none for the team.",
+    "fix": "Keep one budget, give each worker max_steps=left, and skip tasks when it runs out."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In a manager and workers team, what are the manager's tools?",
+   "options": [
+    "The workers, each shown as a name and a description",
+    "Every tool of every worker",
+    "No tools: it only writes the answer"
+   ],
+   "answer": 0,
+   "explain": "The manager does not run tools itself. It picks workers, the way a single agent picks tools."
+  },
+  {
+   "q": "The fees worker asks for exam_date, which is not one of its tools. What should the program do?",
+   "options": [
+    "Run it: FUNCTIONS has exam_date",
+    "Stop the whole team",
+    "Pass the task to the exams worker without telling anyone",
+    "Send back Error: there is no tool named exam_date, with the worker's own tools"
+   ],
+   "answer": 3,
+   "explain": "Each worker stays inside its job. The error observation tells it which tools it really has."
+  },
+  {
+   "q": "A manager splits a goal into 3 tasks, and each worker takes 2 steps. How many LLM calls does the team make, with the manager's two calls?",
+   "options": [
+    "3",
+    "6",
+    "8",
+    "5"
+   ],
+   "answer": 2,
+   "explain": "3 workers times 2 steps is 6, plus the manager's plan and its final answer: 8 calls."
+  },
+  {
+   "q": "Why give the team one step budget and pass max_steps=left to each worker?",
+   "options": [
+    "So one stuck worker cannot use up the time and money of the whole team",
+    "Because workers cannot count",
+    "So every worker gets the same number of steps"
+   ],
+   "answer": 0,
+   "explain": "Each worker loop can run long. One shared budget bounds the whole team, and later tasks are skipped, not paid for, when it runs out."
+  },
+  {
+   "q": "Task 2 of the manager's list is \"Find the exam date of the first class in: {1}\". What should the program do before running it?",
+   "options": [
+    "Run it as it is",
+    "Replace {1} with the result of task 1",
+    "Ask the manager to remove {1}",
+    "Skip it"
+   ],
+   "answer": 1,
+   "explain": "Workers do not see each other's work. The program passes task 1's result into task 2, so these tasks must run in order."
+  }
+ ]
+}

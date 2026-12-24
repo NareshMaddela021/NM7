@@ -1,0 +1,651 @@
+{
+ "id": "ag-3-2",
+ "course": "ag",
+ "chapter": 3,
+ "n": 2,
+ "title": "A research agent with web search",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a research agent: it searches, reads pages, answers, cites only the pages it really read, and handles searches with no results.",
+ "words": [
+  {
+   "te": "వెబ్‌లో వెతకడం",
+   "en": "web search",
+   "meaning": "A tool that takes a few words and gives back matching pages: their names, titles and first sentences."
+  },
+  {
+   "te": "పేజీ తెచ్చి చదవడం",
+   "en": "fetch a page",
+   "meaning": "A tool that gives back the whole text of one page, by its name."
+  },
+  {
+   "te": "మొదటి వాక్యం",
+   "en": "snippet",
+   "meaning": "The short bit of a page shown in search results: a hint, not the whole page."
+  },
+  {
+   "te": "ఆధారం",
+   "en": "source",
+   "meaning": "A page the agent really read, which backs up a fact in its answer."
+  },
+  {
+   "te": "ఆధారం చూపడం",
+   "en": "citation",
+   "meaning": "Naming the source next to a fact, so a reader can check it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Priya looks up two fee pages",
+   "text": "Priya wants to know which college has the cheaper BTech fee. She types a few words in a search box, looks at the list of results, and opens the college's own fee page, not a blog. A research agent does the same with two tools. web.py is a practice web of made-up pages, so nothing goes on the network. web_search gives back page names, titles and first sentences, or No results when nothing matches.",
+   "program": true,
+   "prompt": [
+    "from web import web_search",
+    "",
+    "print(web_search(\"Kaveri BTech fee\"))",
+    "print(web_search(\"canteen menu\"))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | asha-blog: Asha's blog: my first year at Kaveri College - I joined Kaveri College in 2023, when the BTech fee was Rs 80000.",
+    "No results for canteen menu"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from web import web_search",
+        "",
+        "print(web_search(\"Kaveri BTech fee\"))",
+        "print(web_search(\"canteen menu\"))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | asha-blog: Asha's blog: my first year at Kaveri College - I joined Kaveri College in 2023, when the BTech fee was Rs 80000.",
+        "No results for canteen menu"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Read the page, not just the snippet",
+   "text": "A result's first sentence is a hint, not the facts. fetch_page gives the whole page by its name. Look at the two pages: the college's own fee page says Rs 85000, a student's blog from 2023 says Rs 80000. A good research agent reads the page, prefers the official source, and remembers which page said what.",
+   "program": true,
+   "prompt": [
+    "from web import fetch_page",
+    "",
+    "print(fetch_page(\"kaveri-fees\"))",
+    "print(fetch_page(\"asha-blog\"))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+    "Asha's blog: my first year at Kaveri College: I joined Kaveri College in 2023, when the BTech fee was Rs 80000. The canteen dosa is the best in town. Placements are good for CSE students."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from web import fetch_page",
+        "",
+        "print(fetch_page(\"kaveri-fees\"))",
+        "print(fetch_page(\"asha-blog\"))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+        "Asha's blog: my first year at Kaveri College: I joined Kaveri College in 2023, when the BTech fee was Rs 80000. The canteen dosa is the best in town. Placements are good for CSE students."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The agent loop with web tools, keeping sources",
+   "text": "This is the agent loop of 3.1 with web.py's TOOLS and FUNCTIONS. The LLM searches, reads two fee pages, then answers. One thing is new: the sources list. Each time fetch_page works, the program adds the page's name (once). The program, not the LLM, keeps this list, because it saw which pages were really read.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from web import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 6",
+    "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+    "history = []",
+    "answer = None",
+    "sources = []",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+    "            sources.append(args[\"page\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")",
+    "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+   ],
+   "newLine": 20,
+   "answer": [
+    "Step 1: web_search {\"query\": \"BTech fee 2025\"}",
+    "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+    "Step 2: fetch_page {\"page\": \"kaveri-fees\"}",
+    "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+    "Step 3: fetch_page {\"page\": \"godavari-fees\"}",
+    "Observation: Godavari Institute fees 2025: The BTech fee is Rs 98000 a year. The BCA fee is Rs 61000 a year. The hostel fee is Rs 72000 a year.",
+    "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+    "Sources: kaveri-fees, godavari-fees"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from web import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 6",
+        "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+        "history = []",
+        "answer = None",
+        "sources = []",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+        "            sources.append(args[\"page\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")",
+        "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: web_search {\"query\": \"BTech fee 2025\"}",
+        "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+        "Step 2: fetch_page {\"page\": \"kaveri-fees\"}",
+        "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+        "Step 3: fetch_page {\"page\": \"godavari-fees\"}",
+        "Observation: Godavari Institute fees 2025: The BTech fee is Rs 98000 a year. The BCA fee is Rs 61000 a year. The hostel fee is Rs 72000 a year.",
+        "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+        "Sources: kaveri-fees, godavari-fees"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A search that finds nothing",
+   "text": "This time the LLM's first search uses words that no page has. The same loop runs. Guess what happens before you look at the output.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from web import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 6",
+    "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+    "history = []",
+    "answer = None",
+    "sources = []",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+    "            sources.append(args[\"page\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")",
+    "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "Step 1: web_search {\"query\": \"cheapest BTech college list\"}",
+    "Observation: No results for cheapest BTech college list",
+    "Step 2: web_search {\"query\": \"BTech fee 2025\"}",
+    "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+    "Step 3: fetch_page {\"page\": \"kaveri-fees\"}",
+    "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+    "Step 4: fetch_page {\"page\": \"godavari-fees\"}",
+    "Observation: Godavari Institute fees 2025: The BTech fee is Rs 98000 a year. The BCA fee is Rs 61000 a year. The hostel fee is Rs 72000 a year.",
+    "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+    "Sources: kaveri-fees, godavari-fees"
+   ],
+   "guess": {
+    "question": "The first search gives No results for cheapest BTech college list. What does the agent do?",
+    "options": [
+     "It crashes: there is nothing to read",
+     "It stops with no answer",
+     "The LLM sees No results as the observation and searches again with other words"
+    ],
+    "answer": 2,
+    "explain": "No results is just text, an observation like any other. The LLM reads it and tries shorter words. An agent should only give up after a few empty searches."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from web import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 6",
+        "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+        "history = []",
+        "answer = None",
+        "sources = []",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+        "            sources.append(args[\"page\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")",
+        "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from web import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 6",
+        "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+        "history = []",
+        "answer = None",
+        "sources = []",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+        "            sources.append(args[\"page\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")",
+        "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: web_search {\"query\": \"cheapest BTech college list\"}",
+        "Observation: No results for cheapest BTech college list",
+        "Step 2: web_search {\"query\": \"BTech fee 2025\"}",
+        "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+        "Step 3: fetch_page {\"page\": \"kaveri-fees\"}",
+        "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+        "Step 4: fetch_page {\"page\": \"godavari-fees\"}",
+        "Observation: Godavari Institute fees 2025: The BTech fee is Rs 98000 a year. The BCA fee is Rs 61000 a year. The hostel fee is Rs 72000 a year.",
+        "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+        "Sources: kaveri-fees, godavari-fees"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the LLM's source list",
+   "text": "Here the LLM's final reply has its own sources list, and the program prints it. But look at the steps: the agent read only kaveri-fees. godavari-fees was never opened, so the Rs 98000 in the answer is not backed by anything read in this run. The fix: never cite what the LLM says it read. Keep your own list of pages that fetch_page really gave back, and cite only those.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from web import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 6",
+    "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+    "history = []",
+    "answer = None",
+    "sources = []",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")",
+    "print(\"Sources: \" + \", \".join(action[\"sources\"]))"
+   ],
+   "newLine": 28,
+   "answer": [
+    "Step 1: web_search {\"query\": \"BTech fee 2025\"}",
+    "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+    "Step 2: fetch_page {\"page\": \"kaveri-fees\"}",
+    "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+    "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+    "Sources: kaveri-fees, godavari-fees"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from web import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 6",
+        "goal = \"Which college has the cheaper BTech fee, Kaveri or Godavari?\"",
+        "history = []",
+        "answer = None",
+        "sources = []",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")",
+        "print(\"Sources: \" + \", \".join(action[\"sources\"]))"
+       ],
+       "cur": 28
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: web_search {\"query\": \"BTech fee 2025\"}",
+        "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+        "Step 2: fetch_page {\"page\": \"kaveri-fees\"}",
+        "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+        "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+        "Sources: kaveri-fees, godavari-fees"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A research agent",
+   "text": "This is a research agent: the agent loop with a search tool and a read-page tool. It searches, reads the pages that look right, answers, and lists the pages it really read as sources. No results is an observation, not a crash. In the practice you will add more: a page budget, a check that the answer's numbers are in the pages, and numbered citations.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from web import TOOLS, FUNCTIONS",
+    "",
+    "MAX_STEPS = 6",
+    "goal = input()",
+    "history = []",
+    "answer = None",
+    "sources = []",
+    "for step in range(1, MAX_STEPS + 1):",
+    "    reply = ask_llm(goal, TOOLS, history)",
+    "    history.append({\"role\": \"assistant\", \"content\": reply})",
+    "    action = json.loads(reply)",
+    "    if \"final\" in action:",
+    "        answer = action[\"final\"]",
+    "        break",
+    "    name, args = action[\"tool\"], action[\"args\"]",
+    "    try:",
+    "        observation = FUNCTIONS[name](**args)",
+    "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+    "            sources.append(args[\"page\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+    "    print(f\"Observation: {observation}\")",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "if answer is None:",
+    "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+    "else:",
+    "    print(f\"Answer: {answer}\")",
+    "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+   ],
+   "newLine": 20,
+   "answer": [
+    "Step 1: web_search {\"query\": \"BTech fee 2025\"}",
+    "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+    "Step 2: fetch_page {\"page\": \"kaveri-fees\"}",
+    "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+    "Step 3: fetch_page {\"page\": \"godavari-fees\"}",
+    "Observation: Godavari Institute fees 2025: The BTech fee is Rs 98000 a year. The BCA fee is Rs 61000 a year. The hostel fee is Rs 72000 a year.",
+    "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+    "Sources: kaveri-fees, godavari-fees"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from web import TOOLS, FUNCTIONS",
+        "",
+        "MAX_STEPS = 6",
+        "goal = input()",
+        "history = []",
+        "answer = None",
+        "sources = []",
+        "for step in range(1, MAX_STEPS + 1):",
+        "    reply = ask_llm(goal, TOOLS, history)",
+        "    history.append({\"role\": \"assistant\", \"content\": reply})",
+        "    action = json.loads(reply)",
+        "    if \"final\" in action:",
+        "        answer = action[\"final\"]",
+        "        break",
+        "    name, args = action[\"tool\"], action[\"args\"]",
+        "    try:",
+        "        observation = FUNCTIONS[name](**args)",
+        "        if name == \"fetch_page\" and args[\"page\"] not in sources:",
+        "            sources.append(args[\"page\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(f\"Step {step}: {name} {json.dumps(args)}\")",
+        "    print(f\"Observation: {observation}\")",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "if answer is None:",
+        "    print(f\"Stopped: no answer after {MAX_STEPS} steps\")",
+        "else:",
+        "    print(f\"Answer: {answer}\")",
+        "print(\"Sources: \" + (\", \".join(sources) if sources else \"none\"))"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: web_search {\"query\": \"BTech fee 2025\"}",
+        "Observation: kaveri-fees: Kaveri College fees 2025 - The BTech fee is Rs 85000 a year. | godavari-fees: Godavari Institute fees 2025 - The BTech fee is Rs 98000 a year.",
+        "Step 2: fetch_page {\"page\": \"kaveri-fees\"}",
+        "Observation: Kaveri College fees 2025: The BTech fee is Rs 85000 a year. The BSc fee is Rs 40000 a year. The hostel fee is Rs 60000 a year. Fees are paid in two parts, in June and December.",
+        "Step 3: fetch_page {\"page\": \"godavari-fees\"}",
+        "Observation: Godavari Institute fees 2025: The BTech fee is Rs 98000 a year. The BCA fee is Rs 61000 a year. The hostel fee is Rs 72000 a year.",
+        "Answer: Kaveri College is cheaper: Rs 85000 a year against Rs 98000 at Godavari Institute.",
+        "Sources: kaveri-fees, godavari-fees"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A research agent has two tools: web_search (page names and first sentences) and fetch_page (a whole page).",
+  "Search to find pages, read the pages to get facts: a snippet is only a hint.",
+  "No results is an observation: the LLM tries other words, and the agent gives up after a few empty searches.",
+  "Your program keeps the sources: the pages fetch_page really gave back, once each.",
+  "Never cite a page the LLM only says it read."
+ ],
+ "recap": [
+  "Search, read, answer, cite: the four moves of a research agent.",
+  "Sources come from your program's record of real tool calls, not from the LLM's words.",
+  "Prefer the official page over a blog or a forum post when they disagree."
+ ]
+}

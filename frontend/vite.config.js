@@ -89,7 +89,9 @@ const afterBuild = () => ({
     // the home and /jobs share images, drawn again with today's live jobs count (scripts/og-images.mjs)
     const { buildOgImages } = await import('./scripts/og-images.mjs');
     await buildOgImages({ dist: resolve('dist') });
-    writeFileSync(resolve('dist/index.html'), withAsyncCss(home));
+    // the home page's words for robots that don't run scripts, and its FAQPage JSON-LD (src/lib/seo/homeSsr.js)
+    const { withHomeSsr } = await import('./src/lib/seo/homeSsr.js');
+    writeFileSync(resolve('dist/index.html'), withHomeSsr(withAsyncCss(home)));
   },
 });
 

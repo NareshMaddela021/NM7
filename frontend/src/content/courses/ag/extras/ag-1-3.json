@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-1-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Observation = the tool's result or error, as text.",
+   "Result to text: str as it is; dict or list, json.dumps; else str().",
+   "Errors: try / except Exception as e: f\"Error: {e}\"; specific excepts (ValueError, TypeError) first.",
+   "Before running: name in FUNCTIONS, no unknown args, nothing missing, right types (isinstance).",
+   "Long results: cut them and say how many characters were cut."
+  ],
+  "syntax": [
+   {
+    "code": "json.dumps({\"maths\": 78, \"physics\": 64})   # '{\"maths\": 78, \"physics\": 64}'\nstr(42)                                     # '42'",
+    "note": "A dict or a list becomes JSON text; a number becomes its text."
+   },
+   {
+    "code": "try:\n    observation = FUNCTIONS[\"get_timetable\"](day=\"Sunday\")\nexcept Exception as e:\n    observation = f\"Error: {e}\"   # Error: Sunday is a holiday: no classes",
+    "note": "The error message becomes the observation."
+   },
+   {
+    "code": "isinstance(\"no\", bool)      # False: the text \"no\" is not true or false\nisinstance(False, bool)     # True\ntype(\"no\").__name__          # 'str'",
+    "note": "The type check that catches hostel=\"no\" before the tool runs."
+   },
+   {
+    "code": "# How a real API sends a tool's result or error back (GenAI engineering 3.3), read only (not run here)\nmessages.append({\"role\": \"tool\", \"tool_call_id\": call.id,\n                 \"content\": \"Error: no course called BArch; courses are BTech, BSc, BCom, MBA\"})",
+    "note": "Results and errors both go back as text content. Some APIs also have an is_error flag."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "\"Observation: \" + result when result is a dict.",
+    "fix": "Turn it into text first: json.dumps(result)."
+   },
+   {
+    "mistake": "Sending just Error, with no message.",
+    "fix": "Send Error: and the message, so the LLM knows what to fix."
+   },
+   {
+    "mistake": "Running FUNCTIONS[name] before checking the name.",
+    "fix": "Check name in FUNCTIONS and send the list of real tools when it is not."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "marks gives back {\"maths\": 78}. What should the observation be?",
+   "options": [
+    "The dict itself",
+    "The JSON text {\"maths\": 78}",
+    "Nothing: dicts cannot be observations",
+    "The text dict"
+   ],
+   "answer": 1,
+   "explain": "An LLM reads only text, and json.dumps gives the clearest text for a dict."
+  },
+  {
+   "q": "get_timetable raises ValueError: Sunday is a holiday: no classes. What should the program do?",
+   "options": [
+    "Stop the program",
+    "Try the tool again with the same day",
+    "Make the observation Error: Sunday is a holiday: no classes"
+   ],
+   "answer": 2,
+   "explain": "The error is information. As an observation, the LLM can explain it or try another day."
+  },
+  {
+   "q": "The LLM asks for check_fees, which is not in FUNCTIONS. What is the best observation?",
+   "options": [
+    "Error: there is no tool named check_fees. Tools: get_timetable, fee_calc, ...",
+    "KeyError: 'check_fees'",
+    "Error",
+    "Nothing; skip it"
+   ],
+   "answer": 0,
+   "explain": "Listing the real tools lets the LLM pick one of them in its next reply."
+  },
+  {
+   "q": "The LLM sends hostel: \"no\" to fee_calc. Why check the types before running?",
+   "options": [
+    "Python is slower with text",
+    "The text no counts as true, so the tool would quietly add the hostel fee",
+    "fee_calc would crash"
+   ],
+   "answer": 1,
+   "explain": "Some wrong calls raise no error. Only a check before running catches them."
+  },
+  {
+   "q": "A search gives back 5,000 characters. What is a good observation?",
+   "options": [
+    "All 5,000 characters, always",
+    "Only the first word",
+    "The first part, with a note saying how many characters were cut",
+    "Error: too long"
+   ],
+   "answer": 2,
+   "explain": "Short observations cost less and keep the LLM focused; the note tells it there was more."
+  }
+ ]
+}

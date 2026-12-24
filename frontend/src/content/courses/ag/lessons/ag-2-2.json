@@ -1,0 +1,566 @@
+{
+ "id": "ag-2-2",
+ "course": "ag",
+ "chapter": 2,
+ "n": 2,
+ "title": "Breaking a goal into steps",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student gets a plan from the LLM, shows it as a checklist, does its steps in order, sends the results back as one text, and re-plans when a step fails.",
+ "words": [
+  {
+   "te": "ప్రణాళిక",
+   "en": "plan",
+   "meaning": "A list of small steps for a big goal, each with a text and a tool call, made before any tool runs."
+  },
+  {
+   "te": "చిన్న అడుగు",
+   "en": "step",
+   "meaning": "One item of a plan: one tool call that moves the goal forward."
+  },
+  {
+   "te": "పనుల జాబితా",
+   "en": "checklist",
+   "meaning": "The plan shown with a box per step: [x] done, [ ] not done yet, [!] failed."
+  },
+  {
+   "te": "మళ్లీ ప్రణాళిక వేయడం",
+   "en": "re-plan",
+   "meaning": "Asking the LLM for a new plan after a step fails, with the results so far."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Kiran's fest-week list",
+   "text": "Kiran has a big job: get ready for fest week. He does not do it all at once. He writes a list of small steps first, then does them one by one. An LLM can do the same: for a big goal it replies with a plan, a list of steps, each with a short text and a tool call. The plan is made before any tool runs.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "reply = ask_llm(goal, TOOLS, [])",
+    "print(reply)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "{\"thought\": \"Two look-ups: the class, then its exam.\", \"plan\": [{\"step\": \"Find Monday's classes\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}, {\"step\": \"Find the Maths exam date\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "reply = ask_llm(goal, TOOLS, [])",
+        "print(reply)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"thought\": \"Two look-ups: the class, then its exam.\", \"plan\": [{\"step\": \"Find Monday's classes\", \"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}}, {\"step\": \"Find the Maths exam date\", \"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The plan is a checklist",
+   "text": "The program reads the plan and shows it as a checklist: one line per step, numbered from 1 with enumerate(..., start=1), with an empty box [ ] for each step not done yet. A person (or your code) can check the plan now, before anything runs: is a step missing, or in the wrong order?",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "print(\"Thought:\", action[\"thought\"])",
+    "for k, step in enumerate(action[\"plan\"], start=1):",
+    "    print(f\"[ ] {k}. {step['step']} ({step['tool']})\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Thought: Two look-ups: the class, then its exam.",
+    "[ ] 1. Find Monday's classes (get_timetable)",
+    "[ ] 2. Find the Maths exam date (exam_date)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "print(\"Thought:\", action[\"thought\"])",
+        "for k, step in enumerate(action[\"plan\"], start=1):",
+        "    print(f\"[ ] {k}. {step['step']} ({step['tool']})\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Thought: Two look-ups: the class, then its exam.",
+        "[ ] 1. Find Monday's classes (get_timetable)",
+        "[ ] 2. Find the Maths exam date (exam_date)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Do the steps in order",
+   "text": "Now the program does each step: it prints the step, runs the tool and prints the observation. An error is an observation (1.3), so one bad step does not crash the rest. Notice: the LLM was asked only once for the whole plan. With ReAct (2.1) it would be asked after every step.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "for k, step in enumerate(action[\"plan\"], start=1):",
+    "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+    "    try:",
+    "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(\"Observation:\", observation)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "for k, step in enumerate(action[\"plan\"], start=1):",
+        "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+        "    try:",
+        "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(\"Observation:\", observation)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "All the results go back at once",
+   "text": "To answer, the LLM needs the results. History must go reply, observation, reply, observation, so the program sends all the results back as one observation: numbered lines joined by a newline. Then it asks again, and the LLM writes the answer from the real facts.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "action = json.loads(reply)",
+    "lines = []",
+    "for k, step in enumerate(action[\"plan\"], start=1):",
+    "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+    "    try:",
+    "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(\"Observation:\", observation)",
+    "    lines.append(f\"{k}. {observation}\")",
+    "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+    "print(\"Answer:\", json.loads(ask_llm(goal, TOOLS, history))[\"final\"])"
+   ],
+   "newLine": 17,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 10 March",
+    "Answer: Your first Monday class is Maths, and its exam is on 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "action = json.loads(reply)",
+        "lines = []",
+        "for k, step in enumerate(action[\"plan\"], start=1):",
+        "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+        "    try:",
+        "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(\"Observation:\", observation)",
+        "    lines.append(f\"{k}. {observation}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "print(\"Answer:\", json.loads(ask_llm(goal, TOOLS, history))[\"final\"])"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 10 March",
+        "Answer: Your first Monday class is Maths, and its exam is on 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A plan made too early",
+   "text": "Same goal, same plan, but now the data is Godavari Institute's, where Monday starts with Data structures. The plan was written before any tool ran, so the LLM had to guess the first class. Read the code and guess what step 2 looks up.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "action = json.loads(ask_llm(goal, TOOLS, []))",
+    "for k, step in enumerate(action[\"plan\"], start=1):",
+    "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+    "    try:",
+    "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "    print(\"Observation:\", observation)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Step 1: get_timetable {\"day\": \"Monday\"}",
+    "Observation: Monday: 10:00 Data structures, 12:00 English",
+    "Step 2: exam_date {\"subject\": \"Maths\"}",
+    "Observation: Maths exam: 3 April"
+   ],
+   "guess": {
+    "question": "Monday's first class here is Data structures. Which exam date does step 2 look up?",
+    "options": [
+     "Data structures, the real first class",
+     "Maths, the subject the LLM guessed when it planned",
+     "None: step 2 waits for step 1"
+    ],
+    "answer": 1,
+    "explain": "A plan is fixed before the results come in. Step 2 still asks for Maths, so the answer would be wrong. When a step needs an earlier result, re-plan after that step, or use ReAct for it."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "for k, step in enumerate(action[\"plan\"], start=1):",
+        "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+        "    try:",
+        "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(\"Observation:\", observation)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "action = json.loads(ask_llm(goal, TOOLS, []))",
+        "for k, step in enumerate(action[\"plan\"], start=1):",
+        "    print(f\"Step {k}: {step['tool']} {json.dumps(step['args'])}\")",
+        "    try:",
+        "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "    print(\"Observation:\", observation)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: get_timetable {\"day\": \"Monday\"}",
+        "Observation: Monday: 10:00 Data structures, 12:00 English",
+        "Step 2: exam_date {\"subject\": \"Maths\"}",
+        "Observation: Maths exam: 3 April"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one tool message per step",
+   "text": "Ravi adds each step's observation to history as its own tool message. After the plan, history goes reply, observation, observation. The practice LLM stops: every reply must be followed by exactly one observation. The fix: collect the observations and send them back together, as one numbered text.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = \"When is the exam of my first Monday class?\"",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "action = json.loads(reply)",
+    "for step in action[\"plan\"]:",
+    "    observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+    "    history.append({\"role\": \"tool\", \"content\": observation})",
+    "print(\"Answer:\", json.loads(ask_llm(goal, TOOLS, history))[\"final\"])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "Line 13: ValueError: history[2]: should be role assistant: each reply is followed by its observation"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = \"When is the exam of my first Monday class?\"",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "action = json.loads(reply)",
+        "for step in action[\"plan\"]:",
+        "    observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+        "    history.append({\"role\": \"tool\", \"content\": observation})",
+        "print(\"Answer:\", json.loads(ask_llm(goal, TOOLS, history))[\"final\"])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 13: ValueError: history[2]: should be role assistant: each reply is followed by its observation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Breaking a goal into steps",
+   "text": "This is planning: the LLM breaks a big goal into steps, the program does them in order, sends all the results back, and the LLM answers. The checklist at the end shows which steps worked ([x]) and which failed ([!]). When a step fails or depends on an earlier result, ask the LLM for a new plan. In 2.3 you decide when an agent should stop.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "goal = input()",
+    "history = []",
+    "reply = ask_llm(goal, TOOLS, history)",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "steps = json.loads(reply)[\"plan\"]",
+    "lines, marks = [], []",
+    "for k, step in enumerate(steps, start=1):",
+    "    try:",
+    "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+    "        marks.append(\"[x]\")",
+    "    except Exception as e:",
+    "        observation = f\"Error: {e}\"",
+    "        marks.append(\"[!]\")",
+    "    lines.append(f\"{k}. {observation}\")",
+    "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+    "print(\"Answer:\", json.loads(ask_llm(goal, TOOLS, history))[\"final\"])",
+    "for k, step in enumerate(steps, start=1):",
+    "    print(f\"{marks[k - 1]} {k}. {step['step']}\")"
+   ],
+   "newLine": 21,
+   "answer": [
+    "Answer: No classes on Sunday (a holiday). Hostel day is on 2 February.",
+    "[!] 1. Check Sunday",
+    "[x] 2. Find the hostel day"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "goal = input()",
+        "history = []",
+        "reply = ask_llm(goal, TOOLS, history)",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "steps = json.loads(reply)[\"plan\"]",
+        "lines, marks = [], []",
+        "for k, step in enumerate(steps, start=1):",
+        "    try:",
+        "        observation = FUNCTIONS[step[\"tool\"]](**step[\"args\"])",
+        "        marks.append(\"[x]\")",
+        "    except Exception as e:",
+        "        observation = f\"Error: {e}\"",
+        "        marks.append(\"[!]\")",
+        "    lines.append(f\"{k}. {observation}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "print(\"Answer:\", json.loads(ask_llm(goal, TOOLS, history))[\"final\"])",
+        "for k, step in enumerate(steps, start=1):",
+        "    print(f\"{marks[k - 1]} {k}. {step['step']}\")"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: No classes on Sunday (a holiday). Hostel day is on 2 February.",
+        "[!] 1. Check Sunday",
+        "[x] 2. Find the hostel day"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "For a big goal the LLM can reply with a plan: {\"plan\": [{\"step\", \"tool\", \"args\"}, ...]}.",
+  "Show the plan first: it is cheap to check and fix before anything runs.",
+  "Do the steps in order; an error is an observation, or a reason to stop and re-plan.",
+  "Send all the results back as one observation, so history stays reply, observation.",
+  "A plan is made before the results: steps that need an earlier result may need a re-plan."
+ ],
+ "recap": [
+  "Plan once, do many steps: fewer LLM calls than asking after every step.",
+  "Tick steps off: [x] done, [ ] not yet, [!] failed.",
+  "When a step fails, send the results so far and ask for a new plan."
+ ]
+}
