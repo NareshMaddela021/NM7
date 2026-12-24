@@ -19,7 +19,6 @@ import { HOBBY_IDEAS, STRENGTH_IDEAS } from '../builder/schema';
 import { MeHead } from './MeLayout';
 import { LIVE, useAuth } from '../../lib/auth';
 import ResumeCard from '../start/ResumeCard'; // PR D1: "Pick up where you left off" (was on Home)
-import LinkedInCard from './LinkedInCard'; // PR D1: was on Home
 
 const Understood = lazy(() => import('../start/Understood')); // PR D1: "What Nm7 understood", until closed (was on Home)
 const SetupChecklist = lazy(() => import('./SetupChecklist')); // PR D1: the profile setup checklist (was on Home)
@@ -236,7 +235,6 @@ export default function MeProfile() {
         </div>
       </section>
       <ProfileCollege />
-      <div className="row g16" style={{ alignItems: 'stretch' }}><LinkedInCard /></div>
       <div className="pf-layout">
       <nav aria-label="Profile sections" className="pf-nav">
         <span className="mkicker pf-nav-h">Sections</span>

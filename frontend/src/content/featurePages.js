@@ -219,7 +219,7 @@ export const PAGES = {
     metaTitle: 'Pricing — free to start',
     description: `Free resume builder, ATS scan, downloads and job tools for job seekers. Plans for colleges and organizations. Nm7, ${TAGLINE}.`,
     live: null,
-    answer: 'Nm7 is free to start. Building a resume, the ATS scan, the job board and applying for jobs are free. You pay once, only for extras you choose: an expert rewrite, the Tailor, Interview or LinkedIn packs, or the annual student pass. Every payment gets a GST invoice. Colleges and organizations have their own plans.',
+    answer: 'Nm7 is free to start. Building a resume, the ATS scan, the job board and applying for jobs are free. You pay once, only for extras you choose: the Tailor or Interview packs, or the annual student pass. Every payment gets a GST invoice. Colleges and organizations have their own plans.',
     steps: [
       'Start free: make an account, build your resume, run the ATS scan and apply for jobs.',
       'Pick an extra only if you need it. The price is shown before you pay, and each price is a one-time payment.',
@@ -245,7 +245,7 @@ export const PRICING_FREE = {
   ...PAGES.pricing,
   metaTitle: 'Pricing — free for now',
   description: `Everything for job seekers is free for now: resume builder, ATS score, PDF and Word downloads, templates, cover letters and job packs. Colleges, talk to us. Nm7, ${TAGLINE}.`,
-  answer: 'Everything for job seekers on Nm7 is free for now. Build your resume with every template, check the live ATS score, download PDF or Word, fix lines with AI, write cover letters, share a link, and use the Tailor, Interview and LinkedIn packs. AI help has a fair daily limit per person. Colleges and organizations can talk to us.',
+  answer: 'Everything for job seekers on Nm7 is free for now. Build your resume with every template, check the live ATS score, download PDF or Word, fix lines with AI, write cover letters, share a link, and use the Tailor and Interview packs. AI help has a fair daily limit per person. Colleges and organizations can talk to us.',
   steps: [
     'Make a free account and build your resume with any template.',
     'Check the live ATS score, fix lines with AI and download it as PDF or Word.',
@@ -256,7 +256,7 @@ export const PRICING_FREE = {
     { text: 'Nothing is for sale right now. If prices come back, they are shown before anyone pays.' },
   ],
   faq: [
-    ['Is Nm7 free?', 'Yes. Everything for job seekers is free for now, including downloads, every template and the Tailor, Interview and LinkedIn packs.'],
+    ['Is Nm7 free?', 'Yes. Everything for job seekers is free for now, including downloads, every template and the Tailor and Interview packs.'],
     ['Is there a limit?', 'AI features have a fair daily limit per person, so they can stay free for everyone. The limit resets every day.'],
     ['Do colleges and organizations pay?', 'There is a free plan for one group. For bigger resume and placement drives, talk to us.'],
     ['Is Auto Apply 2.0 paid?', `As of ${UPDATED}, Auto Apply 2.0 is free.`],
