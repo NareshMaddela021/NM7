@@ -104,14 +104,13 @@ function NavDrop({ id, label, here, children }) {
  * playground and the home page's student tab. Ready resumes (PR RR) is English in every language for now. */
 function StudentsMenu({ L }) {
   const { pathname } = useLocation();
-  const here = ['/builder', '/ready-resumes', '/templates', '/linkedin', '/playground'].some((p) => pathname.startsWith(p));
+  const here = ['/builder', '/ready-resumes', '/templates', '/playground'].some((p) => pathname.startsWith(p));
   return (
     <NavDrop id="students-menu" label={L.students} here={here}>
       <Link to="/?for=student">{L.studentHome}</Link>
       <NavLink to="/builder">{L.build}</NavLink>
       <NavLink to="/ready-resumes">{L.readyResumes || LABELS.readyResumes}</NavLink>
       <NavLink to="/templates">{L.templates}</NavLink>
-      <NavLink to="/linkedin">{L.linkedin}</NavLink>
       <Link to="/pricing#scan">{L.scan}</Link>
       <NavLink to="/playground">{L.playground}</NavLink>
     </NavDrop>

@@ -89,8 +89,8 @@ export function LiveSettings() {
           <section className="mcard as-sec" id="set-plans" aria-label="Plans">
             <header className="mcard-h"><span className="mcard-ic violet" aria-hidden="true">₹</span><span className="mcard-ht"><h2 className="mcard-title">Plans</h2></span></header>
             <label className="row g8 small"><input type="checkbox" checked={f.pricing.visible} onChange={(e) => setF({ ...f, pricing: { visible: e.target.checked } })} data-testid="pricing-visible" /><strong>Pricing visible</strong></label>
-            <span className="xs muted" data-testid="pricing-visible-help">Off (the default): no prices anywhere on the site, nothing is for sale, downloads and the Tailor, Interview and LinkedIn packs are free, and colleges see “Talk to us”. AI features keep their daily limit per person. On: the prices and plans below come back at once. pricing.md and llms-full.txt update at the next website deploy.</span>
-            <table className="table"><thead><tr><th>Plan</th><th>Price (₹)</th><th /></tr></thead><tbody>{Object.keys(f.plans).filter((k) => !['expert', 'launch'].includes(k)).map((k) => row('plans', k))}</tbody></table>
+            <span className="xs muted" data-testid="pricing-visible-help">Off (the default): no prices anywhere on the site, nothing is for sale, downloads and the Tailor and Interview packs are free, and colleges see “Talk to us”. AI features keep their daily limit per person. On: the prices and plans below come back at once. pricing.md and llms-full.txt update at the next website deploy.</span>
+            <table className="table"><thead><tr><th>Plan</th><th>Price (₹)</th><th /></tr></thead><tbody>{Object.keys(f.plans).filter((k) => !['expert', 'launch', 'linkedin_pack'].includes(k)).map((k) => row('plans', k))}</tbody></table>
           </section>
           {/* Add-ons (extra revision, express, LinkedIn makeover) were for expert orders: hidden since Expert rewrite left (23 Dec 2026) */}
           {/* Delivery promise (expert first-draft hours) left with Expert rewrite (23 Dec 2026) */}
