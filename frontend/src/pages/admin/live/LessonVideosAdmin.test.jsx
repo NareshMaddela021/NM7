@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -341,6 +341,21 @@ describe('Upload many', () => {
     expect(m.get('7.2').id).toBe('da-7-2');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Notebooks and setup.mp4'), fakeFile('video/mp4', 50 * MB, '3.1 groupby.mp4'), fakeFile('video/mp4', 50 * MB, '7.2 Data analyst interview practice.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['da-start-setup', 'da-3-1', 'da-7-2']);
+  });
+
+  it('Statistics: 25 video slots, Start here 0.1 and 0.2, then Chapters 1 to 8, every lesson for Upload many', () => {
+    const rows = stRows();
+    expect(rows).toHaveLength(25);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(25);
+    expect(m.get('0.1').id).toBe('st-start-why');
+    expect(m.get('0.2').id).toBe('st-start-kinds');
+    expect(m.get('1.1').id).toBe('st-1-1');
+    expect(m.get('1.4').id).toBe('st-1-4');
+    expect(m.get('6.3').id).toBe('st-6-3');
+    expect(m.get('8.1').id).toBe('st-8-1');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Numbers and categories.mp4'), fakeFile('video/mp4', 50 * MB, '1.1 Mean, median and mode.mp4'), fakeFile('video/mp4', 50 * MB, '8.1 Statistics interview practice.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['st-start-kinds', 'st-1-1', 'st-8-1']);
   });
 
   it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {

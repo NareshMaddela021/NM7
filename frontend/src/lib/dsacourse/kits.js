@@ -2,9 +2,11 @@
 // (pages/me/courses/mode/dsa). What differs between them is here, one kit per course, never copied into the screens:
 //   brand          the course's name (titles, the cheat sheet PDF)
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
-//                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js)
+//                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js,
+//                  lib/stcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
-//                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse)
+//                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse,
+//                  /api/me/stcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
 //                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
 //                  AI product management, Data analysis)
@@ -25,6 +27,7 @@ import { GE_LOAD } from '../gecourse/load';
 import { AG_LOAD } from '../agcourse/load';
 import { PM_LOAD } from '../pmcourse/load';
 import { DA_LOAD } from '../dacourse/load';
+import { ST_LOAD } from '../stcourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
@@ -33,6 +36,7 @@ const GE_API = apiOf('gecourse');
 const AG_API = apiOf('agcourse');
 const PM_API = apiOf('pmcourse');
 const DA_API = apiOf('dacourse');
+const ST_API = apiOf('stcourse');
 
 export const KITS = {
   dsa: {
@@ -89,6 +93,13 @@ export const KITS = {
     id: 'da', brand: 'Data analysis with Python, step by step', kind: 'da', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
     load: DA_LOAD,
     api: DA_API,
+  },
+  // the Statistics course: built like GenAI engineering; every practice item is plain Python in the browser on small
+  // lists of made-up college data (the statistics module and the standard library, no numpy or pandas)
+  st: {
+    id: 'st', brand: 'Statistics, step by step', kind: 'st', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
+    load: ST_LOAD,
+    api: ST_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

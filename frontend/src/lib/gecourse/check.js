@@ -15,6 +15,7 @@
 // course id and order as a third argument ({ id, lessonEntry }; this course's by default). The Data analysis course
 // (lib/dacourse/check.js) too, with one more key: "packages": ["pandas"] (loaded before the program runs,
 // lib/coding/engine-coding.js), so its programs may import pandas.
+// The Statistics course (lib/stcourse/check.js) keeps the same rules too.
 import { lessonEntry } from './order';
 import { framesOf } from './frames';
 import { RUN_PACKAGES } from '../coding/harnessStdio';

@@ -95,7 +95,7 @@ WATCH_GRACE = 30.0  # plus this many seconds (the first save, timers that fire l
 ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
 REVEAL_AFTER = 3  # SQL course MCQ: the right options and explanations after a pass or this many attempts (E16)
 # the course-mode courses whose parts count only from their own real completion (A1)
-STRICT = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da")
+STRICT = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st")
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
                       "SQL course coding question submissions, how much of each SQL course video you watched)",

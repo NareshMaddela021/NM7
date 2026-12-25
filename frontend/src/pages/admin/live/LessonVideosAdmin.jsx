@@ -29,6 +29,7 @@ import GE_ORDER from '../../../content/gecourse/order.json';
 import AG_ORDER from '../../../content/agcourse/order.json';
 import PM_ORDER from '../../../content/pmcourse/order.json';
 import DA_ORDER from '../../../content/dacourse/order.json';
+import ST_ORDER from '../../../content/stcourse/order.json';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -63,8 +64,10 @@ export const agRows = () => orderRows(AG_ORDER);
 export const pmRows = () => orderRows(PM_ORDER);
 /** The Data analysis course's rows: Start here 0.1 and 0.2 (no quick check), then all 21 lessons: 23 video slots. */
 export const daRows = () => orderRows(DA_ORDER);
-const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, da: daRows };
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', da: 'Data analysis' };
+/** The Statistics course's rows: Start here 0.1 and 0.2 (no quick check), then all 23 lessons: 25 video slots. */
+export const stRows = () => orderRows(ST_ORDER);
+const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, da: daRows, st: stRows };
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', da: 'Data analysis', st: 'Statistics' };
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 

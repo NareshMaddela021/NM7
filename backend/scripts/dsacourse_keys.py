@@ -32,6 +32,8 @@ the file is out of date.
                                                                         content/pmcourse/ into pmcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course da  (the Data analysis course, content/dacourse/
                                                                         into dacourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course st  (the Statistics course, content/stcourse/
+                                                                        into stcourse_keys.json)
 
 The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
 or typing tasks as practice items (any number), and "assignment" is null.
@@ -44,7 +46,8 @@ question (a prompt or a short written task, scored alike).
 
 The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
 per finished lesson), and every question is a Python program, so nothing extra is carried. The Agentic AI course
-is the same, and so is the Data analysis course (Python with pandas, reading CSV files).
+is the same, and so is the Data analysis course (Python with pandas, reading CSV files), and the Statistics course
+(plain Python on lists of made-up college data).
 """
 
 import json
@@ -58,6 +61,7 @@ NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript", "pe": "Prompt enginee
 NAMES["ag"] = "Agentic AI"
 NAMES["pm"] = "AI product management"
 NAMES["da"] = "Data analysis"
+NAMES["st"] = "Statistics"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 

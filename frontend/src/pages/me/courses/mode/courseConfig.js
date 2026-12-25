@@ -74,6 +74,13 @@ const loadDa = () => {
   return daOrder;
 };
 
+// the Statistics course's order the same way (content/stcourse/order.json)
+let stOrder = null;
+const loadSt = () => {
+  if (!stOrder) stOrder = import('../../../../lib/stcourse/load').then((m) => m.ST_LOAD.loadOrder()).then(dsaOrderOf, () => { stOrder = null; return null; });
+  return stOrder;
+};
+
 export const COURSE_MODES = {
   sql: {
     id: 'sql', base: BASE, brand: 'SQL, step by step', topics: true, startLabel: 'Start here · What is SQL?',
@@ -129,7 +136,13 @@ export const COURSE_MODES = {
     sideKey: 'nm7-dacourse-side', narrowKey: 'nm7-dacourse-side-narrow', rowsKey: 'nm7-dacourse-rows', loadOrder: loadDa,
     noGrand: true,
   },
+  // the Statistics course: the same as GenAI engineering (plain Python practice, no quick check, no grand assignments)
+  st: {
+    id: 'st', base: '/me/courses/st', brand: 'Statistics, step by step', topics: false, startLabel: 'Start here · Why analysts need statistics',
+    sideKey: 'nm7-stcourse-side', narrowKey: 'nm7-stcourse-side-narrow', rowsKey: 'nm7-stcourse-rows', loadOrder: loadSt,
+    noGrand: true,
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

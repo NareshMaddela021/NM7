@@ -161,6 +161,7 @@ from app.lessons import pmcourse as lessons_pmcourse
 from app.lessons import pycourse as lessons_pycourse
 from app.lessons import router as lessons_router
 from app.lessons import sqlcourse as lessons_sqlcourse
+from app.lessons import stcourse as lessons_stcourse
 from app.lessons import steps as lessons_steps
 from app.linkedin.pack_router import router as linkedin_pack_router
 from app.linkedin.router import router as linkedin_router
@@ -573,6 +574,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_agcourse.me)  # /api/me/agcourse (the Agentic AI course, the same API)
     app.include_router(lessons_pmcourse.me)  # /api/me/pmcourse (the AI product management course, the same API)
     app.include_router(lessons_dacourse.me)  # /api/me/dacourse (the Data analysis course, the same API)
+    app.include_router(lessons_stcourse.me)  # /api/me/stcourse (the Statistics course, the same API)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)

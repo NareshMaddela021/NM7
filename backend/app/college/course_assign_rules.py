@@ -50,6 +50,7 @@ COURSE_NAMES = {
     "ag": "Agentic AI",
     "pm": "AI product management",
     "da": "Data analysis",
+    "st": "Statistics",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",
