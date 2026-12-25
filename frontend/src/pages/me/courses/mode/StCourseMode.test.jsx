@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The Statistics course in the course mode (/me/courses/st/...), on the DSA course's screens like the GenAI engineering
 // course (GeCourseMode.test.jsx): Start here with its two videos and no quick check (no "No coding before?" note,
-// nothing to skip), Chapters 1 to 8 with Coding Practice in Python and no Grand Assignment, Chapters 1 to 6
-// written, and a lesson not written yet shows "coming soon".
+// nothing to skip), Chapters 1 to 8 with Coding Practice in Python and no Grand Assignment, every lesson
+// written.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -90,20 +90,13 @@ describe('the Statistics course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('Chapters 1 to 6 are written: 1.2 lists its problems and 6.3 has its assignment', async () => {
+  it('every lesson is written: 1.2 lists its problems and 8.1 has its assignment', async () => {
     await show('/me/courses/st/st-1-2?part=practise', 'cm-coding-list');
     expect(host.textContent).toContain('Coding Practice · 1.2');
     expect(host.textContent).toContain('The range of bus delays');
-    await show('/me/courses/st/st-6-3?part=assignment', 'cm-asg-card');
+    await show('/me/courses/st/st-8-1?part=assignment', 'cm-asg-card');
     expect(q('cm-asg-open').textContent).toContain('Open the assignment');
     expect(q('cm-soon')).toBeNull();
-  });
-
-  it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/st/st-7-1?part=practise', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-    await show('/me/courses/st/st-8-1?part=assignment', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
   });
 
   it('the sample lesson 1.1: Coding Practice lists its 10 problems and the assignment', async () => {
@@ -122,7 +115,7 @@ describe('the Statistics course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/st/st-7-2?part=practise', 'cm-soon');
+    await show('/me/courses/st/st-7-2?part=practise', 'cm-coding-list');
     expect(host.textContent).toContain('Coding Practice · 7.2');
     expect(checks).toEqual([]);
   });

@@ -1,0 +1,826 @@
+{
+ "lesson": "st-8-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An interview table with a laptop showing a short Python program: a question card on one side, and the printed answer with its meaning in plain words on the other."
+  },
+  "example": "An interviewer asks: our bus is late 10% of days; what is the chance of at least one late day this week? Kiran says 50%. Asha writes three lines of Python and says 41%, then explains why. Asha gets the job.",
+  "name": "Statistics interview practice",
+  "definition": "Mixed analyst questions from every chapter, each solved as a short Python program and explained in plain words: describe, draw, probability, distributions, samples, tests and relationships.",
+  "usedIn": "Data analyst interviews, online coding rounds and take-home tasks at companies and startups."
+ },
+ "questions": [
+  {
+   "id": "st-8-1-q1",
+   "display": "8.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Summarise a column (1.1, 1.2)",
+   "prompt": "Interview warm-up: describe a column in one go. The input is one line: the starting salaries (lakh rupees a year) of some students, at least 2 values.\nPrint six lines: Count: n, then Mean:, Median:, SD: (the sample sd, statistics.stdev), Min: and Max:. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "4 5 4.5 6 3.5",
+     "out": "Count: 5\nMean: 4.60\nMedian: 4.50\nSD: 0.96\nMin: 3.50\nMax: 6.00"
+    },
+    {
+     "in": "3 3",
+     "out": "Count: 2\nMean: 3.00\nMedian: 3.00\nSD: 0.00\nMin: 3.00\nMax: 3.00"
+    },
+    {
+     "in": "4.2 3.8 25 4.0 4.5 3.9",
+     "out": "Count: 6\nMean: 7.57\nMedian: 4.10\nSD: 8.54\nMin: 3.80\nMax: 25.00"
+    },
+    {
+     "in": "10 2",
+     "out": "Count: 2\nMean: 6.00\nMedian: 6.00\nSD: 5.66\nMin: 2.00\nMax: 10.00"
+    },
+    {
+     "in": "5.5 6 4 7 6.5 5 4.5 8",
+     "out": "Count: 8\nMean: 5.81\nMedian: 5.75\nSD: 1.33\nMin: 4.00\nMax: 8.00"
+    },
+    {
+     "in": "3.6 4.1 3.9 4.4",
+     "out": "Count: 4\nMean: 4.00\nMedian: 4.00\nSD: 0.34\nMin: 3.60\nMax: 4.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 4.60 and median 4.50 are close. The sample sd is 0.96 lakh."
+    },
+    {
+     "test": 1,
+     "why": "Two equal salaries: the sd is 0.00 and every summary is 3.00."
+    },
+    {
+     "test": 2,
+     "why": "One 25 lakh offer pulls the mean to 7.57 while the median stays 4.10: the first thing an interviewer wants you to notice."
+    }
+   ],
+   "hints": {
+    "idea": "Count, centre (mean and median), spread (sd) and range (min and max) describe any numeric column.",
+    "approach": "The statistics module has mean, median and stdev; min() and max() are built in.",
+    "outline": "sal = floats; print len; mean, median, stdev, min, max with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the salaries as floats.",
+     "Print the count.",
+     "Print statistics.mean and statistics.median with :.2f.",
+     "Print statistics.stdev (sample sd) with :.2f.",
+     "Print min and max with :.2f."
+    ],
+    "why": "Describe this column is the most common warm-up in analyst interviews. Giving the mean and the median together shows you know about skew."
+   },
+   "solution": {
+    "python": "import statistics\n\nsal = [float(v) for v in input().split()]\nprint(\"Count:\", len(sal))\nprint(f\"Mean: {statistics.mean(sal):.2f}\")\nprint(f\"Median: {statistics.median(sal):.2f}\")\nprint(f\"SD: {statistics.stdev(sal):.2f}\")\nprint(f\"Min: {min(sal):.2f}\")\nprint(f\"Max: {max(sal):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nsal = [float(v) for v in input().split()]\nprint(\"Count:\", len(sal))\nprint(f\"Mean: {statistics.mean(sal):.2f}\")\nprint(f\"Median: {statistics.mean(sal):.2f}\")\nprint(f\"SD: {statistics.pstdev(sal):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using statistics.pstdev for a sample.",
+    "why": "Salaries of some students are a sample, so the sample sd (stdev, dividing by n - 1) is the usual answer. State which one you used."
+   }
+  },
+  {
+   "id": "st-8-1-q2",
+   "display": "8.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Text histogram (2.1)",
+   "prompt": "Draw a histogram as text. The first line is the start of the first bin and the bin width, whole numbers. The second line is whole-number marks, none below the start.\nBins are start to start + width, then the next, and so on; a bin holds marks from its low end up to, but not including, its high end. Print every bin from the first to the one holding the biggest mark, even empty ones, like 40-50 | ### (3): the low and high ends, a space, |, a space, one # per mark (nothing if empty), a space and the count in brackets.",
+   "tests": [
+    {
+     "in": "40 10\n45 52 58 61 49 70 55 42",
+     "out": "40-50 | ### (3)\n50-60 | ### (3)\n60-70 | # (1)\n70-80 | # (1)"
+    },
+    {
+     "in": "0 5\n3 3 4",
+     "out": "0-5 | ### (3)"
+    },
+    {
+     "in": "50 20\n55 95 60 120",
+     "out": "50-70 | ## (2)\n70-90 |  (0)\n90-110 | # (1)\n110-130 | # (1)"
+    },
+    {
+     "in": "30 10\n30 40 40 50",
+     "out": "30-40 | # (1)\n40-50 | ## (2)\n50-60 | # (1)"
+    },
+    {
+     "in": "35 15\n38 41 66 79 50 52 36 90 81",
+     "out": "35-50 | ### (3)\n50-65 | ## (2)\n65-80 | ## (2)\n80-95 | ## (2)"
+    },
+    {
+     "in": "60 5\n62 64 61 63 77",
+     "out": "60-65 | #### (4)\n65-70 |  (0)\n70-75 |  (0)\n75-80 | # (1)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Marks 42, 45, 49 fall in 40-50, then 52, 55, 58 in 50-60, 61 in 60-70 and 70 in 70-80."
+    },
+    {
+     "test": 1,
+     "why": "All three marks are below 5: one bin, 0-5, with 3."
+    },
+    {
+     "test": 2,
+     "why": "Width 20 from 50: 50-70 holds 55 and 60, 70-90 is empty but still printed with (0), 90-110 holds 95 and 110-130 holds 120."
+    }
+   ],
+   "hints": {
+    "idea": "Bin k runs from start + k x width up to start + (k + 1) x width, not including the top.",
+    "approach": "Loop k from 0 while the bin's low end is not above the biggest mark; count the marks with lo <= m < hi.",
+    "outline": "k = 0; while start + k * width <= max(marks): lo, hi; c = count; print lo-hi | # * c (c); k += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read start and width, then the marks.",
+     "Start with k = 0.",
+     "While the low end start + k * width is not above max(marks): work out lo and hi.",
+     "Count marks with lo <= m < hi and print the bar.",
+     "Add 1 to k."
+    ],
+    "why": "Interviewers ask you to bin data by hand to see if you know which bin an edge value falls in. Here 50 goes into 50-60, not 40-50."
+   },
+   "solution": {
+    "python": "start, width = [int(v) for v in input().split()]\nmarks = [int(v) for v in input().split()]\nk = 0\nwhile start + k * width <= max(marks):\n    lo = start + k * width\n    hi = lo + width\n    c = sum(1 for m in marks if lo <= m < hi)\n    print(f\"{lo}-{hi} | {'#' * c} ({c})\")\n    k += 1\n"
+   },
+   "starter": {
+    "python": "start, width = [int(v) for v in input().split()]\nmarks = [int(v) for v in input().split()]\nfor m in sorted(set(marks)):\n    print(f\"{m} | {'#' * marks.count(m)}\")\n"
+   },
+   "mistake": {
+    "text": "Skipping empty bins.",
+    "why": "A gap in a histogram is information: nobody scored there. Print every bin up to the biggest mark."
+   }
+  },
+  {
+   "id": "st-8-1-q3",
+   "display": "8.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "At least one late bus (3.1)",
+   "prompt": "Classic interview question. The college bus is late on any day with probability p, and days do not affect each other. The input is p and then n, the number of days, on one line.\nPrint No late day: and the probability that the bus is never late in n days ((1 - p) to the power n), then At least one: and 1 minus that. Both with exactly 4 decimals (f\"{x:.4f}\").",
+   "tests": [
+    {
+     "in": "0.1 5",
+     "out": "No late day: 0.5905\nAt least one: 0.4095"
+    },
+    {
+     "in": "0.5 2",
+     "out": "No late day: 0.2500\nAt least one: 0.7500"
+    },
+    {
+     "in": "0.2 1",
+     "out": "No late day: 0.8000\nAt least one: 0.2000"
+    },
+    {
+     "in": "0.05 20",
+     "out": "No late day: 0.3585\nAt least one: 0.6415"
+    },
+    {
+     "in": "0.3 10",
+     "out": "No late day: 0.0282\nAt least one: 0.9718"
+    },
+    {
+     "in": "0.01 3",
+     "out": "No late day: 0.9703\nAt least one: 0.0297"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.9 to the power 5 is 0.5905, so at least one late day has probability 0.4095, not 5 x 0.1 = 0.5."
+    },
+    {
+     "test": 1,
+     "why": "Like two coin tosses: no late day 0.25, at least one 0.75."
+    },
+    {
+     "test": 2,
+     "why": "One day: at least one late day is just p, 0.2000."
+    }
+   ],
+   "hints": {
+    "idea": "At least one = 1 - P(none). With independent days, P(none) = (1 - p) to the power n.",
+    "approach": "Work out the complement first; it is one power.",
+    "outline": "none = (1 - p) ** n; print none and 1 - none with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read p as a float and n as an int.",
+     "none = (1 - p) ** n.",
+     "Print none with :.4f.",
+     "Print 1 - none with :.4f."
+    ],
+    "why": "At least one questions are easiest through the complement. Adding p n times is wrong: with p = 0.1 and 20 days it would give 2, more than 1."
+   },
+   "solution": {
+    "python": "p, n = input().split()\np = float(p)\nn = int(n)\nnone = (1 - p) ** n\nprint(f\"No late day: {none:.4f}\")\nprint(f\"At least one: {1 - none:.4f}\")\n"
+   },
+   "starter": {
+    "python": "p, n = input().split()\np = float(p)\nn = int(n)\nprint(f\"At least one: {p * n:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Answering p x n.",
+    "why": "That counts days with two late buses twice and can go above 1. Use 1 - (1 - p) ** n."
+   }
+  },
+  {
+   "id": "st-8-1-q4",
+   "display": "8.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who did better? (4.2)",
+   "prompt": "Two students wrote exams in different sections with different difficulty. The input is two lines, one per student: name, mark, the section's mean and the section's sd.\nFor each student print a line like Asha: z 1.25 (z = (mark - mean) / sd, exactly 2 decimals). Then print Better: and the name with the higher z rounded to 2 decimals, or Better: same if the two rounded z-scores are equal.",
+   "tests": [
+    {
+     "in": "Asha 78 70 8\nRavi 85 80 10",
+     "out": "Asha: z 1.00\nRavi: z 0.50\nBetter: Asha"
+    },
+    {
+     "in": "Priya 60 50 5\nKiran 90 70 10",
+     "out": "Priya: z 2.00\nKiran: z 2.00\nBetter: same"
+    },
+    {
+     "in": "Divya 55 60 5\nSuresh 72 75 6",
+     "out": "Divya: z -1.00\nSuresh: z -0.50\nBetter: Suresh"
+    },
+    {
+     "in": "Anil 88 75 6.5\nMeena 64 52 4",
+     "out": "Anil: z 2.00\nMeena: z 3.00\nBetter: Meena"
+    },
+    {
+     "in": "Raju 70 70 9\nLatha 66 68 4",
+     "out": "Raju: z 0.00\nLatha: z -0.50\nBetter: Raju"
+    },
+    {
+     "in": "Gopi 92 85 7\nBindu 81 77 2",
+     "out": "Gopi: z 1.00\nBindu: z 2.00\nBetter: Bindu"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha is 1 sd above her section, Ravi only 0.5: Asha did better even with a lower mark."
+    },
+    {
+     "test": 1,
+     "why": "Both are exactly 2 sds above their means: same."
+    },
+    {
+     "test": 2,
+     "why": "Both are below the mean; Suresh is only 0.5 sd below, Divya 1 sd: Suresh did better."
+    }
+   ],
+   "hints": {
+    "idea": "Compare z-scores, not raw marks: how many sds above the section mean.",
+    "approach": "Work out z for each student, print it, and compare the rounded values.",
+    "outline": "for 2 lines: z = (mark - mean) / sd; print; compare round(z, 2) values; same, first or second."
+   },
+   "tutorial": {
+    "steps": [
+     "Read each line into name, mark, mean and sd.",
+     "z = (mark - mean) / sd; print it with :.2f.",
+     "Keep round(z, 2) for each student.",
+     "Print the name with the higher rounded z, or same."
+    ],
+    "why": "Comparing across groups with different averages and spreads is a common interview question. The z-score puts both on one scale."
+   },
+   "solution": {
+    "python": "rows = []\nfor _ in range(2):\n    name, mark, mean, sd = input().split()\n    z = (float(mark) - float(mean)) / float(sd)\n    rows.append((name, round(z, 2)))\n    print(f\"{name}: z {z:.2f}\")\nif rows[0][1] == rows[1][1]:\n    print(\"Better: same\")\nelif rows[0][1] > rows[1][1]:\n    print(\"Better:\", rows[0][0])\nelse:\n    print(\"Better:\", rows[1][0])\n"
+   },
+   "starter": {
+    "python": "rows = []\nfor _ in range(2):\n    name, mark, mean, sd = input().split()\n    rows.append((name, float(mark)))\nbest = max(rows, key=lambda r: r[1])\nprint(\"Better:\", best[0])\n"
+   },
+   "mistake": {
+    "text": "Picking the higher mark.",
+    "why": "85 in an easy section can be worse than 78 in a hard one. Only the z-score accounts for each section's mean and sd."
+   }
+  },
+  {
+   "id": "st-8-1-q5",
+   "display": "8.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Outlier fences (1.3, 1.4)",
+   "prompt": "The input is one line: canteen bills in rupees (at least 2).\nFind Q1 and Q3 with q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\"). IQR = Q3 - Q1. The fences are Q1 - 1.5 x IQR and Q3 + 1.5 x IQR. Print Q1:, Q3:, IQR:, Low fence: and High fence: with exactly 2 decimals. Then print Outliers: and the bills below the low fence or above the high fence, as typed and in input order, separated by spaces, or Outliers: none.",
+   "tests": [
+    {
+     "in": "40 45 50 52 55 60 62 250",
+     "out": "Q1: 48.75\nQ3: 60.50\nIQR: 11.75\nLow fence: 31.12\nHigh fence: 78.12\nOutliers: 250"
+    },
+    {
+     "in": "30 35 40 45 50",
+     "out": "Q1: 35.00\nQ3: 45.00\nIQR: 10.00\nLow fence: 20.00\nHigh fence: 60.00\nOutliers: none"
+    },
+    {
+     "in": "80 20 85 90 82 88 300 84",
+     "out": "Q1: 81.50\nQ3: 88.50\nIQR: 7.00\nLow fence: 71.00\nHigh fence: 99.00\nOutliers: 20 300"
+    },
+    {
+     "in": "10 12",
+     "out": "Q1: 10.50\nQ3: 11.50\nIQR: 1.00\nLow fence: 9.00\nHigh fence: 13.00\nOutliers: none"
+    },
+    {
+     "in": "60 61 59 62 58 63 5 64 60 120",
+     "out": "Q1: 59.25\nQ3: 62.75\nIQR: 3.50\nLow fence: 54.00\nHigh fence: 68.00\nOutliers: 5 120"
+    },
+    {
+     "in": "45 55 50 60 52 48",
+     "out": "Q1: 48.50\nQ3: 54.25\nIQR: 5.75\nLow fence: 39.88\nHigh fence: 62.88\nOutliers: none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1 48.75 and Q3 60.50, so the fences are 31.12 and 78.12. Only 250 is outside."
+    },
+    {
+     "test": 1,
+     "why": "Evenly spread bills: Q1 35, Q3 45, fences 20 and 60. No outliers."
+    },
+    {
+     "test": 2,
+     "why": "Both 20 and 300 are outside the fences: listed in input order, 20 first."
+    }
+   ],
+   "hints": {
+    "idea": "Anything more than 1.5 IQR below Q1 or above Q3 is called an outlier.",
+    "approach": "statistics.quantiles with n=4 and method=\"inclusive\" gives Q1, Q2 and Q3. Keep the typed text to print outliers as typed.",
+    "outline": "q1, q2, q3 = quantiles(...); iqr; low, high; print five lines; out = typed values outside; print or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the parts and turn them into floats.",
+     "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\").",
+     "iqr = q3 - q1; low = q1 - 1.5 * iqr; high = q3 + 1.5 * iqr.",
+     "Print the five numbers with :.2f.",
+     "List the typed values outside the fences, in order, or none."
+    ],
+    "why": "Interviewers often ask how you would find outliers. The IQR rule is the standard answer because quartiles are not pulled by the outliers themselves."
+   },
+   "solution": {
+    "python": "import statistics\n\nparts = input().split()\nbills = [float(v) for v in parts]\nq1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow = q1 - 1.5 * iqr\nhigh = q3 + 1.5 * iqr\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {iqr:.2f}\")\nprint(f\"Low fence: {low:.2f}\")\nprint(f\"High fence: {high:.2f}\")\nout = [p for p, b in zip(parts, bills) if b < low or b > high]\nprint(\"Outliers:\", \" \".join(out) if out else \"none\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nbills = [float(v) for v in parts]\nq1, q2, q3 = statistics.quantiles(bills, n=4)\niqr = q3 - q1\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"IQR: {iqr:.2f}\")\nprint(\"Outliers: none\")\n"
+   },
+   "mistake": {
+    "text": "Calling statistics.quantiles without method=\"inclusive\".",
+    "why": "The default method is exclusive and gives different quartiles on small lists. Always state the method; here the task fixes it."
+   }
+  },
+  {
+   "id": "st-8-1-q6",
+   "display": "8.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Internships and placement (3.2)",
+   "prompt": "The placement cell counted students by internship and placement. The input is one line of four whole numbers: placed with internship, not placed with internship, placed without internship, not placed without internship (each group has at least one student).\nPrint P(placed):, P(placed | internship): and P(placed | no internship): with exactly 3 decimals. Then print Independent: yes if P(placed | internship) is exactly equal to P(placed), else no. Compare exactly with fractions.Fraction, not with the rounded numbers.",
+   "tests": [
+    {
+     "in": "30 10 40 40",
+     "out": "P(placed): 0.583\nP(placed | internship): 0.750\nP(placed | no internship): 0.500\nIndependent: no"
+    },
+    {
+     "in": "12 8 24 16",
+     "out": "P(placed): 0.600\nP(placed | internship): 0.600\nP(placed | no internship): 0.600\nIndependent: yes"
+    },
+    {
+     "in": "5 0 3 7",
+     "out": "P(placed): 0.533\nP(placed | internship): 1.000\nP(placed | no internship): 0.300\nIndependent: no"
+    },
+    {
+     "in": "1 1 1 1",
+     "out": "P(placed): 0.500\nP(placed | internship): 0.500\nP(placed | no internship): 0.500\nIndependent: yes"
+    },
+    {
+     "in": "45 15 30 60",
+     "out": "P(placed): 0.500\nP(placed | internship): 0.750\nP(placed | no internship): 0.333\nIndependent: no"
+    },
+    {
+     "in": "7 3 2 18",
+     "out": "P(placed): 0.300\nP(placed | internship): 0.700\nP(placed | no internship): 0.100\nIndependent: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "70 of 120 placed: 0.583. With an internship 30 of 40 (0.750), without 40 of 80 (0.500). Not independent."
+    },
+    {
+     "test": 1,
+     "why": "With an internship 12 of 20 (0.600), overall 36 of 60 (0.600): exactly equal, so independent."
+    },
+    {
+     "test": 2,
+     "why": "All 5 with internships were placed (1.000), 3 of 10 without: strongly dependent."
+    }
+   ],
+   "hints": {
+    "idea": "P(A | B) = count of A and B / count of B. Independence means P(A | B) = P(A).",
+    "approach": "Each group is a row of the two-way table. Fraction keeps exact values so the equality test is safe.",
+    "outline": "p_all = Fraction(a + c, total); p_in = Fraction(a, a + b); p_out = Fraction(c, c + d); print as floats; compare p_in == p_all."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four counts.",
+     "p_all = Fraction(a + c, a + b + c + d).",
+     "p_in = Fraction(a, a + b) and p_out = Fraction(c, c + d).",
+     "Print each as float with :.3f.",
+     "Print yes if p_in == p_all, else no."
+    ],
+    "why": "Does an internship matter? is a conditional probability question. Comparing P(placed | internship) with P(placed) is the quick check; the A/B test (6.3) asks if the gap is more than chance."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\na, b, c, d = [int(v) for v in input().split()]\np_all = Fraction(a + c, a + b + c + d)\np_in = Fraction(a, a + b)\np_out = Fraction(c, c + d)\nprint(f\"P(placed): {float(p_all):.3f}\")\nprint(f\"P(placed | internship): {float(p_in):.3f}\")\nprint(f\"P(placed | no internship): {float(p_out):.3f}\")\nprint(\"Independent:\", \"yes\" if p_in == p_all else \"no\")\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\na, b, c, d = [int(v) for v in input().split()]\np_all = Fraction(a + c, a + b + c + d)\nprint(f\"P(placed): {float(p_all):.3f}\")\nprint(f\"P(placed | internship): {a / (a + b + c + d):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the placed-with-internship count by all students.",
+    "why": "That is P(placed and internship). The condition | internship means you divide by the internship group only."
+   }
+  },
+  {
+   "id": "st-8-1-q7",
+   "display": "8.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "At least k passes (4.3)",
+   "prompt": "Each of n students passes a hard test with probability p, independently. The input is n, p and k on one line.\nUsing P(X = i) = math.comb(n, i) x p^i x (1 - p)^(n - i), print P(X = k): and P(X >= k): (with k's value in place of k, like P(X = 4):) (the sum for i from k to n) with exactly 4 decimals, then Mean: and n x p with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "10 0.3 4",
+     "out": "P(X = 4): 0.2001\nP(X >= 4): 0.3504\nMean: 3.00"
+    },
+    {
+     "in": "5 0.5 5",
+     "out": "P(X = 5): 0.0312\nP(X >= 5): 0.0312\nMean: 2.50"
+    },
+    {
+     "in": "8 0.6 0",
+     "out": "P(X = 0): 0.0007\nP(X >= 0): 1.0000\nMean: 4.80"
+    },
+    {
+     "in": "20 0.1 3",
+     "out": "P(X = 3): 0.1901\nP(X >= 3): 0.3231\nMean: 2.00"
+    },
+    {
+     "in": "12 0.75 10",
+     "out": "P(X = 10): 0.2323\nP(X >= 10): 0.3907\nMean: 9.00"
+    },
+    {
+     "in": "6 0.4 2",
+     "out": "P(X = 2): 0.3110\nP(X >= 2): 0.7667\nMean: 2.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "P(X = 4) is 0.2001. At least 4 adds 4, 5, ... 10: 0.3504. On average 3 of 10 pass."
+    },
+    {
+     "test": 1,
+     "why": "All 5 pass: 0.5 to the power 5 = 0.0312, and at least 5 is the same."
+    },
+    {
+     "test": 2,
+     "why": "At least 0 passes is certain: 1.0000."
+    }
+   ],
+   "hints": {
+    "idea": "P(X >= k) adds the binomial probabilities from k up to n.",
+    "approach": "Write prob(i) once and use it for k and in a sum over range(k, n + 1).",
+    "outline": "prob(i) = comb(n, i) * p ** i * (1 - p) ** (n - i); print prob(k), sum for i in range(k, n + 1), n * p."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, p and k.",
+     "Write prob(i) with math.comb.",
+     "Print prob(k) with :.4f.",
+     "Print the sum of prob(i) for i from k to n with :.4f.",
+     "Print n * p with :.2f."
+    ],
+    "why": "At least k is the usual business question (at least 3 of 10 leads convert). The range must include both k and n."
+   },
+   "solution": {
+    "python": "import math\n\nn, p, k = input().split()\nn, p, k = int(n), float(p), int(k)\n\n\ndef prob(i):\n    return math.comb(n, i) * p ** i * (1 - p) ** (n - i)\n\n\nprint(f\"P(X = {k}): {prob(k):.4f}\")\nprint(f\"P(X >= {k}): {sum(prob(i) for i in range(k, n + 1)):.4f}\")\nprint(f\"Mean: {n * p:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn, p, k = input().split()\nn, p, k = int(n), float(p), int(k)\nexact = math.comb(n, k) * p ** k * (1 - p) ** (n - k)\nprint(f\"P(X = {k}): {exact:.4f}\")\nprint(f\"P(X >= {k}): {exact:.4f}\")\nprint(f\"Mean: {n * p:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using range(k, n) for the sum.",
+    "why": "range stops before n, so the case where every student passes is left out. Use range(k, n + 1)."
+   }
+  },
+  {
+   "id": "st-8-1-q8",
+   "display": "8.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A 95% confidence interval (5.3)",
+   "prompt": "The input is one line: the daily bus waiting times in minutes from a random sample of days (at least 2).\nWork out the mean, the sample sd (statistics.stdev) and the margin of error = 1.96 x sd / sqrt(n). Print Mean:, SD:, Margin: and then 95% CI: (LOW, HIGH) with LOW = mean - margin and HIGH = mean + margin. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "8 12 10 9 11 14 7 10",
+     "out": "Mean: 10.12\nSD: 2.23\nMargin: 1.55\n95% CI: (8.58, 11.67)"
+    },
+    {
+     "in": "5 5 5 5",
+     "out": "Mean: 5.00\nSD: 0.00\nMargin: 0.00\n95% CI: (5.00, 5.00)"
+    },
+    {
+     "in": "12 18",
+     "out": "Mean: 15.00\nSD: 4.24\nMargin: 5.88\n95% CI: (9.12, 20.88)"
+    },
+    {
+     "in": "6 9 11 8 15 10 7 12 9 13 8 11",
+     "out": "Mean: 9.92\nSD: 2.61\nMargin: 1.48\n95% CI: (8.44, 11.39)"
+    },
+    {
+     "in": "20 25 22 30 18 27",
+     "out": "Mean: 23.67\nSD: 4.50\nMargin: 3.60\n95% CI: (20.06, 27.27)"
+    },
+    {
+     "in": "3.5 4 6.5 5 4.5",
+     "out": "Mean: 4.70\nSD: 1.15\nMargin: 1.01\n95% CI: (3.69, 5.71)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 10.12, sd 2.23, margin 1.96 x 2.23 / sqrt(8) = 1.55: the interval runs from 8.58 to 11.67."
+    },
+    {
+     "test": 1,
+     "why": "Every wait is 5 minutes: sd 0, margin 0, and the interval is just (5.00, 5.00)."
+    },
+    {
+     "test": 2,
+     "why": "Only 2 days: the sd is 4.24 and the margin 5.88, a very wide interval."
+    }
+   ],
+   "hints": {
+    "idea": "The margin is 1.96 standard errors, and the standard error is sd / sqrt(n).",
+    "approach": "Mean and stdev from the statistics module, then one line for the margin with math.sqrt.",
+    "outline": "m, sd; margin = 1.96 * sd / math.sqrt(len(t)); print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the times.",
+     "m = statistics.mean(t), sd = statistics.stdev(t).",
+     "margin = 1.96 * sd / math.sqrt(n).",
+     "Print Mean, SD, Margin and the interval with :.2f."
+    ],
+    "why": "Interviewers want the interval and what it means: we are 95% confident the true mean waiting time is in it, because the method catches the true mean in 95% of samples."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nt = [float(v) for v in input().split()]\nm = statistics.mean(t)\nsd = statistics.stdev(t)\nmargin = 1.96 * sd / math.sqrt(len(t))\nprint(f\"Mean: {m:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(f\"Margin: {margin:.2f}\")\nprint(f\"95% CI: ({m - margin:.2f}, {m + margin:.2f})\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nt = [float(v) for v in input().split()]\nm = statistics.mean(t)\nsd = statistics.stdev(t)\nmargin = 1.96 * sd\nprint(f\"Mean: {m:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(f\"Margin: {margin:.2f}\")\nprint(f\"95% CI: ({m - margin:.2f}, {m + margin:.2f})\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out the square root of n.",
+    "why": "Without / sqrt(n) the margin does not shrink with more data. A bigger sample must give a narrower interval."
+   }
+  },
+  {
+   "id": "st-8-1-q9",
+   "display": "8.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Read an A/B test (6.2, 6.3)",
+   "prompt": "The canteen tried two menu boards. The input is one line: visitors A, orders A, visitors B, orders B (orders are fewer than or equal to visitors; the pooled rate is above 0 and below 1).\nRates pA and pB are orders / visitors. Pooled p = all orders / all visitors. SE = sqrt(p x (1 - p) x (1 / visitors A + 1 / visitors B)). z = (pB - pA) / SE. p-value = 2 x (1 - NormalDist().cdf(abs(z))). Lift = (pB - pA) / pA x 100 (pA is never 0).\nPrint Rate A: and Rate B: as percents with 2 decimals and a %, Lift: with 2 decimals and a %, z: with 2 decimals, p-value: with 4 decimals. Then Decision: B wins if p-value < 0.05 and pB > pA; A wins if p-value < 0.05 and pA > pB; else no clear winner (the words of 6.3).",
+   "tests": [
+    {
+     "in": "1000 100 1000 130",
+     "out": "Rate A: 10.00%\nRate B: 13.00%\nLift: 30.00%\nz: 2.10\np-value: 0.0355\nDecision: B wins"
+    },
+    {
+     "in": "500 50 500 55",
+     "out": "Rate A: 10.00%\nRate B: 11.00%\nLift: 10.00%\nz: 0.52\np-value: 0.6060\nDecision: no clear winner"
+    },
+    {
+     "in": "800 120 800 80",
+     "out": "Rate A: 15.00%\nRate B: 10.00%\nLift: -33.33%\nz: -3.02\np-value: 0.0025\nDecision: A wins"
+    },
+    {
+     "in": "200 20 200 20",
+     "out": "Rate A: 10.00%\nRate B: 10.00%\nLift: 0.00%\nz: 0.00\np-value: 1.0000\nDecision: no clear winner"
+    },
+    {
+     "in": "2000 300 2100 360",
+     "out": "Rate A: 15.00%\nRate B: 17.14%\nLift: 14.29%\nz: 1.87\np-value: 0.0620\nDecision: no clear winner"
+    },
+    {
+     "in": "400 60 380 70",
+     "out": "Rate A: 15.00%\nRate B: 18.42%\nLift: 22.81%\nz: 1.28\np-value: 0.2000\nDecision: no clear winner"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10% against 13%: a lift of 30%. z is 2.10 and the p-value 0.0355 is below 0.05, so B wins."
+    },
+    {
+     "test": 1,
+     "why": "11% against 10% looks like a 10% lift, but z is 0.52 and p is 0.6060: no clear winner."
+    },
+    {
+     "test": 2,
+     "why": "B sells less: 10% against 15%, z -3.02. p-value 0.0025, so A wins."
+    }
+   ],
+   "hints": {
+    "idea": "Pool both groups to get the rate if there were no difference, then measure the gap in standard errors.",
+    "approach": "Follow the formulas in order: rates, pooled p, SE, z, then the two-sided p-value from NormalDist.",
+    "outline": "pa, pb; p = all orders / all visitors; se; z; pv = 2 * (1 - NormalDist().cdf(abs(z))); print; decide."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four counts and work out pa and pb.",
+     "p = (ca + cb) / (na + nb); se from the formula.",
+     "z = (pb - pa) / se; pv = 2 * (1 - NormalDist().cdf(abs(z))).",
+     "Print the rates, lift, z and p-value.",
+     "Decide with the p-value and the direction."
+    ],
+    "why": "Analyst interviews nearly always include an A/B test. A lift alone is not enough: a small test can show a big lift by chance, which the p-value catches."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nna, ca, nb, cb = [int(v) for v in input().split()]\npa, pb = ca / na, cb / nb\np = (ca + cb) / (na + nb)\nse = math.sqrt(p * (1 - p) * (1 / na + 1 / nb))\nz = (pb - pa) / se\npv = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(f\"Rate A: {pa * 100:.2f}%\")\nprint(f\"Rate B: {pb * 100:.2f}%\")\nprint(f\"Lift: {(pb - pa) / pa * 100:.2f}%\")\nprint(f\"z: {z:.2f}\")\nprint(f\"p-value: {pv:.4f}\")\nif pv < 0.05 and pb > pa:\n    print(\"Decision: B wins\")\nelif pv < 0.05 and pa > pb:\n    print(\"Decision: A wins\")\nelse:\n    print(\"Decision: no clear winner\")\n"
+   },
+   "starter": {
+    "python": "na, ca, nb, cb = [int(v) for v in input().split()]\npa, pb = ca / na, cb / nb\nprint(f\"Rate A: {pa * 100:.2f}%\")\nprint(f\"Rate B: {pb * 100:.2f}%\")\nprint(\"Decision: B wins\" if pb > pa else \"Decision: A wins\")\n"
+   },
+   "mistake": {
+    "text": "Calling B better because its rate is higher.",
+    "why": "With 500 visitors a group, 55 against 50 orders is well within chance. Without p < 0.05 the honest answer is no clear winner."
+   }
+  },
+  {
+   "id": "st-8-1-q10",
+   "display": "8.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hours, marks and a prediction (7.1, 7.3)",
+   "prompt": "The first line is n. Each of the next n lines is a student's weekly study hours and mark (hours not all the same, marks not all the same). The last line is one more hours value.\nPrint r: (statistics.correlation) with 3 decimals and the words in brackets: abs(r) >= 0.7 strong, >= 0.4 moderate, >= 0.1 weak (then positive or negative), below 0.1 no clear link. Fit statistics.linear_regression and print Line: marks = INTERCEPT + SLOPE x hours (a negative slope prints as + -5.10) and R squared: (r squared, 3 decimals). Then, if the last hours value is between the smallest and biggest hours (both included), print Prediction: and the predicted mark; else print Prediction: none (outside the data). Other numbers with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "5\n2 50\n4 61\n6 65\n8 76\n10 80\n7",
+     "out": "r: 0.987 (strong positive)\nLine: marks = 43.90 + 3.75 x hours\nR squared: 0.975\nPrediction: 70.15"
+    },
+    {
+     "in": "4\n1 70\n2 66\n3 60\n4 55\n6",
+     "out": "r: -0.997 (strong negative)\nLine: marks = 75.50 + -5.10 x hours\nR squared: 0.995\nPrediction: none (outside the data)"
+    },
+    {
+     "in": "6\n3 60\n5 58\n4 70\n6 62\n2 66\n7 64\n4.5",
+     "out": "r: -0.198 (weak negative)\nLine: marks = 65.39 + -0.46 x hours\nR squared: 0.039\nPrediction: 63.33"
+    },
+    {
+     "in": "2\n5 60\n9 80\n9",
+     "out": "r: 1.000 (strong positive)\nLine: marks = 35.00 + 5.00 x hours\nR squared: 1.000\nPrediction: 80.00"
+    },
+    {
+     "in": "7\n1 40\n2 48\n4 55\n5 62\n6 60\n8 75\n9 79\n0.5",
+     "out": "r: 0.986 (strong positive)\nLine: marks = 36.59 + 4.65 x hours\nR squared: 0.972\nPrediction: none (outside the data)"
+    },
+    {
+     "in": "5\n6 72\n3 58\n8 80\n5 66\n4 63\n3",
+     "out": "r: 0.997 (strong positive)\nLine: marks = 44.89 + 4.41 x hours\nR squared: 0.995\nPrediction: 58.11"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "r 0.987, strong positive. The line is 43.90 + 3.75 x hours, so 7 hours predicts 70.15."
+    },
+    {
+     "test": 1,
+     "why": "Marks fall as hours rise here (r -0.995). 6 hours is above the biggest, 4: no prediction."
+    },
+    {
+     "test": 2,
+     "why": "A weak negative link (r -0.198): R squared is only 0.039. 4.5 is the mean of the hours, so the prediction is just the mean mark, 63.33."
+    }
+   ],
+   "hints": {
+    "idea": "r says how strong the straight-line link is; the line gives the prediction; R squared = r squared says how much it explains.",
+    "approach": "Read the pairs and the query, then use statistics.correlation and statistics.linear_regression. Check the range before predicting.",
+    "outline": "r, words; slope, intercept; print r, line, r * r; inside the range: prediction, else none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n pairs and the last hours value.",
+     "r = statistics.correlation(xs, ys); print it with its words.",
+     "slope, intercept = statistics.linear_regression(xs, ys); print the line.",
+     "Print R squared as r * r with :.3f.",
+     "Predict only if min(xs) <= q <= max(xs), else print none."
+    ],
+    "why": "A typical take-home question: is there a link, how strong, what does the model say, and where should it not be used. Each line of output answers one of these."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nq = float(input())\nr = statistics.correlation(xs, ys)\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(f\"r: {r:.3f} ({words(r)})\")\nprint(f\"Line: marks = {intercept:.2f} + {slope:.2f} x hours\")\nprint(f\"R squared: {r * r:.3f}\")\nif min(xs) <= q <= max(xs):\n    print(f\"Prediction: {intercept + slope * q:.2f}\")\nelse:\n    print(\"Prediction: none (outside the data)\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nq = float(input())\nslope, intercept = statistics.linear_regression(xs, ys)\nprint(f\"Prediction: {intercept + slope * q:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Predicting for any hours value the interviewer gives.",
+    "why": "Outside the data the line is a guess. Saying no prediction, outside the data shows you understand extrapolation."
+   }
+  },
+  {
+   "id": "st-8-1-q11",
+   "display": "Assignment 8.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Take-home task: does coaching help placement?",
+   "prompt": "A take-home task across the course. The first line is n. Each next line is a name, coaching (yes or no), weekly practice hours, test score and placed (yes or no). Both coaching groups have at least 1 student, the pooled placement rate is above 0 and below 1, and hours and scores are not all the same.\nPrint: Students: n. Score: mean X, median Y, sd Z (sample sd, 2 decimals). Coaching placed: a/b = R and No coaching placed: c/d = R (counts, then the rate with 3 decimals). z: (2 decimals) and p-value: (4 decimals) for coaching vs no coaching, with pooled p, SE = sqrt(p x (1 - p) x (1/b + 1/d)), z = (coaching rate - no coaching rate) / SE and p-value = 2 x (1 - NormalDist().cdf(abs(z))). Placement: coaching group higher if p-value < 0.05 and its rate is higher, lower if p-value < 0.05 and its rate is lower, else no clear difference. r hours-score: with 3 decimals.",
+   "tests": [
+    {
+     "in": "8\nAsha yes 6 72 yes\nRavi no 3 58 no\nPriya yes 8 80 yes\nKiran no 4 61 yes\nDivya yes 5 70 yes\nSuresh no 2 50 no\nAnil yes 7 75 no\nMeena no 5 66 no",
+     "out": "Students: 8\nScore: mean 66.50, median 68.00, sd 9.80\nCoaching placed: 3/4 = 0.750\nNo coaching placed: 1/4 = 0.250\nz: 1.41\np-value: 0.1573\nPlacement: no clear difference\nr hours-score: 0.984"
+    },
+    {
+     "in": "6\nRaju yes 4 60 yes\nLatha no 4 62 yes\nGopi yes 6 70 no\nBindu no 6 68 no\nSita yes 5 65 yes\nVamsi no 5 64 yes",
+     "out": "Students: 6\nScore: mean 64.83, median 64.50, sd 3.71\nCoaching placed: 2/3 = 0.667\nNo coaching placed: 2/3 = 0.667\nz: 0.00\np-value: 1.0000\nPlacement: no clear difference\nr hours-score: 0.964"
+    },
+    {
+     "in": "4\nRekha yes 9 85 yes\nArjun no 2 52 no\nUma no 3 55 no\nTeja no 4 59 yes",
+     "out": "Students: 4\nScore: mean 62.75, median 57.00, sd 15.11\nCoaching placed: 1/1 = 1.000\nNo coaching placed: 1/3 = 0.333\nz: 1.15\np-value: 0.2482\nPlacement: no clear difference\nr hours-score: 0.997"
+    },
+    {
+     "in": "10\nRani yes 8 82 yes\nHari yes 7 78 yes\nJaya yes 9 85 yes\nMohan yes 6 74 yes\nKavya yes 8 80 yes\nNaveen no 3 55 no\nPavan no 2 50 no\nSirisha no 4 60 no\nBala no 3 57 no\nEsha no 5 63 no",
+     "out": "Students: 10\nScore: mean 68.40, median 68.50, sd 12.76\nCoaching placed: 5/5 = 1.000\nNo coaching placed: 0/5 = 0.000\nz: 3.16\np-value: 0.0016\nPlacement: coaching group higher\nr hours-score: 0.990"
+    },
+    {
+     "in": "5\nAmar no 6 70 yes\nGita yes 2 55 no\nLalitha no 7 74 yes\nVenu yes 3 58 no\nSrinu no 5 66 no",
+     "out": "Students: 5\nScore: mean 64.60, median 66.00, sd 7.99\nCoaching placed: 0/2 = 0.000\nNo coaching placed: 2/3 = 0.667\nz: -1.49\np-value: 0.1360\nPlacement: no clear difference\nr hours-score: 0.999"
+    },
+    {
+     "in": "7\nRoja yes 5 62 yes\nKalyan no 6 70 yes\nHema yes 7 68 no\nVijay no 4 59 no\nSwathi yes 6 64 yes\nRamesh no 8 77 yes\nPadma yes 3 55 no",
+     "out": "Students: 7\nScore: mean 65.00, median 64.00, sd 7.35\nCoaching placed: 2/4 = 0.500\nNo coaching placed: 2/3 = 0.667\nz: -0.44\np-value: 0.6592\nPlacement: no clear difference\nr hours-score: 0.950"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Coaching placed 3 of 4 (0.750), no coaching 1 of 4 (0.250). z is 1.41 and p-value 0.1573: with 8 students that gap could be chance, so no clear difference."
+    },
+    {
+     "test": 1,
+     "why": "Both groups place 2 of 3: z 0.00, p-value 1.0000, no clear difference. r shows hours and scores still move together."
+    },
+    {
+     "test": 2,
+     "why": "Coaching placed 1 of 1 and no coaching 1 of 3; with so few students z is only 1.15."
+    }
+   ],
+   "hints": {
+    "idea": "Four parts: describe the scores, compare placement rates, test the gap, and measure the hours-score link.",
+    "approach": "Keep [placed, total] for each coaching group in a dict while reading; the z-test then needs only those four numbers.",
+    "outline": "read rows; groups[coach] = [placed, total]; rates; pooled p, se, z, pv; print summary, rates, z, p, verdict, r."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows; keep hours, scores, and placed and total counts for yes and no.",
+     "Print the count and the score mean, median and stdev.",
+     "Print a/b and c/d with the rates.",
+     "Pooled p, SE, z and the two-sided p-value with NormalDist; print them and the verdict.",
+     "Print statistics.correlation(hours, scores)."
+    ],
+    "why": "A real take-home mixes everything: describe, compare, test, relate. And the honest conclusion: this is observational data, so even a significant gap would not prove coaching causes placement (7.2)."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\nfrom statistics import NormalDist\n\nn = int(input())\nhours, scores = [], []\ngroups = {\"yes\": [0, 0], \"no\": [0, 0]}\nfor _ in range(n):\n    name, coach, h, s, placed = input().split()\n    hours.append(float(h))\n    scores.append(float(s))\n    groups[coach][1] += 1\n    if placed == \"yes\":\n        groups[coach][0] += 1\na, b = groups[\"yes\"]\nc, d = groups[\"no\"]\nr1, r2 = a / b, c / d\np = (a + c) / (b + d)\nse = math.sqrt(p * (1 - p) * (1 / b + 1 / d))\nz = (r1 - r2) / se\npv = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(\"Students:\", n)\nprint(f\"Score: mean {statistics.mean(scores):.2f}, median {statistics.median(scores):.2f}, sd {statistics.stdev(scores):.2f}\")\nprint(f\"Coaching placed: {a}/{b} = {r1:.3f}\")\nprint(f\"No coaching placed: {c}/{d} = {r2:.3f}\")\nprint(f\"z: {z:.2f}\")\nprint(f\"p-value: {pv:.4f}\")\nif pv < 0.05 and r1 > r2:\n    verdict = \"coaching group higher\"\nelif pv < 0.05 and r1 < r2:\n    verdict = \"coaching group lower\"\nelse:\n    verdict = \"no clear difference\"\nprint(\"Placement:\", verdict)\nprint(f\"r hours-score: {statistics.correlation(hours, scores):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nscores = []\nfor _ in range(n):\n    name, coach, h, s, placed = input().split()\n    scores.append(float(s))\nprint(\"Students:\", n)\nprint(f\"Score: mean {statistics.mean(scores):.2f}\")\n# placement rates, the z-test, the verdict and r\n"
+   },
+   "mistake": {
+    "text": "Reporting coaching helps because its placement rate is higher.",
+    "why": "With small groups the gap may be chance (check the p-value), and students who choose coaching may differ in other ways (a third variable)."
+   }
+  }
+ ]
+}

@@ -1,0 +1,825 @@
+{
+ "lesson": "st-7-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Study hours and marks as stars on a grid: a band that rises from left to right, and one number, r, that says how tightly the stars follow a line."
+  },
+  "example": "Asha notices that friends who study more hours usually score higher. Usually is not a number. How strong is the link, and does it go up or down? Correlation answers that with one number from -1 to 1.",
+  "name": "Correlation",
+  "definition": "Pearson's r measures how closely two numeric columns follow a straight line: near 1 they rise together, near -1 one falls as the other rises, near 0 no straight-line link.",
+  "usedIn": "Finding which columns move with sales or marks, checking survey questions, choosing what to put in a model, and every analyst's first look at a new dataset."
+ },
+ "questions": [
+  {
+   "id": "st-7-1-q1",
+   "display": "7.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Same side of the mean",
+   "prompt": "Two numbers move together when a student above the mean in one is also above the mean in the other. The input is two lines of whole numbers: the study hours of some students, then their marks in the same order.\nFor each student work out (hours - mean hours) x (marks - mean marks). Print Same side: and how many products are more than 0, Opposite side: and how many are less than 0, On a mean: and how many are exactly 0. Then print Leaning: positive if Same side is bigger, negative if Opposite side is bigger, or even if they are equal.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5\n40 45 60 65 80",
+     "out": "Same side: 4\nOpposite side: 0\nOn a mean: 1\nLeaning: positive"
+    },
+    {
+     "in": "1 2 3 4 5\n90 70 70 50 40",
+     "out": "Same side: 0\nOpposite side: 4\nOn a mean: 1\nLeaning: negative"
+    },
+    {
+     "in": "2 4 6 8\n50 70 70 50",
+     "out": "Same side: 2\nOpposite side: 2\nOn a mean: 0\nLeaning: even"
+    },
+    {
+     "in": "3 3 3\n10 20 30",
+     "out": "Same side: 0\nOpposite side: 0\nOn a mean: 3\nLeaning: even"
+    },
+    {
+     "in": "1 5 2 8 4 6\n30 62 41 75 55 50",
+     "out": "Same side: 4\nOpposite side: 2\nOn a mean: 0\nLeaning: positive"
+    },
+    {
+     "in": "10 20 30 40 50 60 70\n15 9 12 6 8 3 4",
+     "out": "Same side: 0\nOpposite side: 6\nOn a mean: 1\nLeaning: negative"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean hours 3, mean marks 58. Students 1, 2, 4 and 5 are on the same side of both means; student 3 has hours exactly 3, so the product is 0. Same side wins: positive."
+    },
+    {
+     "test": 1,
+     "why": "Mean hours 3, mean marks 64. More hours go with lower marks: 4 opposite, 0 same, 1 on a mean (hours 3). Negative."
+    },
+    {
+     "test": 2,
+     "why": "Mean hours 5, mean marks 60. Students 1 and 3 are on the same side of both means, students 2 and 4 on opposite sides: 2 and 2, so even."
+    }
+   ],
+   "hints": {
+    "idea": "A product of two deviations is positive when both are above or both are below their means.",
+    "approach": "Work out both means, then loop over the pairs with zip() and sort each product into one of three counts.",
+    "outline": "mh, mm = the means; for h, m in zip(hours, marks): p = (h - mh) * (m - mm); count p > 0, p < 0, p == 0; compare."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines as whole numbers.",
+     "mh = sum(hours) / len(hours) and mm the same for marks.",
+     "For each pair, p = (h - mh) * (m - mm).",
+     "Count p > 0 as same side, p < 0 as opposite, 0 as on a mean.",
+     "Print the three counts and the leaning."
+    ],
+    "why": "These products are the heart of correlation: r adds them up. Many positive products mean the two numbers go up together."
+   },
+   "solution": {
+    "python": "hours = [int(x) for x in input().split()]\nmarks = [int(x) for x in input().split()]\nmh = sum(hours) / len(hours)\nmm = sum(marks) / len(marks)\nsame = opposite = zero = 0\nfor h, m in zip(hours, marks):\n    p = (h - mh) * (m - mm)\n    if p > 0:\n        same += 1\n    elif p < 0:\n        opposite += 1\n    else:\n        zero += 1\nprint(\"Same side:\", same)\nprint(\"Opposite side:\", opposite)\nprint(\"On a mean:\", zero)\nif same > opposite:\n    print(\"Leaning: positive\")\nelif opposite > same:\n    print(\"Leaning: negative\")\nelse:\n    print(\"Leaning: even\")\n"
+   },
+   "starter": {
+    "python": "hours = [int(x) for x in input().split()]\nmarks = [int(x) for x in input().split()]\nmh = sum(hours) / len(hours)\nmm = sum(marks) / len(marks)\nsame = 0\n# compare each pair with the two means\nprint(\"Same side:\", same)\n"
+   },
+   "mistake": {
+    "text": "Comparing each student's hours with their marks directly (is h bigger than m?).",
+    "why": "Hours and marks are on different scales. Compare each one with its own mean, then look at the signs."
+   }
+  },
+  {
+   "id": "st-7-1-q2",
+   "display": "7.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "r with the statistics module",
+   "prompt": "Python's statistics module has correlation(x, y), which gives Pearson's r. The input is two lines: the daily temperature in degrees at the college, then how many cool drinks the canteen sold that day, in the same order (at least 2 days, and neither line has all values the same).\nPrint r: and the correlation. Print every number with exactly 3 decimals (f\"{x:.3f}\"), like 0.842.",
+   "tests": [
+    {
+     "in": "30 32 35 31 38 36\n100 115 140 108 170 150",
+     "out": "r: 0.998"
+    },
+    {
+     "in": "28 29 30 31 32\n90 80 70 60 50",
+     "out": "r: -1.000"
+    },
+    {
+     "in": "33 35 30 34\n120 110 130 125",
+     "out": "r: -0.813"
+    },
+    {
+     "in": "25 40\n10 90",
+     "out": "r: 1.000"
+    },
+    {
+     "in": "31 33 36 34 29 37 32 35\n140 152 190 160 118 201 150 170",
+     "out": "r: 0.984"
+    },
+    {
+     "in": "30 31 32 33 34 35\n100 90 110 95 105 100",
+     "out": "r: 0.227"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hotter days sell more drinks every time, so r is very close to 1: 0.998."
+    },
+    {
+     "test": 1,
+     "why": "Every degree hotter sells exactly 10 fewer drinks: a perfect falling line, r = -1.000."
+    },
+    {
+     "test": 2,
+     "why": "Here the hotter days sold fewer drinks (maybe exams kept students away): r is -0.813."
+    }
+   ],
+   "hints": {
+    "idea": "statistics.correlation(x, y) returns r, a number from -1 to 1.",
+    "approach": "Read the two lines as floats and pass both lists, in the same order.",
+    "outline": "import statistics; r = statistics.correlation(temp, drinks); print(f\"r: {r:.3f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "import statistics.",
+     "Read the temperatures and the drink counts as floats.",
+     "r = statistics.correlation(temp, drinks).",
+     "Print it with :.3f."
+    ],
+    "why": "r is the most common way to put one number on how two columns move together. At work you call a function; the next problems show what it does inside."
+   },
+   "solution": {
+    "python": "import statistics\n\ntemp = [float(x) for x in input().split()]\ndrinks = [float(x) for x in input().split()]\nr = statistics.correlation(temp, drinks)\nprint(f\"r: {r:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ntemp = [float(x) for x in input().split()]\ndrinks = [float(x) for x in input().split()]\nr = 0\nprint(f\"r: {r:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Passing one list sorted and the other not.",
+    "why": "r pairs the first value with the first value, the second with the second. Sorting one list breaks the pairs and gives a made-up r."
+   }
+  },
+  {
+   "id": "st-7-1-q3",
+   "display": "7.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "r in words",
+   "prompt": "Reports describe r in words. The input is one number r, from -1 to 1.\nPrint one line: strong positive, strong negative, moderate positive, moderate negative, weak positive, weak negative, or no clear link. abs(r) >= 0.7 is strong, abs(r) >= 0.4 is moderate, abs(r) >= 0.1 is weak, and below 0.1 it is no clear link. The sign gives the direction: positive if r > 0, negative if r < 0.",
+   "tests": [
+    {
+     "in": "0.85",
+     "out": "strong positive"
+    },
+    {
+     "in": "-0.45",
+     "out": "moderate negative"
+    },
+    {
+     "in": "0.05",
+     "out": "no clear link"
+    },
+    {
+     "in": "0.7",
+     "out": "strong positive"
+    },
+    {
+     "in": "-0.1",
+     "out": "weak negative"
+    },
+    {
+     "in": "-0.99",
+     "out": "strong negative"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.85 is at least 0.7 and above 0: strong positive."
+    },
+    {
+     "test": 1,
+     "why": "abs(-0.45) = 0.45 is at least 0.4 but below 0.7, and r is below 0: moderate negative."
+    },
+    {
+     "test": 2,
+     "why": "0.05 is below 0.1: the points show no clear straight-line link."
+    }
+   ],
+   "hints": {
+    "idea": "Size and direction are separate: abs(r) gives the strength, the sign gives the direction.",
+    "approach": "Check the no clear link case first. Then pick strong, moderate or weak from abs(r), and the direction from the sign.",
+    "outline": "size = abs(r); size < 0.1: no clear link; else word by size (>= 0.7, >= 0.4, else weak) and direction by r > 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r as a float.",
+     "size = abs(r).",
+     "If size < 0.1, print no clear link and stop.",
+     "Otherwise choose strong (>= 0.7), moderate (>= 0.4) or weak.",
+     "Add positive or negative from the sign of r."
+    ],
+    "why": "A manager understands strong negative faster than -0.82. Always say both the strength and the direction."
+   },
+   "solution": {
+    "python": "r = float(input())\nsize = abs(r)\nif size < 0.1:\n    print(\"no clear link\")\nelse:\n    if size >= 0.7:\n        word = \"strong\"\n    elif size >= 0.4:\n        word = \"moderate\"\n    else:\n        word = \"weak\"\n    direction = \"positive\" if r > 0 else \"negative\"\n    print(word, direction)\n"
+   },
+   "starter": {
+    "python": "r = float(input())\nif r > 0:\n    print(\"strong positive\")\nelse:\n    print(\"strong negative\")\n"
+   },
+   "mistake": {
+    "text": "Calling -0.85 weak because it is a small number.",
+    "why": "-0.85 is a strong link that goes down. Strength comes from abs(r); a minus sign only gives the direction."
+   }
+  },
+  {
+   "id": "st-7-1-q4",
+   "display": "7.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "r has no units",
+   "prompt": "r does not change when you change units. The input is two lines: the heights of some students in centimetres, then their weights in kilograms, in the same order (not all the same).\nPrint r (cm, kg): and the correlation of the two lists as given. Then change the heights to metres (divide by 100) and the weights to grams (multiply by 1000) and print r (m, g): and the correlation of the new lists. Print every number with exactly 3 decimals (f\"{x:.3f}\"), like 0.842.",
+   "tests": [
+    {
+     "in": "150 160 170 180\n50 58 63 75",
+     "out": "r (cm, kg): 0.986\nr (m, g): 0.986"
+    },
+    {
+     "in": "155 165 158 172 168\n52 61 49 70 66",
+     "out": "r (cm, kg): 0.962\nr (m, g): 0.962"
+    },
+    {
+     "in": "160 170\n70 60",
+     "out": "r (cm, kg): -1.000\nr (m, g): -1.000"
+    },
+    {
+     "in": "149 151 163 177 182 158\n48 50 60 72 80 55",
+     "out": "r (cm, kg): 0.995\nr (m, g): 0.995"
+    },
+    {
+     "in": "171 166 175 160 180 169 158\n68 64 60 59 66 71 62",
+     "out": "r (cm, kg): 0.362\nr (m, g): 0.362"
+    },
+    {
+     "in": "165 168 170 172\n60 70 58 66",
+     "out": "r (cm, kg): 0.193\nr (m, g): 0.193"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Taller students weigh more here: r is 0.986, and it stays 0.986 in metres and grams."
+    },
+    {
+     "test": 1,
+     "why": "A strong link, 0.962, the same in both units."
+    },
+    {
+     "test": 2,
+     "why": "Two students: the taller one is lighter, so r is -1.000 in any units."
+    }
+   ],
+   "hints": {
+    "idea": "r is built from deviations divided by spreads, so units cancel out.",
+    "approach": "Make two new lists with list comprehensions and call statistics.correlation() twice.",
+    "outline": "m = [h / 100 for h in cm]; g = [w * 1000 for w in kg]; print both correlations with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read heights and weights as floats.",
+     "Print the correlation of the lists as given.",
+     "m = [h / 100 for h in cm] and g = [w * 1000 for w in kg].",
+     "Print the correlation of m and g."
+    ],
+    "why": "Because r has no units, you can compare r for heights and weights with r for hours and marks. A covariance or slope would change with units; r does not."
+   },
+   "solution": {
+    "python": "import statistics\n\ncm = [float(x) for x in input().split()]\nkg = [float(x) for x in input().split()]\nm = [h / 100 for h in cm]\ng = [w * 1000 for w in kg]\nprint(f\"r (cm, kg): {statistics.correlation(cm, kg):.3f}\")\nprint(f\"r (m, g): {statistics.correlation(m, g):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ncm = [float(x) for x in input().split()]\nkg = [float(x) for x in input().split()]\nprint(f\"r (cm, kg): {statistics.correlation(cm, kg):.3f}\")\n# now in metres and grams\n"
+   },
+   "mistake": {
+    "text": "Thinking r grows when the numbers grow, so grams give a bigger r than kilograms.",
+    "why": "Multiplying a whole list by 1000 multiplies its deviations and its spread by 1000; they cancel. r stays the same."
+   }
+  },
+  {
+   "id": "st-7-1-q5",
+   "display": "7.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "r by the formula",
+   "prompt": "Work out Pearson's r yourself, without statistics.correlation. The first line is n. Each of the next n lines is a student's name, study hours in the week and test mark, like Asha 6 72.\nWith mx and my the two means: Sxy = sum((x - mx) x (y - my)), Sxx = sum((x - mx) squared), Syy = sum((y - my) squared), and r = Sxy / sqrt(Sxx x Syy). Print Mean hours:, Mean marks:, Sxy:, Sxx: and Syy: with exactly 2 decimals, then r: with exactly 3 decimals. The hours and marks are never all the same.",
+   "tests": [
+    {
+     "in": "4\nAsha 2 50\nRavi 4 60\nPriya 6 75\nKiran 8 79",
+     "out": "Mean hours: 5.00\nMean marks: 66.00\nSxy: 102.00\nSxx: 20.00\nSyy: 542.00\nr: 0.980"
+    },
+    {
+     "in": "3\nAnil 1 90\nMeena 2 70\nRaju 3 50",
+     "out": "Mean hours: 2.00\nMean marks: 70.00\nSxy: -40.00\nSxx: 2.00\nSyy: 800.00\nr: -1.000"
+    },
+    {
+     "in": "5\nSita 5 60\nVamsi 3 72\nRekha 7 55\nArjun 4 80\nUma 6 66",
+     "out": "Mean hours: 5.00\nMean marks: 66.60\nSxy: -48.00\nSxx: 10.00\nSyy: 387.20\nr: -0.771"
+    },
+    {
+     "in": "2\nTeja 3 40\nRani 9 85",
+     "out": "Mean hours: 6.00\nMean marks: 62.50\nSxy: 135.00\nSxx: 18.00\nSyy: 1012.50\nr: 1.000"
+    },
+    {
+     "in": "6\nHari 10 88\nJaya 2 41\nMohan 7 70\nLatha 5 64\nGopi 8 66\nDivya 1 45",
+     "out": "Mean hours: 5.50\nMean marks: 62.33\nSxy: 288.00\nSxx: 61.50\nSyy: 1489.33\nr: 0.952"
+    },
+    {
+     "in": "5\nPavan 4 60\nKavya 4 70\nNaveen 6 60\nSirisha 6 70\nBala 5 65",
+     "out": "Mean hours: 5.00\nMean marks: 65.00\nSxy: 0.00\nSxx: 4.00\nSyy: 100.00\nr: 0.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Means 5 and 66. Sxy = 102, Sxx = 20, Syy = 542, so r = 102 / sqrt(20 x 542) = 0.980."
+    },
+    {
+     "test": 1,
+     "why": "Each extra hour goes with 20 fewer marks: Sxy = -40, Sxx = 2, Syy = 800, r = -40 / sqrt(1600) = -1.000."
+    },
+    {
+     "test": 2,
+     "why": "More hours go with lower marks in this group: Sxy = -48 is negative and r = -0.771."
+    }
+   ],
+   "hints": {
+    "idea": "r = Sxy / sqrt(Sxx x Syy): the products of deviations, scaled by how spread out each list is.",
+    "approach": "Find the two means first. Then three sums over the pairs, using zip() to walk both lists together.",
+    "outline": "read n lines; mx, my; sxy = sum((x - mx) * (y - my)); sxx, syy = sums of squares; r = sxy / math.sqrt(sxx * syy)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then each line into a name, hours and mark.",
+     "mx and my are the two means.",
+     "sxy adds (x - mx) * (y - my) over the pairs.",
+     "sxx and syy add the squared deviations.",
+     "r = sxy / math.sqrt(sxx * syy); print everything with the right decimals."
+    ],
+    "why": "Sxy alone grows with the units and the number of students. Dividing by sqrt(Sxx x Syy) scales it to always fall between -1 and 1."
+   },
+   "solution": {
+    "python": "import math\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    name, h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nmx = sum(xs) / n\nmy = sum(ys) / n\nsxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\nsxx = sum((x - mx) ** 2 for x in xs)\nsyy = sum((y - my) ** 2 for y in ys)\nr = sxy / math.sqrt(sxx * syy)\nprint(f\"Mean hours: {mx:.2f}\")\nprint(f\"Mean marks: {my:.2f}\")\nprint(f\"Sxy: {sxy:.2f}\")\nprint(f\"Sxx: {sxx:.2f}\")\nprint(f\"Syy: {syy:.2f}\")\nprint(f\"r: {r:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nn = int(input())\nxs, ys = [], []\nfor _ in range(n):\n    name, h, m = input().split()\n    xs.append(float(h))\n    ys.append(float(m))\nmx = sum(xs) / n\nmy = sum(ys) / n\nprint(f\"Mean hours: {mx:.2f}\")\nprint(f\"Mean marks: {my:.2f}\")\n# Sxy, Sxx, Syy and r\n"
+   },
+   "mistake": {
+    "text": "Dividing Sxy by Sxx x Syy without the square root.",
+    "why": "Sxx and Syy are sums of squares. The square root brings them back to the scale of Sxy; without it r is far too small."
+   }
+  },
+  {
+   "id": "st-7-1-q6",
+   "display": "7.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which subject goes with maths?",
+   "prompt": "The first line is the maths marks of a class. The second line is m, the number of other subjects. Each of the next m lines is a subject name and the same students' marks in it, in the same order.\nFor each subject, in the input order, print a line like Physics: r 0.912, strong positive (r with exactly 3 decimals, then the words). Use these words for the unrounded r: abs(r) >= 0.7 is strong, abs(r) >= 0.4 is moderate, abs(r) >= 0.1 is weak (then positive if r > 0, negative if r < 0), and below 0.1 print no clear link. Then print Closest link: and the subject with the biggest abs(r), the first one on a tie. No list has all values the same.",
+   "tests": [
+    {
+     "in": "60 72 85 50 90\n3\nPhysics 58 70 80 52 88\nTelugu 75 60 70 80 65\nDrawing 70 72 68 75 70",
+     "out": "Physics: r 0.994, strong positive\nTelugu: r -0.699, moderate negative\nDrawing: r -0.751, strong negative\nClosest link: Physics"
+    },
+    {
+     "in": "40 55 70 85\n2\nChemistry 85 70 55 40\nEnglish 60 62 58 61",
+     "out": "Chemistry: r -1.000, strong negative\nEnglish: r -0.076, no clear link\nClosest link: Chemistry"
+    },
+    {
+     "in": "65 70 75 80 85 90\n2\nStatistics 60 68 74 79 88 92\nEconomics 92 88 79 74 68 60",
+     "out": "Statistics: r 0.996, strong positive\nEconomics: r -0.996, strong negative\nClosest link: Statistics"
+    },
+    {
+     "in": "50 80\n1\nPhysics 60 70",
+     "out": "Physics: r 1.000, strong positive\nClosest link: Physics"
+    },
+    {
+     "in": "55 62 70 48 81 90 66\n4\nPhysics 50 60 72 45 78 85 70\nEnglish 70 65 68 72 60 58 66\nComputers 52 70 60 55 75 70 64\nHistory 66 64 70 61 67 65 68",
+     "out": "Physics: r 0.972, strong positive\nEnglish: r -0.942, strong negative\nComputers: r 0.765, strong positive\nHistory: r 0.420, moderate positive\nClosest link: Physics"
+    },
+    {
+     "in": "30 45 60 75 90\n2\nArt 70 50 90 40 60\nMusic 55 70 40 80 60",
+     "out": "Art: r -0.247, weak negative\nMusic: r 0.209, weak positive\nClosest link: Art"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Physics rises with maths (0.994). Telugu (-0.699, just below 0.7) is moderate negative and Drawing (-0.751) strong negative. Physics has the biggest abs(r)."
+    },
+    {
+     "test": 1,
+     "why": "Chemistry is a perfect falling line against maths, -1.000; abs(-1.000) is the biggest, so Chemistry is the closest link even though it is negative."
+    },
+    {
+     "test": 2,
+     "why": "Statistics has r 0.996 and Economics -0.996: the same size. A tie, so the first one, Statistics."
+    }
+   ],
+   "hints": {
+    "idea": "Run correlation(maths, subject) for every subject, describe each in words, and keep the biggest abs(r).",
+    "approach": "A small function words(r) keeps the strength rules in one place. Track the best subject with > so a tie keeps the first.",
+    "outline": "read maths and m; for each line: name, marks; r; print; if abs(r) > best_size: keep it. Print Closest link."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the maths marks and m.",
+     "For each subject line, split off the name and read the marks.",
+     "r = statistics.correlation(maths, marks); print the name, r and words(r).",
+     "If abs(r) beats the best so far, remember this subject.",
+     "Print Closest link: and the best subject."
+    ],
+    "why": "Analysts often scan many columns against one target to see which move with it. Comparing abs(r) treats a strong negative link as just as strong as a strong positive one."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\nmaths = [float(x) for x in input().split()]\nm = int(input())\nbest, best_size = None, -1\nfor _ in range(m):\n    parts = input().split()\n    name = parts[0]\n    marks = [float(x) for x in parts[1:]]\n    r = statistics.correlation(maths, marks)\n    print(f\"{name}: r {r:.3f}, {words(r)}\")\n    if abs(r) > best_size:\n        best, best_size = name, abs(r)\nprint(\"Closest link:\", best)\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nmaths = [float(x) for x in input().split()]\nm = int(input())\nfor _ in range(m):\n    parts = input().split()\n    marks = [float(x) for x in parts[1:]]\n    r = statistics.correlation(maths, marks)\n    print(f\"{parts[0]}: r {r:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Picking the subject with the biggest r, not the biggest abs(r).",
+    "why": "-0.99 is as strong a link as 0.99; it only goes the other way. Comparing r itself would call -0.99 the weakest."
+   }
+  },
+  {
+   "id": "st-7-1-q7",
+   "display": "7.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "r from z-scores",
+   "prompt": "r is also the average product of z-scores (4.2). The input is two lines: the hours some students spent on their phones in a day, then their marks, in the same order (at least 2 students; no line has all values the same).\nUse the mean and the sample standard deviation (statistics.stdev) of each list: zx = (x - mean) / sd, the same for zy. Print one line per student like 1: zx 1.10, zy -0.95, product -1.05 (2 decimals each). Then print r: and the sum of the products divided by (n - 1), with exactly 3 decimals.",
+   "tests": [
+    {
+     "in": "1 2 6\n80 60 55",
+     "out": "1: zx -0.76, zy 1.13, product -0.86\n2: zx -0.38, zy -0.38, product 0.14\n3: zx 1.13, zy -0.76, product -0.86\nr: -0.786"
+    },
+    {
+     "in": "2 4 6 8\n70 66 58 50",
+     "out": "1: zx -1.16, zy 1.01, product -1.18\n2: zx -0.39, zy 0.56, product -0.22\n3: zx 0.39, zy -0.34, product -0.13\n4: zx 1.16, zy -1.24, product -1.44\nr: -0.990"
+    },
+    {
+     "in": "1 5\n60 40",
+     "out": "1: zx -0.71, zy 0.71, product -0.50\n2: zx 0.71, zy -0.71, product -0.50\nr: -1.000"
+    },
+    {
+     "in": "0.5 2 4 1 6 3\n78 70 52 75 45 66",
+     "out": "1: zx -1.10, zy 1.04, product -1.15\n2: zx -0.37, zy 0.43, product -0.16\n3: zx 0.61, zy -0.94, product -0.57\n4: zx -0.86, zy 0.81, product -0.70\n5: zx 1.59, zy -1.47, product -2.34\n6: zx 0.12, zy 0.13, product 0.02\nr: -0.981"
+    },
+    {
+     "in": "3.5 1 4 2 5\n55 75 62 70 49",
+     "out": "1: zx 0.25, zy -0.68, product -0.17\n2: zx -1.32, zy 1.21, product -1.59\n3: zx 0.56, zy -0.02, product -0.01\n4: zx -0.69, zy 0.73, product -0.51\n5: zx 1.19, zy -1.24, product -1.48\nr: -0.938"
+    },
+    {
+     "in": "2 2.5 6 7 1.5 3 8\n62 70 50 55 68 60 52",
+     "out": "1: zx -0.86, zy 0.32, product -0.27\n2: zx -0.68, zy 1.35, product -0.91\n3: zx 0.65, zy -1.24, product -0.81\n4: zx 1.03, zy -0.59, product -0.61\n5: zx -1.05, zy 1.09, product -1.15\n6: zx -0.49, zy 0.06, product -0.03\n7: zx 1.41, zy -0.98, product -1.38\nr: -0.861"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean hours 3. Students 1 and 3 are on opposite sides of the two means, so their products are negative: -0.86 each. (-0.86 + 0.14 - 0.86) / 2 gives r = -0.786."
+    },
+    {
+     "test": 1,
+     "why": "Four students, more phone hours and lower marks every time: every product is negative and r = -0.990."
+    },
+    {
+     "test": 2,
+     "why": "Two students: z-scores are 0.71 and -0.71 on both sides, the products add up to -1, and r = -1 / 1 = -1.000."
+    }
+   ],
+   "hints": {
+    "idea": "A z-score says how many sds from the mean a value is. Multiply the two z-scores of each student.",
+    "approach": "Find the mean and statistics.stdev of each list once, then loop over the pairs.",
+    "outline": "mx, sx, my, sy; for k, (x, y) in enumerate(zip(xs, ys), 1): zx, zy, add zx * zy, print; r = total / (n - 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lists; n = len(xs).",
+     "Find the mean and sample sd of each list.",
+     "For each student: zx and zy, print them and their product, and add the product to a total.",
+     "r = total / (n - 1), printed with :.3f."
+    ],
+    "why": "This shows what r measures: whether students who are far above average on one are also far above (or below) on the other, with units gone."
+   },
+   "solution": {
+    "python": "import statistics\n\nxs = [float(x) for x in input().split()]\nys = [float(y) for y in input().split()]\nn = len(xs)\nmx, sx = statistics.mean(xs), statistics.stdev(xs)\nmy, sy = statistics.mean(ys), statistics.stdev(ys)\ntotal = 0\nfor k, (x, y) in enumerate(zip(xs, ys), start=1):\n    zx = (x - mx) / sx\n    zy = (y - my) / sy\n    total += zx * zy\n    print(f\"{k}: zx {zx:.2f}, zy {zy:.2f}, product {zx * zy:.2f}\")\nprint(f\"r: {total / (n - 1):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nxs = [float(x) for x in input().split()]\nys = [float(y) for y in input().split()]\nmx, sx = statistics.mean(xs), statistics.stdev(xs)\nfor k, x in enumerate(xs, start=1):\n    zx = (x - mx) / sx\n    print(f\"{k}: zx {zx:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using statistics.pstdev with n - 1, or stdev with n.",
+    "why": "They must match: the sample sd (stdev) divides by n - 1, so the sum of products is also divided by n - 1. Mixing them gives an r that is a little off."
+   }
+  },
+  {
+   "id": "st-7-1-q8",
+   "display": "7.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "See it, then measure it",
+   "prompt": "Draw a text scatter plot (2.3), then measure r. The first line is n. Each of the next n lines is two whole numbers from 0 to 9: x then y.\nPrint one row for each y from the biggest y down to the smallest y in the data. A row starts with the y value and a space and |, then one character for each x from the smallest x to the biggest x: * if some point has that x and y, else a dot. Then print r: with exactly 3 decimals and the words on the same line, like r: 0.912 strong positive. Use these words for the unrounded r: abs(r) >= 0.7 is strong, abs(r) >= 0.4 is moderate, abs(r) >= 0.1 is weak (then positive if r > 0, negative if r < 0), and below 0.1 print no clear link. Neither x nor y is all the same.",
+   "tests": [
+    {
+     "in": "5\n1 2\n2 3\n3 3\n4 5\n5 6",
+     "out": "6 |....*\n5 |...*.\n4 |.....\n3 |.**..\n2 |*....\nr: 0.962 strong positive"
+    },
+    {
+     "in": "4\n0 7\n1 5\n2 4\n3 1",
+     "out": "7 |*...\n6 |....\n5 |.*..\n4 |..*.\n3 |....\n2 |....\n1 |...*\nr: -0.981 strong negative"
+    },
+    {
+     "in": "6\n1 1\n1 4\n2 2\n3 4\n4 1\n4 3",
+     "out": "4 |*.*.\n3 |...*\n2 |.*..\n1 |*..*\nr: -0.053 no clear link"
+    },
+    {
+     "in": "2\n3 3\n6 9",
+     "out": "9 |...*\n8 |....\n7 |....\n6 |....\n5 |....\n4 |....\n3 |*...\nr: 1.000 strong positive"
+    },
+    {
+     "in": "7\n2 8\n3 6\n4 7\n5 5\n6 4\n7 4\n8 2",
+     "out": "8 |*......\n7 |..*....\n6 |.*.....\n5 |...*...\n4 |....**.\n3 |.......\n2 |......*\nr: -0.948 strong negative"
+    },
+    {
+     "in": "6\n0 5\n2 1\n4 9\n6 3\n8 7\n9 0",
+     "out": "9 |....*.....\n8 |..........\n7 |........*.\n6 |..........\n5 |*.........\n4 |..........\n3 |......*...\n2 |..........\n1 |..*.......\n0 |.........*\nr: -0.145 weak negative"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The stars climb from bottom left to top right: r 0.962, strong positive."
+    },
+    {
+     "test": 1,
+     "why": "The stars fall from top left to bottom right: r -0.981, strong negative."
+    },
+    {
+     "test": 2,
+     "why": "The stars are scattered with no line: abs(-0.053) is below 0.1, so no clear link."
+    }
+   ],
+   "hints": {
+    "idea": "The picture and r should tell the same story: a rising band of stars means r near 1.",
+    "approach": "Keep the points as (x, y) tuples. For each row y (top first), build a string with * or . for every x.",
+    "outline": "points = list of tuples; for y in range(max(ys), min(ys) - 1, -1): row from x = min(xs) to max(xs); print; then r and words."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n points as (x, y) tuples.",
+     "Loop y from the biggest down to the smallest, so the top row comes first.",
+     "For each x from the smallest to the biggest, add * if (x, y) is a point, else a dot.",
+     "Print the row as y |row.",
+     "Print r with :.3f and its words."
+    ],
+    "why": "Always look at a scatter plot before trusting r: the picture shows curves, clusters and outliers that one number hides."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\nn = int(input())\npoints = [tuple(int(v) for v in input().split()) for _ in range(n)]\nxs = [p[0] for p in points]\nys = [p[1] for p in points]\nfor y in range(max(ys), min(ys) - 1, -1):\n    row = \"\".join(\"*\" if (x, y) in points else \".\" for x in range(min(xs), max(xs) + 1))\n    print(f\"{y} |{row}\")\nr = statistics.correlation(xs, ys)\nprint(f\"r: {r:.3f} {words(r)}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\npoints = [tuple(int(v) for v in input().split()) for _ in range(n)]\nxs = [p[0] for p in points]\nys = [p[1] for p in points]\n# draw the rows first\nprint(f\"r: {statistics.correlation(xs, ys):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Looping y from the smallest up, so the plot comes out upside down.",
+    "why": "On paper y grows upward, but text prints top line first. Start at the biggest y so a rising pattern looks like it rises."
+   }
+  },
+  {
+   "id": "st-7-1-q9",
+   "display": "7.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One student changes r",
+   "prompt": "One unusual point can change r a lot. The first line is n (at least 4). Each of the next n lines is a student's name, hours of sleep and test mark. Removing any one student never leaves a list with all values the same.\nPrint r (all): and r with everyone. Then, for each student, work out r without that student. Print Most influential: and the student whose removal changes r the most (the biggest abs(r without - r all), the first one on a tie), r without: and that r, and Change: and that abs difference. Every r and change with exactly 3 decimals.",
+   "tests": [
+    {
+     "in": "5\nAsha 6 60\nRavi 7 65\nPriya 8 70\nKiran 5 58\nDivya 9 20",
+     "out": "r (all): -0.525\nMost influential: Divya\nr without: 0.984\nChange: 1.509"
+    },
+    {
+     "in": "4\nAnil 5 50\nMeena 6 72\nRaju 7 70\nLatha 8 80",
+     "out": "r (all): 0.891\nMost influential: Anil\nr without: 0.756\nChange: 0.135"
+    },
+    {
+     "in": "6\nSita 4 50\nVamsi 5 52\nRekha 6 55\nArjun 7 57\nUma 8 60\nTeja 12 95",
+     "out": "r (all): 0.952\nMost influential: Teja\nr without: 0.998\nChange: 0.046"
+    },
+    {
+     "in": "4\nHari 6 70\nJaya 7 60\nMohan 8 75\nGopi 5 65",
+     "out": "r (all): 0.400\nMost influential: Mohan\nr without: -0.500\nChange: 0.900"
+    },
+    {
+     "in": "7\nRani 6 62\nBala 7 68\nPavan 5 55\nKavya 8 72\nNaveen 6.5 64\nSirisha 7.5 70\nSuresh 3 90",
+     "out": "r (all): -0.400\nMost influential: Suresh\nr without: 0.994\nChange: 1.393"
+    },
+    {
+     "in": "5\nAmar 5 40\nBindu 6 50\nChitra 7 45\nDeepa 8 70\nEsha 9 32",
+     "out": "r (all): 0.044\nMost influential: Esha\nr without: 0.834\nChange: 0.790"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With Divya (9 hours, mark 20) r is -0.525. Without her, the others show a near-perfect rising line, 0.984: removing her changes r by 1.509."
+    },
+    {
+     "test": 1,
+     "why": "Meena (72) sits above the line, but removing Anil, who anchors the low end of the line, moves r the most: from 0.891 to 0.756, a change of 0.135."
+    },
+    {
+     "test": 2,
+     "why": "Teja (12 hours, 95 marks) sits far out but roughly in line with the rest; removing him still moves r the most, from 0.952 to 0.998."
+    }
+   ],
+   "hints": {
+    "idea": "Leave each student out in turn, work out r again, and see how far it moves from r with everyone.",
+    "approach": "rows[:k] + rows[k + 1:] is the list without student k. Keep the student with the biggest move, using > so a tie keeps the first.",
+    "outline": "r_all; for k: rest = rows without k; r = correlation(rest); if abs(r - r_all) > best: keep name, r, change; print all three."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the rows as (name, sleep, mark).",
+     "r_all = correlation of all sleeps and marks; print it.",
+     "For each k, rest = rows[:k] + rows[k + 1:] and r = correlation of rest.",
+     "Keep the student whose abs(r - r_all) is the biggest (first on a tie).",
+     "Print the name, that r and the change with :.3f."
+    ],
+    "why": "One typing mistake or one unusual student can flip a strong link into a weak one. Leave-one-out checks show if your r rests on a single point."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, s, m = input().split()\n    rows.append((name, float(s), float(m)))\nr_all = statistics.correlation([r[1] for r in rows], [r[2] for r in rows])\nprint(f\"r (all): {r_all:.3f}\")\nbest, best_r, best_change = None, None, -1\nfor k, (name, _, _) in enumerate(rows):\n    rest = rows[:k] + rows[k + 1:]\n    r = statistics.correlation([x[1] for x in rest], [x[2] for x in rest])\n    if abs(r - r_all) > best_change:\n        best, best_r, best_change = name, r, abs(r - r_all)\nprint(\"Most influential:\", best)\nprint(f\"r without: {best_r:.3f}\")\nprint(f\"Change: {best_change:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, s, m = input().split()\n    rows.append((name, float(s), float(m)))\nr_all = statistics.correlation([r[1] for r in rows], [r[2] for r in rows])\nprint(f\"r (all): {r_all:.3f}\")\nprint(\"Most influential:\", rows[-1][0])\n"
+   },
+   "mistake": {
+    "text": "Removing students from rows with rows.pop(k) inside the loop.",
+    "why": "pop() changes the list you are looping over, so later students are skipped or counted twice. Build a new list for each check."
+   }
+  },
+  {
+   "id": "st-7-1-q10",
+   "display": "7.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken correlation",
+   "prompt": "Ravi wrote his own correlation function, but it gives wrong answers. The starter is his program: fix it. Do not use statistics.correlation: fix the function. The input is two lines: bus waiting times in minutes, then how late the students reached class in minutes, in the same order.\nIf the two lines have a different count, print Error: then the two counts, like Error: 5 times but 4 delays. Else, if either list has all values the same (this includes a single value), print r: undefined (one list never changes). Else print r: and Pearson's r with exactly 3 decimals.",
+   "tests": [
+    {
+     "in": "5 10 15 20 25\n0 3 5 12 15",
+     "out": "r: 0.981"
+    },
+    {
+     "in": "4 8 12 6 10\n2 5 3 4",
+     "out": "Error: 5 times but 4 delays"
+    },
+    {
+     "in": "10 10 10\n2 5 9",
+     "out": "r: undefined (one list never changes)"
+    },
+    {
+     "in": "12 3 8 15 6 9\n9 1 4 11 2 6",
+     "out": "r: 0.983"
+    },
+    {
+     "in": "7\n3",
+     "out": "r: undefined (one list never changes)"
+    },
+    {
+     "in": "20 5 12 8\n10 10 10 10",
+     "out": "r: undefined (one list never changes)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Longer waits mean later arrivals: r is 0.981. Ravi's version printed 4.905, more than 1, because he divided the sum Sxy by the sds without dividing it by n."
+    },
+    {
+     "test": 1,
+     "why": "Five times but only four delays: the pairs do not line up, so print the error with both counts."
+    },
+    {
+     "test": 2,
+     "why": "Every waiting time is 10, so Sxx = 0 and r would divide by zero: undefined."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: Sxy is a sum while pstdev is per student (missing / n), no check for a constant list, and no check for different counts.",
+    "approach": "Use r = Sxy / sqrt(Sxx x Syy), which needs no n at all. Return None when Sxx or Syy is 0. Compare the lengths before anything else.",
+    "outline": "if len differs: Error; r = correlation(...); None: undefined; else print :.3f. Inside: sxy, sxx, syy; zero check; sxy / math.sqrt(sxx * syy)."
+   },
+   "tutorial": {
+    "steps": [
+     "Compare len(times) and len(late) first and print the Error line if they differ.",
+     "In the function, work out Sxy, Sxx and Syy as sums.",
+     "If Sxx or Syy is 0, return None: a list that never changes has no correlation.",
+     "Return sxy / math.sqrt(sxx * syy) and print it with :.3f, or the undefined line for None."
+    ],
+    "why": "Hand-made formulas break quietly: a missing / n gives r = 4.9, which is impossible, and nobody notices unless they check that r stays between -1 and 1."
+   },
+   "solution": {
+    "python": "import math\n\n\ndef correlation(xs, ys):\n    n = len(xs)\n    mx = sum(xs) / n\n    my = sum(ys) / n\n    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n    sxx = sum((x - mx) ** 2 for x in xs)\n    syy = sum((y - my) ** 2 for y in ys)\n    if sxx == 0 or syy == 0:\n        return None\n    return sxy / math.sqrt(sxx * syy)\n\n\ntimes = [float(x) for x in input().split()]\nlate = [float(x) for x in input().split()]\nif len(times) != len(late):\n    print(f\"Error: {len(times)} times but {len(late)} delays\")\nelse:\n    r = correlation(times, late)\n    if r is None:\n        print(\"r: undefined (one list never changes)\")\n    else:\n        print(f\"r: {r:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\n\ndef correlation(xs, ys):\n    mx = sum(xs) / len(xs)\n    my = sum(ys) / len(xs)\n    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n    return sxy / (statistics.pstdev(xs) * statistics.pstdev(ys))\n\n\ntimes = [float(x) for x in input().split()]\nlate = [float(x) for x in input().split()]\nprint(f\"r: {correlation(times, late):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Fixing only the n and forgetting the constant list.",
+    "why": "If every waiting time is 10, the sd is 0 and the program crashes with ZeroDivisionError. Real data has such columns; check before dividing."
+   }
+  },
+  {
+   "id": "st-7-1-q11",
+   "display": "Assignment 7.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Study hours report",
+   "prompt": "Write a short report on study hours and marks. It joins the mean and sd (1.1, 1.2), z-scores (4.2) and correlation (7.1). The first line is n (at least 3). Each of the next n lines is a student's name, weekly study hours and test mark. Neither column has all values the same.\nPrint, in this order: Students: n. Hours: mean X, sd Y and Marks: mean X, sd Y (sample sd, statistics.stdev; 2 decimals). r: with exactly 3 decimals. Link: and the words. Use these words for the unrounded r: abs(r) >= 0.7 is strong, abs(r) >= 0.4 is moderate, abs(r) >= 0.1 is weak (then positive if r > 0, negative if r < 0), and below 0.1 print no clear link. Against the pattern: and the names of students whose z-score product zx x zy has the opposite sign to r (zx x zy < 0 when r > 0, zx x zy > 0 when r < 0), joined by a comma and a space in input order, or none.",
+   "tests": [
+    {
+     "in": "5\nAsha 10 78\nRavi 4 52\nPriya 8 70\nKiran 2 66\nDivya 7 55",
+     "out": "Students: 5\nHours: mean 6.20, sd 3.19\nMarks: mean 64.20, sd 10.73\nr: 0.546\nLink: moderate positive\nAgainst the pattern: Kiran, Divya"
+    },
+    {
+     "in": "4\nAnil 3 40\nMeena 6 55\nRaju 9 70\nLatha 12 85",
+     "out": "Students: 4\nHours: mean 7.50, sd 3.87\nMarks: mean 62.50, sd 19.36\nr: 1.000\nLink: strong positive\nAgainst the pattern: none"
+    },
+    {
+     "in": "6\nSita 5 80\nVamsi 12 62\nRekha 7 75\nArjun 9 70\nUma 3 85\nTeja 10 66",
+     "out": "Students: 6\nHours: mean 7.67, sd 3.33\nMarks: mean 73.00, sd 8.67\nr: -0.998\nLink: strong negative\nAgainst the pattern: none"
+    },
+    {
+     "in": "3\nHari 2 50\nJaya 4 70\nMohan 6 60",
+     "out": "Students: 3\nHours: mean 4.00, sd 2.00\nMarks: mean 60.00, sd 10.00\nr: 0.500\nLink: moderate positive\nAgainst the pattern: none"
+    },
+    {
+     "in": "7\nRani 14 90\nBala 6 72\nPavan 9 50\nKavya 11 81\nNaveen 3 45\nSirisha 8 79\nSuresh 5 68",
+     "out": "Students: 7\nHours: mean 8.00, sd 3.74\nMarks: mean 69.29, sd 16.49\nr: 0.702\nLink: strong positive\nAgainst the pattern: Bala, Pavan"
+    },
+    {
+     "in": "5\nAmar 4 60\nBindu 8 60\nChitra 6 50\nDeepa 6 70\nEsha 5 65",
+     "out": "Students: 5\nHours: mean 5.80, sd 1.48\nMarks: mean 61.00, sd 7.42\nr: -0.091\nLink: no clear link\nAgainst the pattern: Amar, Deepa"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "r is 0.546, moderate positive. Kiran (2 hours, 66 marks) is below the mean hours but above the mean marks, and Divya (7 hours, 55 marks) the other way round: both go against the pattern."
+    },
+    {
+     "test": 1,
+     "why": "A perfect rising line: r 1.000, and every student is on the same side of both means, so nobody is against the pattern."
+    },
+    {
+     "test": 2,
+     "why": "More hours go with lower marks here, r is -0.998. In a negative pattern, z-scores with opposite signs fit it, so nobody goes against it."
+    }
+   ],
+   "hints": {
+    "idea": "Work out the means and sds once, then use them for r's words and for each student's two z-scores.",
+    "approach": "Keep three lists: names, hours, marks. A list comprehension over zip(names, hours, marks) picks the students whose z-score product is negative.",
+    "outline": "read n lines; mean and stdev of each column; r = statistics.correlation; words(r); against = [name if zx * zy * r < 0]; print or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the rows into names, hours and marks.",
+     "Find the mean and statistics.stdev of hours and marks.",
+     "Print Students, Hours and Marks lines with :.2f.",
+     "r = statistics.correlation(hours, marks); print it and its words.",
+     "Collect names where ((h - mh) / sh) * ((m - mm) / sm) * r < 0 (the product has the other sign than r) and print them, or none."
+    ],
+    "why": "A real report gives the summary, the strength of the link in words, and the cases that do not fit. Those cases are often the most interesting students to talk to."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef words(r):\n    size = abs(r)\n    if size < 0.1:\n        return \"no clear link\"\n    word = \"strong\" if size >= 0.7 else \"moderate\" if size >= 0.4 else \"weak\"\n    return word + (\" positive\" if r > 0 else \" negative\")\n\n\nn = int(input())\nnames, hours, marks = [], [], []\nfor _ in range(n):\n    name, h, m = input().split()\n    names.append(name)\n    hours.append(float(h))\n    marks.append(float(m))\nmh, sh = statistics.mean(hours), statistics.stdev(hours)\nmm, sm = statistics.mean(marks), statistics.stdev(marks)\nr = statistics.correlation(hours, marks)\nprint(\"Students:\", n)\nprint(f\"Hours: mean {mh:.2f}, sd {sh:.2f}\")\nprint(f\"Marks: mean {mm:.2f}, sd {sm:.2f}\")\nprint(f\"r: {r:.3f}\")\nprint(\"Link:\", words(r))\nagainst = [nm for nm, h, m in zip(names, hours, marks) if ((h - mh) / sh) * ((m - mm) / sm) * r < 0]\nprint(\"Against the pattern:\", \", \".join(against) if against else \"none\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nhours, marks = [], []\nfor _ in range(n):\n    name, h, m = input().split()\n    hours.append(float(h))\n    marks.append(float(m))\nprint(\"Students:\", n)\n# the means and sds, r, the words and the students against the pattern\n"
+   },
+   "mistake": {
+    "text": "Listing students below the mean marks as against the pattern, or always using zx x zy < 0.",
+    "why": "A student low on both hours and marks fits a positive pattern. In a negative pattern, opposite signs are normal: compare the product's sign with the sign of r."
+   }
+  }
+ ]
+}

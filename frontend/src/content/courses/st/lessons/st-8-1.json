@@ -1,0 +1,394 @@
+{
+ "id": "st-8-1",
+ "course": "st",
+ "chapter": 8,
+ "n": 1,
+ "title": "Statistics interview practice",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student answers mixed analyst interview questions from every chapter as short Python programs and explains each result in one plain sentence.",
+ "words": [
+  {
+   "te": "ముఖాముఖి",
+   "en": "interview",
+   "meaning": "A conversation where an employer checks if you can do the job; for analysts it often includes short coding questions."
+  },
+  {
+   "te": "ఊహ",
+   "en": "assumption",
+   "meaning": "What a method takes for granted, like independent days or a random sample."
+  },
+  {
+   "te": "అంచు సందర్భం",
+   "en": "edge case",
+   "meaning": "An unusual input, like one value, a tie or an empty group, that breaks careless code."
+  },
+  {
+   "te": "ఇంటి వద్ద చేసే పని",
+   "en": "take-home task",
+   "meaning": "A small analysis you do on your own time and send back, with code and a short explanation."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Name the tool first",
+   "text": "Interview questions sound new but map to tools you know. Before coding, say which chapter the question belongs to: describe (mean, median, sd), probability, distribution (z, binomial), sample (confidence interval), test (p-value), or relationship (r, regression). Here a salary question needs both the mean and the median.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "salaries = [4.2, 3.8, 25, 4.0, 4.5, 3.9]",
+    "print(\"mean:\", round(statistics.mean(salaries), 2))",
+    "print(\"median:\", statistics.median(salaries))",
+    "print(\"report:\", \"median\" if statistics.mean(salaries) > 1.1 * statistics.median(salaries) else \"mean\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "mean: 7.57",
+    "median: 4.1",
+    "report: median"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "salaries = [4.2, 3.8, 25, 4.0, 4.5, 3.9]",
+        "print(\"mean:\", round(statistics.mean(salaries), 2))",
+        "print(\"median:\", statistics.median(salaries))",
+        "print(\"report:\", \"median\" if statistics.mean(salaries) > 1.1 * statistics.median(salaries) else \"mean\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean: 7.57",
+        "median: 4.1",
+        "report: median"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "At least one late day",
+   "text": "The bus is late 10% of days, and days do not affect each other. What is the chance of at least one late day in a 5-day week? Read the code and guess.",
+   "program": true,
+   "prompt": [
+    "p = 0.1",
+    "n = 5",
+    "none = (1 - p) ** n",
+    "print(\"no late day:\", round(none, 4))",
+    "print(\"at least one:\", round(1 - none, 4))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "no late day: 0.5905",
+    "at least one: 0.4095"
+   ],
+   "guess": {
+    "question": "Chance of at least one late day in 5 days, at 10% a day?",
+    "options": [
+     "50%, which is 5 x 10%",
+     "About 41%",
+     "10%, the same every day"
+    ],
+    "answer": 1,
+    "explain": "Use the complement: no late day is 0.9 to the power 5 = 0.59, so at least one is 0.41. Adding 10% five times counts some weeks twice."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "p = 0.1",
+        "n = 5",
+        "none = (1 - p) ** n",
+        "print(\"no late day:\", round(none, 4))",
+        "print(\"at least one:\", round(1 - none, 4))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "p = 0.1",
+        "n = 5",
+        "none = (1 - p) ** n",
+        "print(\"no late day:\", round(none, 4))",
+        "print(\"at least one:\", round(1 - none, 4))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "no late day: 0.5905",
+        "at least one: 0.4095"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Give a range, not just a number",
+   "text": "How long do students wait for the bus? A good answer gives the mean and a 95% confidence interval: mean plus or minus 1.96 x sd / sqrt(n). Then say what it means: the method catches the true mean in 95% of samples.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "import statistics",
+    "t = [8, 12, 10, 9, 11, 14, 7, 10]",
+    "m = statistics.mean(t)",
+    "margin = 1.96 * statistics.stdev(t) / math.sqrt(len(t))",
+    "print(\"95% CI:\", round(m - margin, 2), \"to\", round(m + margin, 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "95% CI: 8.58 to 11.67"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "import statistics",
+        "t = [8, 12, 10, 9, 11, 14, 7, 10]",
+        "m = statistics.mean(t)",
+        "margin = 1.96 * statistics.stdev(t) / math.sqrt(len(t))",
+        "print(\"95% CI:\", round(m - margin, 2), \"to\", round(m + margin, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "95% CI: 8.58 to 11.67"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "An A/B test in a few lines",
+   "text": "Menu board B got 130 orders from 1000 visitors, A got 100. The pooled two-proportion z-test gives z and a p-value. Below 0.05, and B is higher: B is better. Always report the lift and the p-value together.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "from statistics import NormalDist",
+    "pa, pb = 100 / 1000, 130 / 1000",
+    "p = 230 / 2000",
+    "z = (pb - pa) / math.sqrt(p * (1 - p) * (1 / 1000 + 1 / 1000))",
+    "pv = 2 * (1 - NormalDist().cdf(abs(z)))",
+    "print(\"z:\", round(z, 2), \"p-value:\", round(pv, 4))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "z: 2.1 p-value: 0.0355"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "from statistics import NormalDist",
+        "pa, pb = 100 / 1000, 130 / 1000",
+        "p = 230 / 2000",
+        "z = (pb - pa) / math.sqrt(p * (1 - p) * (1 / 1000 + 1 / 1000))",
+        "pv = 2 * (1 - NormalDist().cdf(abs(z)))",
+        "print(\"z:\", round(z, 2), \"p-value:\", round(pv, 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z: 2.1 p-value: 0.0355"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: what a p-value is",
+   "text": "Ravi gets p = 0.036 and says there is a 3.6% chance the menu boards are the same. That is wrong. The p-value is the chance of a gap at least this big if there were no real difference. It is not the chance that the null is true, and it says nothing about how big or useful the gap is.",
+   "program": true,
+   "prompt": [
+    "from statistics import NormalDist",
+    "z = 2.10",
+    "pv = 2 * (1 - NormalDist().cdf(z))",
+    "print(\"p-value:\", round(pv, 4))",
+    "print(\"wrong: chance the boards are the same\")",
+    "print(\"right: chance of a gap this big if they were the same\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "p-value: 0.0357",
+    "wrong: chance the boards are the same",
+    "right: chance of a gap this big if they were the same"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from statistics import NormalDist",
+        "z = 2.10",
+        "pv = 2 * (1 - NormalDist().cdf(z))",
+        "print(\"p-value:\", round(pv, 4))",
+        "print(\"wrong: chance the boards are the same\")",
+        "print(\"right: chance of a gap this big if they were the same\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p-value: 0.0357",
+        "wrong: chance the boards are the same",
+        "right: chance of a gap this big if they were the same"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Statistics interview practice",
+   "text": "This is statistics interview practice: name the tool, write a short program, state the rounding and edge cases, then explain the number in one plain sentence. Check the assumption behind each tool: independent days, a random sample, no extrapolation, and correlation is not causation.",
+   "program": true,
+   "prompt": [
+    "tools = {",
+    "    \"typical value\": \"mean and median\",",
+    "    \"at least one\": \"1 - (1 - p) ** n\",",
+    "    \"compare sections\": \"z-scores\",",
+    "    \"is B better\": \"two-proportion z-test\",",
+    "    \"predict y from x\": \"linear regression\",",
+    "}",
+    "for question, tool in tools.items():",
+    "    print(question, \"->\", tool)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "typical value -> mean and median",
+    "at least one -> 1 - (1 - p) ** n",
+    "compare sections -> z-scores",
+    "is B better -> two-proportion z-test",
+    "predict y from x -> linear regression"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "tools = {",
+        "    \"typical value\": \"mean and median\",",
+        "    \"at least one\": \"1 - (1 - p) ** n\",",
+        "    \"compare sections\": \"z-scores\",",
+        "    \"is B better\": \"two-proportion z-test\",",
+        "    \"predict y from x\": \"linear regression\",",
+        "}",
+        "for question, tool in tools.items():",
+        "    print(question, \"->\", tool)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "typical value -> mean and median",
+        "at least one -> 1 - (1 - p) ** n",
+        "compare sections -> z-scores",
+        "is B better -> two-proportion z-test",
+        "predict y from x -> linear regression"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "First name the tool: describe, probability, distribution, sample, test or relationship.",
+  "State the rounding and the edge cases (one value, ties, empty groups) before you code.",
+  "At least one = 1 - P(none); compare across groups with z-scores; test a gap with a p-value.",
+  "Give a range (confidence interval) and the size of an effect (lift), not just yes or no.",
+  "Say the assumption out loud: independence, a random sample, no extrapolation, correlation is not causation."
+ ],
+ "recap": [
+  "Map every question to a chapter and a tool, then write a short program.",
+  "Explain each number in one plain sentence, including what it does not show.",
+  "Check edge cases and assumptions: they are what interviewers listen for."
+ ]
+}
