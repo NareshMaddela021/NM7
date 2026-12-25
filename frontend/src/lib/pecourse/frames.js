@@ -13,7 +13,8 @@
 // The AI product management course (slug pm, lib/pmcourse) plays its lessons the same way with its own two view names
 // (a course's `views`: { left, right, tokens }; a step may name its own with step.views: { left, right }): a document
 // growing line by line ("Your spec") and what it leads to ("What the team builds"), and no token count. The Prompt
-// engineering course's names are PE_VIEWS below, unchanged.
+// engineering course's names are PE_VIEWS below, unchanged. The Power BI course (slug pb, lib/pbcourse) the same way:
+// the DAX measure (and the small table it reads) on the left, what the report's visual shows on the right (PB_VIEWS).
 
 export const PROMPT_VIEW = 'Your prompt';
 export const ANSWER_VIEW = 'AI answer (a sample)';
@@ -24,6 +25,8 @@ export const HIDDEN = 'Guess first: the answer shows after you pick.';
 export const PE_VIEWS = { left: PROMPT_VIEW, right: ANSWER_VIEW, tokens: true };
 /** The AI product management course's (lib/pmcourse): the document drafted line by line, what it leads to, no count. */
 export const PM_VIEWS = { left: 'Your spec', right: 'What the team builds', tokens: false };
+/** The Power BI course's (lib/pbcourse): the DAX measure written line by line, what the report shows, no count. */
+export const PB_VIEWS = { left: 'Your measure', right: 'What the report shows', tokens: false };
 
 const promptView = (step, v) => {
   const left = step.views?.left || v.left;

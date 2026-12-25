@@ -1,0 +1,105 @@
+{
+ "lesson": "pb-3-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Every number in a report has a filter context: its row, its column and the slicers.",
+   "CALCULATE(measure, filter, ...) changes the filter context, then calculates the measure.",
+   "A filter on a column replaces that column's filter; filters on other columns stay.",
+   "Two filters in one CALCULATE must both be true. For a list of values, use IN { ... }.",
+   "ALL inside CALCULATE removes filters: divide by it with DIVIDE to get a share of the total."
+  ],
+  "syntax": [
+   {
+    "code": "New Measure = CALCULATE([Base Measure], Table[Column] = \"Value\")",
+    "note": "The pattern: the measure to calculate first, then one or more filters. Text values go in double quotes."
+   },
+   {
+    "code": "Drinks Sales = CALCULATE([Total Sales], Products[Category] = \"Drinks\")",
+    "note": "A filter on a dimension table. It reaches Sales through the relationship on ProductID."
+   },
+   {
+    "code": "Guntur Shop Sales = CALCULATE([Total Sales], Stores[City] = \"Guntur\", Sales[Channel] = \"Shop\")",
+    "note": "Two filters on different columns: a row must meet both (AND)."
+   },
+   {
+    "code": "South Sales = CALCULATE([Total Sales], Stores[City] IN {\"Guntur\", \"Tirupati\"})",
+    "note": "IN keeps a row when its value is any one in the list (OR, on one column)."
+   },
+   {
+    "code": "Category Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Products[Category])))",
+    "note": "ALL removes the Category filter in the bottom part, so each category is divided by all categories."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Two filters on the same column, such as City = \"Guntur\" and City = \"Tirupati\". The result is blank.",
+    "fix": "One filter with IN and a list in curly brackets."
+   },
+   {
+    "mistake": "A text value without quotes, such as Stores[City] = Guntur. Power BI shows an error.",
+    "fix": "Put text in double quotes: \"Guntur\"."
+   },
+   {
+    "mistake": "Expecting a slicer on City to change a measure that already filters City. CALCULATE replaces it.",
+    "fix": "Filter only what the question fixes; leave the rest to the report."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A table shows one row per city with Total Sales = SUM(Sales[Amount]). What is the filter context of the Warangal row?",
+   "options": [
+    "Every row of Sales",
+    "Only Hyderabad rows",
+    "City = Warangal, plus any slicers on the page",
+    "Only the Total row"
+   ],
+   "answer": 2,
+   "explain": "Each row of a visual filters by its own value, and slicers add their filters too."
+  },
+  {
+   "q": "Online Sales = CALCULATE([Total Sales], Sales[Channel] = \"Online\"). The Month slicer is set to March. What does a card show?",
+   "options": [
+    "Online sales in March",
+    "Online sales in all months",
+    "All sales in March",
+    "(Blank)"
+   ],
+   "answer": 0,
+   "explain": "CALCULATE adds the Channel filter. The Month filter is on another column, so it stays."
+  },
+  {
+   "q": "In a table by City, the Warangal row shows Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\"). What does it show?",
+   "options": [
+    "Warangal's sales",
+    "Hyderabad's sales",
+    "(Blank)",
+    "All cities' sales"
+   ],
+   "answer": 1,
+   "explain": "A filter on the same column replaces the row's filter: City = Warangal becomes City = Hyderabad."
+  },
+  {
+   "q": "What does CALCULATE([Total Sales], Stores[City] = \"Guntur\", Stores[City] = \"Tirupati\") return?",
+   "options": [
+    "Guntur plus Tirupati sales",
+    "Guntur sales only",
+    "Tirupati sales only",
+    "(Blank)"
+   ],
+   "answer": 3,
+   "explain": "Both filters must be true, and no sale is in two cities. Use Stores[City] IN {\"Guntur\", \"Tirupati\"}."
+  },
+  {
+   "q": "Why is ALL(Stores[City]) used in the bottom of a city share measure?",
+   "options": [
+    "To sort the cities",
+    "To keep only one city",
+    "To remove the City filter, so the bottom is all cities",
+    "To count the cities"
+   ],
+   "answer": 2,
+   "explain": "Each row divides its own sales by the sales of all cities; ALL removes the row's City filter in the bottom part."
+  }
+ ]
+}

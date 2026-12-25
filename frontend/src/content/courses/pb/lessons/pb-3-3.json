@@ -1,0 +1,505 @@
+{
+ "id": "pb-3-3",
+ "course": "pb",
+ "chapter": 3,
+ "n": 3,
+ "title": "CALCULATE and filters",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student writes measures with CALCULATE: adds a filter, replaces a column's filter, joins filters, uses IN for a list and ALL for a share of the total.",
+ "words": [
+  {
+   "te": "వడపోత",
+   "en": "filter",
+   "meaning": "A rule that keeps only some rows, such as City = Hyderabad."
+  },
+  {
+   "te": "వడపోత సందర్భం",
+   "en": "filter context",
+   "meaning": "All the filters on one number in a report: its row, its column and the slicers."
+  },
+  {
+   "te": "ఫిల్టర్ మార్చి లెక్కించే ఫంక్షన్",
+   "en": "CALCULATE",
+   "meaning": "The DAX function that changes the filter context, then calculates a measure."
+  },
+  {
+   "te": "ఫిల్టర్ తీసివేయడం",
+   "en": "ALL",
+   "meaning": "Inside CALCULATE, removes the filters on a column or a whole table."
+  },
+  {
+   "te": "ఎంచుకునే ఫిల్టర్ పెట్టె",
+   "en": "slicer",
+   "meaning": "A box on the report page where the user picks a value, such as a month. It filters every visual."
+  },
+  {
+   "te": "మొత్తంలో వాటా",
+   "en": "share of total",
+   "meaning": "A part divided by the whole, such as Hyderabad's sales out of all cities' sales."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every number has its own filters",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by City"
+   },
+   "text": "In 3.2 you wrote Total Sales = SUM(Sales[Amount]). Put it in a table with one row per city. Before it adds, Power BI keeps only the rows of that row's city: the Warangal row adds only 200 and 100. These filters on one number are its filter context. A slicer (a filter box on the page, built in 4.2) adds more filters, such as a month.",
+   "prompt": [
+    "Each sale and its city (City comes from Stores):",
+    "City | Channel | Amount",
+    "Hyderabad | Shop | 500",
+    "Hyderabad | Online | 300",
+    "Warangal | Shop | 200",
+    "Warangal | Online | 100",
+    "Vijayawada | Shop | 400",
+    "Vijayawada | Online | 250",
+    "",
+    "Total Sales = SUM(Sales[Amount])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "City | Total Sales",
+    "Hyderabad | 800",
+    "Warangal | 300",
+    "Vijayawada | 650",
+    "Total | 1,750",
+    "Warangal row: 200 + 100 = 300"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Each sale and its city (City comes from Stores):",
+        "City | Channel | Amount",
+        "Hyderabad | Shop | 500",
+        "Hyderabad | Online | 300",
+        "Warangal | Shop | 200",
+        "Warangal | Online | 100",
+        "Vijayawada | Shop | 400",
+        "Vijayawada | Online | 250",
+        "",
+        "Total Sales = SUM(Sales[Amount])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales",
+        "Hyderabad | 800",
+        "Warangal | 300",
+        "Vijayawada | 650",
+        "Total | 1,750",
+        "Warangal row: 200 + 100 = 300"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "CALCULATE adds a filter",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by City"
+   },
+   "text": "Now the manager wants shop sales only. CALCULATE takes a measure, then one or more filters. Inside each row it keeps the row's city and adds Channel = Shop. So the Hyderabad row adds only 500. The measure is the same Total Sales; only the rows it sees have changed.",
+   "prompt": [
+    "Each sale and its city (City comes from Stores):",
+    "City | Channel | Amount",
+    "Hyderabad | Shop | 500",
+    "Hyderabad | Online | 300",
+    "Warangal | Shop | 200",
+    "Warangal | Online | 100",
+    "Vijayawada | Shop | 400",
+    "Vijayawada | Online | 250",
+    "",
+    "Total Sales = SUM(Sales[Amount])",
+    "Shop Sales = CALCULATE([Total Sales], Sales[Channel] = \"Shop\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "City | Total Sales | Shop Sales",
+    "Hyderabad | 800 | 500",
+    "Warangal | 300 | 200",
+    "Vijayawada | 650 | 400",
+    "Total | 1,750 | 1,100"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Each sale and its city (City comes from Stores):",
+        "City | Channel | Amount",
+        "Hyderabad | Shop | 500",
+        "Hyderabad | Online | 300",
+        "Warangal | Shop | 200",
+        "Warangal | Online | 100",
+        "Vijayawada | Shop | 400",
+        "Vijayawada | Online | 250",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "Shop Sales = CALCULATE([Total Sales], Sales[Channel] = \"Shop\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales | Shop Sales",
+        "Hyderabad | 800 | 500",
+        "Warangal | 300 | 200",
+        "Vijayawada | 650 | 400",
+        "Total | 1,750 | 1,100"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "guess",
+   "title": "A filter on the same column",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by City"
+   },
+   "text": "This time the filter is on City, the same column the table rows use. Look at the Warangal row: it brings City = Warangal, and the measure says City = Hyderabad. Guess first, then see what Power BI shows.",
+   "prompt": [
+    "Each sale and its city (City comes from Stores):",
+    "City | Channel | Amount",
+    "Hyderabad | Shop | 500",
+    "Hyderabad | Online | 300",
+    "Warangal | Shop | 200",
+    "Warangal | Online | 100",
+    "Vijayawada | Shop | 400",
+    "Vijayawada | Online | 250",
+    "",
+    "Total Sales = SUM(Sales[Amount])",
+    "Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\")"
+   ],
+   "newLine": 10,
+   "guess": {
+    "question": "What does the Warangal row show for Hyderabad Sales?",
+    "options": [
+     "300",
+     "800",
+     "(Blank)",
+     "1,750"
+    ],
+    "answer": 1,
+    "explain": "A CALCULATE filter on a column replaces the filter that column already had. The Warangal row's City = Warangal is replaced by City = Hyderabad, so it shows 800."
+   },
+   "answer": [
+    "City | Total Sales | Hyderabad Sales",
+    "Hyderabad | 800 | 800",
+    "Warangal | 300 | 800",
+    "Vijayawada | 650 | 800",
+    "Total | 1,750 | 800"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Each sale and its city (City comes from Stores):",
+        "City | Channel | Amount",
+        "Hyderabad | Shop | 500",
+        "Hyderabad | Online | 300",
+        "Warangal | Shop | 200",
+        "Warangal | Online | 100",
+        "Vijayawada | Shop | 400",
+        "Vijayawada | Online | 250",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Each sale and its city (City comes from Stores):",
+        "City | Channel | Amount",
+        "Hyderabad | Shop | 500",
+        "Hyderabad | Online | 300",
+        "Warangal | Shop | 200",
+        "Warangal | Online | 100",
+        "Vijayawada | Shop | 400",
+        "Vijayawada | Online | 250",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales | Hyderabad Sales",
+        "Hyderabad | 800 | 800",
+        "Warangal | 300 | 800",
+        "Vijayawada | 650 | 800",
+        "Total | 1,750 | 800"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "result",
+   "title": "ALL removes a filter",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by City"
+   },
+   "text": "To get each city's share, you need the whole of all cities in every row. ALL(Stores[City]) inside CALCULATE removes the City filter, so All Cities is 1,750 in every row. Then DIVIDE (from 3.1) gives the share: Hyderabad 800 out of 1,750 is 45.7%.",
+   "prompt": [
+    "Each sale and its city (City comes from Stores):",
+    "City | Channel | Amount",
+    "Hyderabad | Shop | 500",
+    "Hyderabad | Online | 300",
+    "Warangal | Shop | 200",
+    "Warangal | Online | 100",
+    "Vijayawada | Shop | 400",
+    "Vijayawada | Online | 250",
+    "",
+    "Total Sales = SUM(Sales[Amount])",
+    "All Cities = CALCULATE([Total Sales], ALL(Stores[City]))",
+    "City Share = DIVIDE([Total Sales], [All Cities])"
+   ],
+   "newLine": 10,
+   "answer": [
+    "City | Total Sales | All Cities | City Share",
+    "Hyderabad | 800 | 1,750 | 45.7%",
+    "Warangal | 300 | 1,750 | 17.1%",
+    "Vijayawada | 650 | 1,750 | 37.1%",
+    "Total | 1,750 | 1,750 | 100.0%"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Each sale and its city (City comes from Stores):",
+        "City | Channel | Amount",
+        "Hyderabad | Shop | 500",
+        "Hyderabad | Online | 300",
+        "Warangal | Shop | 200",
+        "Warangal | Online | 100",
+        "Vijayawada | Shop | 400",
+        "Vijayawada | Online | 250",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "All Cities = CALCULATE([Total Sales], ALL(Stores[City]))",
+        "City Share = DIVIDE([Total Sales], [All Cities])"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales | All Cities | City Share",
+        "Hyderabad | 800 | 1,750 | 45.7%",
+        "Warangal | 300 | 1,750 | 17.1%",
+        "Vijayawada | 650 | 1,750 | 37.1%",
+        "Total | 1,750 | 1,750 | 100.0%"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "mistake",
+   "title": "Two filters on one column",
+   "views": {
+    "left": "Your measure",
+    "right": "A card"
+   },
+   "text": "Kiran wants Hyderabad and Vijayawada together, so he writes two filters on City. The card is blank. Two filters in one CALCULATE must both be true, and no sale is in Hyderabad and in Vijayawada at the same time. Use one filter with IN and a list in curly brackets: it keeps a row when its city is any value in the list.",
+   "prompt": [
+    "Each sale and its city (City comes from Stores):",
+    "City | Channel | Amount",
+    "Hyderabad | Shop | 500",
+    "Hyderabad | Online | 300",
+    "Warangal | Shop | 200",
+    "Warangal | Online | 100",
+    "Vijayawada | Shop | 400",
+    "Vijayawada | Online | 250",
+    "",
+    "Total Sales = SUM(Sales[Amount])",
+    "Two Cities = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\", Stores[City] = \"Vijayawada\")",
+    "Fixed = CALCULATE([Total Sales], Stores[City] IN {\"Hyderabad\", \"Vijayawada\"})"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Two Cities: (Blank)",
+    "City = Hyderabad AND City = Vijayawada: no row is both",
+    "Fixed: 1,450",
+    "City IN the list: 800 + 650"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Each sale and its city (City comes from Stores):",
+        "City | Channel | Amount",
+        "Hyderabad | Shop | 500",
+        "Hyderabad | Online | 300",
+        "Warangal | Shop | 200",
+        "Warangal | Online | 100",
+        "Vijayawada | Shop | 400",
+        "Vijayawada | Online | 250",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "Two Cities = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\", Stores[City] = \"Vijayawada\")",
+        "Fixed = CALCULATE([Total Sales], Stores[City] IN {\"Hyderabad\", \"Vijayawada\"})"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "A card",
+       "lines": [
+        "Two Cities: (Blank)",
+        "City = Hyderabad AND City = Vijayawada: no row is both",
+        "Fixed: 1,450",
+        "City IN the list: 800 + 650"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "CALCULATE: change the filters, then calculate",
+   "views": {
+    "left": "The pattern",
+    "right": "The rules"
+   },
+   "text": "This is CALCULATE. Its first part is what to calculate, usually a measure you already have. Every part after it changes the filter context: a new filter on a column, more filters joined with AND, IN for a list, or ALL to remove filters. Then the measure runs on the rows that are left.",
+   "prompt": [
+    "New Measure = CALCULATE([Measure], filter, filter)",
+    "Filter: Stores[City] = \"Hyderabad\"",
+    "Many values: Stores[City] IN {\"Hyderabad\", \"Vijayawada\"}",
+    "Remove a filter: ALL(Stores[City])",
+    "Share: DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[City])))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Each number starts with its filter context: row, column, slicers.",
+    "A filter on a column replaces that column's filter.",
+    "Filters on other columns stay.",
+    "Two filters must both be true (AND).",
+    "ALL removes the filters you name."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "The pattern",
+       "lines": [
+        "New Measure = CALCULATE([Measure], filter, filter)",
+        "Filter: Stores[City] = \"Hyderabad\"",
+        "Many values: Stores[City] IN {\"Hyderabad\", \"Vijayawada\"}",
+        "Remove a filter: ALL(Stores[City])",
+        "Share: DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[City])))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "The rules",
+       "lines": [
+        "Each number starts with its filter context: row, column, slicers.",
+        "A filter on a column replaces that column's filter.",
+        "Filters on other columns stay.",
+        "Two filters must both be true (AND).",
+        "ALL removes the filters you name."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Every number in a report has a filter context: its row, its column and the slicers.",
+  "CALCULATE(measure, filter, ...) changes the filter context, then calculates the measure.",
+  "A filter on a column replaces that column's filter; filters on other columns stay.",
+  "Two filters in one CALCULATE must both be true. For a list of values, use IN { ... }.",
+  "ALL inside CALCULATE removes filters: divide by it with DIVIDE to get a share of the total."
+ ],
+ "recap": [
+  "CALCULATE = change the filters, then calculate.",
+  "Same column: replaced. Other columns: kept. ALL: removed.",
+  "Share of total = DIVIDE(the part, CALCULATE(the part, ALL(...)))."
+ ]
+}

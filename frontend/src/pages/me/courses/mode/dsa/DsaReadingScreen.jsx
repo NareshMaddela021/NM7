@@ -17,6 +17,7 @@ function Section({ s }) {
       <h2 className="cm-h2">{s.heading}</h2>
       {(s.paragraphs || []).map((p) => <p key={p}>{p}</p>)}
       {s.bullets?.length > 0 && <ul className="cm-read-list">{s.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
+      {s.downloads?.length > 0 && <ul className="cm-read-list" data-testid="cm-start-downloads">{s.downloads.map((d) => <li key={d.href}><a href={d.href} download>{d.label}</a></li>)}</ul>}
       {s.table && (
         <div className="cm-table-wrap">
           <table className="cm-tbl">
@@ -29,7 +30,8 @@ function Section({ s }) {
   );
 }
 
-/** A Start here text page: headings with paragraphs, bullets or a table (How to learn, under its video). */
+/** A Start here text page: headings with paragraphs, bullets, files to download ({ href, label }: the Power BI
+ *  course's sample dataset) or a table (How to learn, under its video). */
 export function StartText({ file, children = null, testid = 'cm-start-reading' }) {
   return (
     <article className="cm-card cm-read" data-testid={testid}>

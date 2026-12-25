@@ -9,11 +9,12 @@
 //   node scripts/pe-steps.mjs               fill every file
 //   node scripts/pe-steps.mjs pe-2-1        fill only this lesson
 //   node scripts/pe-steps.mjs --course pm   the AI product management course's files
+//   node scripts/pe-steps.mjs --course pb   the Power BI course's files (the same way, frames.js PB_VIEWS)
 //   node scripts/pe-steps.mjs --check       change nothing; exit 1 when a file is not what this gives
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { countTokens } from 'gpt-tokenizer/encoding/cl100k_base';
-import { fillFrames, PM_VIEWS } from '../src/lib/pecourse/frames.js';
+import { fillFrames, PB_VIEWS, PM_VIEWS } from '../src/lib/pecourse/frames.js';
 
 const dirOf = (rel) => fileURLToPath(new URL(`../src/content/${rel}/`, import.meta.url));
 const list = (dir) => { try { return readdirSync(dir).filter((f) => f.endsWith('.json')).sort(); } catch { return []; } };
@@ -30,10 +31,13 @@ export function fillProblems(file) {
 }
 /** The AI product management course's step-through: frames with its view names, no token count. */
 export const fillPmSteps = (lesson) => fillFrames(lesson, PM_VIEWS);
+/** The Power BI course's step-through: frames with its view names (the measure, what the report shows), no count. */
+export const fillPbSteps = (lesson) => fillFrames(lesson, PB_VIEWS);
 
 const COURSES = {
   pe: [[dirOf('courses/pe/lessons'), fillSteps], [dirOf('pecourse/lessons'), fillProblems]],
   pm: [[dirOf('courses/pm/lessons'), fillPmSteps], [dirOf('pmcourse/lessons'), fillProblems]],
+  pb: [[dirOf('courses/pb/lessons'), fillPbSteps], [dirOf('pbcourse/lessons'), fillProblems]],
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -41,7 +45,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = args.includes('--check');
   const at = args.indexOf('--course');
   const course = at >= 0 ? args[at + 1] : 'pe';
-  if (!COURSES[course]) { console.error(`--course pe or pm, not ${course}`); process.exit(2); }
+  if (!COURSES[course]) { console.error(`--course pe, pm or pb, not ${course}`); process.exit(2); }
   const only = args.filter((a, k) => !a.startsWith('--') && (at < 0 || k !== at + 1)).map((a) => `${a}.json`);
   let bad = 0;
   for (const [dir, fill] of COURSES[course]) {

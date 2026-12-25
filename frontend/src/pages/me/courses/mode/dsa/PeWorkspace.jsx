@@ -10,6 +10,9 @@
 // the student writes: "answerKind": "prompt" (a prompt, as here) or "written" (a short piece of PM writing: a problem
 // statement, a spec section, a rollout plan...). A written task reads "Your answer" and counts words in the footer;
 // it is scored the same way (the checklist and the token score: a shorter clear answer scores more).
+// The Power BI course (kit pb, app/lessons/pbcourse.py) the same way, with "answerKind": "dax" (a DAX measure: "Your
+// measure", its token count) or "written" (a short design answer). Power BI does not run in a browser, so a measure is
+// never run: it is checked against its checklist like any answer.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcArrowLeft, IcArrowRight, IcCheck } from '../../../../../components/icons';
@@ -27,6 +30,7 @@ const HINT_NAMES = ['Hint 1', 'Hint 2', 'Hint 3'];
 const KINDS = {
   prompt: { noun: 'prompt', Noun: 'Prompt', file: 'prompt.txt', model: 'model prompt', short: 'make the prompt shorter' },
   written: { noun: 'answer', Noun: 'Answer', file: 'answer.txt', model: 'model answer', short: 'make the answer shorter' },
+  dax: { noun: 'measure', Noun: 'DAX', file: 'measure.dax', model: 'model measure', short: 'make the measure shorter' },
 };
 export const wordingOf = (q) => KINDS[q?.answerKind] || KINDS.prompt;
 /** The number of words in a text (a written answer's footer). */
@@ -142,7 +146,7 @@ export default function PeWorkspace({ kit, q, back, prev, next, onResult, solved
   );
   const testcase = (
     <div className="stack g8" data-testid="pe-inputs">
-      <p className="small muted">{q.answerKind === 'written' ? 'Your answer is for a case like these.' : 'Your prompt will be used with inputs like these.'}</p>
+      <p className="small muted">{q.answerKind === 'written' ? 'Your answer is for a case like these.' : q.answerKind === 'dax' ? 'Your measure will be used in reports like these.' : 'Your prompt will be used with inputs like these.'}</p>
       {(q.samples || []).map((s, k) => <div key={k} className="stack g4"><span className="cl-io-h">Input {k + 1}</span><pre className="cl-pre pe-wrap">{s}</pre></div>)}
     </div>
   );
@@ -158,7 +162,7 @@ export default function PeWorkspace({ kit, q, back, prev, next, onResult, solved
       ed={{ file: w.file, text, docKey: `${q.id}:${docV}`, onChange: edit, label: `Your ${w.noun} for ${q.title}`, editorRef: editor, plainTestid: 'cm-code', wrap: true }}
       onReset={() => { edit(q.starter ?? ''); setDocV((v) => v + 1); setNote(q.starter ? `Back to the starting ${w.noun}.` : 'Cleared.'); }}
       notice={note ? <p className="px-note" role="status" data-testid="cm-note">{note}</p> : null}
-      testcase={testcase} result={result} saved="Saved" langLabel={q.answerKind === 'written' ? `Answer, ${wordCount(text)} words` : `Prompt, ${tokens} tokens${exact ? '' : ' (about)'}`} running={res?.status === 'running'}
+      testcase={testcase} result={result} saved="Saved" langLabel={q.answerKind === 'written' ? `Answer, ${wordCount(text)} words` : `${w.Noun}, ${tokens} tokens${exact ? '' : ' (about)'}`} running={res?.status === 'running'}
       onRun={() => go('run')} onSubmit={() => go('submit')} onStop={() => { latest.current = 0; setRes(null); }}
       notes={notes} />
   );
