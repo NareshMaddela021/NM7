@@ -1,0 +1,821 @@
+{
+ "lesson": "st-2-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A line with a box from Q1 to Q3, a mark at the median, whiskers out to the last normal values, and an o for each outlier."
+  },
+  "example": "Two sections wrote the same test. Two histograms side by side are hard to compare. Two box plots on one scale show in a glance which section scored higher, which was more spread out, and who was far from everyone.",
+  "name": "Box plot",
+  "definition": "A chart of the five-number summary: a box from Q1 to Q3 with a line at the median, whiskers to the last values inside the 1.5 x IQR fences, and outliers as dots.",
+  "usedIn": "Comparing groups: marks by section, salaries by branch, delivery times by city, response times by server, prices by shop."
+ },
+ "questions": [
+  {
+   "id": "st-2-2-q1",
+   "display": "2.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Five-number summary",
+   "prompt": "A box plot is drawn from five numbers. The input is one line: at least two marks, separated by spaces.\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). Print five lines: Min:, Q1:, Median:, Q3: and Max:, each with exactly 2 decimals (f\"{x:.2f}\").",
+   "tests": [
+    {
+     "in": "45 72 38 91 66 72 55 49 83",
+     "out": "Min: 38.00\nQ1: 49.00\nMedian: 66.00\nQ3: 72.00\nMax: 91.00"
+    },
+    {
+     "in": "10 20 30 40",
+     "out": "Min: 10.00\nQ1: 17.50\nMedian: 25.00\nQ3: 32.50\nMax: 40.00"
+    },
+    {
+     "in": "50 50",
+     "out": "Min: 50.00\nQ1: 50.00\nMedian: 50.00\nQ3: 50.00\nMax: 50.00"
+    },
+    {
+     "in": "61 58 77 90 42 66 70 85 49 73",
+     "out": "Min: 42.00\nQ1: 58.75\nMedian: 68.00\nQ3: 76.00\nMax: 90.00"
+    },
+    {
+     "in": "12.5 3 7.25",
+     "out": "Min: 3.00\nQ1: 5.12\nMedian: 7.25\nQ3: 9.88\nMax: 12.50"
+    },
+    {
+     "in": "99 1 50 50 50 50",
+     "out": "Min: 1.00\nQ1: 50.00\nMedian: 50.00\nQ3: 50.00\nMax: 99.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted: 38 45 49 55 66 72 72 83 91. Q1 is at position 2 (49), the median at 4 (66), Q3 at 6 (72)."
+    },
+    {
+     "test": 1,
+     "why": "Q1 is a quarter of the way from 10 to 40 through the sorted list: 17.50. The median is 25.00 and Q3 32.50."
+    },
+    {
+     "test": 2,
+     "why": "Two equal marks: all five numbers are 50.00."
+    }
+   ],
+   "hints": {
+    "idea": "Min, Q1, median, Q3 and max split the sorted data into four parts with about a quarter in each.",
+    "approach": "min() and max() give the ends. statistics.quantiles(..., n=4, method=\"inclusive\") gives the three cut points.",
+    "outline": "q1, med, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\"); print min, q1, med, q3, max with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks as floats.",
+     "q1, med, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\").",
+     "Print Min: min(marks), then Q1, Median, Q3, then Max: max(marks), all with :.2f."
+    ],
+    "why": "These five numbers are all a box plot needs: they show the middle, the middle half and the ends. Time is a sort, n log n; memory is the list."
+   },
+   "solution": {
+    "python": "import statistics\n\nmarks = [float(x) for x in input().split()]\nq1, med, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")\nprint(f\"Min: {min(marks):.2f}\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Median: {med:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"Max: {max(marks):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nmarks = [float(x) for x in input().split()]\nq1, med, q3 = statistics.quantiles(marks, n=4)\nprint(f\"Min: {min(marks):.2f}\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Median: {med:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(f\"Max: {max(marks):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Calling statistics.quantiles() without method=\"inclusive\".",
+    "why": "The default method is \"exclusive\", which gives other quartiles for small data (12.50 and 37.50 for 10 20 30 40). Always state the method."
+   }
+  },
+  {
+   "id": "st-2-2-q2",
+   "display": "2.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a box plot",
+   "prompt": "Kiran only has the five numbers from a box plot of canteen bills, not the bills. The input is one line: min, Q1, median, Q3 and max.\nPrint, each number with exactly 2 decimals: Box (IQR): Q3 - Q1. Range: max - min. Then Longer whisker: left if Q1 - min is bigger than max - Q3, right if it is smaller, same if equal. Then Median is: nearer Q1 if median - Q1 is smaller than Q3 - median, nearer Q3 if bigger, centred if equal.",
+   "tests": [
+    {
+     "in": "20 40 50 70 160",
+     "out": "Box (IQR): 30.00\nRange: 140.00\nLonger whisker: right\nMedian is: nearer Q1"
+    },
+    {
+     "in": "10 30 50 70 90",
+     "out": "Box (IQR): 40.00\nRange: 80.00\nLonger whisker: same\nMedian is: centred"
+    },
+    {
+     "in": "5 50 58 60 65",
+     "out": "Box (IQR): 10.00\nRange: 60.00\nLonger whisker: left\nMedian is: nearer Q3"
+    },
+    {
+     "in": "0 0 0 0 0",
+     "out": "Box (IQR): 0.00\nRange: 0.00\nLonger whisker: same\nMedian is: centred"
+    },
+    {
+     "in": "30 45 48 60 75",
+     "out": "Box (IQR): 15.00\nRange: 45.00\nLonger whisker: same\nMedian is: nearer Q1"
+    },
+    {
+     "in": "12.5 20 30 32.5 40",
+     "out": "Box (IQR): 12.50\nRange: 27.50\nLonger whisker: same\nMedian is: nearer Q3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The box is 70 - 40 = 30. The right whisker (90) is much longer than the left (20), and the median is nearer Q1: a long right tail."
+    },
+    {
+     "test": 1,
+     "why": "Everything is evenly spaced: whiskers of 20 each and the median centred in the box."
+    },
+    {
+     "test": 2,
+     "why": "The left whisker, 45, is far longer than the right, 5, and the median is nearer Q3: a tail on the left."
+    }
+   ],
+   "hints": {
+    "idea": "The box is the middle half (Q1 to Q3); each whisker shows how far the last quarter reaches.",
+    "approach": "Subtract to get each length, then compare them with if, elif and else.",
+    "outline": "IQR = q3 - q1; range = max - min; compare q1 - min with max - q3; compare med - q1 with q3 - med."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five numbers as floats.",
+     "Print Q3 - Q1 and max - min with :.2f.",
+     "Compare the whiskers: q1 - min against max - q3.",
+     "Compare the two parts of the box: med - q1 against q3 - med."
+    ],
+    "why": "You will often see a box plot in a report without the data. A long right whisker and a median near Q1 mean a long right tail, like salaries. Time and memory are constant."
+   },
+   "solution": {
+    "python": "lo, q1, med, q3, hi = map(float, input().split())\nprint(f\"Box (IQR): {q3 - q1:.2f}\")\nprint(f\"Range: {hi - lo:.2f}\")\nleft, right = q1 - lo, hi - q3\nprint(\"Longer whisker:\", \"left\" if left > right else \"right\" if left < right else \"same\")\na, b = med - q1, q3 - med\nprint(\"Median is:\", \"nearer Q1\" if a < b else \"nearer Q3\" if a > b else \"centred\")\n"
+   },
+   "starter": {
+    "python": "lo, q1, med, q3, hi = map(float, input().split())\nprint(f\"Box (IQR): {q3 - q1:.2f}\")\nprint(f\"Range: {hi - lo:.2f}\")\nprint(\"Longer whisker: right\")\nprint(\"Median is: centred\")\n"
+   },
+   "mistake": {
+    "text": "Reading the box width as how many people are in the box.",
+    "why": "Every box holds the middle half of the data, wide or narrow. A wide box means those people are spread out, not that there are more of them."
+   }
+  },
+  {
+   "id": "st-2-2-q3",
+   "display": "2.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Draw a box from positions",
+   "prompt": "The input is one line: five whole numbers, the positions (from 0) on a text line of min, Q1, median, Q3 and max, already scaled.\nStart with max + 1 spaces. In this order, put - at every position from min to max, = at every position from Q1 to Q3, [ at Q1, ] at Q3 and | at the median (so the median wins when it shares a place). Print the line.",
+   "tests": [
+    {
+     "in": "0 6 10 16 30",
+     "out": "------[===|=====]--------------"
+    },
+    {
+     "in": "4 8 12 16 20",
+     "out": "    ----[===|===]----"
+    },
+    {
+     "in": "0 0 1 2 2",
+     "out": "[|]"
+    },
+    {
+     "in": "3 10 10 15 15",
+     "out": "   -------|====]"
+    },
+    {
+     "in": "0 2 9 11 12",
+     "out": "--[======|=]-"
+    },
+    {
+     "in": "5 5 5 5 5",
+     "out": "     |"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dashes from 0 to 30, the box = from 6 to 16 with [ at 6 and ] at 16, and | at 10."
+    },
+    {
+     "test": 1,
+     "why": "The line starts with 4 spaces because min is at 4. The box and both whiskers are the same length."
+    },
+    {
+     "test": 2,
+     "why": "A tiny plot: [ at 0, | at 1, ] at 2. There is no room left for whiskers."
+    }
+   ],
+   "hints": {
+    "idea": "A text line is a list of characters you fill in, then join.",
+    "approach": "Make a list of spaces, draw the long things first (-, then =) and the single marks last, so they are not covered.",
+    "outline": "row = [\" \"] * (max + 1); - from min to max; = from Q1 to Q3; [ ] |; print(\"\".join(row))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five positions as ints.",
+     "row = [\" \"] * (b + 1).",
+     "Put - from a to b, then = from q1 to q3.",
+     "Put [ at q1, ] at q3, then | at med.",
+     "Print \"\".join(row)."
+    ],
+    "why": "Drawing in layers, background first, is how every chart is drawn. The last thing drawn wins a shared spot, so the median goes last. Time and memory are the length of the line."
+   },
+   "solution": {
+    "python": "a, q1, med, q3, b = map(int, input().split())\nrow = [\" \"] * (b + 1)\nfor i in range(a, b + 1):\n    row[i] = \"-\"\nfor i in range(q1, q3 + 1):\n    row[i] = \"=\"\nrow[q1] = \"[\"\nrow[q3] = \"]\"\nrow[med] = \"|\"\nprint(\"\".join(row))\n"
+   },
+   "starter": {
+    "python": "a, q1, med, q3, b = map(int, input().split())\nrow = [\" \"] * (b + 1)\nfor i in range(a, b + 1):\n    row[i] = \"-\"\nrow[q1] = \"[\"\nrow[med] = \"|\"\nrow[q3] = \"]\"\nprint(\"\".join(row))\n"
+   },
+   "mistake": {
+    "text": "Putting | for the median before [ and ].",
+    "why": "When the median sits on Q1 or Q3, the bracket covers it and the median vanishes from the picture. Draw it last."
+   }
+  },
+  {
+   "id": "st-2-2-q4",
+   "display": "2.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which section did better?",
+   "prompt": "Line 1 is section A's marks and line 2 is section B's (at least two each).\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). Print A: median and IQR (Q3 - Q1), like A: median 64.00, IQR 18.50, then the same for B, all with exactly 2 decimals. Then Higher median: A, B or same, and Wider box: A, B or same (the bigger IQR).",
+   "tests": [
+    {
+     "in": "55 62 70 48 81 66 59\n72 68 75 70 74 71 69",
+     "out": "A: median 62.00, IQR 11.00\nB: median 71.00, IQR 3.50\nHigher median: B\nWider box: A"
+    },
+    {
+     "in": "40 50 60 70\n40 50 60 70",
+     "out": "A: median 55.00, IQR 15.00\nB: median 55.00, IQR 15.00\nHigher median: same\nWider box: same"
+    },
+    {
+     "in": "90 30\n55 65 60",
+     "out": "A: median 60.00, IQR 30.00\nB: median 60.00, IQR 5.00\nHigher median: same\nWider box: A"
+    },
+    {
+     "in": "35 45 55 65 75 85\n50 52 54 56 58 99",
+     "out": "A: median 60.00, IQR 25.00\nB: median 55.00, IQR 5.00\nHigher median: A\nWider box: A"
+    },
+    {
+     "in": "10 20 30\n15 20 25",
+     "out": "A: median 20.00, IQR 10.00\nB: median 20.00, IQR 5.00\nHigher median: same\nWider box: A"
+    },
+    {
+     "in": "70 72 74 76 78\n10 60 90 95 99",
+     "out": "A: median 74.00, IQR 4.00\nB: median 90.00, IQR 35.00\nHigher median: B\nWider box: B"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A: median 62, IQR 68 - 57 = 11. B's median is 71 with IQR 3.50: B scored higher and much more evenly."
+    },
+    {
+     "test": 1,
+     "why": "The same marks in both sections, so everything is the same."
+    },
+    {
+     "test": 2,
+     "why": "A's two marks give a median of 60 and a box from 45 to 75. B also has median 60 but a box only 5 wide."
+    }
+   ],
+   "hints": {
+    "idea": "Comparing box plots means comparing the middle lines (medians) and the box widths (IQRs).",
+    "approach": "Write one function that returns the median and the IQR, and call it for each line.",
+    "outline": "def summary(marks): q1, med, q3 = quantiles(...); return med, q3 - q1; compare with if, elif and else."
+   },
+   "tutorial": {
+    "steps": [
+     "Write summary(marks) that returns the median and Q3 - Q1.",
+     "Call it for line A and line B.",
+     "Print both lines with :.2f.",
+     "Compare the medians, then the IQRs, printing A, B or same."
+    ],
+    "why": "Two boxes side by side answer two questions at once: who is higher (median) and who is more consistent (box width). Time is a sort per section; memory is the two lists."
+   },
+   "solution": {
+    "python": "import statistics\n\n\ndef summary(marks):\n    q1, med, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")\n    return med, q3 - q1\n\n\nma, ia = summary([float(x) for x in input().split()])\nmb, ib = summary([float(x) for x in input().split()])\nprint(f\"A: median {ma:.2f}, IQR {ia:.2f}\")\nprint(f\"B: median {mb:.2f}, IQR {ib:.2f}\")\nprint(\"Higher median:\", \"A\" if ma > mb else \"B\" if mb > ma else \"same\")\nprint(\"Wider box:\", \"A\" if ia > ib else \"B\" if ib > ia else \"same\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nprint(f\"A: median {statistics.median(a):.2f}, IQR {max(a) - min(a):.2f}\")\nprint(f\"B: median {statistics.median(b):.2f}, IQR {max(b) - min(b):.2f}\")\nprint(\"Higher median:\", \"A\" if statistics.median(a) > statistics.median(b) else \"B\")\n"
+   },
+   "mistake": {
+    "text": "Using max - min as the box width.",
+    "why": "That is the range, the length of the whole plot. One very low mark changes it a lot; the IQR, the box, ignores the ends."
+   }
+  },
+  {
+   "id": "st-2-2-q5",
+   "display": "2.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Whiskers and outliers",
+   "prompt": "The input is one line of hostel room electricity units for a month, whole numbers (at least two).\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). The fences are Q1 - 1.5 x IQR and Q3 + 1.5 x IQR (1.4). The low whisker ends at the smallest value at or above the low fence, the high whisker at the biggest value at or below the high fence; values outside the fences are outliers. Print Box: and Q1, the median and Q3 with exactly 2 decimals, separated by spaces. Then Whiskers: low to high, like Whiskers: 40 to 95. Then Outliers: and the outliers from small to big, separated by spaces, or Outliers: none.",
+   "tests": [
+    {
+     "in": "52 60 61 63 65 66 68 70 72 140",
+     "out": "Box: 61.50 65.50 69.50\nWhiskers: 52 to 72\nOutliers: 140"
+    },
+    {
+     "in": "40 45 50 55 60",
+     "out": "Box: 45.00 50.00 55.00\nWhiskers: 40 to 60\nOutliers: none"
+    },
+    {
+     "in": "5 50 52 54 55 56 58 60",
+     "out": "Box: 51.50 54.50 56.50\nWhiskers: 50 to 60\nOutliers: 5"
+    },
+    {
+     "in": "100 100 100 100 300",
+     "out": "Box: 100.00 100.00 100.00\nWhiskers: 100 to 100\nOutliers: 300"
+    },
+    {
+     "in": "20 90 21 22 23 2 24 25",
+     "out": "Box: 20.75 22.50 24.25\nWhiskers: 20 to 25\nOutliers: 2 90"
+    },
+    {
+     "in": "30 31",
+     "out": "Box: 30.25 30.50 30.75\nWhiskers: 30 to 31\nOutliers: none"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1 61.50, Q3 69.50, IQR 8: fences 49.5 and 81.5. 140 is above 81.5, so it is an outlier and the whisker stops at 72."
+    },
+    {
+     "test": 1,
+     "why": "Evenly spaced units: fences 30 and 70 hold everything, so the whiskers reach min and max."
+    },
+    {
+     "test": 2,
+     "why": "Q1 51.50, Q3 56.50, fences 44 and 64: 5 is far below, so the low whisker stops at 50."
+    }
+   ],
+   "hints": {
+    "idea": "The whiskers do not always reach the min and max: they stop at the last value inside the fences.",
+    "approach": "Work out the fences, keep the values inside them, and take the min and max of those.",
+    "outline": "q1, med, q3; iqr; low/high fences; inside = values within; out = sorted values outside; print Box, Whiskers, Outliers."
+   },
+   "tutorial": {
+    "steps": [
+     "q1, med, q3 = statistics.quantiles(u, n=4, method=\"inclusive\"); iqr = q3 - q1.",
+     "low = q1 - 1.5 * iqr and high = q3 + 1.5 * iqr.",
+     "inside = values with low <= x <= high; the whiskers are min(inside) and max(inside).",
+     "out = sorted values outside; print Box, Whiskers and Outliers (or none)."
+    ],
+    "why": "This is the standard (Tukey) box plot: whiskers show the normal reach of the data, and outliers get their own mark, so one strange month does not stretch the picture. Time is a sort; memory is the list."
+   },
+   "solution": {
+    "python": "import statistics\n\nu = [int(x) for x in input().split()]\nq1, med, q3 = statistics.quantiles(u, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\ninside = [x for x in u if low <= x <= high]\nout = sorted(x for x in u if x < low or x > high)\nprint(f\"Box: {q1:.2f} {med:.2f} {q3:.2f}\")\nprint(f\"Whiskers: {min(inside)} to {max(inside)}\")\nprint(\"Outliers:\", \" \".join(map(str, out)) if out else \"none\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nu = [int(x) for x in input().split()]\nq1, med, q3 = statistics.quantiles(u, n=4, method=\"inclusive\")\nprint(f\"Box: {q1:.2f} {med:.2f} {q3:.2f}\")\nprint(f\"Whiskers: {min(u)} to {max(u)}\")\nprint(\"Outliers: none\")\n"
+   },
+   "mistake": {
+    "text": "Ending the whisker at the fence itself, like 81.5.",
+    "why": "The whisker ends at a real value, the biggest one inside the fence (72). No room used 81.5 units."
+   }
+  },
+  {
+   "id": "st-2-2-q6",
+   "display": "2.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Place values on a line",
+   "prompt": "Every text chart turns a value into a position. Line 1 is lo, hi and W: the values lo to hi map onto positions 0 to W - 1 (lo is less than hi). Line 2 is some values between lo and hi.\npos(v) = round((v - lo) / (hi - lo) * (W - 1)), with Python's round(). For each value, in order, print it as typed and its position, like 55: 12. Then print a strip of W characters: * at every position that has a value, . everywhere else.",
+   "tests": [
+    {
+     "in": "0 100 21\n0 55 100 30",
+     "out": "0: 0\n55: 11\n100: 20\n30: 6\n*.....*....*........*"
+    },
+    {
+     "in": "40 90 11\n40 65 90",
+     "out": "40: 0\n65: 5\n90: 10\n*....*....*"
+    },
+    {
+     "in": "10 20 5\n12.5 17.5",
+     "out": "12.5: 1\n17.5: 3\n.*.*."
+    },
+    {
+     "in": "0 10 11\n3 3 7",
+     "out": "3: 3\n3: 3\n7: 7\n...*...*..."
+    },
+    {
+     "in": "200 400 31\n210 250 333 399",
+     "out": "210: 2\n250: 8\n333: 20\n399: 30\n..*.....*...........*.........*"
+    },
+    {
+     "in": "0 1 3\n0.25 0.75",
+     "out": "0.25: 0\n0.75: 2\n*.*"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each position step is 100 / 20 = 5 marks. 55 is 11 steps, 30 is 6, 100 is the last place, 20."
+    },
+    {
+     "test": 1,
+     "why": "65 is half way from 40 to 90, so it lands on position 5 of 0 to 10."
+    },
+    {
+     "test": 2,
+     "why": "12.5 gives 0.25 x 4 = 1. 17.5 gives 3.0. Both are exact."
+    }
+   ],
+   "hints": {
+    "idea": "(v - lo) / (hi - lo) is how far along v is, from 0 (at lo) to 1 (at hi). Multiply by W - 1 positions.",
+    "approach": "Compute each position with round(), print it, and mark it in a list of dots.",
+    "outline": "row = [\".\"] * W; for each value: p = round((v - lo) / (hi - lo) * (W - 1)); print; row[p] = \"*\"; print the joined row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lo, hi as floats and W as an int.",
+     "row = [\".\"] * W.",
+     "For each value: p = round((v - lo) / (hi - lo) * (W - 1)); print part and p; row[p] = \"*\".",
+     "Print \"\".join(row)."
+    ],
+    "why": "Scaling is the heart of every chart: the same marks must fit a line of any width. W - 1, not W, because positions run from 0 to W - 1. Time is one pass; memory is the line."
+   },
+   "solution": {
+    "python": "lo, hi, W = input().split()\nlo, hi, W = float(lo), float(hi), int(W)\nrow = [\".\"] * W\nfor part in input().split():\n    p = round((float(part) - lo) / (hi - lo) * (W - 1))\n    print(f\"{part}: {p}\")\n    row[p] = \"*\"\nprint(\"\".join(row))\n"
+   },
+   "starter": {
+    "python": "lo, hi, W = input().split()\nlo, hi, W = float(lo), float(hi), int(W)\nrow = [\".\"] * W\nfor part in input().split():\n    p = int((float(part) - lo) / (hi - lo) * W)\n    print(f\"{part}: {p}\")\n    row[min(p, W - 1)] = \"*\"\nprint(\"\".join(row))\n"
+   },
+   "mistake": {
+    "text": "Multiplying by W instead of W - 1.",
+    "why": "Then hi lands on position W, one past the end of the line. The last place is W - 1."
+   }
+  },
+  {
+   "id": "st-2-2-q7",
+   "display": "2.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A first text box plot",
+   "prompt": "The input is one line of bus waiting times in minutes (at least two, not all equal).\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). In this plot the whiskers simply go to the min and the max. Draw it on a line of W = 41 places, with lo = min and hi = max: pos(v) = round((v - lo) / (hi - lo) * (W - 1)) with Python's round(). Start with W spaces and, in this order, put - from pos(whisker low) to pos(whisker high), = from pos(Q1) to pos(Q3), [ at pos(Q1), ] at pos(Q3), | at pos(median). Print the line without spaces at the end. Then print Scale: min to max, the two values as typed in the input.",
+   "tests": [
+    {
+     "in": "2 4 5 6 8 10 12 15 30",
+     "out": "----[====|====]--------------------------\nScale: 2 to 30"
+    },
+    {
+     "in": "10 20 30 40 50",
+     "out": "----------[=========|=========]----------\nScale: 10 to 50"
+    },
+    {
+     "in": "1 2",
+     "out": "----------[=========|=========]----------\nScale: 1 to 2"
+    },
+    {
+     "in": "7 7 7 8 20",
+     "out": "|==]-------------------------------------\nScale: 7 to 20"
+    },
+    {
+     "in": "3.5 4 4.5 9 11 12",
+     "out": "---[===========|=================]-------\nScale: 3.5 to 12"
+    },
+    {
+     "in": "0 25 26 27 28 29 30 50",
+     "out": "---------------------[|]-----------------\nScale: 0 to 50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scale 2 to 30, so one place is 0.7 minutes. Q1 5 is at 4, the median 8 at 9, Q3 12 at 14. The long right whisker shows the tail."
+    },
+    {
+     "test": 1,
+     "why": "Evenly spaced: the box is in the middle, the median exactly at place 20."
+    },
+    {
+     "test": 2,
+     "why": "Two times: Q1 1.25, median 1.5, Q3 1.75 sit at 10, 20 and 30, with short whiskers to 0 and 40."
+    }
+   ],
+   "hints": {
+    "idea": "Five numbers, one scale, then draw in layers: -, =, [, ], |.",
+    "approach": "Write a pos() helper and a list of 41 spaces. Fill the whisker, then the box, then the marks.",
+    "outline": "q1, med, q3; lo, hi = min, max; pos(v) = round((v - lo) / (hi - lo) * 40); fill row; print joined row rstripped; Scale line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the times, keeping the typed parts.",
+     "q1, med, q3 from quantiles with method=\"inclusive\"; lo, hi = min, max.",
+     "pos(v) = round((v - lo) / (hi - lo) * 40).",
+     "row = [\" \"] * 41; - from pos(lo) to pos(hi); = from pos(q1) to pos(q3); then [, ] and |.",
+     "Print \"\".join(row).rstrip() and the Scale line."
+    ],
+    "why": "With the five numbers on one scale, you see the spread and the skew at a glance: here a short left whisker and a long right one. Time is a sort plus the line; memory is the list and the line."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef draw(lo, hi, W, wlo, q1, med, q3, whi, outs=()):\n    def pos(v):\n        return round((v - lo) / (hi - lo) * (W - 1))\n    row = [\" \"] * W\n    for i in range(pos(wlo), pos(whi) + 1):\n        row[i] = \"-\"\n    for i in range(pos(q1), pos(q3) + 1):\n        row[i] = \"=\"\n    row[pos(q1)] = \"[\"\n    row[pos(q3)] = \"]\"\n    row[pos(med)] = \"|\"\n    for v in outs:\n        row[pos(v)] = \"o\"\n    return \"\".join(row).rstrip()\n\n\nparts = input().split()\nt = [float(x) for x in parts]\nq1, med, q3 = statistics.quantiles(t, n=4, method=\"inclusive\")\nlo, hi = min(t), max(t)\nprint(draw(lo, hi, 41, lo, q1, med, q3, hi))\nprint(\"Scale:\", parts[t.index(lo)], \"to\", parts[t.index(hi)])\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nparts = input().split()\nt = [float(x) for x in parts]\nq1, med, q3 = statistics.quantiles(t, n=4, method=\"inclusive\")\nprint(\"-\" * 41)\nprint(\"Scale:\", parts[t.index(min(t))], \"to\", parts[t.index(max(t))])\n"
+   },
+   "mistake": {
+    "text": "Drawing the box with positions from the unscaled values, like row[int(q1)].",
+    "why": "Values and places are different units. A time of 30 is not place 30. Always pass a value through pos()."
+   }
+  },
+  {
+   "id": "st-2-2-q8",
+   "display": "2.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two boxes on one scale",
+   "prompt": "Line 1 is the marks of section A, line 2 of section B (at least two each, not all equal overall).\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). Whiskers go to each section's min and max. Draw both on one scale, W = 31, lo = the smallest mark of both, hi = the biggest of both: pos(v) = round((v - lo) / (hi - lo) * (W - 1)) with Python's round(). Start with W spaces and, in this order, put - from pos(whisker low) to pos(whisker high), = from pos(Q1) to pos(Q3), [ at pos(Q1), ] at pos(Q3), | at pos(median). Print the line without spaces at the end. Print A, a space and A's line, then B and B's line, then Scale: lo to hi with exactly 1 decimal.",
+   "tests": [
+    {
+     "in": "40 50 55 60 70\n60 70 75 80 100",
+     "out": "A -----[==|=]-----\nB           -----[==|=]----------\nScale: 40.0 to 100.0"
+    },
+    {
+     "in": "10 20 30\n10 20 30",
+     "out": "A --------[======|======]--------\nB --------[======|======]--------\nScale: 10.0 to 30.0"
+    },
+    {
+     "in": "0 100\n45 50 55",
+     "out": "A --------[======|======]--------\nB               [|]\nScale: 0.0 to 100.0"
+    },
+    {
+     "in": "30 35 40 45 50 55 60\n58 59 60 61 62",
+     "out": "A -------[======|======]-------\nB                           -[|]-\nScale: 30.0 to 62.0"
+    },
+    {
+     "in": "1 2 3 4 5\n6 7 8 9 10",
+     "out": "A ---[===|==]---\nB                  ---[==|===]---\nScale: 1.0 to 10.0"
+    },
+    {
+     "in": "20 80 85 90\n25 30 35 90",
+     "out": "A -------------------[=======|]--\nB   --[|======]------------------\nScale: 20.0 to 90.0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scale 40 to 100. A's box sits left, B's right: B is higher. Both lines use the same 31 places."
+    },
+    {
+     "test": 1,
+     "why": "Equal data gives two identical boxes."
+    },
+    {
+     "test": 2,
+     "why": "A's two marks stretch across the whole scale. B is a tiny box in the middle: same median, very different spread."
+    }
+   ],
+   "hints": {
+    "idea": "Two box plots can only be compared on one shared scale.",
+    "approach": "Take lo and hi from both sections together, then draw each section with the same lo, hi and W.",
+    "outline": "lo, hi = min(a + b), max(a + b); for each section: quartiles; print name and draw(lo, hi, 31, min, q1, med, q3, max); Scale line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both sections.",
+     "lo, hi = min(a + b), max(a + b).",
+     "For each section, find q1, med, q3 and draw with whiskers at its own min and max on the shared scale.",
+     "Print A and B with their lines, then Scale: lo to hi with :.1f."
+    ],
+    "why": "Side-by-side box plots are the quickest way to compare groups: sections, branches, hostel blocks. A shared scale makes left mean lower for both. Time is a sort per section; memory is the lists and two lines."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef draw(lo, hi, W, wlo, q1, med, q3, whi, outs=()):\n    def pos(v):\n        return round((v - lo) / (hi - lo) * (W - 1))\n    row = [\" \"] * W\n    for i in range(pos(wlo), pos(whi) + 1):\n        row[i] = \"-\"\n    for i in range(pos(q1), pos(q3) + 1):\n        row[i] = \"=\"\n    row[pos(q1)] = \"[\"\n    row[pos(q3)] = \"]\"\n    row[pos(med)] = \"|\"\n    for v in outs:\n        row[pos(v)] = \"o\"\n    return \"\".join(row).rstrip()\n\n\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nlo, hi = min(a + b), max(a + b)\nfor name, m in ((\"A\", a), (\"B\", b)):\n    q1, med, q3 = statistics.quantiles(m, n=4, method=\"inclusive\")\n    print(name, draw(lo, hi, 31, min(m), q1, med, q3, max(m)))\nprint(f\"Scale: {lo:.1f} to {hi:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ndef draw(lo, hi, W, wlo, q1, med, q3, whi, outs=()):\n    def pos(v):\n        return round((v - lo) / (hi - lo) * (W - 1))\n    row = [\" \"] * W\n    for i in range(pos(wlo), pos(whi) + 1):\n        row[i] = \"-\"\n    for i in range(pos(q1), pos(q3) + 1):\n        row[i] = \"=\"\n    row[pos(q1)] = \"[\"\n    row[pos(q3)] = \"]\"\n    row[pos(med)] = \"|\"\n    for v in outs:\n        row[pos(v)] = \"o\"\n    return \"\".join(row).rstrip()\n\n\na = [float(x) for x in input().split()]\nb = [float(x) for x in input().split()]\nfor name, m in ((\"A\", a), (\"B\", b)):\n    q1, med, q3 = statistics.quantiles(m, n=4, method=\"inclusive\")\n    print(name, draw(min(m), max(m), 31, min(m), q1, med, q3, max(m)))\n"
+   },
+   "mistake": {
+    "text": "Scaling each section to its own min and max.",
+    "why": "Then both boxes fill the line the same way, and a section that scored 20 marks higher looks just the same."
+   }
+  },
+  {
+   "id": "st-2-2-q9",
+   "display": "2.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Box plot with outliers",
+   "prompt": "The input is one line of placement salaries in thousands, whole numbers (at least two, not all equal).\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). The fences are Q1 - 1.5 x IQR and Q3 + 1.5 x IQR (1.4). The low whisker ends at the smallest value at or above the low fence, the high whisker at the biggest value at or below the high fence; values outside the fences are outliers. Draw on W = 51 places with lo = min and hi = max of all salaries (outliers included): pos(v) = round((v - lo) / (hi - lo) * (W - 1)) with Python's round(). Start with W spaces and, in this order, put - from pos(whisker low) to pos(whisker high), = from pos(Q1) to pos(Q3), [ at pos(Q1), ] at pos(Q3), | at pos(median), o at each outlier. Print the line without spaces at the end. Then print Outliers: and the outliers from small to big, or Outliers: none, then Scale: min to max.",
+   "tests": [
+    {
+     "in": "25 28 30 27 26 29 32 35 41 90",
+     "out": "--[|===]-----                                     o\nOutliers: 90\nScale: 25 to 90"
+    },
+    {
+     "in": "20 22 24 26 28 30",
+     "out": "------------[============|============]------------\nOutliers: none\nScale: 20 to 30"
+    },
+    {
+     "in": "4 40 42 44 46 48 50",
+     "out": "o                                      -[==|===]---\nOutliers: 4\nScale: 4 to 50"
+    },
+    {
+     "in": "18 20 21 22 23 24 25 95 110",
+     "out": "--[|]                                     o       o\nOutliers: 95 110\nScale: 18 to 110"
+    },
+    {
+     "in": "30 31",
+     "out": "------------[============|============]------------\nOutliers: none\nScale: 30 to 31"
+    },
+    {
+     "in": "10 50 52 53 54 55 56 57 100",
+     "out": "o                     -[|=]                       o\nOutliers: 10 100\nScale: 10 to 100"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fences 16.75 and 44.75: 90 is an outlier, so the whisker stops at 41 and 90 is an o at the far right. The box is squeezed to the left."
+    },
+    {
+     "test": 1,
+     "why": "No outliers: the whiskers reach 20 and 30, and the box sits in the middle."
+    },
+    {
+     "test": 2,
+     "why": "4 is below the low fence (32): an o at place 0, a gap, then the whisker from 40."
+    }
+   ],
+   "hints": {
+    "idea": "This is the full box plot: the box, whiskers to the last values inside the fences, and an o for each outlier.",
+    "approach": "Find the fences and the inside values. Scale to the min and max of all salaries, so the outliers fit on the line.",
+    "outline": "quartiles; fences; inside, out; draw(min(s), max(s), 51, min(inside), q1, med, q3, max(inside), out); Outliers; Scale."
+   },
+   "tutorial": {
+    "steps": [
+     "q1, med, q3 and the fences.",
+     "inside = values within the fences; out = the rest, sorted.",
+     "Scale with lo = min(s), hi = max(s), W = 51.",
+     "Draw - from pos(min(inside)) to pos(max(inside)), the box, [ ] |, then o at every outlier.",
+     "Print the line rstripped, the Outliers line and the Scale line."
+    ],
+    "why": "The o marks tell the reader: these values are far from the rest, look at them. The whisker stays honest about where the bulk of the data ends. Time is a sort plus the line; memory is the list and the line."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef draw(lo, hi, W, wlo, q1, med, q3, whi, outs=()):\n    def pos(v):\n        return round((v - lo) / (hi - lo) * (W - 1))\n    row = [\" \"] * W\n    for i in range(pos(wlo), pos(whi) + 1):\n        row[i] = \"-\"\n    for i in range(pos(q1), pos(q3) + 1):\n        row[i] = \"=\"\n    row[pos(q1)] = \"[\"\n    row[pos(q3)] = \"]\"\n    row[pos(med)] = \"|\"\n    for v in outs:\n        row[pos(v)] = \"o\"\n    return \"\".join(row).rstrip()\n\n\ns = [int(x) for x in input().split()]\nq1, med, q3 = statistics.quantiles(s, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\ninside = [x for x in s if low <= x <= high]\nout = sorted(x for x in s if x < low or x > high)\nprint(draw(min(s), max(s), 51, min(inside), q1, med, q3, max(inside), out))\nprint(\"Outliers:\", \" \".join(map(str, out)) if out else \"none\")\nprint(\"Scale:\", min(s), \"to\", max(s))\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ndef draw(lo, hi, W, wlo, q1, med, q3, whi, outs=()):\n    def pos(v):\n        return round((v - lo) / (hi - lo) * (W - 1))\n    row = [\" \"] * W\n    for i in range(pos(wlo), pos(whi) + 1):\n        row[i] = \"-\"\n    for i in range(pos(q1), pos(q3) + 1):\n        row[i] = \"=\"\n    row[pos(q1)] = \"[\"\n    row[pos(q3)] = \"]\"\n    row[pos(med)] = \"|\"\n    for v in outs:\n        row[pos(v)] = \"o\"\n    return \"\".join(row).rstrip()\n\n\ns = [int(x) for x in input().split()]\nq1, med, q3 = statistics.quantiles(s, n=4, method=\"inclusive\")\nprint(draw(min(s), max(s), 51, min(s), q1, med, q3, max(s)))\nprint(\"Outliers: none\")\nprint(\"Scale:\", min(s), \"to\", max(s))\n"
+   },
+   "mistake": {
+    "text": "Scaling the line to the whisker ends instead of the min and max.",
+    "why": "Then an outlier's position is outside the line and the program crashes, or the o is lost. The scale must hold every value."
+   }
+  },
+  {
+   "id": "st-2-2-q10",
+   "display": "2.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Compare hostel blocks",
+   "prompt": "The first line is n. Each of the next n lines is a hostel block's name and its rooms' monthly electricity units (at least two), like A 52 60 61.\nQ1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). The fences are Q1 - 1.5 x IQR and Q3 + 1.5 x IQR (1.4). The low whisker ends at the smallest value at or above the low fence, the high whisker at the biggest value at or below the high fence; values outside the fences are outliers. For each block, in input order, print like A: 52 61.50 66.00 69.50 140, outliers 1: the min and max as typed, Q1, median and Q3 with exactly 2 decimals, and the number of outliers. Then print Widest box: and the block with the biggest IQR, and Highest median: and the block with the biggest median (the first block on a tie, each).",
+   "tests": [
+    {
+     "in": "3\nA 52 60 61 63 65 66 68 70 72 140\nB 40 45 50 55 60\nC 70 72 74 76 78 80",
+     "out": "A: 52 61.50 65.50 69.50 140, outliers 1\nB: 40 45.00 50.00 55.00 60, outliers 0\nC: 70 72.50 75.00 77.50 80, outliers 0\nWidest box: B\nHighest median: C"
+    },
+    {
+     "in": "2\nNorth 50 60\nSouth 50 60",
+     "out": "North: 50 52.50 55.00 57.50 60, outliers 0\nSouth: 50 52.50 55.00 57.50 60, outliers 0\nWidest box: North\nHighest median: North"
+    },
+    {
+     "in": "1\nGirls 30 35 36 37 38 39 80",
+     "out": "Girls: 30 35.50 37.00 38.50 80, outliers 2\nWidest box: Girls\nHighest median: Girls"
+    },
+    {
+     "in": "4\nP 10 20 30 40\nQ 15 25 35 45\nR 30 31 32 33 120\nS 5 95",
+     "out": "P: 10 17.50 25.00 32.50 40, outliers 0\nQ: 15 22.50 30.00 37.50 45, outliers 0\nR: 30 31.00 32.00 33.00 120, outliers 1\nS: 5 27.50 50.00 72.50 95, outliers 0\nWidest box: S\nHighest median: S"
+    },
+    {
+     "in": "2\nX 100 100 100 101\nY 1 2 3 4 5 6 7 8 9 100",
+     "out": "X: 100 100.00 100.00 100.25 101, outliers 1\nY: 1 3.25 5.50 7.75 100, outliers 1\nWidest box: Y\nHighest median: X"
+    },
+    {
+     "in": "3\nK 60 61 62\nL 59 63 64\nM 64 65 66",
+     "out": "K: 60 60.50 61.00 61.50 62, outliers 0\nL: 59 61.00 63.00 63.50 64, outliers 0\nM: 64 64.50 65.00 65.50 66, outliers 0\nWidest box: L\nHighest median: M"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A has one outlier (140). B has the widest box (IQR 10.00). C has the highest median, 75.00."
+    },
+    {
+     "test": 1,
+     "why": "Two blocks with the same units tie on both, so North, the first, is printed each time."
+    },
+    {
+     "test": 2,
+     "why": "One block: fences 31 and 43, so 30 and 80 are both outliers. It is both the widest and the highest."
+    }
+   ],
+   "hints": {
+    "idea": "Each line is one group. Summarise each, keep what you need to compare, then pick the best.",
+    "approach": "name, *vals = line.split() takes the name and the rest. Keep (name, IQR, median) in a list; max() with a key keeps the first on a tie.",
+    "outline": "for each block: quartiles, iqr, outliers; print the summary; rows.append((name, iqr, med)); then max by iqr and by median."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n; for each line, name, *vals = input().split() and convert vals to ints.",
+     "q1, med, q3 from quantiles; iqr; count values outside the fences.",
+     "Print the block line; keep (name, iqr, med).",
+     "Print the names from max(rows, key=iqr) and max(rows, key=median)."
+    ],
+    "why": "This is the table behind a row of box plots: one line per group, then a verdict. Analysts compare groups this way before deciding where to look closer. Time is a sort per block; memory is one small tuple per block."
+   },
+   "solution": {
+    "python": "import statistics\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, *vals = input().split()\n    v = [int(x) for x in vals]\n    q1, med, q3 = statistics.quantiles(v, n=4, method=\"inclusive\")\n    iqr = q3 - q1\n    out = [x for x in v if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]\n    print(f\"{name}: {min(v)} {q1:.2f} {med:.2f} {q3:.2f} {max(v)}, outliers {len(out)}\")\n    rows.append((name, iqr, med))\nprint(\"Widest box:\", max(rows, key=lambda r: r[1])[0])\nprint(\"Highest median:\", max(rows, key=lambda r: r[2])[0])\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nfor _ in range(n):\n    name, *vals = input().split()\n    v = [int(x) for x in vals]\n    q1, med, q3 = statistics.quantiles(v, n=4, method=\"inclusive\")\n    print(f\"{name}: {min(v)} {q1:.2f} {med:.2f} {q3:.2f} {max(v)}, outliers 0\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the blocks by their max, not their median.",
+    "why": "One room with an outlier would make its block look like the biggest user. The median is the typical room; the box is how spread they are."
+   }
+  },
+  {
+   "id": "st-2-2-q11",
+   "display": "Assignment 2.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Bus delay report: numbers, histogram and box plot",
+   "prompt": "Join 1.1 to 1.4, histograms (2.1) and box plots (2.2). Line 1 is the bin width; line 2 is daily bus delays in minutes, whole numbers from 0 up (at least two, not all equal).\nPrint Mean:, Median: and SD: (statistics.pstdev) with exactly 2 decimals. Q1, the median and Q3 come from statistics.quantiles(values, n=4, method=\"inclusive\"). The fences are Q1 - 1.5 x IQR and Q3 + 1.5 x IQR (1.4). The low whisker ends at the smallest value at or above the low fence, the high whisker at the biggest value at or below the high fence; values outside the fences are outliers. Print Outliers: from small to big, or none. Then the histogram: bins from 0 up to the bin of the biggest delay, empty ones included, like 5-10 | ### (a bin lo-hi holds lo up to, but not including, hi). Then the box plot on W = 41 places, lo = min, hi = max: pos(v) = round((v - lo) / (hi - lo) * 40); spaces, then - from the low to the high whisker, = from Q1 to Q3, [ at Q1, ] at Q3, | at the median and o at each outlier, printed without spaces at the end.",
+   "tests": [
+    {
+     "in": "5\n3 7 8 12 6 9 2 21 5 4",
+     "out": "Mean: 7.70\nMedian: 6.50\nSD: 5.25\nOutliers: 21\n0-5 | ###\n5-10 | #####\n10-15 | #\n15-20 | \n20-25 | #\n-----[===|====]-------                  o"
+    },
+    {
+     "in": "10\n0 10 20 30 40",
+     "out": "Mean: 20.00\nMedian: 20.00\nSD: 14.14\nOutliers: none\n0-10 | #\n10-20 | #\n20-30 | #\n30-40 | #\n40-50 | #\n----------[=========|=========]----------"
+    },
+    {
+     "in": "2\n1 2 2 3 3 3 4 4 5",
+     "out": "Mean: 3.00\nMedian: 3.00\nSD: 1.15\nOutliers: none\n0-2 | #\n2-4 | #####\n4-6 | ###\n----------[=========|=========]----------"
+    },
+    {
+     "in": "10\n12 15 14 13 16 11 70 85",
+     "out": "Mean: 29.50\nMedian: 14.50\nSD: 28.00\nOutliers: 70 85\n0-10 | \n10-20 | ######\n20-30 | \n30-40 | \n40-50 | \n50-60 | \n60-70 | \n70-80 | #\n80-90 | #\n-[|=======]                     o       o"
+    },
+    {
+     "in": "5\n0 1",
+     "out": "Mean: 0.50\nMedian: 0.50\nSD: 0.50\nOutliers: none\n0-5 | ##\n----------[=========|=========]----------"
+    },
+    {
+     "in": "3\n4 5 5 6 6 6 7 7 8 0 15",
+     "out": "Mean: 6.27\nMedian: 6.00\nSD: 3.41\nOutliers: 0 15\n0-3 | #\n3-6 | ###\n6-9 | ######\n9-12 | \n12-15 | \n15-18 | #\no          --[==|==]--                  o"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 7.70, median 6.50. Fences -2.50 and 15.50, so 21 is the only outlier. The histogram's long right tail and the o at the end tell the same story."
+    },
+    {
+     "test": 1,
+     "why": "Evenly spread delays: no outliers, one delay per bin, and a box in the middle of the line."
+    },
+    {
+     "test": 2,
+     "why": "The histogram peaks at 2-4 and falls on both sides; the box plot is symmetric around the median, 3."
+    }
+   ],
+   "hints": {
+    "idea": "Three views of one list: the numbers, the histogram and the box plot. They should agree.",
+    "approach": "Reuse what you wrote: the statistics module for the numbers, d // width for the bins, and a draw() function with pos() for the box.",
+    "outline": "mean, median, pstdev; quartiles, fences, inside, out; histogram from 0; draw(min, max, 41, min(inside), q1, med, q3, max(inside), out)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the width and the delays; print Mean, Median and SD.",
+     "Find q1, med, q3, the fences, the inside values and the outliers; print Outliers.",
+     "Count bins from 0 with d // width and print every bar.",
+     "Write draw(): spaces, -, =, [, ], |, o in that order, positions from pos().",
+     "Print the box plot line rstripped."
+    ],
+    "why": "A histogram shows the whole shape; a box plot shows the five numbers and the outliers in one line. Analysts look at both: the histogram finds peaks and gaps, the box plot makes groups easy to compare. Time is a sort plus a pass; memory is the list, counts and line."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef draw(lo, hi, W, wlo, q1, med, q3, whi, outs=()):\n    def pos(v):\n        return round((v - lo) / (hi - lo) * (W - 1))\n    row = [\" \"] * W\n    for i in range(pos(wlo), pos(whi) + 1):\n        row[i] = \"-\"\n    for i in range(pos(q1), pos(q3) + 1):\n        row[i] = \"=\"\n    row[pos(q1)] = \"[\"\n    row[pos(q3)] = \"]\"\n    row[pos(med)] = \"|\"\n    for v in outs:\n        row[pos(v)] = \"o\"\n    return \"\".join(row).rstrip()\n\n\nwidth = int(input())\nd = [int(x) for x in input().split()]\nprint(f\"Mean: {statistics.mean(d):.2f}\")\nprint(f\"Median: {statistics.median(d):.2f}\")\nprint(f\"SD: {statistics.pstdev(d):.2f}\")\nq1, med, q3 = statistics.quantiles(d, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\ninside = [x for x in d if low <= x <= high]\nout = sorted(x for x in d if x < low or x > high)\nprint(\"Outliers:\", \" \".join(map(str, out)) if out else \"none\")\nnbins = max(d) // width + 1\ncounts = [0] * nbins\nfor x in d:\n    counts[x // width] += 1\nfor k in range(nbins):\n    print(f\"{k * width}-{k * width + width}\", \"|\", \"#\" * counts[k])\nprint(draw(min(d), max(d), 41, min(inside), q1, med, q3, max(inside), out))\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nwidth = int(input())\nd = [int(x) for x in input().split()]\nprint(f\"Mean: {statistics.mean(d):.2f}\")\nprint(f\"Median: {statistics.median(d):.2f}\")\nprint(f\"SD: {statistics.pstdev(d):.2f}\")\n# the outliers, the histogram and the box plot\n"
+   },
+   "mistake": {
+    "text": "Starting the histogram at the smallest delay instead of 0.",
+    "why": "The task fixes the start at 0, so bins line up with whole periods like 0-5 and 5-10 on every day's report."
+   }
+  }
+ ]
+}

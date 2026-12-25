@@ -1,0 +1,104 @@
+{
+ "lesson": "st-1-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Sort first. Position k (from 1) is s[k - 1]; the k-th biggest is s[-k].",
+   "Percentile rank of x = (values strictly below x) / n * 100.",
+   "Nearest-rank p-th percentile: the value at position ceil(p / 100 * n) of the sorted list.",
+   "Q1, Q2, Q3 = the 25th, 50th, 75th percentiles; Q2 is the median. IQR = Q3 - Q1, the middle half's spread.",
+   "Always state the method: statistics.quantiles(x, n=4, method=\"inclusive\"); the default is \"exclusive\"."
+  ],
+  "syntax": [
+   {
+    "code": "s = sorted([31, 7, 19, 4, 25])  # [4, 7, 19, 25, 31]\nprint(s[0], s[-1])  # 4 31\nprint(s[2 - 1])     # 7, position 2",
+    "note": "Python counts from 0, positions count from 1: position k is s[k - 1]."
+   },
+   {
+    "code": "data = [3, 8, 8, 12, 15]\nbelow = sum(1 for v in data if v < 12)  # 3\nprint(below / len(data) * 100)            # 60.0",
+    "note": "Percentile rank: count strictly below with <."
+   },
+   {
+    "code": "import math\nprint(math.ceil(2.1), math.ceil(4.0))  # 3 4",
+    "note": "math.ceil() rounds up; the nearest-rank position uses it."
+   },
+   {
+    "code": "import statistics\nx = [3, 8, 8, 12, 15, 21]\nprint(statistics.quantiles(x, n=4, method=\"inclusive\"))  # [8.0, 10.0, 14.25]\nprint(statistics.quantiles(x, n=10, method=\"inclusive\")[8])  # 18.0",
+    "note": "n=4 gives Q1, Q2, Q3; n=10 gives the 10th to 90th percentiles. Needs at least 2 values."
+   },
+   {
+    "code": "q1, q2, q3 = [8.0, 10.0, 14.25]\nprint(q3 - q1)  # 6.25",
+    "note": "Unpack the three quartiles into names, then IQR = q3 - q1."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Taking positions from the unsorted list, or s[k] for position k.",
+    "fix": "Sort first, and use s[k - 1]."
+   },
+   {
+    "mistake": "Thinking the quartiles are 25, 50 and 75.",
+    "fix": "Those are percents. Quartiles are values of the data at those percents."
+   },
+   {
+    "mistake": "Reporting quartiles without the method.",
+    "fix": "Write method=\"inclusive\" and say so; the default method gives different numbers."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Ravi's percentile rank in a test is 80. What does that mean?",
+   "options": [
+    "He scored 80 marks",
+    "He got 80 percent of the questions right",
+    "80 percent of the class scored below him",
+    "He is 80th in the class"
+   ],
+   "answer": 2,
+   "explain": "A percentile rank is about position in the group: 80 percent of the marks are below his."
+  },
+  {
+   "q": "Which quartile is always the same as the median?",
+   "options": [
+    "Q2",
+    "Q1",
+    "Q3"
+   ],
+   "answer": 0,
+   "explain": "Q2, the 50th percentile, has half the data below it: that is the median."
+  },
+  {
+   "q": "Bills: Q1 = 45 and Q3 = 70 rupees. What is the IQR, and what does it mean?",
+   "options": [
+    "115: the total of the middle bills",
+    "57.5: the typical bill",
+    "45: the smallest bill",
+    "25: the middle half of the bills spans 25 rupees"
+   ],
+   "answer": 3,
+   "explain": "IQR = Q3 - Q1 = 70 - 45 = 25. It is the spread of the middle half of the data."
+  },
+  {
+   "q": "One student's huge bill of 1500 rupees joins the canteen data. Which changes the least?",
+   "options": [
+    "The range",
+    "The IQR",
+    "The mean",
+    "The highest value"
+   ],
+   "answer": 1,
+   "explain": "The IQR ignores the top and bottom quarters, so one extreme value barely moves it. The range, the mean and the maximum all jump."
+  },
+  {
+   "q": "Kiran and Priya get different Q1 values for the same data with statistics.quantiles(). What is the likely reason?",
+   "options": [
+    "One of them sorted the data first",
+    "Python has a bug",
+    "They used different methods (\"inclusive\" and the default \"exclusive\")",
+    "Q1 is random"
+   ],
+   "answer": 2,
+   "explain": "statistics.quantiles() sorts the data itself; the method changes Q1 and Q3. Always state it."
+  }
+ ]
+}

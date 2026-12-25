@@ -1,0 +1,412 @@
+{
+ "id": "st-1-4",
+ "course": "st",
+ "chapter": 1,
+ "n": 4,
+ "title": "Outliers",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student finds outliers with the 1.5 x IQR fences, says how many sd a value is from the mean, and shows how outliers move the mean but not the median.",
+ "words": [
+  {
+   "te": "దిగువ కంచె",
+   "en": "lower fence",
+   "meaning": "Q1 - 1.5 x IQR. A value strictly below it is a low outlier."
+  },
+  {
+   "te": "ఎగువ కంచె",
+   "en": "upper fence",
+   "meaning": "Q3 + 1.5 x IQR. A value strictly above it is a high outlier."
+  },
+  {
+   "te": "ప్రామాణిక విచలనాల దూరం",
+   "en": "distance in sd",
+   "meaning": "How many standard deviations a value is from the mean: abs(x - mean) / sd."
+  },
+  {
+   "te": "డేటా నమోదు తప్పు",
+   "en": "data entry error",
+   "meaning": "A wrong value typed by mistake, like 1500 for 150; a common cause of outliers."
+  },
+  {
+   "te": "ప్రభావితం కాని కొలత",
+   "en": "resistant measure",
+   "meaning": "A number that outliers barely move, like the median and the IQR."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One bill far from the rest",
+   "text": "Here are the canteen bills, sorted. Seven sit between 40 and 70 rupees; one is 1500. A value far away from the rest is an outlier (1.1). It pulls the mean to 235.62, which describes no real bill, while the median stays 57.5. Before we trust any average, we need a fair rule for far away.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+    "print(sorted(bills))",
+    "print(\"Mean:\", statistics.mean(bills))",
+    "print(\"Median:\", statistics.median(bills))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[40, 45, 50, 55, 60, 65, 70, 1500]",
+    "Mean: 235.625",
+    "Median: 57.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+        "print(sorted(bills))",
+        "print(\"Mean:\", statistics.mean(bills))",
+        "print(\"Median:\", statistics.median(bills))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[40, 45, 50, 55, 60, 65, 70, 1500]",
+        "Mean: 235.625",
+        "Median: 57.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fences: 1.5 x IQR",
+   "text": "The common rule uses the quartiles (1.3). The lower fence is Q1 - 1.5 x IQR and the upper fence is Q3 + 1.5 x IQR. A value strictly beyond a fence is an outlier. The quartiles hardly move when one value is huge, so the outlier cannot hide by stretching the fences.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+    "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")",
+    "iqr = q3 - q1",
+    "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "print(\"Fences:\", low, high)",
+    "print(\"Outliers:\", [b for b in bills if b < low or b > high])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Fences: 22.5 92.5",
+    "Outliers: [1500]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+        "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")",
+        "iqr = q3 - q1",
+        "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"Fences:\", low, high)",
+        "print(\"Outliers:\", [b for b in bills if b < low or b > high])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Fences: 22.5 92.5",
+        "Outliers: [1500]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Is 30 an outlier?",
+   "text": "Ravi's bus waited 5, 8, 9, 12, 15, 22 and 30 minutes this week. 30 looks big. Read the code and guess what the last line prints.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "waits = [5, 8, 9, 12, 15, 22, 30]",
+    "q1, q2, q3 = statistics.quantiles(waits, n=4, method=\"inclusive\")",
+    "iqr = q3 - q1",
+    "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "print(\"Fences:\", low, high)",
+    "print(\"Outliers:\", [w for w in waits if w < low or w > high])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Fences: -6.5 33.5",
+    "Outliers: []"
+   ],
+   "guess": {
+    "question": "What does the last line print?",
+    "options": [
+     "Outliers: [30]",
+     "Outliers: []",
+     "Outliers: [5, 30]"
+    ],
+    "answer": 1,
+    "explain": "The upper fence is 18.5 + 1.5 x 10 = 33.5, and 30 is inside it. The waits are spread out, so 30 is big but not unusual for this data. Looking big is not the rule; the fences are."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "waits = [5, 8, 9, 12, 15, 22, 30]",
+        "q1, q2, q3 = statistics.quantiles(waits, n=4, method=\"inclusive\")",
+        "iqr = q3 - q1",
+        "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"Fences:\", low, high)",
+        "print(\"Outliers:\", [w for w in waits if w < low or w > high])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "waits = [5, 8, 9, 12, 15, 22, 30]",
+        "q1, q2, q3 = statistics.quantiles(waits, n=4, method=\"inclusive\")",
+        "iqr = q3 - q1",
+        "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"Fences:\", low, high)",
+        "print(\"Outliers:\", [w for w in waits if w < low or w > high])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Fences: -6.5 33.5",
+        "Outliers: []"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "How many sd from the mean",
+   "text": "A second way to judge a value: how far it is from the mean, measured in standard deviations (1.2): abs(x - mean) / sd. A value more than 2 sd away is rare. The 1500 bill is 2.65 sd above the mean; a 70 rupee bill is less than 1.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+    "mean = statistics.mean(bills)",
+    "sd = statistics.pstdev(bills)",
+    "for b in [70, 1500]:",
+    "    print(b, \"is\", round(abs(b - mean) / sd, 2), \"sd from the mean\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "70 is 0.35 sd from the mean",
+    "1500 is 2.65 sd from the mean"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+        "mean = statistics.mean(bills)",
+        "sd = statistics.pstdev(bills)",
+        "for b in [70, 1500]:",
+        "    print(b, \"is\", round(abs(b - mean) / sd, 2), \"sd from the mean\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "70 is 0.35 sd from the mean",
+        "1500 is 2.65 sd from the mean"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the sd rule alone",
+   "text": "Two students paid 900 and 950 for a class party. Kiran checks them with the 2 sd rule and finds nothing. But the two big bills pulled the mean up and made the sd huge, so neither looks far away. The fences, built from quartiles, still catch both. Check outliers with the fences.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "bills = [50, 55, 60, 52, 58, 54, 900, 950]",
+    "mean = statistics.mean(bills)",
+    "sd = statistics.pstdev(bills)",
+    "for b in [900, 950]:",
+    "    print(b, \"is\", round(abs(b - mean) / sd, 2), \"sd from the mean\")",
+    "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")",
+    "print(\"Upper fence:\", q3 + 1.5 * (q3 - q1))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "900 is 1.66 sd from the mean",
+    "950 is 1.8 sd from the mean",
+    "Upper fence: 594.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "bills = [50, 55, 60, 52, 58, 54, 900, 950]",
+        "mean = statistics.mean(bills)",
+        "sd = statistics.pstdev(bills)",
+        "for b in [900, 950]:",
+        "    print(b, \"is\", round(abs(b - mean) / sd, 2), \"sd from the mean\")",
+        "q1, q2, q3 = statistics.quantiles(bills, n=4, method=\"inclusive\")",
+        "print(\"Upper fence:\", q3 + 1.5 * (q3 - q1))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "900 is 1.66 sd from the mean",
+        "950 is 1.8 sd from the mean",
+        "Upper fence: 594.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Outliers",
+   "text": "An outlier is a value beyond the fences Q1 - 1.5 x IQR and Q3 + 1.5 x IQR; how many sd it is from the mean is a second check. Outliers move the mean and the sd a lot and the median and the IQR hardly at all. Never delete one quietly: check whether it is a typing mistake or a real case, and report with and without it.",
+   "program": true,
+   "prompt": [
+    "import statistics",
+    "",
+    "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+    "clean = [b for b in bills if b != 1500]",
+    "print(\"Mean:\", round(statistics.mean(bills), 2), \"without:\", statistics.mean(clean))",
+    "print(\"Median:\", statistics.median(bills), \"without:\", statistics.median(clean))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Mean: 235.62 without: 55",
+    "Median: 57.5 without: 55"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import statistics",
+        "",
+        "bills = [40, 45, 50, 55, 60, 65, 70, 1500]",
+        "clean = [b for b in bills if b != 1500]",
+        "print(\"Mean:\", round(statistics.mean(bills), 2), \"without:\", statistics.mean(clean))",
+        "print(\"Median:\", statistics.median(bills), \"without:\", statistics.median(clean))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Mean: 235.62 without: 55",
+        "Median: 57.5 without: 55"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Fences: Q1 - 1.5 x IQR and Q3 + 1.5 x IQR; an outlier is strictly beyond one.",
+  "Distance in sd = abs(x - mean) / sd: a second check, but big outliers can hide by inflating the sd.",
+  "Outliers move the mean and the sd a lot; the median and the IQR hardly at all.",
+  "With outliers report the median and the IQR; without them, the mean and the sd.",
+  "Check every outlier before deciding what to do; never delete it quietly."
+ ],
+ "recap": [
+  "An outlier is a value far from the rest: beyond the 1.5 x IQR fences.",
+  "Measure how unusual a value is in sd, but trust the fences when there are several big values.",
+  "Outliers pull the mean, not the median: report both with and without them."
+ ]
+}

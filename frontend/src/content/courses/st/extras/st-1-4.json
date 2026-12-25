@@ -1,0 +1,100 @@
+{
+ "lesson": "st-1-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Fences: lower = Q1 - 1.5 x IQR, upper = Q3 + 1.5 x IQR (state the quartile method).",
+   "An outlier is strictly beyond a fence; a value on a fence is not one. Check both sides.",
+   "Distance in sd = abs(x - mean) / sd; more than 2 is unusual. Big outliers inflate the sd and can hide from it.",
+   "Outliers move the mean and the sd a lot; the median and the IQR hardly at all.",
+   "Never delete an outlier quietly: check it, then report with and without it."
+  ],
+  "syntax": [
+   {
+    "code": "import statistics\nx = [3, 4, 4, 5, 6, 30]\nq1, q2, q3 = statistics.quantiles(x, n=4, method=\"inclusive\")  # 4.0, 4.5, 5.75\niqr = q3 - q1                       # 1.75\nprint(q1 - 1.5 * iqr, q3 + 1.5 * iqr)  # 1.375 8.375",
+    "note": "The two fences from the inclusive quartiles."
+   },
+   {
+    "code": "x = [3, 4, 4, 5, 6, 30]\nlow, high = 1.375, 8.375\nprint([v for v in x if v < low or v > high])  # [30]",
+    "note": "Keep the values strictly outside the fences, on both sides."
+   },
+   {
+    "code": "import statistics\nx = [3, 4, 4, 5, 6, 30]\nm, sd = statistics.mean(x), statistics.pstdev(x)\nprint(round(abs(30 - m) / sd, 2))  # 2.23",
+    "note": "Distance in sd: the gap from the mean divided by the sd."
+   },
+   {
+    "code": "import statistics\nx = [3, 4, 4, 5, 6, 30]\nprint(statistics.mean(x), statistics.median(x))          # 8.666... 4.5\nprint(statistics.mean(x[:-1]), statistics.median(x[:-1]))  # 4.4 4",
+    "note": "One outlier moves the mean far and the median a little."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using <= and >= at the fences, or checking only the high side.",
+    "fix": "Strictly beyond: v < low or v > high."
+   },
+   {
+    "mistake": "Removing items from a list while looping over it.",
+    "fix": "Build a new list with a list comprehension instead."
+   },
+   {
+    "mistake": "Deleting outliers without checking them.",
+    "fix": "Find out why the value is there; report with and without it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Q1 = 40 and Q3 = 60. Where is the upper fence?",
+   "options": [
+    "60",
+    "70",
+    "80",
+    "90"
+   ],
+   "answer": 3,
+   "explain": "IQR = 60 - 40 = 20. Upper fence = Q3 + 1.5 x IQR = 60 + 30 = 90."
+  },
+  {
+   "q": "The lower fence is 10 and the upper fence is 90. Which value is an outlier?",
+   "options": [
+    "90",
+    "95",
+    "10",
+    "50"
+   ],
+   "answer": 1,
+   "explain": "Only values strictly beyond a fence are outliers. 90 and 10 sit exactly on the fences, so only 95 counts."
+  },
+  {
+   "q": "One salary of 250 thousand joins salaries around 28 thousand. Which moves the most?",
+   "options": [
+    "The mean",
+    "The median",
+    "The IQR"
+   ],
+   "answer": 0,
+   "explain": "The mean adds every value, so 250 pulls it far up. The median and the IQR hardly move: they are resistant."
+  },
+  {
+   "q": "A mark is 2.5 sd below the class mean. What does that say?",
+   "options": [
+    "The mark is 2.5 marks below the mean",
+    "The mark is in the top quarter",
+    "The mark is unusually low for this class",
+    "The mark is a typing mistake"
+   ],
+   "answer": 2,
+   "explain": "More than 2 sd from the mean is rare, so the mark is unusually low here. It is a reason to check, not proof of a mistake."
+  },
+  {
+   "q": "The hostel data has one room with 0 units. What should the analyst do first?",
+   "options": [
+    "Delete it, because it is an outlier",
+    "Check why: an empty room, a broken meter or a typing mistake",
+    "Replace it with the mean",
+    "Ignore the fences and keep the mean"
+   ],
+   "answer": 1,
+   "explain": "An outlier has a reason. Find it first; then decide, and report the numbers with and without it."
+  }
+ ]
+}

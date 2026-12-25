@@ -1,0 +1,99 @@
+{
+ "lesson": "st-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "P(A | B) = count(A and B) / count(B).",
+   "Two-way table: rows one category, columns another; a cell counts both.",
+   "Conditional = a cell / its row total. Joint = a cell / the grand total.",
+   "P(A | B) is not P(B | A): same top, different bottom.",
+   "Independent when P(A | B) = P(A); with real data check a small tolerance."
+  ],
+  "syntax": [
+   {
+    "code": "pairs = [(\"M\", \"x\"), (\"M\", \"y\"), (\"E\", \"x\")]\ncounts = {}\nfor a, b in pairs:\n    counts[(a, b)] = counts.get((a, b), 0) + 1\nprint(counts)  # {('M', 'x'): 1, ('M', 'y'): 1, ('E', 'x'): 1}",
+    "note": "A two-way table as a dict with (row, column) tuple keys."
+   },
+   {
+    "code": "rows = [(\"M\", \"x\"), (\"M\", \"y\"), (\"M\", \"x\"), (\"E\", \"y\")]\ngroup = [b for a, b in rows if a == \"M\"]\nprint(group.count(\"x\") / len(group))  # 0.666...",
+    "note": "Given M: keep only the M rows first, then count inside that group."
+   },
+   {
+    "code": "from fractions import Fraction\nprint(Fraction(2, 6) == Fraction(5, 15))  # True\nprint(round(0.68, 1) == round(0.72, 1))   # True, but 0.68 is not 0.72",
+    "note": "Compare probabilities exactly with Fraction; rounding can make different numbers look equal."
+   },
+   {
+    "code": "joint = 0.12\np_b = 0.40\nprint(round(joint / p_b, 2))  # 0.3",
+    "note": "From probabilities: P(A | B) = P(A and B) / P(B)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Dividing by the grand total when the question says 'given B'.",
+    "fix": "Divide by the count of B only; the grand total gives P(A and B)."
+   },
+   {
+    "mistake": "Reading 'most placed students are CSE' as 'most CSE students are placed'.",
+    "fix": "Write both as P(... | ...) and check which group is the bottom."
+   },
+   {
+    "mistake": "Dividing by a group with no members.",
+    "fix": "Check the group size first and report none (or no data) when it is 0."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Of 50 hostellers, 40 passed. Of 150 students in all, 105 passed. What is P(pass | hostel)?",
+   "options": [
+    "0.80",
+    "0.70",
+    "0.27",
+    "0.38"
+   ],
+   "answer": 0,
+   "explain": "Given hostel, only the 50 hostellers count: 40 / 50 = 0.80. 105 / 150 = 0.70 is P(pass) for everyone."
+  },
+  {
+   "q": "In a class, 10 students are CSE and placed, out of 40 students. What is P(CSE and placed)?",
+   "options": [
+    "10 / (CSE students)",
+    "10 / (placed students)",
+    "10 / 40",
+    "Not enough data"
+   ],
+   "answer": 2,
+   "explain": "'And' is out of everyone: 10 / 40 = 0.25. The conditional ones divide by a group instead."
+  },
+  {
+   "q": "P(pass) = 0.6 and P(pass | hostel) = 0.6. What does this say?",
+   "options": [
+    "Hostellers pass more",
+    "Hostellers pass less",
+    "Staying in the hostel and passing are independent"
+   ],
+   "answer": 2,
+   "explain": "Knowing a student is a hosteller does not change the chance of passing, so the events are independent."
+  },
+  {
+   "q": "Of 20 placed students, 15 are CSE; CSE has 60 students. What is P(placed | CSE)?",
+   "options": [
+    "0.75",
+    "0.33",
+    "0.15",
+    "0.25"
+   ],
+   "answer": 3,
+   "explain": "Given CSE, the total is the 60 CSE students: 15 / 60 = 0.25. 15 / 20 = 0.75 is P(CSE | placed)."
+  },
+  {
+   "q": "P(rain) = 0.4 and P(rain and late) = 0.3. What is P(late | rain)?",
+   "options": [
+    "0.12",
+    "0.75",
+    "0.7"
+   ],
+   "answer": 1,
+   "explain": "P(late | rain) = P(rain and late) / P(rain) = 0.3 / 0.4 = 0.75."
+  }
+ ]
+}

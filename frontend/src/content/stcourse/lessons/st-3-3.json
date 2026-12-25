@@ -1,0 +1,824 @@
+{
+ "lesson": "st-3-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A fest spinner: 6 of 10 sections pay 0, 3 pay 10 rupees and 1 pays 50. Spin it many times and the average prize settles near 0 x 0.6 + 10 x 0.3 + 50 x 0.1 = 8 rupees."
+  },
+  "example": "A stall charges 10 rupees to spin. You might win 50, or nothing. Is it worth playing? Weigh each prize by its chance: on average a spin pays 8 rupees, so each play loses 2 in the long run.",
+  "name": "Expected value",
+  "definition": "The long-run average of a random value: the sum of each value x its probability. With equally likely outcomes it is the plain mean.",
+  "usedIn": "Pricing games, tickets and insurance, comparing offers, expected marks in negative-marking exams, and expected revenue or loss in business plans."
+ },
+ "questions": [
+  {
+   "id": "st-3-3-q1",
+   "display": "3.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Spinner prize",
+   "prompt": "The college fest has a prize spinner. The first line is n. Each of the next n lines is a prize in rupees and its probability, like 50 0.1. The probabilities add up to 1.\nPrint Expected prize: and the expected value: the sum of prize x probability over all the lines. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 12.50.",
+   "tests": [
+    {
+     "in": "3\n0 0.6\n10 0.3\n50 0.1",
+     "out": "Expected prize: 8.00"
+    },
+    {
+     "in": "2\n20 0.5\n40 0.5",
+     "out": "Expected prize: 30.00"
+    },
+    {
+     "in": "1\n25 1",
+     "out": "Expected prize: 25.00"
+    },
+    {
+     "in": "4\n0 0.7\n5 0.2\n20 0.08\n500 0.02",
+     "out": "Expected prize: 12.60"
+    },
+    {
+     "in": "3\n100 0.05\n10 0.45\n0 0.5",
+     "out": "Expected prize: 9.50"
+    },
+    {
+     "in": "2\n0 0.99\n1000 0.01",
+     "out": "Expected prize: 10.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 x 0.6 + 10 x 0.3 + 50 x 0.1 = 0 + 3 + 5 = 8.00 rupees."
+    },
+    {
+     "test": 1,
+     "why": "Two prizes, each half the time: 20 x 0.5 + 40 x 0.5 = 30.00, halfway between them."
+    },
+    {
+     "test": 2,
+     "why": "One sure prize of 25: the expected value is 25.00."
+    }
+   ],
+   "hints": {
+    "idea": "Expected value = the sum of value x probability.",
+    "approach": "Read each line, multiply the prize by its probability, and add it to a running total.",
+    "outline": "ev = 0; for each line: ev += float(prize) * float(p); print with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line, split it into prize and probability.",
+     "Add prize x probability to ev.",
+     "Print Expected prize: with :.2f."
+    ],
+    "why": "Each prize counts as much as it is likely. A rare big prize adds a little; a common small prize adds a little too."
+   },
+   "solution": {
+    "python": "n = int(input())\nev = 0\nfor _ in range(n):\n    prize, p = input().split()\n    ev += float(prize) * float(p)\nprint(f\"Expected prize: {ev:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nprizes = []\nfor _ in range(n):\n    prize, p = input().split()\n    prizes.append(float(prize))\nprint(f\"Expected prize: {sum(prizes) / n:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Averaging the prizes and ignoring the probabilities.",
+    "why": "(0 + 10 + 50) / 3 = 20, but 50 comes only 1 time in 10. The expected value is 8, not 20."
+   }
+  },
+  {
+   "id": "st-3-3-q2",
+   "display": "3.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Is it a real distribution?",
+   "prompt": "Before working out an expected value, check the probabilities. The first line is n. Each of the next n lines is a value and its probability written as a fraction, like 10 1/4.\nRead each probability with Fraction(\"1/4\"). Print Sum: and the sum of the probabilities as a fraction. A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 7/2; a whole number prints without a /, like 1. Then print Valid if every probability is between 0 and 1 and the sum is exactly 1, else Not valid.",
+   "tests": [
+    {
+     "in": "3\n0 1/2\n10 1/3\n50 1/6",
+     "out": "Sum: 1\nValid"
+    },
+    {
+     "in": "2\n5 1/4\n20 1/4",
+     "out": "Sum: 1/2\nNot valid"
+    },
+    {
+     "in": "1\n100 1/1",
+     "out": "Sum: 1\nValid"
+    },
+    {
+     "in": "3\n0 3/2\n10 -1/2\n20 0/1",
+     "out": "Sum: 1\nNot valid"
+    },
+    {
+     "in": "4\n1 1/10\n2 2/10\n3 3/10\n4 4/10",
+     "out": "Sum: 1\nValid"
+    },
+    {
+     "in": "3\n0 2/3\n5 1/3\n9 1/5",
+     "out": "Sum: 6/5\nNot valid"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1/2 + 1/3 + 1/6 = 3/6 + 2/6 + 1/6 = 1, and each is between 0 and 1: Valid."
+    },
+    {
+     "test": 1,
+     "why": "1/4 + 1/4 = 1/2. Half the chance is missing: Not valid."
+    },
+    {
+     "test": 2,
+     "why": "One value with probability 1/1 = 1: Valid."
+    }
+   ],
+   "hints": {
+    "idea": "A probability distribution lists every outcome once, each with a probability from 0 to 1, and they add to exactly 1.",
+    "approach": "Fraction(\"1/3\") reads a fraction from text exactly; sum() of Fractions stays exact.",
+    "outline": "probs = [Fraction(p) for each line]; total = sum(probs); print it; Valid if total == 1 and all(0 <= p <= 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "For each line take the second word and make it a Fraction.",
+     "total = sum(probs); print Sum:.",
+     "Check total == 1 and 0 <= p <= 1 for every p; print Valid or Not valid."
+    ],
+    "why": "An expected value from a broken table is meaningless. Fractions make the check exact: 1/3 + 1/3 + 1/3 is exactly 1, while 0.33 + 0.33 + 0.33 is not."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nn = int(input())\nprobs = []\nfor _ in range(n):\n    value, p = input().split()\n    probs.append(Fraction(p))\ntotal = sum(probs)\nprint(\"Sum:\", total)\nok = total == 1 and all(0 <= p <= 1 for p in probs)\nprint(\"Valid\" if ok else \"Not valid\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntotal = 0\nfor _ in range(n):\n    value, p = input().split()\n    top, bottom = p.split(\"/\")\n    total += int(top) // int(bottom)\nprint(\"Sum:\", total)\nprint(\"Valid\" if total == 1 else \"Not valid\")\n"
+   },
+   "mistake": {
+    "text": "Checking only the sum.",
+    "why": "3/2 and -1/2 add up to 1, but no probability can be more than 1 or less than 0. Check every one."
+   }
+  },
+  {
+   "id": "st-3-3-q3",
+   "display": "3.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Equally likely sections",
+   "prompt": "A spinner has sections of the same size, each with a number of points. The input is one line: the points on each section, whole numbers separated by spaces (a value may repeat).\nEvery section is equally likely, so each has probability 1 / (number of sections). Print Expected points: as a fraction, then = and the decimal with exactly 2 decimals, like Expected points: 7/2 = 3.50. A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 7/2; a whole number prints without a /, like 1.",
+   "tests": [
+    {
+     "in": "1 2 3 4 5 6",
+     "out": "Expected points: 7/2 = 3.50"
+    },
+    {
+     "in": "10 0 0 0",
+     "out": "Expected points: 5/2 = 2.50"
+    },
+    {
+     "in": "5",
+     "out": "Expected points: 5 = 5.00"
+    },
+    {
+     "in": "2 2 8",
+     "out": "Expected points: 4 = 4.00"
+    },
+    {
+     "in": "0 1 1 2 2 2 3 10",
+     "out": "Expected points: 21/8 = 2.62"
+    },
+    {
+     "in": "4 4 4 4",
+     "out": "Expected points: 4 = 4.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A die: (1 + 2 + 3 + 4 + 5 + 6) x 1/6 = 21/6 = 7/2 = 3.50. You can never spin 3.5, yet it is the expected value."
+    },
+    {
+     "test": 1,
+     "why": "One section of 10 and three of 0: 10 x 1/4 = 5/2 = 2.50."
+    },
+    {
+     "test": 2,
+     "why": "One section: you always get 5, so the expected value is 5."
+    }
+   ],
+   "hints": {
+    "idea": "With equally likely outcomes, the expected value is the mean of the values.",
+    "approach": "Give every section probability Fraction(1, len(points)) and add value x probability.",
+    "outline": "p = Fraction(1, len(points)); ev = sum(v * p for v in points); print ev and float(ev)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the points.",
+     "p = Fraction(1, len(points)): every section is equally likely.",
+     "ev = sum(v * p for v in points).",
+     "Print the fraction and float(ev) with :.2f."
+    ],
+    "why": "The expected value is a weighted mean (1.1). When every weight is the same, it is the plain mean."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\npoints = [int(x) for x in input().split()]\np = Fraction(1, len(points))\nev = sum(v * p for v in points)\nprint(f\"Expected points: {ev} = {float(ev):.2f}\")\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\npoints = [int(x) for x in input().split()]\nvalues = set(points)\np = Fraction(1, len(values))\nev = sum(v * p for v in values)\nprint(f\"Expected points: {ev} = {float(ev):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using set(points), so a repeated value counts once.",
+    "why": "2 2 8 has three sections; 2 covers two of them. With a set, 2 and 8 look equally likely, giving 5 instead of 4."
+   }
+  },
+  {
+   "id": "st-3-3-q4",
+   "display": "3.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Worth playing?",
+   "prompt": "A stall charges a fee to play. The first line is the fee in rupees. The second line is n. Each of the next n lines is a prize and its probability, like 100 0.05 (they add to 1).\nPrint Expected prize: (the sum of prize x probability) and Expected gain: (expected prize - fee), both with exactly 2 decimals. Then print Play if the expected gain is more than 0.005, Skip if it is less than -0.005, else Fair.",
+   "tests": [
+    {
+     "in": "10\n3\n0 0.6\n10 0.3\n50 0.1",
+     "out": "Expected prize: 8.00\nExpected gain: -2.00\nSkip"
+    },
+    {
+     "in": "5\n2\n0 0.5\n10 0.5",
+     "out": "Expected prize: 5.00\nExpected gain: 0.00\nFair"
+    },
+    {
+     "in": "20\n2\n0 0.5\n50 0.5",
+     "out": "Expected prize: 25.00\nExpected gain: 5.00\nPlay"
+    },
+    {
+     "in": "0\n1\n0 1",
+     "out": "Expected prize: 0.00\nExpected gain: 0.00\nFair"
+    },
+    {
+     "in": "15\n4\n0 0.5\n10 0.3\n30 0.15\n100 0.05",
+     "out": "Expected prize: 12.50\nExpected gain: -2.50\nSkip"
+    },
+    {
+     "in": "2\n2\n0 0.9\n10 0.1",
+     "out": "Expected prize: 1.00\nExpected gain: -1.00\nSkip"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Expected prize 8, fee 10: on average a player loses 2 rupees a game, so Skip."
+    },
+    {
+     "test": 1,
+     "why": "Expected prize 5 and fee 5: nobody wins or loses on average. Fair."
+    },
+    {
+     "test": 2,
+     "why": "Expected prize 25 for a fee of 20: +5 a game on average, Play."
+    }
+   ],
+   "hints": {
+    "idea": "Expected gain = expected prize - fee. It is what you win or lose per game in the long run.",
+    "approach": "Work out the expected prize as before, then subtract the fee. Compare with a small tolerance, because floats like 0.1 are not exact.",
+    "outline": "ev = sum of prize x p; gain = ev - fee; print both; > 0.005 Play, < -0.005 Skip, else Fair."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the fee and n.",
+     "Add prize x probability for each line to ev.",
+     "gain = ev - fee.",
+     "Print both with :.2f.",
+     "Print Play, Skip or Fair using the 0.005 tolerance."
+    ],
+    "why": "Fests, lotteries and insurance are priced with expected values. The organiser sets the fee above the expected prize, so on average the stall earns money."
+   },
+   "solution": {
+    "python": "fee = float(input())\nn = int(input())\nev = 0\nfor _ in range(n):\n    prize, p = input().split()\n    ev += float(prize) * float(p)\ngain = ev - fee\nprint(f\"Expected prize: {ev:.2f}\")\nprint(f\"Expected gain: {gain:.2f}\")\nif gain > 0.005:\n    print(\"Play\")\nelif gain < -0.005:\n    print(\"Skip\")\nelse:\n    print(\"Fair\")\n"
+   },
+   "starter": {
+    "python": "fee = float(input())\nn = int(input())\nev = 0\nfor _ in range(n):\n    prize, p = input().split()\n    ev += float(prize) * float(p)\nprint(f\"Expected prize: {ev:.2f}\")\nprint(f\"Expected gain: {ev:.2f}\")\nprint(\"Play\" if ev > 0 else \"Skip\")\n"
+   },
+   "mistake": {
+    "text": "Deciding from the expected prize alone.",
+    "why": "An expected prize of 8 sounds good until you pay 10 to play. Always subtract the cost."
+   }
+  },
+  {
+   "id": "st-3-3-q5",
+   "display": "3.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Expected students per room",
+   "prompt": "The warden's frequency table: the first line is n. Each of the next n lines is a number of students in a room and how many rooms have that many, like 3 12.\nPick a room at random (every room is equally likely). For each line, in the input order, print a line like 3 students: P = 0.30, the probability of a room with that many. Then print Expected students: (the sum of students x P) and Mean students: (all the students divided by all the rooms). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 12.50.",
+   "tests": [
+    {
+     "in": "4\n1 4\n2 20\n3 12\n4 4",
+     "out": "1 students: P = 0.10\n2 students: P = 0.50\n3 students: P = 0.30\n4 students: P = 0.10\nExpected students: 2.40\nMean students: 2.40"
+    },
+    {
+     "in": "2\n2 10\n4 10",
+     "out": "2 students: P = 0.50\n4 students: P = 0.50\nExpected students: 3.00\nMean students: 3.00"
+    },
+    {
+     "in": "1\n3 7",
+     "out": "3 students: P = 1.00\nExpected students: 3.00\nMean students: 3.00"
+    },
+    {
+     "in": "3\n1 1\n2 1\n6 2",
+     "out": "1 students: P = 0.25\n2 students: P = 0.25\n6 students: P = 0.50\nExpected students: 3.75\nMean students: 3.75"
+    },
+    {
+     "in": "5\n1 2\n2 6\n3 9\n4 6\n6 2",
+     "out": "1 students: P = 0.08\n2 students: P = 0.24\n3 students: P = 0.36\n4 students: P = 0.24\n6 students: P = 0.08\nExpected students: 3.08\nMean students: 3.08"
+    },
+    {
+     "in": "3\n4 1\n2 30\n3 9",
+     "out": "4 students: P = 0.03\n2 students: P = 0.75\n3 students: P = 0.23\nExpected students: 2.27\nMean students: 2.27"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "40 rooms. P = 0.10, 0.50, 0.30, 0.10. Expected: 1 x 0.1 + 2 x 0.5 + 3 x 0.3 + 4 x 0.1 = 2.40, the same as 96 students / 40 rooms."
+    },
+    {
+     "test": 1,
+     "why": "Half the rooms have 2, half have 4: expected 3.00, and the mean is 3.00 too."
+    },
+    {
+     "test": 2,
+     "why": "Every room has 3 students: P = 1.00 and both numbers are 3.00."
+    }
+   ],
+   "hints": {
+    "idea": "From data, the probability of each value is its share of the rooms, and the expected value equals the mean.",
+    "approach": "Total the rooms first. Each line's P is its rooms / total (Fraction(r, rooms) keeps it exact); add students x P to the expected value.",
+    "outline": "rooms = sum of counts; for each line: p = r / rooms; ev += s * p; print; then ev and sum(s * r) / rooms."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n pairs (students, rooms).",
+     "rooms = the sum of the room counts.",
+     "For each pair, p = r / rooms; print the line; add s * p to ev.",
+     "Print Expected students: ev.",
+     "Print Mean students: sum(s * r) / rooms; it is the same number."
+    ],
+    "why": "The expected value of a random pick from data is just the data's mean. That is why the expected value is called the long-run average."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nn = int(input())\ntable = [tuple(map(int, input().split())) for _ in range(n)]\nrooms = sum(r for s, r in table)\nev = 0\nfor s, r in table:\n    p = Fraction(r, rooms)\n    ev += s * p\n    print(f\"{s} students: P = {float(p):.2f}\")\nprint(f\"Expected students: {float(ev):.2f}\")\nprint(f\"Mean students: {sum(s * r for s, r in table) / rooms:.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\ntable = [tuple(map(int, input().split())) for _ in range(n)]\nrooms = sum(r for s, r in table)\nfor s, r in table:\n    print(f\"{s} students: P = {r / rooms:.2f}\")\nprint(f\"Expected students: {sum(s for s, r in table) / n:.2f}\")\nprint(f\"Mean students: {sum(s for s, r in table) / n:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of the sizes 1, 2, 3, 4, ignoring how many rooms have each.",
+    "why": "That gives 2.50. Twenty rooms have 2 students, only three have 4: weight each size by its probability."
+   }
+  },
+  {
+   "id": "st-3-3-q6",
+   "display": "3.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pricing a fest game",
+   "prompt": "The fest committee wants each game to earn money on average. The first line is the profit per play the committee wants, in rupees. The second line is n. Each of the next n lines is a prize and its probability.\nPrint Fair price: (the price at which the stall neither earns nor loses on average: the expected prize), then Ticket price: (the fair price plus the wanted profit, rounded up to the next whole rupee with math.ceil). Print the fair price with exactly 2 decimals and the ticket price as a whole number. Round the fair price to 6 decimals (round(x, 6)) before math.ceil, so tiny float errors do not push it up a rupee.",
+   "tests": [
+    {
+     "in": "5\n3\n0 0.6\n10 0.3\n50 0.1",
+     "out": "Fair price: 8.00\nTicket price: 13"
+    },
+    {
+     "in": "0\n2\n0 0.5\n15 0.5",
+     "out": "Fair price: 7.50\nTicket price: 8"
+    },
+    {
+     "in": "2\n1\n30 1",
+     "out": "Fair price: 30.00\nTicket price: 32"
+    },
+    {
+     "in": "3\n4\n0 0.7\n5 0.2\n20 0.08\n500 0.02",
+     "out": "Fair price: 12.60\nTicket price: 16"
+    },
+    {
+     "in": "10\n3\n100 0.05\n10 0.45\n0 0.5",
+     "out": "Fair price: 9.50\nTicket price: 20"
+    },
+    {
+     "in": "1\n2\n0 0.75\n9 0.25",
+     "out": "Fair price: 2.25\nTicket price: 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Expected prize 8.00. With 5 rupees profit the ticket must be 13."
+    },
+    {
+     "test": 1,
+     "why": "Fair price 7.50 and no profit wanted: 7.50 rounds up to 8, because the stall must not lose."
+    },
+    {
+     "test": 2,
+     "why": "A sure prize of 30 plus 2 profit: 32."
+    }
+   ],
+   "hints": {
+    "idea": "The fair price of a game is its expected prize. Anything above it is the organiser's average profit.",
+    "approach": "Work out the expected prize, add the wanted profit, and round up so the stall never earns less than it wants.",
+    "outline": "ev = sum of prize x p; print ev with :.2f; print math.ceil(round(ev + profit, 6))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the wanted profit and n.",
+     "Add prize x probability for each line to ev.",
+     "Print Fair price: with :.2f.",
+     "ticket = math.ceil(round(ev + profit, 6)); print it."
+    ],
+    "why": "Every lottery, raffle and insurance plan is priced like this: expected payout plus a margin. Rounding up protects the margin."
+   },
+   "solution": {
+    "python": "import math\n\nprofit = float(input())\nn = int(input())\nev = 0\nfor _ in range(n):\n    prize, p = input().split()\n    ev += float(prize) * float(p)\nprint(f\"Fair price: {ev:.2f}\")\nprint(\"Ticket price:\", math.ceil(round(ev + profit, 6)))\n"
+   },
+   "starter": {
+    "python": "profit = float(input())\nn = int(input())\nev = 0\nfor _ in range(n):\n    prize, p = input().split()\n    ev += float(prize) * float(p)\nprint(f\"Fair price: {ev:.2f}\")\nprint(\"Ticket price:\", round(ev + profit))\n"
+   },
+   "mistake": {
+    "text": "Using round() for the ticket price.",
+    "why": "round(7.5) is 8 but round(12.4) is 12, which is below the price the stall needs. Only rounding up keeps the profit."
+   }
+  },
+  {
+   "id": "st-3-3-q7",
+   "display": "3.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Guess or skip in a negative-marking exam",
+   "prompt": "In an entrance exam each MCQ gives +right marks for a right answer, -wrong marks for a wrong answer and 0 if skipped. The input is one line of four whole numbers: right, wrong, options per question, and how many wrong options you can rule out, like 4 1 4 1.\nIf you guess among the options left, each is equally likely. Print P(right): as a fraction (A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 7/2; a whole number prints without a /, like 1.), then Expected marks: right x P(right) - wrong x (1 - P(right)) with exactly 2 decimals. Then print Guess if the expected marks are more than 0, else Skip.",
+   "tests": [
+    {
+     "in": "4 1 4 0",
+     "out": "P(right): 1/4\nExpected marks: 0.25\nGuess"
+    },
+    {
+     "in": "1 1 4 1",
+     "out": "P(right): 1/3\nExpected marks: -0.33\nSkip"
+    },
+    {
+     "in": "4 1 4 2",
+     "out": "P(right): 1/2\nExpected marks: 1.50\nGuess"
+    },
+    {
+     "in": "3 1 4 0",
+     "out": "P(right): 1/4\nExpected marks: 0.00\nSkip"
+    },
+    {
+     "in": "1 1 5 3",
+     "out": "P(right): 1/2\nExpected marks: 0.00\nSkip"
+    },
+    {
+     "in": "2 2 4 3",
+     "out": "P(right): 1\nExpected marks: 2.00\nGuess"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "P(right) = 1/4. 4 x 1/4 - 1 x 3/4 = 1 - 0.75 = 0.25 marks on average: Guess."
+    },
+    {
+     "test": 1,
+     "why": "One option ruled out leaves 3: P = 1/3. 1 x 1/3 - 1 x 2/3 = -0.33: Skip."
+    },
+    {
+     "test": 2,
+     "why": "Two ruled out leaves 2: P = 1/2. 4 x 1/2 - 1 x 1/2 = 1.50: Guess."
+    }
+   ],
+   "hints": {
+    "idea": "A guess is a small game: win right marks with P(right), lose wrong marks otherwise.",
+    "approach": "Options left = options - ruled out; P(right) = 1 / options left. The expected value is right x P - wrong x (1 - P).",
+    "outline": "p = Fraction(1, options - ruled_out); ev = right * p - wrong * (1 - p); print p, float(ev); Guess if ev > 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers.",
+     "p = Fraction(1, options - ruled_out).",
+     "ev = right * p - wrong * (1 - p).",
+     "Print P(right): p and Expected marks: with :.2f.",
+     "Print Guess if ev > 0, else Skip."
+    ],
+    "why": "Negative marking is set so that blind guessing is worth little. Ruling out even one option can turn a guess from a loss into a gain, and the expected value shows exactly when."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nright, wrong, options, ruled_out = map(int, input().split())\np = Fraction(1, options - ruled_out)\nev = right * p - wrong * (1 - p)\nprint(\"P(right):\", p)\nprint(f\"Expected marks: {float(ev):.2f}\")\nprint(\"Guess\" if ev > 0 else \"Skip\")\n"
+   },
+   "starter": {
+    "python": "from fractions import Fraction\n\nright, wrong, options, ruled_out = map(int, input().split())\np = Fraction(1, options)\nev = right * p - wrong * (1 - p)\nprint(\"P(right):\", p)\nprint(f\"Expected marks: {float(ev):.2f}\")\nprint(\"Guess\" if ev > 0 else \"Skip\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the ruled-out options and always using 1 / options.",
+    "why": "Ruling out options raises P(right). With 2 of 4 ruled out, P is 1/2, not 1/4, and the guess becomes worth it."
+   }
+  },
+  {
+   "id": "st-3-3-q8",
+   "display": "3.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Laptop repair plan",
+   "prompt": "A shop sells a one-year repair plan for a student laptop. The first line is the plan's price. The second line is n. Each of the next n lines is a possible repair bill in a year (0 for no repair) and its probability, like 4000 0.05.\nPrint Expected repair cost: with exactly 2 decimals. Then, if the plan's price is more than the expected cost, print The plan costs more on average by: and the difference; otherwise print The plan saves on average: and the difference (expected cost - price). Both differences with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "1500\n3\n0 0.8\n2000 0.15\n12000 0.05",
+     "out": "Expected repair cost: 900.00\nThe plan costs more on average by: 600.00"
+    },
+    {
+     "in": "800\n2\n0 0.9\n10000 0.1",
+     "out": "Expected repair cost: 1000.00\nThe plan saves on average: 200.00"
+    },
+    {
+     "in": "500\n1\n0 1",
+     "out": "Expected repair cost: 0.00\nThe plan costs more on average by: 500.00"
+    },
+    {
+     "in": "2000\n4\n0 0.6\n1500 0.25\n5000 0.1\n15000 0.05",
+     "out": "Expected repair cost: 1625.00\nThe plan costs more on average by: 375.00"
+    },
+    {
+     "in": "1000\n2\n0 0.5\n2000 0.5",
+     "out": "Expected repair cost: 1000.00\nThe plan saves on average: 0.00"
+    },
+    {
+     "in": "3000\n3\n0 0.7\n3000 0.2\n9000 0.1",
+     "out": "Expected repair cost: 1500.00\nThe plan costs more on average by: 1500.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 x 0.8 + 2000 x 0.15 + 12000 x 0.05 = 900. The plan costs 1500, 600 more than the expected repairs."
+    },
+    {
+     "test": 1,
+     "why": "A 10000 repair with probability 0.1 is worth 1000 on average: the 800 plan saves 200 on average."
+    },
+    {
+     "test": 2,
+     "why": "No repair is ever needed: expected cost 0, so the plan costs 500 more."
+    }
+   ],
+   "hints": {
+    "idea": "The plan is worth it on average only if its price is below the expected repair cost.",
+    "approach": "Work out the expected cost with value x probability, then compare it with the price.",
+    "outline": "ev = sum of cost x p; print ev; if price > ev: costs more by price - ev; else: saves ev - price."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the price and n.",
+     "Add cost x probability for each line to ev.",
+     "Print Expected repair cost:.",
+     "Compare the price with ev and print the right line with the difference."
+    ],
+    "why": "Insurance companies set prices above the expected cost; that is their profit. People still buy plans because one big bill can hurt more than many small fees. The expected value is where that decision starts."
+   },
+   "solution": {
+    "python": "price = float(input())\nn = int(input())\nev = 0\nfor _ in range(n):\n    cost, p = input().split()\n    ev += float(cost) * float(p)\nprint(f\"Expected repair cost: {ev:.2f}\")\nif price > ev:\n    print(f\"The plan costs more on average by: {price - ev:.2f}\")\nelse:\n    print(f\"The plan saves on average: {ev - price:.2f}\")\n"
+   },
+   "starter": {
+    "python": "price = float(input())\nn = int(input())\nworst = 0\nfor _ in range(n):\n    cost, p = input().split()\n    worst = max(worst, float(cost))\nprint(f\"Expected repair cost: {worst:.2f}\")\nprint(f\"The plan saves on average: {worst - price:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the price with the biggest possible bill.",
+    "why": "12000 is possible but rare. The expected cost weighs each bill by how likely it is."
+   }
+  },
+  {
+   "id": "st-3-3-q9",
+   "display": "3.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken expected value",
+   "prompt": "Kiran wrote an expected value program for the canteen lucky draw, but it is wrong. The starter is his program: fix it. The first line is n. Each of the next n lines is a prize in rupees and its probability as a fraction, like 50 1/10.\nIf the probabilities do not add up to exactly 1, print only Not a distribution: sum is and the sum as a fraction (A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 7/2; a whole number prints without a /, like 1.). Otherwise print Expected prize: as a fraction, then = and the decimal with exactly 2 decimals, like Expected prize: 25/3 = 8.33.",
+   "tests": [
+    {
+     "in": "3\n0 1/2\n10 1/3\n50 1/6",
+     "out": "Expected prize: 35/3 = 11.67"
+    },
+    {
+     "in": "2\n0 1/2\n100 1/4",
+     "out": "Not a distribution: sum is 3/4"
+    },
+    {
+     "in": "1\n20 1/1",
+     "out": "Expected prize: 20 = 20.00"
+    },
+    {
+     "in": "4\n0 5/10\n10 3/10\n20 1/10\n100 1/10",
+     "out": "Expected prize: 15 = 15.00"
+    },
+    {
+     "in": "2\n7 2/3\n4 1/3",
+     "out": "Expected prize: 6 = 6.00"
+    },
+    {
+     "in": "3\n0 1/2\n5 1/2\n50 1/10",
+     "out": "Not a distribution: sum is 11/10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 x 1/2 + 10 x 1/3 + 50 x 1/6 = 10/3 + 25/3 = 35/3 = 11.67."
+    },
+    {
+     "test": 1,
+     "why": "1/2 + 1/4 = 3/4: a quarter of the chance is missing, so there is no expected value to give."
+    },
+    {
+     "test": 2,
+     "why": "One sure prize: 20 x 1 = 20."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: it ignores the probabilities, it cannot read 1/3, and it never checks the sum.",
+    "approach": "Read each probability with Fraction(text). Check sum(probs) == 1 first. Then add value x probability.",
+    "outline": "prizes, probs lists; total = sum(probs); if total != 1: Not a distribution; else ev = sum(v * p ...); print ev and float(ev)."
+   },
+   "tutorial": {
+    "steps": [
+     "Keep the probabilities too: probs.append(Fraction(p)).",
+     "total = sum(probs).",
+     "If total != 1, print the Not a distribution line and stop.",
+     "ev = sum(v * p for v, p in zip(prizes, probs)).",
+     "Print ev and float(ev) with :.2f."
+    ],
+    "why": "An expected value is only as good as its probabilities. Checking that they form a real distribution first catches typos that would quietly change every result."
+   },
+   "solution": {
+    "python": "from fractions import Fraction\n\nn = int(input())\nprizes = []\nprobs = []\nfor _ in range(n):\n    prize, p = input().split()\n    prizes.append(int(prize))\n    probs.append(Fraction(p))\ntotal = sum(probs)\nif total != 1:\n    print(\"Not a distribution: sum is\", total)\nelse:\n    ev = sum(v * p for v, p in zip(prizes, probs))\n    print(f\"Expected prize: {ev} = {float(ev):.2f}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nprizes = []\nfor _ in range(n):\n    prize, p = input().split()\n    prizes.append(int(prize))\nev = sum(prizes) / n\nprint(f\"Expected prize: {ev} = {ev:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the sum of prizes by n.",
+    "why": "That treats every prize as equally likely. With 50 only 1 time in 6, the plain mean overstates the prize."
+   }
+  },
+  {
+   "id": "st-3-3-q10",
+   "display": "3.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Best stall at the fest",
+   "prompt": "The fest has several game stalls. The first line is n. Each of the next n lines is a stall: its name, the fee, then its prizes as prize:probability pairs, like Ringtoss 10 0:0.7 20:0.2 50:0.1.\nFor each stall, in the input order, print a line like Ringtoss: expected prize 9.00, expected gain -1.00 (gain = expected prize - fee, both with exactly 2 decimals). Then print Best for players: and the stall with the highest expected gain, and Best for the fest: and the stall with the lowest expected gain (the fest earns what players lose). On a tie, the first in the input wins. Compare gains rounded to 6 decimals (round(x, 6)).",
+   "tests": [
+    {
+     "in": "3\nRingtoss 10 0:0.7 20:0.2 50:0.1\nDarts 5 0:0.5 10:0.5\nLucky7 20 0:0.9 150:0.1",
+     "out": "Ringtoss: expected prize 9.00, expected gain -1.00\nDarts: expected prize 5.00, expected gain 0.00\nLucky7: expected prize 15.00, expected gain -5.00\nBest for players: Darts\nBest for the fest: Lucky7"
+    },
+    {
+     "in": "2\nCoinflip 10 0:0.5 20:0.5\nSpin 10 0:0.5 20:0.5",
+     "out": "Coinflip: expected prize 10.00, expected gain 0.00\nSpin: expected prize 10.00, expected gain 0.00\nBest for players: Coinflip\nBest for the fest: Coinflip"
+    },
+    {
+     "in": "1\nQuiz 0 0:0.4 10:0.6",
+     "out": "Quiz: expected prize 6.00, expected gain 6.00\nBest for players: Quiz\nBest for the fest: Quiz"
+    },
+    {
+     "in": "4\nBalloon 15 0:0.6 30:0.3 60:0.1\nBottle 20 0:0.8 100:0.2\nCards 8 0:0.75 40:0.25\nHoop 12 0:0.5 10:0.3 50:0.2",
+     "out": "Balloon: expected prize 15.00, expected gain 0.00\nBottle: expected prize 20.00, expected gain 0.00\nCards: expected prize 10.00, expected gain 2.00\nHoop: expected prize 13.00, expected gain 1.00\nBest for players: Cards\nBest for the fest: Balloon"
+    },
+    {
+     "in": "2\nDice 6 0:0.5 6:0.25 18:0.25\nWheel 25 0:0.95 400:0.05",
+     "out": "Dice: expected prize 6.00, expected gain 0.00\nWheel: expected prize 20.00, expected gain -5.00\nBest for players: Dice\nBest for the fest: Wheel"
+    },
+    {
+     "in": "3\nA 10 10:1\nB 10 0:0.5 21:0.5\nC 10 0:0.99 900:0.01",
+     "out": "A: expected prize 10.00, expected gain 0.00\nB: expected prize 10.50, expected gain 0.50\nC: expected prize 9.00, expected gain -1.00\nBest for players: B\nBest for the fest: C"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ringtoss: 9 - 10 = -1. Darts: 5 - 5 = 0. Lucky7: 15 - 20 = -5. Players do best at Darts; the fest earns most at Lucky7."
+    },
+    {
+     "test": 1,
+     "why": "Both stalls have expected gain 0: a tie, so the first, Coinflip, wins both lines."
+    },
+    {
+     "test": 2,
+     "why": "A free quiz with a 60% chance of 10 rupees: gain +6. With one stall it is both lines."
+    }
+   ],
+   "hints": {
+    "idea": "Each stall is its own expected value problem; then compare the gains.",
+    "approach": "Split each line: name, fee, then pairs split at :. Keep (name, gain) in a list. max() and min() keep the first on a tie.",
+    "outline": "for each stall: ev = sum of prize x p over the pairs; gain = ev - fee; print; keep (name, round(gain, 6)); max and min by gain."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n; for each line split into parts: name, fee and the pairs.",
+     "For each pair split at : and add prize x probability to ev.",
+     "gain = ev - fee; print the stall's line; keep (name, round(gain, 6)).",
+     "best = max by gain, worst = min by gain; both keep the first on a tie.",
+     "Print both lines."
+    ],
+    "why": "Comparing options by expected value is a core analyst skill: which offer, which price, which plan pays most on average. Rounding before comparing stops float noise from deciding a tie."
+   },
+   "solution": {
+    "python": "n = int(input())\nstalls = []\nfor _ in range(n):\n    parts = input().split()\n    name, fee = parts[0], float(parts[1])\n    ev = 0\n    for pair in parts[2:]:\n        prize, p = pair.split(\":\")\n        ev += float(prize) * float(p)\n    gain = ev - fee\n    stalls.append((name, round(gain, 6)))\n    print(f\"{name}: expected prize {ev:.2f}, expected gain {gain:.2f}\")\nbest = max(stalls, key=lambda s: s[1])\nworst = min(stalls, key=lambda s: s[1])\nprint(\"Best for players:\", best[0])\nprint(\"Best for the fest:\", worst[0])\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nstalls = []\nfor _ in range(n):\n    parts = input().split()\n    name, fee = parts[0], float(parts[1])\n    ev = 0\n    for pair in parts[2:]:\n        prize, p = pair.split(\":\")\n        ev += float(prize) * float(p)\n    stalls.append((name, ev))\n    print(f\"{name}: expected prize {ev:.2f}, expected gain {ev:.2f}\")\nprint(\"Best for players:\", max(stalls, key=lambda s: s[1])[0])\nprint(\"Best for the fest:\", min(stalls, key=lambda s: s[1])[0])\n"
+   },
+   "mistake": {
+    "text": "Ranking the stalls by expected prize instead of expected gain.",
+    "why": "Lucky7 has the biggest expected prize (15) but costs 20 to play. The fee must come off before comparing."
+   }
+  },
+  {
+   "id": "st-3-3-q11",
+   "display": "Assignment 3.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Lucky draw audit",
+   "prompt": "The canteen's poster lists the lucky draw prizes and their chances. Check it against what really happened. This joins the mean and mode (1.1), probability from data (3.1) and expected value (3.3). The first line is the prizes won in past draws, whole rupees separated by spaces. The second line is m. Each of the next m lines is the poster's claim: a prize and its probability, like 50 0.05.\nPrint, in this order: Draws: and the number of draws. Then one line per different prize won, from the smallest prize up, like 10: 3/20 = 0.15 (how often it came up, as a fraction and with 2 decimals; A fraction prints in lowest terms with str(Fraction(...)) from the fractions module, like 7/2; a whole number prints without a /, like 1.). Most common prize: (the first in the input on a tie). Average prize won: (the mean of the data). Claimed expected prize: (sum of prize x probability on the poster). Difference: (average - claimed). These three with exactly 2 decimals. Last, Matches the poster if abs(difference) <= 1, else Does not match.",
+   "tests": [
+    {
+     "in": "0 0 10 0 50 0 10 0 0 10\n3\n0 0.6\n10 0.3\n50 0.1",
+     "out": "Draws: 10\n0: 3/5 = 0.60\n10: 3/10 = 0.30\n50: 1/10 = 0.10\nMost common prize: 0\nAverage prize won: 8.00\nClaimed expected prize: 8.00\nDifference: 0.00\nMatches the poster"
+    },
+    {
+     "in": "0 0 0 0 0 0 0 0 10 0\n3\n0 0.6\n10 0.3\n50 0.1",
+     "out": "Draws: 10\n0: 9/10 = 0.90\n10: 1/10 = 0.10\nMost common prize: 0\nAverage prize won: 1.00\nClaimed expected prize: 8.00\nDifference: -7.00\nDoes not match"
+    },
+    {
+     "in": "20 5 5 20\n2\n5 0.5\n20 0.5",
+     "out": "Draws: 4\n5: 1/2 = 0.50\n20: 1/2 = 0.50\nMost common prize: 20\nAverage prize won: 12.50\nClaimed expected prize: 12.50\nDifference: 0.00\nMatches the poster"
+    },
+    {
+     "in": "100\n2\n0 0.9\n100 0.1",
+     "out": "Draws: 1\n100: 1 = 1.00\nMost common prize: 100\nAverage prize won: 100.00\nClaimed expected prize: 10.00\nDifference: 90.00\nDoes not match"
+    },
+    {
+     "in": "0 10 0 10 0 0 10 0 20 0 0 10\n3\n0 0.5\n10 0.4\n20 0.1",
+     "out": "Draws: 12\n0: 7/12 = 0.58\n10: 1/3 = 0.33\n20: 1/12 = 0.08\nMost common prize: 0\nAverage prize won: 5.00\nClaimed expected prize: 6.00\nDifference: -1.00\nMatches the poster"
+    },
+    {
+     "in": "5 0 0 5 0 0 0 0\n2\n0 0.5\n5 0.5",
+     "out": "Draws: 8\n0: 3/4 = 0.75\n5: 1/4 = 0.25\nMost common prize: 0\nAverage prize won: 1.25\nClaimed expected prize: 2.50\nDifference: -1.25\nDoes not match"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0 came up 6 times in 10 (3/5), 10 three times, 50 once. Average 8.00, the same as the poster's 0 x 0.6 + 10 x 0.3 + 50 x 0.1 = 8: it matches."
+    },
+    {
+     "test": 1,
+     "why": "Only one 10 in 10 draws: average 1.00 against a claimed 8.00. A gap of -7.00: the draw pays far less than the poster says."
+    },
+    {
+     "test": 2,
+     "why": "5 and 20 tie as the most common; 20 comes first in the input. Average 12.50 equals the claim 12.50."
+    }
+   ],
+   "hints": {
+    "idea": "From the data you get probabilities (3.1) and an average (1.1); from the poster you get an expected value (3.3). In the long run they should be close.",
+    "approach": "Count each prize with won.count() over sorted(set(won)). statistics.mode() gives the first on a tie. The claim is sum of prize x probability.",
+    "outline": "won list; claimed from m lines; Draws; for prize in sorted(set(won)): Fraction(count, n); mode; mean; diff; abs(diff) <= 1 decides."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the prizes won and the m claim lines; add prize x probability to claimed.",
+     "Print Draws: len(won).",
+     "For each prize in sorted(set(won)), print Fraction(won.count(prize), len(won)) and its decimal.",
+     "Print the mode, then the mean, the claimed expected prize and their difference with :.2f.",
+     "Print Matches the poster if abs(diff) <= 1, else Does not match."
+    ],
+    "why": "The expected value is a long-run average, so real results can be checked against it. A big gap after many draws is a sign the claimed chances are not true."
+   },
+   "solution": {
+    "python": "import statistics\nfrom fractions import Fraction\n\nwon = [int(x) for x in input().split()]\nm = int(input())\nclaimed = 0\nfor _ in range(m):\n    prize, p = input().split()\n    claimed += float(prize) * float(p)\nprint(\"Draws:\", len(won))\nfor prize in sorted(set(won)):\n    p = Fraction(won.count(prize), len(won))\n    print(f\"{prize}: {p} = {float(p):.2f}\")\nprint(\"Most common prize:\", statistics.mode(won))\naverage = statistics.mean(won)\ndiff = average - claimed\nprint(f\"Average prize won: {average:.2f}\")\nprint(f\"Claimed expected prize: {claimed:.2f}\")\nprint(f\"Difference: {diff:.2f}\")\nprint(\"Matches the poster\" if abs(diff) <= 1 else \"Does not match\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nwon = [int(x) for x in input().split()]\nm = int(input())\nprint(\"Draws:\", len(won))\nprint(\"Average prize won:\", statistics.mean(won))\n# the prize lines, the mode, the claimed expected prize, the difference and the verdict\n"
+   },
+   "mistake": {
+    "text": "Comparing the average with the biggest prize on the poster.",
+    "why": "The biggest prize is rare. The fair comparison is with the expected value, which weights each prize by its chance."
+   }
+  }
+ ]
+}

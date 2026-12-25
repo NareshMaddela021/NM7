@@ -1,0 +1,823 @@
+{
+ "lesson": "st-2-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A grid with study hours across and marks up: each student is one dot, and the dots climb from the bottom left to the top right."
+  },
+  "example": "Asha wonders whether students who study more score more. A list of hours and a list of marks do not show it. Put each student as one dot, hours across and marks up, and the cloud of dots shows at once whether they rise together.",
+  "name": "Scatter plot",
+  "definition": "A chart of pairs of numbers: each item is one point, placed by its x value across and its y value up, so you can see whether the two move together.",
+  "usedIn": "Looking for links before any model: ad spend and sales, price and demand, hours studied and marks, temperature and ice cream orders."
+ },
+ "questions": [
+  {
+   "id": "st-2-3-q1",
+   "display": "2.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Make the pairs",
+   "prompt": "A scatter plot needs pairs: two numbers about the same student. Line 1 is each student's study hours, line 2 their marks, in the same student order.\nIf the two lines have a different number of values, print Lengths differ: and the two counts, like Lengths differ: 5 and 4, and nothing else. Otherwise print one pair per line, like (3, 62), the values as typed, then Pairs: and the number of pairs.",
+   "tests": [
+    {
+     "in": "2 5 3 8\n45 70 62 88",
+     "out": "(2, 45)\n(5, 70)\n(3, 62)\n(8, 88)\nPairs: 4"
+    },
+    {
+     "in": "1 2 3 4 5\n40 50 60 70",
+     "out": "Lengths differ: 5 and 4"
+    },
+    {
+     "in": "6\n91",
+     "out": "(6, 91)\nPairs: 1"
+    },
+    {
+     "in": "0.5 1.5\n30 41",
+     "out": "(0.5, 30)\n(1.5, 41)\nPairs: 2"
+    },
+    {
+     "in": "4 4 4\n50 60 70 80 90",
+     "out": "Lengths differ: 3 and 5"
+    },
+    {
+     "in": "7 1 3\n65 35 50",
+     "out": "(7, 65)\n(1, 35)\n(3, 50)\nPairs: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four hours and four marks: the first student studied 2 hours and scored 45, and so on."
+    },
+    {
+     "test": 1,
+     "why": "Five hours but only four marks: one student's mark is missing, so no pairs can be trusted."
+    },
+    {
+     "test": 2,
+     "why": "One student: one pair, (6, 91)."
+    }
+   ],
+   "hints": {
+    "idea": "zip(a, b) walks two lists side by side, giving the first of each, then the second of each.",
+    "approach": "Check the lengths first. If they match, zip the two lists and print each pair.",
+    "outline": "if len(hours) != len(marks): print the counts; else: for h, m in zip(hours, marks): print(f\"({h}, {m})\"); print Pairs."
+   },
+   "tutorial": {
+    "steps": [
+     "Split both lines, keeping the typed text.",
+     "If the lengths differ, print Lengths differ: with both counts.",
+     "Otherwise, for h, m in zip(hours, marks), print f\"({h}, {m})\".",
+     "Print Pairs: and the count."
+    ],
+    "why": "Each point of a scatter plot is one student's two values. If the lists do not line up, every point after a missing value belongs to the wrong student. Time is one pass; memory is the two lists."
+   },
+   "solution": {
+    "python": "hours = input().split()\nmarks = input().split()\nif len(hours) != len(marks):\n    print(f\"Lengths differ: {len(hours)} and {len(marks)}\")\nelse:\n    for h, m in zip(hours, marks):\n        print(f\"({h}, {m})\")\n    print(\"Pairs:\", len(hours))\n"
+   },
+   "starter": {
+    "python": "hours = input().split()\nmarks = input().split()\nfor h, m in zip(hours, marks):\n    print(f\"({h}, {m})\")\n"
+   },
+   "mistake": {
+    "text": "Zipping lists of different lengths without checking.",
+    "why": "zip() silently stops at the shorter list, so a missing value goes unnoticed and later pairs may be mixed up. Check the lengths first."
+   }
+  },
+  {
+   "id": "st-2-3-q2",
+   "display": "2.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Points in the top corner",
+   "prompt": "Line 1 is two whole numbers a and b. Line 2 is n. Each of the next n lines is a student's name, study hours and marks, like Asha 6 82.\nOn a scatter plot with hours across and marks up, the top right corner is hours at least a and marks at least b. Print the names of the students there, in input order, one per line, then Count: and how many. If there are none, print only Count: 0.",
+   "tests": [
+    {
+     "in": "5 70\n4\nAsha 6 82\nRavi 3 75\nPriya 5 70\nKiran 8 64",
+     "out": "Asha\nPriya\nCount: 2"
+    },
+    {
+     "in": "4 60\n2\nDivya 1 30\nSuresh 2 45",
+     "out": "Count: 0"
+    },
+    {
+     "in": "0 0\n1\nMeena 0 0",
+     "out": "Meena\nCount: 1"
+    },
+    {
+     "in": "6 80\n5\nAnil 7 85\nLatha 6.5 79.5\nGopi 9 99\nRaju 6 80\nSita 10 81",
+     "out": "Anil\nGopi\nRaju\nSita\nCount: 4"
+    },
+    {
+     "in": "3 50\n3\nX 3 49\nY 2 50\nZ 3 50",
+     "out": "Z\nCount: 1"
+    },
+    {
+     "in": "1 1\n2\nA 2 2\nB 3 3",
+     "out": "A\nB\nCount: 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha (6, 82) and Priya (5, 70) have both values at least 5 and 70. Priya sits exactly on the corner, which counts."
+    },
+    {
+     "test": 1,
+     "why": "Nobody studied 4 hours, so the corner is empty: Count: 0."
+    },
+    {
+     "test": 2,
+     "why": "Meena's 0 hours and 0 marks are at least 0 and 0, so she counts."
+    }
+   ],
+   "hints": {
+    "idea": "A corner of the plot is a region: two conditions joined with and.",
+    "approach": "Read each student and test hours >= a and marks >= b together.",
+    "outline": "for each line: name, h, m; if float(h) >= a and float(m) >= b: print(name); count; print Count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, b and n.",
+     "For each student, split the line into name, hours and marks.",
+     "If hours >= a and marks >= b, print the name and add 1.",
+     "Print Count:."
+    ],
+    "why": "Analysts often ask who sits in one part of a scatter plot: high effort and high result, or high effort but low result. It is a filter on two columns at once. Time is one pass; memory is constant."
+   },
+   "solution": {
+    "python": "a, b = map(int, input().split())\nn = int(input())\nk = 0\nfor _ in range(n):\n    name, h, m = input().split()\n    if float(h) >= a and float(m) >= b:\n        print(name)\n        k += 1\nprint(\"Count:\", k)\n"
+   },
+   "starter": {
+    "python": "a, b = map(int, input().split())\nn = int(input())\nk = 0\nfor _ in range(n):\n    name, h, m = input().split()\n    if float(h) > a and float(m) > b:\n        print(name)\n        k += 1\nprint(\"Count:\", k)\n"
+   },
+   "mistake": {
+    "text": "Using > instead of >=.",
+    "why": "\"At least 5\" includes 5. With >, Priya, who studied exactly 5 hours and scored exactly 70, is wrongly left out."
+   }
+  },
+  {
+   "id": "st-2-3-q3",
+   "display": "2.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Up, down or flat",
+   "prompt": "The first line is n. Each of the next n lines is a whole-number pair x y: days before the exam a student started revising, and their marks.\nSort the pairs by x (by y when x ties). Then for each two neighbours in that order, print a line like 3 to 5: up, the two x values and up if the second y is bigger, down if smaller, flat if equal. With one pair, print only No neighbours.",
+   "tests": [
+    {
+     "in": "4\n5 70\n1 45\n3 62\n7 81",
+     "out": "1 to 3: up\n3 to 5: up\n5 to 7: up"
+    },
+    {
+     "in": "3\n2 50\n4 50\n6 40",
+     "out": "2 to 4: flat\n4 to 6: down"
+    },
+    {
+     "in": "1\n3 60",
+     "out": "No neighbours"
+    },
+    {
+     "in": "5\n10 90\n2 55\n6 52\n8 75\n4 60",
+     "out": "2 to 4: up\n4 to 6: down\n6 to 8: up\n8 to 10: up"
+    },
+    {
+     "in": "2\n5 70\n5 65",
+     "out": "5 to 5: up"
+    },
+    {
+     "in": "4\n1 30\n2 35\n3 33\n4 40",
+     "out": "1 to 2: up\n2 to 3: down\n3 to 4: up"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted by x: (1, 45), (3, 62), (5, 70), (7, 81). The marks rise every time: up, up, up."
+    },
+    {
+     "test": 1,
+     "why": "From 2 to 4 the marks stay 50 (flat), then drop to 40 (down)."
+    },
+    {
+     "test": 2,
+     "why": "One student has no neighbour to compare with."
+    }
+   ],
+   "hints": {
+    "idea": "Reading a scatter plot from left to right: does each next point go up or down?",
+    "approach": "sorted() on (x, y) tuples sorts by x, then by y. zip(pts, pts[1:]) gives each point with the next one.",
+    "outline": "pts = sorted(pairs); for (x1, y1), (x2, y2) in zip(pts, pts[1:]): compare y2 with y1; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the n pairs as tuples of ints.",
+     "pts = sorted(...): tuples sort by the first item, then the second.",
+     "If n is 1, print No neighbours.",
+     "For each neighbour pair, print x1 to x2 and up, down or flat."
+    ],
+    "why": "Your eye does this when it reads a scatter plot: left to right, mostly up or mostly down. Sorting by x makes it explicit. Time is a sort, n log n; memory is the list."
+   },
+   "solution": {
+    "python": "n = int(input())\npts = sorted(tuple(map(int, input().split())) for _ in range(n))\nif n == 1:\n    print(\"No neighbours\")\nfor (x1, y1), (x2, y2) in zip(pts, pts[1:]):\n    word = \"up\" if y2 > y1 else \"down\" if y2 < y1 else \"flat\"\n    print(f\"{x1} to {x2}: {word}\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\npts = [tuple(map(int, input().split())) for _ in range(n)]\nfor (x1, y1), (x2, y2) in zip(pts, pts[1:]):\n    word = \"up\" if y2 > y1 else \"down\"\n    print(f\"{x1} to {x2}: {word}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the students in input order instead of sorted by x.",
+    "why": "The input order is just the order the data was typed. Left to right on the plot means sorted by x."
+   }
+  },
+  {
+   "id": "st-2-3-q4",
+   "display": "2.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A small dot grid",
+   "prompt": "The input is one line of points like 3,7 (x, a comma, y), separated by spaces. Every x and y is a whole number from 0 to 9.\nDraw a 10 by 10 grid: print 10 lines, the first for y = 9 and the last for y = 0. Each line has 10 characters, for x = 0 to 9: * if there is a point there, . if not (two points in the same place still show one *).",
+   "tests": [
+    {
+     "in": "0,0 2,3 5,5 9,9",
+     "out": ".........*\n..........\n..........\n..........\n.....*....\n..........\n..*.......\n..........\n..........\n*........."
+    },
+    {
+     "in": "0,9 9,0",
+     "out": "*.........\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n.........*"
+    },
+    {
+     "in": "4,4 4,4",
+     "out": "..........\n..........\n..........\n..........\n..........\n....*.....\n..........\n..........\n..........\n.........."
+    },
+    {
+     "in": "1,2 2,4 3,6 4,8",
+     "out": "..........\n....*.....\n..........\n...*......\n..........\n..*.......\n..........\n.*........\n..........\n.........."
+    },
+    {
+     "in": "0,5 1,5 2,5 3,5 4,5 5,5 6,5 7,5 8,5 9,5",
+     "out": "..........\n..........\n..........\n..........\n**********\n..........\n..........\n..........\n..........\n.........."
+    },
+    {
+     "in": "9,1 7,3 5,5 3,7 1,9",
+     "out": ".*........\n..........\n...*......\n..........\n.....*....\n..........\n.......*..\n..........\n.........*\n.........."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four points from the bottom left to the top right: they rise together."
+    },
+    {
+     "test": 1,
+     "why": "One point top left (0, 9) and one bottom right (9, 0)."
+    },
+    {
+     "test": 2,
+     "why": "The same point twice still shows as one * at x 4, y 4."
+    }
+   ],
+   "hints": {
+    "idea": "The top line printed is the biggest y, because on a chart up means bigger.",
+    "approach": "Keep the points in a set. Loop y from 9 down to 0, and x from 0 to 9 in each line.",
+    "outline": "pts = set of (x, y); for y in range(9, -1, -1): print(\"\".join(\"*\" if (x, y) in pts else \".\" for x in range(10)))."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into parts; split each part at the comma into x and y.",
+     "Add (x, y) to a set.",
+     "for y in range(9, -1, -1): build the line for x in range(10).",
+     "Print each line."
+    ],
+    "why": "A scatter plot is a grid where each point is placed by its two values. A set makes the lookup fast and ignores repeats. Time is 100 cells plus the points; memory is the set."
+   },
+   "solution": {
+    "python": "pts = set()\nfor p in input().split():\n    x, y = p.split(\",\")\n    pts.add((int(x), int(y)))\nfor y in range(9, -1, -1):\n    print(\"\".join(\"*\" if (x, y) in pts else \".\" for x in range(10)))\n"
+   },
+   "starter": {
+    "python": "pts = set()\nfor p in input().split():\n    x, y = p.split(\",\")\n    pts.add((int(x), int(y)))\nfor y in range(10):\n    print(\"\".join(\"*\" if (x, y) in pts else \".\" for x in range(10)))\n"
+   },
+   "mistake": {
+    "text": "Looping y from 0 up to 9.",
+    "why": "The first printed line would be y = 0, so the picture comes out upside down: rising data would look falling."
+   }
+  },
+  {
+   "id": "st-2-3-q5",
+   "display": "2.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A scaled scatter plot",
+   "prompt": "Line 1 is W and H, the grid's width and height. Line 2 is n. Each of the next n lines is x and y: a hostel room's fan hours a day and its monthly electricity units (they may have decimals).\ncol = round((x - xlo) / (xhi - xlo) * (W - 1)) and row = round((y - ylo) / (yhi - ylo) * (H - 1)) with Python's round(), where xlo, xhi, ylo, yhi are the smallest and biggest x and y (x values not all equal, y values not all equal). Print H lines, from row H - 1 (the top) down to row 0, each W characters. A cell shows . with no point, * with one point, and the count (2 to 9; 9 for more) when points share it. Then print x: xlo to xhi and y: ylo to yhi, each number with exactly 1 decimal.",
+   "tests": [
+    {
+     "in": "11 5\n6\n2 40\n4 55\n6 60\n8 72\n10 80\n12 95",
+     "out": "..........*\n........*..\n......*....\n..*.*......\n*..........\nx: 2.0 to 12.0\ny: 40.0 to 95.0"
+    },
+    {
+     "in": "5 3\n2\n0 0\n1 1",
+     "out": "....*\n.....\n*....\nx: 0.0 to 1.0\ny: 0.0 to 1.0"
+    },
+    {
+     "in": "6 4\n4\n1 10\n1 10\n3 10\n6 40",
+     "out": ".....*\n......\n......\n2.*...\nx: 1.0 to 6.0\ny: 10.0 to 40.0"
+    },
+    {
+     "in": "10 4\n5\n0 50\n2.5 49\n5 51\n7.5 48\n10 50",
+     "out": "....*.....\n*........*\n..*.......\n.......*..\nx: 0.0 to 10.0\ny: 48.0 to 51.0"
+    },
+    {
+     "in": "3 3\n12\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n5 5\n5 0",
+     "out": "..*\n...\n9.*\nx: 0.0 to 5.0\ny: 0.0 to 5.0"
+    },
+    {
+     "in": "8 6\n5\n1 90\n3 70\n5 52\n7 35\n9 12",
+     "out": "*.......\n..*.....\n....*...\n........\n.....*..\n.......*\nx: 1.0 to 9.0\ny: 12.0 to 90.0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x runs 2 to 12 over 11 places, so each 1 hour is one place. The points climb from the bottom left to the top right."
+    },
+    {
+     "test": 1,
+     "why": "Two points: (0, 0) at the bottom left corner and (1, 1) at the top right."
+    },
+    {
+     "test": 2,
+     "why": "Two rooms have exactly (1, 10), so their cell shows 2."
+    }
+   ],
+   "hints": {
+    "idea": "Scale x to a column and y to a row, count points per cell, then print rows from the top.",
+    "approach": "A dict from (row, col) to a count. Rows print from H - 1 down to 0.",
+    "outline": "xlo..yhi; for each point: col, row by the formulas; cells[(row, col)] += 1; for r from H - 1 to 0: build the line with ., * or the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W, H, n and the points.",
+     "xlo, xhi, ylo, yhi from the points.",
+     "For each point compute col and row with round() and add 1 to cells[(row, col)].",
+     "For r from H - 1 down to 0, for c in range(W): . for 0, * for 1, str(min(n, 9)) for more.",
+     "Print the two range lines with :.1f."
+    ],
+    "why": "Real values (units, rupees, hours) must be scaled to fit a fixed grid, exactly like the box plot's line in 2.2. Showing a count when points overlap stops a crowd from looking like a single point. Time is W x H plus n; memory is the cells."
+   },
+   "solution": {
+    "python": "def grid(points, W, H):\n    xs = [p[0] for p in points]\n    ys = [p[1] for p in points]\n    xlo, xhi, ylo, yhi = min(xs), max(xs), min(ys), max(ys)\n    cells = {}\n    for x, y in points:\n        c = round((x - xlo) / (xhi - xlo) * (W - 1))\n        r = round((y - ylo) / (yhi - ylo) * (H - 1))\n        cells[(r, c)] = cells.get((r, c), 0) + 1\n    rows = []\n    for r in range(H - 1, -1, -1):\n        line = \"\"\n        for c in range(W):\n            n = cells.get((r, c), 0)\n            line += \".\" if n == 0 else \"*\" if n == 1 else str(min(n, 9))\n        rows.append(line)\n    return rows\n\nW, H = map(int, input().split())\nn = int(input())\npts = [tuple(map(float, input().split())) for _ in range(n)]\nfor line in grid(pts, W, H):\n    print(line)\nxs = [p[0] for p in pts]\nys = [p[1] for p in pts]\nprint(f\"x: {min(xs):.1f} to {max(xs):.1f}\")\nprint(f\"y: {min(ys):.1f} to {max(ys):.1f}\")\n"
+   },
+   "starter": {
+    "python": "W, H = map(int, input().split())\nn = int(input())\npts = [tuple(map(float, input().split())) for _ in range(n)]\nfor r in range(H):\n    print(\".\" * W)\nxs = [p[0] for p in pts]\nys = [p[1] for p in pts]\nprint(f\"x: {min(xs):.1f} to {max(xs):.1f}\")\nprint(f\"y: {min(ys):.1f} to {max(ys):.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing * for a cell however many points it has.",
+    "why": "Ten identical rooms would look like one. Show the count, so heavy spots stand out."
+   }
+  },
+  {
+   "id": "st-2-3-q6",
+   "display": "2.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Count up pairs and down pairs",
+   "prompt": "Line 1 is the study hours of some students, line 2 their marks in the same order (same length).\nCompare every two students once. If the one with more hours also has more marks, the pair goes up; if more hours but fewer marks, it goes down; if their hours or their marks are equal, it is neither. (In numbers: (h1 - h2) x (m1 - m2) > 0 is up, < 0 is down, 0 is neither.) Print Up pairs:, Down pairs: and Neither: with the counts, then Total pairs: n x (n - 1) / 2 as a whole number.",
+   "tests": [
+    {
+     "in": "1 2 3 4\n40 55 50 70",
+     "out": "Up pairs: 5\nDown pairs: 1\nNeither: 0\nTotal pairs: 6"
+    },
+    {
+     "in": "1 2 3\n90 80 70",
+     "out": "Up pairs: 0\nDown pairs: 3\nNeither: 0\nTotal pairs: 3"
+    },
+    {
+     "in": "5\n60",
+     "out": "Up pairs: 0\nDown pairs: 0\nNeither: 0\nTotal pairs: 0"
+    },
+    {
+     "in": "2 2 4 4\n50 60 50 60",
+     "out": "Up pairs: 1\nDown pairs: 1\nNeither: 4\nTotal pairs: 6"
+    },
+    {
+     "in": "3 1 4 1 5\n55 30 60 35 72",
+     "out": "Up pairs: 9\nDown pairs: 0\nNeither: 1\nTotal pairs: 10"
+    },
+    {
+     "in": "6 2 8 3\n40 70 35 65",
+     "out": "Up pairs: 0\nDown pairs: 6\nNeither: 0\nTotal pairs: 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "6 pairs. Only (2, 55) and (3, 50) go down; the other 5 go up."
+    },
+    {
+     "test": 1,
+     "why": "More hours, fewer marks every time: all 3 pairs go down."
+    },
+    {
+     "test": 2,
+     "why": "One student: no pairs at all."
+    }
+   ],
+   "hints": {
+    "idea": "Every pair of students is a small test: do the two values move the same way?",
+    "approach": "Two loops: i from 0, j from i + 1, so each pair is seen once. The sign of (h1 - h2) x (m1 - m2) gives the direction.",
+    "outline": "for i in range(n): for j in range(i + 1, n): s = (h[i] - h[j]) * (m[i] - m[j]); count s > 0, s < 0, else; print the counts and n * (n - 1) // 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines as floats.",
+     "Loop i over all students and j over the ones after i.",
+     "s = (h[i] - h[j]) * (m[i] - m[j]); add to up, down or neither by its sign.",
+     "Print the three counts and n * (n - 1) // 2."
+    ],
+    "why": "Both differences positive, or both negative, means the pair moves together; the product's sign tells you that in one test. Counting pairs turns \"it looks like it goes up\" into numbers. Time is n x n / 2 pairs; memory is constant."
+   },
+   "solution": {
+    "python": "h = [float(x) for x in input().split()]\nm = [float(x) for x in input().split()]\nup = down = flat = 0\nn = len(h)\nfor i in range(n):\n    for j in range(i + 1, n):\n        s = (h[i] - h[j]) * (m[i] - m[j])\n        if s > 0:\n            up += 1\n        elif s < 0:\n            down += 1\n        else:\n            flat += 1\nprint(\"Up pairs:\", up)\nprint(\"Down pairs:\", down)\nprint(\"Neither:\", flat)\nprint(\"Total pairs:\", n * (n - 1) // 2)\n"
+   },
+   "starter": {
+    "python": "h = [float(x) for x in input().split()]\nm = [float(x) for x in input().split()]\nup = down = 0\nfor i in range(len(h) - 1):\n    if (h[i + 1] - h[i]) * (m[i + 1] - m[i]) > 0:\n        up += 1\n    else:\n        down += 1\nprint(\"Up pairs:\", up)\nprint(\"Down pairs:\", down)\nprint(\"Neither: 0\")\nprint(\"Total pairs:\", len(h) * (len(h) - 1) // 2)\n"
+   },
+   "mistake": {
+    "text": "Comparing only neighbours in the input order.",
+    "why": "The input order means nothing, and neighbours are only n - 1 of the n x (n - 1) / 2 pairs. Compare every pair."
+   }
+  },
+  {
+   "id": "st-2-3-q7",
+   "display": "2.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Name the pattern",
+   "prompt": "Line 1 is one value per student (for example hours on the phone a day), line 2 another value for the same students in the same order.\nTwo points make an up pair if (x1 - x2) x (y1 - y2) > 0 and a down pair if it is < 0 (0 is neither). Over all pairs of points: positive if up > 2 x down, negative if down > 2 x up, else no clear pattern. Print Pattern: and the word, then the counts in brackets, like Pattern: negative (up 1, down 9).",
+   "tests": [
+    {
+     "in": "1 2 3 4 5\n80 76 70 72 60",
+     "out": "Pattern: negative (up 1, down 9)"
+    },
+    {
+     "in": "2 4 6 8\n50 58 61 70",
+     "out": "Pattern: positive (up 6, down 0)"
+    },
+    {
+     "in": "3 1 2\n50 50 50",
+     "out": "Pattern: no clear pattern (up 0, down 0)"
+    },
+    {
+     "in": "1 2 3 4 5 6\n50 70 45 65 55 60",
+     "out": "Pattern: no clear pattern (up 8, down 7)"
+    },
+    {
+     "in": "1 3 5 7 9\n60 55 65 52 70",
+     "out": "Pattern: no clear pattern (up 6, down 4)"
+    },
+    {
+     "in": "2 9\n40 41",
+     "out": "Pattern: positive (up 1, down 0)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "More phone hours, lower marks: 9 of the 10 pairs go down and only one, (3, 70) and (4, 72), goes up. 9 > 2 x 1, so negative."
+    },
+    {
+     "test": 1,
+     "why": "Every pair goes up: 6 up, 0 down, positive."
+    },
+    {
+     "test": 2,
+     "why": "All marks are equal, so every pair is neither: 0 up, 0 down, no clear pattern."
+    }
+   ],
+   "hints": {
+    "idea": "A clear pattern means one direction wins by a lot: more than twice the other.",
+    "approach": "Count up and down pairs as in the last problem, then apply the rule.",
+    "outline": "count up and down over all pairs; positive if up > 2 * down; negative if down > 2 * up; else no clear pattern."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines and zip them into points.",
+     "Count up and down pairs over every pair of points.",
+     "If up > 2 * down: positive; elif down > 2 * up: negative; else no clear pattern.",
+     "Print the word with the two counts."
+    ],
+    "why": "Your eye calls a cloud of points rising, falling or shapeless. This rule writes that judgement down so everyone gets the same answer. Later (7.1) you will measure the strength with a number. Time is all pairs, n x n / 2; memory is the points."
+   },
+   "solution": {
+    "python": "def pattern(points):\n    up = down = 0\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            s = (points[i][0] - points[j][0]) * (points[i][1] - points[j][1])\n            if s > 0:\n                up += 1\n            elif s < 0:\n                down += 1\n    if up > 2 * down:\n        word = \"positive\"\n    elif down > 2 * up:\n        word = \"negative\"\n    else:\n        word = \"no clear pattern\"\n    return up, down, word\n\nxs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nup, down, word = pattern(list(zip(xs, ys)))\nprint(f\"Pattern: {word} (up {up}, down {down})\")\n"
+   },
+   "starter": {
+    "python": "xs = [float(v) for v in input().split()]\nys = [float(v) for v in input().split()]\nword = \"positive\" if ys[-1] > ys[0] else \"negative\"\nprint(f\"Pattern: {word} (up 0, down 0)\")\n"
+   },
+   "mistake": {
+    "text": "Calling it positive because the last y is bigger than the first.",
+    "why": "Two points out of many decide nothing: 1 3 5 7 9 with 60 55 65 52 70 ends higher, but the pairs are mixed. Use every pair."
+   }
+  },
+  {
+   "id": "st-2-3-q8",
+   "display": "2.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two groups on one plot",
+   "prompt": "Line 1 is W and H. Line 2 is n. Each of the next n lines is a group letter, H (hostel) or D (day scholar), then x y: minutes to reach college and marks.\nScale all points together: col = round((x - xlo) / (xhi - xlo) * (W - 1)) and row = round((y - ylo) / (yhi - ylo) * (H - 1)) with Python's round(), where xlo, xhi, ylo, yhi are the smallest and biggest x and y (x values not all equal, y values not all equal). Print H lines, from row H - 1 (the top) down to row 0, each W characters. A cell shows . with no point, h if it has only hostel points, d if only day scholar points, + if both. Then print Hostel: and Day: with the number of points in each group.",
+   "tests": [
+    {
+     "in": "9 5\n6\nH 5 80\nH 10 75\nH 15 78\nD 40 62\nD 60 55\nD 80 50",
+     "out": "hh.......\n.h.......\n....d....\n......d..\n........d\nHostel: 3\nDay: 3"
+    },
+    {
+     "in": "3 3\n2\nH 0 0\nD 10 10",
+     "out": "..d\n...\nh..\nHostel: 1\nDay: 1"
+    },
+    {
+     "in": "5 3\n3\nH 1 1\nD 1 1\nH 5 5",
+     "out": "....h\n.....\n+....\nHostel: 2\nDay: 1"
+    },
+    {
+     "in": "6 4\n5\nD 0 40\nD 20 60\nD 40 80\nH 10 50\nH 30 70",
+     "out": ".....d\n..d.h.\n.h....\nd.....\nHostel: 2\nDay: 3"
+    },
+    {
+     "in": "4 2\n4\nH 0 0\nH 0 0\nD 3 10\nD 3 10",
+     "out": "...d\nh...\nHostel: 2\nDay: 2"
+    },
+    {
+     "in": "7 4\n6\nH 10 90\nD 10 88\nH 70 40\nD 70 42\nH 40 65\nD 40 65",
+     "out": "+......\n...+...\n.......\n......+\nHostel: 3\nDay: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hostel students live close (5 to 15 minutes) and sit at the top left; day scholars travel far and sit lower right."
+    },
+    {
+     "test": 1,
+     "why": "One hostel point at the bottom left, one day point at the top right."
+    },
+    {
+     "test": 2,
+     "why": "A hostel and a day scholar point share (1, 1), so that cell is +."
+    }
+   ],
+   "hints": {
+    "idea": "Colour by group: the same scatter plot, but each mark says which group it is from.",
+    "approach": "Scale over all points. For each cell keep a set of the groups in it, then print h, d or +.",
+    "outline": "scale all points; cells[(r, c)] = set of groups; for each row from the top: . / + / the one group's letter in lower case; print the group counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W, H, n and the points with their group.",
+     "xlo, xhi, ylo, yhi over all points.",
+     "For each point add its group to the set in cells[(row, col)].",
+     "Print rows from H - 1 down: . for empty, + for both groups, else h or d.",
+     "Print Hostel: and Day: counts."
+    ],
+    "why": "Adding a group to a scatter plot often explains it: here distance and marks look linked, but the hostel students form their own cluster. Spotting groups like this is the first step before the questions of 7.2. Time is W x H plus n; memory is the cells."
+   },
+   "solution": {
+    "python": "W, H = map(int, input().split())\nn = int(input())\npts = []\nfor _ in range(n):\n    g, x, y = input().split()\n    pts.append((g, float(x), float(y)))\nxs = [p[1] for p in pts]\nys = [p[2] for p in pts]\nxlo, xhi, ylo, yhi = min(xs), max(xs), min(ys), max(ys)\ncells = {}\nfor g, x, y in pts:\n    c = round((x - xlo) / (xhi - xlo) * (W - 1))\n    r = round((y - ylo) / (yhi - ylo) * (H - 1))\n    cells.setdefault((r, c), set()).add(g)\nfor r in range(H - 1, -1, -1):\n    line = \"\"\n    for c in range(W):\n        s = cells.get((r, c), set())\n        line += \".\" if not s else \"+\" if len(s) == 2 else s.pop().lower()\n    print(line)\nprint(\"Hostel:\", sum(1 for p in pts if p[0] == \"H\"))\nprint(\"Day:\", sum(1 for p in pts if p[0] == \"D\"))\n"
+   },
+   "starter": {
+    "python": "W, H = map(int, input().split())\nn = int(input())\npts = []\nfor _ in range(n):\n    g, x, y = input().split()\n    pts.append((g, float(x), float(y)))\nxs = [p[1] for p in pts]\nys = [p[2] for p in pts]\nxlo, xhi, ylo, yhi = min(xs), max(xs), min(ys), max(ys)\ncells = {}\nfor g, x, y in pts:\n    c = round((x - xlo) / (xhi - xlo) * (W - 1))\n    r = round((y - ylo) / (yhi - ylo) * (H - 1))\n    cells[(r, c)] = g.lower()\nfor r in range(H):\n    print(\"\".join(cells.get((r, c), \".\") for c in range(W)))\n"
+   },
+   "mistake": {
+    "text": "Scaling each group to its own min and max.",
+    "why": "Then the two groups land on different scales and their marks cannot be compared on one picture. Scale all points together."
+   }
+  },
+  {
+   "id": "st-2-3-q9",
+   "display": "2.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A scatter plot with axes",
+   "prompt": "Line 1 is W and H (W at least 10). Line 2 is n. Each of the next n lines is x y: canteen visits in a month and money spent in rupees.\ncol = round((x - xlo) / (xhi - xlo) * (W - 1)) and row = round((y - ylo) / (yhi - ylo) * (H - 1)) with Python's round(), where xlo, xhi, ylo, yhi are the smallest and biggest x and y (x values not all equal, y values not all equal). Print H lines, from row H - 1 (the top) down to row 0, each W characters. A cell shows . with no point, * with one point, and the count (2 to 9; 9 for more) when points share it. Frame it: the top row starts with yhi right-aligned in 6 characters with 1 decimal (f\"{yhi:>6.1f}\") and \" |\", the bottom row with ylo the same way, every other row with 7 spaces and |. Then 7 spaces, + and W dashes. Then the x labels: 8 spaces, xlo with 1 decimal, and xhi with 1 decimal right-aligned so it ends under the last column. Last, Two points make an up pair if (x1 - x2) x (y1 - y2) > 0 and a down pair if it is < 0 (0 is neither). over all pairs of points: positive if up > 2 x down, negative if down > 2 x up, else no clear pattern. Print Pattern: and the word.",
+   "tests": [
+    {
+     "in": "12 5\n6\n2 150\n5 320\n8 410\n10 560\n14 700\n20 980",
+     "out": " 980.0 |...........*\n       |.......*....\n       |.....*......\n       |..*.*.......\n 150.0 |*...........\n       +------------\n        2.0     20.0\nPattern: positive"
+    },
+    {
+     "in": "10 3\n3\n1 500\n2 100\n3 300",
+     "out": " 500.0 |*.........\n       |.........*\n 100.0 |....*.....\n       +----------\n        1.0    3.0\nPattern: no clear pattern"
+    },
+    {
+     "in": "15 4\n5\n0 0\n10 250\n20 500\n30 750\n40 1000",
+     "out": "1000.0 |..............*\n       |.......*..*....\n       |....*..........\n   0.0 |*..............\n       +---------------\n        0.0        40.0\nPattern: positive"
+    },
+    {
+     "in": "10 2\n4\n4 80\n4 80\n9 60\n1 75",
+     "out": "  80.0 |*..2......\n  60.0 |.........*\n       +----------\n        1.0    9.0\nPattern: no clear pattern"
+    },
+    {
+     "in": "11 6\n8\n2 300\n4 120\n6 640\n8 220\n10 500\n12 90\n14 410\n16 700",
+     "out": " 700.0 |...*......*\n       |...........\n       |......*..*.\n       |*..........\n       |....*......\n  90.0 |.*.....*...\n       +-----------\n        2.0    16.0\nPattern: no clear pattern"
+    },
+    {
+     "in": "20 4\n4\n12.5 99.5\n3 10\n7.5 55\n15 20",
+     "out": "  99.5 |...............*....\n       |.......*............\n       |....................\n  10.0 |*..................*\n       +--------------------\n        3.0             15.0\nPattern: no clear pattern"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "More visits, more money: the points climb from bottom left to top right and every pair goes up, so positive. The labels show y from 150 to 980 and x from 2 to 20."
+    },
+    {
+     "test": 1,
+     "why": "Three students with mixed visits and spending: 1 up pair and 2 down, so no clear pattern."
+    },
+    {
+     "test": 2,
+     "why": "The points lie on a straight rising line: every one of the 10 pairs goes up."
+    }
+   ],
+   "hints": {
+    "idea": "The grid is the same as before; the frame adds the scale so a reader knows what the corners mean.",
+    "approach": "Build the grid lines first, then add a left label per row, an axis line and an x label line. Count pairs for the pattern.",
+    "outline": "rows = grid(...); row 0 gets yhi, row H - 1 gets ylo, others 7 spaces; then 7 spaces + \"+\" + dashes; then 8 spaces, xlo and xhi.rjust(W - len(xlo)); then the pattern."
+   },
+   "tutorial": {
+    "steps": [
+     "Write grid(points, W, H) that returns the H lines, top first.",
+     "Print each line after its left label: f\"{yhi:>6.1f} |\" on top, f\"{ylo:>6.1f} |\" at the bottom, 7 spaces and | between.",
+     "Print 7 spaces, + and W dashes.",
+     "Print 8 spaces, xlo, then xhi right-aligned in W - len(xlo) characters.",
+     "Count up and down pairs and print Pattern:."
+    ],
+    "why": "A chart without a scale is a guess. The labels tell the reader the range of each axis, and the pattern line says in words what the eye sees. Time is W x H plus n x n / 2 pairs; memory is the grid."
+   },
+   "solution": {
+    "python": "def grid(points, W, H):\n    xs = [p[0] for p in points]\n    ys = [p[1] for p in points]\n    xlo, xhi, ylo, yhi = min(xs), max(xs), min(ys), max(ys)\n    cells = {}\n    for x, y in points:\n        c = round((x - xlo) / (xhi - xlo) * (W - 1))\n        r = round((y - ylo) / (yhi - ylo) * (H - 1))\n        cells[(r, c)] = cells.get((r, c), 0) + 1\n    rows = []\n    for r in range(H - 1, -1, -1):\n        line = \"\"\n        for c in range(W):\n            n = cells.get((r, c), 0)\n            line += \".\" if n == 0 else \"*\" if n == 1 else str(min(n, 9))\n        rows.append(line)\n    return rows\n\ndef pattern(points):\n    up = down = 0\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            s = (points[i][0] - points[j][0]) * (points[i][1] - points[j][1])\n            if s > 0:\n                up += 1\n            elif s < 0:\n                down += 1\n    if up > 2 * down:\n        word = \"positive\"\n    elif down > 2 * up:\n        word = \"negative\"\n    else:\n        word = \"no clear pattern\"\n    return up, down, word\n\nW, H = map(int, input().split())\nn = int(input())\npts = [tuple(map(float, input().split())) for _ in range(n)]\nys = [p[1] for p in pts]\nxs = [p[0] for p in pts]\nfor k, line in enumerate(grid(pts, W, H)):\n    if k == 0:\n        left = f\"{max(ys):>6.1f} |\"\n    elif k == H - 1:\n        left = f\"{min(ys):>6.1f} |\"\n    else:\n        left = \" \" * 7 + \"|\"\n    print(left + line)\nprint(\" \" * 7 + \"+\" + \"-\" * W)\nlft = f\"{min(xs):.1f}\"\nprint(\" \" * 8 + lft + f\"{max(xs):.1f}\".rjust(W - len(lft)))\nprint(\"Pattern:\", pattern(pts)[2])\n"
+   },
+   "starter": {
+    "python": "def grid(points, W, H):\n    xs = [p[0] for p in points]\n    ys = [p[1] for p in points]\n    xlo, xhi, ylo, yhi = min(xs), max(xs), min(ys), max(ys)\n    cells = {}\n    for x, y in points:\n        c = round((x - xlo) / (xhi - xlo) * (W - 1))\n        r = round((y - ylo) / (yhi - ylo) * (H - 1))\n        cells[(r, c)] = cells.get((r, c), 0) + 1\n    rows = []\n    for r in range(H - 1, -1, -1):\n        line = \"\"\n        for c in range(W):\n            n = cells.get((r, c), 0)\n            line += \".\" if n == 0 else \"*\" if n == 1 else str(min(n, 9))\n        rows.append(line)\n    return rows\n\nW, H = map(int, input().split())\nn = int(input())\npts = [tuple(map(float, input().split())) for _ in range(n)]\nfor line in grid(pts, W, H):\n    print(\"|\" + line)\nprint(\"+\" + \"-\" * W)\n"
+   },
+   "mistake": {
+    "text": "Printing the x labels without padding.",
+    "why": "xhi would sit right after xlo, under the second column, not under the last one. rjust() pushes it to the end of the axis."
+   }
+  },
+  {
+   "id": "st-2-3-q10",
+   "display": "2.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which habit goes with marks?",
+   "prompt": "The first line is n. Each of the next n lines is a student: name, study hours, phone hours and sleep hours a day, then marks, like Asha 4 2 7 78.\nFor each habit (study, phone, sleep, in that order) pair it with marks and two students make an up pair if (x1 - x2) x (y1 - y2) > 0 and a down pair if it is < 0 (0 is neither). Over all pairs of students: positive if up > 2 x down, negative if down > 2 x up, else no clear pattern. Print a line like study: up 9, down 1, positive. Then print Clearest: and the habit with the biggest abs(up - down) / (up + down) (0 when up + down is 0), the first on a tie.",
+   "tests": [
+    {
+     "in": "5\nAsha 4 2 7 78\nRavi 1 5 6 52\nPriya 3 3 8 70\nKiran 5 1 6 85\nDivya 2 4 7 60",
+     "out": "study: up 10, down 0, positive\nphone: up 0, down 10, negative\nsleep: up 4, down 4, no clear pattern\nClearest: study"
+    },
+    {
+     "in": "3\nA 1 1 6 50\nB 1 1 6 50\nC 1 1 6 50",
+     "out": "study: up 0, down 0, no clear pattern\nphone: up 0, down 0, no clear pattern\nsleep: up 0, down 0, no clear pattern\nClearest: study"
+    },
+    {
+     "in": "4\nX 2 6 5 40\nY 4 1 8 60\nZ 6 3 6 55\nW 8 5 7 75",
+     "out": "study: up 5, down 1, positive\nphone: up 2, down 4, no clear pattern\nsleep: up 5, down 1, positive\nClearest: study"
+    },
+    {
+     "in": "2\nP 3 2 7 60\nQ 5 4 6 70",
+     "out": "study: up 1, down 0, positive\nphone: up 1, down 0, positive\nsleep: up 0, down 1, negative\nClearest: study"
+    },
+    {
+     "in": "6\nAnil 1 4 7 45\nMeena 2 3 5 50\nRaju 3 6 8 48\nLatha 4 2 6 66\nGopi 5 5 7 64\nSita 6 1 9 80",
+     "out": "study: up 13, down 2, positive\nphone: up 3, down 12, negative\nsleep: up 8, down 6, no clear pattern\nClearest: study"
+    },
+    {
+     "in": "4\nK 2 5 6 50\nL 4 4 7 60\nM 3 2 8 70\nN 5 1 5 80",
+     "out": "study: up 5, down 1, positive\nphone: up 0, down 6, negative\nsleep: up 3, down 3, no clear pattern\nClearest: phone"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Study goes up with marks in all 10 pairs, phone goes down in all 10. Both score 1, so the tie goes to study, the first."
+    },
+    {
+     "test": 1,
+     "why": "All three students are the same, so every pair is neither: no clear pattern, and every score is 0, so study."
+    },
+    {
+     "test": 2,
+     "why": "Study: 5 up, 1 down, positive. Phone: 2 up, 4 down, no clear pattern. Sleep also scores 4 / 6, a tie with study, so study, the first, is clearest."
+    }
+   ],
+   "hints": {
+    "idea": "Run the same pattern test three times, once per habit, each time against marks.",
+    "approach": "Read all students first. For habit k, take column k of every row with the marks column, and count pairs.",
+    "outline": "rows = n lines split; marks = column 4; for k, habit in enumerate([...], 1): xs = column k; up, down, word; print; score; keep the best with >."
+   },
+   "tutorial": {
+    "steps": [
+     "Read all n students into rows.",
+     "marks = the 5th value of each row.",
+     "For each habit, xs = that column; count up and down pairs against marks and name the pattern.",
+     "score = abs(up - down) / (up + down), or 0; keep the habit with the biggest score, using > so the first wins a tie.",
+     "Print the habit lines, then Clearest:."
+    ],
+    "why": "This is how an analyst screens many columns: which ones move with the result? A clear pattern is a lead to look into, not proof that one causes the other (that is 7.2). Time is 3 x n x n / 2 pairs; memory is the rows."
+   },
+   "solution": {
+    "python": "def pattern(points):\n    up = down = 0\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            s = (points[i][0] - points[j][0]) * (points[i][1] - points[j][1])\n            if s > 0:\n                up += 1\n            elif s < 0:\n                down += 1\n    if up > 2 * down:\n        word = \"positive\"\n    elif down > 2 * up:\n        word = \"negative\"\n    else:\n        word = \"no clear pattern\"\n    return up, down, word\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nmarks = [float(r[4]) for r in rows]\nbest, best_score = None, -1\nfor k, habit in enumerate([\"study\", \"phone\", \"sleep\"], start=1):\n    xs = [float(r[k]) for r in rows]\n    up, down, word = pattern(list(zip(xs, marks)))\n    print(f\"{habit}: up {up}, down {down}, {word}\")\n    score = abs(up - down) / (up + down) if up + down else 0\n    if score > best_score:\n        best, best_score = habit, score\nprint(\"Clearest:\", best)\n"
+   },
+   "starter": {
+    "python": "def pattern(points):\n    up = down = 0\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            s = (points[i][0] - points[j][0]) * (points[i][1] - points[j][1])\n            if s > 0:\n                up += 1\n            elif s < 0:\n                down += 1\n    if up > 2 * down:\n        word = \"positive\"\n    elif down > 2 * up:\n        word = \"negative\"\n    else:\n        word = \"no clear pattern\"\n    return up, down, word\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nmarks = [float(r[4]) for r in rows]\nfor k, habit in enumerate([\"study\", \"phone\", \"sleep\"], start=1):\n    xs = [float(r[k]) for r in rows]\n    up, down, word = pattern(list(zip(xs, marks)))\n    print(f\"{habit}: up {up}, down {down}, {word}\")\nprint(\"Clearest: study\")\n"
+   },
+   "mistake": {
+    "text": "Picking the habit with the most up pairs as the clearest.",
+    "why": "A habit whose pairs nearly all go down shows just as clear a pattern, only negative. Compare abs(up - down) relative to all the pairs that moved."
+   }
+  },
+  {
+   "id": "st-2-3-q11",
+   "display": "Assignment 2.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Study hours and marks report",
+   "prompt": "This joins 1.1, 1.3, 1.4 and 2.3. Line 1 is n (at least 3). Each of the next n lines is a name, weekly study hours and marks.\nPrint Mean hours: and Median marks: with exactly 2 decimals. Using statistics.quantiles(marks, n=4, method=\"inclusive\") and the fences Q1 - 1.5 x IQR and Q3 + 1.5 x IQR, print Outliers: and the names of students whose marks are outside, in input order, or Outliers: none. Draw the plot with hours across and marks up, W = 20, H = 6: col = round((x - xlo) / (xhi - xlo) * (W - 1)) and row = round((y - ylo) / (yhi - ylo) * (H - 1)) with Python's round(), where xlo, xhi, ylo, yhi are the smallest and biggest x and y (x values not all equal, y values not all equal). Print H lines, from row H - 1 (the top) down to row 0, each W characters. A cell shows . with no point, * with one point, and the count (2 to 9; 9 for more) when points share it. Then two points make an up pair if (x1 - x2) x (y1 - y2) > 0 and a down pair if it is < 0 (0 is neither). Over all pairs of points: positive if up > 2 x down, negative if down > 2 x up, else no clear pattern. Print Pattern: and the word, then Without outliers: and the word for the students who are not outliers.",
+   "tests": [
+    {
+     "in": "6\nAsha 10 72\nRavi 4 55\nPriya 8 68\nKiran 14 80\nDivya 6 60\nSuresh 12 76",
+     "out": "Mean hours: 9.00\nMedian marks: 70.00\nOutliers: none\n...................*\n...............*....\n........*..*........\n....................\n....*...............\n*...................\nPattern: positive\nWithout outliers: positive"
+    },
+    {
+     "in": "8\nAnil 2 60\nMeena 4 62\nRaju 6 61\nLatha 8 63\nGopi 10 64\nSita 12 62\nVamsi 14 65\nRekha 1 98",
+     "out": "Mean hours: 7.12\nMedian marks: 62.50\nOutliers: Rekha\n*...................\n....................\n....................\n....................\n.............*.....*\n.*..*..*..*.....*...\nPattern: no clear pattern\nWithout outliers: positive"
+    },
+    {
+     "in": "5\nA 1 40\nB 2 50\nC 3 60\nD 4 70\nE 5 80",
+     "out": "Mean hours: 3.00\nMedian marks: 60.00\nOutliers: none\n...................*\n..............*.....\n....................\n..........*.........\n.....*..............\n*...................\nPattern: positive\nWithout outliers: positive"
+    },
+    {
+     "in": "7\nHari 3 70\nUma 5 66\nTeja 7 60\nRani 9 58\nBala 11 50\nJaya 13 45\nMohan 15 5",
+     "out": "Mean hours: 9.00\nMedian marks: 58.00\nOutliers: Mohan\n*..*................\n......*...*.........\n.............*..*...\n....................\n....................\n...................*\nPattern: negative\nWithout outliers: negative"
+    },
+    {
+     "in": "4\nP 5 60\nQ 5 60\nR 10 70\nS 10 70",
+     "out": "Mean hours: 7.50\nMedian marks: 65.00\nOutliers: none\n...................2\n....................\n....................\n....................\n....................\n2...................\nPattern: positive\nWithout outliers: positive"
+    },
+    {
+     "in": "9\nN1 2 50\nN2 3 53\nN3 4 51\nN4 5 55\nN5 6 54\nN6 7 57\nN7 8 56\nN8 9 59\nN9 1 99",
+     "out": "Mean hours: 5.00\nMedian marks: 55.00\nOutliers: N9\n*...................\n....................\n....................\n....................\n..........*...*..*.*\n..*..*.*....*.......\nPattern: positive\nWithout outliers: positive"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No outliers. More hours go with more marks in every pair: positive both ways."
+    },
+    {
+     "test": 1,
+     "why": "Rekha studied 1 hour and scored 98: an outlier at the top left. With her, the pairs are mixed (no clear pattern); without her, the rest rise together: positive."
+    },
+    {
+     "test": 2,
+     "why": "Five students on a straight rising line: 10 up pairs, 0 down, positive."
+    }
+   ],
+   "hints": {
+    "idea": "One unusual student can hide a pattern. Check for outliers, then look at the pattern with and without them.",
+    "approach": "Reuse the quartile fences of 1.4 on the marks, the grid() of the scaled plot and the pattern() pair count.",
+    "outline": "mean hours, median marks; fences on marks; out = indexes outside; grid(pts, 20, 6); pattern(all); pattern(all but out)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the students into names, hours and marks.",
+     "Print Mean hours and Median marks with :.2f.",
+     "Find q1, q3 and the fences on marks; out = indexes outside; print their names or none.",
+     "Draw the 20 by 6 grid with counts and print it.",
+     "Print Pattern: for all points and Without outliers: for the rest."
+    ],
+    "why": "A single strange point can turn a clear pattern into no pattern, or the reverse. Analysts always plot first, check the outliers, and say which points a conclusion depends on. Time is a sort plus n x n / 2 pairs; memory is the lists and grid."
+   },
+   "solution": {
+    "python": "import statistics\n\ndef grid(points, W, H):\n    xs = [p[0] for p in points]\n    ys = [p[1] for p in points]\n    xlo, xhi, ylo, yhi = min(xs), max(xs), min(ys), max(ys)\n    cells = {}\n    for x, y in points:\n        c = round((x - xlo) / (xhi - xlo) * (W - 1))\n        r = round((y - ylo) / (yhi - ylo) * (H - 1))\n        cells[(r, c)] = cells.get((r, c), 0) + 1\n    rows = []\n    for r in range(H - 1, -1, -1):\n        line = \"\"\n        for c in range(W):\n            n = cells.get((r, c), 0)\n            line += \".\" if n == 0 else \"*\" if n == 1 else str(min(n, 9))\n        rows.append(line)\n    return rows\n\ndef pattern(points):\n    up = down = 0\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            s = (points[i][0] - points[j][0]) * (points[i][1] - points[j][1])\n            if s > 0:\n                up += 1\n            elif s < 0:\n                down += 1\n    if up > 2 * down:\n        word = \"positive\"\n    elif down > 2 * up:\n        word = \"negative\"\n    else:\n        word = \"no clear pattern\"\n    return up, down, word\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nnames = [r[0] for r in rows]\nhours = [float(r[1]) for r in rows]\nmarks = [float(r[2]) for r in rows]\nprint(f\"Mean hours: {statistics.mean(hours):.2f}\")\nprint(f\"Median marks: {statistics.median(marks):.2f}\")\nq1, _, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nout = [k for k in range(n) if marks[k] < low or marks[k] > high]\nprint(\"Outliers:\", \" \".join(names[k] for k in out) if out else \"none\")\npts = list(zip(hours, marks))\nfor line in grid(pts, 20, 6):\n    print(line)\nprint(\"Pattern:\", pattern(pts)[2])\nprint(\"Without outliers:\", pattern([pts[k] for k in range(n) if k not in out])[2])\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nn = int(input())\nrows = [input().split() for _ in range(n)]\nhours = [float(r[1]) for r in rows]\nmarks = [float(r[2]) for r in rows]\nprint(f\"Mean hours: {statistics.mean(hours):.2f}\")\nprint(f\"Median marks: {statistics.median(marks):.2f}\")\n# the outliers, the plot and the two patterns\n"
+   },
+   "mistake": {
+    "text": "Deleting the outlier and reporting only the cleaner pattern.",
+    "why": "Rekha is real data. Report both results and say why they differ; never hide a point because it spoils the story."
+   }
+  }
+ ]
+}

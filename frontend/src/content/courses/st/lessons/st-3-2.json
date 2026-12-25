@@ -1,0 +1,378 @@
+{
+ "id": "st-3-2",
+ "course": "st",
+ "chapter": 3,
+ "n": 2,
+ "title": "Conditional probability",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a two-way table, works out P(A | B) by dividing by the right group, tells P(A | B) from P(B | A) and P(A and B), and checks whether two events are independent.",
+ "words": [
+  {
+   "te": "రెండు వైపుల పట్టిక",
+   "en": "two-way table",
+   "meaning": "A table that counts data by two categories at once, like stay in the rows and result in the columns."
+  },
+  {
+   "te": "షరతులతో కూడిన సంభావ్యత",
+   "en": "conditional probability",
+   "meaning": "P(A | B): the chance of A when we already know B happened; count(A and B) / count(B)."
+  },
+  {
+   "te": "రెండూ జరిగే సంభావ్యత",
+   "en": "joint probability",
+   "meaning": "P(A and B): the chance that both happen, out of everything; count(A and B) / total."
+  },
+  {
+   "te": "స్వతంత్ర సంఘటనలు",
+   "en": "independent events",
+   "meaning": "Events where knowing one does not change the chance of the other: P(A | B) = P(A)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One list, two questions",
+   "text": "Each student has two facts: stay (hostel or day) and result (pass or fail). Counting both at once gives a two-way table: one row per stay, one column per result. Every cell counts the students with that pair.",
+   "program": true,
+   "prompt": [
+    "students = [(\"hostel\", \"pass\"), (\"day\", \"fail\"), (\"hostel\", \"pass\"), (\"day\", \"pass\"),",
+    "            (\"hostel\", \"fail\"), (\"day\", \"fail\"), (\"hostel\", \"pass\"), (\"day\", \"pass\")]",
+    "table = {}",
+    "for stay, result in students:",
+    "    table[(stay, result)] = table.get((stay, result), 0) + 1",
+    "for stay in [\"hostel\", \"day\"]:",
+    "    print(stay, \"pass:\", table[(stay, \"pass\")], \"fail:\", table[(stay, \"fail\")])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "hostel pass: 3 fail: 1",
+    "day pass: 2 fail: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "students = [(\"hostel\", \"pass\"), (\"day\", \"fail\"), (\"hostel\", \"pass\"), (\"day\", \"pass\"),",
+        "            (\"hostel\", \"fail\"), (\"day\", \"fail\"), (\"hostel\", \"pass\"), (\"day\", \"pass\")]",
+        "table = {}",
+        "for stay, result in students:",
+        "    table[(stay, result)] = table.get((stay, result), 0) + 1",
+        "for stay in [\"hostel\", \"day\"]:",
+        "    print(stay, \"pass:\", table[(stay, \"pass\")], \"fail:\", table[(stay, \"fail\")])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hostel pass: 3 fail: 1",
+        "day pass: 2 fail: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Given hostel: a smaller world",
+   "text": "P(pass | hostel) reads 'the probability of pass, given hostel'. We already know the student is a hosteller, so only hostellers count: the total is the hostel row. 3 of the 4 hostellers passed.",
+   "program": true,
+   "prompt": [
+    "hostel = 4",
+    "hostel_and_pass = 3",
+    "total = 8",
+    "print(\"P(pass | hostel):\", hostel_and_pass / hostel)",
+    "print(\"P(hostel and pass):\", hostel_and_pass / total)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "P(pass | hostel): 0.75",
+    "P(hostel and pass): 0.375"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "hostel = 4",
+        "hostel_and_pass = 3",
+        "total = 8",
+        "print(\"P(pass | hostel):\", hostel_and_pass / hostel)",
+        "print(\"P(hostel and pass):\", hostel_and_pass / total)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P(pass | hostel): 0.75",
+        "P(hostel and pass): 0.375"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Flip the condition",
+   "text": "Of 20 placed students, 15 are from CSE. CSE has 60 students in all. Read the code and guess which number is bigger: the chance a placed student is CSE, or the chance a CSE student is placed.",
+   "program": true,
+   "prompt": [
+    "placed = 20",
+    "cse = 60",
+    "cse_and_placed = 15",
+    "print(\"P(CSE | placed):\", cse_and_placed / placed)",
+    "print(\"P(placed | CSE):\", cse_and_placed / cse)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "P(CSE | placed): 0.75",
+    "P(placed | CSE): 0.25"
+   ],
+   "guess": {
+    "question": "Which is bigger, P(CSE | placed) or P(placed | CSE)?",
+    "options": [
+     "They are equal",
+     "P(placed | CSE)",
+     "P(CSE | placed)"
+    ],
+    "answer": 2,
+    "explain": "Same top (15), different bottoms: 15 / 20 = 0.75 but 15 / 60 = 0.25. Most placed students are CSE, yet most CSE students were not placed."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "placed = 20",
+        "cse = 60",
+        "cse_and_placed = 15",
+        "print(\"P(CSE | placed):\", cse_and_placed / placed)",
+        "print(\"P(placed | CSE):\", cse_and_placed / cse)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "placed = 20",
+        "cse = 60",
+        "cse_and_placed = 15",
+        "print(\"P(CSE | placed):\", cse_and_placed / placed)",
+        "print(\"P(placed | CSE):\", cse_and_placed / cse)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P(CSE | placed): 0.75",
+        "P(placed | CSE): 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "When the condition changes nothing",
+   "text": "Two events are independent when knowing one does not change the other: P(A | B) = P(A). Here 3/4 of all students passed and 3/4 of the hostellers passed, so stay and result are independent. Fractions compare exactly.",
+   "program": true,
+   "prompt": [
+    "from fractions import Fraction",
+    "",
+    "p_pass = Fraction(90, 120)",
+    "p_pass_given_hostel = Fraction(30, 40)",
+    "print(p_pass, p_pass_given_hostel)",
+    "print(\"Independent:\", p_pass == p_pass_given_hostel)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "3/4 3/4",
+    "Independent: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from fractions import Fraction",
+        "",
+        "p_pass = Fraction(90, 120)",
+        "p_pass_given_hostel = Fraction(30, 40)",
+        "print(p_pass, p_pass_given_hostel)",
+        "print(\"Independent:\", p_pass == p_pass_given_hostel)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "3/4 3/4",
+        "Independent: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the wrong total",
+   "text": "Kiran wants P(late | rain). He counts the rainy late days, 2, and divides by all 10 days. That is P(rain and late). Given rain, the total is the rainy days only, which is 4.",
+   "program": true,
+   "prompt": [
+    "days = 10",
+    "rainy = 4",
+    "rainy_and_late = 2",
+    "print(\"Wrong:\", rainy_and_late / days)",
+    "print(\"Right:\", rainy_and_late / rainy)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Wrong: 0.2",
+    "Right: 0.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "days = 10",
+        "rainy = 4",
+        "rainy_and_late = 2",
+        "print(\"Wrong:\", rainy_and_late / days)",
+        "print(\"Right:\", rainy_and_late / rainy)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Wrong: 0.2",
+        "Right: 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Conditional probability",
+   "text": "P(A | B) = count(A and B) / count(B), or P(A and B) / P(B). Read it from a two-way table: pick the row for B and divide the cell by the row total. P(A | B) and P(B | A) are different numbers. A and B are independent when P(A | B) = P(A).",
+   "program": true,
+   "prompt": [
+    "from fractions import Fraction",
+    "",
+    "p_b = Fraction(40, 100)",
+    "p_a_and_b = Fraction(30, 100)",
+    "p_a_given_b = p_a_and_b / p_b",
+    "print(\"P(A | B):\", p_a_given_b)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "P(A | B): 3/4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from fractions import Fraction",
+        "",
+        "p_b = Fraction(40, 100)",
+        "p_a_and_b = Fraction(30, 100)",
+        "p_a_given_b = p_a_and_b / p_b",
+        "print(\"P(A | B):\", p_a_given_b)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P(A | B): 3/4"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "P(A | B) = count(A and B) / count(B): only the B group is the total.",
+  "P(A and B) divides by everyone; P(A | B) divides by the B group. They are different.",
+  "P(A | B) and P(B | A) share the top but have different bottoms, so they usually differ.",
+  "Independent: P(A | B) = P(A). Compare with Fraction for an exact test.",
+  "A two-way table holds all the counts: pick a row, divide each cell by the row total."
+ ],
+ "recap": [
+  "'Given B' shrinks the world to the B group; divide by its size.",
+  "Do not flip the condition: placed-given-CSE is not CSE-given-placed.",
+  "If the condition changes nothing, the two events are independent."
+ ]
+}
