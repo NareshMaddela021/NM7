@@ -51,6 +51,7 @@ COURSE_NAMES = {
     "pm": "AI product management",
     "da": "Data analysis",
     "st": "Statistics",
+    "pb": "Power BI",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",

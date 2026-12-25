@@ -357,6 +357,7 @@ COURSE_TITLES = {
     "pm": "AI product management, step by step",
     "da": "Data analysis with Python, step by step",
     "st": "Statistics, step by step",
+    "pb": "Power BI, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",

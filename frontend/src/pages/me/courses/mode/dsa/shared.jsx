@@ -30,3 +30,17 @@ export function LangSwitch({ langs, value, onChange, label = 'Code language' }) 
 export function Soon({ children }) {
   return <div className="cm-card cm-reading" role="status" data-testid="cm-soon">{children}</div>;
 }
+
+/** Files a student downloads to try the lesson on their own computer (a kit's downloads: the Power BI course's sample
+ *  dataset, served from public/), as plain links. Nothing when the course has none. */
+export function Downloads({ files, title = 'Try it in Power BI Desktop: download the sample dataset', testid = 'cm-downloads' }) {
+  if (!files?.length) return null;
+  return (
+    <div className="cm-callout" data-testid={testid}>
+      <b>{title}</b>
+      <ul className="cm-read-list">
+        {files.map((f) => <li key={f.href}><a href={f.href} download>{f.label}</a></li>)}
+      </ul>
+    </div>
+  );
+}

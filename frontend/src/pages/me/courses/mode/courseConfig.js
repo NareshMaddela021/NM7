@@ -2,7 +2,7 @@
 // (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
 // JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same), GenAI engineering
 // (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same), AI product management (/me/courses/pm, the
-// same) and Data analysis (/me/courses/da, the same). What differs is here, never copied into the screens:
+// same), Data analysis (/me/courses/da, the same), Statistics (/me/courses/st) and Power BI (/me/courses/pb). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -80,6 +80,12 @@ const loadSt = () => {
   if (!stOrder) stOrder = import('../../../../lib/stcourse/load').then((m) => m.ST_LOAD.loadOrder()).then(dsaOrderOf, () => { stOrder = null; return null; });
   return stOrder;
 };
+// the Power BI course's order the same way (content/pbcourse/order.json)
+let pbOrder = null;
+const loadPb = () => {
+  if (!pbOrder) pbOrder = import('../../../../lib/pbcourse/load').then((m) => m.PB_LOAD.loadOrder()).then(dsaOrderOf, () => { pbOrder = null; return null; });
+  return pbOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -142,7 +148,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-stcourse-side', narrowKey: 'nm7-stcourse-side-narrow', rowsKey: 'nm7-stcourse-rows', loadOrder: loadSt,
     noGrand: true,
   },
+  // the Power BI course: built like AI product management (no quick check, no Chapter 0, no grand
+  // assignments, nothing runs here); its Practise is practice tasks (a DAX measure or a short written design answer)
+  pb: {
+    id: 'pb', base: '/me/courses/pb', brand: 'Power BI, step by step', topics: false, startLabel: 'Start here · What Power BI is',
+    sideKey: 'nm7-pbcourse-side', narrowKey: 'nm7-pbcourse-side-narrow', rowsKey: 'nm7-pbcourse-rows', loadOrder: loadPb,
+    noGrand: true, practiseName: 'Practice tasks',
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

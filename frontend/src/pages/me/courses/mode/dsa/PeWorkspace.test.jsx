@@ -54,3 +54,19 @@ describe('a written task (the AI product management course: "answerKind": "writt
     expect(wordCount('')).toBe(0);
   });
 });
+
+describe('a DAX measure (the Power BI course: "answerKind": "dax")', () => {
+  const D = { ...Q, answerKind: 'dax' };
+  it('reads "your measure" and "the model measure" in place of the prompt', async () => {
+    expect(wordingOf(D).Noun).toBe('DAX');
+    expect(wordingOf(D).file).toBe('measure.dax');
+    const r = await scoreNow(D, 'Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = "Hyderabad")');
+    const el = draw(<PromptResult res={{ status: 'ok', ...r }} q={D} />);
+    expect(el.querySelector('[data-testid="pe-tokens"]').textContent).toContain(`your measure is ${r.tokens} tokens; the model measure is ${D.refTokens}`);
+    expect(el.textContent).not.toMatch(/prompt/i);
+  });
+  it('an empty box asks for a measure', () => {
+    const el = draw(<PromptResult res={{ status: 'empty' }} q={D} />);
+    expect(el.querySelector('[data-testid="pe-res-blank"]').textContent).toBe('Write your measure first. The box is empty.');
+  });
+});
