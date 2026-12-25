@@ -82,7 +82,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('Courses page', () => {
-  it('shows SQL, DSA, Python, JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis and Statistics with Start on lesson 1', async () => {
+  it('shows SQL, DSA, Python, JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis, Statistics and Power BI with Start on lesson 1', async () => {
     await show('/me/courses');
     expect(q('cx-card-sql').textContent).toContain('SQL');
     expect(q('cx-continue').getAttribute('href')).toBe('/me/courses/sql/sql-1-1');
@@ -99,6 +99,7 @@ describe('Courses page', () => {
     expect(q('cx-card-pm').textContent).toContain('AI product management, step by step'); // and AI product management
     expect(q('cx-card-da').textContent).toContain('Data analysis with Python, step by step'); // and Data analysis
     expect(q('cx-card-st').textContent).toContain('Statistics, step by step'); // and Statistics
+    expect(q('cx-card-pb').textContent).toContain('Power BI, step by step'); // and Power BI
   });
   it('Continue points at the first lesson not done', async () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };

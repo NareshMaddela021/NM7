@@ -3,7 +3,8 @@
 // the course workspace (DsaWorkspace.jsx); the Assignment is one more problem in the same workspace. A problem's
 // address is its number (?part=practise&q=1.1.3, the assignment's 1.1.a), as on SQL. The server records each pass
 // (POST /api/me/dsacourse/questions/<id>/result) and completes Coding practice once all 10 are passed, the Assignment
-// once it is passed; the list shows what is solved (on the account, and in this browser).
+// once it is passed; the list shows what is solved (on the account, and in this browser). A course with files to
+// download (kit.downloads: the Power BI course's sample dataset) links them above the list and on the assignment card.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { IcArrowRight } from '../../../../../components/icons';
@@ -12,16 +13,17 @@ import { kitOf } from '../../../../../lib/dsacourse/kits';
 import { questionNav, questionOf, questionPath, questionSlug } from '../items';
 import { rememberQuestions } from '../progress';
 import { storeOf } from '../localStore';
-import { Soon, chapterLangs, useItemLang } from './shared';
+import { Downloads, Soon, chapterLangs, useItemLang } from './shared';
 
 const DsaWorkspace = lazy(lazyRetry(() => import('./DsaWorkspace')));
 const PyExercise = lazy(lazyRetry(() => import('./PyExercise'))); // PLAN PY: Chapter 0's picture exercises
 const PeWorkspace = lazy(lazyRetry(() => import('./PeWorkspace'))); // the Prompt engineering course's prompt challenges
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
-function List({ item, list, solved }) {
+function List({ item, list, solved, downloads }) {
   return (
     <div className="cm-coding" data-testid="cm-coding-list">
+      <Downloads files={downloads} />
       <div className="cm-table-wrap">
         <table className="cm-qt">
           <thead><tr><th scope="col">Problem</th><th scope="col">Difficulty</th><th scope="col">Status</th><td className="cm-qt-go" aria-hidden="true" /></tr></thead>
@@ -99,6 +101,7 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
         <div className="cm-card cm-read" data-testid="cm-asg-card">
           <h1>{item.title}</h1>
           <p className="cm-task">{assignment.prompt}</p>
+          <Downloads files={kit.downloads} />
           <Link className="cm-btn cm-btn-p" to={questionPath(item, assignment)} data-testid="cm-asg-open">Open the assignment<IcArrowRight size={15} /></Link>
         </div>
       );
@@ -108,5 +111,5 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
   if (!practice.length) return <Soon>The coding problems for this lesson are coming soon. You can carry on with Next unit.</Soon>;
   const x = questionOf(practice, q);
   if (x) return byNumber(x) || open(x, practice);
-  return <List item={item} list={practice} solved={solved} />;
+  return <List item={item} list={practice} solved={solved} downloads={kit.downloads} />;
 }

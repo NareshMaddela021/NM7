@@ -3,10 +3,10 @@
 //   brand          the course's name (titles, the cheat sheet PDF)
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
 //                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js,
-//                  lib/stcourse/load.js)
+//                  lib/stcourse/load.js, lib/pbcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
 //                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse,
-//                  /api/me/stcourse)
+//                  /api/me/stcourse, /api/me/pbcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
 //                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
 //                  AI product management, Data analysis)
@@ -16,7 +16,9 @@
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges; AI product
 //                  management: Practice tasks)
 //   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>',
-//                  'ag:<id>', 'pm:<id>', 'da:<id>')
+//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>')
+//   downloads      files a student downloads to try the lesson on their own computer ([{ href, label }]; the Power BI
+//                  course's sample dataset), shown above a lesson's Practise list and on its assignment card
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
 import { loadMine, loadStart, sendCheck, sendGrand, sendResult } from './api';
 import { apiOf } from './apiOf';
@@ -28,6 +30,8 @@ import { AG_LOAD } from '../agcourse/load';
 import { PM_LOAD } from '../pmcourse/load';
 import { DA_LOAD } from '../dacourse/load';
 import { ST_LOAD } from '../stcourse/load';
+import { PB_LOAD } from '../pbcourse/load';
+import { PB_DOWNLOADS } from '../pbcourse/downloads';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
@@ -37,6 +41,7 @@ const AG_API = apiOf('agcourse');
 const PM_API = apiOf('pmcourse');
 const DA_API = apiOf('dacourse');
 const ST_API = apiOf('stcourse');
+const PB_API = apiOf('pbcourse');
 
 export const KITS = {
   dsa: {
@@ -100,6 +105,16 @@ export const KITS = {
     id: 'st', brand: 'Statistics, step by step', kind: 'st', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
     load: ST_LOAD,
     api: ST_API,
+  },
+  // the Power BI course: built like the AI product management course (no quick check, no Chapter 0, nothing runs: Power
+  // BI is a desktop app); every practice item is a DAX measure or a short written design answer, scored by its
+  // checklist (PeWorkspace). downloads: the course's sample dataset (public/downloads/pb/), linked above the Practise list.
+  pb: {
+    id: 'pb', brand: 'Power BI, step by step', kind: 'pb', quickCheckId: null, skipChapter: null, pythonOnly: false, onlyLang: null,
+    listName: 'Practice tasks',
+    downloads: PB_DOWNLOADS,
+    load: PB_LOAD,
+    api: PB_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

@@ -2,6 +2,8 @@
 // (practice questions and the assignment). Test code only: cheatSheetLeak.test.js runs it over every course that has
 // both cheat sheets (content/courses/<course>/extras/<lesson>.json, cheatSheet) and coding questions (DSA:
 // content/dsacourse/lessons/<lesson>.json, SQL: content/sqlcourse/questions/<lesson>.json).
+// A course whose tasks are scored by a checklist and never run (the Power BI course: content/pbcourse/lessons/) has
+// checklistLeaks: no cheat sheet example, as it is, may pass a task of its lesson.
 //
 // Code (DSA), language by language (the cheat sheet's code is Python, its langs the others):
 //   - lines are compared after a light clean-up: comments, spaces, underscores, case and a last ; are dropped, so
@@ -156,6 +158,20 @@ export function sqlLeaks(sheet, questions) {
     });
     if (found.every(Boolean) && todo.join('').replace(/\s/g, '').length >= MIN_SQL) {
       out.push({ question: q.display, title: q.title, kind: q.kind, line: [...new Set(found.map((f) => f.code))].join(' + '), why: found.map((f) => f.why).join('; ') });
+    }
+  }
+  return out;
+}
+
+/** Checklist leaks of one lesson (a course whose tasks are scored by a checklist, not run: the Power BI course's DAX
+ *  measures and written answers, lib/promptChallenges/scoring.js): [{ question, title, kind, line, why }]. A task leaks
+ *  when one cheat sheet example, as it is, would pass it (score PASS or more with the model answer's token count). */
+export function checklistLeaks(sheet, questions, score) {
+  const out = [];
+  for (const q of questions || []) {
+    for (const x of sheet?.syntax || []) {
+      const s = score(q, x.code, q.refTokens);
+      if (s.score >= 90) out.push({ question: q.display, title: q.title, kind: q.kind, line: x.code, why: `scores ${s.score}` });
     }
   }
   return out;
