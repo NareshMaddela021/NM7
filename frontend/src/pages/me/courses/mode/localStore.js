@@ -70,8 +70,10 @@ export const PE_STORE = createLocalStore('nm7-pecourse-v1'); // the Prompt engin
 export const GE_STORE = createLocalStore('nm7-gecourse-v1'); // the GenAI engineering course
 export const AG_STORE = createLocalStore('nm7-agcourse-v1'); // the Agentic AI course
 export const PM_STORE = createLocalStore('nm7-pmcourse-v1'); // the AI product management course
+export const DA_STORE = createLocalStore('nm7-dacourse-v1'); // the Data analysis course
+export const ST_STORE = createLocalStore('nm7-stcourse-v1'); // the Statistics course
 export const PB_STORE = createLocalStore('nm7-pbcourse-v1'); // the Power BI course
-const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE, ge: GE_STORE, ag: AG_STORE, pm: PM_STORE, pb: PB_STORE };
+const STORES = { dsa: DSA_STORE, py: PY_STORE, js: JS_STORE, pe: PE_STORE, ge: GE_STORE, ag: AG_STORE, pm: PM_STORE, da: DA_STORE, st: ST_STORE, pb: PB_STORE };
 export const storeOf = (courseId) => STORES[courseId] || SQL;
 
 /** The whole store ({ start, intro, quiz, q }), re-rendering on change. */

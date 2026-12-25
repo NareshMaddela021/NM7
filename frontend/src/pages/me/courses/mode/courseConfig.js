@@ -1,8 +1,8 @@
 // PLAN DSA-BEGINNER: the course mode serves the courses with the same layout, rules and progress: SQL
 // (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
 // JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same), GenAI engineering
-// (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same) AI product management (/me/courses/pm, the
-// same) and Power BI (/me/courses/pb, the same). What differs is here, never copied into the screens:
+// (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same), AI product management (/me/courses/pm, the
+// same), Data analysis (/me/courses/da, the same), Statistics (/me/courses/st) and Power BI (/me/courses/pb). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -67,6 +67,19 @@ const loadPm = () => {
   if (!pmOrder) pmOrder = import('../../../../lib/pmcourse/load').then((m) => m.PM_LOAD.loadOrder()).then(dsaOrderOf, () => { pmOrder = null; return null; });
   return pmOrder;
 };
+// the Data analysis course's order the same way (content/dacourse/order.json)
+let daOrder = null;
+const loadDa = () => {
+  if (!daOrder) daOrder = import('../../../../lib/dacourse/load').then((m) => m.DA_LOAD.loadOrder()).then(dsaOrderOf, () => { daOrder = null; return null; });
+  return daOrder;
+};
+
+// the Statistics course's order the same way (content/stcourse/order.json)
+let stOrder = null;
+const loadSt = () => {
+  if (!stOrder) stOrder = import('../../../../lib/stcourse/load').then((m) => m.ST_LOAD.loadOrder()).then(dsaOrderOf, () => { stOrder = null; return null; });
+  return stOrder;
+};
 // the Power BI course's order the same way (content/pbcourse/order.json)
 let pbOrder = null;
 const loadPb = () => {
@@ -123,7 +136,19 @@ export const COURSE_MODES = {
     sideKey: 'nm7-pmcourse-side', narrowKey: 'nm7-pmcourse-side-narrow', rowsKey: 'nm7-pmcourse-rows', loadOrder: loadPm,
     noGrand: true, practiseName: 'Practice tasks',
   },
-  // the Power BI course: built like the AI product management course (no Chapter 0, no quick check, no grand
+  // the Data analysis course: the same as GenAI engineering (Python practice, here with pandas and CSV files)
+  da: {
+    id: 'da', base: '/me/courses/da', brand: 'Data analysis with Python, step by step', topics: false, startLabel: 'Start here · What an analyst does with Python',
+    sideKey: 'nm7-dacourse-side', narrowKey: 'nm7-dacourse-side-narrow', rowsKey: 'nm7-dacourse-rows', loadOrder: loadDa,
+    noGrand: true,
+  },
+  // the Statistics course: the same as GenAI engineering (plain Python practice, no quick check, no grand assignments)
+  st: {
+    id: 'st', base: '/me/courses/st', brand: 'Statistics, step by step', topics: false, startLabel: 'Start here · Why analysts need statistics',
+    sideKey: 'nm7-stcourse-side', narrowKey: 'nm7-stcourse-side-narrow', rowsKey: 'nm7-stcourse-rows', loadOrder: loadSt,
+    noGrand: true,
+  },
+  // the Power BI course: built like AI product management (no quick check, no Chapter 0, no grand
   // assignments, nothing runs here); its Practise is practice tasks (a DAX measure or a short written design answer)
   pb: {
     id: 'pb', base: '/me/courses/pb', brand: 'Power BI, step by step', topics: false, startLabel: 'Start here · What Power BI is',
@@ -132,5 +157,5 @@ export const COURSE_MODES = {
   },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|pb)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

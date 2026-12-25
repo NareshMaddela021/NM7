@@ -1,0 +1,509 @@
+{
+ "id": "ag-8-2",
+ "course": "ag",
+ "chapter": 8,
+ "n": 2,
+ "title": "Testing agents",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student tests agents: test cases with scripted replies, checks of the answer, the tools and the args, replays of recordings, crash-safe runners and pass rates.",
+ "words": [
+  {
+   "te": "పరీక్ష కేసు",
+   "en": "test case",
+   "meaning": "A goal, the scripted replies and what a good run looks like."
+  },
+  {
+   "te": "ముందే రాసిన LLM",
+   "en": "scripted LLM",
+   "meaning": "A fake LLM for tests that gives fixed replies in order, so every run is the same."
+  },
+  {
+   "te": "ఏజెంట్ నడిచిన దారి",
+   "en": "trajectory",
+   "meaning": "The steps an agent took: the tools it called, in order, with their args."
+  },
+  {
+   "te": "మళ్లీ నడపడం",
+   "en": "replay",
+   "meaning": "Running a saved run's replies again to see if the tools now give something different."
+  },
+  {
+   "te": "నెగ్గిన శాతం",
+   "en": "pass rate",
+   "meaning": "How many of many runs of a case passed, as a percent."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ten results you already know",
+   "text": "Before exam results go online, Priya's team checks ten students whose marks they already know. If those ten come out right, they trust the rest. To test an agent you need runs you already know too. A real LLM replies differently each time and costs money, so a test gives the agent a scripted LLM instead: ScriptedLLM answers with fixed replies, in order. agent.py's run_agent takes the LLM as an argument and gives back a trace of everything it did.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from fakellm import ScriptedLLM",
+    "from agent import run_agent",
+    "",
+    "llm = ScriptedLLM([",
+    "    {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}},",
+    "    {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}},",
+    "    {\"final\": \"Your first class is Maths. {obs}.\"},",
+    "])",
+    "trace = run_agent(\"When is the exam of my first Monday class?\", llm)",
+    "for step in trace[\"steps\"]:",
+    "    print(step[\"tool\"], json.dumps(step[\"args\"]), \"gave\", step[\"observation\"])",
+    "print(\"Answer:\", trace[\"answer\"])",
+    "print(\"LLM calls:\", llm.calls)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "get_timetable {\"day\": \"Monday\"} gave Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+    "exam_date {\"subject\": \"Maths\"} gave Maths exam: 10 March",
+    "Answer: Your first class is Maths. Maths exam: 10 March.",
+    "LLM calls: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "",
+        "llm = ScriptedLLM([",
+        "    {\"tool\": \"get_timetable\", \"args\": {\"day\": \"Monday\"}},",
+        "    {\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}},",
+        "    {\"final\": \"Your first class is Maths. {obs}.\"},",
+        "])",
+        "trace = run_agent(\"When is the exam of my first Monday class?\", llm)",
+        "for step in trace[\"steps\"]:",
+        "    print(step[\"tool\"], json.dumps(step[\"args\"]), \"gave\", step[\"observation\"])",
+        "print(\"Answer:\", trace[\"answer\"])",
+        "print(\"LLM calls:\", llm.calls)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "get_timetable {\"day\": \"Monday\"} gave Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab",
+        "exam_date {\"subject\": \"Maths\"} gave Maths exam: 10 March",
+        "Answer: Your first class is Maths. Maths exam: 10 March.",
+        "LLM calls: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A test case: goal, script and what good looks like",
+   "text": "A test case has three parts: the goal, the scripted replies, and what a good run looks like (expect). Run the agent with the script, then compare: does the answer have the words it must have? The {obs} in the script is filled with the tool's real result, so the test checks the agent's tools and data, not just the script.",
+   "program": true,
+   "prompt": [
+    "from fakellm import ScriptedLLM",
+    "from agent import run_agent",
+    "",
+    "case = {",
+    "    \"goal\": \"When is the Maths exam?\",",
+    "    \"replies\": [{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}, {\"final\": \"On {obs}.\"}],",
+    "    \"expect\": {\"answer_has\": [\"10 march\"], \"tools\": [\"exam_date\"]},",
+    "}",
+    "trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))",
+    "answer = trace[\"answer\"] or \"\"",
+    "missing = [w for w in case[\"expect\"][\"answer_has\"] if w not in answer.lower()]",
+    "print(\"Answer:\", answer)",
+    "print(\"FAIL: missing \" + \", \".join(missing) if missing else \"PASS\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "Answer: On Maths exam: 10 March.",
+    "PASS"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "",
+        "case = {",
+        "    \"goal\": \"When is the Maths exam?\",",
+        "    \"replies\": [{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}, {\"final\": \"On {obs}.\"}],",
+        "    \"expect\": {\"answer_has\": [\"10 march\"], \"tools\": [\"exam_date\"]},",
+        "}",
+        "trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))",
+        "answer = trace[\"answer\"] or \"\"",
+        "missing = [w for w in case[\"expect\"][\"answer_has\"] if w not in answer.lower()]",
+        "print(\"Answer:\", answer)",
+        "print(\"FAIL: missing \" + \", \".join(missing) if missing else \"PASS\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: On Maths exam: 10 March.",
+        "PASS"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Check the path, not only the answer",
+   "text": "Two cases, both with a good answer. But the hostel case searched the notices three times for a one-search question. Checking only the answer would pass it. Checking the trajectory, the list of tools it called, shows the agent wandered: slow, costly, and next time it may not find the answer at all.",
+   "program": true,
+   "prompt": [
+    "from fakellm import ScriptedLLM",
+    "from agent import run_agent",
+    "from cases import CASES",
+    "",
+    "for case in CASES:",
+    "    trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))",
+    "    answer_ok = all(w in (trace[\"answer\"] or \"\").lower() for w in case[\"expect\"][\"answer_has\"])",
+    "    tools = [step[\"tool\"] for step in trace[\"steps\"]]",
+    "    path_ok = tools == case[\"expect\"][\"tools\"]",
+    "    print(case[\"name\"], \"| answer:\", \"ok\" if answer_ok else \"wrong\", \"| path:\", \"ok\" if path_ok else \"wrong\")",
+    "    print(\"   tools:\", \", \".join(tools) or \"none\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "maths exam | answer: ok | path: ok",
+    "   tools: exam_date",
+    "hostel notice | answer: ok | path: wrong",
+    "   tools: search_notices, search_notices, search_notices"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "from cases import CASES",
+        "",
+        "for case in CASES:",
+        "    trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))",
+        "    answer_ok = all(w in (trace[\"answer\"] or \"\").lower() for w in case[\"expect\"][\"answer_has\"])",
+        "    tools = [step[\"tool\"] for step in trace[\"steps\"]]",
+        "    path_ok = tools == case[\"expect\"][\"tools\"]",
+        "    print(case[\"name\"], \"| answer:\", \"ok\" if answer_ok else \"wrong\", \"| path:\", \"ok\" if path_ok else \"wrong\")",
+        "    print(\"   tools:\", \", \".join(tools) or \"none\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "maths exam | answer: ok | path: ok",
+        "   tools: exam_date",
+        "hostel notice | answer: ok | path: wrong",
+        "   tools: search_notices, search_notices, search_notices"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Replay last month's run",
+   "text": "recording.py is a real run saved last month: the LLM's replies and what each tool said. Replaying it gives today's agent the same replies, so any difference comes from your code or data. Since then the hostel fee went up from Rs 60000 to Rs 65000. Guess what the replay prints for step 1.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from fakellm import ScriptedLLM",
+    "from agent import run_agent",
+    "from recording import GOAL, STEPS",
+    "",
+    "llm = ScriptedLLM([json.loads(step[\"reply\"]) for step in STEPS])",
+    "trace = run_agent(GOAL, llm)",
+    "old = [step[\"observation\"] for step in STEPS if step[\"observation\"] is not None]",
+    "new = [step[\"observation\"] for step in trace[\"steps\"]]",
+    "for k, (was, now) in enumerate(zip(old, new), start=1):",
+    "    print(f\"Step {k}:\", \"same\" if was == now else f\"changed: was {was}, now {now}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Step 1: changed: was BTech fee with hostel: Rs 145000, now BTech fee with hostel: Rs 150000",
+    "Step 2: same"
+   ],
+   "guess": {
+    "question": "The hostel fee changed after the recording. What does step 1, fee_calc, show?",
+    "options": [
+     "Step 1: same",
+     "Step 1: changed, with the old and new fee",
+     "The replay crashes"
+    ],
+    "answer": 1,
+    "explain": "The scripted replies are the same, so fee_calc is called the same way, but today it gives Rs 150000, not Rs 145000. A replay shows exactly what changed."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "from recording import GOAL, STEPS",
+        "",
+        "llm = ScriptedLLM([json.loads(step[\"reply\"]) for step in STEPS])",
+        "trace = run_agent(GOAL, llm)",
+        "old = [step[\"observation\"] for step in STEPS if step[\"observation\"] is not None]",
+        "new = [step[\"observation\"] for step in trace[\"steps\"]]",
+        "for k, (was, now) in enumerate(zip(old, new), start=1):",
+        "    print(f\"Step {k}:\", \"same\" if was == now else f\"changed: was {was}, now {now}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "from recording import GOAL, STEPS",
+        "",
+        "llm = ScriptedLLM([json.loads(step[\"reply\"]) for step in STEPS])",
+        "trace = run_agent(GOAL, llm)",
+        "old = [step[\"observation\"] for step in STEPS if step[\"observation\"] is not None]",
+        "new = [step[\"observation\"] for step in trace[\"steps\"]]",
+        "for k, (was, now) in enumerate(zip(old, new), start=1):",
+        "    print(f\"Step {k}:\", \"same\" if was == now else f\"changed: was {was}, now {now}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 1: changed: was BTech fee with hostel: Rs 145000, now BTech fee with hostel: Rs 150000",
+        "Step 2: same"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one script for every case",
+   "text": "Asha makes one ScriptedLLM before the loop. The first case uses up both replies. The second case asks the same LLM again, the script has nothing left, and the whole test run stops with an error. Every case needs its own new ScriptedLLM, made inside the loop.",
+   "program": true,
+   "prompt": [
+    "from fakellm import ScriptedLLM",
+    "from agent import run_agent",
+    "from cases import CASES",
+    "",
+    "llm = ScriptedLLM(CASES[0][\"replies\"])",
+    "for case in CASES:",
+    "    trace = run_agent(case[\"goal\"], llm)",
+    "    print(case[\"name\"], \"gave\", trace[\"answer\"])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "maths exam gave Here it is: Maths exam: 10 March.",
+    "Line 7: RuntimeError: the script has only 2 replies, but the agent asked for more"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "from cases import CASES",
+        "",
+        "llm = ScriptedLLM(CASES[0][\"replies\"])",
+        "for case in CASES:",
+        "    trace = run_agent(case[\"goal\"], llm)",
+        "    print(case[\"name\"], \"gave\", trace[\"answer\"])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "maths exam gave Here it is: Maths exam: 10 March.",
+        "Line 7: RuntimeError: the script has only 2 replies, but the agent asked for more"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Testing agents",
+   "text": "This is testing an agent. Each case runs with its own scripted LLM; the runner checks the answer and the path, and a crash is one failed case, not the end of the report. Here the Sunday case passes because the agent turns the tool error into an observation. Add argument checks, replays of recorded runs, and a pass rate over many real runs, and you know when an agent is ready to ship.",
+   "program": true,
+   "prompt": [
+    "from fakellm import ScriptedLLM",
+    "from agent import run_agent",
+    "from cases import CASES",
+    "",
+    "def problems_of(trace, expect):",
+    "    out = []",
+    "    answer = trace[\"answer\"]",
+    "    if answer is None:",
+    "        out.append(\"no answer\")",
+    "    elif any(w.lower() not in answer.lower() for w in expect[\"answer_has\"]):",
+    "        out.append(\"answer is missing a word\")",
+    "    tools = [step[\"tool\"] for step in trace[\"steps\"]]",
+    "    if tools != expect[\"tools\"]:",
+    "        out.append(\"tools were \" + (\", \".join(tools) or \"nothing\"))",
+    "    return out",
+    "",
+    "passed = 0",
+    "for case in CASES:",
+    "    try:",
+    "        trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))",
+    "        found = problems_of(trace, case[\"expect\"])",
+    "    except Exception as e:",
+    "        found = [f\"crashed ({type(e).__name__}: {e})\"]",
+    "    if found:",
+    "        print(f\"FAIL {case['name']}: \" + \"; \".join(found))",
+    "    else:",
+    "        print(f\"PASS {case['name']}\")",
+    "        passed += 1",
+    "print(f\"Passed {passed} of {len(CASES)}\")"
+   ],
+   "newLine": 19,
+   "answer": [
+    "PASS maths exam",
+    "FAIL hostel notice: tools were search_notices, search_notices, search_notices",
+    "PASS sunday",
+    "PASS first class exam",
+    "Passed 3 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from fakellm import ScriptedLLM",
+        "from agent import run_agent",
+        "from cases import CASES",
+        "",
+        "def problems_of(trace, expect):",
+        "    out = []",
+        "    answer = trace[\"answer\"]",
+        "    if answer is None:",
+        "        out.append(\"no answer\")",
+        "    elif any(w.lower() not in answer.lower() for w in expect[\"answer_has\"]):",
+        "        out.append(\"answer is missing a word\")",
+        "    tools = [step[\"tool\"] for step in trace[\"steps\"]]",
+        "    if tools != expect[\"tools\"]:",
+        "        out.append(\"tools were \" + (\", \".join(tools) or \"nothing\"))",
+        "    return out",
+        "",
+        "passed = 0",
+        "for case in CASES:",
+        "    try:",
+        "        trace = run_agent(case[\"goal\"], ScriptedLLM(case[\"replies\"]))",
+        "        found = problems_of(trace, case[\"expect\"])",
+        "    except Exception as e:",
+        "        found = [f\"crashed ({type(e).__name__}: {e})\"]",
+        "    if found:",
+        "        print(f\"FAIL {case['name']}: \" + \"; \".join(found))",
+        "    else:",
+        "        print(f\"PASS {case['name']}\")",
+        "        passed += 1",
+        "print(f\"Passed {passed} of {len(CASES)}\")"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PASS maths exam",
+        "FAIL hostel notice: tools were search_notices, search_notices, search_notices",
+        "PASS sunday",
+        "PASS first class exam",
+        "Passed 3 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Give the agent a scripted LLM in tests, so every run is the same, free and fast.",
+  "A test case is a goal, the replies, and what to expect: answer words, tools, args, a step limit.",
+  "Check the trajectory, not only the answer: the right answer by a wrong path still fails.",
+  "Replay recorded runs to catch changes in your tools and data.",
+  "With a real LLM, run each case many times and check its pass rate before you ship."
+ ],
+ "recap": [
+  "One new ScriptedLLM per case, and try around each case, so one failure never hides the rest.",
+  "Compare tool lists in order; compare only the args that matter.",
+  "Run the same suite on the old and the new agent: a case that passed before and fails now is a regression."
+ ]
+}

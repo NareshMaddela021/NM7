@@ -30,6 +30,10 @@ the file is out of date.
                                                                         into agcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course pm  (the AI product management course,
                                                                         content/pmcourse/ into pmcourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course da  (the Data analysis course, content/dacourse/
+                                                                        into dacourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course st  (the Statistics course, content/stcourse/
+                                                                        into stcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course pb  (the Power BI course, content/pbcourse/ into
                                                                         pbcourse_keys.json)
 
@@ -45,7 +49,8 @@ short written design answer, scored alike).
 
 The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
 per finished lesson), and every question is a Python program, so nothing extra is carried. The Agentic AI course
-is the same.
+is the same, and so is the Data analysis course (Python with pandas, reading CSV files), and the Statistics course
+(plain Python on lists of made-up college data).
 """
 
 import json
@@ -58,6 +63,8 @@ CONTENT = ROOT / "frontend" / "src" / "content"
 NAMES = {"dsa": "DSA", "py": "Python", "js": "JavaScript", "pe": "Prompt engineering", "ge": "GenAI engineering"}
 NAMES["ag"] = "Agentic AI"
 NAMES["pm"] = "AI product management"
+NAMES["da"] = "Data analysis"
+NAMES["st"] = "Statistics"
 NAMES["pb"] = "Power BI"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 

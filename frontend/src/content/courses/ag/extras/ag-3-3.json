@@ -1,0 +1,99 @@
+{
+ "lesson": "ag-3-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "run_python(code) gives back what the code printed; it raises ValueError when the code is blocked, too slow or fails.",
+   "LLM code is untrusted: no exec, no imports, no files, no network, no endless loops.",
+   "Two locks: your own check before running, and the sandbox's limits while running.",
+   "Send the whole error message back: the line and the error's name help the LLM fix it.",
+   "Stop after a few failures in a row, and test the code before you trust its answer."
+  ],
+  "syntax": [
+   {
+    "code": "try:\n    observation = run_python(\"print(sum(fee))\")\nexcept ValueError as e:\n    observation = f\"Error: {e}\"   # Error: line 1: NameError: ...",
+    "note": "A failed run is an observation, not a crash."
+   },
+   {
+    "code": "words = re.findall(r\"\\w+\", \"opener = 'gate'\")   # ['opener', 'gate']\n\"open\" in words      # False: whole words only\n\"open\" in \"opener = 'gate'\"   # True: plain text gives false alarms",
+    "note": "Check code by whole words, so opener is not mistaken for open."
+   },
+   {
+    "code": "fails = fails + 1 if observation.startswith(\"Error:\") else 0",
+    "note": "A count of failures in a row: any success resets it."
+   },
+   {
+    "code": "# A real sandbox, read only (not run here): a separate process, an empty folder, a time limit\nimport subprocess\nimport tempfile\n\nwith tempfile.TemporaryDirectory() as folder:\n    result = subprocess.run([\"python3\", \"-I\", \"-c\", code], cwd=folder,\n                            capture_output=True, text=True, timeout=5)\nobservation = result.stdout if result.returncode == 0 else \"Error: \" + result.stderr[-300:]",
+    "note": "Real coding agents run code in a separate process or container with a time limit, no network and no access to your files. The idea is the same as the practice sandbox."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Running the LLM's code with exec(code).",
+    "fix": "Run it only in a sandbox with limits, after your own check."
+   },
+   {
+    "mistake": "Sending back only Error: failed.",
+    "fix": "Send the whole message, like line 1: NameError: name 'fee' is not defined."
+   },
+   {
+    "mistake": "Trusting code because it ran without an error.",
+    "fix": "Test it with known inputs and outputs, especially on the limits like 75 and 50."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why is code written by an LLM called untrusted?",
+   "options": [
+    "It may be wrong, slow or harmful, and nobody has checked it",
+    "LLMs cannot write Python",
+    "It always has a virus",
+    "It is too short to be useful"
+   ],
+   "answer": 0,
+   "explain": "Even with no bad intent, LLM code can read files, loop forever or give wrong results. Check it and run it with limits."
+  },
+  {
+   "q": "The LLM's code fails with line 1: NameError: name 'fee' is not defined. What should the agent do?",
+   "options": [
+    "Stop the program",
+    "Send the error back as the observation so the LLM can fix it",
+    "Run the same code again",
+    "Remove the line and run the rest"
+   ],
+   "answer": 1,
+   "explain": "The message says exactly what is wrong. The LLM reads it and writes fees instead of fee."
+  },
+  {
+   "q": "Which of these should a sandbox for LLM code NOT allow?",
+   "options": [
+    "print and len",
+    "Reading the marks given as data",
+    "Opening files and importing modules",
+    "A for loop over the marks"
+   ],
+   "answer": 2,
+   "explain": "Files and modules reach outside the code's small job. Plain Python on the given data is all it needs."
+  },
+  {
+   "q": "The LLM writes a loop of a million rounds. What does a good sandbox do?",
+   "options": [
+    "Waits as long as it takes",
+    "Runs it on a faster computer",
+    "Stops it at its loop or time limit and gives back an error"
+   ],
+   "answer": 2,
+   "explain": "Limits make sure untrusted code always ends. The error goes back, and the LLM can write simpler code."
+  },
+  {
+   "q": "grade(mark) runs without an error. Why test it with marks like 75 and 50 before trusting it?",
+   "options": [
+    "Tests make the code run faster",
+    "Code can run fine and still be wrong, like > written for >= at the limits",
+    "The sandbox needs tests to run code"
+   ],
+   "answer": 1,
+   "explain": "Running shows the code works, not that it is right. Tests on the limits catch the common mistakes."
+  }
+ ]
+}

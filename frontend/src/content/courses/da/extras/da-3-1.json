@@ -1,0 +1,104 @@
+{
+ "lesson": "da-3-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "groupby = split the rows into groups, apply a function to each group, combine the answers.",
+   "Pick the column, then the function: df.groupby(\"key\")[\"col\"].mean().",
+   "Functions: sum, mean, count (skips blanks), size (every row), max, min.",
+   "Several summaries with names: .agg(name=(\"col\", \"function\")).",
+   "Groups are sorted by their labels. Sort the answer yourself for biggest first."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nbooks = pd.DataFrame({\"dept\": [\"Maths\", \"Physics\", \"Maths\"], \"pages\": [300, 250, 120]})\nprint(books.groupby(\"dept\")[\"pages\"].sum().to_string())\n# dept\n# Maths      420\n# Physics    250",
+    "note": "One total per group. .to_string() prints the labels and values without the Name and dtype line."
+   },
+   {
+    "code": "g = books.groupby(\"dept\")[\"pages\"]\ng.mean()    # Maths 210.0, Physics 250.0\ng.count()   # values that are not blank\nbooks.groupby(\"dept\").size()   # rows in each group",
+    "note": "Keep the grouped column in a variable and ask it for any summary."
+   },
+   {
+    "code": "books.groupby(\"dept\").agg(\n    titles=(\"pages\", \"count\"),\n    longest=(\"pages\", \"max\"),\n)",
+    "note": "Named aggregation: a table with one row per dept and the columns titles and longest, in that order."
+   },
+   {
+    "code": "per_shelf = books.groupby([\"dept\", \"shelf\"])[\"pages\"].sum()\nfor (dept, shelf), n in per_shelf.items():\n    print(dept, shelf, n)",
+    "note": "Two keys: every label is a (dept, shelf) pair, so unpack it in the loop."
+   },
+   {
+    "code": "s = books.groupby(\"dept\")[\"pages\"].sum()\ns.sort_values(ascending=False)   # biggest first\ns[s > 300]                         # keep some groups\ns.idxmax()                         # 'Maths'\ns.reset_index()                    # back to a table with a dept column",
+    "note": "A groupby answer is a normal Series: filter, sort and reset it like any other."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "df.groupby(\"branch\").mean() on a table with a text column.",
+    "fix": "Pick the number column first: df.groupby(\"branch\")[\"marks\"].mean()."
+   },
+   {
+    "mistake": "Using count() to find how many rows a group has.",
+    "fix": "count() skips blanks; size() counts every row."
+   },
+   {
+    "mistake": "groupby(\"branch\", \"year\") with two strings.",
+    "fix": "Pass one list: groupby([\"branch\", \"year\"])."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does marks.groupby(\"branch\")[\"marks\"].mean() give?",
+   "options": [
+    "One mean for the whole marks column",
+    "One mean for each branch, with the branch as its label",
+    "The marks sorted by branch",
+    "The list of branches"
+   ],
+   "answer": 1,
+   "explain": "groupby splits the rows by branch, mean() works on each group, and the answers come back labelled by branch."
+  },
+  {
+   "q": "A branch has 4 students and one of them has a blank mark. For that branch, what do groupby(\"branch\")[\"marks\"].count() and groupby(\"branch\").size() give?",
+   "options": [
+    "count 4, size 4",
+    "count 3, size 4",
+    "count 4, size 3",
+    "count 3, size 3"
+   ],
+   "answer": 1,
+   "explain": "count() counts only the values that are filled in (3). size() counts the rows of the group (4)."
+  },
+  {
+   "q": "The rows of a file have the items Tea, Coffee and Bun, in that order. In what order does groupby(\"item\") put the groups?",
+   "options": [
+    "Tea, Coffee, Bun, as in the file",
+    "The biggest total first",
+    "Bun, Coffee, Tea: sorted by the label"
+   ],
+   "answer": 2,
+   "explain": "groupby sorts the group keys. Text sorts alphabetically. For the biggest first, sort the answer with sort_values(ascending=False)."
+  },
+  {
+   "q": "Which line makes a table with the columns total and bills for every shop?",
+   "options": [
+    "df.groupby(\"shop\").agg(total=(\"amount\", \"sum\"), bills=(\"amount\", \"count\"))",
+    "df.groupby(\"shop\")[\"amount\"].sum().count()",
+    "df.agg(total=(\"shop\", \"sum\"), bills=(\"shop\", \"count\"))",
+    "df.groupby(\"amount\").agg(total=(\"shop\", \"sum\"))"
+   ],
+   "answer": 0,
+   "explain": "Group by shop, then name each summary: total is the sum of amount, bills is the count of amount."
+  },
+  {
+   "q": "You want the average mark of every branch and year pair. Which is right?",
+   "options": [
+    "df.groupby(\"branch\", \"year\")[\"marks\"].mean()",
+    "df.groupby(\"branch\")[\"year\"].mean()",
+    "df.groupby(\"year\")[\"branch\"].mean()",
+    "df.groupby([\"branch\", \"year\"])[\"marks\"].mean()"
+   ],
+   "answer": 3,
+   "explain": "Several keys go in one list. Each group is one (branch, year) pair, and marks is the column to average."
+  }
+ ]
+}

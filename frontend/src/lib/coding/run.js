@@ -93,11 +93,12 @@ export function runStdio({ lang, code, p, cases }, { onReady, makeWorker, timeLi
   if (lang !== 'python' && lang !== 'javascript') return { done: Promise.resolve({ status: 'soon' }), stop: () => {} };
   // files: the test's own (a hidden test can give other file contents), else the problem's; outFile: read back after the run
   // web (the JavaScript course's Chapters 12-13): the page, timers and fetch from the problem's (or test's) own answers
+  // packages (the Data analysis course: ['pandas']): loaded by the Python engine before the program runs
   const list = cases.map((c) => ({ in: String(c.args[0] ?? ''), ...(c.files || p.files ? { files: c.files || p.files } : {}), ...(c.ai || p.ai ? { ai: c.ai || p.ai } : {}), ...(p.outFile ? { outFile: p.outFile } : {}), ...(p.web && (c.fetch || p.fetch) ? { fetch: c.fetch || p.fetch } : {}) }));
   const js = lang === 'javascript';
   const job = js
     ? inWorker(makeWorker || makeJs, { mode: p.web ? 'web' : 'stdio', code, cases: JSON.stringify(list) }, { onReady, timeLimit, loadLimit: Math.min(loadLimit, JS_LOAD_LIMIT_MS) })
-    : inWorker(makeWorker || makePy, { mode: 'stdio', code, cases: JSON.stringify(list), base: PYODIDE_BASE }, { onReady, timeLimit, loadLimit });
+    : inWorker(makeWorker || makePy, { mode: 'stdio', code, cases: JSON.stringify(list), base: PYODIDE_BASE, ...(p.packages ? { packages: p.packages } : {}) }, { onReady, timeLimit, loadLimit });
   return {
     stop: job.stop,
     done: job.done.then((r) => {

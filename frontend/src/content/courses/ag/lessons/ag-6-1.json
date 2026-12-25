@@ -1,0 +1,449 @@
+{
+ "id": "ag-6-1",
+ "course": "ag",
+ "chapter": 6,
+ "n": 1,
+ "title": "What MCP is",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student reads and writes MCP messages: JSON-RPC requests, replies and notifications, the initialize handshake, tools/list and tools/call, and their errors.",
+ "words": [
+  {
+   "te": "మోడల్ కాంటెక్స్ట్ ప్రోటోకాల్",
+   "en": "MCP",
+   "meaning": "A standard way for programs to offer tools to any AI app, with JSON-RPC 2.0 messages."
+  },
+  {
+   "te": "టూల్స్ అందించే ప్రోగ్రామ్",
+   "en": "MCP server",
+   "meaning": "A program that offers tools: it answers tools/list and runs tools/call."
+  },
+  {
+   "te": "సర్వర్‌తో మాట్లాడే భాగం",
+   "en": "MCP client",
+   "meaning": "The part of an AI app (the host) that sends messages to one server and reads its replies."
+  },
+  {
+   "te": "అడిగే సందేశం",
+   "en": "JSON-RPC request",
+   "meaning": "A message with jsonrpc 2.0, an id, a method and params; its reply carries the same id."
+  },
+  {
+   "te": "మొదటి పరిచయం",
+   "en": "handshake",
+   "meaning": "initialize and its reply, then notifications/initialized: the start of every session."
+  },
+  {
+   "te": "జవాబు రాని సందేశం",
+   "en": "notification",
+   "meaning": "A message with a method but no id. Nobody replies to it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One socket for every charger",
+   "text": "Every phone charger in the hostel fits the same USB-C socket. MCP (Model Context Protocol) does this for AI tools. A program that has tools, an MCP server, offers them in one standard way, and any AI app (the host) can use them through an MCP client. They talk in JSON-RPC 2.0 messages: dicts sent as JSON text. Here the college server is a Python object in minimcp.py (the practice MCP), and server.handle(text) gives back the reply as text. The client asks tools/list and learns the tools at run time.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minimcp import get_server",
+    "",
+    "server = get_server(\"college\")",
+    "request = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}",
+    "reply = server.handle(json.dumps(request))",
+    "tools = json.loads(reply)[\"result\"][\"tools\"]",
+    "print([t[\"name\"] for t in tools])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "['timetable', 'fees', 'notices', 'exams']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import get_server",
+        "",
+        "server = get_server(\"college\")",
+        "request = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}",
+        "reply = server.handle(json.dumps(request))",
+        "tools = json.loads(reply)[\"result\"][\"tools\"]",
+        "print([t[\"name\"] for t in tools])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['timetable', 'fees', 'notices', 'exams']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The handshake comes first",
+   "text": "Every MCP session starts with initialize. The client says which protocol version it wants and who it is (clientInfo). The server replies with the version it will use, its own name (serverInfo) and its capabilities: tools here. Then the client sends notifications/initialized. It has no id, so it is a notification: nobody replies, and handle gives back None. The reply carries id 1, the same id as the request, so the client knows which question it answers.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minimcp import get_server",
+    "",
+    "server = get_server(\"college\")",
+    "hello = {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"asha-bot\", \"version\": \"1.0\"}}",
+    "reply = server.handle(json.dumps({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": hello}))",
+    "print(reply)",
+    "note = server.handle(json.dumps({\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}))",
+    "print(note)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": \"Kaveri College helpdesk\", \"version\": \"1.2.0\"}}}",
+    "None"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import get_server",
+        "",
+        "server = get_server(\"college\")",
+        "hello = {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"asha-bot\", \"version\": \"1.0\"}}",
+        "reply = server.handle(json.dumps({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": hello}))",
+        "print(reply)",
+        "note = server.handle(json.dumps({\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"}))",
+        "print(note)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": \"Kaveri College helpdesk\", \"version\": \"1.2.0\"}}}",
+        "None"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Call a tool with tools/call",
+   "text": "To run a tool, the client sends tools/call with params: the tool's name and its arguments. The server runs it and replies with a result: content, a list of items (here one text item), and isError, false because the tool worked. This is the same tool call you made in Chapters 1 to 3, but now the tool lives in another program, and any MCP client can call it the same way.",
+   "program": true,
+   "prompt": [
+    "# server and the handshake as before",
+    "call = {\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/call\",",
+    "        \"params\": {\"name\": \"timetable\", \"arguments\": {\"day\": \"Monday\"}}}",
+    "print(server.handle(json.dumps(call)))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\"}], \"isError\": false}}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# server and the handshake as before",
+        "call = {\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/call\",",
+        "        \"params\": {\"name\": \"timetable\", \"arguments\": {\"day\": \"Monday\"}}}",
+        "print(server.handle(json.dumps(call)))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Monday: 9:00 Maths, 10:00 Physics, 11:30 Python lab\"}], \"isError\": false}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Two calls that go wrong",
+   "text": "Two calls: one to a tool the server does not have (bus_route), one to timetable for Sunday, a holiday. Both fail. Guess how the server tells the client each time.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minimcp import get_server",
+    "",
+    "server = get_server(\"college\")",
+    "",
+    "def call(mid, name, args):",
+    "    msg = {\"jsonrpc\": \"2.0\", \"id\": mid, \"method\": \"tools/call\", \"params\": {\"name\": name, \"arguments\": args}}",
+    "    return server.handle(json.dumps(msg))",
+    "",
+    "print(call(3, \"bus_route\", {\"stop\": \"Main gate\"}))",
+    "print(call(4, \"timetable\", {\"day\": \"Sunday\"}))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "{\"jsonrpc\": \"2.0\", \"id\": 3, \"error\": {\"code\": -32602, \"message\": \"Unknown tool: bus_route\"}}",
+    "{\"jsonrpc\": \"2.0\", \"id\": 4, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Sunday is a holiday: no classes\"}], \"isError\": true}}"
+   ],
+   "guess": {
+    "question": "What comes back for bus_route, and for Sunday?",
+    "options": [
+     "Both crash the server",
+     "Both are JSON-RPC errors",
+     "bus_route is a JSON-RPC error (-32602); Sunday is a result with isError true",
+     "Both are results with isError true"
+    ],
+    "answer": 2,
+    "explain": "Asking for a tool that does not exist is a protocol error: the reply has error with code -32602. The Sunday call reached the tool, which failed, so the reply is a normal result with isError true and the tool's message, which an agent can pass to the LLM."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import get_server",
+        "",
+        "server = get_server(\"college\")",
+        "",
+        "def call(mid, name, args):",
+        "    msg = {\"jsonrpc\": \"2.0\", \"id\": mid, \"method\": \"tools/call\", \"params\": {\"name\": name, \"arguments\": args}}",
+        "    return server.handle(json.dumps(msg))",
+        "",
+        "print(call(3, \"bus_route\", {\"stop\": \"Main gate\"}))",
+        "print(call(4, \"timetable\", {\"day\": \"Sunday\"}))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import get_server",
+        "",
+        "server = get_server(\"college\")",
+        "",
+        "def call(mid, name, args):",
+        "    msg = {\"jsonrpc\": \"2.0\", \"id\": mid, \"method\": \"tools/call\", \"params\": {\"name\": name, \"arguments\": args}}",
+        "    return server.handle(json.dumps(msg))",
+        "",
+        "print(call(3, \"bus_route\", {\"stop\": \"Main gate\"}))",
+        "print(call(4, \"timetable\", {\"day\": \"Sunday\"}))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"jsonrpc\": \"2.0\", \"id\": 3, \"error\": {\"code\": -32602, \"message\": \"Unknown tool: bus_route\"}}",
+        "{\"jsonrpc\": \"2.0\", \"id\": 4, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Sunday is a holiday: no classes\"}], \"isError\": true}}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: sending the dict",
+   "text": "Priya forgets json.dumps and gives the server the dict itself. A real MCP message travels as text, over a pipe or the network, so the server can only read JSON text. It replies with a Parse error (-32700), a reply that has error and no result, and reading [\"result\"] crashes. The fix: send json.dumps(request), and check for \"error\" before you read \"result\".",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minimcp import get_server",
+    "",
+    "server = get_server(\"college\")",
+    "request = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}",
+    "reply = server.handle(request)",
+    "tools = json.loads(reply)[\"result\"][\"tools\"]",
+    "print([t[\"name\"] for t in tools])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Line 7: KeyError: 'result'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import get_server",
+        "",
+        "server = get_server(\"college\")",
+        "request = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}",
+        "reply = server.handle(request)",
+        "tools = json.loads(reply)[\"result\"][\"tools\"]",
+        "print([t[\"name\"] for t in tools])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 7: KeyError: 'result'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "MCP: one way for every tool",
+   "text": "This is MCP. A host (an AI app) has an MCP client for each server. They speak JSON-RPC 2.0: requests with an id, replies with result or error, notifications with no id. A session is initialize, notifications/initialized, then tools/list and tools/call. Write a server once, and every MCP host can use its tools. In 6.2 a Client class sends these messages for you; in 6.3 you build a server.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from minimcp import get_server",
+    "",
+    "server = get_server(input())",
+    "",
+    "def send(msg):",
+    "    text = server.handle(json.dumps(msg))",
+    "    return None if text is None else json.loads(text)",
+    "",
+    "hello = {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"asha-bot\", \"version\": \"1.0\"}}",
+    "info = send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": hello})[\"result\"][\"serverInfo\"]",
+    "send({\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"})",
+    "tools = send({\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\"})[\"result\"][\"tools\"]",
+    "print(\"Connected to\", info[\"name\"], info[\"version\"])",
+    "for t in tools:",
+    "    print(\"-\", t[\"name\"] + \":\", t[\"description\"])",
+    "reply = send({\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\",",
+    "              \"params\": {\"name\": tools[0][\"name\"], \"arguments\": {\"day\": \"Friday\"}}})",
+    "print(reply[\"result\"][\"content\"][0][\"text\"])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Connected to Kaveri College helpdesk 1.2.0",
+    "- timetable: Classes on one day of the week, with times.",
+    "- fees: Total fee for one year of a course, with the hostel fee if asked.",
+    "- notices: College notices that have every word of the query.",
+    "- exams: The exam date of one subject.",
+    "Friday: 9:00 Python, 11:00 Maths, 2:00 Library hour"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from minimcp import get_server",
+        "",
+        "server = get_server(input())",
+        "",
+        "def send(msg):",
+        "    text = server.handle(json.dumps(msg))",
+        "    return None if text is None else json.loads(text)",
+        "",
+        "hello = {\"protocolVersion\": \"2025-06-18\", \"capabilities\": {}, \"clientInfo\": {\"name\": \"asha-bot\", \"version\": \"1.0\"}}",
+        "info = send({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": hello})[\"result\"][\"serverInfo\"]",
+        "send({\"jsonrpc\": \"2.0\", \"method\": \"notifications/initialized\"})",
+        "tools = send({\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\"})[\"result\"][\"tools\"]",
+        "print(\"Connected to\", info[\"name\"], info[\"version\"])",
+        "for t in tools:",
+        "    print(\"-\", t[\"name\"] + \":\", t[\"description\"])",
+        "reply = send({\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\",",
+        "              \"params\": {\"name\": tools[0][\"name\"], \"arguments\": {\"day\": \"Friday\"}}})",
+        "print(reply[\"result\"][\"content\"][0][\"text\"])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Connected to Kaveri College helpdesk 1.2.0",
+        "- timetable: Classes on one day of the week, with times.",
+        "- fees: Total fee for one year of a course, with the hostel fee if asked.",
+        "- notices: College notices that have every word of the query.",
+        "- exams: The exam date of one subject.",
+        "Friday: 9:00 Python, 11:00 Maths, 2:00 Library hour"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "MCP lets any AI app (host) use any server's tools through an MCP client, in one standard way.",
+  "Messages are JSON-RPC 2.0 dicts sent as JSON text: requests have an id, replies have result or error, notifications have no id.",
+  "A session starts with initialize and notifications/initialized, then tools/list and tools/call.",
+  "tools/list gives each tool's name, description and inputSchema; tools/call gives content items and isError.",
+  "A wrong method or params is a JSON-RPC error (-32601, -32602); a tool that runs and fails is a result with isError true."
+ ],
+ "recap": [
+  "Server offers tools, client asks, host is the AI app: one protocol for all of them.",
+  "Send json.dumps(msg), read json.loads(reply), and check for error before result.",
+  "Match every reply to its request by id."
+ ]
+}

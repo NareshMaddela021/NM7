@@ -1,0 +1,515 @@
+{
+ "id": "ag-7-1",
+ "course": "ag",
+ "chapter": 7,
+ "n": 1,
+ "title": "A manager and workers",
+ "minutes": 7,
+ "video": null,
+ "goal": "The student builds a team of agents: a manager that splits a goal into tasks, workers that each run their own agent loop with their own tools, and a program that collects the results within one step budget.",
+ "words": [
+  {
+   "te": "పనులు పంచే ఏజెంట్",
+   "en": "manager agent",
+   "meaning": "An agent that splits a goal into tasks, names a worker for each, and writes the answer from their results."
+  },
+  {
+   "te": "ఒక పని చేసే ఏజెంట్",
+   "en": "worker agent",
+   "meaning": "An agent with one small job, its own role and only the tools for that job."
+  },
+  {
+   "te": "ఏజెంట్ పాత్ర",
+   "en": "role",
+   "meaning": "Which agent the model plays now, like a system prompt: manager, fees, exams."
+  },
+  {
+   "te": "పని అప్పగించడం",
+   "en": "handoff",
+   "meaning": "Giving a task from one agent to another, and getting its result back."
+  },
+  {
+   "te": "జట్టు మొత్తానికి అడుగుల బడ్జెట్",
+   "en": "team step budget",
+   "meaning": "The most LLM calls all workers together may use, so one stuck worker cannot spend everything."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "An office head and three clerks",
+   "text": "The principal asks the office head for Asha's admission summary. The head does not look everything up. She gives the fee question to the accounts clerk and the exam question to the exam cell, then writes one reply from their notes. A team of agents works the same way. The manager is an agent whose tools are the workers: each worker is shown to it as a name and a description. role=\"manager\" tells the model which agent it is playing now. It replies with a list of tasks, each for one worker.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from team import WORKERS, run_worker",
+    "",
+    "goal = \"I am joining BTech with the hostel. What is my fee, and when is the Maths exam?\"",
+    "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+    "reply = ask_llm(goal, managers, [], role=\"manager\")",
+    "print(reply)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "{\"thought\": \"Fees for the fee, exams for the date.\", \"tasks\": [{\"worker\": \"fees\", \"task\": \"Find the BTech fee with the hostel\"}, {\"worker\": \"exams\", \"task\": \"Find the Maths exam date\"}]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from team import WORKERS, run_worker",
+        "",
+        "goal = \"I am joining BTech with the hostel. What is my fee, and when is the Maths exam?\"",
+        "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+        "reply = ask_llm(goal, managers, [], role=\"manager\")",
+        "print(reply)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"thought\": \"Fees for the fee, exams for the date.\", \"tasks\": [{\"worker\": \"fees\", \"task\": \"Find the BTech fee with the hostel\"}, {\"worker\": \"exams\", \"task\": \"Find the Maths exam date\"}]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A worker is an agent with a small job",
+   "text": "Each worker in team.py has its own role and only the tools for its job: fees gets fee_calc, exams gets the timetable and exam dates. tools_of(worker) gives those TOOLS entries. run_worker(worker, task) runs that worker's own agent loop, the loop of 3.1, with role=worker. It gives back two things: the result and how many steps (LLM calls) it used. The fees worker asked for fee_calc, saw the result and answered: 2 steps.",
+   "program": true,
+   "prompt": [
+    "from team import WORKERS, tools_of, run_worker",
+    "",
+    "print(WORKERS[\"fees\"][\"tools\"])",
+    "print([t[\"name\"] for t in tools_of(\"exams\")])",
+    "result, steps = run_worker(\"fees\", \"Find the BTech fee with the hostel\")",
+    "print(result, steps)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "['fee_calc']",
+    "['get_timetable', 'exam_date']",
+    "BTech fee with hostel: Rs 145000. 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from team import WORKERS, tools_of, run_worker",
+        "",
+        "print(WORKERS[\"fees\"][\"tools\"])",
+        "print([t[\"name\"] for t in tools_of(\"exams\")])",
+        "result, steps = run_worker(\"fees\", \"Find the BTech fee with the hostel\")",
+        "print(result, steps)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['fee_calc']",
+        "['get_timetable', 'exam_date']",
+        "BTech fee with hostel: Rs 145000. 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Plan, work, report",
+   "text": "Now the whole team. The manager's task list is added to history. Each task goes to its worker. Each result becomes one line, k. worker: result, and all the lines together are one observation for the manager, just like a tool's result. The manager is asked again and writes the answer. The manager never sees the workers' steps, only their results. This goal cost 6 LLM calls: 2 for the manager and 2 for each worker.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from team import WORKERS, run_worker",
+    "",
+    "goal = \"I am joining BTech with the hostel. What is my fee, and when is the Maths exam?\"",
+    "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+    "history = []",
+    "reply = ask_llm(goal, managers, history, role=\"manager\")",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "lines = []",
+    "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+    "    result, steps = run_worker(item[\"worker\"], item[\"task\"])",
+    "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+    "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+    "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+    "print(\"Answer:\", answer)"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Answer: Welcome, Asha! Your fee and exam:",
+    "1. fees: BTech fee with hostel: Rs 145000.",
+    "2. exams: Maths exam: 10 March."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from team import WORKERS, run_worker",
+        "",
+        "goal = \"I am joining BTech with the hostel. What is my fee, and when is the Maths exam?\"",
+        "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+        "history = []",
+        "reply = ask_llm(goal, managers, history, role=\"manager\")",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "lines = []",
+        "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+        "    result, steps = run_worker(item[\"worker\"], item[\"task\"])",
+        "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+        "print(\"Answer:\", answer)"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: Welcome, Asha! Your fee and exam:",
+        "1. fees: BTech fee with hostel: Rs 145000.",
+        "2. exams: Maths exam: 10 March."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "One worker that never stops",
+   "text": "A team multiplies LLM calls: every worker runs its own loop. So the team gets one step budget for all its workers, here left = 5, and each worker may use only what is left. In this run the notices worker gets stuck: it keeps searching and never answers. Read the code and guess what happens to the fees task.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from team import WORKERS, run_worker",
+    "",
+    "goal = \"Exam notices and my BTech fee\"",
+    "left = 5",
+    "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+    "history = []",
+    "reply = ask_llm(goal, managers, history, role=\"manager\")",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "lines = []",
+    "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+    "    if left == 0:",
+    "        result = \"Skipped: no steps left\"",
+    "    else:",
+    "        result, steps = run_worker(item[\"worker\"], item[\"task\"], max_steps=left)",
+    "        left -= steps",
+    "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+    "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+    "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+    "print(\"Answer:\", answer)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "Answer: Team report:",
+    "1. notices: Stopped: no answer after 5 steps",
+    "2. fees: Skipped: no steps left"
+   ],
+   "guess": {
+    "question": "The notices worker uses up all 5 steps. What happens to the fees task after it?",
+    "options": [
+     "The fees worker gets its own 4 steps anyway",
+     "It is skipped: no steps left",
+     "The program crashes"
+    ],
+    "answer": 1,
+    "explain": "run_worker got max_steps=left, so the stuck worker stopped at 5 steps, and left became 0. The fees task was skipped, and the manager was told. The whole team stayed within 5 steps."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from team import WORKERS, run_worker",
+        "",
+        "goal = \"Exam notices and my BTech fee\"",
+        "left = 5",
+        "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+        "history = []",
+        "reply = ask_llm(goal, managers, history, role=\"manager\")",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "lines = []",
+        "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+        "    if left == 0:",
+        "        result = \"Skipped: no steps left\"",
+        "    else:",
+        "        result, steps = run_worker(item[\"worker\"], item[\"task\"], max_steps=left)",
+        "        left -= steps",
+        "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+        "print(\"Answer:\", answer)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from team import WORKERS, run_worker",
+        "",
+        "goal = \"Exam notices and my BTech fee\"",
+        "left = 5",
+        "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+        "history = []",
+        "reply = ask_llm(goal, managers, history, role=\"manager\")",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "lines = []",
+        "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+        "    if left == 0:",
+        "        result = \"Skipped: no steps left\"",
+        "    else:",
+        "        result, steps = run_worker(item[\"worker\"], item[\"task\"], max_steps=left)",
+        "        left -= steps",
+        "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+        "print(\"Answer:\", answer)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: Team report:",
+        "1. notices: Stopped: no answer after 5 steps",
+        "2. fees: Skipped: no steps left"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the manager's worker names",
+   "text": "The manager is an LLM, so it can make up a worker. Here it asks for a transport worker, and there is none. This program hands every task straight to run_worker, which looks the name up in WORKERS and fails with a KeyError. The whole team crashes, and even the fees answer is lost. The fix: check item[\"worker\"] in WORKERS first. A missing worker gets an Error result line, so the manager hears about it and can still answer the rest.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from llm import ask_llm",
+    "from team import WORKERS, run_worker",
+    "",
+    "goal = \"Bus timings and my BTech fee\"",
+    "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+    "history = []",
+    "reply = ask_llm(goal, managers, history, role=\"manager\")",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "lines = []",
+    "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+    "    result, steps = run_worker(item[\"worker\"], item[\"task\"])",
+    "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+    "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+    "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+    "print(\"Answer:\", answer)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "Line 12: KeyError: 'transport'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from llm import ask_llm",
+        "from team import WORKERS, run_worker",
+        "",
+        "goal = \"Bus timings and my BTech fee\"",
+        "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+        "history = []",
+        "reply = ask_llm(goal, managers, history, role=\"manager\")",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "lines = []",
+        "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+        "    result, steps = run_worker(item[\"worker\"], item[\"task\"])",
+        "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+        "print(\"Answer:\", answer)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Line 12: KeyError: 'transport'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A manager and workers",
+   "text": "This is a manager and workers team. The manager splits the goal into tasks and names a worker for each. Each worker is an agent loop with its own role and its own few tools. Your program hands out the tasks, checks the worker names, collects the results and sends them back as one observation; the manager writes the answer. llm.role_calls shows the price: every agent's calls add up. Frameworks run the same pattern, with each worker often a graph of its own.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import llm",
+    "from llm import ask_llm",
+    "from team import WORKERS, run_worker",
+    "",
+    "goal = input()",
+    "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+    "history = []",
+    "reply = ask_llm(goal, managers, history, role=\"manager\")",
+    "history.append({\"role\": \"assistant\", \"content\": reply})",
+    "lines = []",
+    "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+    "    if item[\"worker\"] not in WORKERS:",
+    "        result = f\"Error: no worker called {item['worker']}. Workers: \" + \", \".join(WORKERS)",
+    "    else:",
+    "        result, steps = run_worker(item[\"worker\"], item[\"task\"])",
+    "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+    "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+    "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+    "print(\"Answer:\", answer)",
+    "print(\"Calls:\", llm.role_calls)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "Answer: I could not check the buses: we have no transport worker.",
+    "1. transport: Error: no worker called transport. Workers: fees, exams, notices",
+    "2. fees: BTech fee with hostel: Rs 145000.",
+    "Calls: {'manager': 2, 'fees': 2}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import llm",
+        "from llm import ask_llm",
+        "from team import WORKERS, run_worker",
+        "",
+        "goal = input()",
+        "managers = [{\"name\": w, \"description\": WORKERS[w][\"description\"]} for w in WORKERS]",
+        "history = []",
+        "reply = ask_llm(goal, managers, history, role=\"manager\")",
+        "history.append({\"role\": \"assistant\", \"content\": reply})",
+        "lines = []",
+        "for k, item in enumerate(json.loads(reply)[\"tasks\"], start=1):",
+        "    if item[\"worker\"] not in WORKERS:",
+        "        result = f\"Error: no worker called {item['worker']}. Workers: \" + \", \".join(WORKERS)",
+        "    else:",
+        "        result, steps = run_worker(item[\"worker\"], item[\"task\"])",
+        "    lines.append(f\"{k}. {item['worker']}: {result}\")",
+        "history.append({\"role\": \"tool\", \"content\": \"\\n\".join(lines)})",
+        "answer = json.loads(ask_llm(goal, managers, history, role=\"manager\"))[\"final\"]",
+        "print(\"Answer:\", answer)",
+        "print(\"Calls:\", llm.role_calls)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answer: I could not check the buses: we have no transport worker.",
+        "1. transport: Error: no worker called transport. Workers: fees, exams, notices",
+        "2. fees: BTech fee with hostel: Rs 145000.",
+        "Calls: {'manager': 2, 'fees': 2}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The manager is an agent whose tools are the workers: a name and a description each.",
+  "Its reply is a task list: {\"tasks\": [{\"worker\": ..., \"task\": ...}]}.",
+  "Each worker is an agent loop with its own role and only its own tools.",
+  "All results go back to the manager as one observation; it writes the final answer.",
+  "Check every worker name, and give the whole team one step budget."
+ ],
+ "recap": [
+  "Manager plans, workers work, manager reports: three steps, many LLM calls.",
+  "A worker cannot use a tool it was not given; your program checks every call.",
+  "Count the calls of every role: a team costs more than it looks."
+ ]
+}

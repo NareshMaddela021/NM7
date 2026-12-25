@@ -1,0 +1,98 @@
+{
+ "lesson": "ag-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "client = Client(server); client.initialize() first, then list_tools() and call_tool(name, arguments).",
+   "LLM tool = {\"name\": t[\"name\"], \"description\": t[\"description\"] + the arguments from inputSchema}.",
+   "Result: content (items with a type) and isError; text items joined = the observation.",
+   "McpError (e.code, e.message) = protocol error; isError true = tool error. Both go back to the LLM.",
+   "Many servers: one client each, a dict from tool name to server, or names like college__notices."
+  ],
+  "syntax": [
+   {
+    "code": "result = {\"content\": [{\"type\": \"text\", \"text\": \"Monday: no classes\"}], \"isError\": False}\ntext = \" \".join(i[\"text\"] for i in result[\"content\"] if i[\"type\"] == \"text\")\nobservation = (\"Error: \" if result[\"isError\"] else \"\") + text",
+    "note": "A tool result turned into the text the LLM reads."
+   },
+   {
+    "code": "try:\n    result = client.call_tool(\"fees\", {\"course\": \"BTech\", \"hostel\": True})\nexcept McpError as e:\n    observation = f\"Error: {e.message}\"   # e.code is like -32602",
+    "note": "A wrong tool name or argument raises McpError; catch it so the agent keeps going."
+   },
+   {
+    "code": "props = {\"day\": {\"type\": \"string\"}}\nargs = \", \".join(f\"{a} ({p['type']})\" for a, p in props.items())\ndescription = \"Classes on one day of the week. Args: \" + args",
+    "note": "Put the arguments from inputSchema into the description the LLM sees."
+   },
+   {
+    "code": "# read only (not run here): the MCP SDK's client in Python (pip install mcp)\nfrom mcp import ClientSession, StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nasync def main():\n    params = StdioServerParameters(command=\"python\", args=[\"college_server.py\"])\n    async with stdio_client(params) as (read, write):\n        async with ClientSession(read, write) as session:\n            await session.initialize()\n            tools = (await session.list_tools()).tools        # objects: t.name, t.description, t.inputSchema\n            result = await session.call_tool(\"timetable\", {\"day\": \"Monday\"})\n            print(result.content[0].text, result.isError)",
+    "note": "The real client starts the server program and talks to it over stdio. Calls are async (await), and results are objects, not dicts, but the steps are the ones you practised."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling list_tools or call_tool before initialize.",
+    "fix": "Every session starts with the handshake: client.initialize() first."
+   },
+   {
+    "mistake": "No try around call_tool, so one wrong tool name ends the agent.",
+    "fix": "Catch McpError and send Error: and its message back as the observation."
+   },
+   {
+    "mistake": "Putting the result dict, not text, into history.",
+    "fix": "Join the text items of the content first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Who calls ask_llm with the tools from tools/list?",
+   "options": [
+    "The MCP server",
+    "Your agent, after turning each tool into a name and a description",
+    "The LLM, by connecting to the server",
+    "Nobody: MCP sends tools to the LLM by itself"
+   ],
+   "answer": 1,
+   "explain": "The LLM never talks MCP. The agent (host) gets the tools from the server and gives them to the LLM in its own tool format."
+  },
+  {
+   "q": "call_tool raises McpError with code -32602. What most likely happened?",
+   "options": [
+    "The tool name or an argument was wrong",
+    "The tool ran and failed",
+    "The server is not JSON"
+   ],
+   "answer": 0,
+   "explain": "-32602 means wrong params: an unknown tool, a missing argument or a wrong type. A tool that ran and failed gives isError true instead."
+  },
+  {
+   "q": "A result is {\"content\": [{\"type\": \"text\", \"text\": \"Sunday is a holiday\"}], \"isError\": true}. What should the observation be?",
+   "options": [
+    "Nothing: skip this step",
+    "Stop the agent with an exception",
+    "Error: Sunday is a holiday",
+    "The whole dict as text"
+   ],
+   "answer": 2,
+   "explain": "A tool error is information for the LLM: it goes back as text with Error: in front."
+  },
+  {
+   "q": "Two servers both have a tool called notices. What is a good fix?",
+   "options": [
+    "Use only the first server",
+    "Name the tools college__notices and library__notices for the LLM, and route by the prefix",
+    "Let the LLM guess"
+   ],
+   "answer": 1,
+   "explain": "A server prefix keeps every name unique; the host splits it to find the right client."
+  },
+  {
+   "q": "Why keep one client per server instead of a new one for every call?",
+   "options": [
+    "A new client must start the server and do the handshake again, which takes time",
+    "MCP allows only one call per client",
+    "The LLM remembers clients"
+   ],
+   "answer": 0,
+   "explain": "A session is opened once and used for many calls. Real servers are separate programs, so connecting is slow."
+  }
+ ]
+}

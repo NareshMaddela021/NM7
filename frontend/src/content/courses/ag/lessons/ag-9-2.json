@@ -1,0 +1,491 @@
+{
+ "id": "ag-9-2",
+ "course": "ag",
+ "chapter": 9,
+ "n": 2,
+ "title": "Agentic AI interview practice",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student answers common agent interview questions with small programs: explain a run, design and review schemas, cost, loops, team size, guardrails and tests.",
+ "words": [
+  {
+   "te": "టూల్ ఆకృతి వివరణ",
+   "en": "tool schema",
+   "meaning": "The name, description and typed arguments of a tool, written so an LLM can call it correctly."
+  },
+  {
+   "te": "ముందే రాసిన LLM",
+   "en": "scripted LLM",
+   "meaning": "A stand-in model that gives fixed replies in order, so an agent test runs the same way every time."
+  },
+  {
+   "te": "ఏజెంట్ పరీక్ష",
+   "en": "agent test",
+   "meaning": "A check of what an agent did: the tools it called, the steps it used and the facts in its answer."
+  },
+  {
+   "te": "ప్రతి పనికి విలువ",
+   "en": "value per task",
+   "meaning": "How often a design succeeds times what a success is worth, minus what its LLM calls cost."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Answer with a run, not only with words",
+   "text": "Ravi has a mock interview. The first question is always: explain how an agent works. A strong answer walks through a real run: the LLM picks a tool (act), the program runs it and sends the result back (observe), and this repeats until a final answer. This small program reads a saved history and says each step out loud.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "history = [",
+    "    {\"role\": \"assistant\", \"content\": \"{\\\"tool\\\": \\\"get_timetable\\\", \\\"args\\\": {\\\"day\\\": \\\"Monday\\\"}}\"},",
+    "    {\"role\": \"tool\", \"content\": \"Monday: 9:00 Maths, 10:00 Physics\"},",
+    "    {\"role\": \"assistant\", \"content\": \"{\\\"final\\\": \\\"Your first class is Maths at 9:00.\\\"}\"},",
+    "]",
+    "for item in history:",
+    "    if item[\"role\"] == \"tool\":",
+    "        print(\"Observe:\", item[\"content\"])",
+    "        continue",
+    "    action = json.loads(item[\"content\"])",
+    "    if \"final\" in action:",
+    "        print(\"Answer:\", action[\"final\"])",
+    "    else:",
+    "        print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Act: get_timetable {\"day\": \"Monday\"}",
+    "Observe: Monday: 9:00 Maths, 10:00 Physics",
+    "Answer: Your first class is Maths at 9:00."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "history = [",
+        "    {\"role\": \"assistant\", \"content\": \"{\\\"tool\\\": \\\"get_timetable\\\", \\\"args\\\": {\\\"day\\\": \\\"Monday\\\"}}\"},",
+        "    {\"role\": \"tool\", \"content\": \"Monday: 9:00 Maths, 10:00 Physics\"},",
+        "    {\"role\": \"assistant\", \"content\": \"{\\\"final\\\": \\\"Your first class is Maths at 9:00.\\\"}\"},",
+        "]",
+        "for item in history:",
+        "    if item[\"role\"] == \"tool\":",
+        "        print(\"Observe:\", item[\"content\"])",
+        "        continue",
+        "    action = json.loads(item[\"content\"])",
+        "    if \"final\" in action:",
+        "        print(\"Answer:\", action[\"final\"])",
+        "    else:",
+        "        print(\"Act:\", action[\"tool\"], json.dumps(action[\"args\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Act: get_timetable {\"day\": \"Monday\"}",
+        "Observe: Monday: 9:00 Maths, 10:00 Physics",
+        "Answer: Your first class is Maths at 9:00."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Design a tool: the schema",
+   "text": "Question two: design a tool for exam dates. The answer is a schema: a snake_case name, a description that says when to use it and when not, and typed arguments with their own descriptions. required lists the arguments the LLM must always send (1.1, 1.2).",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "schema = {",
+    "    \"name\": \"exam_date\",",
+    "    \"description\": \"The exam date of one subject. Not for class times.\",",
+    "    \"parameters\": {",
+    "        \"type\": \"object\",",
+    "        \"properties\": {\"subject\": {\"type\": \"string\", \"description\": \"A subject, like Maths\"}},",
+    "        \"required\": [\"subject\"],",
+    "    },",
+    "}",
+    "print(json.dumps(schema, indent=2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "{",
+    "  \"name\": \"exam_date\",",
+    "  \"description\": \"The exam date of one subject. Not for class times.\",",
+    "  \"parameters\": {",
+    "    \"type\": \"object\",",
+    "    \"properties\": {",
+    "      \"subject\": {",
+    "        \"type\": \"string\",",
+    "        \"description\": \"A subject, like Maths\"",
+    "      }",
+    "    },",
+    "    \"required\": [",
+    "      \"subject\"",
+    "    ]",
+    "  }",
+    "}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "schema = {",
+        "    \"name\": \"exam_date\",",
+        "    \"description\": \"The exam date of one subject. Not for class times.\",",
+        "    \"parameters\": {",
+        "        \"type\": \"object\",",
+        "        \"properties\": {\"subject\": {\"type\": \"string\", \"description\": \"A subject, like Maths\"}},",
+        "        \"required\": [\"subject\"],",
+        "    },",
+        "}",
+        "print(json.dumps(schema, indent=2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{",
+        "  \"name\": \"exam_date\",",
+        "  \"description\": \"The exam date of one subject. Not for class times.\",",
+        "  \"parameters\": {",
+        "    \"type\": \"object\",",
+        "    \"properties\": {",
+        "      \"subject\": {",
+        "        \"type\": \"string\",",
+        "        \"description\": \"A subject, like Maths\"",
+        "      }",
+        "    },",
+        "    \"required\": [",
+        "      \"subject\"",
+        "    ]",
+        "  }",
+        "}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "One agent or a team: use numbers",
+   "text": "Question three: should this be one agent or a manager with workers (7.3)? Do not answer from taste. Value per task = how often it succeeds times what a success is worth, minus what its calls cost. Here the team succeeds more often, but its 18 calls cost more than the extra success is worth.",
+   "program": true,
+   "prompt": [
+    "price, worth = 0.5, 20  # rupees per call, rupees per task done well",
+    "designs = [(\"one agent\", 0.82, 6), (\"manager and 3 workers\", 0.90, 18)]",
+    "for name, success, calls in designs:",
+    "    cost = calls * price",
+    "    value = success * worth - cost",
+    "    print(f\"{name}: success {success:.0%}, cost Rs {cost:.2f}, value Rs {value:.2f}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "one agent: success 82%, cost Rs 3.00, value Rs 13.40",
+    "manager and 3 workers: success 90%, cost Rs 9.00, value Rs 9.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "price, worth = 0.5, 20  # rupees per call, rupees per task done well",
+        "designs = [(\"one agent\", 0.82, 6), (\"manager and 3 workers\", 0.90, 18)]",
+        "for name, success, calls in designs:",
+        "    cost = calls * price",
+        "    value = success * worth - cost",
+        "    print(f\"{name}: success {success:.0%}, cost Rs {cost:.2f}, value Rs {value:.2f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one agent: success 82%, cost Rs 3.00, value Rs 13.40",
+        "manager and 3 workers: success 90%, cost Rs 9.00, value Rs 9.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Find the loop in a log",
+   "text": "Question four: this agent never stops. Here are the calls from its log. The program finds the first call that repeats an earlier one. Read it and guess what it prints, and what the cause is.",
+   "program": true,
+   "prompt": [
+    "calls = [",
+    "    'get_timetable {\"day\": \"Monday\"}',",
+    "    'exam_date {\"subject\": \"Maths\"}',",
+    "    'get_timetable {\"day\": \"Monday\"}',",
+    "    'exam_date {\"subject\": \"Maths\"}',",
+    "]",
+    "for k, call in enumerate(calls):",
+    "    if call in calls[:k]:",
+    "        print(f\"Step {k + 1} repeats step {calls.index(call) + 1}: {call}\")",
+    "        break"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Step 3 repeats step 1: get_timetable {\"day\": \"Monday\"}"
+   ],
+   "guess": {
+    "question": "The agent asks for Monday's timetable again at step 3, though it got it at step 1. What is the most likely cause?",
+    "options": [
+     "The timetable tool is broken",
+     "The observation of step 1 never reached the history, so the LLM does not know it has it",
+     "The LLM is too small"
+    ],
+    "answer": 1,
+    "explain": "The program prints Step 3 repeats step 1. When an agent asks again for a result it already got, first check that the observation is added to the history. Then add a repeated-call stop (2.3)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "calls = [",
+        "    'get_timetable {\"day\": \"Monday\"}',",
+        "    'exam_date {\"subject\": \"Maths\"}',",
+        "    'get_timetable {\"day\": \"Monday\"}',",
+        "    'exam_date {\"subject\": \"Maths\"}',",
+        "]",
+        "for k, call in enumerate(calls):",
+        "    if call in calls[:k]:",
+        "        print(f\"Step {k + 1} repeats step {calls.index(call) + 1}: {call}\")",
+        "        break"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "calls = [",
+        "    'get_timetable {\"day\": \"Monday\"}',",
+        "    'exam_date {\"subject\": \"Maths\"}',",
+        "    'get_timetable {\"day\": \"Monday\"}',",
+        "    'exam_date {\"subject\": \"Maths\"}',",
+        "]",
+        "for k, call in enumerate(calls):",
+        "    if call in calls[:k]:",
+        "        print(f\"Step {k + 1} repeats step {calls.index(call) + 1}: {call}\")",
+        "        break"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Step 3 repeats step 1: get_timetable {\"day\": \"Monday\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: testing the exact words",
+   "text": "Question five: write a test for the agent. Kiran checks that the answer equals one exact sentence. The agent's answer is right (10 March), but worded differently, so the test fails. LLM wording changes from run to run. The fix: test behaviour and facts: the tools called, the steps used, and that the answer contains 10 March, in any case (8.2).",
+   "program": true,
+   "prompt": [
+    "answer = \"Maths exam: 10 March. All the best!\"",
+    "expected = \"Your Maths exam is on 10 March.\"",
+    "print(\"PASS\" if answer == expected else \"FAIL\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "FAIL"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "answer = \"Maths exam: 10 March. All the best!\"",
+        "expected = \"Your Maths exam is on 10 March.\"",
+        "print(\"PASS\" if answer == expected else \"FAIL\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "FAIL"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Agentic AI interview practice",
+   "text": "This is how to practise agent interviews: answer each question with a small program you can explain. Here the agent loop is a function, run_agent, and two tests run it against a scripted LLM (ScriptedLLM in fakellm.py, as in 8.2) that gives the same replies every time: one checks the fact in the answer, one checks that a runaway agent stops. No real model, no key, and the same result on every run.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "from fakellm import ScriptedLLM",
+    "from tools import TOOLS, FUNCTIONS",
+    "",
+    "def run_agent(llm, goal, max_steps):",
+    "    history = []",
+    "    for step in range(1, max_steps + 1):",
+    "        reply = llm(goal, TOOLS, history)",
+    "        history.append({\"role\": \"assistant\", \"content\": reply})",
+    "        action = json.loads(reply)",
+    "        if \"final\" in action:",
+    "            return action[\"final\"]",
+    "        try:",
+    "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+    "        except Exception as e:",
+    "            observation = f\"Error: {e}\"",
+    "        history.append({\"role\": \"tool\", \"content\": observation})",
+    "    return None",
+    "",
+    "cases = [",
+    "    (\"exam\", [{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}, {\"final\": \"It is on 10 March.\"}], \"10 march\"),",
+    "    (\"runaway\", [{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}, {\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}, {\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}], None),",
+    "]",
+    "for name, replies, must_have in cases:",
+    "    answer = run_agent(ScriptedLLM(replies), \"test goal\", 3)",
+    "    ok = answer is None if must_have is None else must_have in str(answer).lower()",
+    "    print(name, \"PASS\" if ok else \"FAIL\", answer)"
+   ],
+   "newLine": 24,
+   "answer": [
+    "exam PASS It is on 10 March.",
+    "runaway PASS None"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "from fakellm import ScriptedLLM",
+        "from tools import TOOLS, FUNCTIONS",
+        "",
+        "def run_agent(llm, goal, max_steps):",
+        "    history = []",
+        "    for step in range(1, max_steps + 1):",
+        "        reply = llm(goal, TOOLS, history)",
+        "        history.append({\"role\": \"assistant\", \"content\": reply})",
+        "        action = json.loads(reply)",
+        "        if \"final\" in action:",
+        "            return action[\"final\"]",
+        "        try:",
+        "            observation = FUNCTIONS[action[\"tool\"]](**action[\"args\"])",
+        "        except Exception as e:",
+        "            observation = f\"Error: {e}\"",
+        "        history.append({\"role\": \"tool\", \"content\": observation})",
+        "    return None",
+        "",
+        "cases = [",
+        "    (\"exam\", [{\"tool\": \"exam_date\", \"args\": {\"subject\": \"Maths\"}}, {\"final\": \"It is on 10 March.\"}], \"10 march\"),",
+        "    (\"runaway\", [{\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}, {\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}, {\"tool\": \"search_notices\", \"args\": {\"query\": \"exam\"}}], None),",
+        "]",
+        "for name, replies, must_have in cases:",
+        "    answer = run_agent(ScriptedLLM(replies), \"test goal\", 3)",
+        "    ok = answer is None if must_have is None else must_have in str(answer).lower()",
+        "    print(name, \"PASS\" if ok else \"FAIL\", answer)"
+       ],
+       "cur": 24
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "exam PASS It is on 10 March.",
+        "runaway PASS None"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Explain the agent loop from a real run: think, act, observe, repeat, then a final answer or a stop.",
+  "A good tool schema has a snake_case name, a description of when to use it, and typed, described arguments.",
+  "Choose one agent or a team with numbers: success, calls and cost per task.",
+  "Find a loop in a log by the first repeated call, then fix its cause, not only the step limit.",
+  "Test agents with a scripted LLM and checks on behaviour and facts, never on exact words."
+ ],
+ "recap": [
+  "Every interview answer here is a small program plus two lines of why.",
+  "Guardrails, limits and tests live in code, so they hold whatever the LLM says.",
+  "Simple first: add agents, tools and steps only when the numbers show they pay."
+ ]
+}

@@ -68,13 +68,17 @@ export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of
 // (each about 0.03 KB gzipped, the lesson itself loads only when opened); the JS course adds about 75 lessons of them
 // 23 Dec 2026: 94 KB for the GenAI engineering and AI product management courses (about 70 more lessons of lazy-load
 // entries, each about 0.03 KB gzipped; measured 90.1 KB with both courses), with room for the Agentic AI course next
-export const LESSON_BUDGET = 94 * 1024;
+// 24 Dec 2026: 97 KB for the Statistics course next to Data analysis (each code course adds its lesson-file map entries
+// and kit; measured 94.0 KB with both, before Statistics Chapters 2 to 8)
+export const LESSON_BUDGET = 97 * 1024;
 export const EXCEL_BUDGET = 22 * 1024;
 // the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
 // /me layout and the course words that every /me page and lesson share)
 // 24 Dec 2026: 103 KB for AI product management with GenAI engineering and Agentic AI (the three courses' titles,
 // chapters and card words on the Courses list and the course menu; measured 101.7 KB with all three)
-export const COURSE_PAGE_BUDGET = 103 * 1024;
+// 25 Dec 2026: 106 KB for Power BI next to Data analysis and Statistics (each course adds its titles and card words;
+// measured 103.3 KB with all three)
+export const COURSE_PAGE_BUDGET = 106 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {
