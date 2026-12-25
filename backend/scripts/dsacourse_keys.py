@@ -34,6 +34,8 @@ the file is out of date.
                                                                         into dacourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course st  (the Statistics course, content/stcourse/
                                                                         into stcourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course pb  (the Power BI course, content/pbcourse/ into
+                                                                        pbcourse_keys.json)
 
 The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
 or typing tasks as practice items (any number), and "assignment" is null.
@@ -42,7 +44,8 @@ The Prompt engineering course has no quick check ("quickCheck": null) and no Cha
 practice items, then exactly one assignment. A prompt question ("type": "prompt") also carries what the server needs to
 score a prompt again (app/lessons/pecourse.py): "type", its must-haves' id and concepts, and refTokens; a Python one
 (Chapter 7) the same as the Python course's. The AI product management course the same way, every question a prompt
-question (a prompt or a short written task, scored alike).
+question (a prompt or a short written task, scored alike). The Power BI course the same way (a DAX measure or a
+short written design answer, scored alike).
 
 The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
 per finished lesson), and every question is a Python program, so nothing extra is carried. The Agentic AI course
@@ -62,6 +65,7 @@ NAMES["ag"] = "Agentic AI"
 NAMES["pm"] = "AI product management"
 NAMES["da"] = "Data analysis"
 NAMES["st"] = "Statistics"
+NAMES["pb"] = "Power BI"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 

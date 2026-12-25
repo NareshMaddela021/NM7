@@ -76,7 +76,9 @@ export const EXCEL_BUDGET = 22 * 1024;
 // /me layout and the course words that every /me page and lesson share)
 // 24 Dec 2026: 103 KB for AI product management with GenAI engineering and Agentic AI (the three courses' titles,
 // chapters and card words on the Courses list and the course menu; measured 101.7 KB with all three)
-export const COURSE_PAGE_BUDGET = 103 * 1024;
+// 25 Dec 2026: 106 KB for Power BI next to Data analysis and Statistics (each course adds its titles and card words;
+// measured 103.3 KB with all three)
+export const COURSE_PAGE_BUDGET = 106 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {

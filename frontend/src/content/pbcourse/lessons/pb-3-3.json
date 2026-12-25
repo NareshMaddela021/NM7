@@ -1,0 +1,1169 @@
+{
+ "lesson": "pb-3-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A shop register with a paper slip on top that reads Only Hyderabad: the rows of other cities are covered, and a new total is written at the bottom."
+  },
+  "example": "Ravi's manager asks for total sales, but only for Hyderabad. Ravi covers the other cities' rows with a sheet of paper and adds what is left. CALCULATE does the same inside a measure.",
+  "name": "CALCULATE and filters",
+  "definition": "CALCULATE changes which rows a measure looks at (its filter context): it adds, replaces or removes filters, then calculates.",
+  "usedIn": "Every report that compares a part with the whole: one city, one channel, a share of the total, and time intelligence in 3.4."
+ },
+ "questions": [
+  {
+   "id": "pb-3-3-q1",
+   "display": "3.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Hyderabad Sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants a card that shows sales of the Hyderabad shops only. Write a measure named Hyderabad Sales: Total Sales with the filter Stores[City] = \"Hyderabad\".",
+   "output": "One measure: its name, then CALCULATE with Total Sales and one filter on the City column of Stores.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "Rs 44,115",
+     "explain": "Only the sales of the two Hyderabad shops are added."
+    },
+    {
+     "input": "A card, Month slicer = February",
+     "answer": "Rs 8,690",
+     "explain": "The Month filter stays: Hyderabad sales in February only."
+    },
+    {
+     "input": "A card, City slicer = Warangal",
+     "answer": "Rs 44,115",
+     "explain": "CALCULATE replaces the City filter, so the card still shows Hyderabad, not Warangal."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Hyderabad Sales",
+     "hint": "Start with the name and an equals sign: Hyderabad Sales =",
+     "concepts": [
+      [
+       "hyderabad sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "city-column",
+     "text": "Filters the City column of the Stores table",
+     "hint": "City lives in the Stores table: write Stores[City].",
+     "concepts": [
+      [
+       "stores city"
+      ]
+     ]
+    },
+    {
+     "id": "hyderabad",
+     "text": "Keeps only Hyderabad",
+     "hint": "Compare the column with the city name in double quotes: = \"Hyderabad\".",
+     "concepts": [
+      [
+       "city hyderabad"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What changes from Total Sales? Only which rows are added up.",
+    "CALCULATE takes the measure first, then the filter.",
+    "The filter is a column, an equals sign and a value in double quotes."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name the measure: Hyderabad Sales =",
+     "Start CALCULATE with what to add up: CALCULATE([Total Sales], ...)",
+     "Add the filter: Stores[City] = \"Hyderabad\", then close the bracket."
+    ],
+    "why": "CALCULATE keeps every filter the report already has, then puts City = Hyderabad in place of any City filter. So the card follows the Month slicer but always shows Hyderabad."
+   },
+   "reference": "Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\")",
+   "refTokens": 19,
+   "starter": "Hyderabad Sales = ",
+   "mistake": "Writing Hyderabad without double quotes. DAX then looks for a column or measure named Hyderabad and gives an error."
+  },
+  {
+   "id": "pb-3-3-q2",
+   "display": "3.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Online Sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Some customers order on the shop app. Write a measure named Online Sales: Total Sales of the online orders only, using the Channel column of the Sales table.",
+   "output": "One measure: CALCULATE with Total Sales and the filter Sales[Channel] = \"Online\".",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "Rs 28,990",
+     "explain": "Only rows with Channel = Online are added."
+    },
+    {
+     "input": "A card, City slicer = Vijayawada",
+     "answer": "Rs 7,450",
+     "explain": "The City filter stays: online sales of Vijayawada."
+    },
+    {
+     "input": "A card, Channel slicer = Shop",
+     "answer": "Rs 28,990",
+     "explain": "The Channel filter is replaced by Online, so Shop has no effect here."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Online Sales",
+     "hint": "Start with: Online Sales =",
+     "concepts": [
+      [
+       "online sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "channel-column",
+     "text": "Filters the Channel column of the Sales table",
+     "hint": "Channel is a column of the Sales table itself: Sales[Channel].",
+     "concepts": [
+      [
+       "sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Keeps only Online",
+     "hint": "The value is the text \"Online\", in double quotes.",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which column says whether an order was online?",
+    "It is in the fact table, Sales.",
+    "CALCULATE([Total Sales], column = \"value\")."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Online Sales =",
+     "What to add up: [Total Sales].",
+     "Filter: Sales[Channel] = \"Online\"."
+    ],
+    "why": "A filter can be on any table. Here the column is in the fact table, so the filter works on the Sales rows directly."
+   },
+   "reference": "Online Sales = CALCULATE([Total Sales], Sales[Channel] = \"Online\")",
+   "refTokens": 17,
+   "starter": "Online Sales = ",
+   "mistake": "Writing Sales[Channel] = \"online\" in small letters is fine in DAX (text compare ignores capitals), but a spelling mistake such as \"Onine\" gives a blank."
+  },
+  {
+   "id": "pb-3-3-q3",
+   "display": "3.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Snacks Packets",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The stock team counts packets, not rupees. Write a measure named Snacks Packets: Total Quantity of the products in the Snacks category only.",
+   "output": "One measure: CALCULATE with Total Quantity (not Total Sales) and a filter on Products[Category].",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "452 packets",
+     "explain": "All Snacks rows: Masala Chips, Murukku Pack and Peanut Chikki."
+    },
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "87 packets",
+     "explain": "Snacks sold in March."
+    },
+    {
+     "input": "A card, City slicer = Guntur",
+     "answer": "48 packets",
+     "explain": "Snacks sold in the Guntur shop."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Snacks Packets",
+     "hint": "Start with: Snacks Packets =",
+     "concepts": [
+      [
+       "snacks packets"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-quantity",
+     "text": "Adds up Total Quantity, not Total Sales",
+     "hint": "Packets, not rupees: the first part of CALCULATE is [Total Quantity].",
+     "concepts": [
+      [
+       "total quantity",
+       "sum sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "category-column",
+     "text": "Filters the Category column of Products",
+     "hint": "Category lives in the Products table: Products[Category].",
+     "concepts": [
+      [
+       "products category"
+      ]
+     ]
+    },
+    {
+     "id": "snacks",
+     "text": "Keeps only Snacks",
+     "hint": "The value is \"Snacks\", in double quotes.",
+     "concepts": [
+      [
+       "category snacks"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Is the question about money or about packets?",
+    "Pick the measure that adds packets.",
+    "Which table has the Category column?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Snacks Packets =",
+     "What to add up: [Total Quantity].",
+     "Filter: Products[Category] = \"Snacks\"."
+    ],
+    "why": "CALCULATE works with any measure. The filter on Products reaches the Sales rows through the relationship on ProductID, so only snack sales are added."
+   },
+   "reference": "Snacks Packets = CALCULATE([Total Quantity], Products[Category] = \"Snacks\")",
+   "refTokens": 20,
+   "starter": "Snacks Packets = ",
+   "mistake": "Using [Total Sales] here. It gives rupees, but the stock team asked for packets."
+  },
+  {
+   "id": "pb-3-3-q4",
+   "display": "3.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Weekend Orders",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants to know how busy weekends are. Write a measure named Weekend Orders: the Orders measure (a count of Sales rows) for weekend days only, using the DayType column of Dates.",
+   "output": "One measure: CALCULATE with Orders and the filter Dates[DayType] = \"Weekend\".",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "190 orders",
+     "explain": "Saturdays and Sundays from January to June."
+    },
+    {
+     "input": "A card, City slicer = Hyderabad",
+     "answer": "96 orders",
+     "explain": "Weekend orders of the two Hyderabad shops."
+    },
+    {
+     "input": "A card, Month slicer = January",
+     "answer": "40 orders",
+     "explain": "Weekend orders in January."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Weekend Orders",
+     "hint": "Start with: Weekend Orders =",
+     "concepts": [
+      [
+       "weekend orders"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "text": "Counts with the Orders measure",
+     "hint": "A count of rows: the first part of CALCULATE is [Orders].",
+     "concepts": [
+      [
+       "orders",
+       "countrows"
+      ]
+     ]
+    },
+    {
+     "id": "daytype-column",
+     "text": "Filters the DayType column of Dates",
+     "hint": "DayType lives in the Dates table: Dates[DayType].",
+     "concepts": [
+      [
+       "dates daytype"
+      ]
+     ]
+    },
+    {
+     "id": "weekend",
+     "text": "Keeps only weekend days",
+     "hint": "The value is \"Weekend\", in double quotes.",
+     "concepts": [
+      [
+       "daytype weekend"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Is it rupees or a count?",
+    "Which table knows if a day is a weekend?",
+    "CALCULATE([Orders], column = \"value\")."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Weekend Orders =",
+     "What to count: [Orders].",
+     "Filter: Dates[DayType] = \"Weekend\"."
+    ],
+    "why": "The Dates table marks every day as Weekday or Weekend. Its filter reaches Sales through the relationship on Date, so only weekend rows are counted."
+   },
+   "reference": "Weekend Orders = CALCULATE([Orders], Dates[DayType] = \"Weekend\")",
+   "refTokens": 19,
+   "starter": "Weekend Orders = ",
+   "mistake": "Filtering Dates[Weekday] = \"Weekend\". Weekday holds day names like Saturday, so nothing matches and the card is blank."
+  },
+  {
+   "id": "pb-3-3-q5",
+   "display": "3.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Hyderabad Online Sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The Hyderabad manager wants online sales of Hyderabad only. Write a measure named Hyderabad Online Sales: Total Sales with two filters, the city Hyderabad and the channel Online.",
+   "output": "One CALCULATE with Total Sales and two filters, separated by a comma.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "Rs 14,100",
+     "explain": "Rows that are both Hyderabad and Online."
+    },
+    {
+     "input": "A card, Month slicer = April",
+     "answer": "Rs 1,875",
+     "explain": "The Month filter stays as well: three filters in all."
+    },
+    {
+     "input": "A card, Category slicer = Drinks",
+     "answer": "Rs 2,310",
+     "explain": "Online drinks sales in Hyderabad."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Hyderabad Online Sales",
+     "hint": "Start with: Hyderabad Online Sales =",
+     "concepts": [
+      [
+       "hyderabad online sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "hyderabad",
+     "text": "Filters Stores[City] to Hyderabad",
+     "hint": "First filter: Stores[City] = \"Hyderabad\".",
+     "concepts": [
+      [
+       "city hyderabad"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Filters Sales[Channel] to Online",
+     "hint": "Second filter, after a comma: Sales[Channel] = \"Online\".",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "How many conditions does a row need to meet?",
+    "CALCULATE takes more than one filter: put a comma between them.",
+    "Two filters in CALCULATE must both be true."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Hyderabad Online Sales =",
+     "CALCULATE([Total Sales], first filter, second filter)",
+     "First filter Stores[City] = \"Hyderabad\", second Sales[Channel] = \"Online\"."
+    ],
+    "why": "Filters on different columns are joined with AND: a row is added only when its city is Hyderabad and its channel is Online."
+   },
+   "reference": "Hyderabad Online Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\", Sales[Channel] = \"Online\")",
+   "refTokens": 28,
+   "starter": "Hyderabad Online Sales = ",
+   "mistake": "Writing two CALCULATEs and adding them. That adds all Hyderabad sales and all online sales, counting some rows twice."
+  },
+  {
+   "id": "pb-3-3-q6",
+   "display": "3.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Each city's share",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A table shows one row per city. Add a measure named City Share %: each city's Total Sales divided by the Total Sales of all cities. Use DIVIDE, and CALCULATE with ALL on the City column for the bottom part.",
+   "output": "One measure: DIVIDE(Total Sales, CALCULATE(Total Sales, ALL(Stores[City]))), shown as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Table by City, the Hyderabad row, no slicer",
+     "answer": "48.9%",
+     "explain": "Rs 44,115 out of Rs 90,255 for all cities."
+    },
+    {
+     "input": "Table by City, the Warangal row, Month slicer = May",
+     "answer": "13.7%",
+     "explain": "Rs 2,075 out of Rs 15,125: ALL removes only the City filter, so May stays."
+    },
+    {
+     "input": "Table by City, the Total row",
+     "answer": "100.0%",
+     "explain": "The Total row has no City filter, so the top and the bottom are the same."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure City Share %",
+     "hint": "Start with: City Share % =",
+     "concepts": [
+      [
+       "city share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales by the all-cities total",
+     "hint": "DIVIDE(top, bottom): the top is [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom part",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-city",
+     "text": "Removes the City filter with ALL",
+     "hint": "Inside CALCULATE, ALL(Stores[City]) takes away the row's city.",
+     "concepts": [
+      [
+       "all stores",
+       "removefilters stores"
+      ]
+     ]
+    },
+    {
+     "id": "base-calc",
+     "text": "Keeps Total Sales inside CALCULATE",
+     "hint": "CALCULATE needs what to add up first: [Total Sales], then ALL(...).",
+     "concepts": [
+      [
+       "total sales all stores",
+       "sum sales amount all stores",
+       "total sales removefilters stores",
+       "sum sales amount removefilters stores"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A share is a part divided by the whole.",
+    "The part is the row's own Total Sales. What filter must the whole not have?",
+    "ALL(column) inside CALCULATE removes that column's filter."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales] (the row's city).",
+     "Bottom: CALCULATE([Total Sales], ALL(Stores[City])) (every city).",
+     "Put them in DIVIDE(top, bottom) and name it City Share %."
+    ],
+    "why": "In each row the top keeps the city filter and the bottom removes it, so every row is divided by the same all-cities total. Other filters, such as Month, stay in both."
+   },
+   "reference": "City Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[City])))",
+   "refTokens": 22,
+   "starter": "City Share % = ",
+   "mistake": "Dividing by [Total Sales] twice: DIVIDE([Total Sales], [Total Sales]) is 100% in every row."
+  },
+  {
+   "id": "pb-3-3-q7",
+   "display": "3.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Fix the blank: two cities",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Ravi wrote Two City Sales to show Hyderabad and Warangal together, but the card is blank. The starter is his measure. Fix it so it gives the Total Sales of both cities, using IN on the City column.",
+   "output": "The same measure name and CALCULATE, with one filter: Stores[City] IN {\"Hyderabad\", \"Warangal\"}.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "Rs 54,930",
+     "explain": "Hyderabad Rs 44,115 plus Warangal Rs 10,815."
+    },
+    {
+     "input": "A card, Month slicer = June",
+     "answer": "Rs 9,880",
+     "explain": "Both cities in June."
+    },
+    {
+     "input": "A card, Channel slicer = Online",
+     "answer": "Rs 16,975",
+     "explain": "Online sales of both cities."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Keeps the name Two City Sales",
+     "hint": "Keep Ravi's name: Two City Sales =",
+     "concepts": [
+      [
+       "two city sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "city-column",
+     "text": "Filters Stores[City]",
+     "hint": "Both cities are values of Stores[City].",
+     "concepts": [
+      [
+       "stores city"
+      ]
+     ]
+    },
+    {
+     "id": "in",
+     "text": "Keeps Hyderabad or Warangal in one filter",
+     "hint": "One filter with a list: Stores[City] IN {\"Hyderabad\", \"Warangal\"}.",
+     "concepts": [
+      [
+       "city in hyderabad warangal",
+       "or city hyderabad warangal"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Read Ravi's filters aloud: city is Hyderabad AND city is Warangal. Can a sale be in both?",
+    "You want city is Hyderabad OR Warangal.",
+    "IN checks a column against a list in curly brackets."
+   ],
+   "tutorial": {
+    "steps": [
+     "Two filters on the same column must both be true, so no row is left and the card is blank.",
+     "Replace them with one filter: Stores[City] IN {\"Hyderabad\", \"Warangal\"}.",
+     "Keep CALCULATE([Total Sales], ...) and the name."
+    ],
+    "why": "IN keeps a row when its city is any value in the list, so the Hyderabad rows and the Warangal rows are both added."
+   },
+   "reference": "Two City Sales = CALCULATE([Total Sales], Stores[City] IN {\"Hyderabad\", \"Warangal\"})",
+   "refTokens": 24,
+   "starter": "Two City Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\", Stores[City] = \"Warangal\")",
+   "mistake": "Joining the two conditions with || inside one filter also works in Power BI, but this task asks for IN: one short list that is easy to read and to grow."
+  },
+  {
+   "id": "pb-3-3-q8",
+   "display": "3.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Why every row is the same",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Priya made a table with one row per city and the measure Hyderabad Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\"). Every row shows the same number. In 2 or 3 sentences, explain why, and say which measure shows each city's own sales.",
+   "output": "Two or three plain sentences: what filter each row has, what CALCULATE does to it, and the measure to use.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Warangal row shows Rs 44,115",
+     "answer": "Each row has a filter context with its own city. CALCULATE replaces the City filter with Hyderabad, so every row shows Hyderabad's sales. Use Total Sales to see each city's own sales.",
+     "explain": "The Warangal row's City filter is replaced, so it shows Hyderabad."
+    },
+    {
+     "input": "Month slicer = February; the Tirupati row shows Rs 8,690",
+     "answer": "The row's filter context is Tirupati and February. CALCULATE replaces the city filter with Hyderabad and keeps February, so every row shows Hyderabad in February. Total Sales shows each city.",
+     "explain": "Only the City filter is replaced; the Month filter stays."
+    },
+    {
+     "input": "The Total row shows Rs 44,115",
+     "answer": "The Total row has no city filter, and CALCULATE adds Hyderabad, so it also shows Hyderabad's sales. Total Sales gives the real total.",
+     "explain": "Even the Total row is Hyderabad only."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "context",
+     "text": "Says each row has a filter context",
+     "hint": "Name it: every row has its own filter context (its city).",
+     "concepts": [
+      [
+       "filter context"
+      ]
+     ]
+    },
+    {
+     "id": "replace",
+     "text": "Says CALCULATE replaces the city filter",
+     "hint": "What does CALCULATE do to the row's City filter? It replaces it.",
+     "concepts": [
+      [
+       "calculate"
+      ],
+      [
+       "replace",
+       "overwrite",
+       "override",
+       "ignore",
+       "change"
+      ]
+     ]
+    },
+    {
+     "id": "city-filter",
+     "text": "Talks about the filter on City",
+     "hint": "Say which filter is replaced: the city filter.",
+     "concepts": [
+      [
+       "city filter",
+       "stores city"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Says every row shows Hyderabad",
+     "hint": "Say what each row ends up showing: Hyderabad.",
+     "concepts": [
+      [
+       "every row",
+       "each row",
+       "all rows",
+       "all the rows",
+       "every city",
+       "each city"
+      ]
+     ]
+    },
+    {
+     "id": "fix",
+     "text": "Names Total Sales as the fix",
+     "hint": "Which measure has no CALCULATE and follows each row's city?",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What is different between the Warangal row and the Guntur row before any measure runs?",
+    "Each row brings a City filter. What does CALCULATE do with a filter on the same column?",
+    "Which measure has no fixed city?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Each row has a filter context: its own city.",
+     "CALCULATE replaces the City filter with Hyderabad, so every row shows Hyderabad.",
+     "Total Sales has no city of its own, so it shows each city's sales."
+    ],
+    "why": "Saying the exact words, filter context and replace, shows you know the rule, not only the fix. It is what an interviewer listens for."
+   },
+   "reference": "Each row has a filter context with its own city. CALCULATE replaces the city filter with Hyderabad, so every row shows Hyderabad. Use Total Sales to see each city.",
+   "refTokens": 34,
+   "mistake": "Saying the table is broken or the data is wrong. The data is fine; the measure asks for Hyderabad every time."
+  },
+  {
+   "id": "pb-3-3-q9",
+   "display": "3.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Online share of sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Write one measure named Online Share %: online sales divided by the sales of all channels, for whatever city or month is picked. Use only [Total Sales] with CALCULATE twice and DIVIDE, and ALL on Sales[Channel] for the bottom.",
+   "output": "DIVIDE(CALCULATE(Total Sales, Channel = Online), CALCULATE(Total Sales, ALL(Sales[Channel]))), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "32.1%",
+     "explain": "Rs 28,990 out of Rs 90,255."
+    },
+    {
+     "input": "A card, City slicer = Hyderabad",
+     "answer": "32.0%",
+     "explain": "Both parts keep the Hyderabad filter."
+    },
+    {
+     "input": "A card, Channel slicer = Shop",
+     "answer": "32.1%",
+     "explain": "The top replaces Shop with Online and the bottom removes the Channel filter, so the slicer changes nothing."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Online Share %",
+     "hint": "Start with: Online Share % =",
+     "concepts": [
+      [
+       "online share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides one CALCULATE by another",
+     "hint": "DIVIDE(CALCULATE(...), CALCULATE(...)).",
+     "concepts": [
+      [
+       "divide calculate"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Top part keeps only Online",
+     "hint": "The top: CALCULATE([Total Sales], Sales[Channel] = \"Online\").",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    },
+    {
+     "id": "all-channel",
+     "text": "Bottom part removes the Channel filter",
+     "hint": "The bottom: CALCULATE([Total Sales], ALL(Sales[Channel])).",
+     "concepts": [
+      [
+       "all sales channel",
+       "removefilters sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Both parts add up Total Sales",
+     "hint": "Both CALCULATEs start with [Total Sales].",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write the top and the bottom as two separate measures first, then join them.",
+    "The top changes the Channel filter to Online. The bottom removes the Channel filter.",
+    "DIVIDE(top, bottom)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: CALCULATE([Total Sales], Sales[Channel] = \"Online\").",
+     "Bottom: CALCULATE([Total Sales], ALL(Sales[Channel])).",
+     "Online Share % = DIVIDE(top, bottom). Format it as a percentage."
+    ],
+    "why": "Both parts keep every other filter (city, month, category), so the share is always within what is picked. The Channel slicer cannot spoil it: the top sets Channel and the bottom removes it."
+   },
+   "reference": "Online Share % = DIVIDE(CALCULATE([Total Sales], Sales[Channel] = \"Online\"), CALCULATE([Total Sales], ALL(Sales[Channel])))",
+   "refTokens": 34,
+   "starter": "Online Share % = ",
+   "mistake": "Using [Total Sales] as the bottom. With the Channel slicer on Shop, the bottom becomes shop sales only and the share is wrong."
+  },
+  {
+   "id": "pb-3-3-q10",
+   "display": "3.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Share of the month",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A table shows one row per city, with Month and Channel slicers. Write a measure named Share of Month: the row's Total Sales divided by the Total Sales of all stores and all channels in the picked month. Use ALL on Stores and ALL on Sales[Channel].",
+   "output": "DIVIDE(Total Sales, CALCULATE(Total Sales, ALL(Stores), ALL(Sales[Channel]))): the month filter stays, store and channel filters go.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Month slicer = March, the Hyderabad row",
+     "answer": "55.0%",
+     "explain": "Rs 8,090 out of Rs 14,715 for all of March."
+    },
+    {
+     "input": "Month slicer = March, Channel slicer = Online, the Warangal row",
+     "answer": "2.4%",
+     "explain": "Warangal online in March, Rs 355, out of all of March, Rs 14,715."
+    },
+    {
+     "input": "No slicer, the Hyderabad row",
+     "answer": "48.9%",
+     "explain": "Rs 44,115 out of Rs 90,255: no month picked, so the bottom is the whole six months."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Share of Month",
+     "hint": "Start with: Share of Month =",
+     "concepts": [
+      [
+       "share of month"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales by the month total",
+     "hint": "DIVIDE([Total Sales], bottom).",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom part",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-stores",
+     "text": "Removes the store filters with ALL(Stores)",
+     "hint": "ALL(Stores) removes the city (and every Stores column).",
+     "concepts": [
+      [
+       "all stores",
+       "removefilters stores"
+      ]
+     ]
+    },
+    {
+     "id": "all-channel",
+     "text": "Removes the Channel filter",
+     "hint": "ALL(Sales[Channel]) removes the Channel filter, whatever channel is picked.",
+     "concepts": [
+      [
+       "all sales channel",
+       "removefilters sales channel"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which filters must the bottom lose, and which must it keep?",
+    "Lose: the row's city and the Channel slicer. Keep: the Month slicer.",
+    "CALCULATE takes more than one ALL, separated by commas."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales] (the row with every filter).",
+     "Bottom: CALCULATE([Total Sales], ALL(Stores), ALL(Sales[Channel])).",
+     "Share of Month = DIVIDE(top, bottom)."
+    ],
+    "why": "ALL removes only the filters you name. The Month filter comes from Dates, which you did not name, so it stays and the bottom is the whole picked month."
+   },
+   "reference": "Share of Month = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores), ALL(Sales[Channel])))",
+   "refTokens": 26,
+   "starter": "Share of Month = ",
+   "mistake": "Writing ALL(Sales) for the bottom. It removes the month filter too, so you get a share of all six months."
+  },
+  {
+   "id": "pb-3-3-q11",
+   "display": "Assignment 3.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The Hyderabad manager's cards",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Build three measures for the Hyderabad manager's cards. Avg Bill: the AVERAGE of Sales[Amount] (3.2). Hyderabad Avg Bill: Avg Bill for Hyderabad only. Hyderabad Share: Hyderabad's Total Sales divided by all stores' (DIVIDE, ALL(Stores)). Then one line: through which relationship the City filter reaches Sales (2.2).",
+   "output": "Three measures, one per line, and one sentence naming the relationship (its key column and its kind). Averages to 2 decimal places, the share to 1.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Cards, no slicer set",
+     "answer": "Avg Bill Rs 125.35, Hyderabad Avg Bill Rs 129.37, Hyderabad Share 48.9%",
+     "explain": "Avg Bill has no fixed city, so with no slicer it is the average of every sale."
+    },
+    {
+     "input": "Cards, Month slicer = February",
+     "answer": "Avg Bill Rs 144.66, Hyderabad Avg Bill Rs 152.46, Hyderabad Share 50.5%",
+     "explain": "All three keep the Month filter."
+    },
+    {
+     "input": "Cards, City slicer = Guntur",
+     "answer": "Avg Bill Rs 139.08, Hyderabad Avg Bill Rs 129.37, Hyderabad Share 48.9%",
+     "explain": "Avg Bill follows the slicer (Guntur). The Hyderabad measures replace the City filter, so they do not change."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "average",
+     "text": "Avg Bill is the AVERAGE of Sales[Amount]",
+     "hint": "Avg Bill = AVERAGE(Sales[Amount]), a measure from 3.2.",
+     "concepts": [
+      [
+       "average sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calc-avg",
+     "text": "Hyderabad Avg Bill uses CALCULATE on Avg Bill",
+     "hint": "Reuse the measure: CALCULATE([Avg Bill], ...).",
+     "concepts": [
+      [
+       "calculate avg bill",
+       "calculate average sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "hyderabad",
+     "text": "Filters Stores[City] to Hyderabad",
+     "hint": "The filter is Stores[City] = \"Hyderabad\".",
+     "concepts": [
+      [
+       "city hyderabad"
+      ]
+     ]
+    },
+    {
+     "id": "share",
+     "text": "Hyderabad Share divides by ALL(Stores)",
+     "hint": "DIVIDE(Hyderabad sales, CALCULATE([Total Sales], ALL(Stores))).",
+     "concepts": [
+      [
+       "divide"
+      ],
+      [
+       "all stores",
+       "removefilters stores"
+      ]
+     ]
+    },
+    {
+     "id": "relationship",
+     "text": "Names the relationship on StoreID",
+     "hint": "Say how Stores filters Sales: the one-to-many relationship on StoreID.",
+     "concepts": [
+      [
+       "storeid"
+      ],
+      [
+       "relationship",
+       "one to many",
+       "many to one"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write Avg Bill first and check it gives one number for all sales.",
+    "Hyderabad Avg Bill reuses Avg Bill inside CALCULATE with the city filter.",
+    "For the share, the top is Hyderabad's sales and the bottom removes every Stores filter."
+   ],
+   "tutorial": {
+    "steps": [
+     "Avg Bill = AVERAGE(Sales[Amount])",
+     "Hyderabad Avg Bill = CALCULATE([Avg Bill], Stores[City] = \"Hyderabad\")",
+     "Hyderabad Share = DIVIDE(CALCULATE([Total Sales], Stores[City] = \"Hyderabad\"), CALCULATE([Total Sales], ALL(Stores)))",
+     "The City filter is on Stores, a dimension table. It reaches the Sales fact table through the one-to-many relationship on StoreID."
+    ],
+    "why": "A star schema lets one filter on a dimension table reach every fact row through its relationship. CALCULATE only changes that filter; the relationship carries it to Sales."
+   },
+   "reference": "Avg Bill = AVERAGE(Sales[Amount])\nHyderabad Avg Bill = CALCULATE([Avg Bill], Stores[City] = \"Hyderabad\")\nHyderabad Share = DIVIDE(CALCULATE([Total Sales], Stores[City] = \"Hyderabad\"), CALCULATE([Total Sales], ALL(Stores)))\nThe City filter reaches Sales through the one-to-many relationship on StoreID.",
+   "refTokens": 78,
+   "starter": "Avg Bill = \nHyderabad Avg Bill = \nHyderabad Share = ",
+   "mistake": "Writing Hyderabad Share with ALL(Stores) in the top part too. Then the top is all stores as well and the share is 100%."
+  }
+ ]
+}

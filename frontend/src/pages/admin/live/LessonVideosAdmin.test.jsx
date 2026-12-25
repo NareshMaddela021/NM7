@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, pbRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -356,6 +356,20 @@ describe('Upload many', () => {
     expect(m.get('8.1').id).toBe('st-8-1');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Numbers and categories.mp4'), fakeFile('video/mp4', 50 * MB, '1.1 Mean, median and mode.mp4'), fakeFile('video/mp4', 50 * MB, '8.1 Statistics interview practice.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['st-start-kinds', 'st-1-1', 'st-8-1']);
+  });
+
+  it('Power BI: 20 video slots, Start here 0.1 and 0.2, then Chapters 1 to 6, every lesson for Upload many', () => {
+    const rows = pbRows();
+    expect(rows).toHaveLength(20);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(20);
+    expect(m.get('0.1').id).toBe('pb-start-what');
+    expect(m.get('0.2').id).toBe('pb-start-install');
+    expect(m.get('1.1').id).toBe('pb-1-1');
+    expect(m.get('3.3').id).toBe('pb-3-3');
+    expect(m.get('6.2').id).toBe('pb-6-2');
+    const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Install and first report.mp4'), fakeFile('video/mp4', 50 * MB, '3.3 CALCULATE and filters.mp4'), fakeFile('video/mp4', 50 * MB, '6.2 Power BI interview practice.mp4')], rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(['pb-start-install', 'pb-3-3', 'pb-6-2']);
   });
 
   it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {
