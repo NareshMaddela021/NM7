@@ -1,0 +1,99 @@
+{
+ "lesson": "st-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Check the four conditions: fixed n, two outcomes, same p, independent trials.",
+   "P(X = k) = comb(n, k) x p^k x (1 - p)^(n - k).",
+   "At least k: k to n. At most k: 0 to k. range(a, b + 1) includes b.",
+   "At least one = 1 - P(none) = 1 - (1 - p)^n.",
+   "Mean = np, sd = sqrt(np(1 - p))."
+  ],
+  "syntax": [
+   {
+    "code": "import math\nprint(math.comb(7, 3))  # 35 ways to choose 3 of 7",
+    "note": "math.comb(n, k) counts groups where order does not matter."
+   },
+   {
+    "code": "import math\nn, p = 7, 0.6  # 7 penalty kicks, each scored with chance 0.6\npmf = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]\nprint(round(pmf[4], 4))        # exactly 4: 0.2903\nprint(round(sum(pmf[5:]), 4))  # 5 or more: 0.4199",
+    "note": "Build the whole table once; exactly is one entry, at least is a slice from k to the end."
+   },
+   {
+    "code": "print(1 - (1 - 0.15) ** 6)  # chance of at least one rainy day in 6, about 0.6229",
+    "note": "At least one is the complement of none."
+   },
+   {
+    "code": "import math\nn, p = 7, 0.6\nprint(n * p, math.sqrt(n * p * (1 - p)))  # mean 4.2, sd about 1.296",
+    "note": "The mean and sd of a binomial count need no table."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Leaving out math.comb(n, k), which gives the chance of one order only.",
+    "fix": "Multiply by math.comb(n, k), the number of orders."
+   },
+   {
+    "mistake": "range(k, n) for at least k, which misses n.",
+    "fix": "Use range(k, n + 1)."
+   },
+   {
+    "mistake": "Using the binomial when p changes from trial to trial or the trials affect each other.",
+    "fix": "Check the four conditions first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which of these counts is binomial?",
+   "options": [
+    "The number of days until the bus is first late",
+    "The number of right answers when guessing 10 questions with 4 options",
+    "The marks of a student in a test",
+    "The height of a student"
+   ],
+   "answer": 1,
+   "explain": "Fixed n = 10, each right or wrong, same p = 0.25, independent guesses. The first counts days until something happens, so n is not fixed."
+  },
+  {
+   "q": "What does math.comb(5, 2) count?",
+   "options": [
+    "5 x 2",
+    "The ways to choose 2 of 5 when order does not matter, 10",
+    "5 to the power 2"
+   ],
+   "answer": 1,
+   "explain": "comb(5, 2) = 10: the number of different pairs from 5 things, which is also the number of orders with 2 successes in 5 trials."
+  },
+  {
+   "q": "20 students each clear a test with chance 0.6. What is the expected number who clear it?",
+   "options": [
+    "6",
+    "10",
+    "0.6",
+    "12"
+   ],
+   "answer": 3,
+   "explain": "Mean = n x p = 20 x 0.6 = 12."
+  },
+  {
+   "q": "Each of 3 buses is late with chance 0.2, on their own. What is P(at least one late)?",
+   "options": [
+    "1 - 0.8^3 = 0.488",
+    "3 x 0.2 = 0.6",
+    "0.2^3 = 0.008"
+   ],
+   "answer": 0,
+   "explain": "None late is 0.8 x 0.8 x 0.8 = 0.512, so at least one late is 1 - 0.512 = 0.488."
+  },
+  {
+   "q": "Why is P(2 heads in 4 tosses) not just 0.5^4 = 0.0625?",
+   "options": [
+    "Because tosses are not independent",
+    "Because p changes each toss",
+    "Because 0.0625 is one order; there are 6 orders with 2 heads",
+    "It is 0.0625"
+   ],
+   "answer": 2,
+   "explain": "HHTT, HTHT, HTTH, THHT, THTH and TTHH each have chance 0.0625: 6 x 0.0625 = 0.375."
+  }
+ ]
+}

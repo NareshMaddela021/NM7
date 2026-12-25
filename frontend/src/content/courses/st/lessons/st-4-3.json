@@ -1,0 +1,432 @@
+{
+ "id": "st-4-3",
+ "course": "st",
+ "chapter": 4,
+ "n": 3,
+ "title": "The binomial distribution",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student recognises a binomial setting, finds P(X = k), at least and at most chances with math.comb, and uses the mean np and the sd sqrt(np(1 - p)).",
+ "words": [
+  {
+   "te": "ద్విపద పంపిణీ",
+   "en": "binomial distribution",
+   "meaning": "The chances of 0, 1, ... n successes in n independent trials with the same p."
+  },
+  {
+   "te": "ప్రయత్నం",
+   "en": "trial",
+   "meaning": "One go that ends in success or failure, like one guessed question or one bus trip."
+  },
+  {
+   "te": "విజయం",
+   "en": "success",
+   "meaning": "The outcome we count, like a right answer; it need not be a good thing, a late bus can be the success."
+  },
+  {
+   "te": "కలయికల సంఖ్య",
+   "en": "combinations",
+   "meaning": "The ways to choose k of n when order does not matter: math.comb(n, k)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Four guesses, sixteen outcomes",
+   "text": "Kiran guesses 4 true/false questions. Each guess is right (R) or wrong (W), with chance 0.5 each, and one guess does not affect the next. Each guess is a trial. All the outcomes are the 16 strings of R and W. Count those with exactly 2 right: 6 of the 16 equally likely outcomes, so P(2 right) = 6 / 16.",
+   "program": true,
+   "prompt": [
+    "outcomes = [\"\"]",
+    "for _ in range(4):",
+    "    outcomes = [o + c for o in outcomes for c in \"RW\"]",
+    "print(\"All outcomes:\", len(outcomes))",
+    "two = [o for o in outcomes if o.count(\"R\") == 2]",
+    "print(\"Exactly 2 right:\", two)",
+    "print(\"P(2 right):\", len(two) / len(outcomes))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "All outcomes: 16",
+    "Exactly 2 right: ['RRWW', 'RWRW', 'RWWR', 'WRRW', 'WRWR', 'WWRR']",
+    "P(2 right): 0.375"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "outcomes = [\"\"]",
+        "for _ in range(4):",
+        "    outcomes = [o + c for o in outcomes for c in \"RW\"]",
+        "print(\"All outcomes:\", len(outcomes))",
+        "two = [o for o in outcomes if o.count(\"R\") == 2]",
+        "print(\"Exactly 2 right:\", two)",
+        "print(\"P(2 right):\", len(two) / len(outcomes))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "All outcomes: 16",
+        "Exactly 2 right: ['RRWW', 'RWRW', 'RWWR', 'WRRW', 'WRWR', 'WWRR']",
+        "P(2 right): 0.375"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Count the orders with math.comb",
+   "text": "Listing outcomes does not work for 50 trials. Instead: math.comb(n, k) counts the orders with k successes (which k of the n trials succeed). Each such order has chance p^k for the successes times (1 - p)^(n - k) for the failures. Multiply the two. This works for any p, like 0.25 on a 4-option question.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "def binom(n, k, p):",
+    "    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)",
+    "",
+    "print(\"comb(4, 2):\", math.comb(4, 2))",
+    "print(\"P(2 of 4), p = 0.5:\", binom(4, 2, 0.5))",
+    "print(\"P(2 of 4), p = 0.25:\", round(binom(4, 2, 0.25), 4))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "comb(4, 2): 6",
+    "P(2 of 4), p = 0.5: 0.375",
+    "P(2 of 4), p = 0.25: 0.2109"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def binom(n, k, p):",
+        "    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)",
+        "",
+        "print(\"comb(4, 2):\", math.comb(4, 2))",
+        "print(\"P(2 of 4), p = 0.5:\", binom(4, 2, 0.5))",
+        "print(\"P(2 of 4), p = 0.25:\", round(binom(4, 2, 0.25), 4))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "comb(4, 2): 6",
+        "P(2 of 4), p = 0.5: 0.375",
+        "P(2 of 4), p = 0.25: 0.2109"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Guessing a 10-question quiz",
+   "text": "Now Kiran guesses a 10-question quiz with 4 options per question, so p = 0.25. The code works out P(X = k) for every k from 0 to 10 and finds the most likely number of right answers. Guess it first.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "n, p = 10, 0.25",
+    "probs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]",
+    "for k in [0, 2, 5]:",
+    "    print(k, \"right:\", round(probs[k], 4))",
+    "print(\"Most likely:\", probs.index(max(probs)))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "0 right: 0.0563",
+    "2 right: 0.2816",
+    "5 right: 0.0584",
+    "Most likely: 2"
+   ],
+   "guess": {
+    "question": "Guessing 10 questions with a 1 in 4 chance each, how many right answers are most likely?",
+    "options": [
+     "0",
+     "2",
+     "5"
+    ],
+    "answer": 1,
+    "explain": "On average he gets 10 x 0.25 = 2.5 right, and the most likely count sits next to that: 2, with chance 0.28. 5 or more right happens only about 8% of the time."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n, p = 10, 0.25",
+        "probs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]",
+        "for k in [0, 2, 5]:",
+        "    print(k, \"right:\", round(probs[k], 4))",
+        "print(\"Most likely:\", probs.index(max(probs)))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n, p = 10, 0.25",
+        "probs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]",
+        "for k in [0, 2, 5]:",
+        "    print(k, \"right:\", round(probs[k], 4))",
+        "print(\"Most likely:\", probs.index(max(probs)))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0 right: 0.0563",
+        "2 right: 0.2816",
+        "5 right: 0.0584",
+        "Most likely: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The whole table, its mean and sd",
+   "text": "The probabilities for k = 0 to n are the binomial distribution. Drawn as bars they make a hill around n x p. They add up to 1. The mean is n x p, its expected value (3.3): the sum of k x P(k) gives the same, and the sd is sqrt(n x p x (1 - p)).",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "n, p = 10, 0.25",
+    "probs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]",
+    "for k in range(6):",
+    "    print(k, \"#\" * int(probs[k] * 50))",
+    "print(\"Total:\", round(sum(probs), 4))",
+    "print(\"Mean:\", round(sum(k * probs[k] for k in range(n + 1)), 2), \"np:\", n * p)",
+    "print(\"SD:\", round(math.sqrt(n * p * (1 - p)), 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "0 ##",
+    "1 #########",
+    "2 ##############",
+    "3 ############",
+    "4 #######",
+    "5 ##",
+    "Total: 1.0",
+    "Mean: 2.5 np: 2.5",
+    "SD: 1.37"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "n, p = 10, 0.25",
+        "probs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]",
+        "for k in range(6):",
+        "    print(k, \"#\" * int(probs[k] * 50))",
+        "print(\"Total:\", round(sum(probs), 4))",
+        "print(\"Mean:\", round(sum(k * probs[k] for k in range(n + 1)), 2), \"np:\", n * p)",
+        "print(\"SD:\", round(math.sqrt(n * p * (1 - p)), 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0 ##",
+        "1 #########",
+        "2 ##############",
+        "3 ############",
+        "4 #######",
+        "5 ##",
+        "Total: 1.0",
+        "Mean: 2.5 np: 2.5",
+        "SD: 1.37"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the orders",
+   "text": "Priya works out P(2 right of 4) as 0.5^2 x 0.5^2 = 0.0625. That is the chance of one order, like RRWW. But RWRW, WRRW and three more also have 2 right. Multiply by math.comb(4, 2) = 6 to get 0.375.",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "one_order = 0.5 ** 2 * 0.5 ** 2",
+    "print(\"Wrong:\", one_order)",
+    "print(\"Right:\", math.comb(4, 2) * one_order)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "Wrong: 0.0625",
+    "Right: 0.375"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "one_order = 0.5 ** 2 * 0.5 ** 2",
+        "print(\"Wrong:\", one_order)",
+        "print(\"Right:\", math.comb(4, 2) * one_order)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Wrong: 0.0625",
+        "Right: 0.375"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The binomial distribution",
+   "text": "Use the binomial distribution when there are n trials, each a success or a failure, with the same chance p, and the trials are independent (3.2). Then P(X = k) = comb(n, k) x p^k x (1 - p)^(n - k), the mean is np and the sd sqrt(np(1 - p)). At least k: add from k to n. At least one: 1 - P(0).",
+   "program": true,
+   "prompt": [
+    "import math",
+    "",
+    "def binom(n, k, p):",
+    "    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)",
+    "",
+    "n, p = 8, 0.9",
+    "print(\"All 8 on time:\", round(binom(n, 8, p), 4))",
+    "print(\"At least 7:\", round(sum(binom(n, k, p) for k in range(7, n + 1)), 4))",
+    "print(\"At least one late:\", round(1 - binom(n, 8, p), 4))",
+    "print(\"Mean on time:\", n * p)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "All 8 on time: 0.4305",
+    "At least 7: 0.8131",
+    "At least one late: 0.5695",
+    "Mean on time: 7.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import math",
+        "",
+        "def binom(n, k, p):",
+        "    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)",
+        "",
+        "n, p = 8, 0.9",
+        "print(\"All 8 on time:\", round(binom(n, 8, p), 4))",
+        "print(\"At least 7:\", round(sum(binom(n, k, p) for k in range(7, n + 1)), 4))",
+        "print(\"At least one late:\", round(1 - binom(n, 8, p), 4))",
+        "print(\"Mean on time:\", n * p)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "All 8 on time: 0.4305",
+        "At least 7: 0.8131",
+        "At least one late: 0.5695",
+        "Mean on time: 7.2"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Binomial: n independent trials, two outcomes each, the same chance p every time; X counts the successes.",
+  "P(X = k) = math.comb(n, k) x p ** k x (1 - p) ** (n - k): number of orders x chance of one order.",
+  "At least k: add P(X = j) for j from k to n; at most k: from 0 to k; at least one: 1 - P(X = 0).",
+  "Mean = n x p; sd = sqrt(n x p x (1 - p)).",
+  "For big n (and p not near 0 or 1) the binomial looks like a normal curve."
+ ],
+ "recap": [
+  "Count successes in n independent trials with the same p: that is binomial.",
+  "math.comb(n, k) counts the orders; multiply by p^k (1 - p)^(n - k).",
+  "The mean is np; add terms for at least and at most."
+ ]
+}

@@ -1,0 +1,823 @@
+{
+ "lesson": "st-5-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A number line with a dot for the sample mean and a bracket stretching the margin of error to each side: the true mean is probably inside the bracket."
+  },
+  "example": "Asha times her bus on 25 mornings: mean wait 10.12 minutes. Saying \"10.12\" sounds exact. Saying \"between 9.36 and 10.88 minutes, with 95% confidence\" tells her friends how sure she really is.",
+  "name": "Confidence intervals",
+  "definition": "A range around a sample mean, mean +- 1.96 x sd / sqrt(n), built by a method that catches the population mean in about 95% of samples.",
+  "usedIn": "Survey and poll results (plus or minus some points), A/B test reports, quality checks and every dashboard number that comes from a sample."
+ },
+ "questions": [
+  {
+   "id": "st-5-3-q1",
+   "display": "5.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Standard error and margin of error",
+   "prompt": "A sample mean is a guess, and the standard error says how much sample means usually vary: sd / sqrt(n). The margin of error for 95% is 1.96 x standard error. The input is one line: the sample sd and the sample size n, like 12 36.\nPrint Standard error: and sd / math.sqrt(n), then Margin of error: and 1.96 x the standard error. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "12 36",
+     "out": "Standard error: 2.00\nMargin of error: 3.92"
+    },
+    {
+     "in": "10 100",
+     "out": "Standard error: 1.00\nMargin of error: 1.96"
+    },
+    {
+     "in": "7.5 1",
+     "out": "Standard error: 7.50\nMargin of error: 14.70"
+    },
+    {
+     "in": "0 50",
+     "out": "Standard error: 0.00\nMargin of error: 0.00"
+    },
+    {
+     "in": "18.4 45",
+     "out": "Standard error: 2.74\nMargin of error: 5.38"
+    },
+    {
+     "in": "25 9",
+     "out": "Standard error: 8.33\nMargin of error: 16.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "sqrt(36) = 6, so the standard error is 12 / 6 = 2.00 and the margin is 1.96 x 2 = 3.92."
+    },
+    {
+     "test": 1,
+     "why": "sqrt(100) = 10: standard error 1.00, margin 1.96."
+    },
+    {
+     "test": 2,
+     "why": "With n = 1, the standard error is the sd itself, 7.50, and the margin is 14.70: one value tells you little."
+    }
+   ],
+   "hints": {
+    "idea": "Standard error = sd / sqrt(n); margin of error = 1.96 x standard error.",
+    "approach": "math.sqrt gives the square root. Work out the standard error first, then multiply.",
+    "outline": "sd, n from the line; se = sd / math.sqrt(n); print se and 1.96 * se with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "import math.",
+     "Read sd as a float and n as an int.",
+     "se = sd / math.sqrt(n).",
+     "Print se, then 1.96 * se, both with :.2f."
+    ],
+    "why": "Dividing by sqrt(n), not n, is the key fact: a bigger sample shrinks the error, but slowly. To halve the margin you need four times the data."
+   },
+   "solution": {
+    "python": "import math\n\nsd, n = input().split()\nsd, n = float(sd), int(n)\nse = sd / math.sqrt(n)\nprint(f\"Standard error: {se:.2f}\")\nprint(f\"Margin of error: {1.96 * se:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nsd, n = input().split()\nsd, n = float(sd), int(n)\nse = sd / n\nprint(f\"Standard error: {se:.2f}\")\nprint(f\"Margin of error: {1.96 * se:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the sd by n.",
+    "why": "That shrinks the error far too fast and makes the result look much surer than it is. The standard error divides by sqrt(n)."
+   }
+  },
+  {
+   "id": "st-5-3-q2",
+   "display": "5.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A 95% interval from data",
+   "prompt": "Asha timed her bus on some mornings. The input is one line: the waiting times in minutes.\nPrint Mean: and the sample mean, Margin: and 1.96 x statistics.stdev(times) / math.sqrt(n), then 95% CI: lo to hi, where lo = mean - margin and hi = mean + margin. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. With only one time there is no sample sd: print only Need at least 2 values.",
+   "tests": [
+    {
+     "in": "8 12 10 9 11",
+     "out": "Mean: 10.00\nMargin: 1.39\n95% CI: 8.61 to 11.39"
+    },
+    {
+     "in": "5 5 5 5",
+     "out": "Mean: 5.00\nMargin: 0.00\n95% CI: 5.00 to 5.00"
+    },
+    {
+     "in": "14",
+     "out": "Need at least 2 values"
+    },
+    {
+     "in": "3 17",
+     "out": "Mean: 10.00\nMargin: 13.72\n95% CI: -3.72 to 23.72"
+    },
+    {
+     "in": "7 9 6 12 8 10 15 9 11 8 7 13",
+     "out": "Mean: 9.58\nMargin: 1.53\n95% CI: 8.05 to 11.12"
+    },
+    {
+     "in": "20.5 18 22.5 19",
+     "out": "Mean: 20.00\nMargin: 1.92\n95% CI: 18.08 to 21.92"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 10.00, stdev 1.58, n = 5: margin 1.96 x 1.58 / 2.24 = 1.39. The 95% CI is 8.61 to 11.39."
+    },
+    {
+     "test": 1,
+     "why": "No spread at all: the margin is 0.00 and the interval is just 5.00 to 5.00."
+    },
+    {
+     "test": 2,
+     "why": "One time only: stdev needs at least 2 values."
+    }
+   ],
+   "hints": {
+    "idea": "A confidence interval is mean - margin to mean + margin.",
+    "approach": "statistics.mean and statistics.stdev from the sample; the margin divides by math.sqrt(n).",
+    "outline": "times; if n < 2: need line; mean; margin = 1.96 * stdev / sqrt(n); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the times; n = len(times).",
+     "If n < 2 print the need line.",
+     "mean = statistics.mean(times).",
+     "margin = 1.96 * statistics.stdev(times) / math.sqrt(n).",
+     "Print Mean, Margin and the interval mean - margin to mean + margin."
+    ],
+    "why": "A single number like 10 minutes hides how sure you are. 8.61 to 11.39 says the same thing honestly: the true mean is probably in this range."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\ntimes = [float(x) for x in input().split()]\nn = len(times)\nif n < 2:\n    print(\"Need at least 2 values\")\nelse:\n    mean = statistics.mean(times)\n    margin = 1.96 * statistics.stdev(times) / math.sqrt(n)\n    print(f\"Mean: {mean:.2f}\")\n    print(f\"Margin: {margin:.2f}\")\n    print(f\"95% CI: {mean - margin:.2f} to {mean + margin:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\ntimes = [float(x) for x in input().split()]\nmean = statistics.mean(times)\nprint(f\"Mean: {mean:.2f}\")\n# the margin and the interval\n"
+   },
+   "mistake": {
+    "text": "Using statistics.pstdev for the sample.",
+    "why": "These times are a sample, so the sd is estimated with stdev (n - 1), as in 5.1."
+   }
+  },
+  {
+   "id": "st-5-3-q3",
+   "display": "5.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Four times the data, half the margin",
+   "prompt": "How does the sample size change the margin of error? The input is two lines. Line 1: the sd. Line 2: some sample sizes.\nFor each size n, in the order given, print a line like n=25: margin 3.92, where the margin is 1.96 x sd / math.sqrt(n), with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "10\n25 100 400",
+     "out": "n=25: margin 3.92\nn=100: margin 1.96\nn=400: margin 0.98"
+    },
+    {
+     "in": "5\n4 16",
+     "out": "n=4: margin 4.90\nn=16: margin 2.45"
+    },
+    {
+     "in": "8\n1",
+     "out": "n=1: margin 15.68"
+    },
+    {
+     "in": "12\n9 36 144 576",
+     "out": "n=9: margin 7.84\nn=36: margin 3.92\nn=144: margin 1.96\nn=576: margin 0.98"
+    },
+    {
+     "in": "0\n10 20",
+     "out": "n=10: margin 0.00\nn=20: margin 0.00"
+    },
+    {
+     "in": "15\n50 30 200",
+     "out": "n=50: margin 4.16\nn=30: margin 5.37\nn=200: margin 2.08"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "sd 10: n=25 gives 3.92, n=100 gives 1.96, n=400 gives 0.98. Every 4 times more data halves the margin."
+    },
+    {
+     "test": 1,
+     "why": "sd 5: n=4 gives 4.90, n=16 gives 2.45."
+    },
+    {
+     "test": 2,
+     "why": "One student: the margin is 1.96 x 8 = 15.68."
+    }
+   ],
+   "hints": {
+    "idea": "The margin falls with sqrt(n), not with n.",
+    "approach": "Loop over the sizes and compute 1.96 * sd / math.sqrt(n) for each.",
+    "outline": "sd = float(input()); for n in sizes: print the line with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "import math and read the sd.",
+     "Read the sizes as ints.",
+     "For each n compute 1.96 * sd / math.sqrt(n).",
+     "Print n=..: margin .. with :.2f."
+    ],
+    "why": "Planning a survey is a trade-off: each extra student costs time and money, and the margin improves only with the square root. Going from 100 to 400 students halves it."
+   },
+   "solution": {
+    "python": "import math\n\nsd = float(input())\nfor n in [int(x) for x in input().split()]:\n    print(f\"n={n}: margin {1.96 * sd / math.sqrt(n):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nsd = float(input())\nfor n in [int(x) for x in input().split()]:\n    print(f\"n={n}: margin {1.96 * sd:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Expecting twice the sample to halve the margin.",
+    "why": "Twice the sample divides the margin by sqrt(2), about 1.41. To halve it you need four times the sample."
+   }
+  },
+  {
+   "id": "st-5-3-q4",
+   "display": "5.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Is the claimed mean plausible?",
+   "prompt": "The canteen manager claims the mean wait is 5 minutes. A 95% interval shows which population means are plausible for your sample. The input is two lines. Line 1: the waits you measured (at least 2). Line 2: the claimed mean.\nWork out the 95% interval: mean +- 1.96 x statistics.stdev / math.sqrt(n). Print 95% CI: lo to hi with exactly 2 decimals, then Plausible: yes if lo <= claim <= hi (using the unrounded numbers), else Plausible: no.",
+   "tests": [
+    {
+     "in": "6 8 7 9 5 8 7 6\n5",
+     "out": "95% CI: 6.09 to 7.91\nPlausible: no"
+    },
+    {
+     "in": "4 6 5 5 4 6\n5",
+     "out": "95% CI: 4.28 to 5.72\nPlausible: yes"
+    },
+    {
+     "in": "10 10 10\n9.5",
+     "out": "95% CI: 10.00 to 10.00\nPlausible: no"
+    },
+    {
+     "in": "2 9\n8",
+     "out": "95% CI: -1.36 to 12.36\nPlausible: yes"
+    },
+    {
+     "in": "5.5 6.5 4.5 7 6 5 6.5 5.5 6 7.5\n6",
+     "out": "95% CI: 5.43 to 6.57\nPlausible: yes"
+    },
+    {
+     "in": "12 15 11 14\n10",
+     "out": "95% CI: 11.21 to 14.79\nPlausible: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 7.00, interval 6.09 to 7.91. The claimed 5 is below it: not plausible."
+    },
+    {
+     "test": 1,
+     "why": "Mean 5.00 with interval 4.28 to 5.72: 5 is inside, plausible."
+    },
+    {
+     "test": 2,
+     "why": "No spread: the interval is just 10.00 to 10.00, so 9.5 is outside."
+    }
+   ],
+   "hints": {
+    "idea": "Values inside the 95% interval are plausible values for the population mean; values outside are not.",
+    "approach": "Build the interval, then a chained comparison lo <= claim <= hi.",
+    "outline": "waits; claim; mean; margin; lo, hi; print the interval and yes or no."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the waits and the claim.",
+     "mean and margin = 1.96 * stdev / sqrt(n).",
+     "lo = mean - margin, hi = mean + margin; print them with :.2f.",
+     "Print yes if lo <= claim <= hi, else no."
+    ],
+    "why": "This is how analysts answer \"is the claim believable?\" with data: not by checking if the sample mean equals the claim, but whether the claim fits inside the range the data allows."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nwaits = [float(x) for x in input().split()]\nclaim = float(input())\nmean = statistics.mean(waits)\nmargin = 1.96 * statistics.stdev(waits) / math.sqrt(len(waits))\nlo, hi = mean - margin, mean + margin\nprint(f\"95% CI: {lo:.2f} to {hi:.2f}\")\nprint(\"Plausible:\", \"yes\" if lo <= claim <= hi else \"no\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nwaits = [float(x) for x in input().split()]\nclaim = float(input())\nmean = statistics.mean(waits)\nprint(\"Plausible:\", \"yes\" if claim == mean else \"no\")\n"
+   },
+   "mistake": {
+    "text": "Checking whether the sample mean equals the claim.",
+    "why": "A sample mean almost never equals the true mean exactly. The interval gives the range of values that fit the data."
+   }
+  },
+  {
+   "id": "st-5-3-q5",
+   "display": "5.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An interval for a proportion",
+   "prompt": "A yes/no answer can be written as 1 or 0. Then the share of yes is the mean, and statistics.pstdev of the 1s and 0s is its sd. The input is one line: yes or no answers from a random sample of students asked about a Saturday bus.\nPrint Yes: and the share of yes as a percent. Then the 95% interval: share +- 1.96 x sd / math.sqrt(n), as percents, kept inside 0 and 100 with max() and min(), like 95% CI: 47.50% to 77.50%. All with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "yes no yes yes no yes yes no",
+     "out": "Yes: 62.50%\n95% CI: 28.95% to 96.05%"
+    },
+    {
+     "in": "yes yes yes",
+     "out": "Yes: 100.00%\n95% CI: 100.00% to 100.00%"
+    },
+    {
+     "in": "no yes",
+     "out": "Yes: 50.00%\n95% CI: 0.00% to 100.00%"
+    },
+    {
+     "in": "no no no no no",
+     "out": "Yes: 0.00%\n95% CI: 0.00% to 0.00%"
+    },
+    {
+     "in": "yes no no yes yes yes no yes no yes yes yes no yes yes no yes yes no yes",
+     "out": "Yes: 65.00%\n95% CI: 44.10% to 85.90%"
+    },
+    {
+     "in": "yes no no no no no no no no no",
+     "out": "Yes: 10.00%\n95% CI: 0.00% to 28.59%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 of 8 said yes: 62.50%. The sd of the 1s and 0s is 0.48, so the margin is 1.96 x 0.48 / 2.83 = 33.55 points: 28.95% to 96.05%."
+    },
+    {
+     "test": 1,
+     "why": "Everyone said yes: the sd is 0, so the interval is just 100.00% to 100.00%."
+    },
+    {
+     "test": 2,
+     "why": "1 of 2: 50.00%, and with only two answers the interval runs from 0.00% to 100.00% after keeping it inside 0 and 100."
+    }
+   ],
+   "hints": {
+    "idea": "With answers as 1s and 0s, the proportion is a mean, so the same interval works: mean +- 1.96 x sd / sqrt(n).",
+    "approach": "Make a list of 1s and 0s, take its mean and pstdev, and clip the ends to 0 and 1.",
+    "outline": "ones = [1 if a == \"yes\" else 0 ...]; p = mean; margin = 1.96 * pstdev / sqrt(n); lo = max(0, p - margin); hi = min(1, p + margin); print in percent."
+   },
+   "tutorial": {
+    "steps": [
+     "Turn each answer into 1 (yes) or 0 (no).",
+     "p = statistics.mean(ones).",
+     "margin = 1.96 * statistics.pstdev(ones) / math.sqrt(n).",
+     "lo = max(0, p - margin), hi = min(1, p + margin).",
+     "Print p, lo and hi times 100 with :.2f and %."
+    ],
+    "why": "Polls report results this way: 62% plus or minus some points. With 8 answers the margin is huge; that is why real polls ask hundreds or thousands of people."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nanswers = input().split()\nones = [1 if a == \"yes\" else 0 for a in answers]\nn = len(ones)\np = statistics.mean(ones)\nmargin = 1.96 * statistics.pstdev(ones) / math.sqrt(n)\nlo = max(0, p - margin) * 100\nhi = min(1, p + margin) * 100\nprint(f\"Yes: {100 * p:.2f}%\")\nprint(f\"95% CI: {lo:.2f}% to {hi:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nanswers = input().split()\np = answers.count(\"yes\") / len(answers)\nprint(f\"Yes: {100 * p:.2f}%\")\nprint(f\"95% CI: {100 * p:.2f}% to {100 * p:.2f}%\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting to keep the interval inside 0 and 100.",
+    "why": "A share cannot be below 0% or above 100%, but the formula can give that for small samples. Clip the ends with max() and min()."
+   }
+  },
+  {
+   "id": "st-5-3-q6",
+   "display": "5.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How many students to ask?",
+   "prompt": "Priya wants her 95% margin of error to be at most E. From margin = 1.96 x sd / sqrt(n), the smallest n is (1.96 x sd / E) squared, rounded up. The input is one line: an expected sd (from an earlier survey) and E, like 12 2.\nPrint Ask at least n students, with n = math.ceil((1.96 * sd / E) ** 2), but never less than 2 (you need 2 values for a sample sd). Then print Margin with n: and 1.96 x sd / math.sqrt(n) with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "12 2",
+     "out": "Ask at least 139 students\nMargin with n: 1.99"
+    },
+    {
+     "in": "10 1",
+     "out": "Ask at least 385 students\nMargin with n: 1.00"
+    },
+    {
+     "in": "5 20",
+     "out": "Ask at least 2 students\nMargin with n: 6.93"
+    },
+    {
+     "in": "0 1",
+     "out": "Ask at least 2 students\nMargin with n: 0.00"
+    },
+    {
+     "in": "15 2.5",
+     "out": "Ask at least 139 students\nMargin with n: 2.49"
+    },
+    {
+     "in": "8 0.5",
+     "out": "Ask at least 984 students\nMargin with n: 0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(1.96 x 12 / 2) squared = 138.30, rounded up to 139 students. Their margin is 1.99, just under 2."
+    },
+    {
+     "test": 1,
+     "why": "(19.6) squared = 384.16, so 385 students: a margin of 1 needs a lot of data."
+    },
+    {
+     "test": 2,
+     "why": "(0.49) squared is less than 1, so the formula says 1 student; the rule makes it 2."
+    }
+   ],
+   "hints": {
+    "idea": "Turn the margin formula around to solve for n.",
+    "approach": "n = (1.96 x sd / E) squared. Round up with math.ceil, because 138.3 students is not enough as 138.",
+    "outline": "sd, E; n = max(2, math.ceil((1.96 * sd / E) ** 2)); print n; print 1.96 * sd / math.sqrt(n)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sd and E as floats.",
+     "n = math.ceil((1.96 * sd / E) ** 2).",
+     "n = max(2, n).",
+     "Print the ask line, then the margin with that n using :.2f."
+    ],
+    "why": "Before a survey, teams decide its size this way. Halving the margin you want makes the sample four times bigger, so it is a cost decision."
+   },
+   "solution": {
+    "python": "import math\n\nsd, E = map(float, input().split())\nn = max(2, math.ceil((1.96 * sd / E) ** 2))\nprint(f\"Ask at least {n} students\")\nprint(f\"Margin with n: {1.96 * sd / math.sqrt(n):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nsd, E = map(float, input().split())\nn = round(1.96 * sd / E)\nprint(f\"Ask at least {n} students\")\nprint(f\"Margin with n: {1.96 * sd / math.sqrt(n):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Rounding n with round() instead of up.",
+    "why": "round(138.3) is 138, and 138 students give a margin a little above E. Always round sample sizes up with math.ceil."
+   }
+  },
+  {
+   "id": "st-5-3-q7",
+   "display": "5.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "90, 95 and 99 percent",
+   "prompt": "A higher confidence level needs a wider interval. Use z = 1.645 for 90%, z = 1.96 for 95% and z = 2.576 for 99%. The input is one line: a sample of exam marks (at least 2).\nPrint Mean: and the mean, then one line per level, in the order 90, 95, 99, like 95%: 61.20 to 68.80 (width 7.60), where the interval is mean +- z x statistics.stdev / math.sqrt(n) and the width is hi - lo. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "60 72 65 58 70 66 74 63 69 61",
+     "out": "Mean: 65.80\n90%: 63.01 to 68.59 (width 5.59)\n95%: 62.47 to 69.13 (width 6.66)\n99%: 61.43 to 70.17 (width 8.75)"
+    },
+    {
+     "in": "50 50 50",
+     "out": "Mean: 50.00\n90%: 50.00 to 50.00 (width 0.00)\n95%: 50.00 to 50.00 (width 0.00)\n99%: 50.00 to 50.00 (width 0.00)"
+    },
+    {
+     "in": "40 80",
+     "out": "Mean: 60.00\n90%: 27.10 to 92.90 (width 65.80)\n95%: 20.80 to 99.20 (width 78.40)\n99%: 8.48 to 111.52 (width 103.04)"
+    },
+    {
+     "in": "55 62 71 48 66 59 73 64 57 69 61 52 70 67 58 60",
+     "out": "Mean: 62.00\n90%: 59.07 to 64.93 (width 5.85)\n95%: 58.51 to 65.49 (width 6.98)\n99%: 57.42 to 66.58 (width 9.17)"
+    },
+    {
+     "in": "88.5 91 79.5 84",
+     "out": "Mean: 85.75\n90%: 81.58 to 89.92 (width 8.35)\n95%: 80.78 to 90.72 (width 9.95)\n99%: 79.21 to 92.29 (width 13.07)"
+    },
+    {
+     "in": "30 45 60 75 90",
+     "out": "Mean: 60.00\n90%: 42.55 to 77.45 (width 34.90)\n95%: 39.21 to 80.79 (width 41.58)\n99%: 32.68 to 87.32 (width 54.65)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 65.80. The 90% interval is the narrowest (width 5.59) and the 99% the widest (width 8.75): more confidence costs width."
+    },
+    {
+     "test": 1,
+     "why": "No spread: all three intervals are 50.00 to 50.00."
+    },
+    {
+     "test": 2,
+     "why": "Two very different marks: the intervals are very wide, from about 27 to 93 even at 90%."
+    }
+   ],
+   "hints": {
+    "idea": "Same mean and standard error; only z changes with the level.",
+    "approach": "Work out the standard error once, then loop over (level, z) pairs.",
+    "outline": "mean; se = stdev / sqrt(n); for level, z in [(90, 1.645), (95, 1.96), (99, 2.576)]: lo, hi; print with width."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks; mean and se = statistics.stdev(marks) / math.sqrt(n).",
+     "Print the mean.",
+     "Loop over the three (level, z) pairs.",
+     "lo = mean - z * se, hi = mean + z * se; print the line with hi - lo."
+    ],
+    "why": "There is no free lunch: to be more sure the interval holds the true mean, you must give a wider range. 95% is the usual balance."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nmarks = [float(x) for x in input().split()]\nmean = statistics.mean(marks)\nse = statistics.stdev(marks) / math.sqrt(len(marks))\nprint(f\"Mean: {mean:.2f}\")\nfor level, z in [(90, 1.645), (95, 1.96), (99, 2.576)]:\n    lo, hi = mean - z * se, mean + z * se\n    print(f\"{level}%: {lo:.2f} to {hi:.2f} (width {hi - lo:.2f})\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nmarks = [float(x) for x in input().split()]\nmean = statistics.mean(marks)\nse = statistics.stdev(marks) / math.sqrt(len(marks))\nprint(f\"Mean: {mean:.2f}\")\nfor level in [90, 95, 99]:\n    lo, hi = mean - 1.96 * se, mean + 1.96 * se\n    print(f\"{level}%: {lo:.2f} to {hi:.2f} (width {hi - lo:.2f})\")\n"
+   },
+   "mistake": {
+    "text": "Thinking a 99% interval is narrower because it is more accurate.",
+    "why": "99% means the method catches the true mean more often, so it must cast a wider net. More confidence, wider interval."
+   }
+  },
+  {
+   "id": "st-5-3-q8",
+   "display": "5.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Do two branches' intervals overlap?",
+   "prompt": "Kiran compares the mean marks of a CSE sample and an ECE sample. The input is two lines: the CSE marks, then the ECE marks (each at least 2).\nPrint CSE: mean x, 95% CI lo to hi and ECE: in the same form, with the interval mean +- 1.96 x statistics.stdev / math.sqrt(n). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. Then print Overlap: yes if the two intervals share any value (each lo is at most the other hi), else Overlap: no, then Higher mean: CSE or ECE (CSE if equal).",
+   "tests": [
+    {
+     "in": "72 68 75 70 74 69 71 73\n60 64 58 62 61 63 59 65",
+     "out": "CSE: mean 71.50, 95% CI 69.80 to 73.20\nECE: mean 61.50, 95% CI 59.80 to 63.20\nOverlap: no\nHigher mean: CSE"
+    },
+    {
+     "in": "70 60 80 50\n65 75 55 85",
+     "out": "CSE: mean 65.00, 95% CI 52.35 to 77.65\nECE: mean 70.00, 95% CI 57.35 to 82.65\nOverlap: yes\nHigher mean: ECE"
+    },
+    {
+     "in": "50 52\n80 82",
+     "out": "CSE: mean 51.00, 95% CI 49.04 to 52.96\nECE: mean 81.00, 95% CI 79.04 to 82.96\nOverlap: no\nHigher mean: ECE"
+    },
+    {
+     "in": "66 66 66\n66 66 66",
+     "out": "CSE: mean 66.00, 95% CI 66.00 to 66.00\nECE: mean 66.00, 95% CI 66.00 to 66.00\nOverlap: yes\nHigher mean: CSE"
+    },
+    {
+     "in": "81 77 85 79 83 80 78 84 82 76\n74 88 69 91 72 86 70 79",
+     "out": "CSE: mean 80.50, 95% CI 78.62 to 82.38\nECE: mean 78.62, 95% CI 72.61 to 84.64\nOverlap: yes\nHigher mean: CSE"
+    },
+    {
+     "in": "58 61 63 55 60\n64 59 66 62 61 65",
+     "out": "CSE: mean 59.40, 95% CI 56.73 to 62.07\nECE: mean 62.83, 95% CI 60.72 to 64.95\nOverlap: yes\nHigher mean: ECE"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE 71.50 (69.80 to 73.20) and ECE 61.50 (59.80 to 63.20): the intervals are far apart, no overlap."
+    },
+    {
+     "test": 1,
+     "why": "Same spread, means 65 and 70, but with only 4 marks each the intervals are wide and overlap."
+    },
+    {
+     "test": 2,
+     "why": "Two marks each, but tiny spread: CSE 49.04 to 52.96 and ECE 79.04 to 82.96 do not overlap. ECE is higher."
+    }
+   ],
+   "hints": {
+    "idea": "Two intervals overlap when neither one lies completely above the other.",
+    "approach": "Write a small function that returns mean, lo and hi, and call it for both lines.",
+    "outline": "def interval(xs): mean, margin; return m, m - e, m + e; print both; overlap if lo1 <= hi2 and lo2 <= hi1; higher mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Write interval(xs) returning mean, lo and hi.",
+     "Call it for the CSE and the ECE marks.",
+     "Print both lines with :.2f.",
+     "Overlap: yes if lo1 <= hi2 and lo2 <= hi1.",
+     "Higher mean: CSE if m1 >= m2, else ECE."
+    ],
+    "why": "Intervals that do not overlap are a strong sign the two groups really differ. When they overlap, the sample means may differ just by luck. (Chapter 6 makes this exact with a test.)"
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\ndef interval(xs):\n    m = statistics.mean(xs)\n    e = 1.96 * statistics.stdev(xs) / math.sqrt(len(xs))\n    return m, m - e, m + e\n\n\ncse = [float(x) for x in input().split()]\nece = [float(x) for x in input().split()]\nm1, lo1, hi1 = interval(cse)\nm2, lo2, hi2 = interval(ece)\nprint(f\"CSE: mean {m1:.2f}, 95% CI {lo1:.2f} to {hi1:.2f}\")\nprint(f\"ECE: mean {m2:.2f}, 95% CI {lo2:.2f} to {hi2:.2f}\")\nprint(\"Overlap:\", \"yes\" if lo1 <= hi2 and lo2 <= hi1 else \"no\")\nprint(\"Higher mean:\", \"CSE\" if m1 >= m2 else \"ECE\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\ncse = [float(x) for x in input().split()]\nece = [float(x) for x in input().split()]\nm1, m2 = statistics.mean(cse), statistics.mean(ece)\nprint(\"Higher mean:\", \"CSE\" if m1 >= m2 else \"ECE\")\n"
+   },
+   "mistake": {
+    "text": "Comparing only the two sample means and declaring a winner.",
+    "why": "With small samples, a gap of a few marks can be pure luck. Look at the intervals before saying one group is better."
+   }
+  },
+  {
+   "id": "st-5-3-q9",
+   "display": "5.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "What 95% really means",
+   "prompt": "95% confidence is about the method: if you take many samples and build an interval from each, about 95% of the intervals catch the population mean. Check it. The input is two lines. Line 1: seed, k and m. Line 2: the population (all bus waiting times).\nCall random.seed(seed) once and draw m samples of size k with random.sample. Build each interval: mean +- 1.96 x statistics.stdev / math.sqrt(k). Print Population mean: with exactly 2 decimals, then Covered: c of m (p%), where c intervals contain the population mean (lo <= mean <= hi) and p = 100 x c / m with exactly 2 decimals. Then Missed: and the numbers of the samples that missed (from 1), separated by spaces, or Missed: none.",
+   "tests": [
+    {
+     "in": "5 10 40\n4 7 12 5 9 15 3 8 6 11 10 2 14 7 9 13 6 8 5 12 10 7 11 4 9 16 6 8 3 10",
+     "out": "Population mean: 8.33\nCovered: 38 of 40 (95.00%)\nMissed: 12 20"
+    },
+    {
+     "in": "1 3 5\n10 10 10 10 10",
+     "out": "Population mean: 10.00\nCovered: 5 of 5 (100.00%)\nMissed: none"
+    },
+    {
+     "in": "7 2 20\n2 30 4 28 6 26 8 24",
+     "out": "Population mean: 16.00\nCovered: 11 of 20 (55.00%)\nMissed: 1 5 7 8 10 11 12 13 19"
+    },
+    {
+     "in": "3 30 10\n4 7 12 5 9 15 3 8 6 11 10 2 14 7 9 13 6 8 5 12 10 7 11 4 9 16 6 8 3 10",
+     "out": "Population mean: 8.33\nCovered: 10 of 10 (100.00%)\nMissed: none"
+    },
+    {
+     "in": "11 5 25\n45 72 58 90 66 38 81 55 62 77 49 70 84 59 67 73 41 88 64 52",
+     "out": "Population mean: 64.55\nCovered: 24 of 25 (96.00%)\nMissed: 25"
+    },
+    {
+     "in": "2 4 15\n1 1 1 1 2 2 2 3 3 50",
+     "out": "Population mean: 6.60\nCovered: 7 of 15 (46.67%)\nMissed: 1 2 4 5 6 8 11 14"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "38 of the 40 intervals from samples of 10 catch the population mean 8.33: 95.00%. Samples 12 and 20 miss it."
+    },
+    {
+     "test": 1,
+     "why": "Every wait is 10: every interval is 10 to 10 and contains the mean, so all 5 are covered."
+    },
+    {
+     "test": 2,
+     "why": "Samples of 2 from very spread data: the 1.96 rule needs more data than that, and here the coverage falls well below 95%."
+    }
+   ],
+   "hints": {
+    "idea": "Simulate the method many times and count how often it works.",
+    "approach": "Seed once, then in a loop: sample, mean, margin, and check lo <= population mean <= hi. Remember the sample numbers that miss.",
+    "outline": "mu; random.seed; for i in 1..m: s; mean; e; if not inside: missed.append(i); c = m - len(missed); print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read seed, k, m and the population; mu = its mean.",
+     "random.seed(seed) once.",
+     "For each sample i: random.sample, its mean and margin 1.96 * stdev / sqrt(k).",
+     "If mu is not between mean - e and mean + e, add i to missed.",
+     "Print the population mean, Covered c of m with the percent, and the missed list or none."
+    ],
+    "why": "\"95% confident\" does not mean a 95% chance that this one interval is right. It means the method catches the truth in about 95 of 100 samples. Seeing the misses makes that real."
+   },
+   "solution": {
+    "python": "import math\nimport random\nimport statistics\n\nseed, k, m = map(int, input().split())\npop = [float(x) for x in input().split()]\nmu = statistics.mean(pop)\nrandom.seed(seed)\nmissed = []\nfor i in range(1, m + 1):\n    s = random.sample(pop, k)\n    mean = statistics.mean(s)\n    e = 1.96 * statistics.stdev(s) / math.sqrt(k)\n    if not (mean - e <= mu <= mean + e):\n        missed.append(i)\nc = m - len(missed)\nprint(f\"Population mean: {mu:.2f}\")\nprint(f\"Covered: {c} of {m} ({100 * c / m:.2f}%)\")\nprint(\"Missed:\", \" \".join(map(str, missed)) if missed else \"none\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport random\nimport statistics\n\nseed, k, m = map(int, input().split())\npop = [float(x) for x in input().split()]\nmu = statistics.mean(pop)\nprint(f\"Population mean: {mu:.2f}\")\n# draw m samples, build each interval and count the ones that contain mu\n"
+   },
+   "mistake": {
+    "text": "Counting a sample as covered when its mean is close to mu.",
+    "why": "Coverage asks whether the interval contains mu: lo <= mu <= hi. A sample mean can be close but with a tiny interval that misses, or far with a wide one that catches it."
+   }
+  },
+  {
+   "id": "st-5-3-q10",
+   "display": "5.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Interval report by branch",
+   "prompt": "The exam cell wants a 95% interval for each branch's mean mark. The first line is n. Each of the next n lines is a branch and a mark, like CSE 72.\nFor each branch, in the order sorted() gives (capital letters first, so CSE comes before Civil), print a line like CSE: n 4, mean 70.25, 95% CI 65.10 to 75.40, with the interval mean +- 1.96 x statistics.stdev / math.sqrt(n). A branch with only one mark prints like IT: n 1, mean 66.00, need 2 marks. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. Then print Most precise: and the branch with the smallest margin, and Least precise: and the one with the biggest, comparing margins rounded to 2 decimals, the first in that order on a tie, leaving out branches with one mark. If no branch has 2 marks, print both as none.",
+   "tests": [
+    {
+     "in": "9\nCSE 72\nECE 60\nCSE 68\nMech 55\nCSE 75\nECE 64\nCSE 70\nECE 58\nMech 70",
+     "out": "CSE: n 4, mean 71.25, 95% CI 68.32 to 74.18\nECE: n 3, mean 60.67, 95% CI 57.21 to 64.12\nMech: n 2, mean 62.50, 95% CI 47.80 to 77.20\nMost precise: CSE\nLeast precise: Mech"
+    },
+    {
+     "in": "4\nIT 66\nCSE 70\nCSE 74\nCivil 61",
+     "out": "CSE: n 2, mean 72.00, 95% CI 68.08 to 75.92\nCivil: n 1, mean 61.00, need 2 marks\nIT: n 1, mean 66.00, need 2 marks\nMost precise: CSE\nLeast precise: CSE"
+    },
+    {
+     "in": "2\nECE 50\nMech 60",
+     "out": "ECE: n 1, mean 50.00, need 2 marks\nMech: n 1, mean 60.00, need 2 marks\nMost precise: none\nLeast precise: none"
+    },
+    {
+     "in": "4\nCSE 70\nECE 80\nCSE 70\nECE 80",
+     "out": "CSE: n 2, mean 70.00, 95% CI 70.00 to 70.00\nECE: n 2, mean 80.00, 95% CI 80.00 to 80.00\nMost precise: CSE\nLeast precise: CSE"
+    },
+    {
+     "in": "12\nAIML 81\nCSE 77\nAIML 85\nCSE 64\nECE 59\nAIML 79\nCSE 90\nECE 61\nCSE 71\nECE 60\nAIML 83\nCSE 69",
+     "out": "AIML: n 4, mean 82.00, 95% CI 79.47 to 84.53\nCSE: n 5, mean 74.20, 95% CI 65.45 to 82.95\nECE: n 3, mean 60.00, 95% CI 58.87 to 61.13\nMost precise: ECE\nLeast precise: CSE"
+    },
+    {
+     "in": "5\nCivil 55\nCivil 75\nCSE 60\nCSE 62\nCSE 61",
+     "out": "CSE: n 3, mean 61.00, 95% CI 59.87 to 62.13\nCivil: n 2, mean 65.00, 95% CI 45.40 to 84.60\nMost precise: CSE\nLeast precise: Civil"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE has 4 marks close together: a narrow interval. Mech has 2 marks far apart: a very wide one, the least precise."
+    },
+    {
+     "test": 1,
+     "why": "Civil and IT have one mark each: no interval. CSE is the only branch with an interval, so it is both the most and least precise."
+    },
+    {
+     "test": 2,
+     "why": "Every branch has one mark: no intervals, so both lines say none."
+    }
+   ],
+   "hints": {
+    "idea": "Group the marks by branch, then build each branch's interval. The margin shows how precise each mean is.",
+    "approach": "setdefault builds the groups. Store each rounded margin in a dict, then min() and max() by value keep the first on a tie.",
+    "outline": "by[branch].append(mark); for b in sorted(by): one mark: need line; else e, margins[b] = round(e, 2), print; then min and max or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n lines into by (branch -> list of marks).",
+     "Loop over sorted(by).",
+     "For one mark print the need line; else e = 1.96 * stdev / sqrt(n), keep round(e, 2) and print the interval.",
+     "Print the branch with the smallest and the biggest margin, or none if margins is empty."
+    ],
+    "why": "A dashboard that shows only means makes every branch look equally certain. Intervals by group show which means rest on enough data and which are mostly noise."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nn = int(input())\nby = {}\nfor _ in range(n):\n    branch, mark = input().split()\n    by.setdefault(branch, []).append(float(mark))\nmargins = {}\nfor b in sorted(by):\n    xs = by[b]\n    mean = statistics.mean(xs)\n    if len(xs) < 2:\n        print(f\"{b}: n 1, mean {mean:.2f}, need 2 marks\")\n        continue\n    e = 1.96 * statistics.stdev(xs) / math.sqrt(len(xs))\n    margins[b] = round(e, 2)\n    print(f\"{b}: n {len(xs)}, mean {mean:.2f}, 95% CI {mean - e:.2f} to {mean + e:.2f}\")\nprint(\"Most precise:\", min(margins, key=margins.get) if margins else \"none\")\nprint(\"Least precise:\", max(margins, key=margins.get) if margins else \"none\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nn = int(input())\nby = {}\nfor _ in range(n):\n    branch, mark = input().split()\n    by.setdefault(branch, []).append(float(mark))\nfor b in sorted(by):\n    xs = by[b]\n    e = 1.96 * statistics.stdev(xs) / math.sqrt(len(xs))\n    print(f\"{b}: n {len(xs)}, mean {statistics.mean(xs):.2f}, 95% CI {statistics.mean(xs) - e:.2f} to {statistics.mean(xs) + e:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Ranking branches by their sd and calling the smallest sd the most precise.",
+    "why": "Precision of a mean depends on n as well: the margin is sd / sqrt(n). A branch with a small sd but 2 marks can be less precise than one with a bigger sd and 20 marks."
+   }
+  },
+  {
+   "id": "st-5-3-q11",
+   "display": "Assignment 5.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Canteen wait-time study",
+   "prompt": "Study the canteen queue. It joins 5.3 with random samples (5.1), quartiles and outliers (1.3, 1.4) and proportions (3.1). The input is two lines. Line 1: seed and k (k at least 4). Line 2: every wait in minutes this month (the population).\nIf k is bigger than the population print only Sample too big. Else call random.seed(seed), s = random.sample(waits, k), and print:\nSample: k, mean, sd (statistics.stdev)\n95% CI: lo to hi (mean +- 1.96 x sd / math.sqrt(k))\nPopulation mean: and inside if lo <= it <= hi, else outside, like Population mean: 9.40, inside\nOutliers in sample: the values outside the 1.5 x IQR fences from statistics.quantiles(s, n=4, method=\"inclusive\"), in sample order, or none\nOver 10 minutes: the percent of the sample with a wait above 10, and its 95% interval (1s and 0s, pstdev, kept inside 0 and 100), like Over 10 minutes: 37.50%, 95% CI 3.95% to 71.05%.\nAll numbers with exactly 2 decimals, except k.",
+   "tests": [
+    {
+     "in": "4 8\n6 9 12 8 15 7 10 11 5 9 14 8 13 6 22 9 7 11 10 8",
+     "out": "Sample: 8, mean 9.62, sd 2.26\n95% CI: 8.06 to 11.19\nPopulation mean: 10.00, inside\nOutliers in sample: none\nOver 10 minutes: 37.50%, 95% CI 3.95% to 71.05%"
+    },
+    {
+     "in": "2 5\n8 8 8 8 8 8",
+     "out": "Sample: 5, mean 8.00, sd 0.00\n95% CI: 8.00 to 8.00\nPopulation mean: 8.00, inside\nOutliers in sample: none\nOver 10 minutes: 0.00%, 95% CI 0.00% to 0.00%"
+    },
+    {
+     "in": "6 4\n3 4 5 30",
+     "out": "Sample: 4, mean 10.50, sd 13.03\n95% CI: -2.27 to 23.27\nPopulation mean: 10.50, inside\nOutliers in sample: 30.00\nOver 10 minutes: 25.00%, 95% CI 0.00% to 67.44%"
+    },
+    {
+     "in": "1 10\n5 6 7",
+     "out": "Sample too big"
+    },
+    {
+     "in": "9 12\n4.5 7 12.5 9 6 15 8.5 11 10 5.5 13 7.5 9.5 6.5 25 8 10.5 12 7 9 14 6 11.5 8",
+     "out": "Sample: 12, mean 9.88, sd 5.64\n95% CI: 6.69 to 13.06\nPopulation mean: 9.85, inside\nOutliers in sample: 25.00\nOver 10 minutes: 25.00%, 95% CI 0.50% to 49.50%"
+    },
+    {
+     "in": "3 6\n2 3 11 12 13 4 5 12 3 11 2 14",
+     "out": "Sample: 6, mean 9.00, sd 4.34\n95% CI: 5.53 to 12.47\nPopulation mean: 7.67, inside\nOutliers in sample: none\nOver 10 minutes: 66.67%, 95% CI 28.95% to 100.00%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A sample of 8 from 20 waits: the interval holds the population mean, no value lies outside the fences, and 3 of 8 waits are over 10."
+    },
+    {
+     "test": 1,
+     "why": "Every wait is 8: the sd is 0, the interval is 8.00 to 8.00 and holds the population mean. No wait is over 10."
+    },
+    {
+     "test": 2,
+     "why": "All 4 waits are picked, including 30: sd 13.03, and the interval runs from -2.27 to 23.27, too wide to be useful. 30.00 is beyond the upper fence."
+    }
+   ],
+   "hints": {
+    "idea": "One sample, many questions: its interval, whether it caught the known mean, its outliers and a proportion with its own interval.",
+    "approach": "Draw the sample once. The mean interval uses stdev; the proportion interval uses the 1s and 0s with pstdev, clipped to 0 and 1.",
+    "outline": "seed; s; mean, sd, e, lo, hi; mu inside or outside; q1, _, q3 = quantiles; outliers; ones; p and pe; print the last line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read seed, k and the waits; check k.",
+     "random.seed(seed); s = random.sample(waits, k).",
+     "Print the sample line and the 95% CI; then the population mean with inside or outside.",
+     "q1, _, q3 = statistics.quantiles(s, n=4, method=\"inclusive\"); list the values outside the fences.",
+     "ones = [1 if x > 10 else 0]; p = mean; pe = 1.96 * pstdev / sqrt(k); clip and print in percent."
+    ],
+    "why": "A real study report gives an estimate with its interval, checks it against known numbers, flags odd values, and reports shares with their margins too."
+   },
+   "solution": {
+    "python": "import math\nimport random\nimport statistics\n\nseed, k = map(int, input().split())\nwaits = [float(x) for x in input().split()]\nif k > len(waits):\n    print(\"Sample too big\")\nelse:\n    random.seed(seed)\n    s = random.sample(waits, k)\n    mean, sd = statistics.mean(s), statistics.stdev(s)\n    e = 1.96 * sd / math.sqrt(k)\n    lo, hi = mean - e, mean + e\n    mu = statistics.mean(waits)\n    print(f\"Sample: {k}, mean {mean:.2f}, sd {sd:.2f}\")\n    print(f\"95% CI: {lo:.2f} to {hi:.2f}\")\n    print(f\"Population mean: {mu:.2f}, {'inside' if lo <= mu <= hi else 'outside'}\")\n    q1, _, q3 = statistics.quantiles(s, n=4, method=\"inclusive\")\n    iqr = q3 - q1\n    out = [x for x in s if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]\n    print(\"Outliers in sample:\", \" \".join(f\"{x:.2f}\" for x in out) if out else \"none\")\n    ones = [1 if x > 10 else 0 for x in s]\n    p = statistics.mean(ones)\n    pe = 1.96 * statistics.pstdev(ones) / math.sqrt(k)\n    print(f\"Over 10 minutes: {100 * p:.2f}%, 95% CI {100 * max(0, p - pe):.2f}% to {100 * min(1, p + pe):.2f}%\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport random\nimport statistics\n\nseed, k = map(int, input().split())\nwaits = [float(x) for x in input().split()]\nrandom.seed(seed)\ns = random.sample(waits, k)\nprint(f\"Sample: {k}, mean {statistics.mean(s):.2f}, sd {statistics.stdev(s):.2f}\")\n# the interval, the population check, the outliers and the over 10 minutes line\n"
+   },
+   "mistake": {
+    "text": "Using the population's sd or size in the interval.",
+    "why": "In a real study you only have the sample. The interval uses the sample's stdev and k; the population mean is used only to check the result."
+   }
+  }
+ ]
+}

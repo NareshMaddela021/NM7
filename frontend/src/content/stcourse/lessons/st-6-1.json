@@ -1,0 +1,824 @@
+{
+ "lesson": "st-6-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A number line with the claim at 0 and two cut-offs at -1.96 and +1.96: a z inside means no surprise, a z outside means reject the claim."
+  },
+  "example": "The canteen says students wait 10 minutes on average. Asha timed 36 students and got a mean of 11.2 minutes. Is that just chance, or is the canteen's claim wrong?",
+  "name": "Hypothesis test",
+  "definition": "A rule to check a claim with data: assume the claim (H0) is true, measure how far the sample is from it (z), and reject H0 if that is beyond a cut-off.",
+  "usedIn": "Checking a supplier's claim, quality control in factories, testing if a new teaching method changed marks, and every A/B test on apps and websites."
+ },
+ "questions": [
+  {
+   "id": "st-6-1-q1",
+   "display": "6.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Write the two hypotheses",
+   "prompt": "Every test starts with two sentences. The null hypothesis H0 says nothing has changed: the value equals the claim. The alternative H1 is what you suspect instead. The input is one line: the name of the value (one word), the claimed value and the direction of your suspicion: different, greater or less.\nPrint two lines: H0: name = value, then H1: name != value for different, H1: name > value for greater, or H1: name < value for less. Print the value exactly as typed.",
+   "tests": [
+    {
+     "in": "mean_marks 70 different",
+     "out": "H0: mean_marks = 70\nH1: mean_marks != 70"
+    },
+    {
+     "in": "bus_delay 5 greater",
+     "out": "H0: bus_delay = 5\nH1: bus_delay > 5"
+    },
+    {
+     "in": "canteen_bill 80 less",
+     "out": "H0: canteen_bill = 80\nH1: canteen_bill < 80"
+    },
+    {
+     "in": "wait_minutes 12.5 different",
+     "out": "H0: wait_minutes = 12.5\nH1: wait_minutes != 12.5"
+    },
+    {
+     "in": "start_salary 25 greater",
+     "out": "H0: start_salary = 25\nH1: start_salary > 25"
+    },
+    {
+     "in": "sleep_hours 7 less",
+     "out": "H0: sleep_hours = 7\nH1: sleep_hours < 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "different means you only suspect the mean is not 70, in either direction, so H1 uses !=."
+    },
+    {
+     "test": 1,
+     "why": "You suspect the bus is late by more than 5 minutes on average: H1 uses >."
+    },
+    {
+     "test": 2,
+     "why": "You suspect the bills are smaller than 80: H1 uses <. H0 always uses =."
+    }
+   ],
+   "hints": {
+    "idea": "H0 always says equals. Only H1 changes with the direction.",
+    "approach": "Split the line into three parts. A dict can turn the direction word into its sign.",
+    "outline": "name, value, direction = input().split(); signs = {different: !=, greater: >, less: <}; print H0 and H1."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line into name, value and direction.",
+     "Print H0: name = value.",
+     "Look up the sign for the direction: != for different, > for greater, < for less.",
+     "Print H1: with the name, the sign and the value."
+    ],
+    "why": "Writing H0 and H1 before looking at the data keeps you honest: you decide what would surprise you first, then you check."
+   },
+   "solution": {
+    "python": "name, value, direction = input().split()\nsigns = {\"different\": \"!=\", \"greater\": \">\", \"less\": \"<\"}\nprint(f\"H0: {name} = {value}\")\nprint(f\"H1: {name} {signs[direction]} {value}\")\n"
+   },
+   "starter": {
+    "python": "name, value, direction = input().split()\nprint(f\"H0: {name} = {value}\")\n# H1 depends on the direction\nprint(f\"H1: {name} != {value}\")\n"
+   },
+   "mistake": {
+    "text": "Putting the suspicion in H0, like H0: bus_delay > 5.",
+    "why": "H0 is the boring claim you test against, always with =. What you suspect goes in H1."
+   }
+  },
+  {
+   "id": "st-6-1-q2",
+   "display": "6.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The test statistic z",
+   "prompt": "A z-test measures how far the sample mean is from the claimed mean, counted in standard errors (5.3): standard error = sigma / sqrt(n), where sigma is the known standard deviation of the population, and z = (sample mean - claimed mean) / standard error. The input is one line: the sample mean, the claimed mean, sigma and n.\nPrint Standard error: and the standard error, then z: and z. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 1.96.",
+   "tests": [
+    {
+     "in": "74 70 12 36",
+     "out": "Standard error: 2.00\nz: 2.00"
+    },
+    {
+     "in": "68 70 10 25",
+     "out": "Standard error: 2.00\nz: -1.00"
+    },
+    {
+     "in": "52.5 50 6 9",
+     "out": "Standard error: 2.00\nz: 1.25"
+    },
+    {
+     "in": "70 70 8 16",
+     "out": "Standard error: 2.00\nz: 0.00"
+    },
+    {
+     "in": "81 75 15 100",
+     "out": "Standard error: 1.50\nz: 4.00"
+    },
+    {
+     "in": "4.2 5 2 64",
+     "out": "Standard error: 0.25\nz: -3.20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "sqrt(36) = 6, so the standard error is 12 / 6 = 2. The gap 74 - 70 = 4 is 2 standard errors: z = 2.00."
+    },
+    {
+     "test": 1,
+     "why": "The sample mean is below the claim, so z is negative: (68 - 70) / 2 = -1.00."
+    },
+    {
+     "test": 2,
+     "why": "Standard error 6 / 3 = 2. The gap 2.5 is 1.25 standard errors."
+    }
+   ],
+   "hints": {
+    "idea": "z = gap / standard error, and the standard error is sigma / sqrt(n).",
+    "approach": "Read four numbers; n is a whole number. math.sqrt gives the square root.",
+    "outline": "se = sigma / math.sqrt(n); z = (sample_mean - claim) / se; print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers from one line.",
+     "se = sigma / math.sqrt(n).",
+     "z = (sample_mean - claim) / se.",
+     "Print both with :.2f."
+    ],
+    "why": "z puts every test on the same scale. A gap of 4 marks means little with 4 students and a lot with 400; z shows the difference."
+   },
+   "solution": {
+    "python": "import math\n\nsample_mean, claim, sigma, n = input().split()\nse = float(sigma) / math.sqrt(int(n))\nz = (float(sample_mean) - float(claim)) / se\nprint(f\"Standard error: {se:.2f}\")\nprint(f\"z: {z:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nsample_mean, claim, sigma, n = input().split()\nse = float(sigma) / math.sqrt(int(n))\nprint(f\"Standard error: {se:.2f}\")\n# z counts the gap in standard errors\nprint(f\"z: {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the gap by sigma, not by the standard error.",
+    "why": "sigma is the spread of single values. The sample mean of n values moves much less: by sigma / sqrt(n)."
+   }
+  },
+  {
+   "id": "st-6-1-q3",
+   "display": "6.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Reject or not at 1.96",
+   "prompt": "In a two-sided test at the 5% level you reject H0 when z is more than 1.96 standard errors away from 0, on either side: abs(z) > 1.96. (95% of sample means fall within 1.96 standard errors, as in 5.3.) The input is one line of z values.\nFor each z print a line like 2.50: reject H0 or -1.20: do not reject H0, with z printed with exactly 2 decimals. A z of exactly 1.96 or -1.96 is not more than 1.96: do not reject.",
+   "tests": [
+    {
+     "in": "2.5 -1.2 0.3",
+     "out": "2.50: reject H0\n-1.20: do not reject H0\n0.30: do not reject H0"
+    },
+    {
+     "in": "1.96 -1.96",
+     "out": "1.96: do not reject H0\n-1.96: do not reject H0"
+    },
+    {
+     "in": "-2.4",
+     "out": "-2.40: reject H0"
+    },
+    {
+     "in": "0",
+     "out": "0.00: do not reject H0"
+    },
+    {
+     "in": "3.1 1.95 -1.97 -0.5",
+     "out": "3.10: reject H0\n1.95: do not reject H0\n-1.97: reject H0\n-0.50: do not reject H0"
+    },
+    {
+     "in": "1.97 -3.5 2",
+     "out": "1.97: reject H0\n-3.50: reject H0\n2.00: reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2.50 is beyond 1.96, so reject. -1.20 and 0.30 are within 1.96 of 0."
+    },
+    {
+     "test": 1,
+     "why": "Exactly on the cut-off is not beyond it: do not reject either one."
+    },
+    {
+     "test": 2,
+     "why": "-2.40 is 2.4 standard errors below the claim. Two-sided means that is just as surprising as +2.40: reject."
+    }
+   ],
+   "hints": {
+    "idea": "Two-sided: a big gap below the claim counts as much as a big gap above it.",
+    "approach": "abs(z) turns -2.4 into 2.4, then compare with 1.96 using >.",
+    "outline": "for each z: if abs(z) > 1.96 print reject, else do not reject, with z formatted :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the z values as floats.",
+     "For each one, work out abs(z).",
+     "If abs(z) > 1.96 print z: reject H0, else z: do not reject H0."
+    ],
+    "why": "1.96 is the cut-off (the critical value) for 95%. Results inside it are what chance alone gives 95% of the time, so they are not surprising enough."
+   },
+   "solution": {
+    "python": "for z in [float(x) for x in input().split()]:\n    if abs(z) > 1.96:\n        print(f\"{z:.2f}: reject H0\")\n    else:\n        print(f\"{z:.2f}: do not reject H0\")\n"
+   },
+   "starter": {
+    "python": "for z in [float(x) for x in input().split()]:\n    if z > 1.96:\n        print(f\"{z:.2f}: reject H0\")\n    else:\n        print(f\"{z:.2f}: do not reject H0\")\n"
+   },
+   "mistake": {
+    "text": "Writing if z > 1.96 without abs().",
+    "why": "That only rejects on the high side. In a two-sided test a z of -2.4 is just as far from the claim."
+   }
+  },
+  {
+   "id": "st-6-1-q4",
+   "display": "6.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pick the cut-off",
+   "prompt": "The direction of H1 decides the cut-off at the 5% level. different (two-sided): reject when abs(z) > 1.96. greater (one-sided): reject when z > 1.645. less (one-sided): reject when z < -1.645. The input is one line: the direction and z.\nPrint Cut-off: and 1.96, 1.645 or -1.645, then Decision: reject H0 or Decision: do not reject H0. A z exactly on the cut-off does not reject.",
+   "tests": [
+    {
+     "in": "different 2.3",
+     "out": "Cut-off: 1.96\nDecision: reject H0"
+    },
+    {
+     "in": "greater 1.8",
+     "out": "Cut-off: 1.645\nDecision: reject H0"
+    },
+    {
+     "in": "less -1.7",
+     "out": "Cut-off: -1.645\nDecision: reject H0"
+    },
+    {
+     "in": "greater -2.5",
+     "out": "Cut-off: 1.645\nDecision: do not reject H0"
+    },
+    {
+     "in": "different -1.8",
+     "out": "Cut-off: 1.96\nDecision: do not reject H0"
+    },
+    {
+     "in": "less 2.0",
+     "out": "Cut-off: -1.645\nDecision: do not reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two-sided, and 2.3 is beyond 1.96: reject."
+    },
+    {
+     "test": 1,
+     "why": "One-sided greater: 1.8 is beyond 1.645, so reject, even though it is not beyond 1.96."
+    },
+    {
+     "test": 2,
+     "why": "One-sided less: -1.7 is below -1.645, so reject."
+    }
+   ],
+   "hints": {
+    "idea": "A one-sided test puts all 5% on one side, so its cut-off (1.645) is closer to 0 than 1.96.",
+    "approach": "Three branches with if / elif / else, one per direction.",
+    "outline": "different: abs(z) > 1.96; greater: z > 1.645; less: z < -1.645; print the cut-off and the decision."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the direction and z.",
+     "If different, the cut-off is 1.96 and you compare abs(z).",
+     "If greater, the cut-off is 1.645 and you need z > 1.645.",
+     "If less, the cut-off is -1.645 and you need z < -1.645.",
+     "Print the cut-off and the decision."
+    ],
+    "why": "The direction is decided before you see the data. A greater test can never reject on a big negative z: that is not what it asked."
+   },
+   "solution": {
+    "python": "direction, z = input().split()\nz = float(z)\nif direction == \"different\":\n    cut, reject = \"1.96\", abs(z) > 1.96\nelif direction == \"greater\":\n    cut, reject = \"1.645\", z > 1.645\nelse:\n    cut, reject = \"-1.645\", z < -1.645\nprint(\"Cut-off:\", cut)\nprint(\"Decision:\", \"reject H0\" if reject else \"do not reject H0\")\n"
+   },
+   "starter": {
+    "python": "direction, z = input().split()\nz = float(z)\nprint(\"Cut-off: 1.96\")\nprint(\"Decision:\", \"reject H0\" if abs(z) > 1.96 else \"do not reject H0\")\n"
+   },
+   "mistake": {
+    "text": "Rejecting greater -2.5 because the number 2.5 is big.",
+    "why": "H1 said greater. A sample mean far below the claim is no evidence that the real mean is greater."
+   }
+  },
+  {
+   "id": "st-6-1-q5",
+   "display": "6.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Test a claim from marks",
+   "prompt": "The exam cell says the mean mark in the maths test is a certain value, and from past years the standard deviation of marks is known (sigma). Priya collects some marks to test the claim. Line 1 is the claimed mean, sigma and the direction (different, greater or less). Line 2 is the marks.\nPrint n:, then Sample mean: and z: with exactly 2 decimals, then Decision: reject H0 or Decision: do not reject H0, using the cut-offs 1.96 (different, abs(z) > 1.96), 1.645 (greater, z > 1.645) and -1.645 (less, z < -1.645). Decide with the unrounded z.",
+   "tests": [
+    {
+     "in": "65 10 different\n72 58 80 69 75 66 71 77 63 70 74 68 79 61 73 76",
+     "out": "n: 16\nSample mean: 70.75\nz: 2.30\nDecision: reject H0"
+    },
+    {
+     "in": "65 10 different\n60 70 64 66 58 71 62 69",
+     "out": "n: 8\nSample mean: 65.00\nz: 0.00\nDecision: do not reject H0"
+    },
+    {
+     "in": "50 12 greater\n55 61 48 59 52 64 57 50 60",
+     "out": "n: 9\nSample mean: 56.22\nz: 1.56\nDecision: do not reject H0"
+    },
+    {
+     "in": "70 8 less\n66 71 64 68 69 65",
+     "out": "n: 6\nSample mean: 67.17\nz: -0.87\nDecision: do not reject H0"
+    },
+    {
+     "in": "40 15 less\n20 35 28 41 30 25 33 38 22 27",
+     "out": "n: 10\nSample mean: 29.90\nz: -2.13\nDecision: reject H0"
+    },
+    {
+     "in": "75 6 greater\n77 74 79 73 76",
+     "out": "n: 5\nSample mean: 75.80\nz: 0.30\nDecision: do not reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "16 marks with mean 70.75. Standard error 10 / 4 = 2.5, so z = 5.75 / 2.5 = 2.30. Beyond 1.96: reject."
+    },
+    {
+     "test": 1,
+     "why": "Mean 65.00 is exactly the claim, z = 0.00: no reason to doubt it."
+    },
+    {
+     "test": 2,
+     "why": "Mean 56.22 with 9 marks: standard error 4, z = 1.56. Not beyond 1.645, so do not reject, even though 56 is above 50."
+    }
+   ],
+   "hints": {
+    "idea": "Sample mean, standard error sigma / sqrt(n), z, then the cut-off of the chosen direction.",
+    "approach": "Line 1 gives the claim, sigma and direction; line 2 gives the data. Reuse the cut-off rules of Pick the cut-off.",
+    "outline": "mean = statistics.mean(marks); z = (mean - claim) / (sigma / math.sqrt(n)); choose the rule by direction; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the claim, sigma and the direction, then the marks.",
+     "n = len(marks) and mean = statistics.mean(marks).",
+     "z = (mean - claim) / (sigma / math.sqrt(n)).",
+     "Pick the rule for the direction and decide with the unrounded z.",
+     "Print n, the mean and z with :.2f, and the decision."
+    ],
+    "why": "This is the whole z-test: a claim, a sample, one number that says how surprising the sample is, and a rule decided in advance."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nclaim, sigma, direction = input().split()\nclaim, sigma = float(claim), float(sigma)\nmarks = [float(x) for x in input().split()]\nn = len(marks)\nmean = statistics.mean(marks)\nz = (mean - claim) / (sigma / math.sqrt(n))\nif direction == \"different\":\n    reject = abs(z) > 1.96\nelif direction == \"greater\":\n    reject = z > 1.645\nelse:\n    reject = z < -1.645\nprint(\"n:\", n)\nprint(f\"Sample mean: {mean:.2f}\")\nprint(f\"z: {z:.2f}\")\nprint(\"Decision:\", \"reject H0\" if reject else \"do not reject H0\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nclaim, sigma, direction = input().split()\nmarks = [float(x) for x in input().split()]\nmean = statistics.mean(marks)\nprint(\"n:\", len(marks))\nprint(f\"Sample mean: {mean:.2f}\")\n# z and the decision\n"
+   },
+   "mistake": {
+    "text": "Using statistics.stdev(marks) in place of the known sigma.",
+    "why": "This test (the z-test) uses the known sigma from the problem. The spread of 6 marks is a rough guess and changes from sample to sample."
+   }
+  },
+  {
+   "id": "st-6-1-q6",
+   "display": "6.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Where the cut-off falls",
+   "prompt": "Before collecting data you can find which sample means would make you reject. Line 1 is the claimed mean, sigma and n. Line 2 is some possible sample means.\nTwo-sided test at 5%: print Reject below: claim - 1.96 x standard error and Reject above: claim + 1.96 x standard error, then one line per sample mean, like 72.00: z 2.00, reject H0 (decide with abs(z) > 1.96 on the unrounded z). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 1.96.",
+   "tests": [
+    {
+     "in": "70 12 36\n72 75 64.5",
+     "out": "Reject below: 66.08\nReject above: 73.92\n72.00: z 1.00, do not reject H0\n75.00: z 2.50, reject H0\n64.50: z -2.75, reject H0"
+    },
+    {
+     "in": "10 3 9\n10 12.5 7.9",
+     "out": "Reject below: 8.04\nReject above: 11.96\n10.00: z 0.00, do not reject H0\n12.50: z 2.50, reject H0\n7.90: z -2.10, reject H0"
+    },
+    {
+     "in": "50 20 100\n53 46.5",
+     "out": "Reject below: 46.08\nReject above: 53.92\n53.00: z 1.50, do not reject H0\n46.50: z -1.75, do not reject H0"
+    },
+    {
+     "in": "25 5 25\n25.5",
+     "out": "Reject below: 23.04\nReject above: 26.96\n25.50: z 0.50, do not reject H0"
+    },
+    {
+     "in": "100 30 225\n96 104.5 103.8 95.9",
+     "out": "Reject below: 96.08\nReject above: 103.92\n96.00: z -2.00, reject H0\n104.50: z 2.25, reject H0\n103.80: z 1.90, do not reject H0\n95.90: z -2.05, reject H0"
+    },
+    {
+     "in": "8 2 4\n10.5 5 6.1",
+     "out": "Reject below: 6.04\nReject above: 9.96\n10.50: z 2.50, reject H0\n5.00: z -3.00, reject H0\n6.10: z -1.90, do not reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Standard error 12 / 6 = 2, so the edges are 70 - 3.92 = 66.08 and 70 + 3.92 = 73.92. 72 is inside; 75 is above and 64.5 is below, so both of those are rejected."
+    },
+    {
+     "test": 1,
+     "why": "Standard error 1: edges 8.04 and 11.96. 12.5 is above 11.96, so reject; 7.9 is below 8.04, so reject."
+    },
+    {
+     "test": 2,
+     "why": "Standard error 2: edges 46.08 and 53.92. Both 53 and 46.5 are inside, so neither is rejected."
+    }
+   ],
+   "hints": {
+    "idea": "abs(z) > 1.96 is the same as the sample mean being more than 1.96 standard errors from the claim.",
+    "approach": "Work out the standard error once, print the two edges, then z for each sample mean.",
+    "outline": "se = sigma / math.sqrt(n); print claim - 1.96 * se and claim + 1.96 * se; for each m: z = (m - claim) / se; decide."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the claim, sigma and n, then the sample means.",
+     "se = sigma / math.sqrt(n).",
+     "Print the two edges with :.2f.",
+     "For each sample mean, z = (m - claim) / se and the decision with abs(z) > 1.96.",
+     "Print m, z and the decision on one line."
+    ],
+    "why": "The edges are the confidence interval idea from 5.3 turned around: they tell you in advance how far a sample mean must land before the claim looks wrong."
+   },
+   "solution": {
+    "python": "import math\n\nclaim, sigma, n = input().split()\nclaim, sigma, n = float(claim), float(sigma), int(n)\nse = sigma / math.sqrt(n)\nprint(f\"Reject below: {claim - 1.96 * se:.2f}\")\nprint(f\"Reject above: {claim + 1.96 * se:.2f}\")\nfor m in [float(x) for x in input().split()]:\n    z = (m - claim) / se\n    word = \"reject H0\" if abs(z) > 1.96 else \"do not reject H0\"\n    print(f\"{m:.2f}: z {z:.2f}, {word}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nclaim, sigma, n = input().split()\nclaim, sigma, n = float(claim), float(sigma), int(n)\nprint(f\"Reject below: {claim - 1.96 * sigma:.2f}\")\nprint(f\"Reject above: {claim + 1.96 * sigma:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using 1.96 x sigma for the edges.",
+    "why": "The edges are for the sample mean, which moves by the standard error sigma / sqrt(n), not by sigma."
+   }
+  },
+  {
+   "id": "st-6-1-q7",
+   "display": "6.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Test each branch",
+   "prompt": "The college says students sleep a mean of a certain number of hours a night, with a known sigma. Kiran asked students from several branches. Line 1 is the claimed mean and sigma. Line 2 is n, the number of branches. Each of the next n lines is a branch and the hours its students slept.\nFor each branch, in input order, print a line like CSE: n 5, mean 6.40, z -1.79, do not reject H0 (two-sided, reject when abs(z) > 1.96; mean and z with exactly 2 decimals). Then print Rejected: and how many branches were rejected, like Rejected: 1 of 3.",
+   "tests": [
+    {
+     "in": "7 1.5\n3\nCSE 6 7 5.5 6.5 7\nECE 8 7.5 8.5 7 8 9\nMech 7 6.5 7.5",
+     "out": "CSE: n 5, mean 6.40, z -0.89, do not reject H0\nECE: n 6, mean 8.00, z 1.63, do not reject H0\nMech: n 3, mean 7.00, z 0.00, do not reject H0\nRejected: 0 of 3"
+    },
+    {
+     "in": "7 1\n1\nIT 7 7 7 7",
+     "out": "IT: n 4, mean 7.00, z 0.00, do not reject H0\nRejected: 0 of 1"
+    },
+    {
+     "in": "6.5 2\n2\nCivil 5 4.5 6 5.5 4 5 6 4.5 5\nAIML 7 8 6 7.5",
+     "out": "Civil: n 9, mean 5.06, z -2.17, reject H0\nAIML: n 4, mean 7.12, z 0.62, do not reject H0\nRejected: 1 of 2"
+    },
+    {
+     "in": "8 1.2\n4\nCSE 7.5 8 8.5\nECE 6 6.5 7 6\nIT 8 9 8.5 9.5 8\nMech 8",
+     "out": "CSE: n 3, mean 8.00, z 0.00, do not reject H0\nECE: n 4, mean 6.38, z -2.71, reject H0\nIT: n 5, mean 8.60, z 1.12, do not reject H0\nMech: n 1, mean 8.00, z 0.00, do not reject H0\nRejected: 1 of 4"
+    },
+    {
+     "in": "6 1\n2\nCSE 6.5 6 7\nECE 5.5 6 5",
+     "out": "CSE: n 3, mean 6.50, z 0.87, do not reject H0\nECE: n 3, mean 5.50, z -0.87, do not reject H0\nRejected: 0 of 2"
+    },
+    {
+     "in": "7.5 0.8\n3\nAIML 6.5 7 6.8 7.2 6.9 7.1 6.6\nCSE 7.6 7.4\nCivil 8.2 8.4 8.6 8",
+     "out": "AIML: n 7, mean 6.87, z -2.08, reject H0\nCSE: n 2, mean 7.50, z 0.00, do not reject H0\nCivil: n 4, mean 8.30, z 2.00, reject H0\nRejected: 2 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE: 5 students, mean 6.40, z = -0.6 / (1.5 / sqrt(5)) = -0.89. ECE: mean 8.00, z 1.63. Mech: mean 7.00, z 0.00. None is beyond 1.96: Rejected: 0 of 3."
+    },
+    {
+     "test": 1,
+     "why": "Four students who all slept 7: mean 7.00 and z 0.00."
+    },
+    {
+     "test": 2,
+     "why": "Civil's 9 students average 5.06: z = -1.44 / (2 / 3) = -2.17, beyond 1.96, so reject. AIML is not rejected: 1 of 2."
+    }
+   ],
+   "hints": {
+    "idea": "The same z-test, once per branch, each with its own n.",
+    "approach": "The first word of each line is the branch; the rest are the hours. Count the rejected branches as you go.",
+    "outline": "read claim, sigma, k; for each line: branch = parts[0], hours = rest; mean, z, decision; print; count; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the claim and sigma, then k.",
+     "For each branch line, the first part is the name and the rest are hours.",
+     "Work out n, the mean and z = (mean - claim) / (sigma / math.sqrt(n)).",
+     "Decide with abs(z) > 1.96, add 1 to rejected when it rejects, and print the line.",
+     "After the loop, print Rejected: rejected of k."
+    ],
+    "why": "Analysts often run the same test per group. Each group has its own n, so the same gap can be surprising in a big group and normal in a small one."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nclaim, sigma = [float(x) for x in input().split()]\nk = int(input())\nrejected = 0\nfor _ in range(k):\n    parts = input().split()\n    branch = parts[0]\n    hours = [float(x) for x in parts[1:]]\n    n = len(hours)\n    mean = statistics.mean(hours)\n    z = (mean - claim) / (sigma / math.sqrt(n))\n    reject = abs(z) > 1.96\n    rejected += reject\n    word = \"reject H0\" if reject else \"do not reject H0\"\n    print(f\"{branch}: n {n}, mean {mean:.2f}, z {z:.2f}, {word}\")\nprint(f\"Rejected: {rejected} of {k}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nclaim, sigma = [float(x) for x in input().split()]\nk = int(input())\nfor _ in range(k):\n    parts = input().split()\n    hours = [float(x) for x in parts[1:]]\n    mean = statistics.mean(hours)\n    print(f\"{parts[0]}: n {len(hours)}, mean {mean:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the n of the whole survey for every branch.",
+    "why": "Each branch mean is built from that branch's students only, so its standard error uses that branch's n."
+   }
+  },
+  {
+   "id": "st-6-1-q8",
+   "display": "6.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Cut-off from the level",
+   "prompt": "The 5% level is common, but some teams use 10% or 1%. Two-sided cut-offs: level 90 uses 1.645, level 95 uses 1.96 and level 99 uses 2.576. Line 1 is z. Line 2 is some levels (90, 95 or 99).\nFor each level, in input order, print a line like 95%: cut-off 1.96, reject H0 (reject when abs(z) > cut-off). Then print Strictest level that rejects: and the highest level that rejected, like 95%, or none if no level rejected.",
+   "tests": [
+    {
+     "in": "2.2\n90 95 99",
+     "out": "90%: cut-off 1.645, reject H0\n95%: cut-off 1.96, reject H0\n99%: cut-off 2.576, do not reject H0\nStrictest level that rejects: 95%"
+    },
+    {
+     "in": "3.1\n99 95",
+     "out": "99%: cut-off 2.576, reject H0\n95%: cut-off 1.96, reject H0\nStrictest level that rejects: 99%"
+    },
+    {
+     "in": "1.8\n95 90",
+     "out": "95%: cut-off 1.96, do not reject H0\n90%: cut-off 1.645, reject H0\nStrictest level that rejects: 90%"
+    },
+    {
+     "in": "-2.7\n90 95 99",
+     "out": "90%: cut-off 1.645, reject H0\n95%: cut-off 1.96, reject H0\n99%: cut-off 2.576, reject H0\nStrictest level that rejects: 99%"
+    },
+    {
+     "in": "0.4\n99",
+     "out": "99%: cut-off 2.576, do not reject H0\nStrictest level that rejects: none"
+    },
+    {
+     "in": "-1.7\n95 99 90",
+     "out": "95%: cut-off 1.96, do not reject H0\n99%: cut-off 2.576, do not reject H0\n90%: cut-off 1.645, reject H0\nStrictest level that rejects: 90%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2.2 is beyond 1.645 and 1.96 but not 2.576: the strictest level that still rejects is 95%."
+    },
+    {
+     "test": 1,
+     "why": "3.1 is beyond every cut-off. The highest level, 99%, is the strictest that rejects."
+    },
+    {
+     "test": 2,
+     "why": "1.8 is beyond 1.645 but not 1.96: only 90% rejects."
+    }
+   ],
+   "hints": {
+    "idea": "A higher level means a bigger cut-off: you need stronger evidence to reject.",
+    "approach": "A dict from level to cut-off, then compare abs(z) with each. Remember the highest level that rejected.",
+    "outline": "cuts = {90: 1.645, 95: 1.96, 99: 2.576}; for each level: reject = abs(z) > cut; keep the biggest rejecting level; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read z, then the levels as whole numbers.",
+     "Look up each level's cut-off in a dict.",
+     "Reject when abs(z) > cut-off and print the line.",
+     "Keep the biggest level that rejected (best starts as None).",
+     "Print it with %, or none."
+    ],
+    "why": "Medicine and safety use 99% (fewer false alarms); quick product checks sometimes use 90%. The same data can pass one and fail another, so always say which level you used."
+   },
+   "solution": {
+    "python": "z = float(input())\ncuts = {90: 1.645, 95: 1.96, 99: 2.576}\nbest = None\nfor level in [int(x) for x in input().split()]:\n    cut = cuts[level]\n    reject = abs(z) > cut\n    if reject and (best is None or level > best):\n        best = level\n    print(f\"{level}%: cut-off {cut}, {'reject H0' if reject else 'do not reject H0'}\")\nprint(\"Strictest level that rejects:\", f\"{best}%\" if best else \"none\")\n"
+   },
+   "starter": {
+    "python": "z = float(input())\nfor level in [int(x) for x in input().split()]:\n    print(f\"{level}%: cut-off 1.96, {'reject H0' if abs(z) > 1.96 else 'do not reject H0'}\")\n"
+   },
+   "mistake": {
+    "text": "Thinking 99% is easier to pass because 99 is a bigger number.",
+    "why": "It is the other way round: 99% has the biggest cut-off, 2.576, so it rejects the least often."
+   }
+  },
+  {
+   "id": "st-6-1-q9",
+   "display": "6.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the broken z-test",
+   "prompt": "Ravi wrote a z-test for the canteen's claim about waiting times, but it gives wrong answers. The starter is his program: fix it. Line 1 is the claimed mean and the known sigma. Line 2 is the waiting times in minutes, or just none on a day nobody was timed.\nPrint Sample mean: and z: with exactly 2 decimals, then Decision: reject H0 or Decision: do not reject H0 for a two-sided test at 5% (abs(z) > 1.96, on the unrounded z). If line 2 is none, print only No data.",
+   "tests": [
+    {
+     "in": "10 4\n12 9 14 11 13 10 15 12 11 13 14 12 10 13 12 11",
+     "out": "Sample mean: 12.00\nz: 2.00\nDecision: reject H0"
+    },
+    {
+     "in": "10 4\n7 8 6 9 7 8 6 7 9",
+     "out": "Sample mean: 7.44\nz: -1.92\nDecision: do not reject H0"
+    },
+    {
+     "in": "15 5\nnone",
+     "out": "No data"
+    },
+    {
+     "in": "10 4\n11",
+     "out": "Sample mean: 11.00\nz: 0.25\nDecision: do not reject H0"
+    },
+    {
+     "in": "8 3\n8 9 7 8 10 6 8 8",
+     "out": "Sample mean: 8.00\nz: 0.00\nDecision: do not reject H0"
+    },
+    {
+     "in": "20 6\n14 16 12 18 15 13 17 16 14",
+     "out": "Sample mean: 15.00\nz: -2.50\nDecision: reject H0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "16 times, mean 12.00. Standard error 4 / 4 = 1, so z = 2.00 and we reject. Ravi's code divides by 4 and gets z 0.50."
+    },
+    {
+     "test": 1,
+     "why": "Mean 7.44, below the claim: z = -2.56 / (4 / 3) = -1.92. Not beyond 1.96, so do not reject. Ravi's code only looks at the high side."
+    },
+    {
+     "test": 2,
+     "why": "Nobody was timed: there is no sample mean, so print No data and stop."
+    }
+   ],
+   "hints": {
+    "idea": "Three bugs: z is divided by sigma, not the standard error; only the high side rejects; none crashes float().",
+    "approach": "Divide by sigma / math.sqrt(n), compare abs(z) with 1.96, and check for none before converting.",
+    "outline": "se = sigma / math.sqrt(len(times)); z = (mean - claim) / se; if line == \"none\": print No data; decision with abs(z) > 1.96."
+   },
+   "tutorial": {
+    "steps": [
+     "Read line 2 as a string first; if it is none, print No data and stop.",
+     "Inside z_test, add se = sigma / math.sqrt(len(times)) and divide by se.",
+     "Change z > 1.96 to abs(z) > 1.96 so a low sample mean can reject too.",
+     "Keep the three print lines as they are."
+    ],
+    "why": "These are the three bugs analysts really make: the wrong spread, a one-sided rule in a two-sided test, and no plan for a day with no data."
+   },
+   "solution": {
+    "python": "import math\n\n\ndef z_test(times, claim, sigma):\n    mean = sum(times) / len(times)\n    se = sigma / math.sqrt(len(times))\n    return mean, (mean - claim) / se\n\n\nclaim, sigma = [float(x) for x in input().split()]\nline = input().strip()\nif line == \"none\":\n    print(\"No data\")\nelse:\n    times = [float(x) for x in line.split()]\n    mean, z = z_test(times, claim, sigma)\n    print(f\"Sample mean: {mean:.2f}\")\n    print(f\"z: {z:.2f}\")\n    print(\"Decision:\", \"reject H0\" if abs(z) > 1.96 else \"do not reject H0\")\n"
+   },
+   "starter": {
+    "python": "import math\n\n\ndef z_test(times, claim, sigma):\n    mean = sum(times) / len(times)\n    return mean, (mean - claim) / sigma\n\n\nclaim, sigma = [float(x) for x in input().split()]\ntimes = [float(x) for x in input().split()]\nmean, z = z_test(times, claim, sigma)\nprint(f\"Sample mean: {mean:.2f}\")\nprint(f\"z: {z:.2f}\")\nprint(\"Decision:\", \"reject H0\" if z > 1.96 else \"do not reject H0\")\n"
+   },
+   "mistake": {
+    "text": "Fixing only the formula and leaving z > 1.96.",
+    "why": "A canteen that is faster than claimed is also a reason to doubt the claim in a two-sided test. Use abs(z)."
+   }
+  },
+  {
+   "id": "st-6-1-q10",
+   "display": "6.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "False alarms when H0 is true",
+   "prompt": "If H0 is true, how often does a 5% test still reject? Find out by sampling. Line 1 is a seed, the sample size n and the number of trials. Line 2 is the bus delays (minutes) of every bus this term: the whole population.\nThe claim is the true population mean (statistics.mean of line 2) and sigma is statistics.pstdev of line 2, so H0 is true. Call random.seed(seed) once. For each trial pick n buses with replacement, [random.choice(population) for _ in range(n)] (random.choice picks one value, and the same bus may be picked again), work out z and count it as a false alarm when abs(z) > 1.96. Print Claim: and the mean, Sigma: and sigma (both with exactly 2 decimals), False alarms: and the count and the trials, like False alarms: 9 of 200, then Rate: and the count / trials x 100 with exactly 2 decimals and %.",
+   "tests": [
+    {
+     "in": "7 10 200\n3 8 0 12 5 7 2 15 6 4 9 1 11 5 3 20 7 6 2 8 10 4 0 13 5 6 9 3 7 14 2 5 8 1 6 11 4 7 3 9",
+     "out": "Claim: 6.53\nSigma: 4.32\nFalse alarms: 8 of 200\nRate: 4.00%"
+    },
+    {
+     "in": "1 5 100\n2 4 6 8 10 12 14 16 18 20",
+     "out": "Claim: 11.00\nSigma: 5.74\nFalse alarms: 2 of 100\nRate: 2.00%"
+    },
+    {
+     "in": "42 10 300\n5 6 7 5 30 4 6 8 5 7 6 5 25 6 7 4 5 6 8 7 5 6 40 5 6 7 5 4 6 5",
+     "out": "Claim: 8.37\nSigma: 8.08\nFalse alarms: 14 of 300\nRate: 4.67%"
+    },
+    {
+     "in": "3 4 50\n1 2 3 4 5 6",
+     "out": "Claim: 3.50\nSigma: 1.71\nFalse alarms: 2 of 50\nRate: 4.00%"
+    },
+    {
+     "in": "11 8 400\n0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58",
+     "out": "Claim: 29.00\nSigma: 17.31\nFalse alarms: 24 of 400\nRate: 6.00%"
+    },
+    {
+     "in": "5 6 100\n10 10 10 12 8 10 11 9 10 30 10 9",
+     "out": "Claim: 11.58\nSigma: 5.63\nFalse alarms: 8 of 100\nRate: 8.00%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The population mean is the claim, so every alarm is a false one. About 5% of trials is what a 5% test should give."
+    },
+    {
+     "test": 1,
+     "why": "A tiny population of 10 values and samples of 5: 2 alarms in 100 trials. Chance makes the count wobble around 5%."
+    },
+    {
+     "test": 2,
+     "why": "A skewed population with a few huge delays: small samples now and then catch a 30 or 40 and look surprising."
+    }
+   ],
+   "hints": {
+    "idea": "When H0 is true, abs(z) > 1.96 still happens by chance, about 5% of the time. That is what the 5% level means.",
+    "approach": "Set the seed once before the loop, then sample, find z with the population sigma, and count.",
+    "outline": "claim = mean(pop); sigma = pstdev(pop); se = sigma / sqrt(n); random.seed(seed); loop trials: sample, z, count; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the seed, n and trials, then the population.",
+     "claim = statistics.mean, sigma = statistics.pstdev, se = sigma / math.sqrt(n).",
+     "Call random.seed(seed) once, before the loop.",
+     "Each trial: sample = [random.choice(population) for _ in range(n)]; z = (mean(sample) - claim) / se; count abs(z) > 1.96.",
+     "Print the claim, sigma, the count of trials and the rate with %."
+    ],
+    "why": "A false alarm (rejecting a true H0) is built into every test. At the 5% level you accept being fooled about 1 time in 20; seeing it happen makes the level real."
+   },
+   "solution": {
+    "python": "import math\nimport random\nimport statistics\n\nseed, n, trials = [int(x) for x in input().split()]\npopulation = [float(x) for x in input().split()]\nclaim = statistics.mean(population)\nsigma = statistics.pstdev(population)\nse = sigma / math.sqrt(n)\nrandom.seed(seed)\nalarms = 0\nfor _ in range(trials):\n    sample = [random.choice(population) for _ in range(n)]\n    z = (statistics.mean(sample) - claim) / se\n    if abs(z) > 1.96:\n        alarms += 1\nprint(f\"Claim: {claim:.2f}\")\nprint(f\"Sigma: {sigma:.2f}\")\nprint(f\"False alarms: {alarms} of {trials}\")\nprint(f\"Rate: {alarms / trials * 100:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport random\nimport statistics\n\nseed, n, trials = [int(x) for x in input().split()]\npopulation = [float(x) for x in input().split()]\nclaim = statistics.mean(population)\nsigma = statistics.pstdev(population)\nprint(f\"Claim: {claim:.2f}\")\nprint(f\"Sigma: {sigma:.2f}\")\n# take the samples and count the false alarms\nprint(f\"False alarms: 0 of {trials}\")\nprint(\"Rate: 0.00%\")\n"
+   },
+   "mistake": {
+    "text": "Calling random.seed(seed) inside the loop.",
+    "why": "Then every trial draws the very same sample, so you get either 0 or every trial as alarms. Seed once, before the loop."
+   }
+  },
+  {
+   "id": "st-6-1-q11",
+   "display": "Assignment 6.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Canteen waiting-time report",
+   "prompt": "The canteen says the mean waiting time is a certain number of minutes, with a known sigma. Write the full report. It joins the mean and median (1.1), the sample standard deviation (1.2), the 95% confidence interval (5.3) and the z-test (6.1). Line 1 is the claimed mean and sigma. Line 2 is the waiting times.\nPrint, in this order, with every number to exactly 2 decimals: n: (a whole number), Mean:, Median:, Sample sd: (statistics.stdev; print 0.00 when n is 1), Standard error: (sigma / sqrt(n)), 95% CI: [low, high] (mean - 1.96 x standard error, mean + 1.96 x standard error), z:, Decision: reject H0 or do not reject H0 (two-sided, abs(z) > 1.96), and Claim inside CI: yes or no (low <= claim <= high).",
+   "tests": [
+    {
+     "in": "10 4\n12 9 14 11 13 10 15 12 11 13 14 12 10 13 12 11",
+     "out": "n: 16\nMean: 12.00\nMedian: 12.00\nSample sd: 1.63\nStandard error: 1.00\n95% CI: [10.04, 13.96]\nz: 2.00\nDecision: reject H0\nClaim inside CI: no"
+    },
+    {
+     "in": "10 4\n9 11 10 8 12 10 9 11 10",
+     "out": "n: 9\nMean: 10.00\nMedian: 10.00\nSample sd: 1.22\nStandard error: 1.33\n95% CI: [7.39, 12.61]\nz: 0.00\nDecision: do not reject H0\nClaim inside CI: yes"
+    },
+    {
+     "in": "6 3\n5",
+     "out": "n: 1\nMean: 5.00\nMedian: 5.00\nSample sd: 0.00\nStandard error: 3.00\n95% CI: [-0.88, 10.88]\nz: -0.33\nDecision: do not reject H0\nClaim inside CI: yes"
+    },
+    {
+     "in": "15 5\n9 12 8 25 11 10 7 13 9 11 12 10 8 14 9 10 11 12 9 10 13 8 11 10 12",
+     "out": "n: 25\nMean: 10.96\nMedian: 10.00\nSample sd: 3.42\nStandard error: 1.00\n95% CI: [9.00, 12.92]\nz: -4.04\nDecision: reject H0\nClaim inside CI: no"
+    },
+    {
+     "in": "8 2\n8.5 7 9 8 8.5 7.5 9.5 8",
+     "out": "n: 8\nMean: 8.25\nMedian: 8.25\nSample sd: 0.80\nStandard error: 0.71\n95% CI: [6.86, 9.64]\nz: 0.35\nDecision: do not reject H0\nClaim inside CI: yes"
+    },
+    {
+     "in": "20 6\n26 24 28 22 27 25 30 23",
+     "out": "n: 8\nMean: 25.62\nMedian: 25.50\nSample sd: 2.67\nStandard error: 2.12\n95% CI: [21.47, 29.78]\nz: 2.65\nDecision: reject H0\nClaim inside CI: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 12.00, standard error 1, CI [10.04, 13.96]: 10 is outside, and z = 2.00 rejects. The CI and the test agree."
+    },
+    {
+     "test": 1,
+     "why": "Mean 10.00 equals the claim: z 0.00, the claim sits in the middle of the CI."
+    },
+    {
+     "test": 2,
+     "why": "One time only: stdev needs two values, so the sample sd prints 0.00. Standard error 3, CI [-0.88, 10.88] holds 6."
+    }
+   ],
+   "hints": {
+    "idea": "A two-sided 5% test rejects exactly when the claim is outside the 95% CI built with the same standard error.",
+    "approach": "Work out every number from the same mean and standard error, then print them in order.",
+    "outline": "mean, median, sd (0 when n is 1), se = sigma / sqrt(n), low/high = mean -+ 1.96 * se, z = (mean - claim) / se, decision, CI check."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the claim and sigma, then the times.",
+     "mean, median and sd = statistics.stdev (0.0 when n is 1).",
+     "se = sigma / math.sqrt(n); low = mean - 1.96 * se; high = mean + 1.96 * se.",
+     "z = (mean - claim) / se; decide with abs(z) > 1.96.",
+     "Print the nine lines in order; Claim inside CI: yes when low <= claim <= high."
+    ],
+    "why": "A good report describes the data, gives a range for the true mean and answers the yes/no question. The CI line also checks the test: the two must agree."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\nclaim, sigma = [float(x) for x in input().split()]\ntimes = [float(x) for x in input().split()]\nn = len(times)\nmean = statistics.mean(times)\nmedian = statistics.median(times)\nsd = statistics.stdev(times) if n > 1 else 0.0\nse = sigma / math.sqrt(n)\nlow, high = mean - 1.96 * se, mean + 1.96 * se\nz = (mean - claim) / se\nprint(\"n:\", n)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"Median: {median:.2f}\")\nprint(f\"Sample sd: {sd:.2f}\")\nprint(f\"Standard error: {se:.2f}\")\nprint(f\"95% CI: [{low:.2f}, {high:.2f}]\")\nprint(f\"z: {z:.2f}\")\nprint(\"Decision:\", \"reject H0\" if abs(z) > 1.96 else \"do not reject H0\")\nprint(\"Claim inside CI:\", \"yes\" if low <= claim <= high else \"no\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\nclaim, sigma = [float(x) for x in input().split()]\ntimes = [float(x) for x in input().split()]\nn = len(times)\nmean = statistics.mean(times)\nprint(\"n:\", n)\nprint(f\"Mean: {mean:.2f}\")\n# median, sd, standard error, CI, z, decision and the CI check\n"
+   },
+   "mistake": {
+    "text": "Using the sample sd to build the standard error.",
+    "why": "This report uses the known sigma for the standard error and the test. The sample sd is printed only to describe the data."
+   }
+  }
+ ]
+}

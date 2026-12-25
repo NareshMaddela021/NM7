@@ -1,0 +1,822 @@
+{
+ "lesson": "st-4-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A text histogram of 20 heights: short bars at both ends, the tallest bars in the middle, the two sides alike. The smooth curve over such bars is the bell curve."
+  },
+  "example": "Measure the heights of every student in a big college: most are near the average, a few are very tall or very short, and there are as many a bit above as a bit below. Marks in a big exam and bus travel times often look the same.",
+  "name": "The normal distribution",
+  "definition": "A symmetric, bell-shaped curve fixed by its mean and sd: about 68% of values lie within 1 sd of the mean, 95% within 2 sd and 99.7% within 3 sd.",
+  "usedIn": "Exam grading bands, quality checks in factories, delivery and travel time estimates, and every test and interval later in this course."
+ },
+ "questions": [
+  {
+   "id": "st-4-1-q1",
+   "display": "4.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Inside one standard deviation",
+   "prompt": "The heights of the students in a class, in cm, are on one line separated by spaces.\nPrint Mean: and the mean, then SD: and the population standard deviation (statistics.pstdev, from 1.2), both with exactly 2 decimals. Then count the heights inside one sd of the mean (mean - sd <= height <= mean + sd) and print a line like Within 1 SD: 7 of 10 (70.0%), with the percent to exactly 1 decimal. For bell-shaped data this is close to 68%.",
+   "tests": [
+    {
+     "in": "160 165 170 175 180 168 172 158 186 167",
+     "out": "Mean: 170.10\nSD: 8.17\nWithin 1 SD: 6 of 10 (60.0%)"
+    },
+    {
+     "in": "150 150 150",
+     "out": "Mean: 150.00\nSD: 0.00\nWithin 1 SD: 3 of 3 (100.0%)"
+    },
+    {
+     "in": "171",
+     "out": "Mean: 171.00\nSD: 0.00\nWithin 1 SD: 1 of 1 (100.0%)"
+    },
+    {
+     "in": "155 162 164 167 169 170 171 173 176 178 185 190",
+     "out": "Mean: 171.67\nSD: 9.29\nWithin 1 SD: 8 of 12 (66.7%)"
+    },
+    {
+     "in": "140 170 171 172 173 200",
+     "out": "Mean: 171.00\nSD: 17.36\nWithin 1 SD: 4 of 6 (66.7%)"
+    },
+    {
+     "in": "163.5 166 168.5 171 174.5 177",
+     "out": "Mean: 170.08\nSD: 4.67\nWithin 1 SD: 4 of 6 (66.7%)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 170.10 and sd 8.17, so the band is 161.93 to 178.27. Six heights fall inside it: 60.0%, a little under 68%."
+    },
+    {
+     "test": 1,
+     "why": "Every height is 150, so the sd is 0 and the band is just 150. All 3 are inside."
+    },
+    {
+     "test": 2,
+     "why": "One student: the sd is 0 and the only height is inside the band."
+    }
+   ],
+   "hints": {
+    "idea": "Inside one sd means between mean - sd and mean + sd.",
+    "approach": "Find the mean and pstdev, then count the heights that pass mean - sd <= h <= mean + sd.",
+    "outline": "mean, sd = statistics.mean(...), statistics.pstdev(...); inside = sum(1 for h in heights if ...); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the heights as floats.",
+     "mean = statistics.mean(heights) and sd = statistics.pstdev(heights).",
+     "inside = sum(1 for h in heights if mean - sd <= h <= mean + sd).",
+     "Print Mean and SD with :.2f, then the count, n and inside / n * 100 with :.1f."
+    ],
+    "why": "This is the first check an analyst does on new data: does about two thirds of it sit within one sd of the mean, like a bell curve? Time: one pass over the n values. Memory: the list of n values."
+   },
+   "solution": {
+    "python": "import statistics\n\nheights = [float(x) for x in input().split()]\nmean = statistics.mean(heights)\nsd = statistics.pstdev(heights)\ninside = sum(1 for h in heights if mean - sd <= h <= mean + sd)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(f\"Within 1 SD: {inside} of {len(heights)} ({inside / len(heights) * 100:.1f}%)\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nheights = [float(x) for x in input().split()]\nmean = statistics.mean(heights)\nsd = statistics.pstdev(heights)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\n# count the heights between mean - sd and mean + sd\n"
+   },
+   "mistake": {
+    "text": "Using the sample sd, statistics.stdev(), when the task says population sd.",
+    "why": "stdev() divides by n - 1 and gives a slightly bigger sd, so the band and the count can change. Use the one the task names."
+   }
+  },
+  {
+   "id": "st-4-1-q2",
+   "display": "4.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The 68-95-99.7 ranges",
+   "prompt": "The marks in a big university exam follow a normal distribution. The input is one line: the mean and the standard deviation, like 70 8.\nPrint the three ranges of the 68-95-99.7 rule, one per line: 68%: and mean - sd to mean + sd, 95%: and mean - 2 sd to mean + 2 sd, 99.7%: and mean - 3 sd to mean + 3 sd, like 68%: 62.00 to 78.00. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 84.13.",
+   "tests": [
+    {
+     "in": "70 8",
+     "out": "68%: 62.00 to 78.00\n95%: 54.00 to 86.00\n99.7%: 46.00 to 94.00"
+    },
+    {
+     "in": "50 10",
+     "out": "68%: 40.00 to 60.00\n95%: 30.00 to 70.00\n99.7%: 20.00 to 80.00"
+    },
+    {
+     "in": "165.5 6.2",
+     "out": "68%: 159.30 to 171.70\n95%: 153.10 to 177.90\n99.7%: 146.90 to 184.10"
+    },
+    {
+     "in": "0 1",
+     "out": "68%: -1.00 to 1.00\n95%: -2.00 to 2.00\n99.7%: -3.00 to 3.00"
+    },
+    {
+     "in": "30 0.5",
+     "out": "68%: 29.50 to 30.50\n95%: 29.00 to 31.00\n99.7%: 28.50 to 31.50"
+    },
+    {
+     "in": "1200 150",
+     "out": "68%: 1050.00 to 1350.00\n95%: 900.00 to 1500.00\n99.7%: 750.00 to 1650.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "68%: 70 - 8 to 70 + 8 is 62 to 78. 95%: 70 - 16 to 70 + 16 is 54 to 86. 99.7%: 46 to 94."
+    },
+    {
+     "test": 1,
+     "why": "Mean 50, sd 10: 40 to 60, 30 to 70 and 20 to 80."
+    },
+    {
+     "test": 2,
+     "why": "Heights with mean 165.5 and sd 6.2: one sd each side is 159.30 to 171.70."
+    }
+   ],
+   "hints": {
+    "idea": "The rule: about 68% within 1 sd, 95% within 2 sd and 99.7% within 3 sd of the mean.",
+    "approach": "For k = 1, 2, 3 the range is mean - k x sd to mean + k x sd.",
+    "outline": "read mean and sd; loop over (1, \"68%\"), (2, \"95%\"), (3, \"99.7%\"); print each range with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two numbers as floats.",
+     "Make a list of the pairs (1, \"68%\"), (2, \"95%\"), (3, \"99.7%\").",
+     "For each pair, print the label, mean - k * sd and mean + k * sd with :.2f."
+    ],
+    "why": "These three ranges let you talk about normal data without any table: almost nobody is more than 3 sd from the mean. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "mean, sd = [float(x) for x in input().split()]\nfor k, label in [(1, \"68%\"), (2, \"95%\"), (3, \"99.7%\")]:\n    print(f\"{label}: {mean - k * sd:.2f} to {mean + k * sd:.2f}\")\n"
+   },
+   "starter": {
+    "python": "mean, sd = [float(x) for x in input().split()]\nprint(f\"68%: {mean - sd:.2f} to {mean + sd:.2f}\")\n# now the 95% and 99.7% ranges\n"
+   },
+   "mistake": {
+    "text": "Writing mean - 2 * sd for the 68% range, or mixing up which k goes with which percent.",
+    "why": "The smaller range holds fewer values: 1 sd goes with 68%, 2 sd with 95%, 3 sd with 99.7%."
+   }
+  },
+  {
+   "id": "st-4-1-q3",
+   "display": "4.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Percent below a mark",
+   "prompt": "Exam marks follow a normal distribution. The input is one line: the mean, the standard deviation and a mark x, like 70 10 80.\nUse statistics.NormalDist(mean, sd).cdf(x), which gives the fraction of the curve below x. Print a line like Below 80: 84.13%, with x as it was typed and the percent (fraction x 100) with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "70 10 80",
+     "out": "Below 80: 84.13%"
+    },
+    {
+     "in": "70 10 70",
+     "out": "Below 70: 50.00%"
+    },
+    {
+     "in": "60 12 42",
+     "out": "Below 42: 6.68%"
+    },
+    {
+     "in": "55 5 70",
+     "out": "Below 70: 99.87%"
+    },
+    {
+     "in": "48.5 7.25 50",
+     "out": "Below 50: 58.20%"
+    },
+    {
+     "in": "100 15 130",
+     "out": "Below 130: 97.72%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "80 is one sd above 70. Half the curve is below the mean and 34.13% is between 70 and 80: 84.13%."
+    },
+    {
+     "test": 1,
+     "why": "x is the mean, and a normal curve is symmetric, so exactly half is below: 50.00%."
+    },
+    {
+     "test": 2,
+     "why": "42 is 1.5 sd below 60, so only a small part of the curve is below it: 6.68%."
+    }
+   ],
+   "hints": {
+    "idea": "The cdf of a normal distribution at x is the fraction of values below x.",
+    "approach": "Make NormalDist(mean, sd) from the statistics module and call .cdf(x). Multiply by 100 for a percent.",
+    "outline": "parts = input().split(); below = NormalDist(mean, sd).cdf(x); print Below, the typed x and below * 100 with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "from statistics import NormalDist.",
+     "Read the three numbers; keep the typed x for printing.",
+     "below = NormalDist(mean, sd).cdf(x) is a fraction between 0 and 1.",
+     "Print it times 100 with :.2f and a % sign."
+    ],
+    "why": "cdf() answers the most common question about normal data: what share is below this value? Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\nparts = input().split()\nmean, sd, x = float(parts[0]), float(parts[1]), float(parts[2])\nbelow = NormalDist(mean, sd).cdf(x)\nprint(f\"Below {parts[2]}: {below * 100:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\nparts = input().split()\nmean, sd, x = float(parts[0]), float(parts[1]), float(parts[2])\nbelow = NormalDist(mean, sd).cdf(x)\nprint(f\"Below {parts[2]}: {below:.2f}%\")\n"
+   },
+   "mistake": {
+    "text": "Printing cdf(x) with a % sign without multiplying by 100.",
+    "why": "cdf() gives a fraction like 0.8413. As a percent that is 84.13%, not 0.84%."
+   }
+  },
+  {
+   "id": "st-4-1-q4",
+   "display": "4.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The long canteen queue",
+   "prompt": "Waiting times in the lunch queue follow a normal distribution. The input is one line: the mean wait in minutes, the standard deviation, a time x and how many students eat lunch, like 12 3 15 200.\nPrint Wait more than x: and the percent of students who wait longer than x (1 - cdf(x), times 100), then About: and how many of the students that is (the fraction x the number of students), like About: 31.7 students. Use exactly 2 decimals for the percent and exactly 1 decimal for the students. Print x as it was typed.",
+   "tests": [
+    {
+     "in": "12 3 15 200",
+     "out": "Wait more than 15: 15.87%\nAbout: 31.7 students"
+    },
+    {
+     "in": "12 3 12 100",
+     "out": "Wait more than 12: 50.00%\nAbout: 50.0 students"
+    },
+    {
+     "in": "10 2 16 500",
+     "out": "Wait more than 16: 0.13%\nAbout: 0.7 students"
+    },
+    {
+     "in": "8 4 4 120",
+     "out": "Wait more than 4: 84.13%\nAbout: 101.0 students"
+    },
+    {
+     "in": "15.5 2.5 20 80",
+     "out": "Wait more than 20: 3.59%\nAbout: 2.9 students"
+    },
+    {
+     "in": "20 5 10 1000",
+     "out": "Wait more than 10: 97.72%\nAbout: 977.2 students"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "15 is one sd above 12. Below it is 84.13%, so above it is 15.87%. 15.87% of 200 students is about 31.7."
+    },
+    {
+     "test": 1,
+     "why": "x is the mean, so half wait longer: 50.00%, 50.0 of 100 students."
+    },
+    {
+     "test": 2,
+     "why": "16 is 3 sd above 10: only 0.13% wait that long, about 0.7 of 500 students."
+    }
+   ],
+   "hints": {
+    "idea": "cdf(x) is the part below x, so the part above x is 1 - cdf(x).",
+    "approach": "Find 1 - NormalDist(mean, sd).cdf(x), then multiply by 100 for the percent and by the students for the count.",
+    "outline": "above = 1 - NormalDist(mean, sd).cdf(x); print above * 100 with :.2f; print above * students with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four values; the last one is a whole number.",
+     "above = 1 - NormalDist(mean, sd).cdf(x).",
+     "Print the percent: above * 100 with :.2f.",
+     "Print the count: above * students with :.1f."
+    ],
+    "why": "The whole curve adds up to 1 (100%), so above = 1 - below. That is the complement from 3.1. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\nparts = input().split()\nmean, sd, x = float(parts[0]), float(parts[1]), float(parts[2])\nstudents = int(parts[3])\nabove = 1 - NormalDist(mean, sd).cdf(x)\nprint(f\"Wait more than {parts[2]}: {above * 100:.2f}%\")\nprint(f\"About: {above * students:.1f} students\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\nparts = input().split()\nmean, sd, x = float(parts[0]), float(parts[1]), float(parts[2])\nstudents = int(parts[3])\nabove = NormalDist(mean, sd).cdf(x)\nprint(f\"Wait more than {parts[2]}: {above * 100:.2f}%\")\nprint(f\"About: {above * students:.1f} students\")\n"
+   },
+   "mistake": {
+    "text": "Using cdf(x) for \"more than x\".",
+    "why": "cdf(x) is always the part below x. For more than x, take 1 - cdf(x)."
+   }
+  },
+  {
+   "id": "st-4-1-q5",
+   "display": "4.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Bus times between two values",
+   "prompt": "The college bus takes a normally distributed time to reach college. The input is one line: the mean in minutes, the standard deviation and two times a and b, like 40 5 35 50. The two times may come in either order.\nPrint Between low and high: and the percent of trips that take between them (cdf(high) - cdf(low)), then Outside: and the percent of the rest. Print the two times, smaller first, and both percents with exactly 2 decimals, like Between 35.00 and 50.00: 81.86%.",
+   "tests": [
+    {
+     "in": "40 5 35 50",
+     "out": "Between 35.00 and 50.00: 81.86%\nOutside: 18.14%"
+    },
+    {
+     "in": "40 5 45 35",
+     "out": "Between 35.00 and 45.00: 68.27%\nOutside: 31.73%"
+    },
+    {
+     "in": "30 4 30 30",
+     "out": "Between 30.00 and 30.00: 0.00%\nOutside: 100.00%"
+    },
+    {
+     "in": "25 3 19 31",
+     "out": "Between 19.00 and 31.00: 95.45%\nOutside: 4.55%"
+    },
+    {
+     "in": "50 10 70 80",
+     "out": "Between 70.00 and 80.00: 2.14%\nOutside: 97.86%"
+    },
+    {
+     "in": "12.5 2.5 10 15",
+     "out": "Between 10.00 and 15.00: 68.27%\nOutside: 31.73%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "35 is 1 sd below 40 and 50 is 2 sd above. 34.13% + 47.72% = 81.86% of trips are in between."
+    },
+    {
+     "test": 1,
+     "why": "The times came as 45 then 35, so swap them: 35 to 45 is one sd each side, 68.27%. Outside is 31.73%."
+    },
+    {
+     "test": 2,
+     "why": "Both times are 30: a single point has no width, so 0.00% between and 100.00% outside."
+    }
+   ],
+   "hints": {
+    "idea": "The part between a and b is the part below b minus the part below a.",
+    "approach": "Put the smaller time in low and the bigger in high with min() and max(), then cdf(high) - cdf(low).",
+    "outline": "low, high = min(a, b), max(a, b); between = cdf(high) - cdf(low); outside = 1 - between; print both times 100."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers.",
+     "low, high = min(a, b), max(a, b).",
+     "bus = NormalDist(mean, sd).",
+     "between = bus.cdf(high) - bus.cdf(low) and outside = 1 - between.",
+     "Print both as percents with :.2f."
+    ],
+    "why": "Between two values is the most used question after below and above. Swapping the order makes the program safe for any input. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\nmean, sd, a, b = [float(x) for x in input().split()]\nlow, high = min(a, b), max(a, b)\nbus = NormalDist(mean, sd)\nbetween = bus.cdf(high) - bus.cdf(low)\nprint(f\"Between {low:.2f} and {high:.2f}: {between * 100:.2f}%\")\nprint(f\"Outside: {(1 - between) * 100:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\nmean, sd, a, b = [float(x) for x in input().split()]\nbus = NormalDist(mean, sd)\nbetween = bus.cdf(b) - bus.cdf(a)\nprint(f\"Between {a:.2f} and {b:.2f}: {between * 100:.2f}%\")\n"
+   },
+   "mistake": {
+    "text": "Taking cdf(a) - cdf(b) without checking which is bigger.",
+    "why": "If a is the bigger time, the answer comes out negative. Order the two times first."
+   }
+  },
+  {
+   "id": "st-4-1-q6",
+   "display": "4.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Does the 68-95-99.7 rule fit?",
+   "prompt": "Before treating data as normal, check it. The input is one line of numbers (marks of a class).\nUse the mean and the population sd (statistics.pstdev). For k = 1, 2, 3 count the values with abs(value - mean) <= k x sd and print lines like 1 SD: 70.0% (rule 68%), 2 SD: 95.0% (rule 95%) and 3 SD: 100.0% (rule 99.7%), percents with exactly 1 decimal. Then print Bell-shaped: yes if the 1 SD percent is from 60 to 76 (both included) and the 2 SD percent is at least 90, else Bell-shaped: no. If every value is the same (sd 0), print only All values are the same.",
+   "tests": [
+    {
+     "in": "58 61 63 65 66 67 68 69 70 71 72 73 74 75 77 79 82",
+     "out": "1 SD: 64.7% (rule 68%)\n2 SD: 100.0% (rule 95%)\n3 SD: 100.0% (rule 99.7%)\nBell-shaped: yes"
+    },
+    {
+     "in": "10 10 10 10 90 90 90 90",
+     "out": "1 SD: 100.0% (rule 68%)\n2 SD: 100.0% (rule 95%)\n3 SD: 100.0% (rule 99.7%)\nBell-shaped: no"
+    },
+    {
+     "in": "55 55 55",
+     "out": "All values are the same"
+    },
+    {
+     "in": "40 58 60 62 63 64 65 66 67 68 70 72 90",
+     "out": "1 SD: 84.6% (rule 68%)\n2 SD: 84.6% (rule 95%)\n3 SD: 100.0% (rule 99.7%)\nBell-shaped: no"
+    },
+    {
+     "in": "60 62 64 66 68 70 72 74 76 78 80",
+     "out": "1 SD: 63.6% (rule 68%)\n2 SD: 100.0% (rule 95%)\n3 SD: 100.0% (rule 99.7%)\nBell-shaped: yes"
+    },
+    {
+     "in": "70 71 72 73 74 75 76 77 78 79 80 150",
+     "out": "1 SD: 91.7% (rule 68%)\n2 SD: 91.7% (rule 95%)\n3 SD: 91.7% (rule 99.7%)\nBell-shaped: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The marks pile up near 70 with sd 6.22: 64.7% within 1 sd and all of them within 2 sd. That fits the bell."
+    },
+    {
+     "test": 1,
+     "why": "Two groups, 10 and 90, with nothing in the middle: every value is exactly 1 sd away, so 100% within 1 sd. Not a bell."
+    },
+    {
+     "test": 2,
+     "why": "All marks are 55: the sd is 0 and the rule cannot be checked."
+    }
+   ],
+   "hints": {
+    "idea": "Count how many values really sit within 1, 2 and 3 sd, and compare with 68%, 95% and 99.7%.",
+    "approach": "abs(v - mean) <= k * sd is true when v is within k sd. Keep the three percents, then apply the yes/no rule.",
+    "outline": "sd == 0: one line; else loop k = 1, 2, 3, count, print; then ok = 60 <= p1 <= 76 and p2 >= 90."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the values; find mean and pstdev.",
+     "If sd is 0, print All values are the same and stop.",
+     "For k = 1, 2, 3, count values with abs(v - mean) <= k * sd; print the percent with :.1f and the rule.",
+     "Print Bell-shaped: yes when 60 <= p1 <= 76 and p2 >= 90, else no."
+    ],
+    "why": "The 68-95-99.7 rule is only true for normal data. Data with two groups, or flat data, breaks it, and then cdf() answers would be wrong. Time: three passes over the n values. Memory: the list of n values."
+   },
+   "solution": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\nmean = statistics.mean(values)\nsd = statistics.pstdev(values)\nif sd == 0:\n    print(\"All values are the same\")\nelse:\n    share = {}\n    for k, rule in [(1, \"68%\"), (2, \"95%\"), (3, \"99.7%\")]:\n        inside = sum(1 for v in values if abs(v - mean) <= k * sd)\n        share[k] = inside / len(values) * 100\n        print(f\"{k} SD: {share[k]:.1f}% (rule {rule})\")\n    ok = 60 <= share[1] <= 76 and share[2] >= 90\n    print(\"Bell-shaped:\", \"yes\" if ok else \"no\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nvalues = [float(x) for x in input().split()]\nmean = statistics.mean(values)\nsd = statistics.pstdev(values)\ninside = sum(1 for v in values if abs(v - mean) <= sd)\nprint(f\"1 SD: {inside / len(values) * 100:.1f}% (rule 68%)\")\nprint(\"Bell-shaped: yes\")\n"
+   },
+   "mistake": {
+    "text": "Assuming every data set is normal and using NormalDist on it straight away.",
+    "why": "Two groups of 10s and 90s have mean 50, but nobody scored near 50. Check the shape first."
+   }
+  },
+  {
+   "id": "st-4-1-q7",
+   "display": "4.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Students per grade band",
+   "prompt": "An exam's marks follow a normal distribution. The first line is the number of students N, the mean and the sd, like 400 62 12. The second line is the grade cut-offs in increasing order, like 40 60 75.\nPrint the expected number of students in each band with exactly 1 decimal (N x the fraction of the curve in that band): Below c1:, then c1 to c2:, and so on, then ck and above:, with the cut-offs as typed, like Below 40: 13.4.",
+   "tests": [
+    {
+     "in": "400 62 12\n40 60 75",
+     "out": "Below 40: 13.4\n40 to 60: 160.2\n60 to 75: 170.7\n75 and above: 55.7"
+    },
+    {
+     "in": "100 50 10\n50",
+     "out": "Below 50: 50.0\n50 and above: 50.0"
+    },
+    {
+     "in": "1000 70 8\n54 62 70 78 86",
+     "out": "Below 54: 22.8\n54 to 62: 135.9\n62 to 70: 341.3\n70 to 78: 341.3\n78 to 86: 135.9\n86 and above: 22.8"
+    },
+    {
+     "in": "60 45 15\n35 50",
+     "out": "Below 35: 15.1\n35 to 50: 22.7\n50 and above: 22.2"
+    },
+    {
+     "in": "250 55.5 9.5\n40 50 60 70",
+     "out": "Below 40: 12.8\n40 to 50: 57.5\n50 to 60: 100.2\n60 to 70: 63.6\n70 and above: 15.9"
+    },
+    {
+     "in": "80 30 6\n10 20",
+     "out": "Below 10: 0.0\n10 to 20: 3.8\n20 and above: 76.2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Below 40 is cdf(40) = 3.4% of 400 = 13.4 students. 40 to 60 is cdf(60) - cdf(40), and so on; the four bands add up to 400."
+    },
+    {
+     "test": 1,
+     "why": "One cut-off at the mean splits the curve in half: 50.0 students on each side."
+    },
+    {
+     "test": 2,
+     "why": "Cut-offs every sd from 70: the bands hold about 2.3%, 13.6%, 34.1%, 34.1%, 13.6% and 2.3% of 1000."
+    }
+   ],
+   "hints": {
+    "idea": "Each band is the part between two cut-offs: below the first, between each pair, and above the last.",
+    "approach": "Make the labels and the fractions as two lists of the same length, then print them together with zip().",
+    "outline": "fracs = [cdf(c1)] + [cdf(c[i+1]) - cdf(c[i]) ...] + [1 - cdf(ck)]; print label and n * f with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read N, the mean and the sd from line 1 and the cut-offs from line 2.",
+     "labels: Below c1, then ci to ci+1 for each pair, then ck and above.",
+     "fracs: cdf(c1), then cdf(next) - cdf(this) for each pair, then 1 - cdf(ck).",
+     "Print each label with n * f and :.1f."
+    ],
+    "why": "Colleges and exam boards plan grade bands this way before results are out. The bands always add up to N because the fractions add up to 1. Time and memory: one entry per cut-off."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\nn, mean, sd = input().split()\nn, mean, sd = int(n), float(mean), float(sd)\ncuts = input().split()\nmarks = NormalDist(mean, sd)\nlabels = [f\"Below {cuts[0]}\"] + [f\"{cuts[i]} to {cuts[i + 1]}\" for i in range(len(cuts) - 1)] + [f\"{cuts[-1]} and above\"]\nedges = [float(c) for c in cuts]\nfracs = [marks.cdf(edges[0])] + [marks.cdf(edges[i + 1]) - marks.cdf(edges[i]) for i in range(len(edges) - 1)] + [1 - marks.cdf(edges[-1])]\nfor label, f in zip(labels, fracs):\n    print(f\"{label}: {n * f:.1f}\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\nn, mean, sd = input().split()\nn, mean, sd = int(n), float(mean), float(sd)\ncuts = input().split()\nmarks = NormalDist(mean, sd)\nfor c in cuts:\n    print(f\"Below {c}: {n * marks.cdf(float(c)):.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing cdf(c) for every cut-off, which is everyone below c, not the students in the band.",
+    "why": "The band 40 to 60 is cdf(60) - cdf(40). cdf(60) alone also counts everyone below 40."
+   }
+  },
+  {
+   "id": "st-4-1-q8",
+   "display": "4.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fit a normal curve to real data",
+   "prompt": "The first line is a list of bus travel times in minutes. The second line is a time x.\nFit a normal curve with statistics.NormalDist.from_samples(times), which uses the mean and the sample sd (stdev). Print Model: mean m, sd s with exactly 2 decimals, then Model below x: and the curve's percent below x, then Actual below x: and the percent of the real times that are less than x, then Gap: and abs(model - actual) percent points. The three percents have exactly 1 decimal, and x is printed as typed. The data has at least two different times.",
+   "tests": [
+    {
+     "in": "32 35 36 38 39 40 40 41 42 44 45 48\n40",
+     "out": "Model: mean 40.00, sd 4.47\nModel below 40: 50.0%\nActual below 40: 41.7%\nGap: 8.3 points"
+    },
+    {
+     "in": "30 50\n40",
+     "out": "Model: mean 40.00, sd 14.14\nModel below 40: 50.0%\nActual below 40: 50.0%\nGap: 0.0 points"
+    },
+    {
+     "in": "20 21 22 23 24 60\n25",
+     "out": "Model: mean 28.33, sd 15.58\nModel below 25: 41.5%\nActual below 25: 83.3%\nGap: 41.8 points"
+    },
+    {
+     "in": "28 30 31 33 34 35 36 37 39 42\n30.5",
+     "out": "Model: mean 34.50, sd 4.25\nModel below 30.5: 17.3%\nActual below 30.5: 20.0%\nGap: 2.7 points"
+    },
+    {
+     "in": "45 46 44 47 43 48 42 49 41 50\n46.5",
+     "out": "Model: mean 45.50, sd 3.03\nModel below 46.5: 62.9%\nActual below 46.5: 60.0%\nGap: 2.9 points"
+    },
+    {
+     "in": "10 12 14 16 18 20 22 24\n26",
+     "out": "Model: mean 17.00, sd 4.90\nModel below 26: 96.7%\nActual below 26: 100.0%\nGap: 3.3 points"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The curve has mean 40 and sd 4.47, so 50.0% is below 40. Only 5 of 12 times are less than 40 (two are exactly 40): 41.7%. Gap 8.3 points."
+    },
+    {
+     "test": 1,
+     "why": "Two times: mean 40, sd 14.14. Half the curve and half the data are below 40."
+    },
+    {
+     "test": 2,
+     "why": "One slow trip (60) stretches the sd to 15.58. The curve puts 41.5% below 25, but 5 of 6 real trips (83.3%) were faster. A big gap: 41.8 points."
+    }
+   ],
+   "hints": {
+    "idea": "A normal model is only as good as its fit. Compare what the curve says with what the data says.",
+    "approach": "NormalDist.from_samples() builds the curve. The real share below x is a count of times less than x, over n.",
+    "outline": "model = NormalDist.from_samples(times); model_pct = model.cdf(x) * 100; actual_pct = count(t < x) / n * 100; gap = abs(...)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the times and keep the typed x.",
+     "model = statistics.NormalDist.from_samples(times).",
+     "Print model.mean and model.stdev with :.2f.",
+     "model_pct = model.cdf(x) * 100 and actual_pct = the share of times less than x, times 100.",
+     "Print both and their abs() gap with :.1f."
+    ],
+    "why": "One outlier can bend the fitted curve, and then its answers are far from the truth. A quick model-against-data check catches that. Time: one pass over the n values. Memory: the list of n values."
+   },
+   "solution": {
+    "python": "import statistics\n\ntimes = [float(t) for t in input().split()]\nxs = input().strip()\nx = float(xs)\nmodel = statistics.NormalDist.from_samples(times)\nmodel_pct = model.cdf(x) * 100\nactual_pct = sum(1 for t in times if t < x) / len(times) * 100\nprint(f\"Model: mean {model.mean:.2f}, sd {model.stdev:.2f}\")\nprint(f\"Model below {xs}: {model_pct:.1f}%\")\nprint(f\"Actual below {xs}: {actual_pct:.1f}%\")\nprint(f\"Gap: {abs(model_pct - actual_pct):.1f} points\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\ntimes = [float(t) for t in input().split()]\nxs = input().strip()\nx = float(xs)\nmodel = statistics.NormalDist(statistics.mean(times), statistics.pstdev(times))\nprint(f\"Model: mean {model.mean:.2f}, sd {model.stdev:.2f}\")\nprint(f\"Model below {xs}: {model.cdf(x) * 100:.1f}%\")\n"
+   },
+   "mistake": {
+    "text": "Building the curve with pstdev() when the task says from_samples().",
+    "why": "from_samples() uses the sample sd (n - 1). With pstdev() the sd and every percent come out slightly different."
+   }
+  },
+  {
+   "id": "st-4-1-q9",
+   "display": "4.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the cut-off checker",
+   "prompt": "Kiran wrote a program that answers questions about normal marks, but it has bugs. The starter is his program: fix it. The input is one line: the mean, the sd, a mark x and a word, below or above, like 60 10 75 above.\nPrint Percent below x: or Percent above x: and the percent with exactly 2 decimals, with x as typed, like Percent above 75: 6.68%. If the sd is 0 or less, print only SD must be more than 0.",
+   "tests": [
+    {
+     "in": "60 10 75 above",
+     "out": "Percent above 75: 6.68%"
+    },
+    {
+     "in": "60 10 75 below",
+     "out": "Percent below 75: 93.32%"
+    },
+    {
+     "in": "60 0 75 above",
+     "out": "SD must be more than 0"
+    },
+    {
+     "in": "50 1 50 below",
+     "out": "Percent below 50: 50.00%"
+    },
+    {
+     "in": "72 4 64 above",
+     "out": "Percent above 64: 97.72%"
+    },
+    {
+     "in": "55 -3 50 below",
+     "out": "SD must be more than 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "75 is 1.5 sd above 60. Above it is 1 - 0.9332 = 6.68%."
+    },
+    {
+     "test": 1,
+     "why": "The same mark, the other side: 93.32% below. The two answers add up to 100%."
+    },
+    {
+     "test": 2,
+     "why": "An sd of 0 is not a curve at all; NormalDist cannot give a cdf, so print the message."
+    }
+   ],
+   "hints": {
+    "idea": "Four bugs: the curve gets the variance, above uses cdf(), the fraction is not times 100, and sd 0 crashes.",
+    "approach": "NormalDist takes the sd itself. For above use 1 - cdf(x). Multiply by 100. Check sd <= 0 first.",
+    "outline": "if sd <= 0: message; else below = NormalDist(mean, sd).cdf(x); share = below or 1 - below; print share * 100."
+   },
+   "tutorial": {
+    "steps": [
+     "Check sd <= 0 first and print SD must be more than 0.",
+     "Build NormalDist(mean, sd), not NormalDist(mean, sd * sd).",
+     "below = cdf(x); share = below for below, 1 - below for above.",
+     "Print share * 100 with :.2f."
+    ],
+    "why": "Each of these bugs gives a number that looks fine and is wrong. Testing above and below on the same mark (they must add up to 100%) catches two of them at once. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "from statistics import NormalDist\n\nparts = input().split()\nmean, sd, x = float(parts[0]), float(parts[1]), float(parts[2])\nside = parts[3]\nif sd <= 0:\n    print(\"SD must be more than 0\")\nelse:\n    below = NormalDist(mean, sd).cdf(x)\n    share = below if side == \"below\" else 1 - below\n    print(f\"Percent {side} {parts[2]}: {share * 100:.2f}%\")\n"
+   },
+   "starter": {
+    "python": "from statistics import NormalDist\n\nparts = input().split()\nmean, sd, x = float(parts[0]), float(parts[1]), float(parts[2])\nside = parts[3]\ncurve = NormalDist(mean, sd * sd)\nshare = curve.cdf(x)\nprint(f\"Percent {side} {parts[2]}: {share:.2f}%\")\n"
+   },
+   "mistake": {
+    "text": "Passing the variance (sd x sd) as the second number of NormalDist.",
+    "why": "NormalDist(mu, sigma) wants the sd. With sd 10 the variance is 100, a curve ten times wider."
+   }
+  },
+  {
+   "id": "st-4-1-q10",
+   "display": "4.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Observed and expected bins",
+   "prompt": "Compare a histogram (2.1) with what a normal curve expects. Line 1 is the heights of a class in cm. Line 2 is the first bin's start, the bin width and the number of bins, whole numbers, like 150 10 4. A bin holds lo <= height < hi; heights outside all bins are not counted.\nUse NormalDist(mean, pstdev) of the heights. For each bin print a line like 150-160 | ### | 3 vs 2.7: the bar has one # per height, then the count and the expected count (n x the curve's part in the bin, exactly 1 decimal). Last, print Biggest gap: and the bin with the biggest abs(count - expected), the first one on a tie. The heights are not all the same.",
+   "tests": [
+    {
+     "in": "152 158 161 163 165 166 168 169 170 171 172 174 175 177 179 182 186 191\n150 10 5",
+     "out": "150-160 | ## | 2 vs 2.0\n160-170 | ###### | 6 vs 6.0\n170-180 | ####### | 7 vs 6.7\n180-190 | ## | 2 vs 2.7\n190-200 | # | 1 vs 0.4\nBiggest gap: 180-190"
+    },
+    {
+     "in": "160 160 160 180 180 180\n150 10 4",
+     "out": "150-160 |  | 0 vs 0.8\n160-170 | ### | 3 vs 2.0\n170-180 |  | 0 vs 2.0\n180-190 | ### | 3 vs 0.8\nBiggest gap: 180-190"
+    },
+    {
+     "in": "150 165 170 175 190\n160 5 3",
+     "out": "160-165 |  | 0 vs 0.6\n165-170 | # | 1 vs 0.7\n170-175 | # | 1 vs 0.7\nBiggest gap: 160-165"
+    },
+    {
+     "in": "140 155 158 160 161 162 163 164 165 166 168 170 172 185\n140 10 5",
+     "out": "140-150 | # | 1 vs 1.0\n150-160 | ## | 2 vs 3.9\n160-170 | ######## | 8 vs 5.5\n170-180 | ## | 2 vs 2.9\n180-190 | # | 1 vs 0.6\nBiggest gap: 160-170"
+    },
+    {
+     "in": "171 172 173 174\n170 1 5",
+     "out": "170-171 |  | 0 vs 0.3\n171-172 | # | 1 vs 1.0\n172-173 | # | 1 vs 1.4\n173-174 | # | 1 vs 1.0\n174-175 | # | 1 vs 0.3\nBiggest gap: 174-175"
+    },
+    {
+     "in": "150 151 152 153 154 155 190 191 192 193 194 195\n140 20 4",
+     "out": "140-160 | ###### | 6 vs 2.6\n160-180 |  | 0 vs 4.5\n180-200 | ###### | 6 vs 3.2\n200-220 |  | 0 vs 0.9\nBiggest gap: 160-180"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "18 heights. The bars rise in the middle and fall at the ends, close to the curve's numbers. The biggest gap, 0.7, is in 180-190."
+    },
+    {
+     "test": 1,
+     "why": "Two groups, 160 and 180. The curve expects 2.0 heights in 170-180, but it is empty, and 180-190 has 3 where it expects 0.8: the biggest gap, 2.2."
+    },
+    {
+     "test": 2,
+     "why": "Only the 3 heights in 160 to 175 are counted; 150 and 190 are outside the bins but still shape the mean and sd."
+    }
+   ],
+   "hints": {
+    "idea": "Expected count in a bin = n x (cdf(hi) - cdf(lo)), the curve's share of that bin times the number of heights.",
+    "approach": "Loop over the bins. For each, count the real heights, work out the expected count, print the row and keep the biggest gap.",
+    "outline": "curve = NormalDist(mean, pstdev); for b in range(bins): lo, hi; count; expected; print; if abs gap > best: keep label."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the heights and the three bin numbers.",
+     "curve = NormalDist(statistics.mean(h), statistics.pstdev(h)); n = len(h).",
+     "For each bin: lo = start + b * width, hi = lo + width; count heights with lo <= h < hi.",
+     "expected = n * (curve.cdf(hi) - curve.cdf(lo)); print the label, the # bar, count and expected with :.1f.",
+     "Keep the label with the biggest abs(count - expected), using > so the first wins a tie; print it."
+    ],
+    "why": "Putting the data's bars next to the curve's numbers is how analysts judge if a normal model is fair. A big gap points at the bin where the data is not bell-shaped. Time: one pass over the n heights per bin. Memory: the list of heights."
+   },
+   "solution": {
+    "python": "import statistics\nfrom statistics import NormalDist\n\nheights = [float(h) for h in input().split()]\nstart, width, bins = [int(x) for x in input().split()]\ncurve = NormalDist(statistics.mean(heights), statistics.pstdev(heights))\nn = len(heights)\nbest, best_gap = None, -1\nfor b in range(bins):\n    lo, hi = start + b * width, start + (b + 1) * width\n    count = sum(1 for h in heights if lo <= h < hi)\n    expected = n * (curve.cdf(hi) - curve.cdf(lo))\n    label = f\"{lo}-{hi}\"\n    print(f\"{label} | {'#' * count} | {count} vs {expected:.1f}\")\n    if abs(count - expected) > best_gap:\n        best, best_gap = label, abs(count - expected)\nprint(\"Biggest gap:\", best)\n"
+   },
+   "starter": {
+    "python": "import statistics\nfrom statistics import NormalDist\n\nheights = [float(h) for h in input().split()]\nstart, width, bins = [int(x) for x in input().split()]\nfor b in range(bins):\n    lo, hi = start + b * width, start + (b + 1) * width\n    count = sum(1 for h in heights if lo <= h < hi)\n    print(f\"{lo}-{hi} | {'#' * count} | {count}\")\n"
+   },
+   "mistake": {
+    "text": "Counting a height that sits exactly on an edge in both bins (lo <= h <= hi).",
+    "why": "Then 160 is counted in 150-160 and in 160-170. Use lo <= h < hi so every height lands in one bin."
+   }
+  },
+  {
+   "id": "st-4-1-q11",
+   "display": "Assignment 4.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Exam report: is it a bell?",
+   "prompt": "Write the exam cell's report. It joins the mean and sd (1.2), quartiles and outliers (1.3, 1.4) and the normal curve (4.1). Line 1 is the marks (at least two different marks). Line 2 is the pass mark.\nPrint in this order: Students: n. Mean: and SD: (pstdev), exactly 2 decimals. Q1: and Q3: from statistics.quantiles(marks, n=4, method=\"inclusive\"), exactly 2 decimals. Outliers: the marks below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR, sorted, as typed, separated by spaces, or none. Within 1 SD: the percent with abs(mark - mean) <= sd (exactly 1 decimal) and (rule 68%). Below pass p: actual a%, normal model m%, with p as typed: a is the percent of marks less than p, m is NormalDist(mean, sd).cdf(p) x 100, both exactly 1 decimal.",
+   "tests": [
+    {
+     "in": "35 48 52 55 58 60 61 63 64 66 68 70 72 75 79 88\n40",
+     "out": "Students: 16\nMean: 63.38\nSD: 12.30\nQ1: 57.25\nQ3: 70.50\nOutliers: 35\nWithin 1 SD: 75.0% (rule 68%)\nBelow pass 40: actual 6.2%, normal model 2.9%"
+    },
+    {
+     "in": "12 55 58 60 61 62 63 64 65 66 67 98\n50",
+     "out": "Students: 12\nMean: 60.92\nSD: 18.04\nQ1: 59.50\nQ3: 65.25\nOutliers: 12 98\nWithin 1 SD: 83.3% (rule 68%)\nBelow pass 50: actual 8.3%, normal model 27.3%"
+    },
+    {
+     "in": "40 60\n50",
+     "out": "Students: 2\nMean: 50.00\nSD: 10.00\nQ1: 45.00\nQ3: 55.00\nOutliers: none\nWithin 1 SD: 100.0% (rule 68%)\nBelow pass 50: actual 50.0%, normal model 50.0%"
+    },
+    {
+     "in": "30 32 34 36 38 40 42 44 46 48\n35",
+     "out": "Students: 10\nMean: 39.00\nSD: 5.74\nQ1: 34.50\nQ3: 43.50\nOutliers: none\nWithin 1 SD: 60.0% (rule 68%)\nBelow pass 35: actual 30.0%, normal model 24.3%"
+    },
+    {
+     "in": "50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69\n55",
+     "out": "Students: 20\nMean: 59.50\nSD: 5.77\nQ1: 54.75\nQ3: 64.25\nOutliers: none\nWithin 1 SD: 60.0% (rule 68%)\nBelow pass 55: actual 25.0%, normal model 21.8%"
+    },
+    {
+     "in": "18 45 50 52 54 55 56 57 58 59 60 62 64 66 70 95 99\n35",
+     "out": "Students: 17\nMean: 60.00\nSD: 17.40\nQ1: 54.00\nQ3: 64.00\nOutliers: 18 95 99\nWithin 1 SD: 82.4% (rule 68%)\nBelow pass 35: actual 5.9%, normal model 7.5%"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 63.38, sd 12.30. Q1 57.25 and Q3 70.50 give fences 37.38 and 90.38, so 35 is an outlier. 75.0% are within 1 sd. 1 of 16 (6.2%) is below 40; the curve says 2.9%."
+    },
+    {
+     "test": 1,
+     "why": "12 and 98 are outliers, printed in order. They stretch the sd to 18.04, so 83.3% sit within 1 sd. The curve says 27.3% are below 50; really 8.3%."
+    },
+    {
+     "test": 2,
+     "why": "Two marks: Q1 and Q3 are 45 and 55. Half the marks are below 50, and the curve agrees: 50.0%."
+    }
+   ],
+   "hints": {
+    "idea": "Every line is something you already know how to work out; the report puts them in one program.",
+    "approach": "Read both lines, find mean, pstdev and the quartiles once, then build each line. Keep the typed text of each mark to print outliers as typed.",
+    "outline": "mean, sd; q1, _, q3 = quantiles(..., n=4, method=\"inclusive\"); fences; outliers sorted; within; actual and model below pass."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the marks (keep the typed parts) and the pass mark.",
+     "Find n, mean, pstdev and q1, q3 with statistics.quantiles.",
+     "Fences: q1 - 1.5 * iqr and q3 + 1.5 * iqr; outliers are the marks outside, sorted by value.",
+     "within: the share with abs(m - mean) <= sd, times 100.",
+     "actual: the share below the pass mark; model: NormalDist(mean, sd).cdf(pass) * 100.",
+     "Print the eight lines in order."
+    ],
+    "why": "The model's answer is only worth quoting when the data looks like a bell: few outliers and about 68% within 1 sd. This report shows both side by side, so a reader can see when to trust the curve. Time: a sort for the quartiles and a few passes over the n marks. Memory: the list of marks."
+   },
+   "solution": {
+    "python": "import statistics\nfrom statistics import NormalDist\n\nparts = input().split()\nmarks = [float(x) for x in parts]\npass_s = input().strip()\npass_mark = float(pass_s)\nn = len(marks)\nmean = statistics.mean(marks)\nsd = statistics.pstdev(marks)\nq1, _, q3 = statistics.quantiles(marks, n=4, method=\"inclusive\")\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nout = sorted((m, s) for m, s in zip(marks, parts) if m < low or m > high)\nwithin = sum(1 for m in marks if abs(m - mean) <= sd) / n * 100\nactual = sum(1 for m in marks if m < pass_mark) / n * 100\nmodel = NormalDist(mean, sd).cdf(pass_mark) * 100\nprint(\"Students:\", n)\nprint(f\"Mean: {mean:.2f}\")\nprint(f\"SD: {sd:.2f}\")\nprint(f\"Q1: {q1:.2f}\")\nprint(f\"Q3: {q3:.2f}\")\nprint(\"Outliers:\", \" \".join(s for _, s in out) if out else \"none\")\nprint(f\"Within 1 SD: {within:.1f}% (rule 68%)\")\nprint(f\"Below pass {pass_s}: actual {actual:.1f}%, normal model {model:.1f}%\")\n"
+   },
+   "starter": {
+    "python": "import statistics\n\nmarks = [float(x) for x in input().split()]\npass_mark = float(input())\nprint(\"Students:\", len(marks))\nprint(f\"Mean: {statistics.mean(marks):.2f}\")\n# the SD, quartiles, outliers, the 1 SD share and the pass mark line\n"
+   },
+   "mistake": {
+    "text": "Quoting the normal model's percent without looking at the actual percent.",
+    "why": "With outliers or two groups, the curve can be far off. Report both, and trust the model only when they are close."
+   }
+  }
+ ]
+}

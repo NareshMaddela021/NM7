@@ -1,0 +1,823 @@
+{
+ "lesson": "st-4-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Four true/false guesses drawn as a tree with 16 paths. The 6 paths with exactly 2 right answers are marked: 6 out of 16."
+  },
+  "example": "Kiran guesses all 10 answers of a 4-option quiz. Each guess is right with chance 1 in 4, whatever the others did. How likely is he to get exactly 3 right? At least 5? How many right on average?",
+  "name": "The binomial distribution",
+  "definition": "The count of successes in n independent trials, each with the same chance p: P(X = k) = comb(n, k) x p^k x (1 - p)^(n - k), with mean np.",
+  "usedIn": "Pass rates, late buses in a week, how many customers buy, defects in a batch, and conversions in A/B tests later in this course."
+ },
+ "questions": [
+  {
+   "id": "st-4-3-q1",
+   "display": "4.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Ways to choose",
+   "prompt": "The class must pick k students out of n for the fest committee. The order does not matter. The input is one line: n and k, like 5 2.\nPrint Ways: and the number of different groups, math.comb(n, k), like Ways: 10. If k is more than n, math.comb gives 0.",
+   "tests": [
+    {
+     "in": "5 2",
+     "out": "Ways: 10"
+    },
+    {
+     "in": "4 4",
+     "out": "Ways: 1"
+    },
+    {
+     "in": "6 0",
+     "out": "Ways: 1"
+    },
+    {
+     "in": "10 3",
+     "out": "Ways: 120"
+    },
+    {
+     "in": "3 5",
+     "out": "Ways: 0"
+    },
+    {
+     "in": "20 10",
+     "out": "Ways: 184756"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "From 5 students (A, B, C, D, E), the pairs are AB, AC, AD, AE, BC, BD, BE, CD, CE, DE: 10."
+    },
+    {
+     "test": 1,
+     "why": "Choosing all 4 of 4 can be done one way only."
+    },
+    {
+     "test": 2,
+     "why": "Choosing nobody can also be done one way: the empty group."
+    }
+   ],
+   "hints": {
+    "idea": "math.comb(n, k) counts the ways to choose k things from n when order does not matter.",
+    "approach": "import math, read n and k as whole numbers, and print math.comb(n, k).",
+    "outline": "n, k = ints; print(\"Ways:\", math.comb(n, k))."
+   },
+   "tutorial": {
+    "steps": [
+     "import math.",
+     "Read n and k with int().",
+     "Print math.comb(n, k)."
+    ],
+    "why": "The binomial formula needs this count: in how many orders can k successes happen among n trials? It is the same as choosing which k of the n trials are the successes. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "import math\n\nn, k = [int(v) for v in input().split()]\nprint(\"Ways:\", math.comb(n, k))\n"
+   },
+   "starter": {
+    "python": "import math\n\nn, k = [int(v) for v in input().split()]\nprint(\"Ways:\", n * k)\n"
+   },
+   "mistake": {
+    "text": "Multiplying n by k, or using n ** k.",
+    "why": "Those count other things. Choosing 2 of 5 gives 10 groups: math.comb(5, 2)."
+   }
+  },
+  {
+   "id": "st-4-3-q2",
+   "display": "4.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Exactly k successes",
+   "prompt": "A trial has two outcomes, success or failure, with the same chance of success p each time, and the trials do not affect each other. The input is one line: the number of trials n, p and k, like 10 0.3 3.\nPrint P(X = k): and math.comb(n, k) x p ** k x (1 - p) ** (n - k), with k as typed. Print probabilities with exactly 4 decimals (f\"{x:.4f}\"), like 0.2503.",
+   "tests": [
+    {
+     "in": "10 0.3 3",
+     "out": "P(X = 3): 0.2668"
+    },
+    {
+     "in": "4 0.5 2",
+     "out": "P(X = 2): 0.3750"
+    },
+    {
+     "in": "5 0.9 5",
+     "out": "P(X = 5): 0.5905"
+    },
+    {
+     "in": "6 0.25 0",
+     "out": "P(X = 0): 0.1780"
+    },
+    {
+     "in": "12 0.5 6",
+     "out": "P(X = 6): 0.2256"
+    },
+    {
+     "in": "8 0.1 2",
+     "out": "P(X = 2): 0.1488"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "comb(10, 3) = 120 orders, each with chance 0.3^3 x 0.7^7 = 0.002224. 120 x 0.002224 = 0.2668."
+    },
+    {
+     "test": 1,
+     "why": "6 orders, each 0.5^4 = 0.0625: 6 x 0.0625 = 0.3750."
+    },
+    {
+     "test": 2,
+     "why": "All 5 succeed: one order, 0.9^5 = 0.5905."
+    }
+   ],
+   "hints": {
+    "idea": "P(X = k) = (number of orders) x (chance of one order).",
+    "approach": "math.comb(n, k) is the number of orders. One order has k successes (p each) and n - k failures (1 - p each).",
+    "outline": "prob = math.comb(n, k) * p ** k * (1 - p) ** (n - k); print with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and k as ints and p as a float.",
+     "ways = math.comb(n, k).",
+     "one = p ** k * (1 - p) ** (n - k).",
+     "Print ways * one with :.4f."
+    ],
+    "why": "This one line is the binomial distribution. Everything else in this lesson adds these terms up in different ways. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "import math\n\nparts = input().split()\nn, p, k = int(parts[0]), float(parts[1]), int(parts[2])\nprob = math.comb(n, k) * p ** k * (1 - p) ** (n - k)\nprint(f\"P(X = {k}): {prob:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nparts = input().split()\nn, p, k = int(parts[0]), float(parts[1]), int(parts[2])\nprob = p ** k * (1 - p) ** (n - k)\nprint(f\"P(X = {k}): {prob:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out math.comb(n, k).",
+    "why": "p ** k * (1 - p) ** (n - k) is the chance of one exact order, like SSSFFFFFFF. There are 120 such orders for 3 of 10."
+   }
+  },
+  {
+   "id": "st-4-3-q3",
+   "display": "4.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Expected number of hits",
+   "prompt": "A canteen offer: each customer has the same chance p of buying a combo. The input is one line: the number of customers n and p, like 40 0.25.\nThe number who buy is binomial. Print Mean: and n x p, then SD: and the square root of n x p x (1 - p) (math.sqrt), both with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "40 0.25",
+     "out": "Mean: 10.00\nSD: 2.74"
+    },
+    {
+     "in": "100 0.5",
+     "out": "Mean: 50.00\nSD: 5.00"
+    },
+    {
+     "in": "10 1",
+     "out": "Mean: 10.00\nSD: 0.00"
+    },
+    {
+     "in": "25 0.2",
+     "out": "Mean: 5.00\nSD: 2.00"
+    },
+    {
+     "in": "60 0.05",
+     "out": "Mean: 3.00\nSD: 1.69"
+    },
+    {
+     "in": "7 0.4",
+     "out": "Mean: 2.80\nSD: 1.30"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 40 x 0.25 = 10 combos. SD = sqrt(40 x 0.25 x 0.75) = sqrt(7.5) = 2.74."
+    },
+    {
+     "test": 1,
+     "why": "Mean 50, SD sqrt(25) = 5.00."
+    },
+    {
+     "test": 2,
+     "why": "p = 1: every customer buys, always 10. Nothing varies, so the SD is 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "A binomial count has mean n x p and sd sqrt(n x p x (1 - p)).",
+    "approach": "Two formulas; math.sqrt for the square root.",
+    "outline": "print n * p and math.sqrt(n * p * (1 - p)) with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n as an int and p as a float.",
+     "Mean = n * p.",
+     "SD = math.sqrt(n * p * (1 - p)).",
+     "Print both with :.2f."
+    ],
+    "why": "n x p is the expected value (3.3): in the long run, the average count. The sd says how far a single day usually lands from it. Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "import math\n\nparts = input().split()\nn, p = int(parts[0]), float(parts[1])\nprint(f\"Mean: {n * p:.2f}\")\nprint(f\"SD: {math.sqrt(n * p * (1 - p)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nparts = input().split()\nn, p = int(parts[0]), float(parts[1])\nprint(f\"Mean: {n * p:.2f}\")\nprint(f\"SD: {n * p * (1 - p):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing n x p x (1 - p) as the SD.",
+    "why": "That is the variance. The sd is its square root, in the same units as the count."
+   }
+  },
+  {
+   "id": "st-4-3-q4",
+   "display": "4.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "All or nothing",
+   "prompt": "Each of n students in Ravi's group has the same chance p of clearing the coding round, and they clear it or not on their own. The input is one line: n and p, like 5 0.8.\nPrint three lines: P(all n): the chance all clear, P(none): the chance nobody clears, and P(at least one): the complement of none, with n as typed. Print probabilities with exactly 4 decimals (f\"{x:.4f}\"), like 0.2503.",
+   "tests": [
+    {
+     "in": "5 0.8",
+     "out": "P(all 5): 0.3277\nP(none): 0.0003\nP(at least one): 0.9997"
+    },
+    {
+     "in": "3 0.5",
+     "out": "P(all 3): 0.1250\nP(none): 0.1250\nP(at least one): 0.8750"
+    },
+    {
+     "in": "1 0.3",
+     "out": "P(all 1): 0.3000\nP(none): 0.7000\nP(at least one): 0.3000"
+    },
+    {
+     "in": "10 0.1",
+     "out": "P(all 10): 0.0000\nP(none): 0.3487\nP(at least one): 0.6513"
+    },
+    {
+     "in": "4 0.95",
+     "out": "P(all 4): 0.8145\nP(none): 0.0000\nP(at least one): 1.0000"
+    },
+    {
+     "in": "6 0.6",
+     "out": "P(all 6): 0.0467\nP(none): 0.0041\nP(at least one): 0.9959"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "All five: 0.8^5 = 0.3277. None: 0.2^5 = 0.0003. At least one: 1 - 0.0003 = 0.9997."
+    },
+    {
+     "test": 1,
+     "why": "With p = 0.5 all and none are equally likely: 0.125 each."
+    },
+    {
+     "test": 2,
+     "why": "One student: all is p = 0.3, none is 0.7, at least one is 0.3."
+    }
+   ],
+   "hints": {
+    "idea": "All n succeed is one order: p ** n. None is (1 - p) ** n. At least one is everything except none.",
+    "approach": "Two powers and a complement (3.1).",
+    "outline": "all_clear = p ** n; none = (1 - p) ** n; print both and 1 - none with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and p.",
+     "all_clear = p ** n (math.comb(n, n) is 1).",
+     "none = (1 - p) ** n.",
+     "at least one = 1 - none. Print the three with :.4f."
+    ],
+    "why": "\"At least one\" questions come up all the time; working out 1 - P(none) is much shorter than adding P(1) to P(n). Time and memory: a few numbers, the same for any input."
+   },
+   "solution": {
+    "python": "parts = input().split()\nn, p = int(parts[0]), float(parts[1])\nall_clear = p ** n\nnone = (1 - p) ** n\nprint(f\"P(all {n}): {all_clear:.4f}\")\nprint(f\"P(none): {none:.4f}\")\nprint(f\"P(at least one): {1 - none:.4f}\")\n"
+   },
+   "starter": {
+    "python": "parts = input().split()\nn, p = int(parts[0]), float(parts[1])\nprint(f\"P(all {n}): {p * n:.4f}\")\nprint(f\"P(none): {(1 - p) * n:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying p by n for all n.",
+    "why": "0.8 x 5 = 4 is not even a probability. Independent chances multiply: 0.8 x 0.8 x 0.8 x 0.8 x 0.8."
+   }
+  },
+  {
+   "id": "st-4-3-q5",
+   "display": "4.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "At least k",
+   "prompt": "Kiran guesses every answer on a multiple-choice quiz. The input is one line: the number of questions n, the chance p of guessing one right and the pass mark k, like 10 0.25 5.\nPrint P(X >= k): the chance of k or more right (add P(X = j) for j from k to n), then P(X < k): the rest, with k as typed. Print probabilities with exactly 4 decimals (f\"{x:.4f}\"), like 0.2503.",
+   "tests": [
+    {
+     "in": "10 0.25 5",
+     "out": "P(X >= 5): 0.0781\nP(X < 5): 0.9219"
+    },
+    {
+     "in": "4 0.5 4",
+     "out": "P(X >= 4): 0.0625\nP(X < 4): 0.9375"
+    },
+    {
+     "in": "6 0.5 0",
+     "out": "P(X >= 0): 1.0000\nP(X < 0): 0.0000"
+    },
+    {
+     "in": "20 0.25 10",
+     "out": "P(X >= 10): 0.0139\nP(X < 10): 0.9861"
+    },
+    {
+     "in": "8 0.2 1",
+     "out": "P(X >= 1): 0.8322\nP(X < 1): 0.1678"
+    },
+    {
+     "in": "5 0.7 3",
+     "out": "P(X >= 3): 0.8369\nP(X < 3): 0.1631"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Passing by guessing needs 5 of 10 right at 1 in 4: P(5) + P(6) + ... + P(10) = 0.0781. Guessing rarely works."
+    },
+    {
+     "test": 1,
+     "why": "All 4 right: only k = n counts, 0.5^4 = 0.0625."
+    },
+    {
+     "test": 2,
+     "why": "At least 0 right always happens: 1.0000, and 0.0000 for less than 0."
+    }
+   ],
+   "hints": {
+    "idea": "At least k means k, k + 1, ... up to n. Add those terms.",
+    "approach": "A sum over range(k, n + 1); n + 1 because range stops one early.",
+    "outline": "at_least = sum(comb(n, j) * p**j * (1 - p)**(n - j) for j in range(k, n + 1)); print it and 1 - it."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, p and k.",
+     "Add P(X = j) for j in range(k, n + 1).",
+     "Print the sum with :.4f.",
+     "Print 1 - the sum for P(X < k)."
+    ],
+    "why": "Pass marks, targets and limits are about at least or at most, not exactly. The complement checks the answer: the two lines add up to 1. Time: one term per value of k, at most n + 1. Memory: a few numbers."
+   },
+   "solution": {
+    "python": "import math\n\nparts = input().split()\nn, p, k = int(parts[0]), float(parts[1]), int(parts[2])\nat_least = sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k, n + 1))\nprint(f\"P(X >= {k}): {at_least:.4f}\")\nprint(f\"P(X < {k}): {1 - at_least:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nparts = input().split()\nn, p, k = int(parts[0]), float(parts[1]), int(parts[2])\nat_least = sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k, n))\nprint(f\"P(X >= {k}): {at_least:.4f}\")\nprint(f\"P(X < {k}): {1 - at_least:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Looping over range(k, n), which leaves out j = n.",
+    "why": "range() stops before its end. For all 4 right out of 4, range(4, 4) is empty and gives 0."
+   }
+  },
+  {
+   "id": "st-4-3-q6",
+   "display": "4.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The full table",
+   "prompt": "Draw a binomial distribution as text. The input is one line: n and p, like 5 0.5.\nFor every k from 0 to n print a line like 2: 0.3125 |###############, the probability with exactly 4 decimals, a space, a | and then one # for each whole part of P x 50 (int(prob * 50)); a bar can be empty. Then print Most likely: and the k with the biggest probability, the smallest k on a tie.",
+   "tests": [
+    {
+     "in": "5 0.5",
+     "out": "0: 0.0312 |#\n1: 0.1562 |#######\n2: 0.3125 |###############\n3: 0.3125 |###############\n4: 0.1562 |#######\n5: 0.0312 |#\nMost likely: 2"
+    },
+    {
+     "in": "6 0.2",
+     "out": "0: 0.2621 |#############\n1: 0.3932 |###################\n2: 0.2458 |############\n3: 0.0819 |####\n4: 0.0154 |\n5: 0.0015 |\n6: 0.0001 |\nMost likely: 1"
+    },
+    {
+     "in": "1 0.5",
+     "out": "0: 0.5000 |#########################\n1: 0.5000 |#########################\nMost likely: 0"
+    },
+    {
+     "in": "8 0.75",
+     "out": "0: 0.0000 |\n1: 0.0004 |\n2: 0.0038 |\n3: 0.0231 |#\n4: 0.0865 |####\n5: 0.2076 |##########\n6: 0.3115 |###############\n7: 0.2670 |#############\n8: 0.1001 |#####\nMost likely: 6"
+    },
+    {
+     "in": "3 1",
+     "out": "0: 0.0000 |\n1: 0.0000 |\n2: 0.0000 |\n3: 1.0000 |##################################################\nMost likely: 3"
+    },
+    {
+     "in": "10 0.3",
+     "out": "0: 0.0282 |#\n1: 0.1211 |######\n2: 0.2335 |###########\n3: 0.2668 |#############\n4: 0.2001 |##########\n5: 0.1029 |#####\n6: 0.0368 |#\n7: 0.0090 |\n8: 0.0014 |\n9: 0.0001 |\n10: 0.0000 |\nMost likely: 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Symmetric for p = 0.5: 2 and 3 tie at 0.3125, so the smaller k, 2, is the most likely."
+    },
+    {
+     "test": 1,
+     "why": "p = 0.2 piles the bars up on the left: 1 success is the most likely."
+    },
+    {
+     "test": 2,
+     "why": "One trial: 0 and 1 are both 0.5. The smaller k wins: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Each line is P(X = k); the bar is the same number drawn with #.",
+    "approach": "Loop k from 0 to n; work out the probability, print it and its bar, and keep the biggest (use > so the first wins).",
+    "outline": "for k in range(n + 1): prob; print(f\"{k}: {prob:.4f} |\" + \"#\" * int(prob * 50)); track best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and p.",
+     "For k in range(n + 1), prob = comb(n, k) * p ** k * (1 - p) ** (n - k).",
+     "Print k, prob with :.4f, \" |\" and \"#\" * int(prob * 50).",
+     "Keep the k with the biggest prob, using > for ties.",
+     "Print Most likely."
+    ],
+    "why": "Seeing the shape matters: p = 0.5 gives a symmetric hill, small p leans left, large p leans right. With big n it starts to look like the bell curve of 4.1. Time: one term per value of k, at most n + 1. Memory: a few numbers."
+   },
+   "solution": {
+    "python": "import math\n\nparts = input().split()\nn, p = int(parts[0]), float(parts[1])\nbest, best_p = 0, -1\nfor k in range(n + 1):\n    prob = math.comb(n, k) * p ** k * (1 - p) ** (n - k)\n    print(f\"{k}: {prob:.4f} |\" + \"#\" * int(prob * 50))\n    if prob > best_p:\n        best, best_p = k, prob\nprint(\"Most likely:\", best)\n"
+   },
+   "starter": {
+    "python": "import math\n\nparts = input().split()\nn, p = int(parts[0]), float(parts[1])\nfor k in range(n + 1):\n    prob = math.comb(n, k) * p ** k * (1 - p) ** (n - k)\n    print(f\"{k}: {prob:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using round(prob * 50) for the bar.",
+    "why": "The task says the whole part, int(). round() would give some bars one more #."
+   }
+  },
+  {
+   "id": "st-4-3-q7",
+   "display": "4.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Late buses this week",
+   "prompt": "Estimate a chance from data (3.1), then use it. Line 1 is the college bus record of past days, L for late and O for on time, separated by spaces. Line 2 is n and k, like 5 1.\nTake p = the share of L days. Print p: with exactly 2 decimals, then P(at most k late in n days): the chance of 0 to k late days out of the next n, with exactly 4 decimals and k and n as typed.",
+   "tests": [
+    {
+     "in": "L O O O L O O O O O O O O O O O O O O L\n5 1",
+     "out": "p: 0.15\nP(at most 1 late in 5 days): 0.8352"
+    },
+    {
+     "in": "L O L O\n2 0",
+     "out": "p: 0.50\nP(at most 0 late in 2 days): 0.2500"
+    },
+    {
+     "in": "O O O O O\n6 0",
+     "out": "p: 0.00\nP(at most 0 late in 6 days): 1.0000"
+    },
+    {
+     "in": "L L O L O O L O L O\n5 2",
+     "out": "p: 0.50\nP(at most 2 late in 5 days): 0.5000"
+    },
+    {
+     "in": "L L L L O\n3 3",
+     "out": "p: 0.80\nP(at most 3 late in 3 days): 1.0000"
+    },
+    {
+     "in": "O L O O O O O L O O O O\n10 3",
+     "out": "p: 0.17\nP(at most 3 late in 10 days): 0.9303"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 late days out of 20: p = 0.15. At most 1 late in 5 days = P(0) + P(1) = 0.4437 + 0.3915 = 0.8352."
+    },
+    {
+     "test": 1,
+     "why": "p = 0.5. No late day in 2 days: 0.5 x 0.5 = 0.2500."
+    },
+    {
+     "test": 2,
+     "why": "The bus was never late, so p = 0 and 0 late days is certain: 1.0000."
+    }
+   ],
+   "hints": {
+    "idea": "First estimate p from the record, then add P(X = 0) up to P(X = k).",
+    "approach": "record.count(\"L\") / len(record) is p. Then a sum over range(0, k + 1).",
+    "outline": "p = count L / len; at_most = sum(comb(n, j) * p**j * (1 - p)**(n - j) for j in range(k + 1)); print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the record as a list of L and O.",
+     "Read n and k.",
+     "p = record.count(\"L\") / len(record).",
+     "Add the binomial terms for j = 0 to k.",
+     "Print p with :.2f and the sum with :.4f."
+    ],
+    "why": "Real chances are not given; they come from data. This is how a planner answers \"how likely is a week with at most one late bus?\" Time: one pass over the record, then k + 1 terms. Memory: the record."
+   },
+   "solution": {
+    "python": "import math\n\nrecord = input().split()\nn, k = [int(v) for v in input().split()]\np = record.count(\"L\") / len(record)\nat_most = sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(0, k + 1))\nprint(f\"p: {p:.2f}\")\nprint(f\"P(at most {k} late in {n} days): {at_most:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nrecord = input().split()\nn, k = [int(v) for v in input().split()]\np = record.count(\"L\") / len(record)\nprint(f\"p: {p:.2f}\")\nprint(f\"P(at most {k} late in {n} days): {math.comb(n, k) * p ** k * (1 - p) ** (n - k):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out only P(X = k) for at most k.",
+    "why": "At most 1 also includes 0 late days. Add every term from 0 to k."
+   }
+  },
+  {
+   "id": "st-4-3-q8",
+   "display": "4.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Snack stall profit",
+   "prompt": "Priya runs a stall at the college fest. Each of n visitors buys a snack with chance p, on their own. Each sale makes g rupees profit, and the stall rent is c rupees. The input is one line: n, p, g and c, like 50 0.3 20 200.\nPrint Expected sales: n x p and Expected profit: n x p x g - c, both with exactly 2 decimals (expected value, 3.3). Then print P(loss): the chance that sales x g is less than c (add P(X = k) for every k with k x g < c), with exactly 4 decimals.",
+   "tests": [
+    {
+     "in": "50 0.3 20 200",
+     "out": "Expected sales: 15.00\nExpected profit: 100.00\nP(loss): 0.0402"
+    },
+    {
+     "in": "10 0.5 10 50",
+     "out": "Expected sales: 5.00\nExpected profit: 0.00\nP(loss): 0.3770"
+    },
+    {
+     "in": "20 0.1 15 60",
+     "out": "Expected sales: 2.00\nExpected profit: -30.00\nP(loss): 0.8670"
+    },
+    {
+     "in": "30 0.4 25 300",
+     "out": "Expected sales: 12.00\nExpected profit: 0.00\nP(loss): 0.4311"
+    },
+    {
+     "in": "8 0.5 100 100",
+     "out": "Expected sales: 4.00\nExpected profit: 300.00\nP(loss): 0.0039"
+    },
+    {
+     "in": "40 0.2 10 50",
+     "out": "Expected sales: 8.00\nExpected profit: 30.00\nP(loss): 0.0759"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "15 expected sales, 300 profit before rent, 100 after. A loss needs fewer than 10 sales: P(0) + ... + P(9) = 0.0402."
+    },
+    {
+     "test": 1,
+     "why": "5 sales expected, so expected profit is 0. Fewer than 5 sales (4 or less) loses money: 0.3770."
+    },
+    {
+     "test": 2,
+     "why": "2 sales expected and the rent needs 4: expected profit -30.00 and a loss 0.8670 of the time."
+    }
+   ],
+   "hints": {
+    "idea": "The expected profit uses the mean, n x p. The chance of a loss needs the whole distribution: which counts are too small?",
+    "approach": "Expected values are two formulas. For P(loss), add P(X = k) over every k with k * g < c.",
+    "outline": "print n * p and n * p * g - c; loss = sum(pmf(k) for k in range(n + 1) if k * g < c); print with :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, p, g and c.",
+     "Expected sales = n * p; expected profit = n * p * g - c.",
+     "Loop k from 0 to n; add P(X = k) when k * g < c.",
+     "Print the three lines."
+    ],
+    "why": "An expected profit above 0 does not mean a safe day. The binomial table shows how often a bad day happens, which a planner also needs. Time: one term per value of k, at most n + 1. Memory: a few numbers."
+   },
+   "solution": {
+    "python": "import math\n\nparts = input().split()\nn, p, g, c = int(parts[0]), float(parts[1]), float(parts[2]), float(parts[3])\nloss = sum(math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1) if k * g < c)\nprint(f\"Expected sales: {n * p:.2f}\")\nprint(f\"Expected profit: {n * p * g - c:.2f}\")\nprint(f\"P(loss): {loss:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nparts = input().split()\nn, p, g, c = int(parts[0]), float(parts[1]), float(parts[2]), float(parts[3])\nprint(f\"Expected sales: {n * p:.2f}\")\nprint(f\"Expected profit: {n * p * g - c:.2f}\")\nprint(\"P(loss): 0.0000\")\n"
+   },
+   "mistake": {
+    "text": "Saying there is no risk because the expected profit is positive.",
+    "why": "The first example expects 100 rupees profit and still loses money about 4% of the time."
+   }
+  },
+  {
+   "id": "st-4-3-q9",
+   "display": "4.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the binomial function",
+   "prompt": "Ravi wrote a binomial helper with bugs. The starter is his program: fix it. The input is one line: n, p, k and a word, exactly, atleast or atmost, like 10 0.5 3 atleast.\nPrint P(X = k):, P(X >= k): or P(X <= k): with the probability to exactly 4 decimals and k as typed, like P(X >= 3): 0.9453. If p is less than 0 or more than 1, print only p must be between 0 and 1.",
+   "tests": [
+    {
+     "in": "10 0.5 3 atleast",
+     "out": "P(X >= 3): 0.9453"
+    },
+    {
+     "in": "10 0.5 3 exactly",
+     "out": "P(X = 3): 0.1172"
+    },
+    {
+     "in": "10 1.5 3 atmost",
+     "out": "p must be between 0 and 1"
+    },
+    {
+     "in": "6 0.2 2 atmost",
+     "out": "P(X <= 2): 0.9011"
+    },
+    {
+     "in": "5 0.9 5 atleast",
+     "out": "P(X >= 5): 0.5905"
+    },
+    {
+     "in": "12 0.25 0 exactly",
+     "out": "P(X = 0): 0.0317"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At least 3 of 10 at p = 0.5: everything except 0, 1 and 2 right, 0.9453."
+    },
+    {
+     "test": 1,
+     "why": "Exactly 3: comb(10, 3) = 120 orders x 0.5^10 = 0.1172."
+    },
+    {
+     "test": 2,
+     "why": "A chance of 1.5 is not possible: print the message."
+    }
+   ],
+   "hints": {
+    "idea": "Four bugs: no math.comb, the failure power uses k not n - k, both ranges stop one early, and p is never checked.",
+    "approach": "Fix pmf first and test it on a case you know (4 trials, p 0.5, k 2 is 0.375). Then fix the ranges and add the p check.",
+    "outline": "pmf = comb(n, k) * p**k * (1 - p)**(n - k); atleast: range(k, n + 1); atmost: range(0, k + 1); check p first."
+   },
+   "tutorial": {
+    "steps": [
+     "Check p < 0 or p > 1 first and print the message.",
+     "pmf: math.comb(n, k) * p ** k * (1 - p) ** (n - k).",
+     "At least: add pmf for j in range(k, n + 1).",
+     "At most: add pmf for j in range(0, k + 1).",
+     "Print with :.4f."
+    ],
+    "why": "A wrong probability still looks like a number between 0 and 1. A quick check: the exactly values for k = 0 to n must add up to 1. Time: one term per value of k, at most n + 1. Memory: a few numbers."
+   },
+   "solution": {
+    "python": "import math\n\n\ndef pmf(n, k, p):\n    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)\n\n\nparts = input().split()\nn, p, k, mode = int(parts[0]), float(parts[1]), int(parts[2]), parts[3]\nif p < 0 or p > 1:\n    print(\"p must be between 0 and 1\")\nelif mode == \"exactly\":\n    print(f\"P(X = {k}): {pmf(n, k, p):.4f}\")\nelif mode == \"atleast\":\n    print(f\"P(X >= {k}): {sum(pmf(n, j, p) for j in range(k, n + 1)):.4f}\")\nelse:\n    print(f\"P(X <= {k}): {sum(pmf(n, j, p) for j in range(0, k + 1)):.4f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\n\ndef pmf(n, k, p):\n    return p ** k * (1 - p) ** k\n\n\nparts = input().split()\nn, p, k, mode = int(parts[0]), float(parts[1]), int(parts[2]), parts[3]\nif mode == \"exactly\":\n    print(f\"P(X = {k}): {pmf(n, k, p):.4f}\")\nelif mode == \"atleast\":\n    print(f\"P(X >= {k}): {sum(pmf(n, j, p) for j in range(k, n)):.4f}\")\nelse:\n    print(f\"P(X <= {k}): {sum(pmf(n, j, p) for j in range(0, k)):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing (1 - p) ** k for the failures.",
+    "why": "There are n - k failures, not k. With 3 successes of 10, there are 7 failures."
+   }
+  },
+  {
+   "id": "st-4-3-q10",
+   "display": "4.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The normal shortcut",
+   "prompt": "For large n a binomial count looks like a bell (4.1). The input is one line: n, p (0 < p < 1) and k, like 100 0.5 55.\nPrint Exact: P(X <= k) by adding binomial terms. Print Normal: NormalDist(n x p, sqrt(n x p x (1 - p))).cdf(k + 0.5) (a count k is drawn as a bar from k - 0.5 to k + 0.5, so the + 0.5 takes in the whole bar of k). Print Difference: abs(exact - normal). All three with exactly 4 decimals. Last, print Close: yes if the difference is less than 0.01, else Close: no.",
+   "tests": [
+    {
+     "in": "100 0.5 55",
+     "out": "Exact: 0.8644\nNormal: 0.8643\nDifference: 0.0000\nClose: yes"
+    },
+    {
+     "in": "10 0.1 0",
+     "out": "Exact: 0.3487\nNormal: 0.2991\nDifference: 0.0496\nClose: no"
+    },
+    {
+     "in": "200 0.3 50",
+     "out": "Exact: 0.0695\nNormal: 0.0713\nDifference: 0.0018\nClose: yes"
+    },
+    {
+     "in": "20 0.5 10",
+     "out": "Exact: 0.5881\nNormal: 0.5885\nDifference: 0.0004\nClose: yes"
+    },
+    {
+     "in": "50 0.05 4",
+     "out": "Exact: 0.8964\nNormal: 0.9028\nDifference: 0.0064\nClose: yes"
+    },
+    {
+     "in": "400 0.25 110",
+     "out": "Exact: 0.8865\nNormal: 0.8873\nDifference: 0.0008\nClose: yes"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean 50, sd 5. The exact sum is 0.8644 and the curve at 55.5 gives 0.8643: almost the same."
+    },
+    {
+     "test": 1,
+     "why": "n = 10 with p = 0.1 is far from a bell: exact 0.3487, the curve 0.2991. Not close."
+    },
+    {
+     "test": 2,
+     "why": "Mean 60, sd 6.48: exact 0.0695 and the curve 0.0713, within 0.01."
+    }
+   ],
+   "hints": {
+    "idea": "A binomial with big n and p not near 0 or 1 is close to a normal curve with mean np and sd sqrt(np(1 - p)).",
+    "approach": "Work out the exact sum, then the curve's cdf at k + 0.5, and compare.",
+    "outline": "exact = sum of terms j = 0..k; normal = NormalDist(n*p, sqrt(n*p*(1-p))).cdf(k + 0.5); diff; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, p and k.",
+     "exact = sum of the binomial terms for j in range(k + 1).",
+     "curve = NormalDist(n * p, math.sqrt(n * p * (1 - p))).",
+     "normal = curve.cdf(k + 0.5); diff = abs(exact - normal).",
+     "Print Exact, Normal and Difference with :.4f, then Close."
+    ],
+    "why": "Before computers, the normal curve was the only way to get binomial answers for big n. It is still how tests on proportions work later in this course, so it helps to see when it is good and when it is not. Time: one term per value of k, at most n + 1. Memory: a few numbers."
+   },
+   "solution": {
+    "python": "import math\nfrom statistics import NormalDist\n\nparts = input().split()\nn, p, k = int(parts[0]), float(parts[1]), int(parts[2])\nexact = sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(k + 1))\ncurve = NormalDist(n * p, math.sqrt(n * p * (1 - p)))\nnormal = curve.cdf(k + 0.5)\ndiff = abs(exact - normal)\nprint(f\"Exact: {exact:.4f}\")\nprint(f\"Normal: {normal:.4f}\")\nprint(f\"Difference: {diff:.4f}\")\nprint(\"Close:\", \"yes\" if diff < 0.01 else \"no\")\n"
+   },
+   "starter": {
+    "python": "import math\nfrom statistics import NormalDist\n\nparts = input().split()\nn, p, k = int(parts[0]), float(parts[1]), int(parts[2])\ncurve = NormalDist(n * p, n * p * (1 - p))\nprint(f\"Normal: {curve.cdf(k):.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using cdf(k) without the + 0.5.",
+    "why": "The count k is a whole bar from k - 0.5 to k + 0.5. Stopping at k cuts that bar in half."
+   }
+  },
+  {
+   "id": "st-4-3-q11",
+   "display": "Assignment 4.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Placement drive planner",
+   "prompt": "The placement cell plans a drive. Join probability from data (3.1), expected value (3.3) and the binomial (4.3). Line 1 is mock interview results of past students, P for pass and F for fail, separated by spaces. Line 2 is n, the students going to the drive, and s, the company's seats.\nUse p = the share of P. Each student passes on their own with chance p, and the company hires at most s. Print: p: (2 decimals). Expected passes: n x p and SD: sqrt(n x p x (1 - p)) (2 decimals). Most likely: the number of passes with the biggest probability (the smaller on a tie). P(at least one): and P(more than s): (4 decimals, s as typed). Expected empty seats: the sum over k of max(s - k, 0) x P(X = k) (2 decimals).",
+   "tests": [
+    {
+     "in": "P F F P F F F P F F\n10 3",
+     "out": "p: 0.30\nExpected passes: 3.00\nSD: 1.45\nMost likely: 3\nP(at least one): 0.9718\nP(more than 3): 0.3504\nExpected empty seats: 0.56"
+    },
+    {
+     "in": "P F\n4 2",
+     "out": "p: 0.50\nExpected passes: 2.00\nSD: 1.00\nMost likely: 2\nP(at least one): 0.9375\nP(more than 2): 0.3125\nExpected empty seats: 0.38"
+    },
+    {
+     "in": "P P P P\n5 3",
+     "out": "p: 1.00\nExpected passes: 5.00\nSD: 0.00\nMost likely: 5\nP(at least one): 1.0000\nP(more than 3): 1.0000\nExpected empty seats: 0.00"
+    },
+    {
+     "in": "F F F F F F\n6 1",
+     "out": "p: 0.00\nExpected passes: 0.00\nSD: 0.00\nMost likely: 0\nP(at least one): 0.0000\nP(more than 1): 0.0000\nExpected empty seats: 1.00"
+    },
+    {
+     "in": "P F F F P F F F F F F P F F F F\n20 4",
+     "out": "p: 0.19\nExpected passes: 3.75\nSD: 1.75\nMost likely: 3\nP(at least one): 0.9843\nP(more than 4): 0.3164\nExpected empty seats: 0.82"
+    },
+    {
+     "in": "P P F P F P P F P\n8 6",
+     "out": "p: 0.67\nExpected passes: 5.33\nSD: 1.33\nMost likely: 5\nP(at least one): 0.9998\nP(more than 6): 0.1951\nExpected empty seats: 0.90"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "p = 3/10 = 0.30. 3 passes expected (sd 1.45), 3 is the most likely. More than 3 pass 35.04% of the time; on average 0.56 seats stay empty."
+    },
+    {
+     "test": 1,
+     "why": "p = 0.5 with 4 students: 2 passes are expected and most likely. More than 2 pass 0.3125 of the time."
+    },
+    {
+     "test": 2,
+     "why": "Everyone passed the mocks, so p = 1: all 5 pass for sure. More than 3 always, and no seat stays empty."
+    }
+   ],
+   "hints": {
+    "idea": "Build the whole table P(X = 0) ... P(X = n) once; every line of the report reads from it.",
+    "approach": "probs = [pmf(k) for k in range(n + 1)]. Most likely: the first biggest. More than s: sum(probs[s + 1:]). Empty seats: an expected value.",
+    "outline": "p from the record; probs list; print p, np, sd; best k; 1 - probs[0]; sum(probs[s + 1:]); sum(max(s - k, 0) * probs[k])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the record and n, s; p = record.count(\"P\") / len(record).",
+     "probs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)].",
+     "Print p, n * p and math.sqrt(n * p * (1 - p)).",
+     "Most likely: loop and keep the k with the biggest probs[k], > for ties.",
+     "P(at least one) = 1 - probs[0]; P(more than s) = sum(probs[s + 1:]).",
+     "Empty seats: sum(max(s - k, 0) * probs[k]); print with :.2f."
+    ],
+    "why": "This is a real planning question: send too few students and seats go empty, send too many and good students are turned away. The binomial table answers both, and the expected empty seats is an expected value over the table. Time: one pass over the record and n + 1 terms. Memory: the record and the table."
+   },
+   "solution": {
+    "python": "import math\n\nrecord = input().split()\nn, s = [int(v) for v in input().split()]\np = record.count(\"P\") / len(record)\nprobs = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n + 1)]\nbest = 0\nfor k in range(n + 1):\n    if probs[k] > probs[best]:\n        best = k\nprint(f\"p: {p:.2f}\")\nprint(f\"Expected passes: {n * p:.2f}\")\nprint(f\"SD: {math.sqrt(n * p * (1 - p)):.2f}\")\nprint(\"Most likely:\", best)\nprint(f\"P(at least one): {1 - probs[0]:.4f}\")\nprint(f\"P(more than {s}): {sum(probs[s + 1:]):.4f}\")\nempty = sum(max(s - k, 0) * probs[k] for k in range(n + 1))\nprint(f\"Expected empty seats: {empty:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import math\n\nrecord = input().split()\nn, s = [int(v) for v in input().split()]\np = record.count(\"P\") / len(record)\nprint(f\"p: {p:.2f}\")\nprint(f\"Expected passes: {n * p:.2f}\")\n# the SD, the most likely count, the two chances and the empty seats\n"
+   },
+   "mistake": {
+    "text": "Using n x p for every line, for example saying no seats stay empty because n x p equals s.",
+    "why": "n x p is only the average. Some days fewer pass and seats stay empty; the table shows how often."
+   }
+  }
+ ]
+}

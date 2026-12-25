@@ -1,0 +1,827 @@
+{
+ "lesson": "st-5-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A classroom where only the front two benches are circled: the circled students are easy to ask, but they are not like the whole class."
+  },
+  "example": "Priya wants to know how students like the canteen, so she asks the people eating there at lunch. Everyone who hates the canteen eats somewhere else, so her sample says the canteen is great.",
+  "name": "Sampling bias",
+  "definition": "When the way a sample is picked makes some people more likely to be in it, so its statistics lean one way, away from the population's parameters.",
+  "usedIn": "Checking surveys, feedback forms, opinion polls, online reviews and app data before trusting them; designing samples that are fair to every group."
+ },
+ "questions": [
+  {
+   "id": "st-5-2-q1",
+   "display": "5.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The front bench sample",
+   "prompt": "Ravi asks only the first k students in the classroom, front benches first, because they are easy to reach: a convenience sample. The input is two lines. Line 1: k (at most the class size). Line 2: every student's mark, in seating order, front first.\nPrint Sample mean: and the mean of the first k marks, Class mean: and the mean of all marks, then Bias: and sample mean - class mean with its sign always shown (f\"{b:+.2f}\", like +6.40 or -2.00). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "3\n85 80 78 70 62 65 55 58 50",
+     "out": "Sample mean: 81.00\nClass mean: 67.00\nBias: +14.00"
+    },
+    {
+     "in": "2\n60 62 70 75 80",
+     "out": "Sample mean: 61.00\nClass mean: 69.40\nBias: -8.40"
+    },
+    {
+     "in": "4\n70 70 70 70",
+     "out": "Sample mean: 70.00\nClass mean: 70.00\nBias: +0.00"
+    },
+    {
+     "in": "1\n90 40",
+     "out": "Sample mean: 90.00\nClass mean: 65.00\nBias: +25.00"
+    },
+    {
+     "in": "5\n88 91 84 79 82 66 71 58 63 49 52 60",
+     "out": "Sample mean: 84.80\nClass mean: 70.25\nBias: +14.55"
+    },
+    {
+     "in": "6\n45 50 72 81 64 59",
+     "out": "Sample mean: 61.83\nClass mean: 61.83\nBias: +0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The front three average 81.00, the class 67.00: the sample is 14.00 too high."
+    },
+    {
+     "test": 1,
+     "why": "Here the front benches scored lower: 61.00 against 69.40, a bias of -8.40."
+    },
+    {
+     "test": 2,
+     "why": "Every mark is 70, so any sample is right: bias +0.00. Bias only shows when the people you skip are different."
+    }
+   ],
+   "hints": {
+    "idea": "Bias is how far the sample's statistic sits from the population's parameter, and in which direction.",
+    "approach": "Slice the first k marks, take both means, subtract, and print with a forced sign.",
+    "outline": "k; marks; sample = marks[:k]; s and c are means; print both and s - c with :+.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and the marks.",
+     "sample = marks[:k], the easy-to-reach students.",
+     "Work out the sample mean and the class mean.",
+     "Print both, then s - c with f\"{s - c:+.2f}\"."
+    ],
+    "why": "The sign matters: +14.00 says the front benches make the class look better than it is. A convenience sample often leans one way, and more of the same students does not fix it."
+   },
+   "solution": {
+    "python": "k = int(input())\nmarks = [float(x) for x in input().split()]\nsample = marks[:k]\ns = sum(sample) / k\nc = sum(marks) / len(marks)\nprint(f\"Sample mean: {s:.2f}\")\nprint(f\"Class mean: {c:.2f}\")\nprint(f\"Bias: {s - c:+.2f}\")\n"
+   },
+   "starter": {
+    "python": "k = int(input())\nmarks = [float(x) for x in input().split()]\nc = sum(marks) / len(marks)\nprint(f\"Sample mean: {c:.2f}\")\nprint(f\"Class mean: {c:.2f}\")\nprint(f\"Bias: {0:+.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing abs(sample mean - class mean).",
+    "why": "Bias has a direction. Without the sign you cannot tell whether the sample makes the class look better or worse."
+   }
+  },
+  {
+   "id": "st-5-2-q2",
+   "display": "5.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Only the ones who replied",
+   "prompt": "The canteen put an online form up and only some students filled it in: a voluntary response sample. Later the warden asked everyone in person. The input is two lines. Line 1: every student's rating from 1 to 5. Line 2: Y or N for each student, in the same order: did they fill in the form?\nPrint All students: and the mean rating of everyone, Replied: r of n, mean x (r = how many said Y), then Bias: and replied mean - all mean with its sign (f\"{b:+.2f}\"). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. If nobody replied, print Replied: 0 of n and Bias: cannot tell.",
+   "tests": [
+    {
+     "in": "4 3 1 4 1 3 4 2 1 4\nN N Y N Y N N N Y N",
+     "out": "All students: 2.70\nReplied: 3 of 10, mean 1.00\nBias: -1.70"
+    },
+    {
+     "in": "5 5 4 3 4\nY Y Y Y Y",
+     "out": "All students: 4.20\nReplied: 5 of 5, mean 4.20\nBias: +0.00"
+    },
+    {
+     "in": "3 2 4\nN N N",
+     "out": "All students: 3.00\nReplied: 0 of 3\nBias: cannot tell"
+    },
+    {
+     "in": "2\nY",
+     "out": "All students: 2.00\nReplied: 1 of 1, mean 2.00\nBias: +0.00"
+    },
+    {
+     "in": "1 5 3 3 4 2 5 1 3 4 3 3\nY Y N N N N Y Y N N N N",
+     "out": "All students: 3.08\nReplied: 4 of 12, mean 3.00\nBias: -0.08"
+    },
+    {
+     "in": "4 4 5 3 2 4 1\nY Y Y N N Y N",
+     "out": "All students: 3.29\nReplied: 4 of 7, mean 4.25\nBias: +0.96"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the three students who gave 1 filled in the form. Their mean is 1.00 against 2.70 for everyone: -1.70."
+    },
+    {
+     "test": 1,
+     "why": "Everyone replied, so the replies are the population: bias +0.00."
+    },
+    {
+     "test": 2,
+     "why": "Nobody filled in the form: there is no sample, so the bias cannot be measured."
+    }
+   ],
+   "hints": {
+    "idea": "People who choose to reply are often the ones with strong feelings, so their mean can be far from everyone's.",
+    "approach": "Keep the ratings whose flag is Y with zip(), then compare their mean with the mean of all ratings.",
+    "outline": "ratings, replied; all_mean; r = [x for x, y in zip(...) if y == \"Y\"]; if not r: the cannot tell lines; else replied mean and bias."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the ratings and the flags.",
+     "all_mean = sum(ratings) / n; print it.",
+     "r = the ratings whose flag is Y (zip pairs each rating with its flag).",
+     "If r is empty print the two no-reply lines; else print the replied line and the bias with :+.2f."
+    ],
+    "why": "Online reviews and feedback forms are voluntary samples. Unhappy (or very happy) people reply more, so the result leans away from the typical student."
+   },
+   "solution": {
+    "python": "ratings = [int(x) for x in input().split()]\nreplied = input().split()\nn = len(ratings)\nall_mean = sum(ratings) / n\nr = [x for x, y in zip(ratings, replied) if y == \"Y\"]\nprint(f\"All students: {all_mean:.2f}\")\nif not r:\n    print(f\"Replied: 0 of {n}\")\n    print(\"Bias: cannot tell\")\nelse:\n    rm = sum(r) / len(r)\n    print(f\"Replied: {len(r)} of {n}, mean {rm:.2f}\")\n    print(f\"Bias: {rm - all_mean:+.2f}\")\n"
+   },
+   "starter": {
+    "python": "ratings = [int(x) for x in input().split()]\nreplied = input().split()\nn = len(ratings)\nall_mean = sum(ratings) / n\nprint(f\"All students: {all_mean:.2f}\")\nprint(f\"Replied: {n} of {n}, mean {all_mean:.2f}\")\nprint(f\"Bias: {0:+.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the replied sum by n, the number of all students.",
+    "why": "The replied mean is about the r students who replied: divide by r. Dividing by n mixes the two groups and gives a number that means nothing."
+   }
+  },
+  {
+   "id": "st-5-2-q3",
+   "display": "5.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who is left out?",
+   "prompt": "A sample cannot tell you about a group it never reached. The input is two lines. Line 1: the branch of every student in the college (the population). Line 2: the branch of every student in the sample.\nPrint Sample covers: a of b branches, where b is the number of different branches in the population and a how many of them appear in the sample. Then print Left out: and the population branches with nobody in the sample, in the order sorted() gives (capital letters first, so CSE comes before Civil), separated by spaces, or Left out: nobody.",
+   "tests": [
+    {
+     "in": "CSE ECE Mech CSE Civil ECE CSE IT\nCSE CSE ECE",
+     "out": "Sample covers: 2 of 5 branches\nLeft out: Civil IT Mech"
+    },
+    {
+     "in": "CSE ECE CSE ECE\nECE CSE",
+     "out": "Sample covers: 2 of 2 branches\nLeft out: nobody"
+    },
+    {
+     "in": "Mech Civil Mech\nMech",
+     "out": "Sample covers: 1 of 2 branches\nLeft out: Civil"
+    },
+    {
+     "in": "IT\nIT",
+     "out": "Sample covers: 1 of 1 branches\nLeft out: nobody"
+    },
+    {
+     "in": "AIML CSE ECE Mech Civil IT CSE ECE\nCSE ECE Mech Civil IT AIML",
+     "out": "Sample covers: 6 of 6 branches\nLeft out: nobody"
+    },
+    {
+     "in": "ECE CSE Civil Mech ECE\nMech ECE ECE",
+     "out": "Sample covers: 2 of 4 branches\nLeft out: CSE Civil"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The population has 5 branches; the sample reached only CSE and ECE. Civil, IT and Mech are left out, in sorted order."
+    },
+    {
+     "test": 1,
+     "why": "Both branches are in the sample: nobody is left out."
+    },
+    {
+     "test": 2,
+     "why": "Civil is in the college but not in the sample, so the sample says nothing about Civil students."
+    }
+   ],
+   "hints": {
+    "idea": "Compare the set of groups in the population with the set in the sample.",
+    "approach": "set() removes repeats. Keep the sorted population branches that are not in the sample set.",
+    "outline": "branches = sorted(set(population)); missing = [b for b in branches if b not in set(sample)]; print counts and missing or nobody."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the population branches, and the sample branches as a set.",
+     "branches = sorted(set(population)).",
+     "missing = the branches not in the sample set.",
+     "Print the covers line, then the left out line (nobody when missing is empty)."
+    ],
+    "why": "Undercoverage is a quiet bias: the report looks complete, but whole groups had no voice. Checking which groups the sample missed is a first step in any survey check."
+   },
+   "solution": {
+    "python": "population = input().split()\nsample = set(input().split())\nbranches = sorted(set(population))\nmissing = [b for b in branches if b not in sample]\nprint(f\"Sample covers: {len(branches) - len(missing)} of {len(branches)} branches\")\nprint(\"Left out:\", \" \".join(missing) if missing else \"nobody\")\n"
+   },
+   "starter": {
+    "python": "population = input().split()\nsample = input().split()\nprint(f\"Sample covers: {len(set(sample))} of {len(set(population))} branches\")\n# which branches are left out?\n"
+   },
+   "mistake": {
+    "text": "Counting the branches of the sample as a of b without checking they are in the population.",
+    "why": "a must be how many population branches were reached. Use the population's branches as the list and check each one against the sample."
+   }
+  },
+  {
+   "id": "st-5-2-q4",
+   "display": "5.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Share in sample vs population",
+   "prompt": "A sample is representative when each group appears in about the same share as in the population. The input is three lines. Line 1: the group to check, like hostel. Line 2: the group of every student in the college. Line 3: the group of every student in the sample.\nPrint Population share: and the share of that group in line 2, Sample share: and its share in line 3, then Gap: and sample share - population share with its sign (f\"{g:+.2f}\"). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50.",
+   "tests": [
+    {
+     "in": "hostel\nhostel day day hostel day day day hostel day day\nhostel hostel day hostel",
+     "out": "Population share: 0.30\nSample share: 0.75\nGap: +0.45"
+    },
+    {
+     "in": "day\nday hostel day hostel\nday hostel",
+     "out": "Population share: 0.50\nSample share: 0.50\nGap: +0.00"
+    },
+    {
+     "in": "girls\nboys girls boys boys girls\nboys boys boys",
+     "out": "Population share: 0.40\nSample share: 0.00\nGap: -0.40"
+    },
+    {
+     "in": "hostel\nhostel\nhostel",
+     "out": "Population share: 1.00\nSample share: 1.00\nGap: +0.00"
+    },
+    {
+     "in": "day\nday day day hostel day day hostel day\nhostel hostel day",
+     "out": "Population share: 0.75\nSample share: 0.33\nGap: -0.42"
+    },
+    {
+     "in": "boys\nboys girls girls girls\ngirls boys boys boys boys",
+     "out": "Population share: 0.25\nSample share: 0.80\nGap: +0.55"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3 of 10 students live in the hostel (0.30), but 3 of 4 in the sample (0.75): hostel students are over-represented by +0.45."
+    },
+    {
+     "test": 1,
+     "why": "Half the college and half the sample are day scholars: gap +0.00."
+    },
+    {
+     "test": 2,
+     "why": "No girls in the sample at all: their share is 0.00 against 0.40, a gap of -0.40."
+    }
+   ],
+   "hints": {
+    "idea": "Share = count of the group / size. Do it for the population and for the sample, then compare.",
+    "approach": "list.count(group) counts the group in each list.",
+    "outline": "p = population.count(group) / len(population); s = sample.count(group) / len(sample); print p, s and s - p with :+.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the group, the population and the sample.",
+     "p = population.count(group) / len(population).",
+     "s = sample.count(group) / len(sample).",
+     "Print both shares with :.2f and the gap with :+.2f."
+    ],
+    "why": "When a group's share in the sample is far from its share in the population, every result the group affects is pulled. This is the quickest bias check an analyst runs."
+   },
+   "solution": {
+    "python": "group = input().strip()\npopulation = input().split()\nsample = input().split()\np = population.count(group) / len(population)\ns = sample.count(group) / len(sample)\nprint(f\"Population share: {p:.2f}\")\nprint(f\"Sample share: {s:.2f}\")\nprint(f\"Gap: {s - p:+.2f}\")\n"
+   },
+   "starter": {
+    "python": "group = input().strip()\npopulation = input().split()\nsample = input().split()\np = population.count(group) / len(population)\nprint(f\"Population share: {p:.2f}\")\nprint(f\"Sample share: {p:.2f}\")\nprint(f\"Gap: {0:+.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing both counts by the population size.",
+    "why": "The sample share is out of the sample: divide the sample count by len(sample)."
+   }
+  },
+  {
+   "id": "st-5-2-q5",
+   "display": "5.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Representation table",
+   "prompt": "Check every branch at once. The input is two lines. Line 1: the branch of every student in the college. Line 2: the branch of every student in the sample.\nFor each branch in the population, in the order sorted() gives (capital letters first, so CSE comes before Civil), print a line like CSE: population 40.00%, sample 60.00%, gap +20.00 (shares as percents, the gap as sample - population in percent points with its sign, all with exactly 2 decimals). Sample branches that are not in the population are ignored. Then print Most over-represented: and the branch with the biggest gap, and Most under-represented: and the branch with the smallest gap. Compare the gaps rounded to 2 decimals; on a tie, take the first in that order.",
+   "tests": [
+    {
+     "in": "CSE ECE CSE Mech CSE ECE Civil Mech CSE ECE\nCSE CSE CSE ECE CSE",
+     "out": "CSE: population 40.00%, sample 80.00%, gap +40.00\nCivil: population 10.00%, sample 0.00%, gap -10.00\nECE: population 30.00%, sample 20.00%, gap -10.00\nMech: population 20.00%, sample 0.00%, gap -20.00\nMost over-represented: CSE\nMost under-represented: Mech"
+    },
+    {
+     "in": "CSE ECE\nECE CSE",
+     "out": "CSE: population 50.00%, sample 50.00%, gap +0.00\nECE: population 50.00%, sample 50.00%, gap +0.00\nMost over-represented: CSE\nMost under-represented: CSE"
+    },
+    {
+     "in": "Mech Civil IT\nIT IT Civil",
+     "out": "Civil: population 33.33%, sample 33.33%, gap +0.00\nIT: population 33.33%, sample 66.67%, gap +33.33\nMech: population 33.33%, sample 0.00%, gap -33.33\nMost over-represented: IT\nMost under-represented: Mech"
+    },
+    {
+     "in": "ECE\nECE ECE",
+     "out": "ECE: population 100.00%, sample 100.00%, gap +0.00\nMost over-represented: ECE\nMost under-represented: ECE"
+    },
+    {
+     "in": "AIML CSE CSE ECE ECE ECE Mech Civil\nCSE ECE Mech Civil AIML CSE ECE ECE",
+     "out": "AIML: population 12.50%, sample 12.50%, gap +0.00\nCSE: population 25.00%, sample 25.00%, gap +0.00\nCivil: population 12.50%, sample 12.50%, gap +0.00\nECE: population 37.50%, sample 37.50%, gap +0.00\nMech: population 12.50%, sample 12.50%, gap +0.00\nMost over-represented: AIML\nMost under-represented: AIML"
+    },
+    {
+     "in": "CSE ECE Mech Civil CSE ECE\nMech Civil Civil Mech",
+     "out": "CSE: population 33.33%, sample 0.00%, gap -33.33\nCivil: population 16.67%, sample 50.00%, gap +33.33\nECE: population 33.33%, sample 0.00%, gap -33.33\nMech: population 16.67%, sample 50.00%, gap +33.33\nMost over-represented: Civil\nMost under-represented: CSE"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE is 40% of the college but 80% of the sample (+40.00). Mech has nobody in the sample: -20.00, the most under-represented. sorted() puts CSE before Civil."
+    },
+    {
+     "test": 1,
+     "why": "Each branch is half of both: every gap is +0.00, so the first in sorted order, CSE, is both the most over- and under-represented."
+    },
+    {
+     "test": 2,
+     "why": "IT is a third of the college but two thirds of the sample. Mech is missing from the sample, the most under-represented."
+    }
+   ],
+   "hints": {
+    "idea": "The same share comparison as before, done for each branch, then pick the extremes.",
+    "approach": "Loop over sorted(set(population)). Store each rounded gap in a dict, so max() and min() with key=gaps.get find the extremes, keeping the first on a tie.",
+    "outline": "for b in sorted(set(population)): p, s in percent; gaps[b] = round(s - p, 2); print; then max and min of gaps by value."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lists.",
+     "Loop over sorted(set(population)).",
+     "p = 100 x count in population / its size, s likewise for the sample.",
+     "Print the line and keep gaps[b] = round(s - p, 2).",
+     "max(gaps, key=gaps.get) and min(gaps, key=gaps.get) give the extremes; on a tie they keep the first, which is first in sorted order."
+    ],
+    "why": "A representation table is the standard check before trusting a survey: it shows at a glance which groups the sample over- or under-counts."
+   },
+   "solution": {
+    "python": "population = input().split()\nsample = input().split()\ngaps = {}\nfor b in sorted(set(population)):\n    p = 100 * population.count(b) / len(population)\n    s = 100 * sample.count(b) / len(sample)\n    gaps[b] = round(s - p, 2)\n    print(f\"{b}: population {p:.2f}%, sample {s:.2f}%, gap {s - p:+.2f}\")\nprint(\"Most over-represented:\", max(gaps, key=gaps.get))\nprint(\"Most under-represented:\", min(gaps, key=gaps.get))\n"
+   },
+   "starter": {
+    "python": "population = input().split()\nsample = input().split()\nfor b in sorted(set(population)):\n    p = 100 * population.count(b) / len(population)\n    print(f\"{b}: population {p:.2f}%\")\n# the sample share, the gap and the most over- and under-represented branch\n"
+   },
+   "mistake": {
+    "text": "Comparing raw counts in place of shares.",
+    "why": "The college has hundreds of students and the sample a few. Only shares (or percents) can be compared between them."
+   }
+  },
+  {
+   "id": "st-5-2-q6",
+   "display": "5.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Three ways to pick",
+   "prompt": "Students stand in the canteen queue, the early ones first. The input is two lines. Line 1: k, step and seed. Line 2: each student's bill, in queue order (at least k bills).\nCompare three samples of k bills. Convenience: the first k. Systematic: positions 0, step, 2 x step and so on, until k bills or the end of the queue. Random: random.seed(seed), then random.sample(bills, k). For each print a line like Convenience: mean 62.50, error +4.10 (sample mean - queue mean, with its sign). Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. Then print Closest: and the plan with the smallest abs(error) rounded to 2 decimals, the first in the order Convenience, Systematic, Random on a tie.",
+   "tests": [
+    {
+     "in": "4 3 7\n120 110 95 100 60 55 70 40 65 50 45 60",
+     "out": "Convenience: mean 106.25, error +33.75\nSystematic: mean 85.00, error +12.50\nRandom: mean 85.00, error +12.50\nClosest: Systematic"
+    },
+    {
+     "in": "2 2 1\n50 50 50 50",
+     "out": "Convenience: mean 50.00, error +0.00\nSystematic: mean 50.00, error +0.00\nRandom: mean 50.00, error +0.00\nClosest: Convenience"
+    },
+    {
+     "in": "3 2 5\n30 90 40 80 50 70",
+     "out": "Convenience: mean 53.33, error -6.67\nSystematic: mean 40.00, error -20.00\nRandom: mean 53.33, error -6.67\nClosest: Convenience"
+    },
+    {
+     "in": "1 1 3\n80 20",
+     "out": "Convenience: mean 80.00, error +30.00\nSystematic: mean 80.00, error +30.00\nRandom: mean 80.00, error +30.00\nClosest: Convenience"
+    },
+    {
+     "in": "5 4 11\n150 130 140 120 90 85 80 60 75 70 65 55 50 45 60 40 52 48 58 62",
+     "out": "Convenience: mean 126.00, error +49.25\nSystematic: mean 83.40, error +6.65\nRandom: mean 61.60, error -15.15\nClosest: Systematic"
+    },
+    {
+     "in": "3 1 9\n10 20 30 40 50 60",
+     "out": "Convenience: mean 20.00, error -15.00\nSystematic: mean 20.00, error -15.00\nRandom: mean 40.00, error +5.00\nClosest: Random"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first students in the queue spend the most, so the convenience mean is 33.75 too high. Systematic and Random both miss by 12.50; on the tie Systematic comes first."
+    },
+    {
+     "test": 1,
+     "why": "Every bill is 50: all three plans are exact, so Convenience, the first, is named on the tie."
+    },
+    {
+     "test": 2,
+     "why": "Systematic with step 2 takes positions 0, 2, 4: 30, 40, 50, which misses all the big bills at odd positions."
+    }
+   ],
+   "hints": {
+    "idea": "Each plan is just a different way to choose k items from the same list.",
+    "approach": "bills[:k] is the first k; bills[::step][:k] takes every step-th from position 0, at most k; random.sample after the seed.",
+    "outline": "queue mean; seed; plans dict in order; for each: error = mean - queue mean; print with :+.2f; keep round(abs(e), 2); Closest = min by error."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, step, seed and the bills; find the queue mean.",
+     "random.seed(seed).",
+     "Build the three samples: bills[:k], bills[::step][:k], random.sample(bills, k).",
+     "For each, print the mean and the signed error; store round(abs(error), 2).",
+     "Print the plan with the smallest stored error; min() keeps the first on a tie."
+    ],
+    "why": "When the list is ordered by something linked to the value (early students spend more), the first k are biased. A random sample breaks that link; a systematic one can fall into a pattern."
+   },
+   "solution": {
+    "python": "import random\nimport statistics\n\nk, step, seed = map(int, input().split())\nbills = [float(x) for x in input().split()]\nqueue_mean = statistics.mean(bills)\nrandom.seed(seed)\nplans = {\n    \"Convenience\": bills[:k],\n    \"Systematic\": bills[::step][:k],\n    \"Random\": random.sample(bills, k),\n}\nerrors = {}\nfor name, s in plans.items():\n    e = statistics.mean(s) - queue_mean\n    errors[name] = round(abs(e), 2)\n    print(f\"{name}: mean {statistics.mean(s):.2f}, error {e:+.2f}\")\nprint(\"Closest:\", min(errors, key=errors.get))\n"
+   },
+   "starter": {
+    "python": "import random\nimport statistics\n\nk, step, seed = map(int, input().split())\nbills = [float(x) for x in input().split()]\nqueue_mean = statistics.mean(bills)\nfor name in [\"Convenience\", \"Systematic\", \"Random\"]:\n    s = bills[:k]\n    e = statistics.mean(s) - queue_mean\n    print(f\"{name}: mean {statistics.mean(s):.2f}, error {e:+.2f}\")\nprint(\"Closest: Convenience\")\n"
+   },
+   "mistake": {
+    "text": "Writing bills[:k:step] for the systematic sample.",
+    "why": "That stops at position k, so it gives fewer than k bills. Take every step-th first (bills[::step]), then the first k of those."
+   }
+  },
+  {
+   "id": "st-5-2-q7",
+   "display": "5.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Non-response: how wrong could it be?",
+   "prompt": "Kiran asked a random sample of students to rate the library from 1 to 10, but some never answered. The input is one line: one entry per student asked, a rating or - for no answer.\nPrint Asked: n, Replied: r, then Response rate: and 100 x r / n with exactly 2 decimals and a %. Then Mean of replies: and their mean, or none if r is 0. Then True mean between lo and hi: the mean of all n if every non-replier had said 1 (lo) or 10 (hi). Print every mean, lo and hi with exactly 2 decimals. Last, if the response rate is below 60, print Warning: low response.",
+   "tests": [
+    {
+     "in": "8 - 7 - - 9 6 -",
+     "out": "Asked: 8\nReplied: 4\nResponse rate: 50.00%\nMean of replies: 7.50\nTrue mean between 4.25 and 8.75\nWarning: low response"
+    },
+    {
+     "in": "7 8 9 6 7",
+     "out": "Asked: 5\nReplied: 5\nResponse rate: 100.00%\nMean of replies: 7.40\nTrue mean between 7.40 and 7.40"
+    },
+    {
+     "in": "- - -",
+     "out": "Asked: 3\nReplied: 0\nResponse rate: 0.00%\nMean of replies: none\nTrue mean between 1.00 and 10.00\nWarning: low response"
+    },
+    {
+     "in": "5 - 8 - 6",
+     "out": "Asked: 5\nReplied: 3\nResponse rate: 60.00%\nMean of replies: 6.33\nTrue mean between 4.20 and 7.80"
+    },
+    {
+     "in": "10 - 9 - 8 - 9 7 - - 10 -",
+     "out": "Asked: 12\nReplied: 6\nResponse rate: 50.00%\nMean of replies: 8.83\nTrue mean between 4.92 and 9.42\nWarning: low response"
+    },
+    {
+     "in": "3 4 - 2 5 4 - 3 4 2",
+     "out": "Asked: 10\nReplied: 8\nResponse rate: 80.00%\nMean of replies: 3.38\nTrue mean between 2.90 and 4.70"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 of 8 replied (50.00%). Their mean is 7.50, but the 4 who did not reply could have said 1 each (lo 4.25) or 10 each (hi 8.75). Below 60%: warning."
+    },
+    {
+     "test": 1,
+     "why": "Everyone replied: the true mean is known exactly, so lo and hi are both 7.40."
+    },
+    {
+     "test": 2,
+     "why": "Nobody replied: the true mean could be anything from 1.00 to 10.00."
+    }
+   ],
+   "hints": {
+    "idea": "Non-repliers are unknown. Filling them with the lowest and highest possible rating shows the worst cases.",
+    "approach": "Keep the replies as ints; missing = n - r. lo adds 1 per missing answer, hi adds 10, both divided by n.",
+    "outline": "replies = [int(a) for a in answers if a != \"-\"]; rate; mean or none; lo = (sum + missing) / n; hi = (sum + 10 x missing) / n; warning if rate < 60."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line; n is the number asked.",
+     "replies = the entries that are not -, as ints; r = len(replies).",
+     "Print Asked, Replied and the rate 100 x r / n with :.2f and %.",
+     "Print the mean of replies, or none when r is 0.",
+     "lo and hi fill every missing answer with 1 or 10; print them, then the warning if the rate is below 60."
+    ],
+    "why": "A low response rate does not just shrink the sample: the people who stay silent may be different. The lo-hi range shows honestly how much they could change the answer."
+   },
+   "solution": {
+    "python": "answers = input().split()\nn = len(answers)\nreplies = [int(a) for a in answers if a != \"-\"]\nr = len(replies)\nmissing = n - r\nrate = 100 * r / n\nprint(\"Asked:\", n)\nprint(\"Replied:\", r)\nprint(f\"Response rate: {rate:.2f}%\")\nprint(f\"Mean of replies: {sum(replies) / r:.2f}\" if r else \"Mean of replies: none\")\nlo = (sum(replies) + 1 * missing) / n\nhi = (sum(replies) + 10 * missing) / n\nprint(f\"True mean between {lo:.2f} and {hi:.2f}\")\nif rate < 60:\n    print(\"Warning: low response\")\n"
+   },
+   "starter": {
+    "python": "answers = input().split()\nn = len(answers)\nreplies = [int(a) for a in answers if a != \"-\"]\nr = len(replies)\nprint(\"Asked:\", n)\nprint(\"Replied:\", r)\nprint(f\"Response rate: {100 * r / n:.2f}%\")\nprint(f\"Mean of replies: {sum(replies) / r:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reporting only the mean of the replies, with no word about who did not reply.",
+    "why": "With 50% replying, the true mean could be far from the replies' mean. Always report the response rate next to the result."
+   }
+  },
+  {
+   "id": "st-5-2-q8",
+   "display": "5.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Reweight the sample",
+   "prompt": "If you know each group's share of the population, you can correct a sample that has too many of one group: a weighted mean (1.1) with the population shares as weights. The input: line 1 is g, then g lines of group and population share (the shares add up to 1), like hostel 0.4. Then a line m, then m lines of group and rating, like hostel 3.\nPrint Raw mean: and the plain mean of the m ratings. Then, for each group in the order given, a line like hostel: share 0.40, sample mean 3.50. Then Adjusted mean: and the sum of share x sample mean over the groups. Print every number with exactly 2 decimals (f\"{x:.2f}\"), like 72.50. If a group has no ratings, print its line as hostel: share 0.40, no ratings and end with Adjusted mean: cannot adjust.",
+   "tests": [
+    {
+     "in": "2\nhostel 0.4\nday 0.6\n6\nhostel 2\nhostel 3\nhostel 2\nhostel 1\nday 4\nday 5",
+     "out": "Raw mean: 2.83\nhostel: share 0.40, sample mean 2.00\nday: share 0.60, sample mean 4.50\nAdjusted mean: 3.50"
+    },
+    {
+     "in": "2\nhostel 0.5\nday 0.5\n4\nhostel 3\nday 4\nhostel 3\nday 4",
+     "out": "Raw mean: 3.50\nhostel: share 0.50, sample mean 3.00\nday: share 0.50, sample mean 4.00\nAdjusted mean: 3.50"
+    },
+    {
+     "in": "2\nhostel 0.3\nday 0.7\n3\nhostel 2\nhostel 4\nhostel 3",
+     "out": "Raw mean: 3.00\nhostel: share 0.30, sample mean 3.00\nday: share 0.70, no ratings\nAdjusted mean: cannot adjust"
+    },
+    {
+     "in": "1\nall 1\n2\nall 3\nall 5",
+     "out": "Raw mean: 4.00\nall: share 1.00, sample mean 4.00\nAdjusted mean: 4.00"
+    },
+    {
+     "in": "3\nCSE 0.5\nECE 0.3\nMech 0.2\n7\nCSE 4\nMech 2\nMech 1\nMech 2\nECE 3\nMech 3\nCSE 5",
+     "out": "Raw mean: 2.86\nCSE: share 0.50, sample mean 4.50\nECE: share 0.30, sample mean 3.00\nMech: share 0.20, sample mean 2.00\nAdjusted mean: 3.55"
+    },
+    {
+     "in": "3\nfirst 0.25\nsecond 0.25\nthird 0.5\n5\nthird 4\nfirst 2\nsecond 3\nthird 5\nthird 3",
+     "out": "Raw mean: 3.40\nfirst: share 0.25, sample mean 2.00\nsecond: share 0.25, sample mean 3.00\nthird: share 0.50, sample mean 4.00\nAdjusted mean: 3.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hostel students are 4 of 6 in the sample but only 40% of the college. Raw mean 2.83; reweighted: 0.4 x 2.00 + 0.6 x 4.50 = 3.50."
+    },
+    {
+     "test": 1,
+     "why": "The sample's groups already match the 50-50 shares: raw and adjusted are both 3.50."
+    },
+    {
+     "test": 2,
+     "why": "No day scholars in the sample: there is nothing to give their 70% weight to, so the sample cannot be adjusted."
+    }
+   ],
+   "hints": {
+    "idea": "Adjusted mean = sum(population share x that group's sample mean): each group counts as much as it does in the population.",
+    "approach": "A dict of shares in input order and a dict of rating lists per group. Then one pass over the shares.",
+    "outline": "read shares; read ratings into by_group and all_ratings; raw mean; for each group: no ratings or share x mean; print adjusted or cannot adjust."
+   },
+   "tutorial": {
+    "steps": [
+     "Read g lines into shares (a dict keeps the input order).",
+     "Read m lines; add each rating to its group's list and to all_ratings.",
+     "Print the raw mean.",
+     "For each group, print its line and add share x group mean; mark a group with no ratings.",
+     "Print the adjusted mean, or cannot adjust."
+    ],
+    "why": "Pollsters and survey teams weight their samples this way. It fixes groups being over- or under-counted, but only if every group has someone in the sample."
+   },
+   "solution": {
+    "python": "g = int(input())\nshares = {}\nfor _ in range(g):\n    name, share = input().split()\n    shares[name] = float(share)\nm = int(input())\nby_group = {name: [] for name in shares}\nall_ratings = []\nfor _ in range(m):\n    name, rating = input().split()\n    by_group[name].append(float(rating))\n    all_ratings.append(float(rating))\nprint(f\"Raw mean: {sum(all_ratings) / m:.2f}\")\nadjusted = 0\nok = True\nfor name, share in shares.items():\n    r = by_group[name]\n    if not r:\n        print(f\"{name}: share {share:.2f}, no ratings\")\n        ok = False\n        continue\n    mean = sum(r) / len(r)\n    print(f\"{name}: share {share:.2f}, sample mean {mean:.2f}\")\n    adjusted += share * mean\nprint(f\"Adjusted mean: {adjusted:.2f}\" if ok else \"Adjusted mean: cannot adjust\")\n"
+   },
+   "starter": {
+    "python": "g = int(input())\nshares = {}\nfor _ in range(g):\n    name, share = input().split()\n    shares[name] = float(share)\nm = int(input())\nall_ratings = []\nfor _ in range(m):\n    name, rating = input().split()\n    all_ratings.append(float(rating))\nraw = sum(all_ratings) / m\nprint(f\"Raw mean: {raw:.2f}\")\nprint(f\"Adjusted mean: {raw:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Weighting each rating by its group's share and dividing by m.",
+    "why": "That still lets the over-sampled group count more. Average within each group first, then weight the group means by the shares."
+   }
+  },
+  {
+   "id": "st-5-2-q9",
+   "display": "5.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Is this sample lopsided?",
+   "prompt": "In a fair random sample, each value is above or not above the population median about half the time, like a coin flip. So the number above follows a binomial distribution (4.3) with p = 0.5. The input: line 1 is the population (marks). Line 2 is m, then m lines of a sample's name and its marks.\nFor each sample: a = how many marks are strictly above the population median, n = its size. If 2a >= n it leans high and chance = P(X >= a), else it leans low and chance = P(X <= a), with X binomial(n, 0.5) (math.comb). Print a line like Asha: above median 7 of 8, leans high, chance 0.0352, looks biased with the chance to exactly 4 decimals; looks biased if the chance is below 0.05, else could be fair.",
+   "tests": [
+    {
+     "in": "40 45 50 55 60 65 70 75 80 85\n2\nAsha 70 75 80 85 90 82 66 45\nRavi 50 80 60 75 45 70",
+     "out": "Asha: above median 7 of 8, leans high, chance 0.0352, looks biased\nRavi: above median 3 of 6, leans high, chance 0.6562, could be fair"
+    },
+    {
+     "in": "10 20 30 40\n1\nPriya 35 15",
+     "out": "Priya: above median 1 of 2, leans high, chance 0.7500, could be fair"
+    },
+    {
+     "in": "30 40 50 60 70 80\n1\nKiran 31 32 33 34 35 36",
+     "out": "Kiran: above median 0 of 6, leans low, chance 0.0156, looks biased"
+    },
+    {
+     "in": "50 60\n1\nSita 70",
+     "out": "Sita: above median 1 of 1, leans high, chance 0.5000, could be fair"
+    },
+    {
+     "in": "35 42 48 51 57 60 63 69 74 80 86 91\n3\nVamsi 92 88 70 75 81 66 79\nRekha 40 70 52 65 58 61 90 44 37 83\nArjun 36 41 39 50 47",
+     "out": "Vamsi: above median 7 of 7, leans high, chance 0.0078, looks biased\nRekha: above median 4 of 10, leans low, chance 0.3770, could be fair\nArjun: above median 0 of 5, leans low, chance 0.0312, looks biased"
+    },
+    {
+     "in": "1 2 3 4 5 6 7 8 9\n1\nUma 5 5 5 6 4",
+     "out": "Uma: above median 1 of 5, leans low, chance 0.1875, could be fair"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The median is 62.5. Asha has 7 of 8 above it: a fair sample does that or more with chance 9/256 = 0.0352, so it looks biased. Ravi's 3 of 6 is what a fair sample gives."
+    },
+    {
+     "test": 1,
+     "why": "One mark above and one below the median of 25: exactly half, chance 0.7500, could be fair."
+    },
+    {
+     "test": 2,
+     "why": "All 6 marks are below the median 55: leans low, and 0 of 6 has chance 1/64 = 0.0156: looks biased."
+    }
+   ],
+   "hints": {
+    "idea": "Count the sample values above the population median, then ask how often a fair coin-flip sample would be at least that lopsided.",
+    "approach": "Make the list of binomial probabilities P(X = j) for j = 0 to n once; sum the tail from a up (high) or from 0 to a (low).",
+    "outline": "med = median(pop); for each line: name, *vals; a = count above; prob = [comb(n, j) x 0.5^n]; high: sum(prob[a:]); low: sum(prob[:a + 1]); verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the population and its median.",
+     "For each sample line: name, *vals = line.split(), then floats.",
+     "a = how many values are strictly above the median; n = len(vals).",
+     "prob = [math.comb(n, j) * 0.5 ** n for j in range(n + 1)].",
+     "If 2a >= n: chance = sum(prob[a:]); else chance = sum(prob[:a + 1]).",
+     "Print the line with :.4f and the verdict."
+    ],
+    "why": "You rarely know the full truth about a population, but you often know its median (from records or a census). A sample that is far too lopsided is a warning sign of how it was collected."
+   },
+   "solution": {
+    "python": "import math\nimport statistics\n\npop = [float(x) for x in input().split()]\nmed = statistics.median(pop)\nm = int(input())\nfor _ in range(m):\n    name, *vals = input().split()\n    vals = [float(v) for v in vals]\n    n = len(vals)\n    a = sum(1 for v in vals if v > med)\n    prob = [math.comb(n, j) * 0.5 ** n for j in range(n + 1)]\n    if 2 * a >= n:\n        lean, chance = \"high\", sum(prob[a:])\n    else:\n        lean, chance = \"low\", sum(prob[:a + 1])\n    verdict = \"looks biased\" if chance < 0.05 else \"could be fair\"\n    print(f\"{name}: above median {a} of {n}, leans {lean}, chance {chance:.4f}, {verdict}\")\n"
+   },
+   "starter": {
+    "python": "import math\nimport statistics\n\npop = [float(x) for x in input().split()]\nmed = statistics.median(pop)\nm = int(input())\nfor _ in range(m):\n    name, *vals = input().split()\n    vals = [float(v) for v in vals]\n    n = len(vals)\n    a = sum(1 for v in vals if v > med)\n    chance = math.comb(n, a) * 0.5 ** n\n    print(f\"{name}: above median {a} of {n}, chance {chance:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using only P(X = a), the chance of exactly that count.",
+    "why": "Any one exact count is unlikely when n is big. The question is how often a fair sample is at least this lopsided, so add the whole tail."
+   }
+  },
+  {
+   "id": "st-5-2-q10",
+   "display": "5.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A stratified sample",
+   "prompt": "A stratified sample fixes group bias: pick at random inside each group, in that group's share. The input: line 1 is seed and k. Line 2 is N, then N lines of name, branch and mark, like Asha CSE 78.\nGo through the branches in the order sorted() gives (capital letters first, so CSE comes before Civil). A branch with c students gets c x k // N picks (whole-number division). Call random.seed(seed) once, then for each branch random.sample(its students in input order, picks), and print a line like CSE: 2 of 5 picked: Asha Ravi (the picked names in the order random.sample gives; for 0 picks the line ends after picked:). Then print Sample size: and the total picked, Sample mean: and the mean mark of everyone picked (or none if nobody), and Population mean: with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "3 4\n8\nAsha CSE 78\nRavi ECE 62\nPriya CSE 85\nKiran Mech 55\nDivya CSE 90\nSuresh ECE 58\nAnil CSE 72\nMeena Mech 60",
+     "out": "CSE: 2 of 4 picked: Priya Divya\nECE: 1 of 2 picked: Ravi\nMech: 1 of 2 picked: Meena\nSample size: 4\nSample mean: 74.25\nPopulation mean: 70.00"
+    },
+    {
+     "in": "1 2\n4\nA CSE 50\nB CSE 70\nC ECE 60\nD ECE 80",
+     "out": "CSE: 1 of 2 picked: A\nECE: 1 of 2 picked: C\nSample size: 2\nSample mean: 55.00\nPopulation mean: 65.00"
+    },
+    {
+     "in": "5 2\n5\nLatha Civil 66\nGopi CSE 81\nRaju CSE 74\nHari CSE 69\nUma IT 77",
+     "out": "CSE: 1 of 3 picked: Hari\nCivil: 0 of 1 picked:\nIT: 0 of 1 picked:\nSample size: 1\nSample mean: 69.00\nPopulation mean: 73.40"
+    },
+    {
+     "in": "2 1\n3\nX CSE 40\nY ECE 50\nZ Mech 60",
+     "out": "CSE: 0 of 1 picked:\nECE: 0 of 1 picked:\nMech: 0 of 1 picked:\nSample size: 0\nSample mean: none\nPopulation mean: 50.00"
+    },
+    {
+     "in": "7 6\n12\nT1 CSE 71\nT2 CSE 64\nT3 ECE 58\nT4 CSE 88\nT5 Mech 52\nT6 ECE 66\nT7 CSE 79\nT8 Civil 61\nT9 ECE 70\nT10 CSE 83\nT11 Mech 49\nT12 CSE 75",
+     "out": "CSE: 3 of 6 picked: T4 T2 T7\nCivil: 0 of 1 picked:\nECE: 1 of 3 picked: T9\nMech: 1 of 2 picked: T5\nSample size: 5\nSample mean: 70.60\nPopulation mean: 68.00"
+    },
+    {
+     "in": "9 3\n6\nP1 IT 55\nP2 IT 65\nP3 IT 75\nP4 AIML 85\nP5 AIML 95\nP6 AIML 70",
+     "out": "AIML: 1 of 3 picked: P5\nIT: 1 of 3 picked: P3\nSample size: 2\nSample mean: 85.00\nPopulation mean: 74.17"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE has 4 of 8 students, so 4 x 4 // 8 = 2 picks; ECE and Mech get 1 each. The sample has the college's branch mix exactly."
+    },
+    {
+     "test": 1,
+     "why": "Two branches of 2 students each: one pick from each."
+    },
+    {
+     "test": 2,
+     "why": "Civil and IT have 1 student each: 1 x 2 // 5 = 0 picks. CSE gets 3 x 2 // 5 = 1. Rounding down can leave small groups out, so the sample size is 1, not 2."
+    }
+   ],
+   "hints": {
+    "idea": "Split by branch, give each branch picks in proportion to its size, and pick at random inside each branch.",
+    "approach": "Build a dict branch -> list of (name, mark) in input order. Seed once, then loop over sorted branches.",
+    "outline": "groups.setdefault(branch, []).append((name, mark)); random.seed(seed); for branch in sorted(groups): take = c * k // N; chosen = random.sample(members, take); print; sum up."
+   },
+   "tutorial": {
+    "steps": [
+     "Read seed, k and N; build groups (branch -> list of (name, mark)) and the list of all marks.",
+     "random.seed(seed) once.",
+     "For each branch in sorted order: take = len(members) * k // N.",
+     "chosen = random.sample(members, take); print the branch line with the names; add chosen to picked.",
+     "Print Sample size, the sample mean (or none) and the population mean with :.2f."
+    ],
+    "why": "A plain random sample of 4 could, by bad luck, have no ECE students at all. A stratified sample promises each group its fair share, which is why big surveys use it."
+   },
+   "solution": {
+    "python": "import random\n\nseed, k = map(int, input().split())\nN = int(input())\ngroups = {}\nmarks = []\nfor _ in range(N):\n    name, branch, mark = input().split()\n    groups.setdefault(branch, []).append((name, float(mark)))\n    marks.append(float(mark))\nrandom.seed(seed)\npicked = []\nfor branch in sorted(groups):\n    members = groups[branch]\n    take = len(members) * k // N\n    chosen = random.sample(members, take)\n    picked += chosen\n    line = f\"{branch}: {take} of {len(members)} picked: \" + \" \".join(name for name, _ in chosen)\n    print(line.rstrip())\nprint(\"Sample size:\", len(picked))\nprint(f\"Sample mean: {sum(m for _, m in picked) / len(picked):.2f}\" if picked else \"Sample mean: none\")\nprint(f\"Population mean: {sum(marks) / N:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import random\n\nseed, k = map(int, input().split())\nN = int(input())\nrows = [input().split() for _ in range(N)]\nrandom.seed(seed)\nchosen = random.sample(rows, k)\nprint(\"Sample size:\", len(chosen))\nprint(f\"Sample mean: {sum(float(r[2]) for r in chosen) / k:.2f}\")\nprint(f\"Population mean: {sum(float(r[2]) for r in rows) / N:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Calling random.seed(seed) again for every branch.",
+    "why": "The task seeds once. Seeding per branch gives other picks than the expected ones, and in real work it makes branches of the same size pick the same positions."
+   }
+  },
+  {
+   "id": "st-5-2-q11",
+   "display": "Assignment 5.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel food survey audit",
+   "prompt": "The hostel put out an online food survey. Later the warden asked every student in person, so you know everyone's rating and who filled in the form. Audit the online survey: it joins 5.2 with the mean (1.1), conditional probability (3.2) and the population and sample (5.1). The first line is n. Each of the next n lines is a name, type (hostel or day), rating 1 to 5 and Y or N for the form, like Asha hostel 2 Y.\nPrint:\nResponse rate: 100 x replies / n with 2 decimals and %\nP(replied | hostel): and P(replied | day): with 2 decimals, or none for a type with no students\nAll mean:, Replied mean: and Bias: (replied - all, with its sign, f\"{b:+.2f}\"); if nobody replied, print Replied mean: none and Bias: cannot tell\nAdjusted mean: the replied mean of each type weighted by that type's share of all n students; cannot adjust if a type has students but no replies\nVerdict: biased if abs(bias) > 0.25, else Verdict: fair; Verdict: unknown if nobody replied.\nAll numbers with exactly 2 decimals.",
+   "tests": [
+    {
+     "in": "8\nAsha hostel 2 Y\nRavi hostel 1 Y\nPriya day 4 N\nKiran hostel 2 Y\nDivya day 5 N\nSuresh day 4 Y\nAnil hostel 3 N\nMeena day 4 N",
+     "out": "Response rate: 50.00%\nP(replied | hostel): 0.75\nP(replied | day): 0.25\nAll mean: 3.12\nReplied mean: 2.25\nBias: -0.88\nAdjusted mean: 2.83\nVerdict: biased"
+    },
+    {
+     "in": "4\nSita hostel 3 Y\nVamsi day 4 Y\nRekha hostel 3 Y\nArjun day 4 Y",
+     "out": "Response rate: 100.00%\nP(replied | hostel): 1.00\nP(replied | day): 1.00\nAll mean: 3.50\nReplied mean: 3.50\nBias: +0.00\nAdjusted mean: 3.50\nVerdict: fair"
+    },
+    {
+     "in": "5\nLatha hostel 2 N\nGopi day 4 N\nRaju hostel 3 N\nHari day 5 N\nUma hostel 1 N",
+     "out": "Response rate: 0.00%\nP(replied | hostel): 0.00\nP(replied | day): 0.00\nAll mean: 3.00\nReplied mean: none\nBias: cannot tell\nAdjusted mean: cannot adjust\nVerdict: unknown"
+    },
+    {
+     "in": "3\nNaveen hostel 4 Y\nTeja hostel 2 N\nBala hostel 3 Y",
+     "out": "Response rate: 66.67%\nP(replied | hostel): 0.67\nP(replied | day): none\nAll mean: 3.00\nReplied mean: 3.50\nBias: +0.50\nAdjusted mean: 3.50\nVerdict: biased"
+    },
+    {
+     "in": "6\nJaya hostel 1 Y\nMohan day 4 N\nRani hostel 2 Y\nPavan day 5 N\nKavya hostel 2 N\nSirisha day 3 N",
+     "out": "Response rate: 33.33%\nP(replied | hostel): 0.67\nP(replied | day): 0.00\nAll mean: 2.83\nReplied mean: 1.50\nBias: -1.33\nAdjusted mean: cannot adjust\nVerdict: biased"
+    },
+    {
+     "in": "10\nA1 hostel 3 Y\nA2 day 3 N\nA3 hostel 4 N\nA4 day 4 Y\nA5 hostel 3 Y\nA6 day 2 Y\nA7 hostel 4 Y\nA8 day 3 N\nA9 hostel 3 N\nA10 day 4 Y",
+     "out": "Response rate: 60.00%\nP(replied | hostel): 0.60\nP(replied | day): 0.60\nAll mean: 3.30\nReplied mean: 3.33\nBias: +0.03\nAdjusted mean: 3.33\nVerdict: fair"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Unhappy hostel students filled in the form (3 of 4 replied, against 1 of 4 day scholars). Replied mean 2.25 against 3.12 for all: biased. Weighting each type 50-50 gives 2.83, closer to the truth."
+    },
+    {
+     "test": 1,
+     "why": "Everyone replied: replied and all means are 3.50, bias +0.00, and the verdict is fair."
+    },
+    {
+     "test": 2,
+     "why": "Nobody filled in the form: there is no replied mean, nothing to adjust, and the verdict is unknown."
+    }
+   ],
+   "hints": {
+    "idea": "Keep every row; the replies are a sample of it. Conditional probability (3.2) shows which type replies more; reweighting by type corrects it.",
+    "approach": "Store (type, rating, replied) for each row. For each type, filter the rows: the share who replied, and the replied ratings' mean.",
+    "outline": "rows; replied; rate; P(replied | type) for hostel then day; all mean; replied mean and bias, or the no-reply lines; adjusted = sum(type share x type replied mean); verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n rows as (type, rating, replied).",
+     "Print the response rate.",
+     "For hostel then day: the share of that type who replied, or none.",
+     "Print the all mean; if nobody replied, print the four no-reply lines.",
+     "Else print the replied mean and the bias with :+.2f.",
+     "Adjusted mean: for each type with students, add (its count / n) x its replied mean; cannot adjust if it has no replies. Then the verdict."
+    ],
+    "why": "This is a real audit: who answered (rate and P(replied | type)), how far the answers lean (bias), and whether reweighting can rescue the survey."
+   },
+   "solution": {
+    "python": "n = int(input())\nrows = []\nfor _ in range(n):\n    name, kind, rating, form = input().split()\n    rows.append((kind, float(rating), form == \"Y\"))\nreplied = [r for r in rows if r[2]]\nprint(f\"Response rate: {100 * len(replied) / n:.2f}%\")\nfor kind in [\"hostel\", \"day\"]:\n    members = [r for r in rows if r[0] == kind]\n    if members:\n        p = sum(1 for r in members if r[2]) / len(members)\n        print(f\"P(replied | {kind}): {p:.2f}\")\n    else:\n        print(f\"P(replied | {kind}): none\")\nall_mean = sum(r[1] for r in rows) / n\nprint(f\"All mean: {all_mean:.2f}\")\nif not replied:\n    print(\"Replied mean: none\")\n    print(\"Bias: cannot tell\")\n    print(\"Adjusted mean: cannot adjust\")\n    print(\"Verdict: unknown\")\nelse:\n    rm = sum(r[1] for r in replied) / len(replied)\n    bias = rm - all_mean\n    print(f\"Replied mean: {rm:.2f}\")\n    print(f\"Bias: {bias:+.2f}\")\n    adjusted = 0\n    ok = True\n    for kind in [\"hostel\", \"day\"]:\n        members = [r for r in rows if r[0] == kind]\n        answers = [r[1] for r in members if r[2]]\n        if members and not answers:\n            ok = False\n        elif members:\n            adjusted += len(members) / n * (sum(answers) / len(answers))\n    print(f\"Adjusted mean: {adjusted:.2f}\" if ok else \"Adjusted mean: cannot adjust\")\n    print(\"Verdict:\", \"biased\" if abs(bias) > 0.25 else \"fair\")\n"
+   },
+   "starter": {
+    "python": "n = int(input())\nrows = []\nfor _ in range(n):\n    name, kind, rating, form = input().split()\n    rows.append((kind, float(rating), form == \"Y\"))\nreplied = [r for r in rows if r[2]]\nprint(f\"Response rate: {100 * len(replied) / n:.2f}%\")\n# the two conditional probabilities, the means, the bias, the adjusted mean and the verdict\n"
+   },
+   "mistake": {
+    "text": "Computing P(hostel | replied) in place of P(replied | hostel).",
+    "why": "The question is how likely a hostel student was to reply: out of the hostel students, the share who replied. The other order answers a different question."
+   }
+  }
+ ]
+}

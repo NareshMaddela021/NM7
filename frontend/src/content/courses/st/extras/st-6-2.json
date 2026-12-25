@@ -1,0 +1,94 @@
+{
+ "lesson": "st-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "p-value: if H0 were true, the chance of a result at least this far from it.",
+   "Two-sided p = 2 x (1 - NormalDist().cdf(abs(z))). greater: 1 - cdf(z). less: cdf(z).",
+   "Significant at 5% means p < 0.05 (strictly). Decide with the unrounded p.",
+   "p is not the chance that H0 is true, and a small p does not mean a big difference.",
+   "Many tests at 0.05 give about 1 in 20 significant results by chance alone."
+  ],
+  "syntax": [
+   {
+    "code": "from statistics import NormalDist\nprint(round(NormalDist().cdf(1.0), 4))      # 0.8413 (area left of 1)\nprint(round(1 - NormalDist().cdf(1.0), 4))  # 0.1587 (right tail)",
+    "note": "cdf(x) is the area to the left of x; the p-value is a tail, so it is 1 - cdf or cdf on the far side."
+   },
+   {
+    "code": "from statistics import NormalDist\nz = -2.9\np = 2 * (1 - NormalDist().cdf(abs(z)))\nprint(round(p, 4))  # 0.0037",
+    "note": "Two-sided: abs(z), one tail, then double."
+   },
+   {
+    "code": "p = 0.0485\nprint(p < 0.05)            # True\nprint(round(p, 2) < 0.05)  # False: rounding hid it",
+    "note": "Compare first, round only when printing."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using NormalDist().cdf(z) itself as the p-value.",
+    "fix": "The p-value is a tail: 1 - cdf(z) on the right, doubled with abs(z) for two-sided."
+   },
+   {
+    "mistake": "Saying p = 0.03 means a 97% chance that H1 is true.",
+    "fix": "Say: if H0 were true, data this far would happen about 3% of the time."
+   },
+   {
+    "mistake": "Calling a tiny difference important because p is small.",
+    "fix": "Report the size of the difference too, and judge it in real units."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A two-sided test gives z = 2.0. What is p (to 4 decimals)?",
+   "options": [
+    "0.9772",
+    "0.0228",
+    "0.0455",
+    "0.0500"
+   ],
+   "answer": 2,
+   "explain": "One tail beyond 2 is 0.0228; two-sided doubles it: 0.0455."
+  },
+  {
+   "q": "p = 0.03. Which sentence is right?",
+   "options": [
+    "If H0 were true, data this far from it would happen about 3% of the time",
+    "There is a 97% chance that H1 is true",
+    "There is a 3% chance that H0 is true"
+   ],
+   "answer": 0,
+   "explain": "p is worked out assuming H0 is true. It is a chance about the data, not about the hypotheses."
+  },
+  {
+   "q": "With 50000 students, a 0.2 mark gap gives p = 0.0001. What should you report?",
+   "options": [
+    "A big improvement",
+    "The gap is real but only 0.2 marks: too small to matter",
+    "Nothing: p is too small to trust",
+    "That H0 is true"
+   ],
+   "answer": 1,
+   "explain": "Huge samples make tiny gaps significant. Significant is not the same as important."
+  },
+  {
+   "q": "You test 40 snacks at the 0.05 level and 2 are significant. What is a fair reading?",
+   "options": [
+    "Two snacks really are different",
+    "About 2 are expected by chance alone, so this may be luck",
+    "The test is broken"
+   ],
+   "answer": 1,
+   "explain": "40 x 0.05 = 2 false alarms expected if every H0 were true."
+  },
+  {
+   "q": "H1 is less and z = -1.8. Which is the p-value?",
+   "options": [
+    "1 - NormalDist().cdf(-1.8)",
+    "2 * (1 - NormalDist().cdf(1.8))",
+    "NormalDist().cdf(-1.8)"
+   ],
+   "answer": 2,
+   "explain": "For less, small values are the surprising ones: the left tail, cdf(z) = 0.0359."
+  }
+ ]
+}

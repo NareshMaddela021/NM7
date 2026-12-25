@@ -1,0 +1,99 @@
+{
+ "lesson": "st-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Normal = symmetric bell curve. Mean = the centre, sd = the width.",
+   "Within 1 sd: about 68%. Within 2 sd: about 95%. Within 3 sd: about 99.7%.",
+   "Below x: cdf(x). Above x: 1 - cdf(x). Between a and b: cdf(b) - cdf(a).",
+   "NormalDist(mu, sigma) takes the sd. If you know the variance, take its square root first.",
+   "Before using the curve on data, check the shape: a histogram, or count within 1 and 2 sd."
+  ],
+  "syntax": [
+   {
+    "code": "from statistics import NormalDist\nsleep = NormalDist(7, 1)  # hours of sleep\nprint(sleep.cdf(6))      # 0.1587 (about 16% sleep less than 6 hours)",
+    "note": "cdf(x) gives a fraction from 0 to 1. Multiply by 100 for a percent."
+   },
+   {
+    "code": "from statistics import NormalDist\nsleep = NormalDist(7, 1)\nprint(1 - sleep.cdf(9))              # above 9: about 0.0228\nprint(sleep.cdf(8) - sleep.cdf(6))  # between 6 and 8: about 0.6827",
+    "note": "Above is the complement of below; between is a difference of two cdf values."
+   },
+   {
+    "code": "from statistics import NormalDist\nd = NormalDist.from_samples([5, 7, 6, 8, 9])\nprint(d.mean, round(d.stdev, 3))  # 7 1.581",
+    "note": "from_samples() fits a curve to data with the mean and the sample sd (n - 1)."
+   },
+   {
+    "code": "mu, sigma = 7, 1\nfor k in (1, 2, 3):\n    print(k, mu - k * sigma, mu + k * sigma)  # 6 8, 5 9, 4 10",
+    "note": "The 68-95-99.7 ranges are mean - k x sd to mean + k x sd."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using cdf(x) for the share above x.",
+    "fix": "Above x is 1 - cdf(x)."
+   },
+   {
+    "mistake": "Passing the variance to NormalDist, like NormalDist(70, 64).",
+    "fix": "Pass the sd: NormalDist(70, 8)."
+   },
+   {
+    "mistake": "Treating any data as normal, even data with two groups or big outliers.",
+    "fix": "Draw a histogram or count within 1 and 2 sd before trusting the curve."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Marks are normal with mean 60 and sd 5. About what percent of students score between 50 and 70?",
+   "options": [
+    "68%",
+    "95%",
+    "99.7%",
+    "50%"
+   ],
+   "answer": 1,
+   "explain": "50 and 70 are 2 sd below and above 60. The 68-95-99.7 rule says about 95% lie within 2 sd."
+  },
+  {
+   "q": "NormalDist(40, 5).cdf(45) is about 0.84. What share of bus trips take more than 45 minutes?",
+   "options": [
+    "About 84%",
+    "About 34%",
+    "About 16%"
+   ],
+   "answer": 2,
+   "explain": "cdf gives the share below. Above is 1 - 0.84 = 0.16, about 16%."
+  },
+  {
+   "q": "Which data is least likely to be normal?",
+   "options": [
+    "Heights of 1000 students",
+    "Marks in a big exam",
+    "Monthly salaries with a few very high ones",
+    "Weights of 500 samosas from one machine"
+   ],
+   "answer": 2,
+   "explain": "A few very high salaries make a long tail on one side: skewed, not symmetric like a bell."
+  },
+  {
+   "q": "The variance of some heights is 49. How do you write the normal curve with mean 165?",
+   "options": [
+    "NormalDist(165, 7)",
+    "NormalDist(165, 49)",
+    "NormalDist(49, 165)"
+   ],
+   "answer": 0,
+   "explain": "NormalDist wants the sd, the square root of the variance: 7."
+  },
+  {
+   "q": "For a normal curve, NormalDist(mu, sigma).cdf(mu) is always what?",
+   "options": [
+    "0",
+    "0.68",
+    "1",
+    "0.5"
+   ],
+   "answer": 3,
+   "explain": "The curve is symmetric around the mean, so exactly half of it is below the mean."
+  }
+ ]
+}
