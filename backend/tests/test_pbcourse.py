@@ -70,7 +70,14 @@ def test_the_catalog_follows_the_course_order():
     assert [c["lang"] for c in order["chapters"]] == ["prompt"] * 6
     assert order["exam"] == {"passPercent": 85, "tries": 3, "waitHours": 24}
     assert course_module("pb") is P and P.RUN_LANGS == ("prompt",)
-    assert C.LESSONS["pb"] == (LESSON,)
+    # every finished lesson is live, in course order (the sample 3.3 first written; the others as their parts land)
+    written = [
+        x["id"]
+        for c in order["chapters"]
+        for x in c["lessons"]
+        if (CONTENT / "pbcourse" / "lessons" / f"{x['id']}.json").exists()
+    ]
+    assert LESSON in written and C.LESSONS["pb"] == tuple(written)
     for lesson, k in C.code_keys("pb")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
@@ -106,7 +113,7 @@ def test_every_task_is_scored_again_on_the_server():
     """The server's keys carry each task's must-haves and refTokens: the model answer scores 100, a generic answer 0,
     the starter fails, the same as the browser (lib/pbcourse/content.test.js)."""
     qs = _questions()
-    assert len(qs) == 11
+    assert len(qs) == 11 * len(C.LESSONS["pb"])
     for q in qs:
         k = P.question(q["id"])
         assert k["type"] == "prompt" and k["refTokens"] == q["refTokens"], q["id"]

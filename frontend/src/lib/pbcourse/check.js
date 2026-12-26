@@ -39,6 +39,7 @@ export const TEACHES = [
   { lesson: 'pb-2-2', what: 'a relationship', re: /\brelationships?\b/i },
   { lesson: 'pb-2-3', what: 'a star schema', re: /\bstar schema\b/i },
   { lesson: 'pb-3-1', what: 'DIVIDE', re: /\bDIVIDE\s*\(/i },
+  { lesson: 'pb-3-1', what: 'IF', re: /\bIF\s*\(/ },
   { lesson: 'pb-3-2', what: 'SUM, COUNT or AVERAGE', re: /\b(SUM|SUMX|COUNT|COUNTROWS|DISTINCTCOUNT|AVERAGE|AVERAGEX|MIN|MAX)\s*\(/i },
   { lesson: 'pb-3-3', what: 'CALCULATE', re: /\bCALCULATE\s*\(/i },
   { lesson: 'pb-3-3', what: 'ALL or REMOVEFILTERS', re: /\b(ALL|ALLEXCEPT|REMOVEFILTERS)\s*\(/i },

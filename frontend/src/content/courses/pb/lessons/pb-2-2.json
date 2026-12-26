@@ -1,0 +1,452 @@
+{
+ "id": "pb-2-2",
+ "course": "pb",
+ "chapter": 2,
+ "n": 2,
+ "title": "Relationships",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student makes one-to-many relationships on key columns, reads the 1 and * sides, knows which way filters flow and spots a missing or wrong relationship.",
+ "words": [
+  {
+   "te": "సంబంధం",
+   "en": "relationship",
+   "meaning": "A line in the Model view that joins two tables on a column with the same values, such as StoreID."
+  },
+  {
+   "te": "ఒకటి-అనేకం సంబంధం",
+   "en": "one-to-many",
+   "meaning": "Each key is once on one side (Stores) and on many rows on the other (Sales)."
+  },
+  {
+   "te": "ఒకటి వైపు, అనేకం వైపు",
+   "en": "one side, many side",
+   "meaning": "The table where the key is unique (1), and the table where it repeats (*)."
+  },
+  {
+   "te": "వడపోత దిశ",
+   "en": "filter direction",
+   "meaning": "The way a filter flows along a relationship: from the one side to the many side."
+  },
+  {
+   "te": "నమూనా వీక్షణ",
+   "en": "Model view",
+   "meaning": "The Power BI screen that shows tables as boxes and relationships as lines."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Two tables that do not know each other",
+   "views": {
+    "left": "Model view",
+    "right": "Table visual by City"
+   },
+   "text": "Here are two small tables and no line between them in the Model view. A table visual puts City from Stores next to Total Sales. Power BI cannot tell which sales belong to Hyderabad, so every row adds all the sales.",
+   "prompt": [
+    "Stores:",
+    "StoreID | City",
+    "S01 | Hyderabad",
+    "S03 | Warangal",
+    "",
+    "Sales:",
+    "SaleID | StoreID | Amount",
+    "1 | S01 | 500",
+    "2 | S01 | 300",
+    "3 | S03 | 200",
+    "4 | S03 | 100",
+    "",
+    "(no line between Stores and Sales)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "City | Total Sales",
+    "Hyderabad | 1,100",
+    "Warangal | 1,100",
+    "Total | 1,100",
+    "Every row: all 4 sales"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Stores:",
+        "StoreID | City",
+        "S01 | Hyderabad",
+        "S03 | Warangal",
+        "",
+        "Sales:",
+        "SaleID | StoreID | Amount",
+        "1 | S01 | 500",
+        "2 | S01 | 300",
+        "3 | S03 | 200",
+        "4 | S03 | 100",
+        "",
+        "(no line between Stores and Sales)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales",
+        "Hyderabad | 1,100",
+        "Warangal | 1,100",
+        "Total | 1,100",
+        "Every row: all 4 sales"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "Draw the line on StoreID",
+   "views": {
+    "left": "Model view",
+    "right": "Table visual by City"
+   },
+   "text": "In the Model view, drag StoreID from Stores onto StoreID in Sales. Now there is a relationship. The Hyderabad row follows S01 into Sales and adds only 500 and 300.",
+   "prompt": [
+    "Stores:",
+    "StoreID | City",
+    "S01 | Hyderabad",
+    "S03 | Warangal",
+    "",
+    "Sales:",
+    "SaleID | StoreID | Amount",
+    "1 | S01 | 500",
+    "2 | S01 | 300",
+    "3 | S03 | 200",
+    "4 | S03 | 100",
+    "",
+    "Relationship: Stores[StoreID] 1 ---- * Sales[StoreID]"
+   ],
+   "newLine": 12,
+   "answer": [
+    "City | Total Sales",
+    "Hyderabad | 800",
+    "Warangal | 300",
+    "Total | 1,100",
+    "Hyderabad row: S01 sales only, 500 + 300"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Stores:",
+        "StoreID | City",
+        "S01 | Hyderabad",
+        "S03 | Warangal",
+        "",
+        "Sales:",
+        "SaleID | StoreID | Amount",
+        "1 | S01 | 500",
+        "2 | S01 | 300",
+        "3 | S03 | 200",
+        "4 | S03 | 100",
+        "",
+        "Relationship: Stores[StoreID] 1 ---- * Sales[StoreID]"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales",
+        "Hyderabad | 800",
+        "Warangal | 300",
+        "Total | 1,100",
+        "Hyderabad row: S01 sales only, 500 + 300"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "guess",
+   "title": "Which side is the one?",
+   "views": {
+    "left": "Model view",
+    "right": "Counts in the real data"
+   },
+   "text": "Every relationship has a one side and a many side. In the real data, Stores has 6 rows and Sales has 720. Look at how often S01 appears in each. Guess first.",
+   "prompt": [
+    "Stores[StoreID]: S01, S02, S03, S04, S05, S06",
+    "Sales[StoreID]: S01, S01, S06, S01, S02, S05, ...",
+    "",
+    "Relationship on StoreID: which table is the 1?"
+   ],
+   "newLine": 3,
+   "guess": {
+    "question": "Which table is the one side of the StoreID relationship?",
+    "options": [
+     "Sales",
+     "Stores",
+     "Both"
+    ],
+    "answer": 1,
+    "explain": "The one side has each key once. S01 is once in Stores and on many rows of Sales, so Stores is the one side and Sales the many side: one-to-many."
+   },
+   "answer": [
+    "S01 in Stores: 1 row (the one side, 1)",
+    "S01 in Sales: 199 rows (the many side, *)",
+    "Stores 1 ---- * Sales: one-to-many"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Stores[StoreID]: S01, S02, S03, S04, S05, S06",
+        "Sales[StoreID]: S01, S01, S06, S01, S02, S05, ...",
+        "",
+        "Relationship on StoreID: which table is the 1?"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "Counts in the real data",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Stores[StoreID]: S01, S02, S03, S04, S05, S06",
+        "Sales[StoreID]: S01, S01, S06, S01, S02, S05, ...",
+        "",
+        "Relationship on StoreID: which table is the 1?"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "Counts in the real data",
+       "lines": [
+        "S01 in Stores: 1 row (the one side, 1)",
+        "S01 in Sales: 199 rows (the many side, *)",
+        "Stores 1 ---- * Sales: one-to-many"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "result",
+   "title": "Filters flow one way",
+   "views": {
+    "left": "Model view",
+    "right": "Two table visuals by Category"
+   },
+   "text": "A filter flows along a relationship from the one side to the many side. Category filters Products, then reaches Sales: each category gets its own sales. It never flows back from Sales up to Stores, so a count of Stores[StoreID] by Category shows all 6 stores in every row.",
+   "prompt": [
+    "Products 1 ---- * Sales * ---- 1 Stores",
+    "Filter: Products to Sales (yes)",
+    "Filter: Sales to Stores (no, the wrong way)"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Category | Total Sales | Count of Stores[StoreID]",
+    "Snacks | 12,755 | 6",
+    "Drinks | 12,575 | 6",
+    "Stationery | 33,290 | 6",
+    "Personal care | 31,635 | 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Products 1 ---- * Sales * ---- 1 Stores",
+        "Filter: Products to Sales (yes)",
+        "Filter: Sales to Stores (no, the wrong way)"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "Two table visuals by Category",
+       "lines": [
+        "Category | Total Sales | Count of Stores[StoreID]",
+        "Snacks | 12,755 | 6",
+        "Drinks | 12,575 | 6",
+        "Stationery | 33,290 | 6",
+        "Personal care | 31,635 | 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "mistake",
+   "title": "A line on the wrong column",
+   "views": {
+    "left": "Model view",
+    "right": "Table visual by Category"
+   },
+   "text": "Kiran dragged ProductID onto StoreID by mistake. The values never match: P01 is never S01. So no sale finds its product, and every sale lands in a (Blank) row. Edit the relationship to use Sales[ProductID].",
+   "prompt": [
+    "Wrong: Products[ProductID] 1 ---- * Sales[StoreID]",
+    "Fixed: Products[ProductID] 1 ---- * Sales[ProductID]"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Wrong:",
+    "Category | Total Sales",
+    "(Blank) | 90,255",
+    "",
+    "Fixed:",
+    "Snacks | 12,755",
+    "Drinks | 12,575",
+    "Stationery | 33,290",
+    "Personal care | 31,635"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Wrong: Products[ProductID] 1 ---- * Sales[StoreID]",
+        "Fixed: Products[ProductID] 1 ---- * Sales[ProductID]"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Category",
+       "lines": [
+        "Wrong:",
+        "Category | Total Sales",
+        "(Blank) | 90,255",
+        "",
+        "Fixed:",
+        "Snacks | 12,755",
+        "Drinks | 12,575",
+        "Stationery | 33,290",
+        "Personal care | 31,635"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Relationships",
+   "views": {
+    "left": "The pattern",
+    "right": "The rules"
+   },
+   "text": "A relationship joins a dimension table's key to the same column in the fact table. It is one-to-many: the key once on the one side, many times on the many side. Filters flow from the one side to the many side.",
+   "prompt": [
+    "Stores[StoreID] 1 ---- * Sales[StoreID]",
+    "Products[ProductID] 1 ---- * Sales[ProductID]",
+    "Dates[Date] 1 ---- * Sales[Date]"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Same values on both sides, or nothing matches.",
+    "One side: each key once (the dimension table).",
+    "Many side: the key repeats (the fact table).",
+    "Filters flow from the one side to the many side.",
+    "Same total on every row: a relationship is missing.",
+    "Everything in (Blank): the columns do not match."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "The pattern",
+       "lines": [
+        "Stores[StoreID] 1 ---- * Sales[StoreID]",
+        "Products[ProductID] 1 ---- * Sales[ProductID]",
+        "Dates[Date] 1 ---- * Sales[Date]"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "The rules",
+       "lines": [
+        "Same values on both sides, or nothing matches.",
+        "One side: each key once (the dimension table).",
+        "Many side: the key repeats (the fact table).",
+        "Filters flow from the one side to the many side.",
+        "Same total on every row: a relationship is missing.",
+        "Everything in (Blank): the columns do not match."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A relationship joins two tables on a column with the same values: Stores[StoreID] to Sales[StoreID].",
+  "One-to-many: the key is once on the one side (a dimension table) and repeats on the many side (the fact table).",
+  "Filters flow from the one side to the many side: a City row reaches Sales, not the other way.",
+  "The same total on every row means a relationship is missing.",
+  "Everything in one (Blank) row means the relationship joins columns whose values do not match."
+ ],
+ "recap": [
+  "Relationship = same column, two tables, 1 to *.",
+  "Filters flow from the 1 side to the * side.",
+  "Same number everywhere: no line. All in (Blank): wrong column."
+ ]
+}

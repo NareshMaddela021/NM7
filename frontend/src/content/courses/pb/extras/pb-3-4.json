@@ -1,0 +1,105 @@
+{
+ "lesson": "pb-3-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Time intelligence needs a date table: one row per day, marked as the date table, joined to Sales on Date.",
+   "TOTALYTD([Measure], Dates[Date]) adds the measure from 1 January to the row's last date; TOTALQTD from the start of the quarter.",
+   "TOTALYTD takes a filter as its optional third part, such as Sales[Channel] = \"Online\" or Sales[Amount] >= 200.",
+   "CALCULATE([Measure], DATEADD(Dates[Date], -1, MONTH)) gives last month; growth is DIVIDE(this - last, last).",
+   "Use Dates[Date], never Sales[Date]. With no earlier dates in the data, such as last year, the result is blank."
+  ],
+  "syntax": [
+   {
+    "code": "Orders YTD = TOTALYTD([Orders], Dates[Date])",
+    "note": "Orders from 1 January to the row's last date. Always the date column of the date table."
+   },
+   {
+    "code": "Shop Orders YTD = TOTALYTD([Orders], Dates[Date], Sales[Channel] = \"Shop\")",
+    "note": "The optional third part is one filter, written like a CALCULATE filter."
+   },
+   {
+    "code": "Big Bills YTD = TOTALYTD([Orders], Dates[Date], Sales[Amount] >= 200)",
+    "note": "A filter can compare a number: bills of Rs 200 or more so far this year."
+   },
+   {
+    "code": "Packets QTD = TOTALQTD([Total Quantity], Dates[Date])",
+    "note": "From the first day of the quarter: it starts again in April."
+   },
+   {
+    "code": "Orders Last Month = CALCULATE([Orders], DATEADD(Dates[Date], -1, MONTH))",
+    "note": "DATEADD moves the row's dates back one month. January is blank: no December in the data."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "TOTALYTD over Sales[Date]. In a table by Month every row shows only its own month.",
+    "fix": "Use Dates[Date], and mark Dates as the date table."
+   },
+   {
+    "mistake": "SAMEPERIODLASTYEAR on data that starts in January 2026. Every row is blank.",
+    "fix": "Compare with last month, or load last year's sales."
+   },
+   {
+    "mistake": "Growth divided by this month: DIVIDE([Sales Change], [Total Sales]).",
+    "fix": "Divide by where you started: [Last Month Sales]."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Sales YTD = TOTALYTD([Total Sales], Dates[Date]). In a table by Month, what does the April row add up?",
+   "options": [
+    "Only April",
+    "January to April",
+    "April to June",
+    "All six months"
+   ],
+   "answer": 1,
+   "explain": "TOTALYTD adds from 1 January to the last date of the row, 30 April."
+  },
+  {
+   "q": "What does TOTALYTD([Total Sales], Dates[Date], Sales[Channel] = \"Online\") give in the March row?",
+   "options": [
+    "Online sales in March only",
+    "All sales from January to March",
+    "Online sales from January to March",
+    "(Blank)"
+   ],
+   "answer": 2,
+   "explain": "The third part is a filter: online only. The dates are January to March."
+  },
+  {
+   "q": "The data starts on 1 January 2026. What does CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH)) show in the January row?",
+   "options": [
+    "0",
+    "January's sales",
+    "June's sales",
+    "(Blank)"
+   ],
+   "answer": 3,
+   "explain": "There is no December 2025 in the data, so no rows are left: blank."
+  },
+  {
+   "q": "Sales YTD uses Sales[Date] and every month row shows only its own month. What is the fix?",
+   "options": [
+    "Use Dates[Date], with Dates marked as the date table",
+    "Use TOTALQTD",
+    "Remove the Month column",
+    "Sort the months"
+   ],
+   "answer": 0,
+   "explain": "With the marked date table, the time function replaces the Month filter. With Sales[Date] the Month filter stays."
+  },
+  {
+   "q": "March sales are 120 and February sales are 150. What is the month-over-month growth for March?",
+   "options": [
+    "-25.0%",
+    "-20.0%",
+    "20.0%",
+    "80.0%"
+   ],
+   "answer": 1,
+   "explain": "(120 - 150) / 150 = -20.0%: the change divided by last month."
+  }
+ ]
+}
