@@ -229,12 +229,12 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
 
         if await Q.practice_done(db, uid, lesson):
             return True
-    if course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb"):
+    if course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "excel"):
         from app.lessons.codecourse import course_module  # PLAN DSA-BEGINNER, PLAN PY: a lesson's own course problems
 
         if await course_module(course).practice_done(db, uid, lesson):
             return True
-    if course == "excel":
+    if course == "excel":  # PR EXCEL-L: the old Practise tasks still count (course mode's above, for upgraded lessons)
         return bool(await X.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))
     if course == "git":
         return bool(await G.solved_ids(db, uid, C.PRACTICE.get(lesson, ())))

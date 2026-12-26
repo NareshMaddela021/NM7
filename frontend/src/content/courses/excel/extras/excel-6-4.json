@@ -1,0 +1,77 @@
+{
+ "lesson": "excel-6-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "XLOOKUP(what, look in, bring back) finds what in the look-in range and gives the value on the same row of the bring-back range.",
+   "It is an exact match by default, and the bring-back range can be left or right of the look-in range.",
+   "The 4th part, if not found, is shown in place of #N/A: a text in double quotes, or 0 for a number column.",
+   "The 5th part, match mode: 0 exact, -1 the next smaller value (bands that start at a value), 1 the next larger value.",
+   "The 6th part, search mode: 1 from the top (the default), -1 from the bottom (the last match).",
+   "Look-in and bring-back must be the same size; lock both with $ before you fill down."
+  ],
+  "syntax": [
+   {
+    "code": "=XLOOKUP(H2,$A$2:$A$9,$C$2:$C$9)",
+    "note": "Find the ticket number in H2 among A2:A9 and bring back the passenger's seat from C2:C9."
+   },
+   {
+    "code": "=XLOOKUP(H2,$C$2:$C$9,$A$2:$A$9,\"No seat\")",
+    "note": "Look to the left: find a seat in C and bring back the ticket in A. A seat nobody has shows No seat."
+   },
+   {
+    "code": "=XLOOKUP(J5,$L$2:$L$6,$M$2:$M$6,\"\",-1)",
+    "note": "Bands: L holds the marks each grade starts at (0, 35, 50, 60, 75), M the grade. -1 takes the band at or below J5."
+   },
+   {
+    "code": "=XLOOKUP(H2,$A$2:$A$9,$D$2:$D$9,\"Never\",0,-1)",
+    "note": "A visit log in time order: search from the bottom for the last visit date of the member in H2."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Ranges with no $, so they slide down as you fill and lower rows miss codes near the top.",
+    "fix": "Press F4 on each range: $A$2:$A$9."
+   },
+   {
+    "mistake": "Look-in and bring-back of different sizes, like A2:A9 and C2:C8: #VALUE!.",
+    "fix": "Start and end both ranges on the same rows."
+   },
+   {
+    "mistake": "Sending the file to someone on Excel 2019 or older: XLOOKUP shows #NAME? there.",
+    "fix": "Use INDEX and MATCH (6.3) when you are not sure which Excel they have."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Codes are in B2:B20 and names in A2:A20. Which formula brings back the name for the code in F2?",
+   "options": ["=XLOOKUP(F2,$A$2:$A$20,$B$2:$B$20)", "=XLOOKUP(F2,$B$2:$B$20,$A$2:$A$20)", "=XLOOKUP($B$2:$B$20,F2,$A$2:$A$20)", "=XLOOKUP(F2,$B$2:$B$20,1)"],
+   "answer": 1,
+   "explain": "What to find (F2), where to look (the codes, B), what to bring back (the names, A). XLOOKUP can bring back a column to the left."
+  },
+  {
+   "q": "A code is not in the look-in range and the formula has no 4th part. What does XLOOKUP show?",
+   "options": ["0", "A blank cell", "#N/A", "#VALUE!"],
+   "answer": 2,
+   "explain": "With nothing found and no if-not-found part, XLOOKUP gives #N/A, like VLOOKUP."
+  },
+  {
+   "q": "Discount bands start at 0, 1000 and 5000 rupees. Which 5th part makes a bill of 3200 get the 1000 band?",
+   "options": ["0", "1", "2", "-1"],
+   "answer": 3,
+   "explain": "-1 takes the next smaller value when there is no exact match: 1000 is the biggest start not more than 3200."
+  },
+  {
+   "q": "=XLOOKUP(E2,$B$2:$B$6,$C$2:$C$5) shows #VALUE!. Why?",
+   "options": ["The look-in and bring-back ranges are not the same size", "E2 is empty", "The ranges have $ signs", "XLOOKUP cannot bring back numbers"],
+   "answer": 0,
+   "explain": "B2:B6 has 5 cells and C2:C5 has 4. Both ranges must have the same number of rows."
+  },
+  {
+   "q": "A price log is in time order, oldest at the top. Which part makes XLOOKUP bring back the latest price of an item?",
+   "options": ["0 as the 4th part", "-1 as the 6th part, search from the bottom", "1 as the 5th part", "Sorting the codes A to Z first"],
+   "answer": 1,
+   "explain": "Search mode -1 starts at the last row, so the first match it meets is the latest line."
+  }
+ ]
+}

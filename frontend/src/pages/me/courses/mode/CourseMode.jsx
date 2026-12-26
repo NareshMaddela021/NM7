@@ -42,7 +42,12 @@ const DsaMcq = lazy(lazyRetry(() => import('./dsa/DsaMcqScreen')));
 const DsaCoding = lazy(lazyRetry(() => import('./dsa/DsaCodingScreen')));
 const DsaChapter = lazy(lazyRetry(() => import('./dsa/DsaChapterScreen')));
 const DSA_SCREENS = { video: DsaVideo, reading: DsaReading, syllabus: DsaReading, intro: DsaReading, mcq: DsaMcq, coding: DsaCoding, assignment: DsaCoding, grand: DsaChapter, chquiz: DsaChapter, exam: ExamScreen };
-const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, ag: DSA_SCREENS, pm: DSA_SCREENS, da: DSA_SCREENS, st: DSA_SCREENS, pb: DSA_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis) course uses the DSA screens
+// PR EXCEL-L: the Excel course uses the DSA screens, with its own Video (the step-through on nm7's sheet) and Practice
+// (formula tasks; a lesson not upgraded yet keeps its old tasks) screens
+const XlVideo = lazy(lazyRetry(() => import('./dsa/XlVideoScreen')));
+const XlCoding = lazy(lazyRetry(() => import('./dsa/XlCodingScreen')));
+const EXCEL_SCREENS = { ...DSA_SCREENS, video: XlVideo, coding: XlCoding, assignment: XlCoding };
+const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, ag: DSA_SCREENS, pm: DSA_SCREENS, da: DSA_SCREENS, st: DSA_SCREENS, pb: DSA_SCREENS, excel: EXCEL_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis) course uses the DSA screens
 
 export const PHONE = '(max-width: 899px)';
 /** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */

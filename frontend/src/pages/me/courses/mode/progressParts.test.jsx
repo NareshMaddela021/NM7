@@ -132,7 +132,8 @@ describe('E16: the MCQ reveals answers only after a pass or 3 attempts', () => {
     // PLAN DSA-BEGINNER: the DSA course's MCQ and its quick check are marked on the server too; other courses are not
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/dsa/extras/dsa-b1-1.json')).toBe(true);
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/dsacourse/start/dsa-start-check.json')).toBe(true);
-    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/excel/extras/excel-1-1.json')).toBe(false);
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/excel/extras/excel-6-4.json')).toBe(true); // PR EXCEL-L: course mode
+    expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/web/extras/web-1-1.json')).toBe(false);
     // the JavaScript course too (its lessons' MCQ and its quick check)
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/courses/js/extras/js-1-1.json')).toBe(true);
     expect(SERVER_KEYED_EXTRAS.test('/x/src/content/jscourse/start/js-start-check.json')).toBe(true);

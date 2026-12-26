@@ -75,9 +75,10 @@ describe('chapter quizzes', () => {
   });
 
   it('Excel: every chapter has a quiz whose questions point at lessons of that chapter (E3)', async () => {
-    expect(EXCEL.chapters).toHaveLength(11);
+    expect(EXCEL.chapters).toHaveLength(18); // PR EXCEL-L: chapters 12 to 18 have no quiz yet
+    expect(EXCEL.chapters.slice(11).every((ch) => ch.quiz === null)).toBe(true);
     expect(EXCEL.certificate?.title).toBe('Excel for data analysts');
-    for (const ch of EXCEL.chapters) {
+    for (const ch of EXCEL.chapters.slice(0, 11)) {
       expect(hasQuiz('excel', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('excel', ch.quiz);
       expect(q.id).toBe(ch.quiz);
