@@ -70,7 +70,9 @@ export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of
 // entries, each about 0.03 KB gzipped; measured 90.1 KB with both courses), with room for the Agentic AI course next
 // 24 Dec 2026: 97 KB for the Statistics course next to Data analysis (each code course adds its lesson-file map entries
 // and kit; measured 94.0 KB with both, before Statistics Chapters 2 to 8)
-export const LESSON_BUDGET = 97 * 1024;
+// 26 Dec 2026: 99 KB for the Aptitude course next to Excel in the course mode (PR APT-L after PR EXCEL-L: its 120
+// lessons' lazy-load entries and its kit; measured 98.0 KB with both)
+export const LESSON_BUDGET = 99 * 1024;
 // 26 Dec 2026: 23 KB for the Excel course in the course mode (PR EXCEL-L). Its practice workspace and step-through use
 // the sheet grid and the formula engine too, so the build splits them into one more shared file (ExcelGrid); the same
 // code in one more file costs about 0.6 KB gzipped (measured 22.6 KB)

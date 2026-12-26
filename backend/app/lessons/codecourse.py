@@ -59,6 +59,9 @@ class ResultIn(CamelModel):
     # the server; the other courses never send them
     prompt: str | None = Field(None, max_length=4000)
     tokens: int | None = Field(None, ge=0, le=20000)
+    # an Aptitude course question (PR APT-L): the option picked ("2") or the number typed ("3.5", "-4", "7/2"), marked
+    # again on the server; the other courses never send it
+    answer: str | None = Field(None, max_length=40)
 
 
 # a course's own marking of a result: (question keys, body) -> (passed, extra fields for the answer)
@@ -264,8 +267,8 @@ class CodeCourse:
 
 
 def course_module(course: str):
-    """The module of a code course (dsa, py, js, pe, ge, ag, pm, da, st, pb or excel: app/lessons/<id>course.py), or
-    None."""
+    """The module of a code course (dsa, py, js, pe, ge, ag, pm, da, st, pb, excel or aptitude:
+    app/lessons/<id>course.py), or None."""
     if course == "dsa":
         from app.lessons import dsacourse
 
@@ -310,4 +313,8 @@ def course_module(course: str):
         from app.lessons import excelcourse
 
         return excelcourse
+    if course == "aptitude":
+        from app.lessons import aptitudecourse
+
+        return aptitudecourse
     return None

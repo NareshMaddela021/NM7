@@ -3,8 +3,9 @@
 // To fix one, rewrite the cheat sheet example (other names, another list or task that teaches the same idea); never
 // change the question.
 import { describe, expect, it } from 'vitest';
-import { checklistLeaks, codeKey, codeLeaks, isHeader, sheetLeaks, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
+import { checklistLeaks, codeKey, codeLeaks, equationLeaks, isHeader, sheetLeaks, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
 import { submitSheet } from '../excelcourse/judge';
+import { equationsIn, normalEquation, questionEquations } from '../aptitudecourse/quad';
 import { scorePrompt } from '../promptChallenges/scoring';
 import DSA_ORDER from '../../content/dsacourse/order.json';
 import SQL_ORDER from '../../content/sqlcourse/order.json';
@@ -13,6 +14,7 @@ import JS_ORDER from '../../content/jscourse/order.json';
 import DA_ORDER from '../../content/dacourse/order.json';
 import PB_ORDER from '../../content/pbcourse/order.json';
 import EXCEL_ORDER from '../../content/excelcourse/order.json';
+import APT_ORDER from '../../content/aptitudecourse/order.json';
 
 const DSA_EXTRAS = import.meta.glob('../../content/courses/dsa/extras/*.json', { eager: true, import: 'default' });
 const SQL_EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
@@ -28,6 +30,9 @@ const PB_EXTRAS = import.meta.glob('../../content/courses/pb/extras/*.json', { e
 const PB_LESSONS = import.meta.glob('../../content/pbcourse/lessons/*.json', { eager: true, import: 'default' });
 const EXCEL_EXTRAS = import.meta.glob('../../content/courses/excel/extras/*.json', { eager: true, import: 'default' });
 const EXCEL_LESSONS = import.meta.glob('../../content/excelcourse/lessons/*.json', { eager: true, import: 'default' });
+const APT_EXTRAS = import.meta.glob('../../content/courses/aptitude/extras/*.json', { eager: true, import: 'default' });
+const APT_LESSONS = import.meta.glob('../../content/aptitudecourse/lessons/*.json', { eager: true, import: 'default' });
+const APT_RULE = { equationsIn, equationsOf: (q) => questionEquations(q.solve), normal: normalEquation };
 
 const idOf = (path) => path.match(/([^/]+)\.json$/)[1];
 const byId = (files) => Object.fromEntries(Object.entries(files).map(([p, x]) => [idOf(p), x]));
@@ -47,6 +52,9 @@ const COURSES = [
   // the Excel course: every task is a formula judged on nm7's own sheet with hidden checks, so a task leaks when a
   // cheat sheet example typed into its cell would pass it; the course grows from its sample lesson 6.4
   { course: 'excel', extras: byId(EXCEL_EXTRAS), lessons: byId(EXCEL_LESSONS), display: displayOf(EXCEL_ORDER), engine: 'sheet', least: 1 },
+  // the Aptitude course (PR APT-L): no equation on a cheat sheet is one its lesson's questions ask to solve; the course
+  // grows from its sample lesson 3.2
+  { course: 'aptitude', extras: byId(APT_EXTRAS), lessons: byId(APT_LESSONS), display: displayOf(APT_ORDER), engine: 'equation', least: 1 },
 ];
 
 const report = ({ course, display }, id, leaks) => leaks.map((x) => `${course} lesson ${display[id] || id} (${id}): `
@@ -128,6 +136,19 @@ describe('the sheet leak rule (the Excel course)', () => {
   });
 });
 
+describe('the equation leak rule (the Aptitude course)', () => {
+  const q = { display: '3.2.1', title: 'Signs first', kind: 'practice', solve: { kind: 'compare', x: [1, 5, 6], y: [1, -11, 30] } };
+  it('reads equations in text', () => {
+    expect(equationsIn('x² - 8x + 15 = 0 and 3y² - 10y + 8 = 0')).toEqual([[1, -8, 15], [3, -10, 8]]);
+    expect(equationsIn('x² = 49: x = 7 or x = -7\ny = √49: y = 7 only')).toEqual([[1, 0, -49], [0, 1, -7]]);
+  });
+  it('the same equation, also written another way, leaks; another one does not', () => {
+    expect(equationLeaks({ syntax: [{ code: '2x² + 10x + 12 = 0', note: 'n' }] }, [q], APT_RULE).map((x) => x.question)).toEqual(['3.2.1']);
+    expect(equationLeaks({ keyPoints: ['In y² - 11y + 30 = 0 both roots are positive.'] }, [q], APT_RULE).map((x) => x.question)).toEqual(['3.2.1']);
+    expect(equationLeaks({ syntax: [{ code: 'x² + 5x + 4 = 0', note: 'n' }] }, [q], APT_RULE)).toEqual([]);
+  });
+});
+
 describe('no cheat sheet gives away a coding question of its lesson', () => {
   for (const c of COURSES) {
     it(`${c.course}: every lesson`, () => {
@@ -138,6 +159,7 @@ describe('no cheat sheet gives away a coding question of its lesson', () => {
         const qs = c.lessons[id].questions;
         if (c.engine === 'checklist') return report(c, id, checklistLeaks(sheet, qs, scorePrompt));
         if (c.engine === 'sheet') return report(c, id, sheetLeaks(sheet, qs, submitSheet));
+        if (c.engine === 'equation') return report(c, id, equationLeaks(sheet, qs, APT_RULE));
         return report(c, id, c.engine === 'code' ? codeLeaks(sheet, qs, c.codeLang) : sqlLeaks(sheet, qs));
       });
       expect(problems, problems.join('\n')).toEqual([]);

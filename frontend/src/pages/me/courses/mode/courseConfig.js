@@ -2,8 +2,8 @@
 // (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
 // JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same), GenAI engineering
 // (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same), AI product management (/me/courses/pm, the
-// same), Data analysis (/me/courses/da, the same), Statistics (/me/courses/st), Power BI (/me/courses/pb) and Excel
-// (/me/courses/excel, PR EXCEL-L). What differs is here, never copied into the screens:
+// same), Data analysis (/me/courses/da, the same), Statistics (/me/courses/st), Power BI (/me/courses/pb), Excel
+// (/me/courses/excel, PR EXCEL-L) and Aptitude (/me/courses/aptitude, PR APT-L). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -23,7 +23,8 @@ export function dsaOrderOf(o) {
     startHere: (o.startHere || []).filter((s) => s && typeof s.id === 'string'),
     chapters: o.chapters.filter((c) => Number.isInteger(c?.n) && Array.isArray(c.lessons)).map((c) => ({
       n: c.n, id: c.id, title: String(c.title || `Chapter ${c.n}`), lang: c.lang || 'any', db: [],
-      lessons: c.lessons.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, display: String(l.display || ''), title: String(l.title || l.id), minutes: Number.isFinite(l.minutes) ? l.minutes : null })),
+      // exams: the exams a lesson is asked in (the Aptitude course's filter, PR APT-L); other courses have none
+      lessons: c.lessons.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, display: String(l.display || ''), title: String(l.title || l.id), minutes: Number.isFinite(l.minutes) ? l.minutes : null, ...(Array.isArray(l.exams) ? { exams: l.exams.filter((e) => typeof e === 'string') } : {}) })),
     })),
   };
 }
@@ -92,6 +93,12 @@ let excelOrder = null;
 const loadExcel = () => {
   if (!excelOrder) excelOrder = import('../../../../lib/excelcourse/load').then((m) => m.EXCEL_LOAD.loadOrder()).then(dsaOrderOf, () => { excelOrder = null; return null; });
   return excelOrder;
+};
+// the Aptitude course's order the same way (content/aptitudecourse/order.json, PR APT-L)
+let aptOrder = null;
+const loadApt = () => {
+  if (!aptOrder) aptOrder = import('../../../../lib/aptitudecourse/load').then((m) => m.APT_LOAD.loadOrder()).then(dsaOrderOf, () => { aptOrder = null; return null; });
+  return aptOrder;
 };
 
 export const COURSE_MODES = {
@@ -169,7 +176,15 @@ export const COURSE_MODES = {
     sideKey: 'nm7-excelcourse-side', narrowKey: 'nm7-excelcourse-side-narrow', rowsKey: 'nm7-excelcourse-rows', loadOrder: loadExcel,
     noGrand: true, practiseName: 'Practice tasks',
   },
+  // the Aptitude course (PR APT-L): no Start here, no Chapter 0, no quick check, no grand assignments; Chapters 1 to 22
+  // with 120 lessons. Its Practise is 10 questions (an option or a number) with a worked solution after each, and the
+  // menu filters lessons by exam (examFilterKey: the chosen exam, remembered in this browser).
+  aptitude: {
+    id: 'aptitude', base: '/me/courses/aptitude', brand: 'Aptitude, visually', topics: false, startLabel: null,
+    sideKey: 'nm7-aptitudecourse-side', narrowKey: 'nm7-aptitudecourse-side-narrow', rowsKey: 'nm7-aptitudecourse-rows', loadOrder: loadApt,
+    noGrand: true, practiseName: 'Practice questions', examFilterKey: 'nm7-aptitudecourse-exam',
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

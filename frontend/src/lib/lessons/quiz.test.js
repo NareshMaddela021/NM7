@@ -49,14 +49,18 @@ describe('chapter quizzes', () => {
       expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
       for (const item of q.questions) expect(item.options.length).toBeGreaterThanOrEqual(2);
     }
-    for (const ch of APT.chapters) {
+    // PR APT-L: the 11 old 5-question quizzes sit on the new chapters that hold their lessons (the others wait for
+    // their 15-question quiz); each question names a lesson of the first course's chapter it tests
+    const aptIds = APT.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+    for (const ch of APT.chapters.filter((c) => c.quiz)) {
       expect(hasQuiz('aptitude', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('aptitude', ch.quiz);
-      expect(q).toMatchObject({ id: ch.quiz, course: 'aptitude' });
+      expect(q).toMatchObject({ id: ch.quiz, course: 'aptitude', chapter: Number(ch.id.replace('aptitude-ch', '')) });
       expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
-      // each question names the lesson of its own chapter that it tests
-      for (const item of q.questions) expect(ch.lessons.map((l) => l.id), item.q).toContain(item.lesson);
+      const old = Number(ch.quiz.replace('aptitude-q', ''));
+      for (const item of q.questions) { expect(aptIds, item.q).toContain(item.lesson); expect(item.lesson.startsWith(`aptitude-${old}-`), item.q).toBe(true); }
     }
+    expect(APT.chapters.filter((c) => c.quiz)).toHaveLength(11);
     for (const ch of WEB.chapters) {
       expect(hasQuiz('web', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('web', ch.quiz);

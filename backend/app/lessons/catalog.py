@@ -62,6 +62,17 @@ def chapter_number(lesson: str) -> int:
 QUIZZES: dict[str, dict[str, str]] = {"sql": {f"sql-ch{n}": f"sql-q{n}" for n in range(1, 11)}}
 QUIZ_QUESTIONS = 5
 QUIZ_PASS = 4
+# PR APT-L: the long-format Aptitude course's chapter quizzes are 15 questions (aptitude-q<20 + chapter>, chapters 1 to
+# 22), passed with 12 right (80%, as 4 of 5); every other quiz, the old Aptitude ones (aptitude-q0 to q10) too, is 5.
+LONG_QUIZZES = frozenset(f"aptitude-q{20 + n}" for n in range(1, 23))
+LONG_QUIZ_QUESTIONS = 15
+LONG_QUIZ_PASS = 12
+MAX_QUIZ_QUESTIONS = LONG_QUIZ_QUESTIONS
+
+
+def quiz_size(quiz: str) -> tuple[int, int]:
+    """(questions, right answers that pass) of a chapter quiz."""
+    return (LONG_QUIZ_QUESTIONS, LONG_QUIZ_PASS) if quiz in LONG_QUIZZES else (QUIZ_QUESTIONS, QUIZ_PASS)
 
 
 @lru_cache(maxsize=1)
@@ -79,11 +90,12 @@ def quiz_key(quiz: str) -> list[dict[str, Any]]:
     return list(_keys().get(quiz) or [])
 
 
-def mark_quiz(answers: list[int], key: list[dict[str, Any]]) -> dict[str, Any]:
-    """{results: [bool], right, total, passed}: QUIZ_PASS of QUIZ_QUESTIONS right passes."""
+def mark_quiz(answers: list[int], key: list[dict[str, Any]], need: int = QUIZ_PASS) -> dict[str, Any]:
+    """{results: [bool], right, total, passed}: QUIZ_PASS of QUIZ_QUESTIONS right passes (need: quiz_size's pass mark,
+    12 of 15 for the long-format Aptitude quizzes)."""
     results = [k < len(answers) and answers[k] == q["answer"] for k, q in enumerate(key)]
     right = sum(results)
-    return {"results": results, "right": right, "total": len(key), "passed": bool(key) and right >= QUIZ_PASS}
+    return {"results": results, "right": right, "total": len(key), "passed": bool(key) and right >= need}
 
 
 def _utc(v: datetime) -> datetime:
@@ -97,8 +109,8 @@ def certificate(course: str, done: dict[str, Any], passed: dict[str, Any],
     {lesson: when it went live} for the ADDED_LATER lessons (router.added_times); a lesson with no stored time is
     asked of everyone."""
     ids = CERT_LESSONS.get(course) or LESSONS.get(course, ())
-    planned = len(ids) if course in CERT_LESSONS else PLANNED.get(course)  # PR EXCEL-L: the Excel certificate's 49
-    quizzes = list(QUIZZES.get(course, {}).values())
+    planned = len(ids) if course in CERT_LESSONS else PLANNED.get(course)  # the Excel certificate's 49, Aptitude's 46
+    quizzes = list((CERT_QUIZZES.get(course) or QUIZZES.get(course, {})).values())  # PR EXCEL-L, PR APT-L: old quizzes
     # PR L6-SQL: a lesson added to a finished course never takes a certificate away. A certificate whose every other
     # lesson and quiz was done before the new lesson went live (ADDED_LATER, its stored time) stays earned without it.
     late = {x: at for x, at in (added or {}).items() if x in ADDED_LATER and x in ids and x not in done}
@@ -387,6 +399,7 @@ QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
 # 49 above live). Its certificate stays what it was, every one of these 49 lessons and the 11 chapter quizzes, so a
 # certificate earned before (or the old way, until the course has an exam) is never taken away by the new lessons.
 CERT_LESSONS: dict[str, tuple[str, ...]] = {"excel": LESSONS["excel"]}
+CERT_QUIZZES: dict[str, dict[str, str]] = {"excel": dict(QUIZZES["excel"])}  # the 11 old quizzes (PR APT-L too)
 
 # ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
 # and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
@@ -590,6 +603,14 @@ PRACTICE.update(
 )  # fmt: skip
 QUIZZES["aptitude"] = {f"aptitude-ch{n}": f"aptitude-q{n}" for n in range(11)}
 # ---- end A3 ----
+# PR APT-L: Aptitude, visually moved into course mode as the long-format Aptitude course (aptitudecourse_keys.json
+# below: 22 chapters, 120 planned lessons; the 46 lessons above keep their ids and are live in their new places, a
+# lesson's chapter now comes from CHAPTER_OF, never from the digits of its id). Its certificate stays what it was:
+# every one of these 46 lessons and the 11 chapter quizzes aptitude-q0 to aptitude-q10 (each is now the interim quiz of
+# the new chapter that holds its lessons), so a certificate earned before is never taken away and the old way to earn
+# it still works until the whole course is written and has its course exam.
+CERT_LESSONS["aptitude"] = LESSONS["aptitude"]
+CERT_QUIZZES["aptitude"] = dict(QUIZZES["aptitude"])
 
 
 # ---- I1: AI basics for everyone, chapters 1 to 4 (the plan's Chapter 0 to 3; I2 adds 5 to 8, the quizzes and the
@@ -848,7 +869,7 @@ PRACTICE.update(
 # scripts/dsacourse_keys.py --course py from content/pycourse/). CODE_CHAPTERS[course] lists every planned lesson of a
 # code course by chapter, live or not (videos can be uploaded before a lesson's content exists).
 # (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis
-# Statistics and Power BI)
+# Statistics, Power BI and Aptitude)
 CODE_KEYS = {
     "dsa": "dsacourse_keys.json",
     "py": "pycourse_keys.json",
@@ -861,6 +882,7 @@ CODE_KEYS = {
     "st": "stcourse_keys.json",
     "pb": "pbcourse_keys.json",
     "excel": "excelcourse_keys.json",  # PR EXCEL-L: the Excel course in course mode (its old blocks E1 to E3 above)
+    "aptitude": "aptitudecourse_keys.json",  # PR APT-L: the Aptitude course in course mode (old blocks A1 to A3 above)
 }
 
 

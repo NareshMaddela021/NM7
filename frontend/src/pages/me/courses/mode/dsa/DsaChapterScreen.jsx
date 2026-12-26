@@ -35,7 +35,7 @@ export default function DsaChapterScreen(props) {
   return (
     <div className="cm-reading-wide" data-testid="cm-chquiz">
       <section className="mcard stack g12">
-        {item.quizId ? <QuizBody course={course.id} quizId={item.quizId} t={t} onDone={() => progress?.reload?.()} /> : <p className="small muted">{t('cx.quizSoon')}</p>}
+        {item.quizId ? <QuizBody course={course.id} quizId={item.quizId} t={t} onDone={() => progress?.reload?.()} /> : <p className="small muted">{t(course.id === 'aptitude' ? 'cx.quizSoon15' : 'cx.quizSoon')}</p>}
       </section>
     </div>
   );

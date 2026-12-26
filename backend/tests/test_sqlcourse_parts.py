@@ -147,7 +147,8 @@ async def test_mcq_answers_and_explanations_only_after_a_pass_or_3_attempts():
         if v.get("quiz"):
             # the course-mode courses (SQL, DSA since PLAN DSA-BEGINNER, Python, JavaScript, Prompt engineering) reveal
             # them from the server
-            starts = ("sql-", "dsa-", "py-", "js-", "pe-", "ge-", "ag-", "pm-", "da-", "st-", "pb-", "excel-")
+            code = ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "excel", "aptitude")
+            starts = ("sql-", *(f"{c}-" for c in code))
             assert ("quizWhy" in v) == lesson.startswith(starts), lesson
             assert "quizWhy" not in v or (len(v["quizWhy"]) == len(v["quiz"]) and all(v["quizWhy"])), lesson
 

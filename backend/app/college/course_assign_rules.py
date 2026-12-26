@@ -90,8 +90,8 @@ def check_deadline(today: str, deadline: str) -> None:
 
 
 def chapter_of(lesson: str) -> int:
-    """sql-3-2 -> 3 (aptitude-0-1 -> 0). PR CM3: the chapter a lesson sits in comes from the catalog (sql-1-7, CASE
-    basics, is in chapter 2), never from the digits of its id."""
+    """sql-3-2 -> 3 (aptitude-0-1 -> 1 since PR APT-L: 1.1 of the long-format course). PR CM3: the chapter a
+    lesson sits in comes from the catalog (sql-1-7, CASE basics, is in chapter 2), never from the digits of its id."""
     return C.chapter_number(str(lesson))
 
 

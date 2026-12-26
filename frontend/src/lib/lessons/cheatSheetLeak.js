@@ -2,6 +2,9 @@
 // (practice questions and the assignment). Test code only: cheatSheetLeak.test.js runs it over every course that has
 // both cheat sheets (content/courses/<course>/extras/<lesson>.json, cheatSheet) and coding questions (DSA:
 // content/dsacourse/lessons/<lesson>.json, SQL: content/sqlcourse/questions/<lesson>.json).
+// The Aptitude course (PR APT-L: content/aptitudecourse/lessons/) has equationLeaks: no equation written on a cheat sheet
+// (an example, a key point, a note or a mistake) may be one a practice question or the assignment asks to solve, the
+// same equation written another way included (times a number, or with its sides swapped).
 // A course whose tasks are scored by a checklist and never run (the Power BI course: content/pbcourse/lessons/) has
 // checklistLeaks: no cheat sheet example, as it is, may pass a task of its lesson.
 //
@@ -190,6 +193,23 @@ export function sheetLeaks(sheet, questions, submit) {
       if (!f.startsWith('=')) continue;
       const r = submit(q, f);
       if (r.ok) out.push({ question: q.display, title: q.title, kind: q.kind, line: f, why: `passes ${r.passed} of ${r.total}` });
+    }
+  }
+  return out;
+}
+
+/** Equation leaks of one Aptitude lesson: [{ question, title, kind, line, why }]. equationsIn reads the equations in a
+ *  text and equationsOf gives a question's own (lib/aptitudecourse/quad.js); normal makes the same equation written
+ *  another way equal. */
+export function equationLeaks(sheet, questions, { equationsIn, equationsOf, normal }) {
+  const texts = [...(sheet?.syntax || []).flatMap((x) => [x.code, x.note]), ...(sheet?.keyPoints || []),
+    ...(sheet?.mistakes || []).flatMap((m) => [m.mistake, m.fix])].filter(Boolean);
+  const shown = texts.flatMap((t) => equationsIn(t).map((e) => ({ key: normal(e).join(','), line: t })));
+  const out = [];
+  for (const q of questions || []) {
+    for (const e of equationsOf(q)) {
+      const hit = shown.find((x) => x.key === normal(e).join(','));
+      if (hit) out.push({ question: q.display, title: q.title, kind: q.kind, line: hit.line, why: `the equation ${normal(e).join(', ')}` });
     }
   }
   return out;

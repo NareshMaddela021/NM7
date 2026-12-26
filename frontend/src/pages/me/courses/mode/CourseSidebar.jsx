@@ -8,6 +8,10 @@
 // sit on a vertical timeline: a dot (a green tick when done), the type icon (video, read, pen, code, lock), the name,
 // and the time (a video's real length, or none until it is known: B5). On a
 // phone it slides in over the page (Esc or a pick closes).
+// PR APT-L: a course whose lessons list the exams they are asked in (the Aptitude course: exams, examFilterKey) shows a
+// row of chips under the header (All exams, Placements, Banking, SSC, Railways). Picking one shows only the lessons
+// tagged with it (and their chapters' quizzes), remembered for the course in this browser; the counts in the header stay
+// the whole course's. A course with no Start here (startLabel null) has no Start here row.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IcBookOpen, IcChevronRight, IcClock, IcCode, IcLock, IcPen, IcVideo, IcX } from '../../../../components/icons';
@@ -17,6 +21,31 @@ const ICONS = { video: IcVideo, read: IcBookOpen, pen: IcPen, code: IcCode, lock
 export const ROWS_KEY = 'nm7-sqlcourse-rows'; // { rowId: true (open) | false (closed) }: the student's own choices
 const readRows = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 const saveRows = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* not remembered */ } };
+const readExam = (key, exams) => { try { const v = key ? localStorage.getItem(key) : null; return exams?.some((e) => e.id === v) ? v : null; } catch { return null; } };
+const saveExam = (key, v) => { try { if (key) { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } } catch { /* not remembered */ } };
+
+/** The rows with only the lessons asked in `exam` (and the chapter quiz of a chapter that keeps one); a chapter with
+ *  none left is not shown. No exam: the rows as they are. */
+export function rowsForExam(rows, exam) {
+  if (!exam) return rows;
+  return rows.flatMap((r) => {
+    if (!Number.isInteger(r.n)) return [r];
+    const lessons = r.items.filter((i) => i.kind === 'lesson' && (i.exams || []).includes(exam));
+    if (!lessons.length) return [];
+    return [{ ...r, items: r.items.filter((i) => i.kind !== 'lesson' || lessons.includes(i)) }];
+  });
+}
+
+/** The exam filter: one chip per exam and All exams. */
+function ExamChips({ exams, value, onPick }) {
+  return (
+    <div className="cm-exam-chips" role="group" aria-label="Show lessons for an exam" data-testid="cm-exam-chips">
+      {[{ id: null, name: 'All exams' }, ...exams].map((e) => (
+        <button key={e.id || 'all'} type="button" className="cm-chip" aria-pressed={value === e.id} onClick={() => onPick(e.id)} data-testid={`cm-exam-${e.id || 'all'}`}>{e.name}</button>
+      ))}
+    </div>
+  );
+}
 
 /** Scrolls the list so the item on screen is in sight (centred), only when it is not already fully in sight. */
 export function scrollToCurrent(list, el) {
@@ -49,7 +78,10 @@ function ItemRow({ item, done, now, locked, onPick }) {
 }
 
 /** rowsKey and startLabel: the course's own (PLAN DSA-BEGINNER: courseConfig.js), SQL's when left out. */
-export default function CourseSidebar({ title, start = null, rows, items, isDone, exam, current, open, phone, onClose, rowsKey = ROWS_KEY, startLabel = 'Start here · What is SQL?' }) {
+export default function CourseSidebar({ title, start = null, rows: allRows, items, isDone, exam, current, open, phone, onClose, rowsKey = ROWS_KEY, startLabel = 'Start here · What is SQL?', exams = null, examFilterKey = null }) {
+  const [examPick, setExamPick] = useState(() => readExam(examFilterKey, exams));
+  const pickExam = (v) => { setExamPick(v); saveExam(examFilterKey, v); };
+  const rows = rowsForExam(allRows.filter((r) => !(r.id === 'start' && startLabel === null && !r.items.length)), exams?.length ? examPick : null);
   const here = items.find((i) => i.key === current)?.group || null;
   // the student's choices per row; a row never chosen is open when it holds the item on screen
   const arrive = (c, id) => { if (!id || c[id] !== false) return c; const { [id]: _closed, ...rest } = c; return rest; };
@@ -73,7 +105,7 @@ export default function CourseSidebar({ title, start = null, rows, items, isDone
   }, [phone, open, onClose]);
   const toggle = (id) => setChosen((c) => ({ ...c, [id]: !isOpenRow(id) }));
   const all = countOf(items, isDone);
-  const chapters = rows.filter((r) => Number.isInteger(r.n)).length; // (chapter 0 too: PLAN PY)
+  const chapters = allRows.filter((r) => Number.isInteger(r.n)).length; // (chapter 0 too: PLAN PY)
   const pct = all.total ? Math.round((all.done / all.total) * 100) : 0;
   const pick = phone ? onClose : undefined;
   const examLocked = !!exam?.locked && !exam?.passed;
@@ -95,6 +127,7 @@ export default function CourseSidebar({ title, start = null, rows, items, isDone
               <span>Already code? <Link to={start.check} onClick={pick} data-testid="cm-start-check">Take the quick check</Link> to skip it.</span>
             </p>
           )}
+          {exams?.length > 0 && <ExamChips exams={exams} value={examPick} onPick={pickExam} />}
         </div>
         <ol className="cm-rows">
           {rows.map((r) => {
