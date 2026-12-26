@@ -81,22 +81,22 @@ describe('Courses page', () => {
     await show('/me/courses', '[data-testid="cx-card-aptitude"]');
     const card = q('cx-card-aptitude');
     expect(card.textContent).toContain('Aptitude, visually');
-    expect(card.textContent).toContain('0 of 46');
+    expect(card.textContent).toContain('0 of 120'); // PR APT-L: the long-format course
     const start = card.querySelector('[data-testid="cx-continue"]');
     expect(start.textContent).toContain('Start');
-    expect(start.getAttribute('href')).toMatch(/^\/me\/courses\/aptitude\/aptitude-\d+-\d+$/);
+    expect(start.getAttribute('href')).toMatch(/^\/me\/courses\/aptitude\/aptitude-n?\d+-\d+$/);
   });
 });
 
 describe('the reference lesson', () => {
   it('header: crumbs with Chapter 4, New words, the step bar', async () => {
     await show(PATH);
-    expect(host.querySelector('h1').textContent).toBe('Time and work: two people, one wall');
-    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Aptitude, visually', 'Chapter 4', 'Lesson 1 of 4']);
+    expect(host.querySelector('h1').textContent).toBe('Two people, one wall'); // PR APT-L: its title as 7.1
+    expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Aptitude, visually', 'Chapter 7', 'Lesson 1 of 4']);
     expect([...q('ax-newwords').querySelectorAll('dt')].map((d) => d.textContent)).toEqual(['Rate', 'Units of work', 'Total work']);
     await ready('[data-testid="ls-playlist"] [aria-current="step"]');
     expect(q('cx-part-practise').textContent).toBe('Practice15 min');
-    expect(q('cx-course-done').textContent).toBe('0 of 46 lessons');
+    expect(q('cx-course-done').textContent).toBe('0 of 120 lessons');
   });
 
   it('Step through: 8 steps, badges, tracker, the Guess, the Shortcut panel, the Common mistake and Where it is used', async () => {

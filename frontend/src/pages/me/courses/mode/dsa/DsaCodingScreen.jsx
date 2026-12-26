@@ -18,6 +18,7 @@ import { Downloads, Soon, chapterLangs, useItemLang } from './shared';
 const DsaWorkspace = lazy(lazyRetry(() => import('./DsaWorkspace')));
 const PyExercise = lazy(lazyRetry(() => import('./PyExercise'))); // PLAN PY: Chapter 0's picture exercises
 const PeWorkspace = lazy(lazyRetry(() => import('./PeWorkspace'))); // the Prompt engineering course's prompt challenges
+const AptExercise = lazy(lazyRetry(() => import('./AptExercise'))); // the Aptitude course's questions (PR APT-L)
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
 function List({ item, list, solved, downloads }) {
@@ -86,6 +87,8 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
       <Suspense fallback={<Wait />}>
         {['order', 'missing', 'flow'].includes(x.type) ? (
           <PyExercise key={x.id} q={x} lang={kit.onlyLang || 'python'} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+        ) : ['choice', 'number'].includes(x.type) ? (
+          <AptExercise key={x.id} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : x.type === 'prompt' ? (
           <PeWorkspace key={x.id} kit={kit} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : <DsaWorkspace key={x.id} kit={kit} q={x} langs={langs} lang={lang} setLang={setLang} back={back}

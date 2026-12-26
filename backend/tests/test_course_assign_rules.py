@@ -27,7 +27,9 @@ def test_unlock_dates_per_week_in_course_order():
     one = R.unlock_dates(R.chapters(LESSONS), "2027-01-04", 1)
     assert one["1"] == "2027-01-04" and one["5"] == "2027-02-01"
     assert R.unlock_dates([0, 1], "2027-01-04", 99)["1"] == "2027-01-04"  # capped at MAX_PER_WEEK
-    assert R.chapters(["aptitude-0-1", "aptitude-1-2", "aptitude-1-1"]) == [0, 1]
+    # PR APT-L: an Aptitude lesson's chapter is its place in the long-format course (aptitude-0-1 is 1.1, aptitude-1-2
+    # is 2.3), never the digits of its id
+    assert R.chapters(["aptitude-0-1", "aptitude-1-2", "aptitude-1-1"]) == [1, 2]
 
 
 def test_locked_chapters_show_their_opening_day():

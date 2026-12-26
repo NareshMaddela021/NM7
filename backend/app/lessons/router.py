@@ -178,7 +178,8 @@ async def mine(auth: CustomerAuth, db: DB) -> dict[str, Any]:
 
 
 class QuizIn(CamelModel):
-    answers: list[int] = Field(min_length=C.QUIZ_QUESTIONS, max_length=C.QUIZ_QUESTIONS)
+    # 5 answers, or 15 for a long-format Aptitude chapter quiz (catalog.quiz_size; take_quiz checks the count)
+    answers: list[int] = Field(min_length=C.QUIZ_QUESTIONS, max_length=C.MAX_QUIZ_QUESTIONS)
 
 
 @me.post("/quizzes/{quiz}")
@@ -187,8 +188,11 @@ async def take_quiz(quiz: str, body: QuizIn, auth: CustomerAuth, db: DB) -> dict
     key = C.quiz_key(quiz) if course else []
     if not key:
         raise ApiError(404, "not_found", "This quiz isn't here.")
+    size, need = C.quiz_size(quiz)
+    if len(body.answers) != size:
+        raise ApiError(422, "bad_answers", f"Send an answer for each of the {size} questions.")
     uid, t = auth.user.id, now()
-    m = C.mark_quiz(body.answers, key)
+    m = C.mark_quiz(body.answers, key, need)
     _id = f"{uid}:{quiz}"
     before = await db[COURSE_QUIZZES].find_one({"_id": _id}) or {}
     update: dict[str, Any] = {
@@ -229,7 +233,7 @@ async def solved_practice(db, uid: str, lesson: str) -> bool:
 
         if await Q.practice_done(db, uid, lesson):
             return True
-    if course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb"):
+    if course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude"):
         from app.lessons.codecourse import course_module  # PLAN DSA-BEGINNER, PLAN PY: a lesson's own course problems
 
         if await course_module(course).practice_done(db, uid, lesson):

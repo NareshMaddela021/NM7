@@ -36,8 +36,8 @@ def answer(db, qid: str, solved: bool = True) -> None:
 
 def test_practice_questions_are_real_aptitude_questions_of_a_known_topic():
     ids = bank_ids()
-    assert C.PLANNED["aptitude"] == 46 and C.LESSONS["aptitude"]
-    for lid in C.LESSONS["aptitude"]:
+    assert C.PLANNED["aptitude"] == 120 and len(C.CERT_LESSONS["aptitude"]) == 46  # PR APT-L: the first 46 of 120
+    for lid in C.CERT_LESSONS["aptitude"]:
         assert set(C.PRACTICE[lid]) <= ids, lid
         assert all(A.qid_topic(q) for q in C.PRACTICE[lid]), lid
 
@@ -50,7 +50,7 @@ def test_course_only_topics_match_the_frontend_and_stay_out_of_the_26():
     assert A.qid_topic("apt-number-nothing-e1") is None
 
 
-async def test_an_aptitude_lesson_needs_a_right_aptitude_answer_and_counts_x_of_46():
+async def test_an_aptitude_lesson_needs_a_right_aptitude_answer_and_counts_x_of_120():
     db = FakeDB()
     lid = "aptitude-4-1"
     assert C.course_of(lid) == "aptitude"
@@ -65,12 +65,12 @@ async def test_an_aptitude_lesson_needs_a_right_aptitude_answer_and_counts_x_of_
     answer(db, C.PRACTICE[lid][2])  # answered right on the aptitude topic page
     r = await L.finish(lid, L.DoneIn(tries=2), AUTH, db)
     assert r["first"] is True and r["points"] == 5
-    assert r["courses"]["aptitude"] == {"done": 1, "live": len(C.LESSONS["aptitude"]), "total": 46, "finished": False}
+    assert r["courses"]["aptitude"] == {"done": 1, "live": len(C.LESSONS["aptitude"]), "total": 120, "finished": False}
     assert db[LESSON_PROGRESS].docs[f"{UID}:{lid}"]["course"] == "aptitude"
     again = await L.finish(lid, L.DoneIn(), AUTH, db)
     assert again["first"] is False and again["points"] == 0
     with pytest.raises(ApiError) as e:
-        await L.finish("aptitude-11-1", L.DoneIn(), AUTH, db)  # no such lesson (chapter 10 is the last)
+        await L.finish("aptitude-11-1", L.DoneIn(), AUTH, db)  # no such lesson (the old ids end at chapter 10)
     assert e.value.status == 404
 
 

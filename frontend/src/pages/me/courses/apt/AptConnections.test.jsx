@@ -29,7 +29,9 @@ const $ = (h, id) => h.querySelector(`[data-testid="${id}"]`);
 
 describe('lesson topics and the Review lesson for a question', () => {
   it('maps all 46 planned lessons to a Placement aptitude topic', () => {
-    const ids = COURSE.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+    // PR APT-L: the 46 first lessons of the long-format course (the new ones get their topics as they are written)
+    const ids = COURSE.chapters.flatMap((c) => c.lessons.map((l) => l.id)).filter((id) => /^aptitude-\d+-\d+$/.test(id));
+    expect(ids).toHaveLength(46);
     expect(Object.keys(APT_TOPIC).sort()).toEqual([...ids].sort());
     expect(aptTopicLessons('di-charts').map((l) => l.id)).toEqual(['aptitude-9-2', 'aptitude-9-3']);
   });
@@ -66,7 +68,7 @@ describe('Placement aptitude topic page', () => {
     await show('/me/practice/aptitude/seating');
     expect(q('cx-topic-lessons').textContent).toContain('See how it works');
     expect(q('cx-topic-lesson-aptitude-8-5').getAttribute('href')).toBe('/me/courses/aptitude/aptitude-8-5');
-    expect(q('sq-review-link').textContent).toBe('Review: Seating arrangements');
+    expect(q('sq-review-link').textContent).toBe('Review: Linear seating'); // PR APT-L: its title as 16.1
     expect(q('sq-review-nudge')).toBeNull();
     const first = FIXTURE.questions.seating.find((x) => x.id === 'apt-seating-e1');
     const wrong = [0, 1, 2, 3].find((k) => k !== first.answer);
@@ -117,7 +119,7 @@ describe('mock report, Daily practice, Home, coordinator, Admin and the Job Prof
   });
   it('the coordinator Practice page names aptitude lessons', () => {
     const h = draw(<CourseProgress c={{ students: 3, avgLessons: 2, hardest: [{ lesson: 'aptitude-8-6', students: 3, avgTries: 2.5 }] }} />);
-    expect($(h, 'sp-hardest').textContent).toContain('Aptitude 8.6 Syllogisms');
+    expect($(h, 'sp-hardest').textContent).toContain('Aptitude 17.1 Syllogisms'); // PR APT-L: aptitude-8-6 is 17.1
     expect($(h, 'sp-courses').textContent).toContain('Aptitude, visually');
   });
   it('Admin Courses previews an aptitude Try it answer, and the Job Profile names the certificate', () => {
@@ -131,7 +133,7 @@ describe('mock report, Daily practice, Home, coordinator, Admin and the Job Prof
   it('See how it works on a topic page component', () => {
     const h = draw(<TopicLessons topic="syllogisms" course="aptitude" />);
     const row = $(h, 'cx-topic-lesson-aptitude-8-6');
-    expect(row.querySelector('.cx-how-num').textContent).toBe('8.6');
+    expect(row.querySelector('.cx-how-num').textContent).toBe('17.1');
     expect(row.querySelector('.cx-how-title').textContent).toBe('Syllogisms');
     expect(draw(<TopicLessons topic="syllogisms" />).innerHTML).toBe(''); // not an SQL topic
   });

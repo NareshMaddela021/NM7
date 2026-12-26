@@ -9,6 +9,11 @@
 //   - Practise: 3 distinct Placement aptitude questions that exist (the 26-topic bank or a course-only set);
 //   - no links out and no emoji or arrow characters.
 // A2 and A3 add lesson files; this test picks them up with no change.
+// PR APT-L: the course is now the long-format Aptitude course (22 chapters from 1, 120 planned lessons; the 46 first
+// lessons keep their ids, aptitude-<old chapter from 0>-<n>, and sit in their new places; a new lesson is
+// aptitude-n<chapter>-<n>). A long-format lesson (one with a course file in content/aptitudecourse/lessons, like 3.2)
+// has words (Telugu first, lib/aptitudecourse/content.test.js) in place of newWords, and its practice questions and
+// assignment in that course file in place of Try it and the 3 Placement aptitude questions.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -24,6 +29,7 @@ const bankIn = (p) => { try { return readdirSync(dir(p)).filter((f) => f.endsWit
 const BANK = new Map([...bankIn('../../../content/aptitude/questions'), ...bankIn('../../../content/aptitude/extra/questions')].map((q) => [q.id, q]));
 const BANNED = /[\u2190-\u21FF\u2300-\u23FF\u2460-\u24FF\u25A0-\u25FF\u2600-\u27BF\u2900-\u297F\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]|\uFE0F|\u20E3/u;
 const first = COURSE.chapterBase ?? 1;
+const LONG = new Set(Object.keys(import.meta.glob('../../../content/aptitudecourse/lessons/*.json')).map((p) => p.split('/').pop().replace(/\.json$/, '')));
 const planned = new Map(COURSE.chapters.flatMap((ch, ci) => ch.lessons.map((l, li) => [l.id, { chapter: ci + first, n: li + 1, title: l.title }])));
 
 /** A Guess option equals a value: as numbers when both read as numbers, else the same words. */
@@ -34,11 +40,13 @@ const matches = (option, value) => {
 };
 
 describe('the course plan', () => {
-  it('has 46 lessons in 11 chapters counted from 0, with ids aptitude-<chapter>-<n>', () => {
-    expect(COURSE.chapterBase).toBe(0);
-    expect(COURSE.chapters).toHaveLength(11);
-    expect(planned.size).toBe(46);
-    for (const [id, p] of planned) expect(id).toBe(`aptitude-${p.chapter}-${p.n}`);
+  it('has 120 lessons in 22 chapters from 1: the 46 first lessons keep their ids, the new ones are aptitude-n<chapter>-<n>', () => {
+    expect(COURSE.chapterBase).toBeUndefined();
+    expect(COURSE.chapters).toHaveLength(22);
+    expect(planned.size).toBe(120);
+    const old = [...planned.keys()].filter((id) => /^aptitude-\d+-\d+$/.test(id));
+    expect(old).toHaveLength(46);
+    for (const [id, p] of planned) if (!old.includes(id)) expect(id).toBe(`aptitude-n${p.chapter}-${p.n}`);
   });
   it('every lesson file is planned', () => {
     expect(LESSONS.length).toBeGreaterThan(0);
@@ -47,6 +55,11 @@ describe('the course plan', () => {
 });
 
 describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
+  it('a long-format lesson has no Try it or old Practise (its questions are in its course file)', () => {
+    if (LONG.has(file)) expect([lesson.tryIt, lesson.practice, lesson.newWords]).toEqual([undefined, undefined, undefined]);
+    else expect(lesson.words).toBeUndefined();
+  });
+
   it('sits where course.json says, with 5 to 9 steps, a Guess, a Common mistake and one Where it is used', () => {
     expect(lesson.id).toBe(file);
     const p = planned.get(file);
@@ -62,9 +75,10 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     }
     expect(lesson.steps.some((s) => s.label === 'mistake')).toBe(true);
     expect(lesson.steps.filter((s) => s.where?.length)).toHaveLength(1);
-    expect(lesson.newWords.length).toBeGreaterThanOrEqual(1);
-    expect(lesson.newWords.length).toBeLessThanOrEqual(5);
-    for (const w of lesson.newWords) expect(w.word && w.means, JSON.stringify(w)).toBeTruthy();
+    const words = LONG.has(file) ? lesson.words : lesson.newWords;
+    expect(words.length).toBeGreaterThanOrEqual(1);
+    expect(words.length).toBeLessThanOrEqual(5);
+    for (const w of words) expect(LONG.has(file) ? w.te && w.en && w.meaning : w.word && w.means, JSON.stringify(w)).toBeTruthy();
     expect(lesson.keyPoints.length).toBeGreaterThanOrEqual(2);
     expect(lesson.keyPoints.length).toBeLessThanOrEqual(4);
     expect(lesson.recap.length).toBeGreaterThanOrEqual(2);
@@ -109,7 +123,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     }
   });
 
-  it('Try it: about 45 s, the method gives the answer, wrong answers get their own feedback', () => {
+  it.skipIf(LONG.has(file))('Try it: about 45 s, the method gives the answer, wrong answers get their own feedback', () => {
     const tr = lesson.tryIt;
     expect(tr.question).toBeTruthy();
     expect(tr.seconds >= 30 && tr.seconds <= 90).toBe(true);
@@ -131,7 +145,7 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     expect(tr.hint).toBeTruthy();
   });
 
-  it('Practise: 3 distinct Placement aptitude questions that exist', () => {
+  it.skipIf(LONG.has(file))('Practise: 3 distinct Placement aptitude questions that exist', () => {
     expect(lesson.practice).toHaveLength(3);
     expect(new Set(lesson.practice).size).toBe(3);
     for (const id of lesson.practice) expect(BANK.has(id), id).toBe(true);

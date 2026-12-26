@@ -96,6 +96,11 @@ ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and 
 REVEAL_AFTER = 3  # SQL course MCQ: the right options and explanations after a pass or this many attempts (E16)
 # the course-mode courses whose parts count only from their own real completion (A1)
 STRICT = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb")
+# PR APT-L: the Aptitude course is in course mode but not STRICT (a lesson finished on the old rule, its lesson_progress
+# record and the steps it saved, stays as it was, and an old lesson's Practise is still one of its 3 Placement aptitude
+# questions answered right); a long-format lesson's Practise is recorded only by its course questions
+# (app/lessons/aptitudecourse.py), like the STRICT courses'
+MARKED_PRACTISE = ("aptitude",)
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
                       "SQL course coding question submissions, how much of each SQL course video you watched)",
@@ -362,7 +367,7 @@ async def save_step(lesson: str, step: str, body: StepIn, auth: CustomerAuth, db
         upd["$inc"] = {"assignment.tries": 1}
         if done:
             upd["$set"]["assignment.passed"] = True
-    elif step == "practise" and course in STRICT and _course_questions(lesson):
+    elif step == "practise" and course in (*STRICT, *MARKED_PRACTISE) and _course_questions(lesson):
         # A1: a SQL course lesson's Coding practice is its course questions, recorded by sqlcourse.py when solved
         raise ApiError(409, "marked_on_server", "Coding practice is done when you solve its questions in the course.")
     elif step == "practise":

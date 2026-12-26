@@ -3,10 +3,10 @@
 //   brand          the course's name (titles, the cheat sheet PDF)
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
 //                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js,
-//                  lib/stcourse/load.js, lib/pbcourse/load.js)
+//                  lib/stcourse/load.js, lib/pbcourse/load.js, lib/aptitudecourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
 //                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse,
-//                  /api/me/stcourse, /api/me/pbcourse)
+//                  /api/me/stcourse, /api/me/pbcourse, /api/me/aptitudecourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
 //                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
 //                  AI product management, Data analysis)
@@ -16,7 +16,7 @@
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges; AI product
 //                  management: Practice tasks)
 //   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>',
-//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>')
+//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>', 'aptitude:<id>')
 //   downloads      files a student downloads to try the lesson on their own computer ([{ href, label }]; the Power BI
 //                  course's sample dataset), shown above a lesson's Practise list and on its assignment card
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
@@ -32,6 +32,7 @@ import { DA_LOAD } from '../dacourse/load';
 import { ST_LOAD } from '../stcourse/load';
 import { PB_LOAD } from '../pbcourse/load';
 import { PB_DOWNLOADS } from '../pbcourse/downloads';
+import { APT_LOAD } from '../aptitudecourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
@@ -42,6 +43,7 @@ const PM_API = apiOf('pmcourse');
 const DA_API = apiOf('dacourse');
 const ST_API = apiOf('stcourse');
 const PB_API = apiOf('pbcourse');
+const APT_API = apiOf('aptitudecourse');
 
 export const KITS = {
   dsa: {
@@ -115,6 +117,16 @@ export const KITS = {
     downloads: PB_DOWNLOADS,
     load: PB_LOAD,
     api: PB_API,
+  },
+  // the Aptitude course (PR APT-L): Aptitude, visually moved into course mode. Every practice item is a test question
+  // (one of the options, or a number typed in), marked again on the server (app/lessons/aptitudecourse.py), with its
+  // worked solution shown once answered (AptExercise). A lesson of the first course keeps its 3 Placement aptitude
+  // questions (aptitude_answers).
+  aptitude: {
+    id: 'aptitude', brand: 'Aptitude, visually', kind: 'aptitude', quickCheckId: null, skipChapter: null, pythonOnly: false, onlyLang: 'aptitude',
+    listName: 'Practice questions',
+    load: APT_LOAD,
+    api: APT_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

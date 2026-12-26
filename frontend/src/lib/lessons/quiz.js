@@ -12,6 +12,12 @@ const pathOf = (course, id) => `../../content/courses/${course}/quizzes/${id}.js
 
 export const QUIZ_QUESTIONS = 5;
 export const QUIZ_PASS = 4; // backend catalog.QUIZ_PASS
+/** PR APT-L: the long-format Aptitude course's chapter quizzes (aptitude-q21 to aptitude-q42, chapter n's is
+ *  aptitude-q<20 + n>) have 15 questions and 12 right pass (backend catalog.LONG_QUIZZES and quiz_size). */
+export const LONG_QUIZ = { questions: 15, pass: 12 };
+const LONG = /^aptitude-q(2[1-9]|3\d|4[0-2])$/;
+/** { questions, pass } of a chapter quiz. */
+export const quizSize = (id) => (LONG.test(String(id || '')) ? LONG_QUIZ : { questions: QUIZ_QUESTIONS, pass: QUIZ_PASS });
 
 /** Is the quiz in the app (its question file exists)? */
 export const hasQuiz = (course, id) => !!(id && QUIZ_FILES[pathOf(course, id)]);

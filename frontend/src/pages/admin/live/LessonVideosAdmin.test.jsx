@@ -28,7 +28,8 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, pbRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, pbRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
+const APT_VIDEOS = (await import('../../../content/aptitudecourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -370,6 +371,24 @@ describe('Upload many', () => {
     expect(m.get('6.2').id).toBe('pb-6-2');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Install and first report.mp4'), fakeFile('video/mp4', 50 * MB, '3.3 CALCULATE and filters.mp4'), fakeFile('video/mp4', 50 * MB, '6.2 Power BI interview practice.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['pb-start-install', 'pb-3-3', 'pb-6-2']);
+  });
+
+  it('Aptitude (PR APT-L): 120 video slots, Chapters 1 to 22, no Start here; every name in videos.txt fills its own slot, in order', () => {
+    const rows = aptitudeRows();
+    expect(rows).toHaveLength(120);
+    expect(rows.some((r) => r.start)).toBe(false);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(120);
+    expect(m.get('1.1').id).toBe('aptitude-0-1'); // the first course's lessons keep their ids
+    expect(m.get('3.2').id).toBe('aptitude-n3-2');
+    expect(m.get('16.1').id).toBe('aptitude-8-5');
+    expect(m.get('21.14').id).toBe('aptitude-n21-14');
+    expect(m.get('22.2').id).toBe('aptitude-10-2');
+    expect(APT_VIDEOS).toHaveLength(120);
+    const files = APT_VIDEOS.map((n, k) => fakeFile('video/mp4', (50 + k) * MB, `${n}.mp4`));
+    const p = planBulk(files, rows, {});
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
+    expect(p.uploads.map((u) => u.file.name)).toEqual(APT_VIDEOS.map((n) => `${n}.mp4`));
   });
 
   it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {

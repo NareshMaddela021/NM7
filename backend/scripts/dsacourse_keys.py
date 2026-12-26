@@ -36,6 +36,8 @@ the file is out of date.
                                                                         into stcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course pb  (the Power BI course, content/pbcourse/ into
                                                                         pbcourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course aptitude  (the Aptitude course,
+                                                    content/aptitudecourse/ into aptitudecourse_keys.json)
 
 The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
 or typing tasks as practice items (any number), and "assignment" is null.
@@ -66,6 +68,7 @@ NAMES["pm"] = "AI product management"
 NAMES["da"] = "Data analysis"
 NAMES["st"] = "Statistics"
 NAMES["pb"] = "Power BI"
+NAMES["aptitude"] = "Aptitude"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 
@@ -104,6 +107,16 @@ def prompt_keys(q: dict) -> dict:
     return {"type": "prompt", "mustHaves": must, "refTokens": int(q.get("refTokens") or 0)}
 
 
+def answer_keys(q: dict) -> dict:
+    """What the server marks an Aptitude question with (nothing for any other question): a multiple-choice question's
+    right option, or a number answer with how close it must be."""
+    if q.get("type") == "choice":
+        return {"type": "choice", "answer": int(q["answer"]), "options": len(q["options"])}
+    if q.get("type") == "number":
+        return {"type": "number", "answer": q["answer"], "tolerance": q.get("tolerance", 0)}
+    return {}
+
+
 def build(p: Paths = P) -> dict:
     order = read(p.order)
     course = read(p.catalog)
@@ -130,7 +143,8 @@ def build(p: Paths = P) -> dict:
             raise SystemExit(f"{f.relative_to(ROOT)}: {need}")
         lessons[x["lesson"]] = {"practice": practice, "assignment": assignment[0] if assignment else None}
         for q in qs:
-            questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"], **prompt_keys(q)}
+            questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"], **prompt_keys(q),
+                                  **answer_keys(q)}  # fmt: skip
     grand: dict[str, str] = {}
     for f in sorted(p.grand.glob("*.json"), key=lambda p: int(p.stem.rsplit("ch", 1)[-1])):
         x = read(f)

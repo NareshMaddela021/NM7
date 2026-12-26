@@ -1,5 +1,5 @@
 // nm7 Courses: a chapter quiz, opened from the course page's quiz row. 5 questions (content/courses/<course>/quizzes/
-// <id>.json: the questions and options only). "Check my answers" sends them to the server, which marks them (the answer
+// <id>.json: the questions and options only; 15 for a long-format Aptitude chapter quiz, 12 to pass, PR APT-L). "Check my answers" sends them to the server, which marks them (the answer
 // key never reaches the browser before that) and replies with each question right or wrong, the right options and a
 // short note per question. 4 of 5 right passes; the first pass gives 10 points once. Try again resets the answers.
 // A question that names its lesson (Excel, E3: "lesson": id) links Review: <lesson> when it is wrong and the lesson is live.
@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Dialog } from '../../../components/ui';
 import { IcCheckCircle, IcX } from '../../../components/icons';
-import { POINTS_PER_QUIZ, QUIZ_QUESTIONS, loadQuiz, submitQuiz } from '../../../lib/lessons/quiz';
+import { POINTS_PER_QUIZ, QUIZ_QUESTIONS, loadQuiz, quizSize, submitQuiz } from '../../../lib/lessons/quiz';
 import { liveLessons } from '../../../lib/lessons/links';
 import { ReviewLesson } from './LessonLinks';
 
@@ -43,19 +43,23 @@ export function QuizBody({ course, quizId, t, onClose, onDone }) {
     setBusy(false);
   };
   const again = () => { setAnswers([]); setRes(null); setError(''); };
+  const size = quizSize(quizId); // 5 questions (4 to pass), or 15 (12) for a long-format Aptitude chapter quiz
+  const long = size.questions !== QUIZ_QUESTIONS;
+  const passText = (r) => (long ? t('cx.quizPassN', { r, n: size.questions }) : t('cx.quizPass', { r }));
+  const failText = (r) => (long ? t('cx.quizFailN', { r, n: size.questions, p: size.pass }) : t('cx.quizFail', { r }));
   return (
     <div className="stack g16" data-testid="cx-quiz-dialog">
         {!quiz && !error && <p className="small muted">Loading...</p>}
         {quiz && !res && <p className="small muted">{t('cx.quizOpen', { n: POINTS_PER_QUIZ })}</p>}
         {res && (
           <p className={`mcard mcard-tight ${res.passed ? 'cx-quiz-pass' : 'cx-quiz-fail'}`} role="status" data-testid="cx-quiz-result">
-            <strong>{res.passed ? t('cx.quizPass', { r: res.right }) : t('cx.quizFail', { r: res.right })}</strong>
+            <strong>{res.passed ? passText(res.right) : failText(res.right)}</strong>
             {res.points ? <span className="mchip mchip-accent">{t('cx.points', { n: res.points })}</span> : null}
           </p>
         )}
         {quiz && (
           <ol className="cx-quiz-list">
-            {quiz.questions.slice(0, QUIZ_QUESTIONS).map((qq, k) => {
+            {quiz.questions.slice(0, size.questions).map((qq, k) => {
               const right = res ? res.results[k] : null;
               return (
                 <li key={k} className="cx-quiz-q" data-testid={`cx-quiz-q${k + 1}`} data-right={right === null ? undefined : String(right)}>

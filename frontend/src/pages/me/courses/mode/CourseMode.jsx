@@ -42,7 +42,12 @@ const DsaMcq = lazy(lazyRetry(() => import('./dsa/DsaMcqScreen')));
 const DsaCoding = lazy(lazyRetry(() => import('./dsa/DsaCodingScreen')));
 const DsaChapter = lazy(lazyRetry(() => import('./dsa/DsaChapterScreen')));
 const DSA_SCREENS = { video: DsaVideo, reading: DsaReading, syllabus: DsaReading, intro: DsaReading, mcq: DsaMcq, coding: DsaCoding, assignment: DsaCoding, grand: DsaChapter, chquiz: DsaChapter, exam: ExamScreen };
-const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, ag: DSA_SCREENS, pm: DSA_SCREENS, da: DSA_SCREENS, st: DSA_SCREENS, pb: DSA_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis) course uses the DSA screens
+// PR APT-L: the Aptitude course uses the DSA screens, with its own Video (the step-through on the Aptitude scenes) and
+// Practice (test questions; a lesson of the first course keeps its Try it and its 3 Placement aptitude questions)
+const AptVideo = lazy(lazyRetry(() => import('./dsa/AptVideoScreen')));
+const AptCoding = lazy(lazyRetry(() => import('./dsa/AptCodingScreen')));
+const APT_SCREENS = { ...DSA_SCREENS, video: AptVideo, coding: AptCoding, assignment: AptCoding };
+const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, ag: DSA_SCREENS, pm: DSA_SCREENS, da: DSA_SCREENS, st: DSA_SCREENS, pb: DSA_SCREENS, aptitude: APT_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis) course uses the DSA screens
 
 export const PHONE = '(max-width: 899px)';
 /** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */
@@ -167,7 +172,7 @@ export default function CourseMode({ courseId = 'sql' }) {
   const workspace = !!item && !!loc?.q && (item.screen === 'coding' || item.screen === 'assignment');
   return (
     <div className="cm" data-side={sideOpen ? 'open' : 'closed'} data-phone={phone || undefined} data-screen={workspace ? 'workspace' : item?.screen || 'none'} data-testid="course-mode">
-      <CourseSidebar title={course?.title || cfg.brand} start={cfg.start || null} rowsKey={cfg.rowsKey} startLabel={cfg.startLabel} rows={rows} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
+      <CourseSidebar title={course?.title || cfg.brand} start={cfg.start || null} rowsKey={cfg.rowsKey} startLabel={cfg.startLabel} rows={rows} exams={order.exams || null} examFilterKey={cfg.examFilterKey || null} items={items} isDone={progress.isDone} exam={progress.exam} current={item?.key}
         open={sideOpen} phone={phone} onClose={() => setSide(false)} />
       <section className="cm-main" aria-labelledby="cm-h">
         <header className="cm-crumb" hidden={workspace || undefined}>

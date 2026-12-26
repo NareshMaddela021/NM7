@@ -2,7 +2,7 @@
 // venn, options, plan), the new methods give the same answer both ways (series, codes, blood relations, directions,
 // seating, syllogisms, pie charts, back-solving, last digits, guess value, time budget), and the course-only
 // test-strategy question set is in the bank's format (content/aptitude/extra), and the certificate reads the real full
-// course: all 46 lessons live and the 11 chapter quizzes.
+// course: all 46 lessons live and the 11 chapter quizzes (PR APT-L: now 46 of the long-format course's 120).
 import { describe, expect, it } from 'vitest';
 import { METHODS, SCENES, methodOf, sceneOf } from './index';
 import { same } from './num';
@@ -127,16 +127,20 @@ describe('course-only test-strategy questions', () => {
 });
 
 describe('A3 certificate', () => {
-  it('needs every lesson of the real course (all 46 live) and every one of the 11 chapter quizzes', () => {
+  // PR APT-L: the course is now 120 lessons in 22 chapters; the certificate stays on its first rule (the 46 first
+  // lessons and the 11 old chapter quizzes, backend catalog.CERT_LESSONS and CERT_QUIZZES) until the whole course is in
+  it('the 46 first lessons are all live in the 120, and the 11 old chapter quizzes are each on a chapter', () => {
     const c = courseById('aptitude');
     expect(c.certificate?.title).toBe('Aptitude, visually');
-    expect(c.lessons).toHaveLength(46);
-    expect(c.lessons.every((l) => l.live)).toBe(true);
-    const quizzes = c.chapters.map((ch) => ch.quiz);
-    expect(quizzes).toHaveLength(11);
+    expect(c.lessons).toHaveLength(120);
+    const first = c.lessons.filter((l) => /^aptitude-\d+-\d+$/.test(l.id));
+    expect(first).toHaveLength(46);
+    expect(first.every((l) => l.live)).toBe(true);
+    const quizzes = c.chapters.map((ch) => ch.quiz).filter(Boolean);
+    expect([...quizzes].sort()).toEqual(Array.from({ length: 11 }, (_, n) => `aptitude-q${n}`).sort());
     for (const q of quizzes) expect(hasQuiz('aptitude', q), q).toBe(true);
-    const done = Object.fromEntries(c.lessons.map((l) => [l.id, 1]));
-    expect(progressOf(c.lessons, done)).toMatchObject({ done: 46, total: 46 });
+    const done = Object.fromEntries(first.map((l) => [l.id, 1]));
+    expect(progressOf(first, done)).toMatchObject({ done: 46, total: 46 });
     const passed = Object.fromEntries(quizzes.map((q) => [q, { passed: true }]));
     expect(quizProgress(c, passed)).toEqual({ done: 11, total: 11 });
     const oneShort = Object.fromEntries(quizzes.slice(0, -1).map((q) => [q, { passed: true }]));

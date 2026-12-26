@@ -97,6 +97,7 @@ export function buildItems(order, course, vids = {}, cfg = {}) {
           ...base, key: `${l.id}:${part}`, kind: 'lesson', part, screen: SCREEN[part], lessonId: l.id, display: l.display, lessonTitle: l.title,
           title: lessonItemTitle(part, l, noCode ? 'Exercises' : cfg.practiseName), // (practiseName: the Prompt engineering course's Prompt challenges)
           ...(part === 'watch' ? videoTime(vids, l.id, ITEM_MINUTES.watch) : { minutes: itemMinutes(part, l.id) }), icon: ICON[part], path: `${BASE}/${l.id}?part=${part}`,
+          ...(l.exams ? { exams: l.exams } : {}), // the exams it is asked in (the Aptitude course's filter, PR APT-L)
         });
       }
     }
