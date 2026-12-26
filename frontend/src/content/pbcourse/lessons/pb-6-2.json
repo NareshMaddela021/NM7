@@ -1,0 +1,1174 @@
+{
+ "lesson": "pb-6-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two chairs at a small table: an interviewer with a sheet of questions, and a student pointing at a sketch of a star schema."
+  },
+  "example": "Priya has a data analyst interview at a retail company. The interviewer asks her to write a measure, explain a wrong number and walk through her project. She practises each kind of question here.",
+  "name": "Power BI interview practice",
+  "definition": "Interview questions mix short DAX measures, explaining why a number is wrong, and talking through how you built a report.",
+  "usedIn": "Data analyst and business analyst interviews, and every review where a manager asks why a number looks odd."
+ },
+ "questions": [
+  {
+   "id": "pb-6-2-q1",
+   "display": "6.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Measure or calculated column?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The interviewer asks: \"When do you write a measure, and when a calculated column?\" Answer in 2 or 3 sentences, with one example of each from the Annapurna Stores model.",
+   "output": "Plain sentences: a measure is worked out for each number in a visual with its filters; a calculated column row by row when the data loads, and saved.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Example of a measure",
+     "answer": "Total Sales = SUM(Sales[Amount]): Rs 90,255 on a card, Rs 10,815 in the Warangal row.",
+     "explain": "One formula, a different number in each cell: the filter context changes."
+    },
+    {
+     "input": "Example of a calculated column",
+     "answer": "Big Bill = Sales[Amount] >= 200, a TRUE or FALSE in every row of Sales.",
+     "explain": "Worked out once per row when the data loads: 155 of the 720 rows are TRUE."
+    },
+    {
+     "input": "Follow-up: which one for a slicer?",
+     "answer": "A calculated column, because a slicer needs values stored in a column. A measure has no rows to pick from.",
+     "explain": "Slicers, rows and axes need columns; numbers in cells are measures."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "measure",
+     "text": "Talks about a measure",
+     "hint": "Start with the measure.",
+     "concepts": [
+      [
+       "measure"
+      ]
+     ]
+    },
+    {
+     "id": "column",
+     "text": "Talks about a calculated column",
+     "hint": "Then the calculated column.",
+     "concepts": [
+      [
+       "calculated column"
+      ]
+     ]
+    },
+    {
+     "id": "context",
+     "text": "Says a measure follows the filters of the visual",
+     "hint": "When does a measure run? For each number in a visual, with its filters.",
+     "concepts": [
+      [
+       "filter context",
+       "each visual",
+       "every visual",
+       "the visual",
+       "each cell",
+       "filters",
+       "slicer"
+      ]
+     ]
+    },
+    {
+     "id": "row",
+     "text": "Says a column is worked out row by row",
+     "hint": "How is a calculated column worked out? One row at a time.",
+     "concepts": [
+      [
+       "each row",
+       "every row",
+       "row by row",
+       "per row",
+       "one row at a time"
+      ]
+     ]
+    },
+    {
+     "id": "stored",
+     "text": "Says the column is saved when the data loads",
+     "hint": "When? When the data loads or refreshes, and it is saved in the table.",
+     "concepts": [
+      [
+       "saved",
+       "memory",
+       "load",
+       "refresh",
+       "stored in the table"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Think of Total Sales: does it have a value in each row of Sales?",
+    "Think of a TRUE or FALSE per sale: is it one number for a card?",
+    "When is each one worked out?"
+   ],
+   "tutorial": {
+    "steps": [
+     "A measure: one formula, a number for each cell of a visual with its filters (Total Sales).",
+     "A calculated column: a value in every row, worked out when the data loads and saved (Big Bill).",
+     "Say when you use each: numbers in visuals, or values to slice by."
+    ],
+    "why": "Interviewers want the difference in when and how each is worked out, then an example. The example shows you have used both."
+   },
+   "reference": "A measure is worked out for each visual with its filter context, such as Total Sales = SUM(Sales[Amount]). A calculated column is worked out row by row when the data loads and saved in the table, such as Big Bill = Sales[Amount] >= 200.",
+   "refTokens": 56,
+   "mistake": "Saying they are the same because both use DAX. They differ in when they run and what they give."
+  },
+  {
+   "id": "pb-6-2-q2",
+   "display": "6.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Hyderabad shop sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The interviewer says: \"Write a measure for the sales of the Hyderabad shops, shop counter only, no online orders.\" Name it Hyderabad Shop Sales.",
+   "output": "One CALCULATE with Total Sales and two filters: Stores[City] = \"Hyderabad\" and Sales[Channel] = \"Shop\".",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "Rs 30,015",
+     "explain": "Rows that are Hyderabad and Shop."
+    },
+    {
+     "input": "A card, Month slicer = February",
+     "answer": "Rs 5,780",
+     "explain": "The Month filter stays."
+    },
+    {
+     "input": "A card, Category slicer = Snacks",
+     "answer": "Rs 3,325",
+     "explain": "Hyderabad shop sales of snacks."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Hyderabad Shop Sales",
+     "hint": "Start with: Hyderabad Shop Sales =",
+     "concepts": [
+      [
+       "hyderabad shop sales"
+      ]
+     ]
+    },
+    {
+     "id": "calc",
+     "text": "CALCULATE on Total Sales",
+     "hint": "CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "city-column",
+     "text": "Filters Stores[City]",
+     "hint": "City lives in the Stores table: Stores[City].",
+     "concepts": [
+      [
+       "stores city"
+      ]
+     ]
+    },
+    {
+     "id": "hyderabad",
+     "text": "Keeps Hyderabad",
+     "hint": "Stores[City] = \"Hyderabad\".",
+     "concepts": [
+      [
+       "city hyderabad"
+      ]
+     ]
+    },
+    {
+     "id": "shop",
+     "text": "Keeps the channel Shop",
+     "hint": "Sales[Channel] = \"Shop\".",
+     "concepts": [
+      [
+       "channel shop"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Two conditions, on two columns.",
+    "Both go in one CALCULATE, with a comma.",
+    "Text values go in double quotes."
+   ],
+   "tutorial": {
+    "steps": [
+     "Hyderabad Shop Sales = CALCULATE([Total Sales], first filter, second filter)",
+     "First: Stores[City] = \"Hyderabad\".",
+     "Second: Sales[Channel] = \"Shop\"."
+    ],
+    "why": "Filters on different columns are joined with AND, and every other filter in the report stays. Say this aloud in the interview."
+   },
+   "reference": "Hyderabad Shop Sales = CALCULATE([Total Sales], Stores[City] = \"Hyderabad\", Sales[Channel] = \"Shop\")",
+   "refTokens": 28,
+   "starter": "Hyderabad Shop Sales = ",
+   "mistake": "Writing Sales[City]. City is a column of Stores, not of Sales."
+  },
+  {
+   "id": "pb-6-2-q3",
+   "display": "6.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "What is a star schema?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The interviewer asks: \"What is a star schema, and why do we use it in Power BI?\" Answer in 2 or 3 sentences, using the Annapurna Stores tables.",
+   "output": "Plain sentences: one fact table in the middle, dimension tables around it, one-to-many relationships on keys, and why.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Which is the fact table?",
+     "answer": "Sales, with one row per sale (720 rows) and the numbers Quantity and Amount.",
+     "explain": "Facts are events with numbers."
+    },
+    {
+     "input": "Which are the dimension tables?",
+     "answer": "Products, Stores and Dates: one row per product, store and day, with the words we filter by.",
+     "explain": "Stores has 6 rows, Products 12, Dates 181."
+    },
+    {
+     "input": "Follow-up: why not one big table?",
+     "answer": "One wide table repeats the store and product details in every sale. The star keeps each detail once and filters flow from dimension to fact.",
+     "explain": "Smaller, simpler, and the DAX stays short."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "fact",
+     "text": "Names a fact table",
+     "hint": "The table in the middle is the fact table.",
+     "concepts": [
+      [
+       "fact"
+      ]
+     ]
+    },
+    {
+     "id": "dimension",
+     "text": "Names dimension tables",
+     "hint": "The tables around it are dimension tables.",
+     "concepts": [
+      [
+       "dimension"
+      ]
+     ]
+    },
+    {
+     "id": "one-many",
+     "text": "Says the relationships are one-to-many",
+     "hint": "Each dimension joins the fact one-to-many.",
+     "concepts": [
+      [
+       "one to many",
+       "many to one"
+      ]
+     ]
+    },
+    {
+     "id": "key",
+     "text": "Names the key columns",
+     "hint": "They join on keys: ProductID, StoreID, Date.",
+     "concepts": [
+      [
+       "key",
+       "productid",
+       "storeid"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says why it helps",
+     "hint": "Why: filters flow simply and the model is faster.",
+     "concepts": [
+      [
+       "filter",
+       "faster",
+       "simpler",
+       "simple",
+       "easy",
+       "fast"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which table has a row per event, with numbers?",
+    "Which tables describe things?",
+    "How are they joined, and why does that help?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Sales is the fact table in the middle.",
+     "Products, Stores and Dates are dimension tables, each one-to-many to Sales on its key.",
+     "Filters flow from dimensions to the fact; the model is simple and fast."
+    ],
+    "why": "Using the real table names shows you have built one, which is what the interviewer is checking."
+   },
+   "reference": "A star schema has one fact table, Sales, and dimension tables Products, Stores and Dates around it, joined one-to-many on keys like ProductID and StoreID. Filters flow simply and the model is fast.",
+   "refTokens": 43,
+   "mistake": "Describing the shape only. Say what the fact and dimension tables are and why the shape helps."
+  },
+  {
+   "id": "pb-6-2-q4",
+   "display": "6.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Packets year to date",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The interviewer says: \"Write Packets YTD, the year-to-date Total Quantity. Then tell me in one line which months the April point of a line chart adds up.\"",
+   "output": "One measure with TOTALYTD on Total Quantity and Dates[Date], then one line: January to April.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Line chart by Month, the April point",
+     "answer": "1,249 packets",
+     "explain": "January to April."
+    },
+    {
+     "input": "Line chart by Month, the January point",
+     "answer": "294 packets",
+     "explain": "Only January so far."
+    },
+    {
+     "input": "Line chart by Month, City slicer = Warangal, the June point",
+     "answer": "250 packets",
+     "explain": "Warangal, all six months."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Packets YTD",
+     "hint": "Start with: Packets YTD =",
+     "concepts": [
+      [
+       "packets ytd"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Uses TOTALYTD",
+     "hint": "Year to date is TOTALYTD.",
+     "concepts": [
+      [
+       "totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "qty",
+     "text": "Runs it on Total Quantity",
+     "hint": "Packets, not rupees: [Total Quantity].",
+     "concepts": [
+      [
+       "totalytd total quantity",
+       "totalytd sum sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses Dates[Date]",
+     "hint": "The date table's column: Dates[Date].",
+     "concepts": [
+      [
+       "dates date"
+      ]
+     ]
+    },
+    {
+     "id": "months",
+     "text": "Says January to April",
+     "hint": "The April point adds January, February, March and April.",
+     "concepts": [
+      [
+       "january april",
+       "january to april"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Year to date: from 1 January to the point.",
+    "TOTALYTD(measure, date column).",
+    "Count the months up to April."
+   ],
+   "tutorial": {
+    "steps": [
+     "Packets YTD = TOTALYTD([Total Quantity], Dates[Date])",
+     "The April point adds January to April."
+    ],
+    "why": "TOTALYTD changes only the dates: from 1 January to the last day of the point. City and channel filters stay."
+   },
+   "reference": "Packets YTD = TOTALYTD([Total Quantity], Dates[Date])\nThe April point adds January to April.",
+   "refTokens": 24,
+   "starter": "Packets YTD = ",
+   "mistake": "Saying the April point is April only. That is Total Quantity, not the year to date."
+  },
+  {
+   "id": "pb-6-2-q5",
+   "display": "6.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Fix the share that does not add up",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The interviewer shows a table by City with a Month slicer and this measure. With April picked, the city shares add up to far less than 100%. Fix City Share % so each city is divided by all cities in the picked month.",
+   "output": "The same name and DIVIDE; the bottom removes only the Stores filters: CALCULATE(Total Sales, ALL(Stores)).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Month slicer = April, the Hyderabad row",
+     "answer": "48.6%",
+     "explain": "Rs 6,670 out of April's Rs 13,735. The old measure gave 7.4%: out of all six months."
+    },
+    {
+     "input": "Month slicer = April, the Total row",
+     "answer": "100.0%",
+     "explain": "All cities in April, out of all cities in April."
+    },
+    {
+     "input": "No slicer, the Warangal row",
+     "answer": "12.0%",
+     "explain": "Rs 10,815 out of Rs 90,255."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Keeps the name City Share %",
+     "hint": "Keep the name: City Share % =",
+     "concepts": [
+      [
+       "city share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales",
+     "hint": "DIVIDE([Total Sales], bottom).",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-stores",
+     "text": "Removes only the Stores filters",
+     "hint": "ALL(Stores) removes the city; the month stays.",
+     "concepts": [
+      [
+       "all stores",
+       "removefilters stores"
+      ]
+     ]
+    },
+    {
+     "id": "base-all",
+     "text": "Keeps Total Sales inside CALCULATE",
+     "hint": "CALCULATE([Total Sales], ALL(Stores)).",
+     "concepts": [
+      [
+       "total sales all stores",
+       "sum sales amount all stores",
+       "total sales removefilters stores",
+       "sum sales amount removefilters stores"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What does ALL(Sales) remove? Every filter that reaches Sales, the month too.",
+    "Which filter must the bottom lose? Only the city.",
+    "Which table holds City?"
+   ],
+   "tutorial": {
+    "steps": [
+     "ALL(Sales) removes the Month filter, so the bottom is six months.",
+     "Change it to ALL(Stores): only the city goes.",
+     "City Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores)))"
+    ],
+    "why": "Say the cause, then the fix: ALL(Sales) clears the filters from every dimension; ALL(Stores) clears only the city. That is the answer an interviewer wants."
+   },
+   "reference": "City Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores)))",
+   "refTokens": 20,
+   "starter": "City Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Sales)))",
+   "mistake": "Removing the Month slicer to make the shares add up. The measure is still wrong for any picked month."
+  },
+  {
+   "id": "pb-6-2-q6",
+   "display": "6.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Power Query or DAX?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The interviewer says: \"A new Stores file has City values with extra spaces, so Hyderabad shows twice in a table. You also need Total Sales. Where do you fix each, and why?\" Answer in 2 or 3 sentences.",
+   "output": "Plain sentences: clean the City column in Power Query (Trim) before it loads; write Total Sales as a DAX measure so it follows the filters.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Table by City shows \"Hyderabad\" and \"Hyderabad \" (with a space)",
+     "answer": "Two rows: Rs 26,905 and Rs 17,210. After Trim in Power Query, one row: Rs 44,115.",
+     "explain": "Each Hyderabad shop was spelled a little differently."
+    },
+    {
+     "input": "Follow-up: why not fix it with DAX?",
+     "answer": "A DAX fix runs every time and every measure must repeat it. Power Query cleans it once, at load and refresh.",
+     "explain": "Clean data once, at the start."
+    },
+    {
+     "input": "Follow-up: why is Total Sales not a Power Query step?",
+     "answer": "A Power Query step gives fixed values. A measure changes with each filter: Rs 90,255 on a card, Rs 10,570 in the Guntur row.",
+     "explain": "Numbers that follow filters are measures."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "pq",
+     "text": "Cleans in Power Query",
+     "hint": "Where do you clean data? Power Query.",
+     "concepts": [
+      [
+       "power query"
+      ]
+     ]
+    },
+    {
+     "id": "trim",
+     "text": "Names the step: Trim",
+     "hint": "The step that removes spaces at the ends is Trim.",
+     "concepts": [
+      [
+       "trim"
+      ]
+     ]
+    },
+    {
+     "id": "load",
+     "text": "Says it happens at load or refresh",
+     "hint": "When does Power Query run? When the data loads or refreshes.",
+     "concepts": [
+      [
+       "load",
+       "refresh",
+       "once"
+      ]
+     ]
+    },
+    {
+     "id": "measure",
+     "text": "Total Sales is a DAX measure",
+     "hint": "Where does Total Sales go? A DAX measure.",
+     "concepts": [
+      [
+       "measure"
+      ]
+     ]
+    },
+    {
+     "id": "filters",
+     "text": "Says the measure follows the filters",
+     "hint": "Why a measure? It changes with each filter.",
+     "concepts": [
+      [
+       "filter",
+       "slicer",
+       "context"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which tool shapes data before it reaches the model?",
+    "Which tool gives numbers that change with filters?",
+    "When does each run?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Clean City in Power Query with Trim; it runs at load and refresh.",
+     "Write Total Sales as a DAX measure.",
+     "It changes with each filter and slicer."
+    ],
+    "why": "Shape and clean the data once in Power Query; calculate in DAX. Saying both, with when each runs, is a complete answer."
+   },
+   "reference": "Fix the spaces in Power Query with Trim on the City column, once when the data loads. Write Total Sales as a DAX measure, because it changes with each filter.",
+   "refTokens": 35,
+   "mistake": "Fixing the spaces by hand in the CSV. The next file has the same problem; a Power Query step fixes it every refresh."
+  },
+  {
+   "id": "pb-6-2-q7",
+   "display": "6.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Weekend share",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The interviewer says: \"What share of our sales comes on weekends? Write Weekend Share %: weekend Total Sales divided by the Total Sales of all day types.\" Use the DayType column of Dates, and ALL(Dates[DayType]) for the bottom so a DayType slicer cannot spoil it.",
+   "output": "DIVIDE(CALCULATE(Total Sales, Dates[DayType] = \"Weekend\"), CALCULATE(Total Sales, ALL(Dates[DayType]))), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "25.5%",
+     "explain": "Rs 23,040 out of Rs 90,255."
+    },
+    {
+     "input": "A card, City slicer = Tirupati",
+     "answer": "28.2%",
+     "explain": "Both parts keep the Tirupati filter."
+    },
+    {
+     "input": "A card, DayType slicer = Weekday",
+     "answer": "25.5%",
+     "explain": "The top replaces Weekday with Weekend and the bottom removes the DayType filter, so the slicer changes nothing."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Weekend Share %",
+     "hint": "Start with: Weekend Share % =",
+     "concepts": [
+      [
+       "weekend share"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Divides a CALCULATE of Total Sales",
+     "hint": "Top: CALCULATE([Total Sales], ...), inside DIVIDE.",
+     "concepts": [
+      [
+       "divide calculate total sales",
+       "divide calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "daytype",
+     "text": "Filters Dates[DayType]",
+     "hint": "DayType lives in the Dates table.",
+     "concepts": [
+      [
+       "dates daytype"
+      ]
+     ]
+    },
+    {
+     "id": "weekend",
+     "text": "Keeps Weekend",
+     "hint": "Dates[DayType] = \"Weekend\".",
+     "concepts": [
+      [
+       "daytype weekend"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Removes the DayType filter in the bottom",
+     "hint": "Bottom: CALCULATE([Total Sales], ALL(Dates[DayType])).",
+     "concepts": [
+      [
+       "all dates daytype",
+       "removefilters dates daytype"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Part over whole.",
+    "The part: Total Sales with the weekend filter.",
+    "The whole: Total Sales with the DayType filter removed."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: CALCULATE([Total Sales], Dates[DayType] = \"Weekend\").",
+     "Bottom: CALCULATE([Total Sales], ALL(Dates[DayType])).",
+     "Weekend Share % = DIVIDE(top, bottom)."
+    ],
+    "why": "The top sets DayType and the bottom removes it; both keep the city and month. So the share is always within the picked city or month, whatever day type is picked."
+   },
+   "reference": "Weekend Share % = DIVIDE(CALCULATE([Total Sales], Dates[DayType] = \"Weekend\"), CALCULATE([Total Sales], ALL(Dates[DayType])))",
+   "refTokens": 38,
+   "starter": "Weekend Share % = ",
+   "mistake": "Using [Total Sales] as the bottom. With the DayType slicer on Weekday, the bottom is weekday sales only and the share is wrong."
+  },
+  {
+   "id": "pb-6-2-q8",
+   "display": "6.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Every category shows the same number",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The interviewer says: \"In my report, a table by Category shows Rs 90,255 in every row. Total Sales = SUM(Sales[Amount]) is right. What is wrong, and how do you fix it?\" Answer in 2 or 3 sentences.",
+   "output": "Plain sentences: the relationship between Products and Sales is missing, so the Category filter never reaches Sales; create it one-to-many on ProductID.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Every row shows Rs 90,255",
+     "answer": "There is no relationship from Products to Sales, so each row adds all sales. Make a one-to-many relationship on ProductID; then Snacks shows Rs 12,755.",
+     "explain": "The Category filter has no path to Sales."
+    },
+    {
+     "input": "Follow-up: which way does the filter go?",
+     "answer": "From the one side, Products, to the many side, Sales.",
+     "explain": "One product, many sales."
+    },
+    {
+     "input": "Follow-up: how do you check it?",
+     "answer": "In the Model view, a line joins Products[ProductID] and Sales[ProductID]. Then the rows add up to Rs 90,255.",
+     "explain": "Stationery Rs 33,290, Personal care Rs 31,635 and so on."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "relationship",
+     "text": "Says a relationship is missing",
+     "hint": "What joins two tables? A relationship.",
+     "concepts": [
+      [
+       "relationship"
+      ]
+     ]
+    },
+    {
+     "id": "tables",
+     "text": "Names Products and Sales",
+     "hint": "Between which two tables?",
+     "concepts": [
+      [
+       "products sales",
+       "sales products"
+      ]
+     ]
+    },
+    {
+     "id": "key",
+     "text": "Names ProductID",
+     "hint": "On which column?",
+     "concepts": [
+      [
+       "productid"
+      ]
+     ]
+    },
+    {
+     "id": "one-many",
+     "text": "Says one-to-many",
+     "hint": "What kind? One product, many sales.",
+     "concepts": [
+      [
+       "one to many",
+       "many to one"
+      ]
+     ]
+    },
+    {
+     "id": "same",
+     "text": "Explains the same number in every row",
+     "hint": "Why the same number? The filter does not reach Sales, so each row adds all sales.",
+     "concepts": [
+      [
+       "same number",
+       "same total",
+       "same value",
+       "every row",
+       "each row",
+       "all rows",
+       "all sales"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The measure is right, so look at the model.",
+    "How does a Category filter reach the Sales rows?",
+    "Which column do Products and Sales share?"
+   ],
+   "tutorial": {
+    "steps": [
+     "No relationship joins Products and Sales.",
+     "So every row adds all sales: the same number.",
+     "Create a one-to-many relationship on ProductID."
+    ],
+    "why": "When a measure is right but every row is the same, the filter has no path. Saying that in one line shows you think in models, not only formulas."
+   },
+   "reference": "The relationship between Products and Sales is missing, so the Category filter never reaches Sales and every row shows the same total. Create a one-to-many relationship on ProductID.",
+   "refTokens": 34,
+   "mistake": "Rewriting the measure with CALCULATE. The measure is fine; the model is missing a link."
+  },
+  {
+   "id": "pb-6-2-q9",
+   "display": "6.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Online share of the year so far",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The interviewer says: \"Write Online YTD Share %: the year-to-date online sales divided by the year-to-date sales of all channels.\" Use TOTALYTD twice and DIVIDE.",
+   "output": "DIVIDE(TOTALYTD of Total Sales for Online, TOTALYTD of Total Sales), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "33.0%",
+     "explain": "Online Rs 15,030 out of Rs 45,535, January to March."
+    },
+    {
+     "input": "A card, Month slicer = June, City slicer = Hyderabad",
+     "answer": "32.0%",
+     "explain": "Hyderabad, all six months."
+    },
+    {
+     "input": "A card, Month slicer = January",
+     "answer": "27.9%",
+     "explain": "January only so far."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Online YTD Share %",
+     "hint": "Start with: Online YTD Share % =",
+     "concepts": [
+      [
+       "online ytd share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides one year-to-date by another",
+     "hint": "DIVIDE(TOTALYTD(...), TOTALYTD(...)).",
+     "concepts": [
+      [
+       "divide totalytd",
+       "divide calculate totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Runs TOTALYTD on Total Sales",
+     "hint": "TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Keeps Channel = Online in the top",
+     "hint": "The top filters Sales[Channel] = \"Online\".",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses Dates[Date]",
+     "hint": "Both use the date table's column: Dates[Date].",
+     "concepts": [
+      [
+       "dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write the bottom first: the year to date of Total Sales.",
+    "The top is the same with the Online filter.",
+    "TOTALYTD takes a filter as its third part, or wrap it in CALCULATE."
+   ],
+   "tutorial": {
+    "steps": [
+     "Bottom: TOTALYTD([Total Sales], Dates[Date]).",
+     "Top: TOTALYTD([Total Sales], Dates[Date], Sales[Channel] = \"Online\").",
+     "Online YTD Share % = DIVIDE(top, bottom)."
+    ],
+    "why": "Both parts have the same dates (January to the picked month) and the same city; only the top adds the channel. So the share is a fair part of a whole."
+   },
+   "reference": "Online YTD Share % = DIVIDE(TOTALYTD([Total Sales], Dates[Date], Sales[Channel] = \"Online\"), TOTALYTD([Total Sales], Dates[Date]))",
+   "refTokens": 39,
+   "starter": "Online YTD Share % = ",
+   "mistake": "Dividing the online year to date by the month's Total Sales. The top and the bottom cover different dates."
+  },
+  {
+   "id": "pb-6-2-q10",
+   "display": "6.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Walk me through your project",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The interviewer says: \"Walk me through a dashboard you built.\" Answer about the Annapurna Stores sales dashboard in 4 or 5 sentences: the data, the model, the measures, the page and how it was shared.",
+   "output": "One sentence each: data and cleaning, the model, the key measures, the visuals and slicers, publishing.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Follow-up: how big was the data?",
+     "answer": "Four CSV files: 720 sales, 12 products, 6 stores and 181 days, January to June 2026.",
+     "explain": "Know your numbers."
+    },
+    {
+     "input": "Follow-up: one insight?",
+     "answer": "Stationery sold the most: Rs 33,290 of Rs 90,255, and Hyderabad brought Rs 44,115.",
+     "explain": "End with what the dashboard told the manager."
+    },
+    {
+     "input": "Follow-up: a measure you are proud of?",
+     "answer": "Online Share % with ALL(Sales[Channel]) in the bottom, so the Channel slicer cannot spoil it: 32.1% online.",
+     "explain": "Pick one measure and say why it is built that way."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "data",
+     "text": "Says how the data was loaded and cleaned",
+     "hint": "Start with the data: four CSV files, cleaned in Power Query.",
+     "concepts": [
+      [
+       "power query"
+      ]
+     ]
+    },
+    {
+     "id": "model",
+     "text": "Names the star schema",
+     "hint": "The model: a star schema with Sales in the middle.",
+     "concepts": [
+      [
+       "star schema"
+      ]
+     ]
+    },
+    {
+     "id": "measures",
+     "text": "Names DAX measures",
+     "hint": "Name two or three measures you wrote.",
+     "concepts": [
+      [
+       "measure",
+       "dax"
+      ]
+     ]
+    },
+    {
+     "id": "page",
+     "text": "Describes the page and its slicers",
+     "hint": "Cards, charts, and the slicers or tooltips that make it interactive.",
+     "concepts": [
+      [
+       "slicer",
+       "tooltip",
+       "drill"
+      ]
+     ]
+    },
+    {
+     "id": "publish",
+     "text": "Says it was published and shared",
+     "hint": "End with how the manager got it: published to a workspace.",
+     "concepts": [
+      [
+       "publish"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Tell it in the order you built it.",
+    "One sentence per stage.",
+    "Use real names: tables, measures, visuals."
+   ],
+   "tutorial": {
+    "steps": [
+     "Data: four CSV files cleaned in Power Query.",
+     "Model: a star schema, Sales and three dimension tables.",
+     "Measures: Total Sales, Average Bill, Sales YTD.",
+     "Page: cards, line, bar, Month and City slicers. Then published and shared."
+    ],
+    "why": "A walkthrough in build order shows you know the whole job, not one formula. Interviewers then ask about any step, so name real things."
+   },
+   "reference": "I loaded four CSV files and cleaned them in Power Query. I built a star schema with Sales in the middle. I wrote DAX measures: Total Sales, Average Bill and Sales YTD. The page has cards, a line and a bar chart, with Month and City slicers. I published it to a workspace for the manager.",
+   "refTokens": 68,
+   "mistake": "Listing tools without the business question. Start with what the manager wanted to know."
+  },
+  {
+   "id": "pb-6-2-q11",
+   "display": "Assignment 6.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "A mini interview round",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A last round. Write two measures, one per line: Category Share % (each category's Total Sales divided by all categories', DIVIDE and ALL(Products)) and Sales YTD (TOTALYTD). Then one sentence: why Category Share % uses ALL on Products and not on Sales.",
+   "output": "Two measures and one sentence: ALL(Sales) would remove the month filter too; ALL(Products) removes only the category. Share to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Table by Category, Month slicer = March, the Snacks row",
+     "answer": "Category Share % 16.8%, Sales YTD Rs 6,080",
+     "explain": "Snacks out of all categories in March; the year to date is January to March."
+    },
+    {
+     "input": "Table by Category, no slicer, the Stationery row",
+     "answer": "Category Share % 36.9%, Sales YTD Rs 33,290",
+     "explain": "Rs 33,290 out of Rs 90,255."
+    },
+    {
+     "input": "Table by Category, Month slicer = May, City slicer = Guntur, the Drinks row",
+     "answer": "Category Share % 2.3%, Sales YTD Rs 655",
+     "explain": "Guntur only; the City filter stays in both parts."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "divide",
+     "text": "Category Share % divides Total Sales",
+     "hint": "DIVIDE([Total Sales], CALCULATE([Total Sales], ...)).",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-products",
+     "text": "Removes the category with ALL(Products)",
+     "hint": "ALL(Products) in the bottom part.",
+     "concepts": [
+      [
+       "all products",
+       "removefilters products"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Sales YTD uses TOTALYTD on Total Sales",
+     "hint": "TOTALYTD([Total Sales], ...).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses Dates[Date]",
+     "hint": "TOTALYTD needs the date table's column.",
+     "concepts": [
+      [
+       "dates date"
+      ]
+     ]
+    },
+    {
+     "id": "why",
+     "text": "Says ALL(Sales) would remove the month",
+     "hint": "Which filter must stay? The month.",
+     "concepts": [
+      [
+       "month"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Category Share % is the 3.3 share pattern on Products.",
+    "Sales YTD is one TOTALYTD.",
+    "What else would ALL(Sales) remove?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Category Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Products)))",
+     "Sales YTD = TOTALYTD([Total Sales], Dates[Date])",
+     "ALL(Sales) would remove the Month and City filters too; ALL(Products) removes only the category."
+    ],
+    "why": "Two measures and the reason behind one choice: that is a typical last round. The why matters as much as the formula."
+   },
+   "reference": "Category Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Products)))\nSales YTD = TOTALYTD([Total Sales], Dates[Date])\nALL(Sales) would remove the month filter too; ALL(Products) removes only the category.",
+   "refTokens": 55,
+   "starter": "Category Share % = \nSales YTD = ",
+   "mistake": "Saying \"ALL removes filters\" without which ones. Name the filter that must stay: the month."
+  }
+ ]
+}

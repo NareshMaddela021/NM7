@@ -45,9 +45,12 @@ export const TEACHES = [
   { lesson: 'pb-3-3', what: 'ALL or REMOVEFILTERS', re: /\b(ALL|ALLEXCEPT|REMOVEFILTERS)\s*\(/i },
   { lesson: 'pb-3-3', what: 'FILTER', re: /\bFILTER\s*\(/i },
   { lesson: 'pb-3-4', what: 'time intelligence', re: /\b(TOTALYTD|TOTALQTD|TOTALMTD|SAMEPERIODLASTYEAR|DATEADD|DATESYTD|DATESMTD|DATESQTD|PREVIOUSMONTH|PREVIOUSYEAR|PARALLELPERIOD)\s*\(/i },
+  { lesson: 'pb-4-1', what: 'Sort by column', re: /\bsort by column\b/i },
   { lesson: 'pb-4-2', what: 'a slicer', re: /\bslicers?\b/i },
+  { lesson: 'pb-4-2', what: 'Edit interactions', re: /\bedit interactions\b/i },
   { lesson: 'pb-5-2', what: 'drill-down or a tooltip', re: /\bdrill[- ]?(down|through)\b|\btooltips?\b/i },
   { lesson: 'pb-5-3', what: 'publishing', re: /\bpublish(ed|ing)?\b/i },
+  { lesson: 'pb-5-3', what: 'row-level security', re: /\brow-level security\b|\bRLS\b/i },
 ];
 /** The ideas a text uses before the lesson that teaches them (empty: all fine). */
 export function earlyIdeas(lessonId, s) {

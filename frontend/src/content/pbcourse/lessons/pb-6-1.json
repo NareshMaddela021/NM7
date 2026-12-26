@@ -1,0 +1,1189 @@
+{
+ "lesson": "pb-6-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A sheet of paper with four boxes on top, a line and a bar chart in the middle and a table at the bottom: the plan of one dashboard page."
+  },
+  "example": "Before Asha builds the dashboard, she asks Kiran what he checks every Monday: total sales, the month trend, the best category and each city. Each question becomes one visual.",
+  "name": "A sales dashboard project",
+  "definition": "A dashboard project goes from questions to data, model, measures, visuals and slicers, then a check and publishing.",
+  "usedIn": "Every data analyst job: a manager asks questions, you build one page that answers them and share it."
+ },
+ "questions": [
+  {
+   "id": "pb-6-1-q1",
+   "display": "6.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "The Average Bill card",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Kiran, the regional manager, wants a card with the average bill: how many rupees one order brings. Write a measure named Average Bill: Total Sales divided by Orders, with DIVIDE and the two measures you already have.",
+   "output": "One measure: DIVIDE with Total Sales on top and Orders at the bottom. Format it as rupees with 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "Rs 125.35",
+     "explain": "Rs 90,255 from 720 orders."
+    },
+    {
+     "input": "A card, City slicer = Hyderabad",
+     "answer": "Rs 129.37",
+     "explain": "Rs 44,115 from 341 Hyderabad orders."
+    },
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "Rs 125.77",
+     "explain": "Rs 14,715 from 117 March orders."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Average Bill",
+     "hint": "Start with the name and an equals sign: Average Bill =",
+     "concepts": [
+      [
+       "average bill"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom) gives a blank, not an error, when there are no orders.",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Puts Total Sales on top",
+     "hint": "The top is the rupees: [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Divides by Orders",
+     "hint": "The bottom is the number of orders: [Orders].",
+     "concepts": [
+      [
+       "orders",
+       "countrows sales"
+      ]
+     ]
+    },
+    {
+     "id": "pair",
+     "text": "Joins the two measures in one DIVIDE",
+     "hint": "Both measures go inside the same DIVIDE, separated by a comma.",
+     "concepts": [
+      [
+       "total sales orders",
+       "sales amount countrows sales"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What is one bill? The money of all orders, shared by the number of orders.",
+    "You already have both measures.",
+    "DIVIDE(top, bottom)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Average Bill =",
+     "Top: [Total Sales].",
+     "Bottom: [Orders]. Put both in DIVIDE."
+    ],
+    "why": "A measure built from other measures follows every slicer: with City = Hyderabad, both Total Sales and Orders are Hyderabad only, so the bill is Hyderabad's."
+   },
+   "reference": "Average Bill = DIVIDE([Total Sales], [Orders])",
+   "refTokens": 12,
+   "starter": "Average Bill = ",
+   "mistake": "Dividing by [Total Quantity]. That is rupees per packet, not per order."
+  },
+  {
+   "id": "pb-6-1-q2",
+   "display": "6.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Two year-to-date measures",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The line chart shows how the year adds up. Write two measures, one per line: Sales YTD, the TOTALYTD of Total Sales, and Packets YTD, the TOTALYTD of Total Quantity. Both use the Date column of Dates.",
+   "output": "Two lines: Sales YTD = TOTALYTD(Total Sales, Dates[Date]) and Packets YTD the same with Total Quantity.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "Sales YTD Rs 45,535, Packets YTD 946",
+     "explain": "January, February and March added together."
+    },
+    {
+     "input": "A card, Month slicer = June",
+     "answer": "Sales YTD Rs 90,255, Packets YTD 1,889",
+     "explain": "June is the last month, so YTD is all six months."
+    },
+    {
+     "input": "A card, Month slicer = February, City slicer = Guntur",
+     "answer": "Sales YTD Rs 2,720, Packets YTD 53",
+     "explain": "Guntur only, January and February. The City filter stays."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name-sales",
+     "text": "Names the first measure Sales YTD",
+     "hint": "First line: Sales YTD =",
+     "concepts": [
+      [
+       "sales ytd"
+      ]
+     ]
+    },
+    {
+     "id": "name-packets",
+     "text": "Names the second measure Packets YTD",
+     "hint": "Second line: Packets YTD =",
+     "concepts": [
+      [
+       "packets ytd"
+      ]
+     ]
+    },
+    {
+     "id": "ytd-sales",
+     "text": "Runs TOTALYTD on Total Sales",
+     "hint": "TOTALYTD([Total Sales], ...).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "ytd-qty",
+     "text": "Runs TOTALYTD on Total Quantity",
+     "hint": "TOTALYTD([Total Quantity], ...).",
+     "concepts": [
+      [
+       "totalytd total quantity",
+       "totalytd sum sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "date-column",
+     "text": "Uses the Date column of Dates",
+     "hint": "The dates come from the date table: Dates[Date].",
+     "concepts": [
+      [
+       "dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Year to date means from 1 January to the last day picked.",
+    "TOTALYTD takes a measure and the date column.",
+    "The second measure is the same with packets."
+   ],
+   "tutorial": {
+    "steps": [
+     "Sales YTD = TOTALYTD([Total Sales], Dates[Date])",
+     "Packets YTD = TOTALYTD([Total Quantity], Dates[Date])"
+    ],
+    "why": "TOTALYTD keeps every other filter (city, channel) and changes only the dates: from the start of the year to the last date in the filter."
+   },
+   "reference": "Sales YTD = TOTALYTD([Total Sales], Dates[Date])\nPackets YTD = TOTALYTD([Total Quantity], Dates[Date])",
+   "refTokens": 31,
+   "starter": "Sales YTD = \nPackets YTD = ",
+   "mistake": "Using Sales[Date] instead of Dates[Date]. Time intelligence needs the date table's column."
+  },
+  {
+   "id": "pb-6-1-q3",
+   "display": "6.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Pick the visuals",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran asks three questions: What is our total sales? How do sales move month by month? Which category sells the most? In 2 or 3 sentences, say which visual answers each question and what goes on it.",
+   "output": "One visual per question: a card for one number, a line chart by month for the trend, a bar chart by category to compare.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Total sales",
+     "answer": "A card with Total Sales: Rs 90,255.",
+     "explain": "One number needs a card."
+    },
+    {
+     "input": "Month by month",
+     "answer": "A line chart with Month on the axis and Total Sales as the value.",
+     "explain": "It shows January Rs 13,605 up to June Rs 15,860."
+    },
+    {
+     "input": "Which category",
+     "answer": "A bar chart with Category and Total Sales, sorted from big to small.",
+     "explain": "Bars are easy to compare by length."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "card",
+     "text": "A card for the total",
+     "hint": "One number goes on a card.",
+     "concepts": [
+      [
+       "card"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "A line chart for the months",
+     "hint": "A trend over time is a line chart.",
+     "concepts": [
+      [
+       "line chart",
+       "line visual",
+       "line graph"
+      ]
+     ]
+    },
+    {
+     "id": "month",
+     "text": "Puts the months on the axis of the line",
+     "hint": "Say what is along the line: Month.",
+     "concepts": [
+      [
+       "month"
+      ]
+     ]
+    },
+    {
+     "id": "bar",
+     "text": "A bar chart for the categories",
+     "hint": "Comparing a few groups is a bar (or column) chart.",
+     "concepts": [
+      [
+       "bar chart",
+       "column chart",
+       "bar visual",
+       "bar graph"
+      ]
+     ]
+    },
+    {
+     "id": "category",
+     "text": "Puts Category on the bar chart",
+     "hint": "Say what each bar is: a category.",
+     "concepts": [
+      [
+       "category",
+       "categories"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "How many numbers does each question need?",
+    "Time goes on a line; groups go on bars.",
+    "One number goes on a card."
+   ],
+   "tutorial": {
+    "steps": [
+     "Total sales: a card.",
+     "Month by month: a line chart with Month on the axis.",
+     "Which category: a bar chart with Category."
+    ],
+    "why": "Each visual answers one question. A manager reads a card in one second, a line for a trend and bars to compare."
+   },
+   "reference": "A card shows Total Sales. A line chart shows Total Sales by Month. A bar chart shows Total Sales by Category, sorted big to small.",
+   "refTokens": 29,
+   "mistake": "Putting everything in one big table. The numbers are there, but nobody sees the trend or the biggest category."
+  },
+  {
+   "id": "pb-6-1-q4",
+   "display": "6.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Slicers for the page",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran wants to pick a month, a city and a channel, and see every visual change. In 2 or 3 sentences, say which three slicers you add and which table and column each one uses.",
+   "output": "Three slicers, each with its table and column, and what they do to the page.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Month slicer = April",
+     "answer": "The Total Sales card shows Rs 13,735.",
+     "explain": "The Month slicer filters every visual on the page."
+    },
+    {
+     "input": "City slicer = Warangal",
+     "answer": "The Total Sales card shows Rs 10,815.",
+     "explain": "Stores[City] filters Sales through StoreID."
+    },
+    {
+     "input": "Channel slicer = Online",
+     "answer": "The Total Sales card shows Rs 28,990.",
+     "explain": "Channel is a column of Sales itself."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "month",
+     "text": "A Month slicer from Dates[Month]",
+     "hint": "The month lives in the date table: Dates[Month].",
+     "concepts": [
+      [
+       "dates month"
+      ]
+     ]
+    },
+    {
+     "id": "city",
+     "text": "A City slicer from Stores[City]",
+     "hint": "City lives in the Stores table: Stores[City].",
+     "concepts": [
+      [
+       "stores city"
+      ]
+     ]
+    },
+    {
+     "id": "channel",
+     "text": "A Channel slicer from Sales[Channel]",
+     "hint": "Channel is a column of the Sales table.",
+     "concepts": [
+      [
+       "sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "slicer",
+     "text": "Calls them slicers",
+     "hint": "Name the visual: a slicer.",
+     "concepts": [
+      [
+       "slicer"
+      ]
+     ]
+    },
+    {
+     "id": "page",
+     "text": "Says they filter every visual",
+     "hint": "What does a slicer change? Every visual on the page.",
+     "concepts": [
+      [
+       "every visual",
+       "all visuals",
+       "each visual",
+       "all the visuals",
+       "whole page",
+       "every chart",
+       "all charts"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which table holds each column?",
+    "Slicers use the dimension tables where they can.",
+    "What happens to the other visuals?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Month slicer: Dates[Month].",
+     "City slicer: Stores[City]. Channel slicer: Sales[Channel].",
+     "Each slicer filters every visual on the page."
+    ],
+    "why": "Slicers on dimension columns reach Sales through the relationships, so one click changes every card and chart."
+   },
+   "reference": "Add a slicer on Dates[Month], one on Stores[City] and one on Sales[Channel]. Each slicer filters every visual on the page.",
+   "refTokens": 32,
+   "mistake": "A month slicer on Sales[Date]. It lists 181 single days, not six months."
+  },
+  {
+   "id": "pb-6-1-q5",
+   "display": "6.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Each month's share",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The line chart's tooltip should show each month's share of the six months. Write a measure named Month Share %: the row's Total Sales divided by the Total Sales of all dates. Use DIVIDE, and CALCULATE with ALL(Dates) for the bottom.",
+   "output": "DIVIDE(Total Sales, CALCULATE(Total Sales, ALL(Dates))), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Line chart by Month, the March point",
+     "answer": "16.3%",
+     "explain": "Rs 14,715 out of Rs 90,255."
+    },
+    {
+     "input": "Line chart by Month, City slicer = Hyderabad, the March point",
+     "answer": "18.3%",
+     "explain": "Rs 8,090 out of Hyderabad's Rs 44,115: the City filter stays."
+    },
+    {
+     "input": "A card, no slicer set",
+     "answer": "100.0%",
+     "explain": "No month is picked, so the top and the bottom are the same."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Month Share %",
+     "hint": "Start with: Month Share % =",
+     "concepts": [
+      [
+       "month share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales by the all-dates total",
+     "hint": "DIVIDE(top, bottom): the top is [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom part",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-dates",
+     "text": "Removes the date filters with ALL(Dates)",
+     "hint": "ALL(Dates) removes Month and MonthNo together.",
+     "concepts": [
+      [
+       "all dates",
+       "removefilters dates"
+      ]
+     ]
+    },
+    {
+     "id": "base-all",
+     "text": "Keeps Total Sales inside CALCULATE",
+     "hint": "CALCULATE needs what to add up first: [Total Sales], then ALL(Dates).",
+     "concepts": [
+      [
+       "total sales all dates",
+       "sum sales amount all dates",
+       "total sales removefilters dates",
+       "sum sales amount removefilters dates"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A share is the part divided by the whole.",
+    "The whole must lose the month filter but keep the city.",
+    "Which table holds every date column?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales].",
+     "Bottom: CALCULATE([Total Sales], ALL(Dates)).",
+     "Month Share % = DIVIDE(top, bottom)."
+    ],
+    "why": "ALL(Dates) removes every date filter (Month, and MonthNo that sorts it) but leaves City and Channel, so the share is of the picked city's six months."
+   },
+   "reference": "Month Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Dates)))",
+   "refTokens": 20,
+   "starter": "Month Share % = ",
+   "mistake": "Using ALL(Sales). It removes the city and channel filters too, so a Hyderabad month is divided by all cities."
+  },
+  {
+   "id": "pb-6-1-q6",
+   "display": "6.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Shop sales so far this year",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Kiran wants a card with shop sales from 1 January to the picked month. Write a measure named Shop Year So Far: year-to-date Total Sales (TOTALYTD) for the channel Shop only.",
+   "output": "One measure: TOTALYTD of Total Sales with a Channel = Shop filter (CALCULATE around it, or as TOTALYTD's filter).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "Rs 30,505",
+     "explain": "Shop sales of January, February and March."
+    },
+    {
+     "input": "A card, Month slicer = June, City slicer = Vijayawada",
+     "answer": "Rs 10,020",
+     "explain": "Vijayawada shop sales, all six months."
+    },
+    {
+     "input": "A card, Month slicer = January",
+     "answer": "Rs 9,805",
+     "explain": "Only January so far."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Shop Year So Far",
+     "hint": "Start with: Shop Year So Far =",
+     "concepts": [
+      [
+       "shop year so far"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Uses TOTALYTD",
+     "hint": "TOTALYTD([Total Sales], Dates[Date]) adds up from 1 January.",
+     "concepts": [
+      [
+       "totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Adds up Total Sales from the start of the year",
+     "hint": "TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "channel",
+     "text": "Filters the Channel column of Sales",
+     "hint": "Channel is a column of Sales: Sales[Channel].",
+     "concepts": [
+      [
+       "sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "shop",
+     "text": "Keeps only Shop",
+     "hint": "The value is \"Shop\", in double quotes.",
+     "concepts": [
+      [
+       "channel shop"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Two ideas: year to date, and shop only.",
+    "Write the year-to-date part first.",
+    "Then add the Channel filter, with CALCULATE or as TOTALYTD's third part."
+   ],
+   "tutorial": {
+    "steps": [
+     "Year to date: TOTALYTD([Total Sales], Dates[Date]).",
+     "Shop only: CALCULATE( that, Sales[Channel] = \"Shop\").",
+     "Name it Shop Year So Far."
+    ],
+    "why": "TOTALYTD changes the dates and CALCULATE changes the channel. Each changes only its own filter, so the City slicer still works."
+   },
+   "reference": "Shop Year So Far = CALCULATE(TOTALYTD([Total Sales], Dates[Date]), Sales[Channel] = \"Shop\")",
+   "refTokens": 27,
+   "starter": "Shop Year So Far = ",
+   "mistake": "Leaving out TOTALYTD. Then the card shows shop sales of the picked month only, not the year so far."
+  },
+  {
+   "id": "pb-6-1-q7",
+   "display": "6.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "The Total row is not the sum",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The table by City shows Average Bill = DIVIDE([Total Sales], [Orders]). Kiran adds the city rows by hand and gets a much bigger number than the Total row. In 2 or 3 sentences, explain why the Total row is right.",
+   "output": "Plain sentences: how the Total row is worked out, why a ratio does not add up, and that the measure is right.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Rows: Hyderabad Rs 129.37, Warangal Rs 103.99 ... Total row Rs 125.35",
+     "answer": "The Total row has no city filter, so it calculates again on all cities: all sales divided by all orders. An average does not add up, so the sum of the rows is not the total.",
+     "explain": "The Total row is the measure on every row of Sales, not the sum of the rows."
+    },
+    {
+     "input": "Month slicer = May, Total row Rs 120.04",
+     "answer": "With May picked, the Total row divides all May sales by all May orders. It still has no city filter, so it is not the sum of the city rows.",
+     "explain": "The slicer filters the Total row too."
+    },
+    {
+     "input": "Kiran wants a sum: Total Sales Total row Rs 90,255",
+     "answer": "Total Sales is a sum, so its Total row equals the sum of the rows. Average Bill divides, so it does not add up.",
+     "explain": "Sums add up; divisions do not."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "total-row",
+     "text": "Talks about the Total row",
+     "hint": "Say which number you explain: the Total row.",
+     "concepts": [
+      [
+       "total row"
+      ]
+     ]
+    },
+    {
+     "id": "recalc",
+     "text": "Says the Total row is calculated again",
+     "hint": "The Total row runs the measure again; it does not add the rows.",
+     "concepts": [
+      [
+       "calculate again",
+       "calculates again",
+       "calculated again",
+       "recalculate",
+       "works out again",
+       "own filter context",
+       "computes again",
+       "calculated on all",
+       "calculates on all"
+      ]
+     ]
+    },
+    {
+     "id": "all-cities",
+     "text": "Says it has no city filter",
+     "hint": "What filter does the Total row not have? A city.",
+     "concepts": [
+      [
+       "no city filter",
+       "without city filter",
+       "without a city",
+       "all cities",
+       "every city",
+       "all the cities",
+       "no city"
+      ]
+     ]
+    },
+    {
+     "id": "ratio",
+     "text": "Says the measure divides",
+     "hint": "Average Bill divides sales by orders.",
+     "concepts": [
+      [
+       "divide",
+       "divides",
+       "divided",
+       "ratio"
+      ]
+     ]
+    },
+    {
+     "id": "not-sum",
+     "text": "Says the rows do not add up",
+     "hint": "Say it plainly: an average does not add up.",
+     "concepts": [
+      [
+       "not add",
+       "not sum",
+       "not the sum",
+       "isn t sum",
+       "never add",
+       "cannot add",
+       "can t add"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "How does Power BI get the Total row: by adding rows, or by running the measure again?",
+    "What filter does each city row have that the Total row does not?",
+    "Can you add averages?"
+   ],
+   "tutorial": {
+    "steps": [
+     "The Total row has no city filter.",
+     "It calculates Average Bill again: all sales divided by all orders.",
+     "An average does not add up, so the sum of rows is not the total."
+    ],
+    "why": "A measure runs once per cell with that cell's filters. The Total row's filters are the slicers only, so it is the bill of all orders."
+   },
+   "reference": "The Total row has no city filter, so it calculates again on all cities: all sales divided by all orders. An average does not add up, so the sum of the rows is not the total.",
+   "refTokens": 41,
+   "mistake": "Saying Power BI made a mistake and adding the rows in Excel. The Total row is the true average bill."
+  },
+  {
+   "id": "pb-6-1-q8",
+   "display": "6.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Tooltip and drill-down",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "On the bar chart by Category, Kiran wants to hover a bar and see Orders and Average Bill, and to click into a category to see its products. In 2 or 3 sentences, say what you add to the bar chart for each.",
+   "output": "Plain steps: the measures in the tooltip, and Category then Product on the axis with drill-down turned on.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Hover the Snacks bar",
+     "answer": "Tooltip: Orders 180, Average Bill Rs 70.86.",
+     "explain": "The tooltip uses the bar's filter: Category = Snacks."
+    },
+    {
+     "input": "Drill down into Drinks",
+     "answer": "The bars become Mango Juice, Buttermilk and Lemon Soda.",
+     "explain": "Drinks sales: Rs 12,575 in all."
+    },
+    {
+     "input": "Hover the Stationery bar, Month slicer = March",
+     "answer": "Tooltip: Orders 27, Average Bill Rs 209.63.",
+     "explain": "Tooltips follow the slicers too."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "tooltip",
+     "text": "Adds a tooltip",
+     "hint": "Hover details go in the Tooltips well of the visual.",
+     "concepts": [
+      [
+       "tooltip"
+      ]
+     ]
+    },
+    {
+     "id": "measures",
+     "text": "Puts Orders and Average Bill in it",
+     "hint": "Name both measures you add.",
+     "concepts": [
+      [
+       "orders average bill",
+       "average bill orders"
+      ]
+     ]
+    },
+    {
+     "id": "hierarchy",
+     "text": "Puts Category then Product on the axis",
+     "hint": "Drag Product under Category on the axis.",
+     "concepts": [
+      [
+       "category product",
+       "products product"
+      ]
+     ]
+    },
+    {
+     "id": "drill",
+     "text": "Turns on drill-down",
+     "hint": "Use the drill-down arrow on the visual.",
+     "concepts": [
+      [
+       "drill"
+      ]
+     ]
+    },
+    {
+     "id": "axis",
+     "text": "Says where: the axis of the bar chart",
+     "hint": "Where do Category and Product go? The axis.",
+     "concepts": [
+      [
+       "axis",
+       "hierarchy"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Hovering is a tooltip; clicking into is a drill-down.",
+    "Which measures should the tooltip show?",
+    "What must be on the axis for a drill-down to work?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Add Orders and Average Bill to the Tooltips well.",
+     "Put Category, then Product, on the Y-axis.",
+     "Turn on drill-down with the down arrow."
+    ],
+    "why": "A tooltip adds detail without a new visual; a drill-down keeps one chart for two levels. Both keep the page clean."
+   },
+   "reference": "Add Orders and Average Bill to the tooltip of the bar chart. Put Category and then Product on the axis and turn on drill down.",
+   "refTokens": 27,
+   "mistake": "Making a second bar chart for products. It fills the page; a drill-down shows the same in one chart."
+  },
+  {
+   "id": "pb-6-1-q9",
+   "display": "6.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Category share of the year so far",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A table by Category with a Month slicer needs each category's share of the year so far. Write a measure named Category Year Share %: the row's TOTALYTD of Total Sales divided by the TOTALYTD of all categories. Use DIVIDE, CALCULATE and ALL(Products).",
+   "output": "DIVIDE(the year to date, CALCULATE(the year to date, ALL(Products))), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Month slicer = March, the Snacks row",
+     "answer": "13.4%",
+     "explain": "Snacks Rs 6,080 out of Rs 45,535, January to March."
+    },
+    {
+     "input": "Month slicer = June, the Drinks row",
+     "answer": "13.9%",
+     "explain": "Drinks Rs 12,575 out of Rs 90,255."
+    },
+    {
+     "input": "Month slicer = March, City slicer = Guntur, the Stationery row",
+     "answer": "38.3%",
+     "explain": "Guntur only: the City filter stays in both parts."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Category Year Share %",
+     "hint": "Start with: Category Year Share % =",
+     "concepts": [
+      [
+       "category year share"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Divides the year to date of the row",
+     "hint": "The top is TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "divide totalytd total sales",
+       "divide totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Uses CALCULATE on the year to date for the bottom",
+     "hint": "The bottom is CALCULATE(TOTALYTD(...), ...).",
+     "concepts": [
+      [
+       "calculate totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "all-products",
+     "text": "Removes the category filter with ALL(Products)",
+     "hint": "ALL(Products) takes away the row's category.",
+     "concepts": [
+      [
+       "all products",
+       "removefilters products"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses Dates[Date] for TOTALYTD",
+     "hint": "TOTALYTD needs the date table's column: Dates[Date].",
+     "concepts": [
+      [
+       "dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write the year to date first, then the share.",
+    "The bottom keeps the months and the city, and loses only the category.",
+    "CALCULATE(year to date, ALL(Products))."
+   ],
+   "tutorial": {
+    "steps": [
+     "Year to date: TOTALYTD([Total Sales], Dates[Date]).",
+     "Bottom: CALCULATE(TOTALYTD([Total Sales], Dates[Date]), ALL(Products)).",
+     "Category Year Share % = DIVIDE(top, bottom)."
+    ],
+    "why": "Each piece changes one filter: TOTALYTD the dates, ALL(Products) the category. Everything else, such as the city, stays in both parts."
+   },
+   "reference": "Category Year Share % = DIVIDE(TOTALYTD([Total Sales], Dates[Date]), CALCULATE(TOTALYTD([Total Sales], Dates[Date]), ALL(Products)))",
+   "refTokens": 37,
+   "starter": "Category Year Share % = ",
+   "mistake": "Putting ALL(Dates) in the bottom. That removes the months, so the share is of all six months, not the year so far."
+  },
+  {
+   "id": "pb-6-1-q10",
+   "display": "6.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Big bills share",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Kiran asks how many orders are big: a bill of Rs 200 or more. Write a measure named Big Bill Share %: the Orders with Sales[Amount] >= 200, divided by all Orders. Use CALCULATE for the top and DIVIDE.",
+   "output": "DIVIDE(CALCULATE(Orders, Sales[Amount] >= 200), Orders), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "21.5%",
+     "explain": "155 of 720 orders are Rs 200 or more."
+    },
+    {
+     "input": "A card, City slicer = Hyderabad",
+     "answer": "23.8%",
+     "explain": "81 of 341 Hyderabad orders."
+    },
+    {
+     "input": "A card, Channel slicer = Online",
+     "answer": "20.5%",
+     "explain": "47 of 229 online orders."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Big Bill Share %",
+     "hint": "Start with: Big Bill Share % =",
+     "concepts": [
+      [
+       "big bill share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides a CALCULATE of Orders",
+     "hint": "The top is CALCULATE([Orders], ...), inside DIVIDE.",
+     "concepts": [
+      [
+       "divide calculate orders",
+       "divide calculate countrows"
+      ]
+     ]
+    },
+    {
+     "id": "amount",
+     "text": "Filters Sales[Amount] at 200",
+     "hint": "The filter is a comparison on a number: Sales[Amount] >= 200.",
+     "concepts": [
+      [
+       "sales amount 200"
+      ]
+     ]
+    },
+    {
+     "id": "calc-orders",
+     "text": "Counts orders, not rupees",
+     "hint": "The question is how many orders: CALCULATE([Orders], ...).",
+     "concepts": [
+      [
+       "calculate orders",
+       "calculate countrows"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Divides by all Orders",
+     "hint": "The bottom is every order: [Orders].",
+     "concepts": [
+      [
+       "200 orders",
+       "200 countrows"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Is the question about rupees or about a count?",
+    "A filter can compare a number: Sales[Amount] >= 200.",
+    "The bottom is all orders."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: CALCULATE([Orders], Sales[Amount] >= 200).",
+     "Bottom: [Orders].",
+     "Big Bill Share % = DIVIDE(top, bottom)."
+    ],
+    "why": "The top adds one filter on the bill size and keeps the slicers; the bottom keeps the slicers only. So the share is always within the picked city or channel."
+   },
+   "reference": "Big Bill Share % = DIVIDE(CALCULATE([Orders], Sales[Amount] >= 200), [Orders])",
+   "refTokens": 25,
+   "starter": "Big Bill Share % = ",
+   "mistake": "Using [Total Sales] instead of [Orders]. That is the share of rupees from big bills, not the share of orders."
+  },
+  {
+   "id": "pb-6-1-q11",
+   "display": "Assignment 6.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Kiran's dashboard, ready to share",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Finish Kiran's dashboard. Write three measures, one per line: Average Bill (Total Sales by Orders, with DIVIDE), Online Share % (online Total Sales divided by all channels', ALL(Sales[Channel])) and Sales YTD (TOTALYTD). Then one line: what you add to the line chart's tooltip, and how Kiran gets the report after you publish it.",
+   "output": "Three measures, one per line, then one sentence on the tooltip and on publishing and sharing. Bill to 2 decimal places, share to 1.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend); marked as the date table\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Cards, no slicer set",
+     "answer": "Average Bill Rs 125.35, Online Share 32.1%, Sales YTD Rs 90,255",
+     "explain": "With no slicer each card covers all six months."
+    },
+    {
+     "input": "Cards, Month slicer = March",
+     "answer": "Average Bill Rs 125.77, Online Share 39.6%, Sales YTD Rs 45,535",
+     "explain": "Sales YTD is January to March; the others are March only."
+    },
+    {
+     "input": "Cards, City slicer = Tirupati, Channel slicer = Shop",
+     "answer": "Average Bill Rs 111.05, Online Share 34.5%, Sales YTD Rs 4,775",
+     "explain": "Online Share replaces Shop with Online in the top and removes it in the bottom, so the slicer cannot spoil it."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "bill",
+     "text": "Average Bill divides Total Sales by Orders",
+     "hint": "Average Bill = DIVIDE([Total Sales], [Orders]).",
+     "concepts": [
+      [
+       "total sales orders",
+       "sales amount countrows sales"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Online Share keeps Channel = Online in the top",
+     "hint": "Top: CALCULATE([Total Sales], Sales[Channel] = \"Online\").",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    },
+    {
+     "id": "all-channel",
+     "text": "Online Share removes the Channel filter in the bottom",
+     "hint": "Bottom: CALCULATE([Total Sales], ALL(Sales[Channel])).",
+     "concepts": [
+      [
+       "all sales channel",
+       "removefilters sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Sales YTD uses TOTALYTD on Dates[Date]",
+     "hint": "Sales YTD = TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd total sales dates date",
+       "totalytd sum sales amount dates date"
+      ]
+     ]
+    },
+    {
+     "id": "share",
+     "text": "Says tooltip, publish and share",
+     "hint": "One line: the tooltip, then publish to a workspace and share with Kiran.",
+     "concepts": [
+      [
+       "tooltip"
+      ],
+      [
+       "publish"
+      ],
+      [
+       "share with",
+       "shares with",
+       "shared with",
+       "access"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write and check one measure at a time.",
+    "Online Share is the 3.3 share pattern on the Channel column.",
+    "The last line: what the hover shows, then how the report reaches Kiran."
+   ],
+   "tutorial": {
+    "steps": [
+     "Average Bill = DIVIDE([Total Sales], [Orders])",
+     "Online Share % = DIVIDE(CALCULATE([Total Sales], Sales[Channel] = \"Online\"), CALCULATE([Total Sales], ALL(Sales[Channel])))",
+     "Sales YTD = TOTALYTD([Total Sales], Dates[Date])",
+     "Add Orders and Average Bill to the tooltip, publish to a workspace and share it with Kiran."
+    ],
+    "why": "A dashboard is only done when its numbers are right under every slicer and the person who asked can open it."
+   },
+   "reference": "Average Bill = DIVIDE([Total Sales], [Orders])\nOnline Share % = DIVIDE(CALCULATE([Total Sales], Sales[Channel] = \"Online\"), CALCULATE([Total Sales], ALL(Sales[Channel])))\nSales YTD = TOTALYTD([Total Sales], Dates[Date])\nAdd Orders and Average Bill to the line chart tooltip, then publish to a workspace and share it with Kiran.",
+   "refTokens": 84,
+   "starter": "Average Bill = \nOnline Share % = \nSales YTD = ",
+   "mistake": "Sending Kiran the .pbix file by email. He needs the report in the workspace, where it stays up to date."
+  }
+ ]
+}
