@@ -1,0 +1,105 @@
+{
+ "lesson": "pb-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "An aggregation function turns a column into one number, using only the rows the filter keeps.",
+   "SUM adds a column; AVERAGE averages it; MIN and MAX give the smallest and the largest value.",
+   "COUNTROWS(Sales) counts rows: one row of Sales is one order. DISTINCTCOUNT counts different values, each once.",
+   "A Total row works on all its rows again: a distinct count or an average is not the rows added up.",
+   "Count and add from the fact table, Sales: a filter on Stores or Dates reaches Sales, not Products."
+  ],
+  "syntax": [
+   {
+    "code": "Online Packets = SUM(Sales[Quantity])",
+    "note": "SUM takes one column. Put it in a table by Channel to see the Online row."
+   },
+   {
+    "code": "Bill Count = COUNTROWS(Sales)",
+    "note": "COUNTROWS takes a table: each row of Sales is one bill."
+   },
+   {
+    "code": "Stores Selling = DISTINCTCOUNT(Sales[StoreID])",
+    "note": "Each different store counted once, however many sales it had."
+   },
+   {
+    "code": "Smallest Bill = MIN(Sales[Amount])",
+    "note": "MIN and MAX give the smallest and the largest value."
+   },
+   {
+    "code": "Avg Packets = AVERAGE(Sales[Quantity])",
+    "note": "AVERAGE of a column: here the packets in one bill."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Counting orders with SUM(Sales[Quantity]). That counts packets.",
+    "fix": "COUNTROWS(Sales): one row is one order."
+   },
+   {
+    "mistake": "Counting from Products or Dates, such as COUNTROWS(Products), in a table by City. Every row shows the same number.",
+    "fix": "Count from Sales, which the City filter reaches: DISTINCTCOUNT(Sales[ProductID])."
+   },
+   {
+    "mistake": "Expecting the Total row to be the rows added up for a distinct count or an average.",
+    "fix": "The Total row works on all its rows again."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which measure counts orders, when one row of Sales is one order?",
+   "options": [
+    "SUM(Sales[Quantity])",
+    "COUNTROWS(Sales)",
+    "COUNTROWS(Products)",
+    "MAX(Sales[SaleID])"
+   ],
+   "answer": 1,
+   "explain": "COUNTROWS counts the rows of a table. SUM of Quantity counts packets."
+  },
+  {
+   "q": "A small test file has only two cities and the shop's 12 products. A table by City shows DISTINCTCOUNT(Sales[ProductID]): Hyderabad 10, Warangal 9. What can the Total row show?",
+   "options": [
+    "Always 19",
+    "Always 9",
+    "A number from 10 to 12, such as 11",
+    "Always 0"
+   ],
+   "answer": 2,
+   "explain": "The Total row counts the different products of all rows again. A product sold in both cities counts once, so the total is at least 10 and at most the 12 products."
+  },
+  {
+   "q": "What does AVERAGE(Sales[Amount]) give in the Guntur row of a table by City?",
+   "options": [
+    "The average of all bills",
+    "The sum of Guntur bills",
+    "The average of the 12 product prices",
+    "The average of the Guntur bills"
+   ],
+   "answer": 3,
+   "explain": "Like every aggregation, AVERAGE works on the rows the filter keeps: the Guntur rows."
+  },
+  {
+   "q": "In a table by City, COUNTROWS(Products) shows 12 in every row. Why?",
+   "options": [
+    "The City filter does not reach Products",
+    "Every city sells exactly 12 products",
+    "COUNTROWS ignores all filters",
+    "Products has 12 cities"
+   ],
+   "answer": 0,
+   "explain": "A filter goes from Stores to Sales only. Count from Sales instead: DISTINCTCOUNT(Sales[ProductID])."
+  },
+  {
+   "q": "Which measure gives the largest single bill?",
+   "options": [
+    "SUM(Sales[Amount])",
+    "MAX(Products[UnitPrice])",
+    "MAX(Sales[Amount])",
+    "COUNTROWS(Sales)"
+   ],
+   "answer": 2,
+   "explain": "MAX returns the largest value of a column. The bill is Sales[Amount]."
+  }
+ ]
+}

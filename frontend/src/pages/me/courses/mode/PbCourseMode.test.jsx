@@ -2,7 +2,8 @@
 // The Power BI course in the course mode (/me/courses/pb/...), on the DSA course's screens like the AI product
 // management course (PmCourseMode.test.jsx): Start here with its two videos and no quick check (nothing to skip), the
 // sample dataset linked from 0.2, Chapters 1 to 6 with Practice tasks and no Grand Assignment; the sample lesson 3.3
-// is written (its DAX tasks and the dataset links), and a lesson not written yet shows "coming soon".
+// is written (its DAX tasks and the dataset links), Chapters 1 to 3 are written, and a lesson not written yet (Chapters
+// 4 to 6) shows "coming soon".
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -99,8 +100,11 @@ describe('the Power BI course in the course mode', () => {
     expect(host.textContent).not.toMatch(/coming soon/i);
   });
 
-  it('a lesson not written yet (3.4) shows coming soon', async () => {
+  it('Chapters 1 to 3 are written: 3.4 lists its 10 practice tasks; a lesson not written yet (4.1) shows coming soon', async () => {
     await show('/me/courses/pb/pb-3-4?part=practise');
+    await wait(() => host.textContent.includes('3.4.10'), 'the practice tasks of 3.4');
+    expect(host.textContent).not.toMatch(/coming soon/i);
+    await show('/me/courses/pb/pb-4-1?part=practise');
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
   });
 

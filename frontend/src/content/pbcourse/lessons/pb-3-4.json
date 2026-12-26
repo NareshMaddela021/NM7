@@ -1,0 +1,1174 @@
+{
+ "lesson": "pb-3-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A wall calendar from January to June with a running total written under each month: sales so far this year."
+  },
+  "example": "Every month Kiran adds this month's sales to the total so far and writes the new number under the month. He also checks how much more he sold than last month. Time intelligence does both in a measure.",
+  "name": "Time intelligence",
+  "definition": "DAX functions that work with dates: totals so far this year or quarter (TOTALYTD, TOTALQTD) and the same measure for an earlier period (DATEADD).",
+  "usedIn": "Every monthly report: sales so far this year, last month, growth since last month, and the year-to-date numbers of a dashboard."
+ },
+ "questions": [
+  {
+   "id": "pb-3-4-q1",
+   "display": "3.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Revenue YTD",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants sales so far this year in every month row. Write a measure named Revenue YTD: TOTALYTD of the Total Sales measure over Dates[Date], the date column of the date table.",
+   "output": "One measure: TOTALYTD([Total Sales], Dates[Date]).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the March row",
+     "answer": "Rs 45,535",
+     "explain": "January Rs 13,605 + February Rs 17,215 + March Rs 14,715."
+    },
+    {
+     "input": "A table by Month, the June row",
+     "answer": "Rs 90,255",
+     "explain": "January to June: the whole of the sample data."
+    },
+    {
+     "input": "A table by Month for Hyderabad, the April row",
+     "answer": "Rs 29,750",
+     "explain": "The City filter stays: Hyderabad from January to April."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Revenue YTD",
+     "hint": "Start with: Revenue YTD =",
+     "concepts": [
+      [
+       "revenue ytd"
+      ]
+     ]
+    },
+    {
+     "id": "totalytd",
+     "text": "Uses TOTALYTD",
+     "hint": "TOTALYTD(measure, dates) adds from 1 January to the row's last date.",
+     "concepts": [
+      [
+       "totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Adds up Total Sales",
+     "hint": "The first part is the measure: [Total Sales].",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses the Date column",
+     "hint": "The second part is the date column of the date table: Dates[Date].",
+     "concepts": [
+      [
+       "date"
+      ]
+     ]
+    },
+    {
+     "id": "both",
+     "text": "Total Sales over Dates[Date]",
+     "hint": "TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "total sales dates date",
+       "sales amount dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which measure do you add up, and over which dates?",
+    "The dates come from the date table, Dates.",
+    "TOTALYTD(measure, Table[Date])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Choose New measure: Revenue YTD =",
+     "Write TOTALYTD([Total Sales], Dates[Date]).",
+     "Put it next to Total Sales in a table by Month."
+    ],
+    "why": "TOTALYTD looks at the last date of the row (31 March for March), then adds the measure from 1 January to that date. The other filters, such as the city, stay."
+   },
+   "reference": "Revenue YTD = TOTALYTD([Total Sales], Dates[Date])",
+   "refTokens": 15,
+   "starter": "Revenue YTD = ",
+   "mistake": "Using Sales[Date] instead of Dates[Date]. Then the Month filter on Dates stays and every row shows only its own month."
+  },
+  {
+   "id": "pb-3-4-q2",
+   "display": "3.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Packets YTD",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The stock team wants packets sold so far this year. Write a measure named Packets YTD: TOTALYTD of the Total Quantity measure over Dates[Date].",
+   "output": "One measure: TOTALYTD([Total Quantity], Dates[Date]).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the February row",
+     "answer": "638 packets",
+     "explain": "January 294 + February 344."
+    },
+    {
+     "input": "A table by Month, the May row",
+     "answer": "1570 packets",
+     "explain": "January to May."
+    },
+    {
+     "input": "A table by Month for Snacks, the June row",
+     "answer": "452 packets",
+     "explain": "The Category filter stays."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Packets YTD",
+     "hint": "Start with: Packets YTD =",
+     "concepts": [
+      [
+       "packets ytd"
+      ]
+     ]
+    },
+    {
+     "id": "totalytd",
+     "text": "Uses TOTALYTD",
+     "hint": "TOTALYTD(measure, dates).",
+     "concepts": [
+      [
+       "totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Adds up Total Quantity",
+     "hint": "Packets: the first part is [Total Quantity].",
+     "concepts": [
+      [
+       "totalytd total quantity",
+       "totalytd sum sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses the Date column",
+     "hint": "The second part is Dates[Date].",
+     "concepts": [
+      [
+       "date"
+      ]
+     ]
+    },
+    {
+     "id": "both",
+     "text": "Total Quantity over Dates[Date]",
+     "hint": "TOTALYTD([Total Quantity], Dates[Date]).",
+     "concepts": [
+      [
+       "quantity dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Packets or rupees?",
+    "Same pattern as Revenue YTD, another measure.",
+    "TOTALYTD([measure], Dates[Date])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Packets YTD =",
+     "TOTALYTD([Total Quantity], Dates[Date])"
+    ],
+    "why": "TOTALYTD works with any measure: rupees, packets or orders."
+   },
+   "reference": "Packets YTD = TOTALYTD([Total Quantity], Dates[Date])",
+   "refTokens": 16,
+   "starter": "Packets YTD = ",
+   "mistake": "Using [Total Sales]. That gives rupees so far, not packets."
+  },
+  {
+   "id": "pb-3-4-q3",
+   "display": "3.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Revenue QTD",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager reviews each quarter. Write a measure named Revenue QTD: TOTALQTD of Total Sales over Dates[Date], the sales from the start of the quarter to the row's last date.",
+   "output": "One measure: TOTALQTD([Total Sales], Dates[Date]).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the February row",
+     "answer": "Rs 30,820",
+     "explain": "Q1 started in January: January + February."
+    },
+    {
+     "input": "A table by Month, the April row",
+     "answer": "Rs 13,735",
+     "explain": "Q2 starts in April, so it starts again from April."
+    },
+    {
+     "input": "A table by Month, the June row",
+     "answer": "Rs 44,720",
+     "explain": "April + May + June: all of Q2."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Revenue QTD",
+     "hint": "Start with: Revenue QTD =",
+     "concepts": [
+      [
+       "revenue qtd"
+      ]
+     ]
+    },
+    {
+     "id": "totalqtd",
+     "text": "Uses TOTALQTD",
+     "hint": "TOTALQTD adds from the start of the quarter.",
+     "concepts": [
+      [
+       "totalqtd"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Adds up Total Sales",
+     "hint": "The first part is [Total Sales].",
+     "concepts": [
+      [
+       "totalqtd total sales",
+       "totalqtd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses the Date column",
+     "hint": "The second part is Dates[Date].",
+     "concepts": [
+      [
+       "date"
+      ]
+     ]
+    },
+    {
+     "id": "both",
+     "text": "Total Sales over Dates[Date]",
+     "hint": "TOTALQTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "total sales dates date",
+       "sales amount dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Year to date is TOTALYTD. What is quarter to date?",
+    "Q1 is January to March, Q2 April to June.",
+    "TOTALQTD([measure], Dates[Date])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Revenue QTD =",
+     "TOTALQTD([Total Sales], Dates[Date])"
+    ],
+    "why": "TOTALQTD finds the quarter of the row's last date and adds from the first day of that quarter, so it starts again in April."
+   },
+   "reference": "Revenue QTD = TOTALQTD([Total Sales], Dates[Date])",
+   "refTokens": 15,
+   "starter": "Revenue QTD = ",
+   "mistake": "Using TOTALYTD. In April it would add January to April, not only April."
+  },
+  {
+   "id": "pb-3-4-q4",
+   "display": "3.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Last Month Sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Write a measure named Last Month Sales: Total Sales of the month before the row's month. Use CALCULATE with DATEADD(Dates[Date], -1, MONTH) as the filter.",
+   "output": "One measure: CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH)).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the March row",
+     "answer": "Rs 17,215",
+     "explain": "February's sales, shown in the March row."
+    },
+    {
+     "input": "A table by Month, the January row",
+     "answer": "(Blank)",
+     "explain": "There is no December 2025 in the data, so it is blank."
+    },
+    {
+     "input": "A table by Month for Hyderabad, the June row",
+     "answer": "Rs 7,195",
+     "explain": "Hyderabad's May sales."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Last Month Sales",
+     "hint": "Start with: Last Month Sales =",
+     "concepts": [
+      [
+       "last month sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE on Total Sales",
+     "hint": "CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dateadd",
+     "text": "Moves the dates with DATEADD",
+     "hint": "The filter is DATEADD(Dates[Date], ...).",
+     "concepts": [
+      [
+       "dateadd dates date",
+       "previousmonth dates date"
+      ]
+     ]
+    },
+    {
+     "id": "step",
+     "text": "Moves back one month",
+     "hint": "DATEADD(Dates[Date], -1, MONTH): one month back.",
+     "concepts": [
+      [
+       "dateadd 1 month",
+       "previousmonth"
+      ]
+     ]
+    },
+    {
+     "id": "calc-dates",
+     "text": "The DATEADD is CALCULATE's filter",
+     "hint": "CALCULATE([Total Sales], DATEADD( ... )).",
+     "concepts": [
+      [
+       "total sales dateadd",
+       "total sales previousmonth"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which month's dates should the measure see in the March row?",
+    "DATEADD moves the row's dates: -1 and MONTH.",
+    "Put it inside CALCULATE as the filter (3.3)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Last Month Sales =",
+     "CALCULATE([Total Sales], ...)",
+     "The filter: DATEADD(Dates[Date], -1, MONTH)."
+    ],
+    "why": "DATEADD gives the row's dates moved one month back. CALCULATE puts them in place of the row's dates, so the March row adds February."
+   },
+   "reference": "Last Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))",
+   "refTokens": 22,
+   "starter": "Last Month Sales = ",
+   "mistake": "Writing +1 instead of -1. That moves forward and shows next month's sales."
+  },
+  {
+   "id": "pb-3-4-q5",
+   "display": "3.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Month-over-month growth",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Write two measures, one per line. Sales Change: Total Sales minus Last Month Sales. MoM Growth %: Sales Change divided by Last Month Sales, with DIVIDE.",
+   "output": "Two measures: [Total Sales] - [Last Month Sales], then DIVIDE([Sales Change], [Last Month Sales]) as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nLast Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the February row",
+     "answer": "26.5%",
+     "explain": "Rs 17,215 against Rs 13,605 in January."
+    },
+    {
+     "input": "A table by Month, the March row",
+     "answer": "-14.5%",
+     "explain": "March sold less than February, so the growth is negative."
+    },
+    {
+     "input": "A table by Month, the January row",
+     "answer": "(Blank)",
+     "explain": "Last Month Sales is blank, and DIVIDE gives a blank, not an error."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure MoM Growth %",
+     "hint": "The second line starts: MoM Growth % =",
+     "concepts": [
+      [
+       "mom growth",
+       "month over month growth"
+      ]
+     ]
+    },
+    {
+     "id": "change",
+     "text": "Sales Change starts from Total Sales",
+     "hint": "Sales Change = [Total Sales] - [Last Month Sales]",
+     "concepts": [
+      [
+       "sales change total sales"
+      ]
+     ]
+    },
+    {
+     "id": "change-def",
+     "text": "Sales Change takes away Last Month Sales",
+     "hint": "The second part of Sales Change is [Last Month Sales].",
+     "concepts": [
+      [
+       "total sales last month sales"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Sales Change",
+     "hint": "MoM Growth % = DIVIDE([Sales Change], ...).",
+     "concepts": [
+      [
+       "divide sales change"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Divides by Last Month Sales",
+     "hint": "The bottom is [Last Month Sales].",
+     "concepts": [
+      [
+       "sales change last month sales"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Growth is the change divided by where you started.",
+    "Write the change as its own measure first.",
+    "DIVIDE([change], [last month])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Sales Change = [Total Sales] - [Last Month Sales]",
+     "MoM Growth % = DIVIDE([Sales Change], [Last Month Sales])",
+     "Format MoM Growth % as a percentage."
+    ],
+    "why": "Growth compares this month with last month, as a share of last month. DIVIDE keeps January blank instead of an error."
+   },
+   "reference": "Sales Change = [Total Sales] - [Last Month Sales]\nMoM Growth % = DIVIDE([Sales Change], [Last Month Sales])",
+   "refTokens": 29,
+   "starter": "Sales Change = \nMoM Growth % = ",
+   "mistake": "Dividing by [Total Sales] instead of [Last Month Sales]. The growth must be a share of where you started."
+  },
+  {
+   "id": "pb-3-4-q6",
+   "display": "3.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Snacks YTD",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Write a measure named Snacks YTD: sales of snacks so far this year. Use TOTALYTD with three parts: Total Sales, Dates[Date], and the filter Products[Category] = \"Snacks\".",
+   "output": "One measure: TOTALYTD([Total Sales], Dates[Date], Products[Category] = \"Snacks\").",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the March row",
+     "answer": "Rs 6,080",
+     "explain": "Snacks sales from January to March."
+    },
+    {
+     "input": "A table by Month, the June row",
+     "answer": "Rs 12,755",
+     "explain": "All snacks sales of the six months."
+    },
+    {
+     "input": "A table by Month and Category, the March Drinks row",
+     "answer": "Rs 6,080",
+     "explain": "The third part works like a CALCULATE filter: it replaces Category = Drinks with Snacks."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Snacks YTD",
+     "hint": "Start with: Snacks YTD =",
+     "concepts": [
+      [
+       "snacks ytd"
+      ]
+     ]
+    },
+    {
+     "id": "totalytd",
+     "text": "Uses TOTALYTD on Total Sales",
+     "hint": "TOTALYTD([Total Sales], ...).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Uses Dates[Date] as the second part",
+     "hint": "The second part is Dates[Date].",
+     "concepts": [
+      [
+       "total sales dates date",
+       "sales amount dates date"
+      ]
+     ]
+    },
+    {
+     "id": "category",
+     "text": "Filters the Category column of Products",
+     "hint": "The third part is a filter on Products[Category].",
+     "concepts": [
+      [
+       "products category"
+      ]
+     ]
+    },
+    {
+     "id": "snacks",
+     "text": "Keeps only Snacks",
+     "hint": "The value is \"Snacks\", in double quotes.",
+     "concepts": [
+      [
+       "category snacks"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "TOTALYTD has an optional third part: a filter.",
+    "The filter is written like a CALCULATE filter (3.3).",
+    "TOTALYTD([Total Sales], Dates[Date], filter)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Snacks YTD =",
+     "TOTALYTD([Total Sales], Dates[Date], ...)",
+     "Third part: Products[Category] = \"Snacks\"."
+    ],
+    "why": "The third part of TOTALYTD is a filter, like one CALCULATE filter. It replaces the Category filter, so the measure is always snacks sales so far this year."
+   },
+   "reference": "Snacks YTD = TOTALYTD([Total Sales], Dates[Date], Products[Category] = \"Snacks\")",
+   "refTokens": 25,
+   "starter": "Snacks YTD = ",
+   "mistake": "Putting the filter second, before Dates[Date]. The date column must be the second part."
+  },
+  {
+   "id": "pb-3-4-q7",
+   "display": "3.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Why last year is blank",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Asha wrote Last Year Sales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dates[Date])). Every month row is blank. In 2 or 3 sentences, say why, and what she can compare with instead using this data.",
+   "output": "Two or three plain sentences: which dates the measure looks for, why there are none, and another comparison.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "The March row is blank",
+     "answer": "SAMEPERIODLASTYEAR looks for March 2025. The data starts in January 2026, so there are no 2025 sales and the measure is blank. Compare with last month: DATEADD(Dates[Date], -1, MONTH).",
+     "explain": "Last month for March is Rs 17,215."
+    },
+    {
+     "input": "The June row is blank",
+     "answer": "It looks for June 2025, which is not in the data. Use last month instead, or load last year's sales.",
+     "explain": "Last month for June is Rs 15,125."
+    },
+    {
+     "input": "The Total row is blank",
+     "answer": "All of January to June 2025: no rows. The measure is right; the data has no last year.",
+     "explain": "Nothing to fix in the formula."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "last-year",
+     "text": "Says it looks for 2025",
+     "hint": "Which dates does SAMEPERIODLASTYEAR give for March 2026?",
+     "concepts": [
+      [
+       "2025",
+       "last year",
+       "previous year",
+       "year before"
+      ]
+     ]
+    },
+    {
+     "id": "no-data",
+     "text": "Says the data has no 2025",
+     "hint": "Where does the data start?",
+     "concepts": [
+      [
+       "no 2025",
+       "no data",
+       "no sales",
+       "no rows",
+       "no date",
+       "not in the data",
+       "nothing",
+       "empty",
+       "start in january 2026",
+       "starts in 2026",
+       "only 2026",
+       "only has 2026",
+       "only from 2026"
+      ]
+     ]
+    },
+    {
+     "id": "blank",
+     "text": "Says the result is blank",
+     "hint": "What does a measure show with no rows?",
+     "concepts": [
+      [
+       "blank"
+      ]
+     ]
+    },
+    {
+     "id": "samep",
+     "text": "Names SAMEPERIODLASTYEAR",
+     "hint": "Name the function that moves back one year.",
+     "concepts": [
+      [
+       "sameperiodlastyear",
+       "same period last year"
+      ]
+     ]
+    },
+    {
+     "id": "instead",
+     "text": "Gives another comparison",
+     "hint": "Compare with last month (DATEADD, -1, MONTH) or load last year's data.",
+     "concepts": [
+      [
+       "dateadd",
+       "previousmonth",
+       "last month",
+       "previous month",
+       "load"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What year is a year before March 2026?",
+    "Look at the first date in the Dates table.",
+    "Which comparison works with six months of data?"
+   ],
+   "tutorial": {
+    "steps": [
+     "SAMEPERIODLASTYEAR moves the dates back one year, to 2025.",
+     "The data starts in January 2026, so no rows are left: blank.",
+     "Compare with last month: CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))."
+    ],
+    "why": "Time functions only move dates; they cannot make sales that are not in the data. Knowing why a number is blank is half of every report check."
+   },
+   "reference": "SAMEPERIODLASTYEAR looks for the same months of 2025. The data starts in January 2026, so there are no 2025 sales and the result is blank. Compare with last month: DATEADD(Dates[Date], -1, MONTH).",
+   "refTokens": 55,
+   "mistake": "Saying the formula is wrong. It is right; it will work once last year's sales are loaded."
+  },
+  {
+   "id": "pb-3-4-q8",
+   "display": "3.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "YTD that does not add up",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Ravi wrote Sales YTD = TOTALYTD([Total Sales], Sales[Date]). In a table by Month (Month from the Dates table) every row shows the same as Total Sales. In 2 or 3 sentences, say why and how to fix it.",
+   "output": "Two or three plain sentences: which date column he used, what happens to the Month filter, and the fix.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "The March row shows Rs 14,715, not Rs 45,535",
+     "answer": "He used Sales[Date], not the date table. The Month filter on Dates stays, so only March is left. Use Dates[Date] from Dates, marked as the date table.",
+     "explain": "The fixed March row shows Rs 45,535."
+    },
+    {
+     "input": "The June row shows Rs 15,860",
+     "answer": "The filter on the Dates table is kept, so only June's sales are added. TOTALYTD needs Dates[Date] of the marked date table.",
+     "explain": "The fixed June row shows Rs 90,255."
+    },
+    {
+     "input": "The Total row is right",
+     "answer": "The Total row has no Month filter, so nothing gets in the way there. Only the month rows are wrong.",
+     "explain": "A Total row can hide the problem."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "sales-date",
+     "text": "Says he used Sales[Date]",
+     "hint": "Name the column he used: Sales[Date].",
+     "concepts": [
+      [
+       "sales date"
+      ]
+     ]
+    },
+    {
+     "id": "month-filter",
+     "text": "Says the Month filter is the problem",
+     "hint": "Which filter is still on each row?",
+     "concepts": [
+      [
+       "month filter",
+       "filter on month",
+       "filter of the month",
+       "dates month",
+       "own month",
+       "each month",
+       "only march",
+       "only that month"
+      ]
+     ]
+    },
+    {
+     "id": "stays",
+     "text": "Says that filter stays",
+     "hint": "Is the Month filter removed or kept?",
+     "concepts": [
+      [
+       "stay",
+       "keep",
+       "kept",
+       "remain",
+       "still"
+      ]
+     ]
+    },
+    {
+     "id": "date-table",
+     "text": "Says to use the date table",
+     "hint": "The fix: the date column of the date table, Dates[Date].",
+     "concepts": [
+      [
+       "date table",
+       "dates table"
+      ]
+     ]
+    },
+    {
+     "id": "mark",
+     "text": "Says Dates is marked as the date table",
+     "hint": "Dates must be marked as the date table.",
+     "concepts": [
+      [
+       "mark"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which table does the Month column come from? Which table did Ravi's date come from?",
+    "Does TOTALYTD on Sales[Date] remove a filter on Dates?",
+    "A time function needs the date column of the marked date table."
+   ],
+   "tutorial": {
+    "steps": [
+     "Ravi used Sales[Date], so the Month filter on the Dates table stays.",
+     "With that filter, the year to date of March is only March.",
+     "Use Dates[Date], with Dates marked as the date table."
+    ],
+    "why": "With the marked date table, a time function on Dates[Date] replaces every filter on Dates, such as Month. With Sales[Date] the Month filter stays and cuts the year down to one month."
+   },
+   "reference": "He used Sales[Date], not the date table. The Month filter on Dates stays, so each row adds only its own month. Use Dates[Date] from Dates, marked as the date table.",
+   "refTokens": 41,
+   "mistake": "Saying TOTALYTD is broken. The function is right; it needs the date table's column."
+  },
+  {
+   "id": "pb-3-4-q9",
+   "display": "3.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Spend per Bill YTD",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Write one measure named Spend per Bill YTD: Total Sales so far this year divided by Orders so far this year. Use DIVIDE with a TOTALYTD on top and a TOTALYTD at the bottom, both over Dates[Date].",
+   "output": "One measure: DIVIDE(TOTALYTD([Total Sales], Dates[Date]), TOTALYTD([Orders], Dates[Date])). Rupees to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the March row",
+     "answer": "Rs 129.36",
+     "explain": "Rs 45,535 from 352 orders, January to March."
+    },
+    {
+     "input": "A table by Month, the June row",
+     "answer": "Rs 125.35",
+     "explain": "All six months: the same as Spend per Bill for all sales."
+    },
+    {
+     "input": "A table by Month for Guntur, the April row",
+     "answer": "Rs 120.80",
+     "explain": "Guntur, January to April."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Spend per Bill YTD",
+     "hint": "Start with: Spend per Bill YTD =",
+     "concepts": [
+      [
+       "spend per bill ytd"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides one TOTALYTD by another",
+     "hint": "DIVIDE(TOTALYTD(...), TOTALYTD(...)).",
+     "concepts": [
+      [
+       "divide totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Top: Total Sales so far",
+     "hint": "TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Bottom: Orders so far",
+     "hint": "TOTALYTD([Orders], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd orders",
+       "totalytd countrows sales"
+      ]
+     ]
+    },
+    {
+     "id": "dates",
+     "text": "Both over Dates[Date]",
+     "hint": "Both TOTALYTDs take Dates[Date] as the second part.",
+     "concepts": [
+      [
+       "orders dates date",
+       "countrows sales dates date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write the top and the bottom as two measures first.",
+    "Both are TOTALYTD, with different measures.",
+    "DIVIDE(top, bottom)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: TOTALYTD([Total Sales], Dates[Date]).",
+     "Bottom: TOTALYTD([Orders], Dates[Date]).",
+     "Spend per Bill YTD = DIVIDE(top, bottom)."
+    ],
+    "why": "An average so far is the total so far divided by the count so far. Averaging the monthly averages would give every month the same weight."
+   },
+   "reference": "Spend per Bill YTD = DIVIDE(TOTALYTD([Total Sales], Dates[Date]), TOTALYTD([Orders], Dates[Date]))",
+   "refTokens": 31,
+   "starter": "Spend per Bill YTD = ",
+   "mistake": "Using [Orders] at the bottom without TOTALYTD. Then the bottom is one month's orders and the March row is far too big."
+  },
+  {
+   "id": "pb-3-4-q10",
+   "display": "3.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Big Bill Share YTD",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A big bill is a sale of Rs 200 or more. Write one measure named Big Bill Share YTD: big bills so far this year divided by all orders so far this year. Top: TOTALYTD of Orders with the filter Sales[Amount] >= 200 as the third part. Bottom: TOTALYTD of Orders.",
+   "output": "One measure: DIVIDE(TOTALYTD([Orders], Dates[Date], Sales[Amount] >= 200), TOTALYTD([Orders], Dates[Date])), as a percentage with 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the March row",
+     "answer": "22.4%",
+     "explain": "79 big bills out of 352 orders, January to March."
+    },
+    {
+     "input": "A table by Month, the June row",
+     "answer": "21.5%",
+     "explain": "155 of all 720 orders."
+    },
+    {
+     "input": "A table by Month for Hyderabad, the June row",
+     "answer": "23.8%",
+     "explain": "Hyderabad only: both parts keep the City filter."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Big Bill Share YTD",
+     "hint": "Start with: Big Bill Share YTD =",
+     "concepts": [
+      [
+       "big bill share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides one TOTALYTD by another",
+     "hint": "DIVIDE(TOTALYTD(...), TOTALYTD(...)).",
+     "concepts": [
+      [
+       "divide totalytd"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "text": "Counts with TOTALYTD of Orders",
+     "hint": "Both parts are TOTALYTD([Orders], Dates[Date] ...).",
+     "concepts": [
+      [
+       "totalytd orders",
+       "totalytd countrows sales"
+      ]
+     ]
+    },
+    {
+     "id": "amount",
+     "text": "Filters the Amount column of Sales",
+     "hint": "The third part of the top is a filter on Sales[Amount].",
+     "concepts": [
+      [
+       "sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "two-hundred",
+     "text": "Keeps bills of 200 or more",
+     "hint": "The filter is Sales[Amount] >= 200.",
+     "concepts": [
+      [
+       "amount 200"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Top: big bills so far. Bottom: all orders so far.",
+    "A filter can compare a number: Sales[Amount] >= 200.",
+    "Only the top has the third part."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: TOTALYTD([Orders], Dates[Date], Sales[Amount] >= 200).",
+     "Bottom: TOTALYTD([Orders], Dates[Date]).",
+     "Big Bill Share YTD = DIVIDE(top, bottom)."
+    ],
+    "why": "The third part of TOTALYTD can compare a number, like any CALCULATE filter. Only the top has it, so the bottom counts every order so far."
+   },
+   "reference": "Big Bill Share YTD = DIVIDE(TOTALYTD([Orders], Dates[Date], Sales[Amount] >= 200), TOTALYTD([Orders], Dates[Date]))",
+   "refTokens": 37,
+   "starter": "Big Bill Share YTD = ",
+   "mistake": "Putting Sales[Amount] >= 200 in the bottom too. Then both parts are big bills and the share is 100%."
+  },
+  {
+   "id": "pb-3-4-q11",
+   "display": "Assignment 3.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The Hyderabad monthly review",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "For the Hyderabad manager, write two measures. Manager YTD: TOTALYTD of Total Sales over Dates[Date] with the filter Stores[City] = \"Hyderabad\". Manager Last Month: CALCULATE of Total Sales with DATEADD(Dates[Date], -1, MONTH) and the same city filter (3.3). Then one line: how Dates must be set up for these to work (2.2).",
+   "output": "Two measures and one sentence: Dates marked as the date table and its relationship to Sales.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)\nDates is marked as the date table (Table tools, Mark as date table) and joined to Sales on Date."
+   ],
+   "examples": [
+    {
+     "input": "A table by Month, the April row",
+     "answer": "Manager YTD Rs 29,750, Manager Last Month Rs 8,090",
+     "explain": "Hyderabad January to April, and Hyderabad in March."
+    },
+    {
+     "input": "A table by Month, the January row",
+     "answer": "Manager YTD Rs 6,300, Manager Last Month (Blank)",
+     "explain": "No December 2025, so Manager Last Month is blank."
+    },
+    {
+     "input": "A table by Month and City, the June Guntur row",
+     "answer": "Manager YTD Rs 44,115, Manager Last Month Rs 7,195",
+     "explain": "Both measures replace the City filter, so the Guntur row still shows Hyderabad."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "ytd",
+     "text": "Manager YTD uses TOTALYTD on Total Sales",
+     "hint": "TOTALYTD([Total Sales], Dates[Date], ...).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "hyderabad",
+     "text": "Filters Stores[City] to Hyderabad",
+     "hint": "The filter is Stores[City] = \"Hyderabad\".",
+     "concepts": [
+      [
+       "city hyderabad"
+      ]
+     ]
+    },
+    {
+     "id": "last-month",
+     "text": "Moves back one month with DATEADD",
+     "hint": "CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH), ...).",
+     "concepts": [
+      [
+       "dateadd dates date 1 month",
+       "previousmonth dates date"
+      ]
+     ]
+    },
+    {
+     "id": "date-table",
+     "text": "Says Dates is marked as the date table",
+     "hint": "How must the Dates table be marked?",
+     "concepts": [
+      [
+       "date table"
+      ]
+     ]
+    },
+    {
+     "id": "relationship",
+     "text": "Names the relationship to Sales",
+     "hint": "Say how Dates reaches Sales: a one-to-many relationship on Date.",
+     "concepts": [
+      [
+       "relationship",
+       "one to many",
+       "many to one"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Start from the measures of 3.4.1 and 3.4.4, and add the city filter.",
+    "TOTALYTD takes the filter as its third part; CALCULATE takes it after DATEADD.",
+    "Which table must be marked, and how is it joined to Sales?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Manager YTD = TOTALYTD([Total Sales], Dates[Date], Stores[City] = \"Hyderabad\")",
+     "Manager Last Month = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH), Stores[City] = \"Hyderabad\")",
+     "Dates is marked as the date table and joined to Sales with a one-to-many relationship on Date."
+    ],
+    "why": "Time functions need one date row for every day, in a table marked as the date table and joined to the fact table. The city filter works as in 3.3."
+   },
+   "reference": "Manager YTD = TOTALYTD([Total Sales], Dates[Date], Stores[City] = \"Hyderabad\")\nManager Last Month = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH), Stores[City] = \"Hyderabad\")\nDates is marked as the date table and joined to Sales with a one-to-many relationship on Date.",
+   "refTokens": 75,
+   "starter": "Manager YTD = \nManager Last Month = ",
+   "mistake": "Using Sales[Date] in either measure. The Month filter on Dates then stays and the numbers are wrong."
+  }
+ ]
+}

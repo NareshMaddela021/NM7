@@ -1,0 +1,493 @@
+{
+ "id": "pb-3-4",
+ "course": "pb",
+ "chapter": 3,
+ "n": 4,
+ "title": "Time intelligence",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student writes year-to-date and quarter-to-date measures on the date table, with a filter as the third part, last month with DATEADD, and month-over-month growth.",
+ "words": [
+  {
+   "te": "కాల గణన ఫంక్షన్లు",
+   "en": "time intelligence",
+   "meaning": "DAX functions that change which dates a measure sees, such as so far this year or last month."
+  },
+  {
+   "te": "తేదీల పట్టిక",
+   "en": "date table",
+   "meaning": "A table with one row for every day (here Dates), marked as the date table and joined to Sales on Date."
+  },
+  {
+   "te": "సంవత్సరం మొదటి నుండి",
+   "en": "year to date (YTD)",
+   "meaning": "From 1 January up to the last date of the row, such as January to March for the March row."
+  },
+  {
+   "te": "త్రైమాసికం మొదటి నుండి",
+   "en": "quarter to date (QTD)",
+   "meaning": "From the first day of the quarter up to the last date of the row."
+  },
+  {
+   "te": "గత నెల",
+   "en": "last month",
+   "meaning": "The month before the row's month, found with DATEADD(Dates[Date], -1, MONTH)."
+  },
+  {
+   "te": "నెలవారీ పెరుగుదల",
+   "en": "month-over-month growth",
+   "meaning": "This month minus last month, divided by last month, as a percentage."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Sales so far this year",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by Month"
+   },
+   "text": "The manager wants a running total: sales from 1 January up to the end of each month. That is year to date (YTD). TOTALYTD takes a measure and the date column of the date table, Dates[Date]. In each row it adds the measure from 1 January to the row's last date.",
+   "prompt": [
+    "Total Sales by month (Month comes from Dates):",
+    "Month | Shop | Online | Total Sales",
+    "January | 70 | 30 | 100",
+    "February | 100 | 50 | 150",
+    "March | 80 | 40 | 120",
+    "April | 90 | 40 | 130",
+    "Dates is marked as the date table.",
+    "",
+    "Sales YTD = TOTALYTD([Total Sales], Dates[Date])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Month | Total Sales | Sales YTD",
+    "January | 100 | 100",
+    "February | 150 | 250",
+    "March | 120 | 370",
+    "April | 130 | 500",
+    "March row: 100 + 150 + 120 = 370"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Total Sales by month (Month comes from Dates):",
+        "Month | Shop | Online | Total Sales",
+        "January | 70 | 30 | 100",
+        "February | 100 | 50 | 150",
+        "March | 80 | 40 | 120",
+        "April | 90 | 40 | 130",
+        "Dates is marked as the date table.",
+        "",
+        "Sales YTD = TOTALYTD([Total Sales], Dates[Date])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Month",
+       "lines": [
+        "Month | Total Sales | Sales YTD",
+        "January | 100 | 100",
+        "February | 150 | 250",
+        "March | 120 | 370",
+        "April | 130 | 500",
+        "March row: 100 + 150 + 120 = 370"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "A filter as the third part",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by Month"
+   },
+   "text": "TOTALYTD has an optional third part: a filter, written like a CALCULATE filter (3.3). Here it keeps only online sales, so the running total adds 30, then 50, then 40. A filter can also compare a number, such as Sales[Amount] >= 200 for big bills.",
+   "prompt": [
+    "Total Sales by month (Month comes from Dates):",
+    "Month | Shop | Online | Total Sales",
+    "January | 70 | 30 | 100",
+    "February | 100 | 50 | 150",
+    "March | 80 | 40 | 120",
+    "April | 90 | 40 | 130",
+    "Dates is marked as the date table.",
+    "",
+    "Online YTD = TOTALYTD([Total Sales], Dates[Date], Sales[Channel] = \"Online\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Month | Online | Online YTD",
+    "January | 30 | 30",
+    "February | 50 | 80",
+    "March | 40 | 120",
+    "April | 40 | 160",
+    "Big bills: Sales[Amount] >= 200 as the third part"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Total Sales by month (Month comes from Dates):",
+        "Month | Shop | Online | Total Sales",
+        "January | 70 | 30 | 100",
+        "February | 100 | 50 | 150",
+        "March | 80 | 40 | 120",
+        "April | 90 | 40 | 130",
+        "Dates is marked as the date table.",
+        "",
+        "Online YTD = TOTALYTD([Total Sales], Dates[Date], Sales[Channel] = \"Online\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Month",
+       "lines": [
+        "Month | Online | Online YTD",
+        "January | 30 | 30",
+        "February | 50 | 80",
+        "March | 40 | 120",
+        "April | 40 | 160",
+        "Big bills: Sales[Amount] >= 200 as the third part"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "guess",
+   "title": "The month before January",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by Month"
+   },
+   "text": "DATEADD(Dates[Date], -1, MONTH) moves the row's dates one month back, and CALCULATE uses them in place of the row's dates. So the March row shows February's 150. Now look at the January row. Guess first, then see what Power BI shows.",
+   "prompt": [
+    "Total Sales by month (Month comes from Dates):",
+    "Month | Shop | Online | Total Sales",
+    "January | 70 | 30 | 100",
+    "February | 100 | 50 | 150",
+    "March | 80 | 40 | 120",
+    "April | 90 | 40 | 130",
+    "Dates is marked as the date table.",
+    "",
+    "Last Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))"
+   ],
+   "newLine": 8,
+   "guess": {
+    "question": "What does the January row show for Last Month Sales?",
+    "options": [
+     "0",
+     "(Blank)",
+     "100",
+     "130"
+    ],
+    "answer": 1,
+    "explain": "The month before January is December 2025, and the data starts on 1 January 2026. No dates are left, so the measure is blank, not 0."
+   },
+   "answer": [
+    "Month | Total Sales | Last Month Sales",
+    "January | 100 | (Blank)",
+    "February | 150 | 100",
+    "March | 120 | 150",
+    "April | 130 | 120"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Total Sales by month (Month comes from Dates):",
+        "Month | Shop | Online | Total Sales",
+        "January | 70 | 30 | 100",
+        "February | 100 | 50 | 150",
+        "March | 80 | 40 | 120",
+        "April | 90 | 40 | 130",
+        "Dates is marked as the date table.",
+        "",
+        "Last Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Month",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Total Sales by month (Month comes from Dates):",
+        "Month | Shop | Online | Total Sales",
+        "January | 70 | 30 | 100",
+        "February | 100 | 50 | 150",
+        "March | 80 | 40 | 120",
+        "April | 90 | 40 | 130",
+        "Dates is marked as the date table.",
+        "",
+        "Last Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Month",
+       "lines": [
+        "Month | Total Sales | Last Month Sales",
+        "January | 100 | (Blank)",
+        "February | 150 | 100",
+        "March | 120 | 150",
+        "April | 130 | 120"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "result",
+   "title": "Growth since last month",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by Month"
+   },
+   "text": "With last month's sales in every row, growth is easy: the change divided by last month. DIVIDE (3.1) keeps January blank instead of an error. March sold 30 less than February: 30 out of 150 is -20.0%.",
+   "prompt": [
+    "Total Sales by month (Month comes from Dates):",
+    "Month | Shop | Online | Total Sales",
+    "January | 70 | 30 | 100",
+    "February | 100 | 50 | 150",
+    "March | 80 | 40 | 120",
+    "April | 90 | 40 | 130",
+    "Dates is marked as the date table.",
+    "",
+    "Last Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))",
+    "Sales Change = [Total Sales] - [Last Month Sales]",
+    "MoM Growth % = DIVIDE([Sales Change], [Last Month Sales])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Month | Sales Change | MoM Growth %",
+    "January | 100 | (Blank)",
+    "February | 50 | 50.0%",
+    "March | -30 | -20.0%",
+    "April | 10 | 8.3%"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Total Sales by month (Month comes from Dates):",
+        "Month | Shop | Online | Total Sales",
+        "January | 70 | 30 | 100",
+        "February | 100 | 50 | 150",
+        "March | 80 | 40 | 120",
+        "April | 90 | 40 | 130",
+        "Dates is marked as the date table.",
+        "",
+        "Last Month Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))",
+        "Sales Change = [Total Sales] - [Last Month Sales]",
+        "MoM Growth % = DIVIDE([Sales Change], [Last Month Sales])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Month",
+       "lines": [
+        "Month | Sales Change | MoM Growth %",
+        "January | 100 | (Blank)",
+        "February | 50 | 50.0%",
+        "March | -30 | -20.0%",
+        "April | 10 | 8.3%"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "mistake",
+   "title": "Last year that is not there",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by Month"
+   },
+   "text": "Priya wants to compare with last year, so she uses SAMEPERIODLASTYEAR. Every row is blank. It looks for the same months of 2025, and the data starts in January 2026. The formula is right; the data has no last year. Compare with last month until last year's sales are loaded.",
+   "prompt": [
+    "Total Sales by month (Month comes from Dates):",
+    "Month | Shop | Online | Total Sales",
+    "January | 70 | 30 | 100",
+    "February | 100 | 50 | 150",
+    "March | 80 | 40 | 120",
+    "April | 90 | 40 | 130",
+    "Dates is marked as the date table.",
+    "",
+    "Last Year Sales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dates[Date]))",
+    "Fixed = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Month | Last Year Sales | Fixed",
+    "January | (Blank) | (Blank)",
+    "February | (Blank) | 100",
+    "March | (Blank) | 150",
+    "April | (Blank) | 120",
+    "No 2025 dates in the data"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Total Sales by month (Month comes from Dates):",
+        "Month | Shop | Online | Total Sales",
+        "January | 70 | 30 | 100",
+        "February | 100 | 50 | 150",
+        "March | 80 | 40 | 120",
+        "April | 90 | 40 | 130",
+        "Dates is marked as the date table.",
+        "",
+        "Last Year Sales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dates[Date]))",
+        "Fixed = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Month",
+       "lines": [
+        "Month | Last Year Sales | Fixed",
+        "January | (Blank) | (Blank)",
+        "February | (Blank) | 100",
+        "March | (Blank) | 150",
+        "April | (Blank) | 120",
+        "No 2025 dates in the data"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Time intelligence",
+   "views": {
+    "left": "The pattern",
+    "right": "The rules"
+   },
+   "text": "These are time intelligence functions: they change which dates a measure sees. They need a date table with one row for every day, marked as the date table and joined to Sales on Date. Always give them Dates[Date], never Sales[Date].",
+   "prompt": [
+    "Year to date: TOTALYTD([Measure], Dates[Date])",
+    "With a filter: TOTALYTD([Measure], Dates[Date], Sales[Channel] = \"Online\")",
+    "Quarter to date: TOTALQTD([Measure], Dates[Date])",
+    "Last month: CALCULATE([Measure], DATEADD(Dates[Date], -1, MONTH))",
+    "Last year: CALCULATE([Measure], SAMEPERIODLASTYEAR(Dates[Date]))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Mark Dates as the date table; join it to Sales on Date.",
+    "Use Dates[Date]: with Sales[Date] the Month filter stays.",
+    "TOTALYTD adds from 1 January to the row's last date.",
+    "The third part of TOTALYTD is one filter.",
+    "No earlier dates in the data: the result is blank."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "The pattern",
+       "lines": [
+        "Year to date: TOTALYTD([Measure], Dates[Date])",
+        "With a filter: TOTALYTD([Measure], Dates[Date], Sales[Channel] = \"Online\")",
+        "Quarter to date: TOTALQTD([Measure], Dates[Date])",
+        "Last month: CALCULATE([Measure], DATEADD(Dates[Date], -1, MONTH))",
+        "Last year: CALCULATE([Measure], SAMEPERIODLASTYEAR(Dates[Date]))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "The rules",
+       "lines": [
+        "Mark Dates as the date table; join it to Sales on Date.",
+        "Use Dates[Date]: with Sales[Date] the Month filter stays.",
+        "TOTALYTD adds from 1 January to the row's last date.",
+        "The third part of TOTALYTD is one filter.",
+        "No earlier dates in the data: the result is blank."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Time intelligence needs a date table: one row per day, marked as the date table, joined to Sales on Date.",
+  "TOTALYTD([Measure], Dates[Date]) adds the measure from 1 January to the row's last date; TOTALQTD from the start of the quarter.",
+  "TOTALYTD takes a filter as its optional third part, such as Sales[Channel] = \"Online\" or Sales[Amount] >= 200.",
+  "CALCULATE([Measure], DATEADD(Dates[Date], -1, MONTH)) gives last month; growth is DIVIDE(this - last, last).",
+  "Use Dates[Date], never Sales[Date]. With no earlier dates in the data, such as last year, the result is blank."
+ ],
+ "recap": [
+  "So far this year: TOTALYTD([Measure], Dates[Date], optional filter).",
+  "Last month: CALCULATE with DATEADD(Dates[Date], -1, MONTH).",
+  "Growth: DIVIDE(this month - last month, last month)."
+ ]
+}
