@@ -96,11 +96,11 @@ ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and 
 REVEAL_AFTER = 3  # SQL course MCQ: the right options and explanations after a pass or this many attempts (E16)
 # the course-mode courses whose parts count only from their own real completion (A1)
 STRICT = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb")
-# PR APT-L: the Aptitude course is in course mode but not STRICT (a lesson finished on the old rule, its lesson_progress
-# record and the steps it saved, stays as it was, and an old lesson's Practise is still one of its 3 Placement aptitude
-# questions answered right); a long-format lesson's Practise is recorded only by its course questions
-# (app/lessons/aptitudecourse.py), like the STRICT courses'
-MARKED_PRACTISE = ("aptitude",)
+# PR EXCEL-L and PR APT-L: the Excel and Aptitude courses are in course mode but not STRICT (a lesson finished on the
+# old rule, its lesson_progress record and the steps it saved, stays as it was, and an old Aptitude lesson's Practise
+# is still one of its 3 Placement aptitude questions answered right); an upgraded lesson's Practise is still recorded
+# only by its course questions (app/lessons/excelcourse.py, app/lessons/aptitudecourse.py), like the STRICT courses'
+MARKED_PRACTISE = ("excel", "aptitude")
 
 R.register(R.DataType("course_steps", "Courses: the lesson steps you did (quiz attempts and scores, assignment checks, "
                       "SQL course coding question submissions, how much of each SQL course video you watched)",

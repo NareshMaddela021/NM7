@@ -36,6 +36,8 @@ the file is out of date.
                                                                         into stcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course pb  (the Power BI course, content/pbcourse/ into
                                                                         pbcourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course excel  (the Excel course, content/excelcourse/
+                                                                           into excelcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course aptitude  (the Aptitude course,
                                                     content/aptitudecourse/ into aptitudecourse_keys.json)
 
@@ -52,7 +54,9 @@ short written design answer, scored alike).
 The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
 per finished lesson), and every question is a Python program, so nothing extra is carried. The Agentic AI course
 is the same, and so is the Data analysis course (Python with pandas, reading CSV files), and the Statistics course
-(plain Python on lists of made-up college data).
+(plain Python on lists of made-up college data). The Excel course too (a formula typed into a small sheet, judged in
+the browser by nm7's own spreadsheet engine); its "live" lessons are the 49 of the first Excel course, whose step
+files are in the app, plus any new lesson once its step file is written.
 """
 
 import json
@@ -68,6 +72,7 @@ NAMES["pm"] = "AI product management"
 NAMES["da"] = "Data analysis"
 NAMES["st"] = "Statistics"
 NAMES["pb"] = "Power BI"
+NAMES["excel"] = "Excel"
 NAMES["aptitude"] = "Aptitude"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 

@@ -1,4 +1,5 @@
-// nm7 Courses, Excel for data analysts: every Excel lesson file is checked here (lib/lessons/lessons.test.js checks the
+// nm7 Courses, Excel for data analysts: every Excel lesson file is checked here (the course mode's own rules for a
+// finished lesson, its course file and extras, are in lib/excelcourse/content.test.js) (lib/lessons/lessons.test.js checks the
 // SQL ones). The stored snapshots must be exactly what the recorder gives when it plays the lesson's actions on the
 // real engine (so every number, formula, arrow and tracker line on screen is right), the plan and the file agree, every
 // lesson has a Guess step (its right option checked against the recording) and a Common mistake step, Try it's solution is
@@ -22,11 +23,12 @@ const PLANNED = COURSE.chapters.flatMap((c, ci) => c.lessons.map((l, li) => ({ .
 const LABELS = ['concept', 'result', 'guess', 'mistake'];
 
 describe('the Excel course plan', () => {
-  it('has 11 chapters and 49 lessons with course ids', () => {
-    expect(COURSE.chapters).toHaveLength(11);
-    expect(PLANNED).toHaveLength(49);
+  it('has 18 chapters and 71 lessons with course ids; the 49 lessons of chapters 1 to 11 have their files', () => {
+    expect(COURSE.chapters).toHaveLength(18);
+    expect(PLANNED).toHaveLength(71);
     PLANNED.forEach((l) => expect(l.id).toBe(`excel-${l.chapter}-${l.n}`));
-    expect(PLANNED.find((l) => l.id === 'excel-2-3').title).toBe('Absolute references: lock a cell with $');
+    expect(PLANNED.find((l) => l.id === 'excel-2-3').title).toBe('Absolute references - lock a cell with $');
+    expect(FILES.map((f) => f.replace('.json', '')).sort()).toEqual(PLANNED.filter((l) => l.chapter <= 11).map((l) => l.id).sort());
   });
   it('has the reference lesson', () => expect(FILES).toContain('excel-2-3.json'));
 });

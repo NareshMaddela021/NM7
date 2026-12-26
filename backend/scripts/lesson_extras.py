@@ -28,6 +28,7 @@ PM_COURSE = ROOT / "frontend" / "src" / "content" / "pmcourse" / "lessons"  # th
 DA_COURSE = ROOT / "frontend" / "src" / "content" / "dacourse" / "lessons"  # the Data analysis course's files
 ST_COURSE = ROOT / "frontend" / "src" / "content" / "stcourse" / "lessons"  # the Statistics course's files
 PB_COURSE = ROOT / "frontend" / "src" / "content" / "pbcourse" / "lessons"  # the Power BI course's files
+EXCEL_COURSE = ROOT / "frontend" / "src" / "content" / "excelcourse" / "lessons"  # the Excel course's (PR EXCEL-L)
 APT_COURSE = ROOT / "frontend" / "src" / "content" / "aptitudecourse" / "lessons"  # the Aptitude course's (PR APT-L)
 OUT = ROOT / "backend" / "app" / "lessons" / "lesson_extras.json"
 TESTS_OUT = ROOT / "backend" / "app" / "lessons" / "course_tests.json"
@@ -37,7 +38,7 @@ TESTS_NOTE = (
 )
 # Plan SQL-COURSE-FIX (E16): the courses whose lesson MCQ answers and explanations reach the browser only from the
 # server (app/lessons/steps.py reveal; the build leaves them out of the extras files, frontend vite.config.js)
-REVEALED_BY_SERVER = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude")
+REVEALED_BY_SERVER = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "excel", "aptitude")
 ENGINES = ("sql",)  # the Assignment engines the lesson page can check (frontend lib/lessons/extras ASSIGNMENT_ENGINES)
 NOTE = (
     "nm7 Courses, the 6-step lesson: written by backend/scripts/lesson_extras.py from the frontend extras files "
@@ -93,6 +94,7 @@ def build() -> dict:
         DA_COURSE,
         ST_COURSE,
         PB_COURSE,
+        EXCEL_COURSE,
         APT_COURSE,
     )
     for f in [x for d in code_courses for x in sorted(d.glob("*.json"))]:

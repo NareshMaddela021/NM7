@@ -119,7 +119,7 @@ describe('Excel connections (E3)', () => {
     expect(courseTasks({ id: 'x', title: 'SQL and Excel reporting' }, {}).map((t) => t.id)).toContain('sql-ch1-3');
   });
   it('Continue your course: the course of the latest lesson done; liveLessons reads any course', () => {
-    expect(continueCourse({ 'excel-9-1': 5, 'sql-1-1': 2 })).toMatchObject({ course: { id: 'excel', to: '/me/courses/excel' }, total: 49 });
+    expect(continueCourse({ 'excel-9-1': 5, 'sql-1-1': 2 })).toMatchObject({ course: { id: 'excel', to: '/me/courses/excel' }, total: 71 }); // PR EXCEL-L: 71 planned lessons
     expect(continueCourse({ 'excel-9-1': 1, 'sql-1-1': 2 }).course.id).toBe('sql');
     expect(liveLessons(['excel-9-1', 'sql-3-3']).map((l) => l.course)).toEqual(['excel', 'sql']);
   });

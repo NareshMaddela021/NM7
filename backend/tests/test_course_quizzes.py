@@ -186,12 +186,14 @@ def test_dpdp_retention_erase_and_export():
 async def test_excel_quizzes_and_certificate_work_like_sql():
     """Excel for data analysts (E3): 11 chapter quizzes marked on the server from quiz_keys.json, 10 points once each,
     every question points at a lesson of its chapter, and the certificate with its share card once all 49 lessons (E1,
-    E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on."""
+    E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on. PR EXCEL-L:
+    the course is now 71 planned lessons in 18 chapters (course mode), and the certificate is still the 49 lessons and
+    11 quizzes (catalog.CERT_LESSONS), so no certificate is lost to the new lessons."""
     from app.social.practice import card_record
 
     assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
     plan = json.loads((CONTENT / "excel" / "course.json").read_text(encoding="utf-8"))
-    for ch in plan["chapters"]:
+    for ch in [c for c in plan["chapters"] if c["quiz"]]:  # chapters 12 to 18: no quiz yet
         quiz = json.loads((CONTENT / "excel" / "quizzes" / f"{ch['quiz']}.json").read_text(encoding="utf-8"))
         mine = {lesson["id"] for lesson in ch["lessons"]}
         assert all(q["lesson"] in mine for q in quiz["questions"]), ch["id"]
@@ -199,8 +201,9 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     r = await L.take_quiz("excel-q9", L.QuizIn(answers=right_answers("excel-q9")), AUTH, db)
     assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
     assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"
-    every = tuple(lesson["id"] for ch in plan["chapters"] for lesson in ch["lessons"])
-    assert C.LESSONS["excel"] == every and len(every) == C.PLANNED["excel"] == 49  # E1, E2 and E3 all live
+    every = tuple(lesson["id"] for ch in plan["chapters"][:11] for lesson in ch["lessons"])
+    assert C.LESSONS["excel"] == every == C.CERT_LESSONS["excel"] and len(every) == 49  # E1, E2 and E3 all live
+    assert C.PLANNED["excel"] == 71 and len(plan["chapters"]) == 18
     for lesson in every:
         doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
         await db[LESSON_PROGRESS].insert_one(doc)

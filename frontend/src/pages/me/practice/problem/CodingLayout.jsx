@@ -192,10 +192,11 @@ function CodeBox({ ed, prefs }) {
  * saved: 'Saved' | 'Saving...' | an error; langLabel; running; onRun, onSubmit, onDebug, onStop; disabled
  * top: the bar above the layout (Previous / Next); after: anything under it on a phone (a share card)
  * notes: { value, onChange, saving, where } (the Note-taking layout); debugPanel: the Debug layout's panel
+ * editor: a node in place of the code editor (the Excel course: a formula bar over a small sheet); no Ln / Col then
  */
 export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, tab: tabIn, setTab: setTabIn, picker, ed, onFormat, onReset, onCopy, testcase, result,
   bottomTab: bottomIn, setBottomTab: setBottomIn, notice = null, saved = 'Saved', langLabel = '', running = false, onRun, onSubmit, onDebug, onStop, disabled = false, after = null,
-  notes = null, debugPanel = null }) {
+  notes = null, debugPanel = null, editor = null }) {
   const phone = usePhone();
   const [prefs, setPrefs] = useEditorPrefs();
   const [tabOwn, setTabOwn] = useState('desc');
@@ -264,7 +265,7 @@ export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, t
   const code = (
     <div className="cl-pane cl-code">
       {(flash || notice) && <div className="cl-notice">{flash && <p className="px-note" role="status" data-testid="cl-flash">{flash}</p>}{notice}</div>}
-      <CodeBox ed={{ ...ed, onCursor: (ln, col) => setCursor({ ln, col }) }} prefs={prefs} />
+      {editor || <CodeBox ed={{ ...ed, onCursor: (ln, col) => setCursor({ ln, col }) }} prefs={prefs} />}
     </div>
   );
   const tests = (
@@ -280,7 +281,7 @@ export default function CodingLayout({ testid = 'cl-layout', top = null, tabs, t
       <span className="cl-status small muted" data-testid="cl-status">
         <span data-testid="cl-saved">{saved}</span>
         <span>{langLabel}</span>
-        <span>Ln {cursor.ln}, Col {cursor.col}</span>
+        {!editor && <span>Ln {cursor.ln}, Col {cursor.col}</span>}
       </span>
       <span className="cl-acts">
         {onDebug && <button type="button" className="btn btn-outline btn-sm" onClick={act(onDebug)} disabled={disabled || running} data-testid="cl-debug"><IcBug size={15} />Debug</button>}

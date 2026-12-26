@@ -13,13 +13,18 @@ Telugu-first. No coding is needed: students click in Power BI Desktop and write 
 - Short sentences, one idea per sentence, no word used before it is explained.
 - **Every new word: Telugu first, then the English term.** Each lesson file has `words`, 1 to 6 entries
   `{ "te": "వడపోత సందర్భం", "en": "filter context", "meaning": "All the filters on one number in a report." }`.
+  One English word has one Telugu word in every lesson: column నిలువు వరుస, filter వడపోత, table పట్టిక, model
+  నమూనా, refresh తాజాపరచడం, layout అమరిక (look at the earlier lessons' `words` before you pick one).
 - Made-up names only: Asha, Ravi, Priya, Kiran; Annapurna Stores (a made-up shop chain) and its shops in Hyderabad,
   Warangal, Vijayawada, Guntur and Tirupati. No real companies or brands in examples and data.
-- No emojis, no arrows, no check marks, no links out of nm7. Plain hyphens only.
+- No emojis, no arrows, no check marks, no links out of nm7. Plain hyphens only. A menu path is written with commas,
+  never ">": Column tools, Sort by column, MonthNo.
 - **Nothing before its lesson** (course order: `content/pbcourse/order.json`; `lib/pbcourse/check.js` TEACHES): no
-  CALCULATE or ALL before 3.3, no time intelligence (TOTALYTD, SAMEPERIODLASTYEAR, DATEADD...) before 3.4, no slicer
-  before 4.2, in a model answer, a must-have, a step-through measure or a cheat sheet example. A task's description may
-  say "Month slicer = March" to give an example's report state. Add a rule when a lesson brings a new DAX function.
+  IF or DIVIDE before 3.1, no CALCULATE or ALL before 3.3, no time intelligence (TOTALYTD, SAMEPERIODLASTYEAR,
+  DATEADD...) before 3.4, no Sort by column before 4.1, no slicer or Edit interactions before 4.2, no drill-down or
+  tooltip before 5.2, no publishing or row-level security before 5.3, in a model answer, a must-have, a step-through
+  measure or a cheat sheet example. A task's description may say "Month slicer = March" to give an example's report
+  state. Add a rule when a lesson brings a new DAX function.
 
 ## 1. Where things live
 
@@ -30,6 +35,7 @@ Telugu-first. No coding is needed: students click in Power BI Desktop and write 
 | Cheat sheet and 5 MCQs | `content/courses/pb/extras/<id>.json` |
 | Intro card, 10 practice tasks, the assignment | `content/pbcourse/lessons/<id>.json` |
 | Chapter quiz of chapter n | `content/courses/pb/quizzes/pb-q<n>.json` (answers: `backend/app/lessons/quiz_keys.json`) |
+| The final exam (42 MCQs) | `content/courses/pb/exam.json` |
 | Start here (0.1 and 0.2, two videos) | `content/pbcourse/start/*.json` |
 | The sample dataset (four CSV files) | `public/downloads/pb/` (`lib/pbcourse/downloads.js` lists them) |
 
@@ -89,7 +95,9 @@ Each step shows the measure (and the small made-up table it reads) line by line 
 - 5 MCQs with 3 or 4 options, one right answer, an `explain`, the right answers in different places.
 - Chapter quiz: `{ "id": "pb-q3", "course": "pb", "chapter": 3, "title": "Chapter 3 quiz: DAX", "questions": [...] }`,
   exactly 5 questions, no answers in the file.
-- The final exam: 85% to pass, 3 tries, 24 hours between (`order.json` exam; `content/courses/pb/exam.json`, later).
+- The final exam (`content/courses/pb/exam.json`, copied to `backend/app/lessons/course_tests.json` by
+  `scripts/lesson_extras.py`): a bank of 42 MCQs, 7 per chapter (ids `pb-ch<n>-m<k>`); each try takes 18, 3 from every
+  chapter, in 60 minutes; 85% to pass, 3 tries, 24 hours between (`order.json` exam). Numbers from the sample dataset.
 
 ## 6. Checks
 

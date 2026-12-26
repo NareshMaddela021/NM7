@@ -1,0 +1,1200 @@
+{
+ "lesson": "pb-1-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Behind a vegetable shop, a seller washes, sorts and trims vegetables, and ticks each job on a list pinned to the wall before they go on display."
+  },
+  "example": "Every morning Priya washes the vegetables, throws out the bad ones and trims the stems, always in the same order, before they go on display. Power Query does the same to a table, and remembers the order.",
+  "name": "Cleaning with Power Query",
+  "definition": "Power Query is the window where you fix a table before it loads. Each fix is saved as a step, and every Refresh runs the steps again.",
+  "usedIn": "Every real export: titles above headers, Rs in numbers, total rows, extra spaces and duplicates all have to go before a visual can be right."
+ },
+ "questions": [
+  {
+   "id": "pb-1-2-q1",
+   "display": "1.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Remove the title line",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Stores_export.xlsx has a title line, Annapurna Stores shop list, above the headers. In Power Query the table shows Column1 to Column4: row 1 is the title, row 2 holds StoreID, Store, City, State. Write the steps to fix it and the row count to check.",
+   "output": "The steps in order (open Power Query, remove the title row, make the next row the headers, Close & Apply) and the row count.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nStores_export.xlsx, sheet Stores: line 1 the title, line 2 the headers, then the 6 shops.\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Power Query, before",
+     "answer": "Column1 to Column4, 8 rows: the title, the headers, then 6 shops",
+     "explain": "The title sits where the headers should be."
+    },
+    {
+     "input": "After Remove Top Rows (1) and Use First Row as Headers",
+     "answer": "StoreID, Store, City, State; 6 rows",
+     "explain": "The title is gone and line 2 became the column names."
+    },
+    {
+     "input": "Table view after Close & Apply",
+     "answer": "Stores: 6 rows, S01 to S06",
+     "explain": "The clean table is loaded."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "transform",
+     "text": "Opens Power Query (Transform data)",
+     "hint": "Cleaning happens in Power Query: Home, Transform data.",
+     "concepts": [
+      [
+       "transform data",
+       "power query"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Removes the top row (the title)",
+     "hint": "Home, Remove Rows, Remove Top Rows: how many?",
+     "concepts": [
+      [
+       "remove top row",
+       "remove the top row",
+       "remove first row",
+       "remove the first row",
+       "delete the first row",
+       "delete top row"
+      ]
+     ]
+    },
+    {
+     "id": "headers",
+     "text": "Uses the first row as headers",
+     "hint": "After the title is gone, which row holds the names?",
+     "concepts": [
+      [
+       "first row as header",
+       "promote header"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Checks for 6 rows",
+     "hint": "One row per shop.",
+     "concepts": [
+      [
+       "6 rows",
+       "6 shops",
+       "6 stores"
+      ]
+     ]
+    },
+    {
+     "id": "close",
+     "text": "Ends with Close & Apply",
+     "hint": "How do the cleaned rows reach the report?",
+     "concepts": [
+      [
+       "close apply"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which button opens the cleaning window instead of loading?",
+    "The title is row 1. Remove it first.",
+    "Now the names are in row 1: one button makes them the headers."
+   ],
+   "tutorial": {
+    "steps": [
+     "Pick the sheet in the Navigator and press Transform data.",
+     "Home, Remove Rows, Remove Top Rows: 1.",
+     "Home, Use First Row as Headers.",
+     "Check 6 rows, then Close & Apply."
+    ],
+    "why": "Each click becomes a step in Applied Steps. Next month's export has the same title, and Refresh removes it again by itself."
+   },
+   "reference": "Open Transform data. Remove Top Rows: 1 (the title). Then Use First Row as Headers: StoreID, Store, City, State. Check 6 rows, then Close & Apply.",
+   "refTokens": 40,
+   "mistake": "Pressing Use First Row as Headers first. The title becomes the column name and the real headers stay a data row."
+  },
+  {
+   "id": "pb-1-2-q2",
+   "display": "1.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Take Rs out of Amount",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "In Sales_bill.csv every Amount reads like Rs 200, so Power BI loaded Amount as text and cannot add it up. Write the Power Query steps that turn Amount into a number column.",
+   "output": "Two steps on the Amount column: replace the Rs text with nothing, then change the data type to a number.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales_bill.csv: the same 720 sales as Sales.csv, but Amount is written Rs 200, Rs 210 ...\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Power Query, Amount, before",
+     "answer": "Text: Rs 200, Rs 210, Rs 140 ...",
+     "explain": "The letters make the whole column text."
+    },
+    {
+     "input": "After Replace Values: \"Rs \" with nothing",
+     "answer": "Text: 200, 210, 140 ...",
+     "explain": "Only digits are left, but the type is still text."
+    },
+    {
+     "input": "After Data type: Whole number, Close & Apply",
+     "answer": "A Card with Amount: Sum of Amount Rs 90,255",
+     "explain": "Now it can be added up."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "replace",
+     "text": "Uses Replace Values",
+     "hint": "Which command swaps one piece of text for another?",
+     "concepts": [
+      [
+       "replace"
+      ]
+     ]
+    },
+    {
+     "id": "rs",
+     "text": "Replaces the Rs text",
+     "hint": "What text has to go?",
+     "concepts": [
+      [
+       "rs"
+      ]
+     ]
+    },
+    {
+     "id": "amount",
+     "text": "Works on the Amount column",
+     "hint": "Which column?",
+     "concepts": [
+      [
+       "amount"
+      ]
+     ]
+    },
+    {
+     "id": "type",
+     "text": "Changes the data type",
+     "hint": "Digits in a text column are still text. What must change?",
+     "concepts": [
+      [
+       "data type",
+       "change type",
+       "type"
+      ]
+     ]
+    },
+    {
+     "id": "number",
+     "text": "Sets it to Whole number",
+     "hint": "Rupee amounts here have no paise.",
+     "concepts": [
+      [
+       "whole number",
+       "decimal number",
+       "fixed decimal",
+       "number"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What makes Rs 200 text and not a number?",
+    "Swap that text for nothing.",
+    "Then tell Power Query what the column now holds."
+   ],
+   "tutorial": {
+    "steps": [
+     "Select Amount; Transform, Replace Values: value to find \"Rs \", replace with nothing.",
+     "Data type: Whole number.",
+     "Close & Apply; the Card shows Rs 90,255."
+    ],
+    "why": "Replace Values removes the letters; Change Type makes the column a number. Both are steps, so they run again at every Refresh."
+   },
+   "reference": "Select Amount, Replace Values: \"Rs \" with nothing. Then set Data type to Whole number. Now the Card can add it up.",
+   "refTokens": 28,
+   "mistake": "Changing the type first. Rs 200 cannot become a number, so every row shows Error."
+  },
+  {
+   "id": "pb-1-2-q3",
+   "display": "1.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A space before Hyderabad",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "In Stores_new.csv the City of S02 is \" Hyderabad\", with a space in front. A Table visual with City shows Hyderabad twice. Write how to fix it in Power Query and how many cities the visual must then show.",
+   "output": "The column, the command that removes spaces at the start and end, and the number of cities after.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nStores_new.csv: the 6 shops of Stores.csv; only S02's City has a space in front.\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Table visual with City, before",
+     "answer": "6 rows: \" Hyderabad\", Guntur, Hyderabad, Tirupati, Vijayawada, Warangal",
+     "explain": "\" Hyderabad\" with a space is a different text from \"Hyderabad\"."
+    },
+    {
+     "input": "Power Query, City, after Trim",
+     "answer": "5 different values",
+     "explain": "Trim removes spaces at the start and the end of each text."
+    },
+    {
+     "input": "Table visual after Close & Apply",
+     "answer": "5 rows: Guntur, Hyderabad, Tirupati, Vijayawada, Warangal",
+     "explain": "Both Hyderabad shops are under one Hyderabad."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "trim",
+     "text": "Uses Trim",
+     "hint": "The command that removes spaces at the start and end.",
+     "concepts": [
+      [
+       "trim"
+      ]
+     ]
+    },
+    {
+     "id": "city",
+     "text": "On the City column",
+     "hint": "Which column has the space?",
+     "concepts": [
+      [
+       "city"
+      ]
+     ]
+    },
+    {
+     "id": "space",
+     "text": "Says the problem is a space",
+     "hint": "What is different about S02's City?",
+     "concepts": [
+      [
+       "space"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Finds it under Format (Transform)",
+     "hint": "Trim is in Transform, Format (or right-click the column).",
+     "concepts": [
+      [
+       "format",
+       "transform",
+       "right click"
+      ]
+     ]
+    },
+    {
+     "id": "five",
+     "text": "Checks for 5 cities",
+     "hint": "How many cities does Annapurna Stores have?",
+     "concepts": [
+      [
+       "5 cities",
+       "5 values",
+       "5 distinct",
+       "5 rows",
+       "5 city"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "To a computer, \" Hyderabad\" and \"Hyderabad\" are two different texts.",
+    "Power Query has a command for spaces at the start and end.",
+    "Count the cities after."
+   ],
+   "tutorial": {
+    "steps": [
+     "Open Transform data and select the City column.",
+     "Transform, Format, Trim.",
+     "Close & Apply: the visual shows 5 cities."
+    ],
+    "why": "Trim on a text column costs nothing and catches spaces you cannot see. Many analysts trim every text column they will group by."
+   },
+   "reference": "Select City in Power Query, then Transform, Format, Trim to remove the space. After Close & Apply the visual shows 5 cities.",
+   "refTokens": 28,
+   "mistake": "Typing over the cell by hand. Power Query has no cell editing, and the next export has the same space."
+  },
+  {
+   "id": "pb-1-2-q4",
+   "display": "1.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Undo a wrong step",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran removed the City column from Stores by mistake. Applied Steps shows Source, Promoted Headers, Changed Type, Removed Columns. Write how he gets City back without starting again.",
+   "output": "Where to look, which step to delete and how, and how to finish.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nStores in Power Query, with 4 applied steps.\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Applied Steps, before",
+     "answer": "Source, Promoted Headers, Changed Type, Removed Columns; the table has 3 columns",
+     "explain": "Removed Columns took City out."
+    },
+    {
+     "input": "After deleting Removed Columns (the X next to it)",
+     "answer": "StoreID, Store, City, State; 6 rows",
+     "explain": "The steps before it are kept."
+    },
+    {
+     "input": "Table view after Close & Apply",
+     "answer": "Stores has City again",
+     "explain": "The report gets the column back."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "applied",
+     "text": "Looks in Applied Steps",
+     "hint": "Where does Power Query list every change?",
+     "concepts": [
+      [
+       "applied step"
+      ]
+     ]
+    },
+    {
+     "id": "delete",
+     "text": "Deletes the step (the X)",
+     "hint": "Each step has an X next to it.",
+     "concepts": [
+      [
+       "delete",
+       "x",
+       "cross",
+       "undo",
+       "remove step",
+       "remove that step",
+       "remove this step",
+       "bin"
+      ]
+     ]
+    },
+    {
+     "id": "step",
+     "text": "Picks the Removed Columns step",
+     "hint": "Which step took City out?",
+     "concepts": [
+      [
+       "removed columns",
+       "remove columns"
+      ]
+     ]
+    },
+    {
+     "id": "city",
+     "text": "Gets City back",
+     "hint": "Say what comes back.",
+     "concepts": [
+      [
+       "city"
+      ]
+     ]
+    },
+    {
+     "id": "close",
+     "text": "Ends with Close & Apply",
+     "hint": "How do the cleaned rows reach the report?",
+     "concepts": [
+      [
+       "close apply"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Every click is saved as a step. Where are the steps listed?",
+    "Which step took the column out?",
+    "Steps can be deleted."
+   ],
+   "tutorial": {
+    "steps": [
+     "Open Transform data and look at Applied Steps.",
+     "Click the X next to Removed Columns.",
+     "City is back; Close & Apply."
+    ],
+    "why": "Applied Steps is an undo list you can edit at any time: delete one step and the steps before it stay."
+   },
+   "reference": "In Applied Steps, click the X next to Removed Columns. City comes back, and the other steps stay. Then Close & Apply.",
+   "refTokens": 27,
+   "mistake": "Deleting the whole table and loading it again. One click on the X was enough."
+  },
+  {
+   "id": "pb-1-2-q5",
+   "display": "1.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "The total row",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sales_month.xlsx ends with a Total row: Total in SaleID and 90255 in Amount. After Load, a Card with Amount shows Rs 1,80,510 and Sales has 721 rows. Explain the number, and write the Power Query fix and what to check after.",
+   "output": "Why the Card shows double, one way to take the Total row out, and the two numbers to check.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales_month.xlsx: the 720 sales, then one more row: SaleID = Total, Amount = 90255.\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "A Card with Amount, before",
+     "answer": "Sum of Amount: Rs 1,80,510 (721 rows)",
+     "explain": "The sales plus their total: everything counted twice."
+    },
+    {
+     "input": "Power Query, SaleID filter, untick Total",
+     "answer": "720 rows",
+     "explain": "Only the sales are left."
+    },
+    {
+     "input": "The Card after Close & Apply",
+     "answer": "Sum of Amount: Rs 90,255",
+     "explain": "The right total."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "total-row",
+     "text": "Says the Total row is loaded as a sale",
+     "hint": "What is the last row of the sheet?",
+     "concepts": [
+      [
+       "total row",
+       "total line",
+       "last row"
+      ]
+     ]
+    },
+    {
+     "id": "double",
+     "text": "Explains the double",
+     "hint": "The sales plus their own total: what does that give?",
+     "concepts": [
+      [
+       "double",
+       "twice",
+       "2 times",
+       "180510",
+       "1 80 510"
+      ]
+     ]
+    },
+    {
+     "id": "filter",
+     "text": "Filters it out (or removes the bottom row)",
+     "hint": "A filter on SaleID, or Remove Bottom Rows.",
+     "concepts": [
+      [
+       "filter",
+       "remove bottom row",
+       "untick",
+       "uncheck",
+       "exclude"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Checks 720 rows after",
+     "hint": "How many sales are there?",
+     "concepts": [
+      [
+       "720"
+      ]
+     ]
+    },
+    {
+     "id": "total",
+     "text": "Checks the Card shows Rs 90,255",
+     "hint": "The real total.",
+     "concepts": [
+      [
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What does the last row of the sheet hold?",
+    "Add the sales and their own total: what do you get?",
+    "A filter keeps only real sales."
+   ],
+   "tutorial": {
+    "steps": [
+     "The Total row is loaded as one more sale, so the Card adds every sale twice.",
+     "In Power Query, open the SaleID filter and untick Total (or Remove Bottom Rows: 1).",
+     "Close & Apply; check 720 rows and Rs 90,255."
+    ],
+    "why": "A filter on SaleID keeps working when the export grows; Remove Bottom Rows works only while the total is always the last row."
+   },
+   "reference": "The Total row is loaded as a sale, so the Card counts everything twice: Rs 1,80,510. In Power Query, filter SaleID and untick Total. Check 720 rows and Rs 90,255.",
+   "refTokens": 47,
+   "mistake": "Dividing the Card by 2. The day the file comes without a total row, the number is half."
+  },
+  {
+   "id": "pb-1-2-q6",
+   "display": "1.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "March came in twice",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Asha pasted the March sales twice into Sales_h1.csv. Sales now has 837 rows and a Card with Amount shows Rs 1,04,970. Write the Power Query fix, which column you select, and what to check after.",
+   "output": "The command, the column it must use (the one that is different for every sale), and the numbers after.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales_h1.csv: the 720 sales, with the March rows (the same SaleIDs) pasted a second time.\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Table view, before",
+     "answer": "837 rows; Card Rs 1,04,970",
+     "explain": "The 117 March sales are there twice."
+    },
+    {
+     "input": "Power Query: select SaleID, Remove Rows, Remove Duplicates",
+     "answer": "720 rows",
+     "explain": "Each SaleID is kept once."
+    },
+    {
+     "input": "The Card after Close & Apply",
+     "answer": "Sum of Amount: Rs 90,255; March alone Rs 14,715",
+     "explain": "March is counted once again."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "dup",
+     "text": "Uses Remove Duplicates",
+     "hint": "The command that keeps each row once.",
+     "concepts": [
+      [
+       "remove duplicate"
+      ]
+     ]
+    },
+    {
+     "id": "saleid",
+     "text": "Selects SaleID first",
+     "hint": "Which column is different for every sale?",
+     "concepts": [
+      [
+       "saleid",
+       "sale id"
+      ]
+     ]
+    },
+    {
+     "id": "march",
+     "text": "Names March as the doubled month",
+     "hint": "Which month was pasted twice?",
+     "concepts": [
+      [
+       "march"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Checks 720 rows",
+     "hint": "How many sales are there?",
+     "concepts": [
+      [
+       "720"
+      ]
+     ]
+    },
+    {
+     "id": "total",
+     "text": "Checks Rs 90,255",
+     "hint": "The real total.",
+     "concepts": [
+      [
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A doubled sale has the same SaleID twice.",
+    "Select that column, then remove the repeats.",
+    "Count the rows after."
+   ],
+   "tutorial": {
+    "steps": [
+     "In Power Query, select SaleID.",
+     "Home, Remove Rows, Remove Duplicates.",
+     "Close & Apply; check 720 rows and Rs 90,255."
+    ],
+    "why": "Remove Duplicates looks only at the selected columns. SaleID is different for every real sale, so only the copies go."
+   },
+   "reference": "The March rows are there twice. In Power Query select SaleID, then Remove Rows, Remove Duplicates. Check 720 rows and Rs 90,255.",
+   "refTokens": 33,
+   "mistake": "Selecting Date or Amount before Remove Duplicates. Two real sales on one day, or with one price, would be thrown away."
+  },
+  {
+   "id": "pb-1-2-q7",
+   "display": "1.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Split City and State",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Stores_place.csv has one column Place with values like Hyderabad-Telangana and Vijayawada-Andhra Pradesh. The report needs City and State as two columns. Write the Power Query steps.",
+   "output": "The command that splits a column, what it splits on, and the names of the two new columns.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nStores_place.csv: StoreID, Store, Place (City and State joined with a hyphen).\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Power Query, before",
+     "answer": "Place: Hyderabad-Telangana, Warangal-Telangana, Vijayawada-Andhra Pradesh ...",
+     "explain": "City and State in one text."
+    },
+    {
+     "input": "After Split Column, By Delimiter, Custom: -",
+     "answer": "Place.1: Hyderabad; Place.2: Telangana",
+     "explain": "The hyphen is where the text is cut."
+    },
+    {
+     "input": "After renaming and Close & Apply",
+     "answer": "City (5 cities) and State (2 states), 6 rows",
+     "explain": "Two clean columns."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "split",
+     "text": "Uses Split Column",
+     "hint": "Which command cuts one column into two?",
+     "concepts": [
+      [
+       "split"
+      ]
+     ]
+    },
+    {
+     "id": "delimiter",
+     "text": "Splits by delimiter",
+     "hint": "Split by what kind of rule?",
+     "concepts": [
+      [
+       "delimiter"
+      ]
+     ]
+    },
+    {
+     "id": "hyphen",
+     "text": "On the hyphen",
+     "hint": "Which character sits between the city and the state?",
+     "concepts": [
+      [
+       "hyphen",
+       "dash",
+       "minus"
+      ]
+     ]
+    },
+    {
+     "id": "rename",
+     "text": "Renames the new columns",
+     "hint": "Place.1 and Place.2 are not good names.",
+     "concepts": [
+      [
+       "rename"
+      ]
+     ]
+    },
+    {
+     "id": "names",
+     "text": "Names them City and State",
+     "hint": "What are the two new columns?",
+     "concepts": [
+      [
+       "city"
+      ],
+      [
+       "state"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Look at the value: what separates the two parts?",
+    "Power Query can split a column at a character.",
+    "The new columns get names like Place.1. Rename them."
+   ],
+   "tutorial": {
+    "steps": [
+     "Select Place; Home, Split Column, By Delimiter.",
+     "Custom delimiter: - (the hyphen).",
+     "Rename Place.1 to City and Place.2 to State; Close & Apply."
+    ],
+    "why": "Splitting by the character between the parts works for any length of city name, unlike cutting after a fixed number of letters."
+   },
+   "reference": "Select Place, then Split Column, By Delimiter with a custom delimiter: the hyphen. Rename Place.1 to City and Place.2 to State.",
+   "refTokens": 32,
+   "mistake": "Splitting by number of characters. Hyderabad and Guntur are not the same length."
+  },
+  {
+   "id": "pb-1-2-q8",
+   "display": "1.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Why only 174 rows?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Priya selected the Date column and pressed Remove Duplicates. Sales went from 720 rows to 174, and the Card dropped from Rs 90,255 to Rs 21,305. In 2 or 3 sentences, explain what happened and how to fix it.",
+   "output": "What Remove Duplicates did with Date selected, how to undo it, and which column to use instead (if any).",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales in Power Query, with the step Removed Duplicates at the end of Applied Steps.\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Table view, after the step",
+     "answer": "174 rows: one sale per date",
+     "explain": "Sales happened on 174 different days."
+    },
+    {
+     "input": "The Card",
+     "answer": "Rs 21,305 instead of Rs 90,255",
+     "explain": "Only the first sale of each day is left."
+    },
+    {
+     "input": "After deleting the Removed Duplicates step",
+     "answer": "720 rows, Rs 90,255",
+     "explain": "Every sale is back."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "date",
+     "text": "Says it worked on the Date column",
+     "hint": "Which column did Remove Duplicates look at?",
+     "concepts": [
+      [
+       "date"
+      ]
+     ]
+    },
+    {
+     "id": "one-per-date",
+     "text": "Says it kept one sale per date",
+     "hint": "What is left of each day?",
+     "concepts": [
+      [
+       "each date",
+       "every date",
+       "per date",
+       "per day",
+       "each day",
+       "1 row per",
+       "1 sale per",
+       "only 1 sale",
+       "first sale"
+      ]
+     ]
+    },
+    {
+     "id": "applied",
+     "text": "Uses Applied Steps",
+     "hint": "Where is the step listed?",
+     "concepts": [
+      [
+       "applied step"
+      ]
+     ]
+    },
+    {
+     "id": "delete",
+     "text": "Deletes that step",
+     "hint": "Undo it with the X next to the step.",
+     "concepts": [
+      [
+       "delete",
+       "x",
+       "cross",
+       "undo",
+       "remove step",
+       "remove that step",
+       "remove this step",
+       "bin"
+      ]
+     ]
+    },
+    {
+     "id": "saleid",
+     "text": "Names SaleID as the right column",
+     "hint": "If you need to remove duplicates, which column is different for every sale?",
+     "concepts": [
+      [
+       "saleid",
+       "sale id"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Remove Duplicates looks only at the selected columns.",
+    "Many sales share one date. What is left of each date?",
+    "Find the step and undo it; the right column is the one that is unique per sale."
+   ],
+   "tutorial": {
+    "steps": [
+     "With Date selected, two sales on the same day count as duplicates, so only one sale per date is kept.",
+     "In Applied Steps, delete the Removed Duplicates step (the X).",
+     "If duplicates must go, select SaleID first."
+    ],
+    "why": "A duplicate is decided by the selected columns only. The column you pick must be one that is different for every real row."
+   },
+   "reference": "With only Date selected, every sale on the same day counts as a duplicate, so one sale per date is kept. Delete that step in Applied Steps; to remove real duplicates, select SaleID.",
+   "refTokens": 40,
+   "mistake": "Thinking the data was wrong. The data was fine; the selected column was wrong."
+  },
+  {
+   "id": "pb-1-2-q9",
+   "display": "1.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Clean the product export",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Products_export.xlsx has three problems: a title line above the headers, UnitPrice written like Rs 20, and P04 Mango Juice listed twice. In Power Query the table shows Column1 to Column4. Write the steps in order and the row count to check.",
+   "output": "The steps in a working order: title and headers first, then the price, then the duplicate; then the row count.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nProducts_export.xlsx: line 1 the title, line 2 the headers, then 13 product lines (P04 twice).\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Power Query, before",
+     "answer": "Column1 to Column4, 15 rows: the title, the headers, 13 products",
+     "explain": "P04 appears twice."
+    },
+    {
+     "input": "After Remove Top Rows (1), Use First Row as Headers, Replace Values \"Rs \" and Whole number",
+     "answer": "13 rows; UnitPrice is a number: P09 Geometry Box = 120",
+     "explain": "Still one P04 too many."
+    },
+    {
+     "input": "After selecting ProductID, Remove Duplicates, Close & Apply",
+     "answer": "12 rows; P04 Mango Juice once, UnitPrice 35",
+     "explain": "One row per product."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "headers",
+     "text": "Removes the title and promotes the headers",
+     "hint": "Remove Top Rows, then Use First Row as Headers.",
+     "concepts": [
+      [
+       "first row as header",
+       "promote header"
+      ]
+     ]
+    },
+    {
+     "id": "rs",
+     "text": "Replaces Rs in UnitPrice",
+     "hint": "Replace Values: the Rs text with nothing.",
+     "concepts": [
+      [
+       "replace"
+      ],
+      [
+       "rs"
+      ]
+     ]
+    },
+    {
+     "id": "type",
+     "text": "Changes UnitPrice to a number type",
+     "hint": "After the text is gone, set the data type.",
+     "concepts": [
+      [
+       "whole number",
+       "decimal number",
+       "fixed decimal",
+       "data type",
+       "change type"
+      ]
+     ]
+    },
+    {
+     "id": "dup",
+     "text": "Removes duplicates on ProductID",
+     "hint": "Which column is different for every product?",
+     "concepts": [
+      [
+       "remove duplicate"
+      ],
+      [
+       "productid",
+       "product id"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Checks 12 rows",
+     "hint": "How many products are there?",
+     "concepts": [
+      [
+       "12 rows",
+       "12 products"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Fix the shape first: the title, then the headers.",
+    "Then the price: text out, number type in.",
+    "Last, the repeated product: select the column that is unique per product."
+   ],
+   "tutorial": {
+    "steps": [
+     "Transform data; Remove Top Rows: 1; Use First Row as Headers.",
+     "Select UnitPrice; Replace Values \"Rs \" with nothing; Data type: Whole number.",
+     "Select ProductID; Remove Rows, Remove Duplicates.",
+     "Check 12 rows; Close & Apply."
+    ],
+    "why": "The order matters: until the headers are right there is no UnitPrice column to fix, and until Rs is gone the type change gives errors."
+   },
+   "reference": "Remove Top Rows (1), then Use First Row as Headers. Select UnitPrice: Replace Values \"Rs \" with nothing, Data type Whole number. Select ProductID, Remove Duplicates. Check 12 rows.",
+   "refTokens": 43,
+   "mistake": "Changing UnitPrice to Whole number before removing Rs: every price becomes Error."
+  },
+  {
+   "id": "pb-1-2-q10",
+   "display": "1.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Refresh broke",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Ravi cleaned Sales_bill.csv in Power Query (Replace Values on Amount, then Changed Type). This month the export calls the column Amt, and Refresh stops with: The column 'Amount' of the table wasn't found. Explain why, and write a fix that keeps every step.",
+   "output": "Why a step fails (steps use column names), and a fix inside Power Query, then Refresh.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nApplied Steps of Sales: Source, Promoted Headers, Replaced Value (Amount), Changed Type (Amount ...).\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Home, Refresh",
+     "answer": "Error: The column 'Amount' of the table wasn't found",
+     "explain": "Replaced Value looks for a column named Amount."
+    },
+    {
+     "input": "Power Query, select Promoted Headers, rename Amt to Amount, Insert",
+     "answer": "A new step Renamed Columns right after Promoted Headers",
+     "explain": "Every later step finds Amount again."
+    },
+    {
+     "input": "Close & Apply, then Refresh",
+     "answer": "720 rows; Card Rs 90,255",
+     "explain": "All the old steps run again."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Says the steps look for a column by its name",
+     "hint": "How does Replaced Value know which column to use?",
+     "concepts": [
+      [
+       "column name",
+       "by name",
+       "name"
+      ]
+     ]
+    },
+    {
+     "id": "amt",
+     "text": "Names the new name Amt",
+     "hint": "What is the column called now?",
+     "concepts": [
+      [
+       "amt"
+      ]
+     ]
+    },
+    {
+     "id": "applied",
+     "text": "Works in Applied Steps",
+     "hint": "Where are the steps?",
+     "concepts": [
+      [
+       "applied step",
+       "step"
+      ]
+     ]
+    },
+    {
+     "id": "rename",
+     "text": "Renames Amt to Amount early",
+     "hint": "Add one step that gives the column its old name back.",
+     "concepts": [
+      [
+       "rename"
+      ]
+     ]
+    },
+    {
+     "id": "refresh",
+     "text": "Refreshes after",
+     "hint": "Then read the file again.",
+     "concepts": [
+      [
+       "refresh"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A step remembers the column it works on by its name.",
+    "The name changed. Can you change it back before the other steps run?",
+    "Then read the file again."
+   ],
+   "tutorial": {
+    "steps": [
+     "Replaced Value and Changed Type look for a column named Amount; the file now calls it Amt.",
+     "In Applied Steps select Promoted Headers, rename Amt to Amount and choose Insert.",
+     "Close & Apply, then Refresh."
+    ],
+    "why": "Steps are tied to column names. One Rename step at the start fixes every step after it, and the rest of the work is kept."
+   },
+   "reference": "Each step finds its column by name, and the file now calls it Amt. In Applied Steps, select Promoted Headers and rename Amt to Amount there. Then Refresh.",
+   "refTokens": 36,
+   "mistake": "Deleting every step and cleaning again by hand. Only the name changed; one Rename step fixes it."
+  },
+  {
+   "id": "pb-1-2-q11",
+   "display": "Assignment 1.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "From the workbook to a clean Stores table",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Stores_export.xlsx has a title line above the headers, and the City of S02 has a space in front. Starting from Get data (1.1), write the steps to load a clean Stores table, and the two numbers to check at the end.",
+   "output": "Get data and the Navigator, the button to press instead of Load, the cleaning steps in order, then the rows and cities to check.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nStores_export.xlsx, sheet Stores: line 1 the title, line 2 the headers, then the 6 shops; S02's City is \" Hyderabad\".\nPower Query: Transform data opens it; each click is an applied step; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "The Navigator",
+     "answer": "One sheet: Stores; the preview shows the title on top",
+     "explain": "The preview shows a problem, so do not press Load."
+    },
+    {
+     "input": "Power Query, after Remove Top Rows, Use First Row as Headers and Trim on City",
+     "answer": "6 rows; City has 5 different values",
+     "explain": "One Hyderabad for both shops."
+    },
+    {
+     "input": "A Table visual with City after Close & Apply",
+     "answer": "5 rows: Guntur, Hyderabad, Tirupati, Vijayawada, Warangal",
+     "explain": "Clean."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "navigator",
+     "text": "Picks the sheet in the Navigator",
+     "hint": "Get data, Excel workbook opens the Navigator (1.1).",
+     "concepts": [
+      [
+       "navigator"
+      ]
+     ]
+    },
+    {
+     "id": "transform",
+     "text": "Presses Transform data, not Load",
+     "hint": "The preview shows a title. Which button opens the cleaning window?",
+     "concepts": [
+      [
+       "transform data"
+      ]
+     ]
+    },
+    {
+     "id": "headers",
+     "text": "Removes the title and promotes the headers",
+     "hint": "Remove Top Rows, then Use First Row as Headers.",
+     "concepts": [
+      [
+       "first row as header",
+       "promote header"
+      ]
+     ]
+    },
+    {
+     "id": "trim",
+     "text": "Trims City",
+     "hint": "The command that removes the space.",
+     "concepts": [
+      [
+       "trim"
+      ]
+     ]
+    },
+    {
+     "id": "five",
+     "text": "Checks 5 cities",
+     "hint": "How many cities after the fix?",
+     "concepts": [
+      [
+       "5 cities",
+       "5 distinct",
+       "5 values",
+       "5 city"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "In the Navigator, the preview already shows the problem.",
+    "Fix the shape first, then the text.",
+    "Check the cities at the end."
+   ],
+   "tutorial": {
+    "steps": [
+     "Home, Get data, Excel workbook, Stores_export.xlsx; tick Stores in the Navigator and press Transform data.",
+     "Remove Top Rows: 1; Use First Row as Headers.",
+     "Select City; Transform, Format, Trim.",
+     "Close & Apply; check 6 rows and 5 cities."
+    ],
+    "why": "Choosing Transform data instead of Load puts the fixes in place before anything reaches the report, and Refresh repeats them for every new export."
+   },
+   "reference": "Get data, Excel workbook; in the Navigator tick Stores and press Transform data. Remove Top Rows (1), Use First Row as Headers, then Trim City. Close & Apply; check 6 rows and 5 cities.",
+   "refTokens": 45,
+   "mistake": "Pressing Load and trying to fix the title in Table view. Table view cannot delete rows; the fix belongs in Power Query."
+  }
+ ]
+}

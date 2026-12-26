@@ -56,13 +56,14 @@ function loadSkip(courseId) {
 export const SKIPPED_CHAPTER = 1;
 /** PLAN PY: the code courses (a Start here quick check, a course file per lesson): the chapter each check skips and
  *  the check's id (lib/dsacourse/kits.js says the same; this file stays free of the course files). */
-const CODE = ['dsa', 'py', 'js', 'pe', 'ge', 'ag', 'pm', 'da', 'st', 'pb', 'aptitude'];
+const CODE = ['dsa', 'py', 'js', 'pe', 'ge', 'ag', 'pm', 'da', 'st', 'pb', 'excel', 'aptitude'];
 const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' }, js: { chapter: 0, check: 'js-start-check' } }; // (Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis: no quick check, nothing skipped)
-/** PR APT-L: the courses moved into course mode whose lessons finished before keep every part done (the Aptitude
- *  course: a lesson of Aptitude, visually completed on the old lesson page, its lesson_progress record, shows all its
- *  parts done in its new place, also the parts it gained, like the Cheat sheet). The SQL course is not one of them (A1:
- *  its parts show what was done). */
-const KEEP_DONE = ['aptitude'];
+/** PR EXCEL-L, PR APT-L: the courses moved into course mode whose lessons finished before keep every part done (the
+ *  Excel course: a lesson completed on the old lesson page, its lesson_progress record, shows all its parts done, also
+ *  when the lesson has gained parts since, like 6.4; the Aptitude course: a lesson of Aptitude, visually completed on the
+ *  old lesson page shows all its parts done in its new place, also the parts it gained, like the Cheat sheet). The SQL
+ *  course is not one of them (A1: its parts show what was done). */
+const KEEP_DONE = ['excel', 'aptitude'];
 /** For tests: forget what was loaded. */
 export const _resetProgress = () => { grandCache.clear(); examCache.clear(); startCache.clear(); questionKinds.clear(); };
 

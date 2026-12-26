@@ -109,8 +109,8 @@ def certificate(course: str, done: dict[str, Any], passed: dict[str, Any],
     {lesson: when it went live} for the ADDED_LATER lessons (router.added_times); a lesson with no stored time is
     asked of everyone."""
     ids = CERT_LESSONS.get(course) or LESSONS.get(course, ())
-    planned = len(ids) if course in CERT_LESSONS else PLANNED.get(course)  # PR APT-L: the Aptitude certificate's 46
-    quizzes = list((CERT_QUIZZES.get(course) or QUIZZES.get(course, {})).values())
+    planned = len(ids) if course in CERT_LESSONS else PLANNED.get(course)  # the Excel certificate's 49, Aptitude's 46
+    quizzes = list((CERT_QUIZZES.get(course) or QUIZZES.get(course, {})).values())  # PR EXCEL-L, PR APT-L: old quizzes
     # PR L6-SQL: a lesson added to a finished course never takes a certificate away. A certificate whose every other
     # lesson and quiz was done before the new lesson went live (ADDED_LATER, its stored time) stays earned without it.
     late = {x: at for x, at in (added or {}).items() if x in ADDED_LATER and x in ids and x not in done}
@@ -395,6 +395,11 @@ PRACTICE.update(
 )  # fmt: skip
 QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
 # ---- end E3 ----
+# PR EXCEL-L: the Excel course moved into course mode (excelcourse_keys.json below: 18 chapters, 71 planned lessons, the
+# 49 above live). Its certificate stays what it was, every one of these 49 lessons and the 11 chapter quizzes, so a
+# certificate earned before (or the old way, until the course has an exam) is never taken away by the new lessons.
+CERT_LESSONS: dict[str, tuple[str, ...]] = {"excel": LESSONS["excel"]}
+CERT_QUIZZES: dict[str, dict[str, str]] = {"excel": dict(QUIZZES["excel"])}  # the 11 old quizzes (PR APT-L too)
 
 # ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
 # and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
@@ -604,8 +609,8 @@ QUIZZES["aptitude"] = {f"aptitude-ch{n}": f"aptitude-q{n}" for n in range(11)}
 # every one of these 46 lessons and the 11 chapter quizzes aptitude-q0 to aptitude-q10 (each is now the interim quiz of
 # the new chapter that holds its lessons), so a certificate earned before is never taken away and the old way to earn
 # it still works until the whole course is written and has its course exam.
-CERT_LESSONS: dict[str, tuple[str, ...]] = {"aptitude": LESSONS["aptitude"]}
-CERT_QUIZZES: dict[str, dict[str, str]] = {"aptitude": dict(QUIZZES["aptitude"])}
+CERT_LESSONS["aptitude"] = LESSONS["aptitude"]
+CERT_QUIZZES["aptitude"] = dict(QUIZZES["aptitude"])
 
 
 # ---- I1: AI basics for everyone, chapters 1 to 4 (the plan's Chapter 0 to 3; I2 adds 5 to 8, the quizzes and the
@@ -876,6 +881,7 @@ CODE_KEYS = {
     "da": "dacourse_keys.json",
     "st": "stcourse_keys.json",
     "pb": "pbcourse_keys.json",
+    "excel": "excelcourse_keys.json",  # PR EXCEL-L: the Excel course in course mode (its old blocks E1 to E3 above)
     "aptitude": "aptitudecourse_keys.json",  # PR APT-L: the Aptitude course in course mode (old blocks A1 to A3 above)
 }
 
