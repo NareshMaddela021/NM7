@@ -1,0 +1,1207 @@
+{
+ "lesson": "pb-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two bill books placed one on top of the other, and next to them one bill with the shop's city copied onto it from the shop list."
+  },
+  "example": "At month end Kiran puts the Hyderabad and Warangal bill books in one pile: that is appending. Then he looks up each bill's shop in the shop list and writes its city on the bill: that is merging.",
+  "name": "Combining tables",
+  "definition": "Append Queries stacks the rows of tables with the same columns. Merge Queries adds columns from another table by matching a key column, such as StoreID.",
+  "usedIn": "Monthly or branch files that must become one table, and lookups such as a product's category or a shop's city on every sale."
+ },
+ "questions": [
+  {
+   "id": "pb-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Stack the two quarters",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The shop software exports one file per quarter: Sales_Q1.csv (January to March) and Sales_Q2.csv (April to June), with the same 7 columns. Write how to make one Sales table from them, and the rows and total to check.",
+   "output": "The command, the two tables it uses, and the row count and Card total after.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales_Q1 (352 rows) and Sales_Q2 (368 rows) are loaded as two tables with the same columns.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "A Card with Amount on each table, before",
+     "answer": "Sales_Q1 Rs 45,535; Sales_Q2 Rs 44,720",
+     "explain": "Two separate tables."
+    },
+    {
+     "input": "Home, Append Queries as New: Sales_Q1 and Sales_Q2",
+     "answer": "A new table with 720 rows, the same 7 columns",
+     "explain": "352 + 368 = 720: the rows are stacked."
+    },
+    {
+     "input": "A Card with Amount on the new table",
+     "answer": "Sum of Amount: Rs 90,255",
+     "explain": "Both quarters together."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "append",
+     "text": "Uses Append Queries",
+     "hint": "Stacking rows of tables with the same columns is an append.",
+     "concepts": [
+      [
+       "append"
+      ]
+     ]
+    },
+    {
+     "id": "q1",
+     "text": "Uses Sales_Q1",
+     "hint": "Name the first table.",
+     "concepts": [
+      [
+       "q1"
+      ]
+     ]
+    },
+    {
+     "id": "q2",
+     "text": "Uses Sales_Q2",
+     "hint": "Name the second table.",
+     "concepts": [
+      [
+       "q2"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Checks 720 rows",
+     "hint": "352 + 368.",
+     "concepts": [
+      [
+       "720"
+      ]
+     ]
+    },
+    {
+     "id": "total",
+     "text": "Checks Rs 90,255",
+     "hint": "The total of every sale.",
+     "concepts": [
+      [
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The two tables have the same columns. Do you need more rows or more columns?",
+    "Power Query has a command on the Home tab for stacking.",
+    "Add the two row counts."
+   ],
+   "tutorial": {
+    "steps": [
+     "In Power Query, Home, Append Queries as New.",
+     "Pick Sales_Q1 and Sales_Q2.",
+     "Rename the result Sales; check 720 rows and Rs 90,255."
+    ],
+    "why": "Append Queries as New keeps the two quarter tables as they are and builds one new table from them, so each source can still be fixed on its own."
+   },
+   "reference": "Home, Append Queries as New: Sales_Q1 and Sales_Q2. The new table has 720 rows, and a Card with Amount shows Rs 90,255.",
+   "refTokens": 35,
+   "mistake": "Copying the rows of one file into the other in Excel. The next quarter has to be pasted again by hand."
+  },
+  {
+   "id": "pb-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bring Category into Sales",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sales has ProductID but not the product's Category. Products has both. Write the Power Query steps that add Category to every row of Sales.",
+   "output": "The command, the column that matches the two tables, and how the new column is opened to pick Category.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales and Products are loaded. Sales: ..., ProductID, ... Products: ProductID, Product, Category, UnitPrice.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Merge Queries: Sales on top, Products below, ProductID in both",
+     "answer": "The selection matches 720 of 720 rows from the first table",
+     "explain": "Every sale has a product in Products."
+    },
+    {
+     "input": "Expand the new Products column, tick Category",
+     "answer": "Sales: 720 rows, with a new Category column",
+     "explain": "The rows stay the same; one column is added."
+    },
+    {
+     "input": "A Table visual with Category and Amount",
+     "answer": "Stationery 33,290, Personal care 31,635, Snacks 12,755, Drinks 12,575",
+     "explain": "Now sales can be shown by category."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "merge",
+     "text": "Uses Merge Queries",
+     "hint": "Adding columns from another table is a merge.",
+     "concepts": [
+      [
+       "merge"
+      ]
+     ]
+    },
+    {
+     "id": "productid",
+     "text": "Matches on ProductID",
+     "hint": "Which column do Sales and Products share?",
+     "concepts": [
+      [
+       "productid",
+       "product id"
+      ]
+     ]
+    },
+    {
+     "id": "products",
+     "text": "Merges with the Products table",
+     "hint": "Which table holds Category?",
+     "concepts": [
+      [
+       "products"
+      ]
+     ]
+    },
+    {
+     "id": "expand",
+     "text": "Expands the new column",
+     "hint": "The merge adds a column of little tables. Open it to pick a column.",
+     "concepts": [
+      [
+       "expand"
+      ]
+     ]
+    },
+    {
+     "id": "category",
+     "text": "Picks Category",
+     "hint": "Which column do you tick when expanding?",
+     "concepts": [
+      [
+       "category"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "You need one more column, not more rows.",
+    "Which column is in both Sales and Products?",
+    "The merge adds a column of tables; open it."
+   ],
+   "tutorial": {
+    "steps": [
+     "Select Sales; Home, Merge Queries.",
+     "Pick Products below; click ProductID in both tables; Join Kind: Left Outer.",
+     "Expand the new column (the two arrows) and tick only Category."
+    ],
+    "why": "A merge matches each sale to its product through the shared ProductID, so every sale gets the right category even when products sell many times."
+   },
+   "reference": "Select Sales, Home, Merge Queries with Products, matching ProductID in both. Expand the new column and tick Category.",
+   "refTokens": 24,
+   "mistake": "Ticking every column when expanding. Product, UnitPrice and a second ProductID come in too and fill the table."
+  },
+  {
+   "id": "pb-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Append or merge?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran has two jobs. Job A: Stores_TS.csv (3 Telangana shops) and Stores_AP.csv (3 Andhra Pradesh shops) have the same columns and must become one store list. Job B: Sales needs the City of each sale's shop. For each job, say append or merge, and why.",
+   "output": "Job A: append or merge, and why. Job B: append or merge, which column matches, and why.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nStores_TS and Stores_AP: StoreID, Store, City, State. Sales: ..., StoreID, ...\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Job A: Append Queries as New",
+     "answer": "One store list: 6 rows (3 + 3), the same 4 columns",
+     "explain": "More rows, same columns."
+    },
+    {
+     "input": "Job B: Merge Queries Sales with Stores on StoreID, expand City",
+     "answer": "Sales: still 720 rows, one more column, City",
+     "explain": "Same rows, more columns."
+    },
+    {
+     "input": "A Table visual with City and Amount, after Job B",
+     "answer": "Hyderabad 44,115, Vijayawada 17,470, Warangal 10,815, Guntur 10,570, Tirupati 7,285",
+     "explain": "Sales by city."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "append",
+     "text": "Job A: append the two store lists",
+     "hint": "Two lists with the same columns become one longer list.",
+     "concepts": [
+      [
+       "append stores",
+       "append the store",
+       "append the 2",
+       "append both",
+       "append them",
+       "a append",
+       "a is append"
+      ]
+     ]
+    },
+    {
+     "id": "merge",
+     "text": "Job B: merge Sales with Stores",
+     "hint": "Sales needs a column from another table.",
+     "concepts": [
+      [
+       "merge sales",
+       "sales merge",
+       "merge with stores",
+       "merge on storeid",
+       "b merge",
+       "b is merge",
+       "merge it"
+      ]
+     ]
+    },
+    {
+     "id": "storeid",
+     "text": "Matches on StoreID",
+     "hint": "Which column do Sales and Stores share?",
+     "concepts": [
+      [
+       "storeid",
+       "store id"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Says append adds rows",
+     "hint": "What does an append give more of?",
+     "concepts": [
+      [
+       "rows"
+      ]
+     ]
+    },
+    {
+     "id": "columns",
+     "text": "Says merge adds columns",
+     "hint": "What does a merge give more of?",
+     "concepts": [
+      [
+       "column"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Job A: same columns, more shops. Longer or wider?",
+    "Job B: same sales, one more piece of information. Longer or wider?",
+    "Which column do Sales and Stores share?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Job A: append. The lists have the same columns; the result is longer: 6 rows.",
+     "Job B: merge Sales with Stores on StoreID, then expand City.",
+     "Append adds rows; merge adds columns."
+    ],
+    "why": "Ask one question: do I need more rows (append) or more columns (merge)? It decides every combine."
+   },
+   "reference": "Job A: append the two store lists, same columns, so you get more rows. Job B: merge Sales with Stores on StoreID to add the City column.",
+   "refTokens": 34,
+   "mistake": "Merging the two store lists. A merge looks for matching rows and adds columns; the AP shops never match a TS shop."
+  },
+  {
+   "id": "pb-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "City for every sale",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Sales has StoreID; Stores has StoreID and City. Write the Power Query steps that put City on every row of Sales, and the Hyderabad total to check in a Table visual.",
+   "output": "The command, the matching column, the expand, and one number to check.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales and Stores are loaded.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Merge Queries: Sales and Stores, StoreID in both",
+     "answer": "The selection matches 720 of 720 rows from the first table",
+     "explain": "Every sale has its shop."
+    },
+    {
+     "input": "Expand the Stores column, tick City",
+     "answer": "Sales: 720 rows, a new City column",
+     "explain": "One more column."
+    },
+    {
+     "input": "A Table visual with City and Amount",
+     "answer": "Hyderabad 44,115, Vijayawada 17,470, Warangal 10,815, Guntur 10,570, Tirupati 7,285",
+     "explain": "Hyderabad has 2 shops: 44,115."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "merge",
+     "text": "Uses Merge Queries",
+     "hint": "Adding columns from another table is a merge.",
+     "concepts": [
+      [
+       "merge"
+      ]
+     ]
+    },
+    {
+     "id": "storeid",
+     "text": "Matches on StoreID",
+     "hint": "Which column do Sales and Stores share?",
+     "concepts": [
+      [
+       "storeid",
+       "store id"
+      ]
+     ]
+    },
+    {
+     "id": "expand",
+     "text": "Expands the new column",
+     "hint": "The merge adds a column of little tables. Open it to pick a column.",
+     "concepts": [
+      [
+       "expand"
+      ]
+     ]
+    },
+    {
+     "id": "city",
+     "text": "Picks City",
+     "hint": "Which column do you tick?",
+     "concepts": [
+      [
+       "city"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Checks Hyderabad Rs 44,115",
+     "hint": "Read the Hyderabad row of the visual.",
+     "concepts": [
+      [
+       "44115",
+       "44 115"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A column from another table: append or merge?",
+    "StoreID is in both tables.",
+    "Expand, tick City, then check Hyderabad."
+   ],
+   "tutorial": {
+    "steps": [
+     "Select Sales; Home, Merge Queries; pick Stores; click StoreID in both.",
+     "Expand the new column; tick City.",
+     "Close & Apply; a Table visual with City and Amount shows Hyderabad 44,115."
+    ],
+    "why": "The match on StoreID copies each shop's City to every one of its sales; the number of sales does not change."
+   },
+   "reference": "Select Sales, Merge Queries with Stores on StoreID. Expand the new column and tick City. Check: Hyderabad shows Rs 44,115.",
+   "refTokens": 29,
+   "mistake": "Matching on Store (the name) when two shops could one day share a name. Match on the ID."
+  },
+  {
+   "id": "pb-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Half the Amounts are blank",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Ravi appended Sales_Q1 and Sales_Q2. The new table has 8 columns, not 7, and a Card with Amount shows only Rs 45,535. Sales_Q2 calls the column Amt. Explain what happened and how to fix it.",
+   "output": "Why there are 8 columns and blanks, the fix before the append, and the total after.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales_Q1: ..., Quantity, Amount. Sales_Q2: ..., Quantity, Amt. The other 6 columns have the same names.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "The appended table",
+     "answer": "720 rows, 8 columns: Amount and Amt",
+     "explain": "Append matches columns by name; Amount and Amt are two names."
+    },
+    {
+     "input": "Amount for the April to June rows",
+     "answer": "null in all 368 rows; their Rs 44,720 sits in Amt",
+     "explain": "Each file fills only its own column."
+    },
+    {
+     "input": "After renaming Amt to Amount in Sales_Q2",
+     "answer": "7 columns; Card Rs 90,255",
+     "explain": "One Amount column with every sale."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "amt",
+     "text": "Names the column Amt",
+     "hint": "What does Sales_Q2 call the amount?",
+     "concepts": [
+      [
+       "amt"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Says the other file's rows are null (blank)",
+     "hint": "What is in Amount for the April to June rows?",
+     "concepts": [
+      [
+       "null",
+       "blank",
+       "empty"
+      ]
+     ]
+    },
+    {
+     "id": "match",
+     "text": "Says append matches columns by name",
+     "hint": "How does append decide which columns go together?",
+     "concepts": [
+      [
+       "same name",
+       "by name",
+       "column name",
+       "names match",
+       "match"
+      ]
+     ]
+    },
+    {
+     "id": "rename",
+     "text": "Renames Amt to Amount before appending",
+     "hint": "Fix the name in Sales_Q2 first.",
+     "concepts": [
+      [
+       "rename"
+      ]
+     ]
+    },
+    {
+     "id": "total",
+     "text": "Checks Rs 90,255",
+     "hint": "The total of every sale.",
+     "concepts": [
+      [
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Append puts a column under the column with the same name.",
+    "Amount and Amt are different names.",
+    "Give Sales_Q2's column the same name, then append."
+   ],
+   "tutorial": {
+    "steps": [
+     "Append matches columns by their names, so Amount and Amt stay two columns.",
+     "Amount is null for the 368 April to June rows, so the Card shows only the first quarter.",
+     "In Sales_Q2, rename Amt to Amount; append again; check Rs 90,255."
+    ],
+    "why": "Append trusts column names, not positions. Fixing the name in the source table keeps every refresh right."
+   },
+   "reference": "Append matches columns by name, so Amt became an 8th column and Amount is null for the Sales_Q2 rows. Rename Amt to Amount in Sales_Q2, then append. The Card shows Rs 90,255.",
+   "refTokens": 48,
+   "mistake": "Adding Amount and Amt together in a Card. The next file may use a third name; fix the name before the append."
+  },
+  {
+   "id": "pb-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Inner or Left Outer?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Ravi merged Sales with an old Products_2025 list that has no P12 (Herbal Toothpaste). He chose Join Kind Inner, and Sales dropped from 720 rows to 672. Explain why, which join kind keeps every sale, and what the P12 rows show then.",
+   "output": "What Inner keeps, which join kind keeps all rows of Sales, and what the unmatched rows hold.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nProducts_2025: the products P01 to P11 only. Sales: 720 rows, 48 of them for P12.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Join Kind: Inner",
+     "answer": "672 rows; Card Rs 82,065",
+     "explain": "The 48 P12 sales have no match, so Inner drops them."
+    },
+    {
+     "input": "Join Kind: Left Outer",
+     "answer": "720 rows; Card Rs 90,255",
+     "explain": "Every row of Sales is kept."
+    },
+    {
+     "input": "Left Outer, Table visual with Category and Amount",
+     "answer": "(Blank) 8,190: the P12 sales, with no category",
+     "explain": "A blank row warns that a product is missing from the list."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "inner",
+     "text": "Says Inner keeps only matching rows",
+     "hint": "What does Inner do with a sale whose product is not in the list?",
+     "concepts": [
+      [
+       "inner"
+      ]
+     ]
+    },
+    {
+     "id": "p12",
+     "text": "Names P12 as the missing product",
+     "hint": "Which product is not in Products_2025?",
+     "concepts": [
+      [
+       "p12",
+       "herbal toothpaste",
+       "toothpaste"
+      ]
+     ]
+    },
+    {
+     "id": "dropped",
+     "text": "Says those sales are dropped",
+     "hint": "What happened to the P12 sales?",
+     "concepts": [
+      [
+       "drop",
+       "lose",
+       "lost",
+       "remove",
+       "missing",
+       "only match",
+       "not match",
+       "no match",
+       "gone"
+      ]
+     ]
+    },
+    {
+     "id": "left",
+     "text": "Uses Left Outer",
+     "hint": "Which join kind keeps every row of the first table?",
+     "concepts": [
+      [
+       "left outer",
+       "left join"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Says all 720 rows stay (P12 with a blank Category)",
+     "hint": "How many rows after Left Outer?",
+     "concepts": [
+      [
+       "720"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Inner keeps a row only when both tables have it.",
+    "Which product has no row in the old list?",
+    "Left Outer keeps every row of the first table."
+   ],
+   "tutorial": {
+    "steps": [
+     "Inner keeps only sales whose ProductID is in both tables; the 48 P12 sales have no match and are dropped.",
+     "Left Outer keeps all 720 sales.",
+     "The P12 rows get a blank Category; the real fix is the full Products list."
+    ],
+    "why": "Left Outer never loses a row of the main table. A blank in the new column then shows exactly which lookups failed."
+   },
+   "reference": "Inner keeps only sales that match, so the 48 P12 sales are dropped. Use Left Outer: all 720 rows stay, and the P12 rows get a blank Category.",
+   "refTokens": 37,
+   "mistake": "Using Inner to \"clean\" the data. It hides missing products by throwing away real sales."
+  },
+  {
+   "id": "pb-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Mango Juice twice",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Products_new lists P04 Mango Juice twice (an old and a new price row). After merging it into Sales and expanding Category, Sales has 783 rows and a Card shows Rs 95,855. Explain why, and fix it.",
+   "output": "Why the merge added rows, the fix in Products before the merge, and the numbers after.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nProducts_new: 13 rows, P04 twice. Sales: 720 rows, 63 of them for P04.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "After the merge and expand",
+     "answer": "783 rows; Card Rs 95,855",
+     "explain": "Each of the 63 P04 sales matched 2 product rows, so it appears twice."
+    },
+    {
+     "input": "P04 sales alone",
+     "answer": "126 rows, Rs 11,200",
+     "explain": "Twice the real Rs 5,600."
+    },
+    {
+     "input": "After Remove Duplicates on ProductID in Products_new, merge again",
+     "answer": "720 rows; Card Rs 90,255",
+     "explain": "One row per product: one match per sale."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "twice",
+     "text": "Says each P04 sale matched 2 rows",
+     "hint": "How many rows of Products_new does a P04 sale find?",
+     "concepts": [
+      [
+       "twice",
+       "2 rows",
+       "2 times",
+       "2 matches",
+       "duplicate",
+       "double"
+      ]
+     ]
+    },
+    {
+     "id": "p04",
+     "text": "Names P04 Mango Juice",
+     "hint": "Which product is listed twice?",
+     "concepts": [
+      [
+       "p04",
+       "mango juice"
+      ]
+     ]
+    },
+    {
+     "id": "dup",
+     "text": "Removes duplicates",
+     "hint": "One row per product: which command from 1.2?",
+     "concepts": [
+      [
+       "remove duplicate"
+      ]
+     ]
+    },
+    {
+     "id": "productid",
+     "text": "Matches on ProductID",
+     "hint": "Which column do Sales and Products share?",
+     "concepts": [
+      [
+       "productid",
+       "product id"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Checks 720 rows or the real total",
+     "hint": "Count the rows after.",
+     "concepts": [
+      [
+       "720",
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A merge copies a sale once for every row it matches.",
+    "How many P04 rows are in Products_new?",
+    "Make ProductID unique in Products_new first."
+   ],
+   "tutorial": {
+    "steps": [
+     "Each P04 sale matches 2 rows of Products_new, so the merge makes 2 rows of it: 63 extra rows.",
+     "In Products_new, select ProductID and Remove Duplicates (keep the right price row).",
+     "Merge again: 720 rows and Rs 90,255."
+    ],
+    "why": "The lookup table of a merge must have each key once. Check it before merging; a doubled key quietly doubles sales."
+   },
+   "reference": "P04 is in Products_new twice, so each P04 sale matches 2 rows and is doubled. In Products_new select ProductID and Remove Duplicates, then merge again: 720 rows, Rs 90,255.",
+   "refTokens": 46,
+   "mistake": "Removing duplicates in Sales after the merge. Two rows of one sale look different (two prices), so they are not removed."
+  },
+  {
+   "id": "pb-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "A folder of monthly files",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Asha gets one file a month: Sales_Jan.csv to Sales_Jun.csv, all with the same 7 columns, in one folder named Monthly. Write how to load them as one table, the row count to check, and what happens when Sales_Jul.csv is added.",
+   "output": "The Get data choice, the button that joins the files, the rows to check, and what to press next month.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nThe folder Monthly holds 6 CSV files with the same headers.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Get data, Folder, Monthly",
+     "answer": "6 files listed: Sales_Jan.csv ... Sales_Jun.csv",
+     "explain": "Power BI lists the files in the folder."
+    },
+    {
+     "input": "Combine & Transform",
+     "answer": "One table: 720 rows (116 + 119 + 117 + 125 + 126 + 117)",
+     "explain": "The files are appended into one."
+    },
+    {
+     "input": "A Card with Amount",
+     "answer": "Sum of Amount: Rs 90,255",
+     "explain": "All six months."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "folder",
+     "text": "Uses Get data, Folder",
+     "hint": "Which Get data choice reads every file in a folder?",
+     "concepts": [
+      [
+       "folder"
+      ]
+     ]
+    },
+    {
+     "id": "combine",
+     "text": "Presses Combine (& Transform)",
+     "hint": "Which button joins the files?",
+     "concepts": [
+      [
+       "combine"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Checks 720 rows",
+     "hint": "Add the rows of the six months.",
+     "concepts": [
+      [
+       "720"
+      ]
+     ]
+    },
+    {
+     "id": "refresh",
+     "text": "Says Refresh picks up the new file",
+     "hint": "Next month, what do you press?",
+     "concepts": [
+      [
+       "refresh"
+      ]
+     ]
+    },
+    {
+     "id": "same",
+     "text": "Says the files need the same columns",
+     "hint": "What must be true of every file in the folder?",
+     "concepts": [
+      [
+       "same column",
+       "same header",
+       "same layout",
+       "same shape",
+       "same format"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "There is a Get data choice for a whole folder.",
+    "After picking the folder, one button joins the files.",
+    "Next month, drop the file in the folder and read it again."
+   ],
+   "tutorial": {
+    "steps": [
+     "Home, Get data, Folder, pick Monthly.",
+     "Press Combine & Transform: one table, 720 rows.",
+     "Next month, save Sales_Jul.csv in Monthly and press Refresh: it is added by itself, as long as it has the same columns."
+    ],
+    "why": "A folder load is an append that updates itself: no new step for each month, only a new file in the folder."
+   },
+   "reference": "Get data, Folder, pick Monthly, then Combine & Transform: one table of 720 rows. Save Sales_Jul.csv in the same folder with the same columns and press Refresh.",
+   "refTokens": 37,
+   "mistake": "Keeping other files in the folder, such as a notes file. Every file in it is combined."
+  },
+  {
+   "id": "pb-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Every City is blank",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Ravi merged Sales with Stores, but clicked ProductID in Sales and StoreID in Stores. The merge window said it matches 0 of 720 rows, and after expanding City every value is null. Explain why, and how to fix it.",
+   "output": "Why nothing matched (the two columns hold different kinds of values), and how to redo the merge.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales: ProductID values like P02; StoreID values like S01. Stores: StoreID values like S01.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "The merge window",
+     "answer": "The selection matches 0 of 720 rows from the first table",
+     "explain": "P02 is never equal to S01."
+    },
+    {
+     "input": "A Table visual with City and Amount",
+     "answer": "One row: (Blank) 90,255",
+     "explain": "Every sale has a null City."
+    },
+    {
+     "input": "After editing the merge to StoreID in both",
+     "answer": "Matches 720 of 720; Hyderabad 44,115, Vijayawada 17,470, Warangal 10,815, Guntur 10,570, Tirupati 7,285",
+     "explain": "Now each sale finds its shop."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "productid",
+     "text": "Says ProductID was picked in Sales",
+     "hint": "Which column did Ravi click in Sales?",
+     "concepts": [
+      [
+       "productid",
+       "product id"
+      ]
+     ]
+    },
+    {
+     "id": "storeid",
+     "text": "Matches on StoreID",
+     "hint": "Which column do Sales and Stores share?",
+     "concepts": [
+      [
+       "storeid",
+       "store id"
+      ]
+     ]
+    },
+    {
+     "id": "nomatch",
+     "text": "Says no value matches",
+     "hint": "Can a product code equal a store code?",
+     "concepts": [
+      [
+       "no match",
+       "0 of",
+       "0 row",
+       "nothing match",
+       "not match",
+       "never match",
+       "none match",
+       "never equal",
+       "not equal"
+      ]
+     ]
+    },
+    {
+     "id": "null",
+     "text": "Explains the null City",
+     "hint": "What does a sale get when nothing matches?",
+     "concepts": [
+      [
+       "null",
+       "blank",
+       "empty"
+      ]
+     ]
+    },
+    {
+     "id": "redo",
+     "text": "Edits the merge (or deletes the step and merges again)",
+     "hint": "Open the merge step again, or delete it in Applied Steps.",
+     "concepts": [
+      [
+       "edit",
+       "gear",
+       "settings",
+       "again",
+       "redo",
+       "delete the step",
+       "change the merge",
+       "fix the merge"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What kind of value is in Sales[ProductID]? And in Stores[StoreID]?",
+    "A merge copies City only for rows that match.",
+    "The merge is a step: it can be opened again."
+   ],
+   "tutorial": {
+    "steps": [
+     "ProductID holds P01 to P12 and StoreID holds S01 to S06, so no value is equal: 0 of 720 rows match.",
+     "With no match, City is null for every sale.",
+     "In Applied Steps, click the gear on the merge step and pick StoreID in both tables."
+    ],
+    "why": "The merge window's match count is the check: anything less than every row means a wrong column or missing keys."
+   },
+   "reference": "He matched ProductID with StoreID, so no value is equal: 0 of 720 match and City is null. Open the merge step again (the gear) and pick StoreID in both tables.",
+   "refTokens": 42,
+   "mistake": "Expanding more columns to \"find\" the City. Nothing matched, so every expanded column is null."
+  },
+  {
+   "id": "pb-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "One Sales table for the report",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The manager wants one Sales table with City and Category on every row, and no sale lost. Write the two merges (tables, matching columns, join kind, what to expand) and two numbers to check in Table visuals.",
+   "output": "Two merges with their key columns, the join kind, the columns to expand, and two check numbers.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nSales, Stores and Products are loaded.\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Merge 1: Sales with Stores on StoreID, Left Outer, expand City",
+     "answer": "720 rows; Hyderabad Rs 44,115",
+     "explain": "Hyderabad 44,115, Vijayawada 17,470, Warangal 10,815, Guntur 10,570, Tirupati 7,285"
+    },
+    {
+     "input": "Merge 2: Sales with Products on ProductID, Left Outer, expand Category",
+     "answer": "720 rows; Stationery Rs 33,290",
+     "explain": "Stationery 33,290, Personal care 31,635, Snacks 12,755, Drinks 12,575"
+    },
+    {
+     "input": "A Card with Amount",
+     "answer": "Rs 90,255, as before the merges",
+     "explain": "Merges add columns; the total must not change."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "storeid",
+     "text": "Matches on StoreID",
+     "hint": "Which column do Sales and Stores share?",
+     "concepts": [
+      [
+       "storeid",
+       "store id"
+      ]
+     ]
+    },
+    {
+     "id": "productid",
+     "text": "Matches on ProductID",
+     "hint": "Which column do Sales and Products share?",
+     "concepts": [
+      [
+       "productid",
+       "product id"
+      ]
+     ]
+    },
+    {
+     "id": "columns",
+     "text": "Expands City and Category",
+     "hint": "Which column does each merge bring?",
+     "concepts": [
+      [
+       "city"
+      ],
+      [
+       "category"
+      ]
+     ]
+    },
+    {
+     "id": "left",
+     "text": "Uses Left Outer",
+     "hint": "Which join kind keeps every sale?",
+     "concepts": [
+      [
+       "left outer",
+       "left join"
+      ]
+     ]
+    },
+    {
+     "id": "check",
+     "text": "Checks a number: Hyderabad, Stationery or the total",
+     "hint": "Hyderabad Rs 44,115, Stationery Rs 33,290, or Rs 90,255.",
+     "concepts": [
+      [
+       "44115",
+       "44 115",
+       "33290",
+       "33 290",
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "One merge per lookup table.",
+    "Each merge matches on the column the two tables share.",
+    "No sale lost: which join kind? Then check the total did not move."
+   ],
+   "tutorial": {
+    "steps": [
+     "Merge Sales with Stores on StoreID, Left Outer; expand City.",
+     "Merge Sales with Products on ProductID, Left Outer; expand Category.",
+     "Check: 720 rows, Hyderabad Rs 44,115, Stationery Rs 33,290, total Rs 90,255."
+    ],
+    "why": "Left Outer keeps every sale, and a total that does not move proves no sale was lost or doubled. In Chapter 2 you will see how a model joins these tables without merging."
+   },
+   "reference": "Merge Sales with Stores on StoreID, Left Outer, expand City. Merge Sales with Products on ProductID, Left Outer, expand Category. Check Hyderabad Rs 44,115 and Stationery Rs 33,290.",
+   "refTokens": 44,
+   "mistake": "Checking only that the new columns appear. Check the row count and the total too: a doubled key or an Inner join changes them."
+  },
+  {
+   "id": "pb-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "Two quarters, one clean table",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Q1.xlsx is clean. Q2.xlsx has Rs inside every Amount and a Total row at the bottom. Starting from Get data (1.1), write how to clean Q2 (1.2) and combine both into one Sales table, and the total to check.",
+   "output": "Get data with Transform data, the Q2 fixes in order, the append, and the total.",
+   "samples": [
+    "Files (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales.csv: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nProducts.csv: ProductID, Product, Category, UnitPrice\nStores.csv: StoreID, Store, City, State\nDates.csv: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (one row per day, January to June 2026)",
+    "No DAX yet: a Card or Table visual adds a number column for you (Sum of Amount).\nQ1.xlsx: 352 sales, clean. Q2.xlsx: 368 sales with Amount like Rs 200, then a Total row (Rs 44720).\nPower Query (1.2): Transform data opens it; Close & Apply loads the result."
+   ],
+   "examples": [
+    {
+     "input": "Q2 in Power Query, before",
+     "answer": "369 rows; Amount is text",
+     "explain": "Rs makes Amount text, and the Total row is not a sale."
+    },
+    {
+     "input": "Q2 after filtering out Total, Replace Values \"Rs \", Whole number",
+     "answer": "368 rows; Card Rs 44,720",
+     "explain": "Clean, with the same 7 columns as Q1."
+    },
+    {
+     "input": "Append Queries as New: Q1 and Q2",
+     "answer": "720 rows; Card Rs 90,255",
+     "explain": "Both quarters, clean."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "total-row",
+     "text": "Filters out the Total row of Q2",
+     "hint": "The Total row is not a sale: filter it out (1.2).",
+     "concepts": [
+      [
+       "total"
+      ],
+      [
+       "filter",
+       "untick",
+       "uncheck",
+       "remove bottom",
+       "exclude"
+      ]
+     ]
+    },
+    {
+     "id": "rs",
+     "text": "Replaces Rs in Amount",
+     "hint": "Replace Values: \"Rs \" with nothing.",
+     "concepts": [
+      [
+       "replace"
+      ],
+      [
+       "rs"
+      ]
+     ]
+    },
+    {
+     "id": "type",
+     "text": "Sets Amount to a number type",
+     "hint": "Then the data type.",
+     "concepts": [
+      [
+       "whole number",
+       "decimal number",
+       "data type",
+       "change type"
+      ]
+     ]
+    },
+    {
+     "id": "append",
+     "text": "Appends Q1 and Q2",
+     "hint": "Same columns, more rows.",
+     "concepts": [
+      [
+       "append"
+      ]
+     ]
+    },
+    {
+     "id": "total",
+     "text": "Checks Rs 90,255",
+     "hint": "The total of every sale.",
+     "concepts": [
+      [
+       "90255",
+       "90 255"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Get data each workbook and press Transform data, not Load.",
+    "Fix Q2 first: the Total row, then Rs, then the type.",
+    "Then stack the two quarters."
+   ],
+   "tutorial": {
+    "steps": [
+     "Get data, Excel workbook, Q1.xlsx and Q2.xlsx; tick the sheets and press Transform data.",
+     "In Q2: filter SaleID and untick Total; Replace Values \"Rs \" with nothing on Amount; Data type Whole number.",
+     "Home, Append Queries as New: Q1 and Q2; check 720 rows and Rs 90,255."
+    ],
+    "why": "Clean each part before combining: an append of a dirty part spreads its text, totals and errors into the whole table."
+   },
+   "reference": "Get data both workbooks and press Transform data. In Q2, filter out the Total row, Replace Values \"Rs \" with nothing on Amount, set Whole number. Then Append Queries as New: Q1 and Q2. Check Rs 90,255.",
+   "refTokens": 53,
+   "mistake": "Appending first and cleaning after. The Total row and the text type then sit inside the combined table."
+  }
+ ]
+}

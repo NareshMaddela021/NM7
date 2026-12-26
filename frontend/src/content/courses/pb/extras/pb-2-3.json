@@ -1,0 +1,94 @@
+{
+ "lesson": "pb-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "A star schema has one fact table in the middle and dimension tables around it.",
+   "Each dimension table joins the fact table with one one-to-many relationship; dimensions never join each other.",
+   "Labels come from dimension tables, numbers from the fact table; their filters meet in the fact table.",
+   "A flat sheet repeats every description; the star writes each one once.",
+   "A snowflake splits a dimension into more tables: merge them back in Power Query to get a star."
+  ],
+  "syntax": [
+   {
+    "code": "College star: Attendance (fact) in the middle\nStudents, Classes, Days around it, each 1 ---- * Attendance",
+    "note": "The same shape in another setting: one fact table, three dimension tables."
+   },
+   {
+    "code": "Snowflake: Branches 1 ---- * Students 1 ---- * Attendance\nStar: merge Branch into Students, then Students 1 ---- * Attendance",
+    "note": "Merge the outer table into its dimension in Power Query to get a star."
+   },
+   {
+    "code": "Two facts: Students 1 ---- * Attendance and Students 1 ---- * Fees",
+    "note": "Two fact tables share a dimension; they never join each other."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Joining two dimension tables to each other.",
+    "fix": "Join each to the fact table; filters meet there."
+   },
+   {
+    "mistake": "Joining two fact tables on a key that repeats in both.",
+    "fix": "Join both to the shared dimension table."
+   },
+   {
+    "mistake": "Keeping one flat sheet because it is quick.",
+    "fix": "Split it into a fact table and dimension tables: each description once."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is in the middle of a star schema?",
+   "options": [
+    "A dimension table",
+    "The fact table",
+    "The Dates table",
+    "A visual"
+   ],
+   "answer": 1,
+   "explain": "The fact table, such as Sales, is in the middle; dimension tables sit around it."
+  },
+  {
+   "q": "A matrix has City (Stores) and Category (Products). There is no line between Stores and Products. What happens?",
+   "options": [
+    "Each cell shows the sales that match both, through Sales",
+    "Every cell shows the full total",
+    "An error"
+   ],
+   "answer": 0,
+   "explain": "Both filters reach Sales along their own relationships and meet there."
+  },
+  {
+   "q": "Products is joined to a Categories table, which has the category names. What is this shape?",
+   "options": [
+    "A star schema",
+    "A flat table",
+    "A snowflake schema"
+   ],
+   "answer": 2,
+   "explain": "A dimension split into more tables is a snowflake. Merge Category into Products for a star."
+  },
+  {
+   "q": "Why is a star better than one flat sheet of 720 rows?",
+   "options": [
+    "The totals are different",
+    "It has more rows",
+    "Power BI cannot load a flat sheet",
+    "Each description is written once, so it is smaller and easier to change"
+   ],
+   "answer": 3,
+   "explain": "The totals are the same; the star avoids writing a store's name on every sale."
+  },
+  {
+   "q": "A Targets table (StoreID, Month, Target) is added. How should it join the model?",
+   "options": [
+    "To Sales on StoreID",
+    "To Stores on StoreID, one-to-many",
+    "To Products on StoreID"
+   ],
+   "answer": 1,
+   "explain": "Targets is a second fact table; it shares the Stores dimension and never joins Sales."
+  }
+ ]
+}

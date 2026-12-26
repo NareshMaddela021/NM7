@@ -1,0 +1,456 @@
+{
+ "id": "pb-2-3",
+ "course": "pb",
+ "chapter": 2,
+ "n": 3,
+ "title": "The star schema",
+ "minutes": 5,
+ "video": null,
+ "goal": "The student names and builds a star schema, takes labels from dimension tables and numbers from the fact table, and turns a flat sheet or snowflake into a star.",
+ "words": [
+  {
+   "te": "నక్షత్ర నమూనా",
+   "en": "star schema",
+   "meaning": "A model with one fact table in the middle and dimension tables around it, each joined only to the fact table."
+  },
+  {
+   "te": "చదునైన పట్టిక",
+   "en": "flat table",
+   "meaning": "One big table with every column, where each description repeats on every row."
+  },
+  {
+   "te": "మంచు రేకు నమూనా",
+   "en": "snowflake schema",
+   "meaning": "A model where a dimension table is split, such as Categories joined to Products."
+  },
+  {
+   "te": "డేటా నమూనా",
+   "en": "data model",
+   "meaning": "The tables in Power BI and the relationships between them."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The shape of the model",
+   "views": {
+    "left": "Model view",
+    "right": "What you see"
+   },
+   "text": "Open the Model view of Annapurna Stores. Sales sits in the middle with a line to each of the other three tables, and no other lines. Drawn out, it looks like a star with Sales at its centre.",
+   "prompt": [
+    "        Dates",
+    "          |",
+    "Stores -- Sales -- Products",
+    "",
+    "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+    "Stores: StoreID, Store, City, State",
+    "Products: ProductID, Product, Category, UnitPrice",
+    "Dates: Date, Month, Weekday, DayType"
+   ],
+   "newLine": 2,
+   "answer": [
+    "In the middle: Sales, the fact table",
+    "Around it: Stores, Products, Dates (dimension tables)",
+    "3 lines, each one-to-many, each to Sales",
+    "No line between two dimension tables"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "        Dates",
+        "          |",
+        "Stores -- Sales -- Products",
+        "",
+        "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+        "Stores: StoreID, Store, City, State",
+        "Products: ProductID, Product, Category, UnitPrice",
+        "Dates: Date, Month, Weekday, DayType"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What you see",
+       "lines": [
+        "In the middle: Sales, the fact table",
+        "Around it: Stores, Products, Dates (dimension tables)",
+        "3 lines, each one-to-many, each to Sales",
+        "No line between two dimension tables"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "Labels around, numbers in the middle",
+   "views": {
+    "left": "Model view",
+    "right": "Table visual by Category"
+   },
+   "text": "Take the label from a point of the star and the number from the middle. Category comes from Products; Total Sales adds Amount in Sales. The Category filter goes along ProductID into Sales.",
+   "prompt": [
+    "        Dates",
+    "          |",
+    "Stores -- Sales -- Products",
+    "",
+    "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+    "Stores: StoreID, Store, City, State",
+    "Products: ProductID, Product, Category, UnitPrice",
+    "Dates: Date, Month, Weekday, DayType",
+    "",
+    "Visual: Products[Category] + Total Sales"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Category | Total Sales",
+    "Snacks | 12,755",
+    "Drinks | 12,575",
+    "Stationery | 33,290",
+    "Personal care | 31,635",
+    "Total | 90,255"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "        Dates",
+        "          |",
+        "Stores -- Sales -- Products",
+        "",
+        "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+        "Stores: StoreID, Store, City, State",
+        "Products: ProductID, Product, Category, UnitPrice",
+        "Dates: Date, Month, Weekday, DayType",
+        "",
+        "Visual: Products[Category] + Total Sales"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Category",
+       "lines": [
+        "Category | Total Sales",
+        "Snacks | 12,755",
+        "Drinks | 12,575",
+        "Stationery | 33,290",
+        "Personal care | 31,635",
+        "Total | 90,255"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "guess",
+   "title": "Two points of the star",
+   "views": {
+    "left": "Model view",
+    "right": "Matrix by City and Category"
+   },
+   "text": "Now a matrix: City from Stores on rows, Category from Products on columns. There is no line between Stores and Products. Guess first: what does the Hyderabad, Snacks cell show?",
+   "prompt": [
+    "        Dates",
+    "          |",
+    "Stores -- Sales -- Products",
+    "",
+    "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+    "Stores: StoreID, Store, City, State",
+    "Products: ProductID, Product, Category, UnitPrice",
+    "Dates: Date, Month, Weekday, DayType",
+    "",
+    "Matrix: rows Stores[City], columns Products[Category], Total Sales"
+   ],
+   "newLine": 9,
+   "guess": {
+    "question": "What does the Hyderabad, Snacks cell show?",
+    "options": [
+     "Rs 90,255 (all sales)",
+     "Rs 5,325",
+     "(Blank)",
+     "An error: no line"
+    ],
+    "answer": 1,
+    "explain": "Both filters go into Sales: City along StoreID, Category along ProductID. Only sales that pass both are added, so the cell is Hyderabad Snacks sales."
+   },
+   "answer": [
+    "City | Snacks | Drinks",
+    "Hyderabad | 5,325 | 6,730",
+    "Warangal | 1,720 | 2,020",
+    "Both filters meet in Sales"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "        Dates",
+        "          |",
+        "Stores -- Sales -- Products",
+        "",
+        "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+        "Stores: StoreID, Store, City, State",
+        "Products: ProductID, Product, Category, UnitPrice",
+        "Dates: Date, Month, Weekday, DayType",
+        "",
+        "Matrix: rows Stores[City], columns Products[Category], Total Sales"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "Matrix by City and Category",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "        Dates",
+        "          |",
+        "Stores -- Sales -- Products",
+        "",
+        "Sales: SaleID, Date, StoreID, ProductID, Channel, Quantity, Amount",
+        "Stores: StoreID, Store, City, State",
+        "Products: ProductID, Product, Category, UnitPrice",
+        "Dates: Date, Month, Weekday, DayType",
+        "",
+        "Matrix: rows Stores[City], columns Products[Category], Total Sales"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "Matrix by City and Category",
+       "lines": [
+        "City | Snacks | Drinks",
+        "Hyderabad | 5,325 | 6,730",
+        "Warangal | 1,720 | 2,020",
+        "Both filters meet in Sales"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "result",
+   "title": "Star or one flat sheet",
+   "views": {
+    "left": "The two designs",
+    "right": "How often a label is written"
+   },
+   "text": "A flat sheet puts every column in one table. It works, but each description is written on every sale. In the star each one is written once, in its dimension table. A change, such as a new store name, is one row.",
+   "prompt": [
+    "Flat sheet: one table, 720 rows",
+    "  SaleID, Date, Store, City, State, Product, Category, ..., Amount",
+    "",
+    "Star schema: Sales + Stores + Products + Dates",
+    "  each description in one row of its dimension table"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Label | Flat sheet | Star",
+    "Annapurna Ameerpet | 199 rows | 1 row",
+    "Hyderabad | 341 rows | 2 rows (2 stores)",
+    "Snacks | 180 rows | 3 rows (3 products)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "The two designs",
+       "lines": [
+        "Flat sheet: one table, 720 rows",
+        "  SaleID, Date, Store, City, State, Product, Category, ..., Amount",
+        "",
+        "Star schema: Sales + Stores + Products + Dates",
+        "  each description in one row of its dimension table"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "How often a label is written",
+       "lines": [
+        "Label | Flat sheet | Star",
+        "Annapurna Ameerpet | 199 rows | 1 row",
+        "Hyderabad | 341 rows | 2 rows (2 stores)",
+        "Snacks | 180 rows | 3 rows (3 products)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "mistake",
+   "title": "A snowflake with a missing line",
+   "views": {
+    "left": "Model view",
+    "right": "Table visual by Category"
+   },
+   "text": "Kiran moved Category into its own Categories table, joined to Products: a snowflake. Then he forgot the line from Categories to Products, so every row shows 90,255. More tables mean more lines to get right. Merge Category back into Products in Power Query and the star needs no extra line.",
+   "prompt": [
+    "Categories: CategoryID, Category",
+    "  (no line to Products)",
+    "Products: ProductID, Product, CategoryID",
+    "Products 1 ---- * Sales",
+    "",
+    "Fix: merge Category into Products in Power Query"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Snowflake, line missing:",
+    "Snacks | 90,255",
+    "Drinks | 90,255",
+    "",
+    "Star, Category in Products:",
+    "Snacks | 12,755",
+    "Drinks | 12,575"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Model view",
+       "lines": [
+        "Categories: CategoryID, Category",
+        "  (no line to Products)",
+        "Products: ProductID, Product, CategoryID",
+        "Products 1 ---- * Sales",
+        "",
+        "Fix: merge Category into Products in Power Query"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by Category",
+       "lines": [
+        "Snowflake, line missing:",
+        "Snacks | 90,255",
+        "Drinks | 90,255",
+        "",
+        "Star, Category in Products:",
+        "Snacks | 12,755",
+        "Drinks | 12,575"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The star schema",
+   "views": {
+    "left": "The pattern",
+    "right": "The rules"
+   },
+   "text": "This is a star schema: one fact table in the middle, one dimension table for each kind of thing around it, and a one-to-many relationship from each dimension to the fact table. It is the shape Power BI works best with.",
+   "prompt": [
+    "Middle: the fact table (keys + numbers)",
+    "Points: dimension tables (key + descriptions)",
+    "Lines: dimension 1 ---- * fact, one per dimension"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Labels from dimension tables, numbers from the fact table.",
+    "Dimension tables join only the fact table.",
+    "Filters from any points meet in the middle.",
+    "Each description is written once.",
+    "A second fact table shares the same dimensions."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "The pattern",
+       "lines": [
+        "Middle: the fact table (keys + numbers)",
+        "Points: dimension tables (key + descriptions)",
+        "Lines: dimension 1 ---- * fact, one per dimension"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "The rules",
+       "lines": [
+        "Labels from dimension tables, numbers from the fact table.",
+        "Dimension tables join only the fact table.",
+        "Filters from any points meet in the middle.",
+        "Each description is written once.",
+        "A second fact table shares the same dimensions."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A star schema has one fact table in the middle and dimension tables around it.",
+  "Each dimension table joins the fact table with one one-to-many relationship; dimensions never join each other.",
+  "Labels come from dimension tables, numbers from the fact table; their filters meet in the fact table.",
+  "A flat sheet repeats every description; the star writes each one once.",
+  "A snowflake splits a dimension into more tables: merge them back in Power Query to get a star."
+ ],
+ "recap": [
+  "Star = fact in the middle, dimensions around, one line each.",
+  "Labels from the points, numbers from the middle.",
+  "Flat sheet or snowflake? Reshape it into a star in Power Query."
+ ]
+}

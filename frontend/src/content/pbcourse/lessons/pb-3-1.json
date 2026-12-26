@@ -1,0 +1,1153 @@
+{
+ "lesson": "pb-3-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A page of a shop bill book: the price of one packet written on every line, and one number written at the bottom of the page."
+  },
+  "example": "Asha writes the price of one packet on every line of the bill book. At the end of the day she works out one number: the average bill. Power BI has the same two kinds of formula.",
+  "name": "Measures and columns",
+  "definition": "A calculated column works out a value for every row of a table. A measure works out one number for whatever a visual shows.",
+  "usedIn": "Every report: columns give labels to group by, and measures give the numbers on cards, bars and tables."
+ },
+ "questions": [
+  {
+   "id": "pb-3-1-q1",
+   "display": "3.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Price Paid column",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The stock team wants to see, on every sale line, the price paid for one packet. Add a calculated column to the Sales table named Price Paid: the Amount of the row divided by its Quantity, with DIVIDE.",
+   "output": "One calculated column in Sales: its name, then DIVIDE with Sales[Amount] on top and Sales[Quantity] at the bottom.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "Sale 1: Murukku Pack, 5 packets, Amount 200",
+     "answer": "Rs 40.00",
+     "explain": "200 divided by 5, on that row only."
+    },
+    {
+     "input": "Sale 2: Mango Juice, 6 packets, Amount 210",
+     "answer": "Rs 35.00",
+     "explain": "Each row uses its own Amount and Quantity."
+    },
+    {
+     "input": "Sale 7: Buttermilk, 1 packet, Amount 15",
+     "answer": "Rs 15.00",
+     "explain": "One packet: the price is the whole Amount."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the column Price Paid",
+     "hint": "Start with the name and an equals sign: Price Paid =",
+     "concepts": [
+      [
+       "price paid"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom) divides and never shows an error for a zero.",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "amount",
+     "text": "Uses the Amount column of Sales",
+     "hint": "The top is the row's Amount: Sales[Amount].",
+     "concepts": [
+      [
+       "sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "quantity",
+     "text": "Uses the Quantity column of Sales",
+     "hint": "The bottom is the row's Quantity: Sales[Quantity].",
+     "concepts": [
+      [
+       "sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Puts Amount on top",
+     "hint": "DIVIDE takes the top first: DIVIDE(Sales[Amount], ...).",
+     "concepts": [
+      [
+       "divide sales amount"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Is this one number for the whole report, or one value on every row?",
+    "A calculated column can read the other columns of its own row.",
+    "DIVIDE(top, bottom): money on top, packets at the bottom."
+   ],
+   "tutorial": {
+    "steps": [
+     "In the Data view, pick the Sales table and choose New column.",
+     "Name it: Price Paid =",
+     "Write DIVIDE(Sales[Amount], Sales[Quantity])."
+    ],
+    "why": "A calculated column runs its formula once for every row, with that row's values. So each sale line gets its own price per packet."
+   },
+   "reference": "Price Paid = DIVIDE(Sales[Amount], Sales[Quantity])",
+   "refTokens": 14,
+   "starter": "Price Paid = ",
+   "mistake": "Swapping the two parts: DIVIDE(Sales[Quantity], Sales[Amount]) gives packets per rupee, a tiny number such as 0.03."
+  },
+  {
+   "id": "pb-3-1-q2",
+   "display": "3.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Spend per Bill",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants a card with the average bill. Write a measure named Spend per Bill: the Total Sales measure divided by the Orders measure, with DIVIDE.",
+   "output": "One measure: its name, then DIVIDE([Total Sales], [Orders]). Rupees to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "A card, all sales",
+     "answer": "Rs 125.35",
+     "explain": "Rs 90,255 from 720 orders."
+    },
+    {
+     "input": "A table by City, the Hyderabad row",
+     "answer": "Rs 129.37",
+     "explain": "Only Hyderabad: Rs 44,115 from 341 orders."
+    },
+    {
+     "input": "A table by Month, the February row",
+     "answer": "Rs 144.66",
+     "explain": "The measure is worked out again for February only."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Spend per Bill",
+     "hint": "Start with: Spend per Bill =",
+     "concepts": [
+      [
+       "spend per bill"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom).",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Puts Total Sales on top",
+     "hint": "The top is the money: [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "text": "Divides by the Orders measure",
+     "hint": "The bottom is the number of bills: [Orders].",
+     "concepts": [
+      [
+       "orders"
+      ]
+     ]
+    },
+    {
+     "id": "measures",
+     "text": "Uses the two measures, not columns",
+     "hint": "Measures go in square brackets with no table name: [Total Sales], [Orders].",
+     "concepts": [
+      [
+       "total sales orders"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "An average bill is money divided by the number of bills.",
+    "Which measure is the money? Which counts the bills?",
+    "DIVIDE([money], [count])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Choose New measure and name it: Spend per Bill =",
+     "Write DIVIDE([Total Sales], [Orders]).",
+     "Format it as a number with 2 decimal places."
+    ],
+    "why": "A measure is worked out again for every number in a visual, so the same formula gives the average bill of all sales, of one city or of one month."
+   },
+   "reference": "Spend per Bill = DIVIDE([Total Sales], [Orders])",
+   "refTokens": 14,
+   "starter": "Spend per Bill = ",
+   "mistake": "Dividing [Total Quantity] by [Orders]. That is packets per bill, not rupees per bill."
+  },
+  {
+   "id": "pb-3-1-q3",
+   "display": "3.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Basket Size",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The stock team asks how many packets a customer buys in one order. Write a measure named Basket Size: the Total Quantity measure divided by the Orders measure, with DIVIDE.",
+   "output": "One measure: DIVIDE([Total Quantity], [Orders]), to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "A card, all sales",
+     "answer": "2.62",
+     "explain": "1889 packets in 720 orders."
+    },
+    {
+     "input": "A table by City, the Warangal row",
+     "answer": "2.40",
+     "explain": "250 packets in 104 Warangal orders."
+    },
+    {
+     "input": "A table by Category, the Stationery row",
+     "answer": "2.75",
+     "explain": "Only the orders of stationery products."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Basket Size",
+     "hint": "Start with: Basket Size =",
+     "concepts": [
+      [
+       "basket size"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom).",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "quantity",
+     "text": "Puts Total Quantity on top",
+     "hint": "Packets, not rupees: the top is [Total Quantity].",
+     "concepts": [
+      [
+       "divide total quantity"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "text": "Divides by Orders",
+     "hint": "The bottom counts the orders: [Orders].",
+     "concepts": [
+      [
+       "quantity orders"
+      ]
+     ]
+    },
+    {
+     "id": "measure",
+     "text": "Uses the Total Quantity measure",
+     "hint": "Use the measure in square brackets: [Total Quantity].",
+     "concepts": [
+      [
+       "total quantity"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Is the question about money or about packets?",
+    "Packets on top, orders at the bottom.",
+    "Use the measures you already have, in square brackets."
+   ],
+   "tutorial": {
+    "steps": [
+     "Choose New measure: Basket Size =",
+     "Write DIVIDE([Total Quantity], [Orders])."
+    ],
+    "why": "Both parts are measures, so the result follows each row of a table: Warangal's packets are divided by Warangal's orders."
+   },
+   "reference": "Basket Size = DIVIDE([Total Quantity], [Orders])",
+   "refTokens": 12,
+   "starter": "Basket Size = ",
+   "mistake": "Using [Total Sales] on top. That gives rupees per order, the average bill, not packets."
+  },
+  {
+   "id": "pb-3-1-q4",
+   "display": "3.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Column or measure?",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Asha's report needs three things: Price Paid on every sale line, Spend per Bill on a card for each city, and Basket Size on a card. For each one, say if it is a calculated column or a measure, and why, in one line each.",
+   "output": "Three short lines: the name, column or measure, and the reason (a value for each row, or one number for what is shown).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "Price Paid on every sale line",
+     "answer": "A calculated column: one value for each row of Sales.",
+     "explain": "It belongs to a row, not to a whole city."
+    },
+    {
+     "input": "Spend per Bill on a card for each city",
+     "answer": "A measure: one number, worked out again for each city's filter.",
+     "explain": "Hyderabad shows Rs 129.37, Guntur Rs 139.08."
+    },
+    {
+     "input": "Basket Size on a card",
+     "answer": "A measure: one number for whatever the card shows.",
+     "explain": "All sales: 2.62 packets per bill."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "price-col",
+     "text": "Price Paid is a column",
+     "hint": "Price Paid has a value on every row: a calculated column.",
+     "concepts": [
+      [
+       "price paid column"
+      ]
+     ]
+    },
+    {
+     "id": "aov-measure",
+     "text": "Spend per Bill is a measure",
+     "hint": "One number that changes with the city: a measure.",
+     "concepts": [
+      [
+       "spend per bill measure"
+      ]
+     ]
+    },
+    {
+     "id": "ppo-measure",
+     "text": "Basket Size is a measure",
+     "hint": "One number on a card: a measure.",
+     "concepts": [
+      [
+       "basket size measure"
+      ]
+     ]
+    },
+    {
+     "id": "row",
+     "text": "Says a column has a value for each row",
+     "hint": "Why a column? Its formula runs for every row.",
+     "concepts": [
+      [
+       "each row",
+       "every row",
+       "per row",
+       "each sale",
+       "every sale",
+       "row by row",
+       "each line",
+       "every line"
+      ]
+     ]
+    },
+    {
+     "id": "filter",
+     "text": "Says a measure follows the filter or the city",
+     "hint": "Why a measure? It is worked out again for each city (each filter).",
+     "concepts": [
+      [
+       "filter",
+       "each city",
+       "every city",
+       "per city",
+       "for the city",
+       "city changes"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Does it need a value on every row, or one number on a card?",
+    "Row values: column. Card numbers: measure.",
+    "Say why in a few words: each row, or each city's filter."
+   ],
+   "tutorial": {
+    "steps": [
+     "Price Paid: one value for each row, so a calculated column.",
+     "Spend per Bill: one number for each city, so a measure.",
+     "Basket Size: one number on a card, so a measure."
+    ],
+    "why": "A column is worked out once for every row and stored. A measure is worked out when a visual shows it, for that visual's filter."
+   },
+   "reference": "Price Paid is a calculated column: one value for each row of Sales.\nSpend per Bill is a measure: one number, worked out again for each city filter.\nBasket Size is a measure: one number on a card.",
+   "refTokens": 46,
+   "mistake": "Making Spend per Bill a column. A column has one value per sale, so it cannot give one number for a whole city."
+  },
+  {
+   "id": "pb-3-1-q5",
+   "display": "3.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Price Band column",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Add a calculated column to the Products table named Price Band: \"Premium\" when Products[UnitPrice] is 50 or more, otherwise \"Regular\". Use IF.",
+   "output": "One calculated column in Products: IF(test, value if true, value if false), with the two labels in double quotes.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "Long Notebook, UnitPrice 60",
+     "answer": "Premium",
+     "explain": "60 is 50 or more."
+    },
+    {
+     "input": "Gel Pen Set, UnitPrice 50",
+     "answer": "Premium",
+     "explain": "50 is \"50 or more\", so it is Premium too."
+    },
+    {
+     "input": "Neem Soap, UnitPrice 45",
+     "answer": "Regular",
+     "explain": "45 is less than 50."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the column Price Band",
+     "hint": "Start with: Price Band =",
+     "concepts": [
+      [
+       "price band"
+      ]
+     ]
+    },
+    {
+     "id": "if",
+     "text": "Uses IF",
+     "hint": "IF(test, value if true, value if false).",
+     "concepts": [
+      [
+       "if"
+      ]
+     ]
+    },
+    {
+     "id": "unitprice",
+     "text": "Tests the UnitPrice column of Products",
+     "hint": "The test reads Products[UnitPrice].",
+     "concepts": [
+      [
+       "products unitprice",
+       "products unit price"
+      ]
+     ]
+    },
+    {
+     "id": "fifty",
+     "text": "Tests 50 or more",
+     "hint": "The test is Products[UnitPrice] >= 50.",
+     "concepts": [
+      [
+       "unitprice 50",
+       "unit price 50"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Gives Premium or Regular",
+     "hint": "Premium when true, Regular when false, each in double quotes.",
+     "concepts": [
+      [
+       "premium regular"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which table has one row per product?",
+    "IF needs a test, a value for true and a value for false.",
+    ">= means \"50 or more\"."
+   ],
+   "tutorial": {
+    "steps": [
+     "In the Data view, pick Products and choose New column.",
+     "Price Band = IF(Products[UnitPrice] >= 50, \"Premium\", \"Regular\")"
+    ],
+    "why": "The column gives every product a label. A label column can then go in the rows of a table, so sales can be split by Price Band."
+   },
+   "reference": "Price Band = IF(Products[UnitPrice] >= 50, \"Premium\", \"Regular\")",
+   "refTokens": 19,
+   "starter": "Price Band = ",
+   "mistake": "Writing > 50 instead of >= 50. Then Gel Pen Set (exactly 50) becomes Regular."
+  },
+  {
+   "id": "pb-3-1-q6",
+   "display": "3.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Why the card is so big",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran dragged the Price Paid column (3.1.1) into a card to see the price of one packet. The card shows 34,110. In 2 or 3 sentences, say why the number is wrong and what to use instead.",
+   "output": "Two or three plain sentences: what the card does with a column, why that means nothing, and the measure to use.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "The card shows 34,110",
+     "answer": "The card adds up the Price Paid column, one value for every sale. A sum of prices means nothing. Use a measure: DIVIDE([Total Sales], [Total Quantity]) gives Rs 47.78.",
+     "explain": "Power BI sums a number column you drop into a visual."
+    },
+    {
+     "input": "A table by City: the Hyderabad row shows 16,310",
+     "answer": "Each row adds up the Price Paid of every Hyderabad sale. Use a measure, DIVIDE([Total Sales], [Total Quantity]): Rs 48.00.",
+     "explain": "More sales means a bigger sum, not a higher price."
+    },
+    {
+     "input": "Tirupati shows 2,945",
+     "answer": "Tirupati has fewer sales, so its sum is smaller. The measure gives Rs 43.36 per packet.",
+     "explain": "The sum compares how many sales, not prices."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "adds",
+     "text": "Says the card adds the column up",
+     "hint": "What does a card do with a number column? It adds it up (a sum).",
+     "concepts": [
+      [
+       "add",
+       "sum",
+       "summ",
+       "plus"
+      ]
+     ]
+    },
+    {
+     "id": "column",
+     "text": "Says Price Paid is a column",
+     "hint": "Name what Kiran dragged: a column.",
+     "concepts": [
+      [
+       "column"
+      ]
+     ]
+    },
+    {
+     "id": "row",
+     "text": "Says the column has a value for each sale",
+     "hint": "Why is the sum so big? There is one price for every sale.",
+     "concepts": [
+      [
+       "each row",
+       "every row",
+       "per row",
+       "each sale",
+       "every sale",
+       "all 720",
+       "each line",
+       "every line"
+      ]
+     ]
+    },
+    {
+     "id": "measure",
+     "text": "Says to use a measure",
+     "hint": "The fix is a measure, not a column.",
+     "concepts": [
+      [
+       "measure"
+      ]
+     ]
+    },
+    {
+     "id": "fix",
+     "text": "Divides Total Sales by Total Quantity",
+     "hint": "The price of one packet: [Total Sales] divided by [Total Quantity].",
+     "concepts": [
+      [
+       "total sales total quantity"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What does Power BI do when you drop a number column into a card?",
+    "How many Price Paid values are there?",
+    "One packet's price for a whole city is money divided by packets: which two measures?"
+   ],
+   "tutorial": {
+    "steps": [
+     "The card adds up the column: one Price Paid for each sale.",
+     "A sum of prices is not a price.",
+     "Use a measure: DIVIDE([Total Sales], [Total Quantity])."
+    ],
+    "why": "A visual needs one number. With a column it makes one for you, usually by adding it up. For a price, you must say how: rupees divided by packets, in a measure."
+   },
+   "reference": "The card adds up the Price Paid column: one price for every sale, so the sum means nothing. Use a measure: DIVIDE([Total Sales], [Total Quantity]).",
+   "refTokens": 35,
+   "mistake": "Changing the card to show the average of Price Paid. That gives every sale the same weight, so a 1-packet sale counts as much as a 6-packet sale."
+  },
+  {
+   "id": "pb-3-1-q7",
+   "display": "3.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Fix the measure error",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Ravi wrote the measure Avg Packet Price (the starter), but Power BI says: A single value for column Amount in table Sales cannot be determined. Fix it with DIVIDE and the Total Sales and Total Quantity measures.",
+   "output": "The same name, then DIVIDE([Total Sales], [Total Quantity]): measures, not bare columns.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "A card, all sales",
+     "answer": "Rs 47.78",
+     "explain": "Rs 90,255 for 1889 packets."
+    },
+    {
+     "input": "A table by City, the Guntur row",
+     "answer": "Rs 53.12",
+     "explain": "Guntur's rupees divided by Guntur's packets."
+    },
+    {
+     "input": "A table by Category, the Drinks row",
+     "answer": "Rs 24.42",
+     "explain": "Drinks are cheap, so the price per packet is low."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Keeps the name Avg Packet Price",
+     "hint": "Keep Ravi's name: Avg Packet Price =",
+     "concepts": [
+      [
+       "avg packet price",
+       "average packet price"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom).",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Puts Total Sales on top",
+     "hint": "The top is the money: [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Puts Total Quantity at the bottom",
+     "hint": "The bottom is the packets: [Total Quantity].",
+     "concepts": [
+      [
+       "total quantity",
+       "sum sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "both",
+     "text": "Divides one measure by the other",
+     "hint": "Both parts are measures: [Total Sales] and [Total Quantity].",
+     "concepts": [
+      [
+       "total sales total quantity",
+       "sum sales amount sum sales quantity"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A measure gives one number. Sales[Amount] alone is 720 numbers: which one?",
+    "Use the measures that already add the columns up.",
+    "DIVIDE([money], [packets])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Read the error: a measure cannot use a bare column, because a column has a value on every row.",
+     "Swap the columns for the measures [Total Sales] and [Total Quantity].",
+     "Avg Packet Price = DIVIDE([Total Sales], [Total Quantity])"
+    ],
+    "why": "In a measure, every column must first be turned into one number. The measures Total Sales and Total Quantity do that, so the measure works for any city or category."
+   },
+   "reference": "Avg Packet Price = DIVIDE([Total Sales], [Total Quantity])",
+   "refTokens": 14,
+   "starter": "Avg Packet Price = Sales[Amount] / Sales[Quantity]",
+   "mistake": "Making Ravi's formula a calculated column instead. That works, but it gives a price per row, not one number for the card."
+  },
+  {
+   "id": "pb-3-1-q8",
+   "display": "3.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Bill Size column",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants to split orders into big and small bills. Add a calculated column to Sales named Bill Size: \"Big\" when Sales[Amount] is 200 or more, otherwise \"Small\".",
+   "output": "One calculated column in Sales: IF(Sales[Amount] >= 200, \"Big\", \"Small\").",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "Sale 1: Murukku Pack, 5 packets, Amount 200",
+     "answer": "Big",
+     "explain": "200 is 200 or more."
+    },
+    {
+     "input": "Sale 3: Herbal Toothpaste, 2 packets, Amount 140",
+     "answer": "Small",
+     "explain": "140 is less than 200."
+    },
+    {
+     "input": "A table by Bill Size with the Orders measure, the Big row",
+     "answer": "155 orders",
+     "explain": "The new column splits the 720 orders: 155 Big and 565 Small."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the column Bill Size",
+     "hint": "Start with: Bill Size =",
+     "concepts": [
+      [
+       "bill size"
+      ]
+     ]
+    },
+    {
+     "id": "if",
+     "text": "Uses IF",
+     "hint": "IF(test, value if true, value if false).",
+     "concepts": [
+      [
+       "if"
+      ]
+     ]
+    },
+    {
+     "id": "amount",
+     "text": "Tests the Amount column of Sales",
+     "hint": "The test reads the row's Sales[Amount].",
+     "concepts": [
+      [
+       "sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "two-hundred",
+     "text": "Tests 200 or more",
+     "hint": "The test is Sales[Amount] >= 200.",
+     "concepts": [
+      [
+       "amount 200"
+      ]
+     ]
+    },
+    {
+     "id": "labels",
+     "text": "Gives Big or Small",
+     "hint": "Big when true, Small when false, in double quotes.",
+     "concepts": [
+      [
+       "big small"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Which table has one row per order?",
+    "The test is on the row's Amount.",
+    "IF(test, \"Big\", \"Small\")."
+   ],
+   "tutorial": {
+    "steps": [
+     "Pick Sales and choose New column: Bill Size =",
+     "IF(Sales[Amount] >= 200, \"Big\", \"Small\")",
+     "Put Bill Size in the rows of a table and Orders in the values."
+    ],
+    "why": "A label column can go in the rows of a visual. A measure cannot: it is a number, not a list of values to group by."
+   },
+   "reference": "Bill Size = IF(Sales[Amount] >= 200, \"Big\", \"Small\")",
+   "refTokens": 19,
+   "starter": "Bill Size = ",
+   "mistake": "Writing this as a measure. A measure cannot read one row's Amount, and it cannot be put in the rows of a table."
+  },
+  {
+   "id": "pb-3-1-q9",
+   "display": "3.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "A measure from measures",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Write three measures, one per line. Spend per Bill: Total Sales divided by Orders. Basket Size: Total Quantity divided by Orders. Price per Packet: Spend per Bill divided by Basket Size. Use DIVIDE each time.",
+   "output": "Three measures. The third uses the first two by name, in square brackets. Rupees to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "A card, all sales",
+     "answer": "Price per Packet Rs 47.78",
+     "explain": "Rs 125.35 per bill divided by a basket of 2.62 packets."
+    },
+    {
+     "input": "A table by Category, the Snacks row",
+     "answer": "Price per Packet Rs 28.22",
+     "explain": "All three measures are worked out again for Snacks."
+    },
+    {
+     "input": "A table by Month, the June row",
+     "answer": "Price per Packet Rs 49.72",
+     "explain": "The same as Total Sales divided by Total Quantity for June: the orders cancel out."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "aov",
+     "text": "Spend per Bill divides Total Sales by Orders",
+     "hint": "Spend per Bill = DIVIDE([Total Sales], [Orders])",
+     "concepts": [
+      [
+       "divide total sales orders"
+      ]
+     ]
+    },
+    {
+     "id": "ppo",
+     "text": "Basket Size divides Total Quantity by Orders",
+     "hint": "Basket Size = DIVIDE([Total Quantity], [Orders])",
+     "concepts": [
+      [
+       "divide total quantity orders"
+      ]
+     ]
+    },
+    {
+     "id": "name",
+     "text": "Names the third measure Price per Packet",
+     "hint": "The third line starts: Price per Packet =",
+     "concepts": [
+      [
+       "price per packet"
+      ]
+     ]
+    },
+    {
+     "id": "reuse",
+     "text": "Price per Packet divides Spend per Bill",
+     "hint": "The top of the third measure is [Spend per Bill].",
+     "concepts": [
+      [
+       "divide spend per bill"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Price per Packet divides by Basket Size",
+     "hint": "The bottom of the third measure is [Basket Size].",
+     "concepts": [
+      [
+       "spend per bill basket size"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write the first two measures and check them on a card.",
+    "A measure can use another measure by its name in square brackets.",
+    "Price per Packet = DIVIDE([first], [second])."
+   ],
+   "tutorial": {
+    "steps": [
+     "Spend per Bill = DIVIDE([Total Sales], [Orders])",
+     "Basket Size = DIVIDE([Total Quantity], [Orders])",
+     "Price per Packet = DIVIDE([Spend per Bill], [Basket Size])"
+    ],
+    "why": "Measures can be built from measures. Each one is worked out for the same filter, so the third gives the same number as Total Sales divided by Total Quantity (3.1.7)."
+   },
+   "reference": "Spend per Bill = DIVIDE([Total Sales], [Orders])\nBasket Size = DIVIDE([Total Quantity], [Orders])\nPrice per Packet = DIVIDE([Spend per Bill], [Basket Size])",
+   "refTokens": 42,
+   "starter": "Spend per Bill = \nBasket Size = \nPrice per Packet = ",
+   "mistake": "Writing Sales[Spend per Bill] with a table name. Measures are written in square brackets alone: [Spend per Bill]."
+  },
+  {
+   "id": "pb-3-1-q10",
+   "display": "3.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Plan the Guntur page",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The Guntur manager wants three things: a Price Band label on each product (Premium when UnitPrice is 50 or more, else Regular), a Bill Size label on each sale (Big when Amount is 200 or more, else Small), and Spend per Bill by city and month. For each: column or measure, which table, and the formula.",
+   "output": "Three short lines: name, column or measure (and its table), the formula.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "Price Band on each product",
+     "answer": "A column in Products: IF(Products[UnitPrice] >= 50, \"Premium\", \"Regular\").",
+     "explain": "One label per product row."
+    },
+    {
+     "input": "Bill Size on each sale",
+     "answer": "A column in Sales: IF(Sales[Amount] >= 200, \"Big\", \"Small\").",
+     "explain": "155 of the 720 orders are Big."
+    },
+    {
+     "input": "Spend per Bill by city and month",
+     "answer": "A measure: DIVIDE([Total Sales], [Orders]).",
+     "explain": "Guntur, all months: Rs 139.08."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "band-col",
+     "text": "Price Band is a column",
+     "hint": "Price Band has a value on every product row: a column.",
+     "concepts": [
+      [
+       "price band column"
+      ]
+     ]
+    },
+    {
+     "id": "band-formula",
+     "text": "Price Band tests Products[UnitPrice]",
+     "hint": "Its formula reads Products[UnitPrice].",
+     "concepts": [
+      [
+       "products unitprice",
+       "products unit price"
+      ]
+     ]
+    },
+    {
+     "id": "big-col",
+     "text": "Bill Size is a column",
+     "hint": "Bill Size has a value on every sale row: a column.",
+     "concepts": [
+      [
+       "bill size column"
+      ]
+     ]
+    },
+    {
+     "id": "aov-measure",
+     "text": "Spend per Bill is a measure",
+     "hint": "One number for each city and month: a measure.",
+     "concepts": [
+      [
+       "spend per bill measure"
+      ]
+     ]
+    },
+    {
+     "id": "aov-formula",
+     "text": "Spend per Bill divides Total Sales by Orders",
+     "hint": "DIVIDE([Total Sales], [Orders]).",
+     "concepts": [
+      [
+       "divide total sales orders"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A label on every row: column. One number for what is shown: measure.",
+    "A column lives in the table whose rows it labels.",
+    "Price Band and Bill Size use IF; Spend per Bill uses DIVIDE."
+   ],
+   "tutorial": {
+    "steps": [
+     "Price Band: a column in Products, IF on UnitPrice.",
+     "Bill Size: a column in Sales, IF on Amount.",
+     "Spend per Bill: a measure, DIVIDE([Total Sales], [Orders])."
+    ],
+    "why": "Labels to group by are columns in the table they describe. Numbers that must follow the city and month are measures."
+   },
+   "reference": "Price Band: a column in Products, IF(Products[UnitPrice] >= 50, \"Premium\", \"Regular\").\nBill Size: a column in Sales, IF(Sales[Amount] >= 200, \"Big\", \"Small\").\nSpend per Bill: a measure, DIVIDE([Total Sales], [Orders]).",
+   "refTokens": 65,
+   "mistake": "Putting Price Band in Sales. It describes a product, so it belongs in Products, once per product."
+  },
+  {
+   "id": "pb-3-1-q11",
+   "display": "Assignment 3.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "title": "Big bills by city",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "For the Guntur manager: (1) a calculated column Bill Size in Sales, \"Big\" when Amount is 200 or more, else \"Small\"; (2) a measure Spend per Bill, Total Sales divided by Orders; (3) one line: through which relationship the City of Stores reaches the Sales rows (2.2).",
+   "output": "A column, a measure and one sentence naming the relationship (its key column and its kind). Rupees to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures already in the file (you write them yourself in 3.2):\nTotal Sales: adds up Sales[Amount]\nTotal Quantity: adds up Sales[Quantity]\nOrders: counts the rows of Sales"
+   ],
+   "examples": [
+    {
+     "input": "A table by City with Spend per Bill, the Guntur row",
+     "answer": "Rs 139.08",
+     "explain": "Rs 10,570 from 76 orders."
+    },
+    {
+     "input": "A table by Bill Size with Spend per Bill, the Big row",
+     "answer": "Rs 301.90",
+     "explain": "The 155 bill sizes only."
+    },
+    {
+     "input": "A table by City and Bill Size, the Guntur Big row",
+     "answer": "Rs 323.68",
+     "explain": "Both filters: Guntur from Stores, Big from the new column."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "big-order",
+     "text": "Bill Size uses IF",
+     "hint": "Bill Size = IF( ... ).",
+     "concepts": [
+      [
+       "bill size if"
+      ]
+     ]
+    },
+    {
+     "id": "amount-200",
+     "text": "Tests Sales[Amount] for 200 or more",
+     "hint": "The test is Sales[Amount] >= 200.",
+     "concepts": [
+      [
+       "sales amount 200"
+      ]
+     ]
+    },
+    {
+     "id": "aov",
+     "text": "Spend per Bill divides Total Sales by Orders",
+     "hint": "Spend per Bill = DIVIDE([Total Sales], [Orders])",
+     "concepts": [
+      [
+       "divide total sales orders"
+      ]
+     ]
+    },
+    {
+     "id": "storeid",
+     "text": "Names StoreID",
+     "hint": "The key column shared by Stores and Sales.",
+     "concepts": [
+      [
+       "storeid",
+       "store id"
+      ]
+     ]
+    },
+    {
+     "id": "relationship",
+     "text": "Names the one-to-many relationship",
+     "hint": "Say its kind: one-to-many, from Stores to Sales.",
+     "concepts": [
+      [
+       "relationship",
+       "one to many",
+       "many to one"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The column reads one row; the measure gives one number for each row of the table.",
+    "Write the column with IF and the measure with DIVIDE.",
+    "Which column joins Stores and Sales?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Bill Size = IF(Sales[Amount] >= 200, \"Big\", \"Small\")",
+     "Spend per Bill = DIVIDE([Total Sales], [Orders])",
+     "The City filter reaches Sales through the one-to-many relationship on StoreID."
+    ],
+    "why": "The column gives a label to group by. The measure follows every filter: the city (through the relationship on StoreID) and the Bill Size label (on Sales itself)."
+   },
+   "reference": "Bill Size = IF(Sales[Amount] >= 200, \"Big\", \"Small\")\nSpend per Bill = DIVIDE([Total Sales], [Orders])\nThe City filter reaches Sales through the one-to-many relationship on StoreID.",
+   "refTokens": 48,
+   "starter": "Bill Size = \nSpend per Bill = ",
+   "mistake": "Writing Spend per Bill as a column in Sales. It would show each sale's own Amount, not one average for Guntur."
+  }
+ ]
+}

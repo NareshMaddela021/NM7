@@ -1,0 +1,448 @@
+{
+ "id": "pb-6-1",
+ "course": "pb",
+ "chapter": 6,
+ "n": 1,
+ "title": "A sales dashboard project",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds one sales dashboard from a manager's questions: the measures, the visuals, slicers, tooltips and drill-down, checked and ready to publish.",
+ "words": [
+  {
+   "te": "ముఖ్య సంఖ్య",
+   "en": "KPI",
+   "meaning": "Key performance indicator: one number a manager watches, such as Total Sales, shown on a card."
+  },
+  {
+   "te": "వ్యాపార ప్రశ్న",
+   "en": "business question",
+   "meaning": "What the manager wants to know, in plain words, such as which category sells most."
+  },
+  {
+   "te": "పేజీ అమరిక",
+   "en": "page layout",
+   "meaning": "Where each visual sits on the page: big numbers on top, details below."
+  },
+  {
+   "te": "సంఖ్యల తనిఖీ",
+   "en": "sanity check",
+   "meaning": "Comparing a few dashboard numbers with the data before anyone else sees them."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Start from the questions",
+   "views": {
+    "left": "Kiran's questions",
+    "right": "The page plan"
+   },
+   "text": "A dashboard starts with questions, not charts. Asha writes down what Kiran checks every Monday. Each question gets one visual, and the slicers let him pick a month, a city and a channel. Big numbers go at the top, the trend and the comparison in the middle, details at the bottom.",
+   "prompt": [
+    "1 How much did we sell?",
+    "2 What is one bill worth?",
+    "3 How do the months move?",
+    "4 Which category sells most?",
+    "5 How is each city doing?",
+    "Kiran picks: month, city, channel"
+   ],
+   "newLine": null,
+   "answer": [
+    "Top row: cards Total Sales, Orders, Average Bill",
+    "Middle: line chart by Month, bar chart by Category",
+    "Bottom: table by City",
+    "Left side: slicers Month, City, Channel"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Kiran's questions",
+       "lines": [
+        "1 How much did we sell?",
+        "2 What is one bill worth?",
+        "3 How do the months move?",
+        "4 Which category sells most?",
+        "5 How is each city doing?",
+        "Kiran picks: month, city, channel"
+       ]
+      },
+      {
+       "kind": "console",
+       "name": "The page plan",
+       "lines": [
+        "Top row: cards Total Sales, Orders, Average Bill",
+        "Middle: line chart by Month, bar chart by Category",
+        "Bottom: table by City",
+        "Left side: slicers Month, City, Channel"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "concept",
+   "title": "The card measures",
+   "views": {
+    "left": "Your measure",
+    "right": "Three cards"
+   },
+   "text": "The cards need three measures. Total Sales and Orders you already have. Average Bill reuses them: DIVIDE(Total Sales, Orders). A measure built from measures follows every slicer, because both parts do.",
+   "prompt": [
+    "Sales (made-up, 5 orders):",
+    "City | Month | Amount",
+    "Hyderabad | January | 100",
+    "Hyderabad | February | 400",
+    "Hyderabad | March | 500",
+    "Warangal | February | 300",
+    "Warangal | March | 200",
+    "",
+    "Total Sales = SUM(Sales[Amount])",
+    "Orders = COUNTROWS(Sales)",
+    "Average Bill = DIVIDE([Total Sales], [Orders])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Total Sales: 1,500",
+    "Orders: 5",
+    "Average Bill: 300",
+    "1,500 / 5 = 300"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Sales (made-up, 5 orders):",
+        "City | Month | Amount",
+        "Hyderabad | January | 100",
+        "Hyderabad | February | 400",
+        "Hyderabad | March | 500",
+        "Warangal | February | 300",
+        "Warangal | March | 200",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "Orders = COUNTROWS(Sales)",
+        "Average Bill = DIVIDE([Total Sales], [Orders])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "Three cards",
+       "lines": [
+        "Total Sales: 1,500",
+        "Orders: 5",
+        "Average Bill: 300",
+        "1,500 / 5 = 300"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "guess",
+   "title": "The Total row of an average",
+   "views": {
+    "left": "Your measure",
+    "right": "Table visual by City"
+   },
+   "text": "Now Average Bill goes in the table by City. Hyderabad is 1,000 from 3 orders, Warangal 500 from 2. Kiran looks at the Total row. Guess first, then see what Power BI shows.",
+   "prompt": [
+    "Sales (made-up, 5 orders):",
+    "City | Month | Amount",
+    "Hyderabad | January | 100",
+    "Hyderabad | February | 400",
+    "Hyderabad | March | 500",
+    "Warangal | February | 300",
+    "Warangal | March | 200",
+    "",
+    "Average Bill = DIVIDE([Total Sales], [Orders])"
+   ],
+   "newLine": 7,
+   "guess": {
+    "question": "What does the Total row show for Average Bill?",
+    "options": [
+     "583.33",
+     "291.67",
+     "300",
+     "(Blank)"
+    ],
+    "answer": 2,
+    "explain": "The Total row has no city filter, so the measure runs again on all orders: 1,500 / 5 = 300. It does not add or average the rows."
+   },
+   "answer": [
+    "City | Total Sales | Orders | Average Bill",
+    "Hyderabad | 1,000 | 3 | 333.33",
+    "Warangal | 500 | 2 | 250",
+    "Total | 1,500 | 5 | 300"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Sales (made-up, 5 orders):",
+        "City | Month | Amount",
+        "Hyderabad | January | 100",
+        "Hyderabad | February | 400",
+        "Hyderabad | March | 500",
+        "Warangal | February | 300",
+        "Warangal | March | 200",
+        "",
+        "Average Bill = DIVIDE([Total Sales], [Orders])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Sales (made-up, 5 orders):",
+        "City | Month | Amount",
+        "Hyderabad | January | 100",
+        "Hyderabad | February | 400",
+        "Hyderabad | March | 500",
+        "Warangal | February | 300",
+        "Warangal | March | 200",
+        "",
+        "Average Bill = DIVIDE([Total Sales], [Orders])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "Table visual by City",
+       "lines": [
+        "City | Total Sales | Orders | Average Bill",
+        "Hyderabad | 1,000 | 3 | 333.33",
+        "Warangal | 500 | 2 | 250",
+        "Total | 1,500 | 5 | 300"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "result",
+   "title": "The line chart and the year so far",
+   "views": {
+    "left": "Your measure",
+    "right": "Line chart by Month"
+   },
+   "text": "The line chart shows Total Sales by Month. Kiran also wants the running total of the year. Sales YTD (from 3.4) adds every month from January up to the point: TOTALYTD changes only the dates, so the City slicer still works.",
+   "prompt": [
+    "Sales (made-up, 5 orders):",
+    "City | Month | Amount",
+    "Hyderabad | January | 100",
+    "Hyderabad | February | 400",
+    "Hyderabad | March | 500",
+    "Warangal | February | 300",
+    "Warangal | March | 200",
+    "",
+    "Total Sales = SUM(Sales[Amount])",
+    "Sales YTD = TOTALYTD([Total Sales], Dates[Date])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Month | Total Sales | Sales YTD",
+    "January | 100 | 100",
+    "February | 700 | 800",
+    "March | 700 | 1,500"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your measure",
+       "lines": [
+        "Sales (made-up, 5 orders):",
+        "City | Month | Amount",
+        "Hyderabad | January | 100",
+        "Hyderabad | February | 400",
+        "Hyderabad | March | 500",
+        "Warangal | February | 300",
+        "Warangal | March | 200",
+        "",
+        "Total Sales = SUM(Sales[Amount])",
+        "Sales YTD = TOTALYTD([Total Sales], Dates[Date])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "Line chart by Month",
+       "lines": [
+        "Month | Total Sales | Sales YTD",
+        "January | 100 | 100",
+        "February | 700 | 800",
+        "March | 700 | 1,500"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "draft",
+   "label": "mistake",
+   "title": "Months in A to Z order",
+   "views": {
+    "left": "What Asha did",
+    "right": "Line chart by Month"
+   },
+   "text": "Asha puts Dates[Month] on the line chart, and the months come out as February, January, March: text sorts from A to Z. The line jumps about. The fix is in the model, not the chart: select the Month column, then Column tools, Sort by column, MonthNo. Now every visual shows the months in calendar order.",
+   "prompt": [
+    "Axis: Dates[Month] (text)",
+    "Sorted A to Z: February, January, March",
+    "",
+    "Fix: Month column, Sort by column = MonthNo",
+    "MonthNo: January 1, February 2, March 3"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Before: February 700, January 100, March 700",
+    "After: January 100, February 700, March 700"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "What Asha did",
+       "lines": [
+        "Axis: Dates[Month] (text)",
+        "Sorted A to Z: February, January, March",
+        "",
+        "Fix: Month column, Sort by column = MonthNo",
+        "MonthNo: January 1, February 2, March 3"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "Line chart by Month",
+       "lines": [
+        "Before: February 700, January 100, March 700",
+        "After: January 100, February 700, March 700"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A dashboard project, start to finish",
+   "views": {
+    "left": "The steps",
+    "right": "Check before you share"
+   },
+   "text": "This is a dashboard project: the same steps every time. Questions first, then the data cleaned in Power Query, a star schema model, the measures, the visuals and slicers. Before you publish, check a few numbers against the data, so the first number Kiran sees is right.",
+   "prompt": [
+    "1 Questions: what the manager checks",
+    "2 Data: load and clean in Power Query",
+    "3 Model: star schema, one-to-many relationships",
+    "4 Measures: Total Sales, Orders, Average Bill, Sales YTD",
+    "5 Visuals: cards, line, bar, table; slicers",
+    "6 Check, publish, share"
+   ],
+   "newLine": 0,
+   "answer": [
+    "Card Total Sales = the sum of Amount in Sales.csv",
+    "Orders = the rows of Sales.csv",
+    "The table's Total row = the card",
+    "Every slicer changes every visual"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "The steps",
+       "lines": [
+        "1 Questions: what the manager checks",
+        "2 Data: load and clean in Power Query",
+        "3 Model: star schema, one-to-many relationships",
+        "4 Measures: Total Sales, Orders, Average Bill, Sales YTD",
+        "5 Visuals: cards, line, bar, table; slicers",
+        "6 Check, publish, share"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "Check before you share",
+       "lines": [
+        "Card Total Sales = the sum of Amount in Sales.csv",
+        "Orders = the rows of Sales.csv",
+        "The table's Total row = the card",
+        "Every slicer changes every visual"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Start from the manager's questions: each question gets one visual.",
+  "Build measures from measures: Average Bill = DIVIDE([Total Sales], [Orders]) follows every slicer.",
+  "A Total row runs the measure again with no row filter; averages and shares do not add up.",
+  "Slicers on dimension columns (Dates[Month], Stores[City]) filter every visual on the page.",
+  "Check a few numbers against the data, then publish to a workspace and share."
+ ],
+ "recap": [
+  "Questions, data, model, measures, visuals, check, publish.",
+  "One question, one visual; cards on top, details below.",
+  "Sort Month by MonthNo, and check the Total row before you share."
+ ]
+}

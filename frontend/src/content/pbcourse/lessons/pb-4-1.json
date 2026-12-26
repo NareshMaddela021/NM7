@@ -1,0 +1,1196 @@
+{
+ "lesson": "pb-4-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A shop notice board with three things pinned up: one big number on a card, a row of bars for the shops, and a line climbing across six months."
+  },
+  "example": "Asha's manager has two minutes. One big number tells him the half-year total, bars compare the shops, and a line shows if sales are rising. Power BI has a visual for each.",
+  "name": "Cards, bars and lines",
+  "definition": "Visuals show measures: a card shows one number, a bar or column chart compares categories, and a line chart shows a change over time.",
+  "usedIn": "The top of almost every dashboard: cards for the key numbers, then a bar chart and a line chart under them."
+ },
+ "questions": [
+  {
+   "id": "pb-4-1-q1",
+   "display": "4.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A card for weekday sales",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants a card that shows sales on weekdays only (Monday to Friday). Write a measure named Weekday Sales: Total Sales with the filter Dates[DayType] = \"Weekday\".",
+   "output": "One measure: CALCULATE with Total Sales and one filter on the DayType column of Dates.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card",
+     "answer": "Rs 67,215",
+     "explain": "A card has no row or column of its own, so it adds every weekday sale."
+    },
+    {
+     "input": "A column chart by City, the Vijayawada column",
+     "answer": "Rs 11,605",
+     "explain": "Each column keeps its own city: Vijayawada's weekday sales."
+    },
+    {
+     "input": "A line chart by Month, the April point",
+     "answer": "Rs 10,310",
+     "explain": "Each point keeps its own month: April's weekday sales."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Weekday Sales",
+     "hint": "Start with the name and an equals sign: Weekday Sales =",
+     "concepts": [
+      [
+       "weekday sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "daytype-column",
+     "text": "Filters the DayType column of Dates",
+     "hint": "DayType lives in the Dates table: Dates[DayType].",
+     "concepts": [
+      [
+       "dates daytype"
+      ]
+     ]
+    },
+    {
+     "id": "weekday",
+     "text": "Keeps only weekdays",
+     "hint": "The value is \"Weekday\", in double quotes.",
+     "concepts": [
+      [
+       "daytype weekday"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A card shows one measure. What changes from Total Sales?",
+    "Only which days are added: CALCULATE adds a filter.",
+    "Which table has the DayType column?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Weekday Sales =",
+     "What to add up: CALCULATE([Total Sales], ...)",
+     "Filter: Dates[DayType] = \"Weekday\", then close the bracket."
+    ],
+    "why": "The same measure works in every visual. On a card it adds all weekday sales; in a column chart by City or a line chart by Month, each column or point adds its own part."
+   },
+   "reference": "Weekday Sales = CALCULATE([Total Sales], Dates[DayType] = \"Weekday\")",
+   "refTokens": 20,
+   "starter": "Weekday Sales = ",
+   "mistake": "Filtering Dates[Weekday] = \"Weekday\". Weekday holds day names (Monday, Tuesday...), so the card is blank."
+  },
+  {
+   "id": "pb-4-1-q2",
+   "display": "4.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bill size over the months",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants to see if the average bill grows month by month. Write a measure named Bill Size: the AVERAGE of Sales[Amount]. Then one line: which visual shows it month by month, and what goes on its X-axis.",
+   "output": "One measure, then one line naming the visual (a line chart) and its X-axis (Dates[Month]). Rupees to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A line chart by Month, the February point",
+     "answer": "Rs 144.66",
+     "explain": "The highest point: February's bills were the biggest."
+    },
+    {
+     "input": "A line chart by Month, the April point",
+     "answer": "Rs 109.88",
+     "explain": "The lowest point: April had more bills, but smaller ones."
+    },
+    {
+     "input": "A card",
+     "answer": "Rs 125.35",
+     "explain": "All 720 bills: Rs 90,255 / 720."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Bill Size",
+     "hint": "Start with: Bill Size =",
+     "concepts": [
+      [
+       "bill size"
+      ]
+     ]
+    },
+    {
+     "id": "average",
+     "text": "Uses AVERAGE (or Total Sales divided by Orders)",
+     "hint": "An average bill: AVERAGE( ... ).",
+     "concepts": [
+      [
+       "average",
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "amount",
+     "text": "Averages the Amount column of Sales",
+     "hint": "The bill is Sales[Amount]: AVERAGE(Sales[Amount]).",
+     "concepts": [
+      [
+       "average sales amount",
+       "divide total sales orders",
+       "divide sum sales amount countrows sales"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "Picks a line chart",
+     "hint": "Month by month is a change over time: which visual shows that?",
+     "concepts": [
+      [
+       "line chart"
+      ]
+     ]
+    },
+    {
+     "id": "axis",
+     "text": "Puts Month on the X-axis",
+     "hint": "The months go along the bottom: X-axis = Dates[Month].",
+     "concepts": [
+      [
+       "x axis month",
+       "month x axis",
+       "axis dates month",
+       "month on the x axis"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "An average is one function from 3.2.",
+    "Month by month means a change over time.",
+    "What goes along the bottom of that chart?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Bill Size = AVERAGE(Sales[Amount])",
+     "Visual: a line chart.",
+     "X-axis: Dates[Month]; Y-axis: Bill Size."
+    ],
+    "why": "A line joins the months in order, so the eye sees the trend at once: up in February, down in April. A bar chart would show the same numbers but hide the trend."
+   },
+   "reference": "Bill Size = AVERAGE(Sales[Amount])\nVisual: a line chart with Dates[Month] on the X-axis.",
+   "refTokens": 25,
+   "starter": "Bill Size = \nVisual: ",
+   "mistake": "Using a card. A card shows one number, so the six months cannot be compared."
+  },
+  {
+   "id": "pb-4-1-q3",
+   "display": "4.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Pick the visual",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The manager asks three questions. (a) What were total sales from January to June? (b) Which city sells the most? (c) Did sales go up or down month by month? For each, name the visual and what goes on it.",
+   "output": "Three short lines: the visual for each question, the measure, and the field on the axis.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "(a) Total sales, January to June",
+     "answer": "A card with Total Sales: Rs 90,255.",
+     "explain": "One number needs no axis."
+    },
+    {
+     "input": "(b) Which city sells the most",
+     "answer": "A bar chart with City on the Y-axis: Hyderabad has the longest bar, Rs 44,115.",
+     "explain": "Bars compare categories side by side."
+    },
+    {
+     "input": "(c) Up or down month by month",
+     "answer": "A line chart with Month on the X-axis: Rs 13,605 in January, a peak of Rs 17,215 in February, Rs 15,860 in June.",
+     "explain": "A line shows the change over time."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "card",
+     "text": "Uses a card for the one total",
+     "hint": "One number, no comparison: which visual is that?",
+     "concepts": [
+      [
+       "card"
+      ]
+     ]
+    },
+    {
+     "id": "bar",
+     "text": "Uses a bar or column chart to compare cities",
+     "hint": "Comparing cities side by side needs bars.",
+     "concepts": [
+      [
+       "bar chart",
+       "column chart",
+       "bar"
+      ]
+     ]
+    },
+    {
+     "id": "city",
+     "text": "Puts City on the bar chart",
+     "hint": "Say what each bar is: one per City.",
+     "concepts": [
+      [
+       "city"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "Uses a line chart for month by month",
+     "hint": "A change over time: which visual joins the points?",
+     "concepts": [
+      [
+       "line chart",
+       "line"
+      ]
+     ]
+    },
+    {
+     "id": "month",
+     "text": "Puts Month on the line chart's X-axis",
+     "hint": "Say what goes along the bottom of the line chart.",
+     "concepts": [
+      [
+       "month",
+       "date"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "How many numbers does question (a) need?",
+    "Question (b) compares categories; question (c) follows time.",
+    "For each chart, say what goes on its axis."
+   ],
+   "tutorial": {
+    "steps": [
+     "(a) One number: a card with Total Sales.",
+     "(b) Compare cities: a bar chart, City on the Y-axis.",
+     "(c) Change over time: a line chart, Month on the X-axis."
+    ],
+    "why": "Each visual answers one kind of question: a card one number, bars a comparison, a line a trend. Naming the field on the axis shows you know what each bar or point is."
+   },
+   "reference": "(a) A card with Total Sales. (b) A bar chart with City on the Y-axis and Total Sales on the X-axis. (c) A line chart with Month on the X-axis and Total Sales on the Y-axis.",
+   "refTokens": 48,
+   "mistake": "Using a table for all three. A table holds the numbers, but the manager has to read and compare them himself."
+  },
+  {
+   "id": "pb-4-1-q4",
+   "display": "4.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Online bills by category",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A column chart has Products[Category] on the X-axis. The manager wants each column to count the online orders. Write a measure named Online Bills: the Orders measure for the Online channel only.",
+   "output": "One measure: CALCULATE with Orders and the filter Sales[Channel] = \"Online\".",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A column chart by Category, the Drinks column",
+     "answer": "66 bills",
+     "explain": "Online orders of drinks only."
+    },
+    {
+     "input": "A card",
+     "answer": "229 bills",
+     "explain": "All online orders, January to June."
+    },
+    {
+     "input": "A line chart by Month, the March point",
+     "answer": "35 bills",
+     "explain": "Online orders in March."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Online Bills",
+     "hint": "Start with: Online Bills =",
+     "concepts": [
+      [
+       "online bills"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "text": "Counts with the Orders measure",
+     "hint": "A count of rows: the first part of CALCULATE is [Orders].",
+     "concepts": [
+      [
+       "orders",
+       "countrows"
+      ]
+     ]
+    },
+    {
+     "id": "channel-column",
+     "text": "Filters the Channel column of Sales",
+     "hint": "Channel is a column of the Sales table itself: Sales[Channel].",
+     "concepts": [
+      [
+       "sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Keeps only Online",
+     "hint": "The value is \"Online\", in double quotes.",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Bills are counted, not added in rupees.",
+    "Which measure counts Sales rows?",
+    "CALCULATE([measure], column = \"value\")."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Online Bills =",
+     "What to count: [Orders].",
+     "Filter: Sales[Channel] = \"Online\"."
+    ],
+    "why": "The column chart brings the Category filter; the measure adds Channel = Online. Both filters work together, so each column counts its own category's online bills."
+   },
+   "reference": "Online Bills = CALCULATE([Orders], Sales[Channel] = \"Online\")",
+   "refTokens": 16,
+   "starter": "Online Bills = ",
+   "mistake": "Using [Total Sales]. Then each column shows rupees, not the number of bills."
+  },
+  {
+   "id": "pb-4-1-q5",
+   "display": "4.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "A running total line",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The owner wants a line that climbs as the year goes on. Write a measure named Sales YTD: Total Sales from 1 January up to each point, with TOTALYTD (3.4). Then one line: which visual, and what goes on its X-axis.",
+   "output": "One measure with TOTALYTD, Total Sales and Dates[Date], then one line naming the visual and its X-axis.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A line chart by Month, the March point",
+     "answer": "Rs 45,535",
+     "explain": "January + February + March."
+    },
+    {
+     "input": "A line chart by Month, the June point",
+     "answer": "Rs 90,255",
+     "explain": "All six months: the line ends at the half-year total."
+    },
+    {
+     "input": "A card",
+     "answer": "Rs 90,255",
+     "explain": "A card has no month, so the year to date runs to the last date, 30 June."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Sales YTD",
+     "hint": "Start with: Sales YTD =",
+     "concepts": [
+      [
+       "sales ytd"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Uses TOTALYTD",
+     "hint": "Year to date: TOTALYTD( ... ).",
+     "concepts": [
+      [
+       "totalytd",
+       "datesytd"
+      ]
+     ]
+    },
+    {
+     "id": "base",
+     "text": "Adds up Total Sales from 1 January",
+     "hint": "TOTALYTD takes the measure first: TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd total sales",
+       "totalytd sum sales amount",
+       "total sales datesytd",
+       "sum sales amount datesytd"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "Picks a line chart",
+     "hint": "A total that climbs over time: which visual?",
+     "concepts": [
+      [
+       "line chart"
+      ]
+     ]
+    },
+    {
+     "id": "axis",
+     "text": "Puts Month on the X-axis",
+     "hint": "The months go along the bottom: X-axis = Dates[Month].",
+     "concepts": [
+      [
+       "x axis month",
+       "month x axis",
+       "axis dates month",
+       "month on the x axis"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Year to date is time intelligence from 3.4.",
+    "TOTALYTD needs the measure and the date column of Dates.",
+    "Which visual shows a total climbing month by month?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Sales YTD = TOTALYTD([Total Sales], Dates[Date])",
+     "Visual: a line chart.",
+     "X-axis: Dates[Month]; Y-axis: Sales YTD."
+    ],
+    "why": "Each point of the line has its own month. TOTALYTD keeps the dates from 1 January to the end of that month, so the line never goes down."
+   },
+   "reference": "Sales YTD = TOTALYTD([Total Sales], Dates[Date])\nVisual: a line chart with Dates[Month] on the X-axis.",
+   "refTokens": 30,
+   "starter": "Sales YTD = \nVisual: ",
+   "mistake": "Expecting the June point to show June's sales. A year-to-date point is everything from 1 January."
+  },
+  {
+   "id": "pb-4-1-q6",
+   "display": "4.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Months in the wrong order",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran's line chart has Dates[Month] on the X-axis, and the months read April, February, January, June, March, May. The line jumps up and down. In 2 or 3 sentences, explain why, and how to fix it.",
+   "output": "Two or three plain sentences: why Power BI chose this order, the setting that fixes it, and where it is.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "X-axis now: April, February, January, June, March, May",
+     "answer": "Month is text, so Power BI sorts it A to Z. Sort the Month column by MonthNo.",
+     "explain": "A to Z is not time order."
+    },
+    {
+     "input": "After the fix",
+     "answer": "January Rs 13,605, February Rs 17,215, March Rs 14,715, April Rs 13,735, May Rs 15,125, June Rs 15,860.",
+     "explain": "The line now runs in time order."
+    },
+    {
+     "input": "A column chart by Month on another page",
+     "answer": "It is fixed too: Sort by column is set once on the Month column, not on each chart.",
+     "explain": "Every visual that uses Dates[Month] follows the new order."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "text",
+     "text": "Says Month is text sorted A to Z",
+     "hint": "Why this order? Month holds words, and words are sorted...",
+     "concepts": [
+      [
+       "text",
+       "alphabet",
+       "a to z",
+       "abc"
+      ]
+     ]
+    },
+    {
+     "id": "sort-by",
+     "text": "Uses Sort by column",
+     "hint": "The setting that orders one column by another is called Sort by column.",
+     "concepts": [
+      [
+       "sort by column",
+       "sort column"
+      ]
+     ]
+    },
+    {
+     "id": "monthno",
+     "text": "Sorts by MonthNo",
+     "hint": "Which column of Dates holds 1 to 6 in time order?",
+     "concepts": [
+      [
+       "monthno",
+       "month no",
+       "month number"
+      ]
+     ]
+    },
+    {
+     "id": "month-column",
+     "text": "Sets it on the Month column of Dates",
+     "hint": "Say which column you select: the Month column of Dates.",
+     "concepts": [
+      [
+       "month column",
+       "dates month"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Says where: Table view, Column tools",
+     "hint": "Select the column in Table view; the button is on Column tools.",
+     "concepts": [
+      [
+       "column tool",
+       "table view",
+       "data view"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What kind of value is January: a number or text?",
+    "How does Power BI order text?",
+    "Which other column of Dates is in time order?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Month is text, so it is sorted A to Z.",
+     "In Table view, select the Month column of Dates.",
+     "Column tools, Sort by column, MonthNo."
+    ],
+    "why": "Power BI orders text by its letters. Sort by column tells it to order Month by a number column. It is set once, on the column, so every visual is fixed."
+   },
+   "reference": "Month is a text column, so Power BI sorts it A to Z. In Table view, select the Month column of Dates, then Column tools, Sort by column, MonthNo. The line then runs January to June.",
+   "refTokens": 45,
+   "mistake": "Typing the months in a new order in each chart. The fix belongs on the Month column, once."
+  },
+  {
+   "id": "pb-4-1-q7",
+   "display": "4.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Food sales line",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A line chart by Month should show snacks and drinks together, as food. Write a measure named Food Sales: Total Sales for the Snacks and Drinks categories, in one filter with IN.",
+   "output": "One measure: CALCULATE with Total Sales and Products[Category] IN a list of two values.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A line chart by Month, the January point",
+     "answer": "Rs 4,255",
+     "explain": "Snacks and drinks sold in January."
+    },
+    {
+     "input": "A line chart by Month, the June point",
+     "answer": "Rs 4,020",
+     "explain": "Snacks and drinks sold in June."
+    },
+    {
+     "input": "A card",
+     "answer": "Rs 25,330",
+     "explain": "Rs 12,755 of snacks plus Rs 12,575 of drinks."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Food Sales",
+     "hint": "Start with: Food Sales =",
+     "concepts": [
+      [
+       "food sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "category-column",
+     "text": "Filters the Category column of Products",
+     "hint": "Category lives in the Products table: Products[Category].",
+     "concepts": [
+      [
+       "products category"
+      ]
+     ]
+    },
+    {
+     "id": "in",
+     "text": "Keeps Snacks or Drinks in one filter",
+     "hint": "One filter with a list: Products[Category] IN {\"Snacks\", \"Drinks\"}.",
+     "concepts": [
+      [
+       "category in snacks drinks",
+       "or category snacks drinks"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Two values of the same column: what did 3.3 say about two filters on one column?",
+    "IN keeps a row when its value is in the list.",
+    "The list goes in curly brackets."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Food Sales =",
+     "CALCULATE([Total Sales], ...)",
+     "Filter: Products[Category] IN {\"Snacks\", \"Drinks\"}."
+    ],
+    "why": "Each point brings its own month; the measure adds the category list. Two separate filters on Category would both have to be true, and the line would be blank."
+   },
+   "reference": "Food Sales = CALCULATE([Total Sales], Products[Category] IN {\"Snacks\", \"Drinks\"})",
+   "refTokens": 22,
+   "starter": "Food Sales = ",
+   "mistake": "Writing Category = \"Snacks\", Category = \"Drinks\" as two filters. No product is both, so the line is blank."
+  },
+  {
+   "id": "pb-4-1-q8",
+   "display": "4.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Sum of UnitPrice",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Priya drags Products[UnitPrice] onto a column chart with Category on the X-axis. The chart says Sum of UnitPrice, and the Snacks column shows 85. The manager thinks snacks sold only Rs 85. In 2 or 3 sentences, explain what 85 is and which measure the chart should use.",
+   "output": "Two or three plain sentences: what Power BI added, what it ignores, and the measure to use.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Snacks column shows 85",
+     "answer": "85 is 20 + 40 + 25, the three snack prices. Total Sales shows Rs 12,755.",
+     "explain": "Prices are added once per product, whatever was sold."
+    },
+    {
+     "input": "The Stationery column shows 230",
+     "answer": "60 + 50 + 120, the three stationery prices. Total Sales shows Rs 33,290.",
+     "explain": "The biggest column only because stationery is dear."
+    },
+    {
+     "input": "A card with Sum of UnitPrice shows 595",
+     "answer": "All 12 prices added. Total Sales shows Rs 90,255.",
+     "explain": "A sum of prices means nothing to the shop."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "prices",
+     "text": "Says it adds up the prices",
+     "hint": "What did Power BI add? The UnitPrice values.",
+     "concepts": [
+      [
+       "unitprice",
+       "unit price",
+       "price"
+      ],
+      [
+       "add",
+       "sum",
+       "total of"
+      ]
+     ]
+    },
+    {
+     "id": "per-product",
+     "text": "Says each product counts once",
+     "hint": "How many times is each price added? Once per product.",
+     "concepts": [
+      [
+       "each product",
+       "per product",
+       "every product",
+       "product list",
+       "price list",
+       "three products"
+      ]
+     ]
+    },
+    {
+     "id": "sold",
+     "text": "Says it ignores how many were sold",
+     "hint": "Sales depend on how many packets were sold: the Quantity.",
+     "concepts": [
+      [
+       "quantity",
+       "how many",
+       "sold"
+      ]
+     ]
+    },
+    {
+     "id": "fix",
+     "text": "Names Total Sales as the fix",
+     "hint": "Which measure adds the rupees of every sale?",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "measure",
+     "text": "Says to use a measure",
+     "hint": "Use a measure you wrote, not a column dragged in.",
+     "concepts": [
+      [
+       "measure"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What does Sum of UnitPrice add up?",
+    "Does it know how many packets were sold?",
+    "Which measure adds Sales[Amount]?"
+   ],
+   "tutorial": {
+    "steps": [
+     "85 = 20 + 40 + 25: the snack prices added, once per product.",
+     "It ignores the Quantity sold, so it is not sales.",
+     "Use the measure Total Sales."
+    ],
+    "why": "A column dragged into Values is summed as it is. Prices belong to products, not to sales, so their sum means nothing. A measure on Sales[Amount] adds what was really sold."
+   },
+   "reference": "85 is the three Snacks prices added up: 20 + 40 + 25, once per product. It ignores how many were sold, so it is not sales. Use the measure Total Sales, SUM(Sales[Amount]).",
+   "refTokens": 48,
+   "mistake": "Changing Sum to Average. The average price is still not sales."
+  },
+  {
+   "id": "pb-4-1-q9",
+   "display": "4.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Stationery share line",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The owner wants to see if stationery is a bigger part of sales near the school season. Write a measure named Stationery Share %: Stationery's Total Sales divided by the Total Sales of all categories (DIVIDE, CALCULATE). Then one line: which visual shows it month by month.",
+   "output": "One measure: DIVIDE(the stationery sales, Total Sales), as a percentage to 1 decimal place; then one line naming a line chart by Month.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A line chart by Month, the January point",
+     "answer": "28.8%",
+     "explain": "Rs 3,920 out of Rs 13,605."
+    },
+    {
+     "input": "A line chart by Month, the June point",
+     "answer": "41.3%",
+     "explain": "Rs 6,550 out of Rs 15,860."
+    },
+    {
+     "input": "A card",
+     "answer": "36.9%",
+     "explain": "Rs 33,290 out of Rs 90,255."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Stationery Share %",
+     "hint": "Start with: Stationery Share % =",
+     "concepts": [
+      [
+       "stationery share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides a CALCULATE of Total Sales",
+     "hint": "DIVIDE(CALCULATE([Total Sales], ...), [Total Sales]).",
+     "concepts": [
+      [
+       "divide calculate total sales",
+       "divide calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "category-column",
+     "text": "Filters Products[Category] in the top part",
+     "hint": "The top keeps one category: Products[Category] = ...",
+     "concepts": [
+      [
+       "products category"
+      ]
+     ]
+    },
+    {
+     "id": "stationery",
+     "text": "Keeps only Stationery in the top part",
+     "hint": "The value is \"Stationery\", in double quotes.",
+     "concepts": [
+      [
+       "category stationery"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "Picks a line chart by Month",
+     "hint": "Month by month is a change over time.",
+     "concepts": [
+      [
+       "line chart"
+      ],
+      [
+       "month"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A share is a part divided by the whole.",
+    "The part: Total Sales with one category. The whole: Total Sales of the point's month.",
+    "Which visual shows a share changing month by month?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: CALCULATE([Total Sales], Products[Category] = \"Stationery\").",
+     "Bottom: [Total Sales] (the point's month, all categories).",
+     "DIVIDE(top, bottom); a line chart with Dates[Month] on the X-axis."
+    ],
+    "why": "Each point brings its month. The top adds the category filter, the bottom has none, so each month is divided by its own total. On a line, the share's rise and fall is easy to see."
+   },
+   "reference": "Stationery Share % = DIVIDE(CALCULATE([Total Sales], Products[Category] = \"Stationery\"), [Total Sales])\nVisual: a line chart with Dates[Month] on the X-axis.",
+   "refTokens": 43,
+   "starter": "Stationery Share % = \nVisual: ",
+   "mistake": "Dividing by the half-year total. Then each month's point is a small slice of six months, not a share of its own month."
+  },
+  {
+   "id": "pb-4-1-q10",
+   "display": "4.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Fix Asha's page",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Asha's report page has three problems. (1) A line chart with City on the X-axis. (2) A card that says Count of Amount and shows 720. (3) A column chart by Month in the order April, February, January, June, March, May. For each, say what is wrong and how to fix it.",
+   "output": "Three short lines, one per problem: what is wrong, and the fix.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "(1) The line chart by City",
+     "answer": "A bar chart by City: Hyderabad Rs 44,115 down to Tirupati Rs 7,285.",
+     "explain": "Cities have no order in time, so a line between them means nothing."
+    },
+    {
+     "input": "(2) The card shows 720",
+     "answer": "720 is the number of sales rows. Total Sales shows Rs 90,255.",
+     "explain": "Count of Amount counts rows; it does not add rupees."
+    },
+    {
+     "input": "(3) The column chart by Month",
+     "answer": "After Sort by column, MonthNo: January Rs 13,605 first, June Rs 15,860 last.",
+     "explain": "Month is text, sorted A to Z until it is sorted by MonthNo."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "bar",
+     "text": "Uses a bar or column chart for cities",
+     "hint": "Comparing cities needs bars, not a line.",
+     "concepts": [
+      [
+       "bar chart",
+       "column chart",
+       "bar"
+      ],
+      [
+       "city"
+      ]
+     ]
+    },
+    {
+     "id": "line-time",
+     "text": "Says a line is for time",
+     "hint": "When does a line make sense? When the axis is in time order.",
+     "concepts": [
+      [
+       "line"
+      ],
+      [
+       "time",
+       "month",
+       "date",
+       "trend"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Says Count of Amount counts rows",
+     "hint": "What does Count of Amount do with the 720 sales?",
+     "concepts": [
+      [
+       "count"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Uses the Total Sales measure on the card",
+     "hint": "Which measure adds the rupees?",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "sort",
+     "text": "Sorts Month by MonthNo",
+     "hint": "Sort by column on the Month column, by MonthNo.",
+     "concepts": [
+      [
+       "sort by column",
+       "monthno",
+       "month number"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A line joins points in order. Is there an order between cities?",
+    "Count of a column counts its rows.",
+    "Months as text are sorted A to Z: which setting fixes that?"
+   ],
+   "tutorial": {
+    "steps": [
+     "(1) City has no time order: use a bar chart by City; a line is for months.",
+     "(2) Count of Amount counts the 720 rows: use the Total Sales measure.",
+     "(3) Month is text sorted A to Z: Sort by column, MonthNo."
+    ],
+    "why": "Each fix matches a rule of the lesson: the right visual for the question, a measure instead of a dragged column, and months in time order."
+   },
+   "reference": "1. City has no order in time, so use a bar chart by City; a line is for months. 2. Count of Amount counts the sales rows (720), not rupees: use the Total Sales measure. 3. Month is text sorted A to Z: Sort by column, MonthNo.",
+   "refTokens": 64,
+   "mistake": "Fixing only the look (colours, titles). The numbers and the order are what mislead the manager."
+  },
+  {
+   "id": "pb-4-1-q11",
+   "display": "Assignment 4.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The Vijayawada page",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Build the Vijayawada manager's page. Branch Sales: Total Sales with Stores[City] = \"Vijayawada\" (3.3). Branch YTD: Branch Sales from 1 January, with TOTALYTD (3.4). Then one line: which visual shows Branch YTD month by month, and which shows Branch Sales for each category.",
+   "output": "Two measures, one per line, then one line naming a line chart (Month on the X-axis) and a bar chart (Category on the Y-axis).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card with Branch Sales",
+     "answer": "Rs 17,470",
+     "explain": "Only the Benz Circle shop, all six months."
+    },
+    {
+     "input": "A line chart by Month, Branch YTD, the March point",
+     "answer": "Rs 9,275",
+     "explain": "Vijayawada, 1 January to 31 March."
+    },
+    {
+     "input": "A bar chart by Category, Branch Sales, the Stationery bar",
+     "answer": "Rs 6,890",
+     "explain": "Each bar keeps its category; the measure keeps Vijayawada."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "vijayawada",
+     "text": "Filters Stores[City] to Vijayawada",
+     "hint": "The filter is Stores[City] = \"Vijayawada\".",
+     "concepts": [
+      [
+       "city vijayawada"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Branch Sales uses CALCULATE on Total Sales",
+     "hint": "CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Branch YTD uses TOTALYTD on Branch Sales",
+     "hint": "Reuse the measure: TOTALYTD([Branch Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd branch sales",
+       "totalytd calculate",
+       "datesytd"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "A line chart by Month for the YTD",
+     "hint": "A total that climbs over the months: a line chart, Month on the X-axis.",
+     "concepts": [
+      [
+       "line chart"
+      ],
+      [
+       "month"
+      ]
+     ]
+    },
+    {
+     "id": "bar",
+     "text": "A bar chart by Category for the sales",
+     "hint": "Comparing categories: a bar or column chart with Category.",
+     "concepts": [
+      [
+       "bar chart",
+       "column chart"
+      ],
+      [
+       "category"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write Branch Sales first; the second measure reuses it.",
+    "TOTALYTD takes a measure and Dates[Date].",
+    "One visual follows time, the other compares categories."
+   ],
+   "tutorial": {
+    "steps": [
+     "Branch Sales = CALCULATE([Total Sales], Stores[City] = \"Vijayawada\")",
+     "Branch YTD = TOTALYTD([Branch Sales], Dates[Date])",
+     "A line chart with Dates[Month] on the X-axis for Branch YTD.",
+     "A bar chart with Products[Category] on the Y-axis for Branch Sales."
+    ],
+    "why": "One measure fixes the city, the next adds time intelligence on top of it, and each visual answers its own question: a line for the climb over time, bars for the comparison."
+   },
+   "reference": "Branch Sales = CALCULATE([Total Sales], Stores[City] = \"Vijayawada\")\nBranch YTD = TOTALYTD([Branch Sales], Dates[Date])\nA line chart with Dates[Month] on the X-axis shows Branch YTD; a bar chart with Products[Category] on the Y-axis shows Branch Sales.",
+   "refTokens": 69,
+   "starter": "Branch Sales = \nBranch YTD = \nVisuals: ",
+   "mistake": "Putting Branch YTD on a bar chart by Category. Year to date needs months; a category has no time."
+  }
+ ]
+}
