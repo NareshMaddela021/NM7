@@ -151,7 +151,7 @@ for (const key of LESSON_FILES) {
 // it has no quick check), and the GenAI engineering course's (app/lessons/gecourse.py; no quick check either), the
 // Agentic AI course's (app/lessons/agcourse.py), the AI product management course's (app/lessons/pmcourse.py) and the
 // Data analysis course's (app/lessons/dacourse.py) and the Statistics course's (app/lessons/stcourse.py).
-export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb)\/extras|(dsa|py|js)course\/start)\/[^/]+\.json$/;
+export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel)\/extras|(dsa|py|js)course\/start)\/[^/]+\.json$/;
 export function withoutQuizKey(code) {
   const x = JSON.parse(code);
   if (!Array.isArray(x?.quiz)) return code;

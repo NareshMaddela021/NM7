@@ -96,7 +96,8 @@ def certificate(course: str, done: dict[str, Any], passed: dict[str, Any],
     still to come). done: {lesson: done_at}, passed: {quiz: passed_at}; `at` is the latest of those times. added:
     {lesson: when it went live} for the ADDED_LATER lessons (router.added_times); a lesson with no stored time is
     asked of everyone."""
-    ids = LESSONS.get(course, ())
+    ids = CERT_LESSONS.get(course) or LESSONS.get(course, ())
+    planned = len(ids) if course in CERT_LESSONS else PLANNED.get(course)  # PR EXCEL-L: the Excel certificate's 49
     quizzes = list(QUIZZES.get(course, {}).values())
     # PR L6-SQL: a lesson added to a finished course never takes a certificate away. A certificate whose every other
     # lesson and quiz was done before the new lesson went live (ADDED_LATER, its stored time) stays earned without it.
@@ -106,8 +107,8 @@ def certificate(course: str, done: dict[str, Any], passed: dict[str, Any],
     start = min((_utc(v) for v in late.values()), default=None)
     before = start is not None and len(times) == len(need) + len(quizzes) and all(_utc(v) < start for v in times)
     every = all(x in done for x in need) and all(q in passed for q in quizzes) and (not late or before)
-    earned = len(ids) == PLANNED.get(course) and every
-    return {"earned": bool(earned), "at": max(times) if earned and times else None, "lessons": PLANNED.get(course, 0),
+    earned = len(ids) == planned and every
+    return {"earned": bool(earned), "at": max(times) if earned and times else None, "lessons": planned or 0,
             "quizzes": len(quizzes)}  # fmt: skip
 
 
@@ -382,6 +383,10 @@ PRACTICE.update(
 )  # fmt: skip
 QUIZZES["excel"] = {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
 # ---- end E3 ----
+# PR EXCEL-L: the Excel course moved into course mode (excelcourse_keys.json below: 18 chapters, 71 planned lessons, the
+# 49 above live). Its certificate stays what it was, every one of these 49 lessons and the 11 chapter quizzes, so a
+# certificate earned before (or the old way, until the course has an exam) is never taken away by the new lessons.
+CERT_LESSONS: dict[str, tuple[str, ...]] = {"excel": LESSONS["excel"]}
 
 # ---- W1: How the web works and APIs, chapters 0 to 3 (16 of its 44 lessons; W2 adds 4 to 6, W3 7 to 9, the quizzes
 # and the certificate). Its Practise is API practice tasks (frontend content/courses/web/practice, checks in
@@ -855,6 +860,7 @@ CODE_KEYS = {
     "da": "dacourse_keys.json",
     "st": "stcourse_keys.json",
     "pb": "pbcourse_keys.json",
+    "excel": "excelcourse_keys.json",  # PR EXCEL-L: the Excel course in course mode (its old blocks E1 to E3 above)
 }
 
 

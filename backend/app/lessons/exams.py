@@ -214,6 +214,7 @@ NO_GRAND = frozenset({"py-ch0", "js-ch0", *(f"pe-ch{n}" for n in range(1, 11)), 
 NO_GRAND = NO_GRAND | {f"ag-ch{n}" for n in range(1, 10)} | {f"pm-ch{n}" for n in range(1, 10)}
 NO_GRAND = NO_GRAND | {f"da-ch{n}" for n in range(1, 8)} | {f"st-ch{n}" for n in range(1, 9)}
 NO_GRAND = NO_GRAND | {f"pb-ch{n}" for n in range(1, 7)}
+NO_GRAND = NO_GRAND | {f"excel-ch{n}" for n in range(1, 19)}  # nor the Excel course, chapters 1 to 18
 
 
 def chapter_items(

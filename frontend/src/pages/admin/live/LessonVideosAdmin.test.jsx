@@ -28,7 +28,7 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, pbRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, pbRows, excelRows, START_ROW } = await import('./LessonVideosAdmin');
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -370,6 +370,25 @@ describe('Upload many', () => {
     expect(m.get('6.2').id).toBe('pb-6-2');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Install and first report.mp4'), fakeFile('video/mp4', 50 * MB, '3.3 CALCULATE and filters.mp4'), fakeFile('video/mp4', 50 * MB, '6.2 Power BI interview practice.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['pb-start-install', 'pb-3-3', 'pb-6-2']);
+  });
+
+  it('Excel (PR EXCEL-L): 73 video slots, every file named "<number> <title>.mp4" matches its lesson', async () => {
+    const rows = excelRows();
+    expect(rows).toHaveLength(73);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(73);
+    expect(m.get('0.1').id).toBe('excel-start-why');
+    expect(m.get('0.2').id).toBe('excel-start-screen');
+    expect(m.get('6.4').id).toBe('excel-6-4');
+    expect(m.get('11.4').id).toBe('excel-11-4');
+    expect(m.get('12.1').id).toBe('excel-12-1');
+    expect(m.get('18.2').id).toBe('excel-18-2');
+    const titles = (await import('../../../content/excelcourse/videos.txt?raw')).default.trim().split('\n'); // the 73 video files' names
+    expect(titles).toHaveLength(73);
+    const p = planBulk(titles.map((t) => fakeFile('video/mp4', 50 * MB, `${t}.mp4`)), rows, {});
+    expect(p.uploads).toHaveLength(73);
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
+    expect([...m.entries()].map(([n, r]) => `${n} ${r.title}`)).toEqual(titles); // the titles, character for character
   });
 
   it('plans the uploads: matches in course order, no match, not videos, same size skipped, replaced, problems, two files for one lesson', () => {

@@ -89,7 +89,7 @@ describe('the lesson page leak check', () => {
 
   it('keeps budgets a little above what was measured', () => {
     expect(LESSON_BUDGET).toBe(97 * 1024);
-    expect(EXCEL_BUDGET).toBe(22 * 1024);
+    expect(EXCEL_BUDGET).toBe(23 * 1024);
     expect(COURSE_PAGE_BUDGET).toBe(106 * 1024);
   });
 });

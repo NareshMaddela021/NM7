@@ -71,7 +71,10 @@ export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of
 // 24 Dec 2026: 97 KB for the Statistics course next to Data analysis (each code course adds its lesson-file map entries
 // and kit; measured 94.0 KB with both, before Statistics Chapters 2 to 8)
 export const LESSON_BUDGET = 97 * 1024;
-export const EXCEL_BUDGET = 22 * 1024;
+// 26 Dec 2026: 23 KB for the Excel course in the course mode (PR EXCEL-L). Its practice workspace and step-through use
+// the sheet grid and the formula engine too, so the build splits them into one more shared file (ExcelGrid); the same
+// code in one more file costs about 0.6 KB gzipped (measured 22.6 KB)
+export const EXCEL_BUDGET = 23 * 1024;
 // the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
 // /me layout and the course words that every /me page and lesson share)
 // 24 Dec 2026: 103 KB for AI product management with GenAI engineering and Agentic AI (the three courses' titles,

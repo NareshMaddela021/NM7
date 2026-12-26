@@ -31,6 +31,7 @@ import PM_ORDER from '../../../content/pmcourse/order.json';
 import DA_ORDER from '../../../content/dacourse/order.json';
 import ST_ORDER from '../../../content/stcourse/order.json';
 import PB_ORDER from '../../../content/pbcourse/order.json';
+import EXCEL_ORDER from '../../../content/excelcourse/order.json';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -69,8 +70,11 @@ export const daRows = () => orderRows(DA_ORDER);
 export const stRows = () => orderRows(ST_ORDER);
 /** The Power BI course's rows: Start here 0.1 and 0.2 (no quick check), then all 18 lessons: 20 video slots. */
 export const pbRows = () => orderRows(PB_ORDER);
-const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, da: daRows, st: stRows, pb: pbRows };
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', da: 'Data analysis', st: 'Statistics', pb: 'Power BI' };
+/** The Excel course's rows (PR EXCEL-L): Start here 0.1 and 0.2, then all 71 lessons (the 49 of the first Excel course
+ *  keep their ids, so a video uploaded before stays with its lesson): 73 video slots. */
+export const excelRows = () => orderRows(EXCEL_ORDER);
+const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, da: daRows, st: stRows, pb: pbRows, excel: excelRows };
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', da: 'Data analysis', st: 'Statistics', pb: 'Power BI', excel: 'Excel' };
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 

@@ -176,3 +176,21 @@ export function checklistLeaks(sheet, questions, score) {
   }
   return out;
 }
+
+/** Sheet leaks of one lesson (the Excel course: every task is a formula judged on nm7's own sheet, with hidden
+ *  checks, lib/excelcourse/judge.js): [{ question, title, kind, line, why }]. A task leaks when one cheat sheet
+ *  example, typed as it is into the task's cell, would pass it (submit: the sheet on screen and every hidden check).
+ *  `submit(q, formula)` is the course's judge, passed in so this file stays free of the engine. Examples that are not
+ *  formulas (a note like "Ctrl+T") are skipped. */
+export function sheetLeaks(sheet, questions, submit) {
+  const out = [];
+  for (const q of questions || []) {
+    for (const x of sheet?.syntax || []) {
+      const f = String(x.code || '').trim();
+      if (!f.startsWith('=')) continue;
+      const r = submit(q, f);
+      if (r.ok) out.push({ question: q.display, title: q.title, kind: q.kind, line: f, why: `passes ${r.passed} of ${r.total}` });
+    }
+  }
+  return out;
+}

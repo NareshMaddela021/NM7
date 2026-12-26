@@ -61,7 +61,9 @@ async def test_an_excel_lesson_needs_one_of_its_tasks_solved_and_counts_x_of_49(
     await X.check(C.PRACTICE["excel-2-3"][2], X.TryIn(formula="=B2*$F$1", passed=True), AUTH, db)
     r = await L.finish("excel-2-3", L.DoneIn(tries=2), AUTH, db)
     assert r["first"] is True and r["points"] == 5
-    assert r["courses"]["excel"]["total"] == 49 and r["courses"]["excel"]["done"] == 1
+    # PR EXCEL-L: the course now plans 71 lessons (49 live); progress counts of the planned total
+    assert r["courses"]["excel"]["total"] == 71 and r["courses"]["excel"]["live"] == 49
+    assert r["courses"]["excel"]["done"] == 1
     assert r["courses"]["excel"]["finished"] is False
     assert db[LESSON_PROGRESS].docs[f"{UID}:excel-2-3"]["course"] == "excel"
     assert C.certificate("excel", {}, {})["earned"] is False

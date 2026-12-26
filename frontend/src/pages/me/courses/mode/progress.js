@@ -56,8 +56,12 @@ function loadSkip(courseId) {
 export const SKIPPED_CHAPTER = 1;
 /** PLAN PY: the code courses (a Start here quick check, a course file per lesson): the chapter each check skips and
  *  the check's id (lib/dsacourse/kits.js says the same; this file stays free of the course files). */
-const CODE = ['dsa', 'py', 'js', 'pe', 'ge', 'ag', 'pm', 'da', 'st', 'pb'];
+const CODE = ['dsa', 'py', 'js', 'pe', 'ge', 'ag', 'pm', 'da', 'st', 'pb', 'excel'];
 const SKIPS = { dsa: { chapter: 1, check: 'dsa-start-check' }, py: { chapter: 0, check: 'py-start-check' }, js: { chapter: 0, check: 'js-start-check' } }; // (Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis: no quick check, nothing skipped)
+/** PR EXCEL-L: the courses moved into course mode whose lessons finished before keep every part done (the Excel
+ *  course: a lesson completed on the old lesson page, its lesson_progress record, shows all its parts done, also when
+ *  the lesson has gained parts since, like 6.4). The SQL course is not one of them (A1: its parts show what was done). */
+const KEEP_DONE = ['excel'];
 /** For tests: forget what was loaded. */
 export const _resetProgress = () => { grandCache.clear(); examCache.clear(); startCache.clear(); questionKinds.clear(); };
 
@@ -108,6 +112,7 @@ export function useCourseProgress(items, courseId = COURSE_ID) {
       case 'start': return !!local.start[item.startId] || (skip && item.part === 'quiz');
       case 'topic': return !!local.intro[item.chapter] || (!!item.firstLesson && steps(item.firstLesson).includes('topic'));
       case 'lesson': {
+        if (KEEP_DONE.includes(courseId) && lessons.done?.[item.lessonId]) return true;
         const s = steps(item.lessonId);
         if (item.part === 'watch') return s.includes(videoOf(videos, item.lessonId) ? 'watch' : 'understand');
         const kinds = !LIVE && questionKinds.get(item.lessonId); // the preview build: no server marks them
@@ -120,7 +125,7 @@ export function useCourseProgress(items, courseId = COURSE_ID) {
       case 'exam': return !!exam?.passed;
       default: return false;
     }
-  }, [lessons.steps, lessons.quizzes, local, extra, grands, exam, videos, skip, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lessons.steps, lessons.quizzes, lessons.done, courseId, local, extra, grands, exam, videos, skip, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // the exam row: the server's lock (PR #593), or worked out from the chapters' items without one
   const chapters = useMemo(() => [...new Set(items.filter((i) => Number.isInteger(i.chapter)).map((i) => i.chapter))], [items]); // (PLAN PY: chapter 0 too)
   const examView = useMemo(() => {

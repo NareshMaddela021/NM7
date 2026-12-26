@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // nm7 Courses, Excel for data analysts: the reference lesson (chapter 2 lesson 3, Absolute references) on the same
 // lesson page as SQL. The header, the step bar (Step through, Try it with "1 live sheet", Practise) and the right column
-// with "x of 49 lessons"; Step through shows the recorded snapshots on nm7's own sheet: the formula bar with coloured
+// with "x of 71 lessons"; Step through shows the recorded snapshots on nm7's own sheet: the formula bar with coloured
 // references, outlines and arrows, the "How Excel works it out" tracker, the Guess step that blocks Next, the fill down
 // that gives zeros, the padlock after F4, the right answers 324, 243, 216, 540 and the Where it's used box. Try it is the
 // real live sheet: the starter's classic mistake gets its hint, $H$1 filled down is right and opens Practise, which
@@ -70,9 +70,9 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('the Excel course page', () => {
-  it('lists the 11 chapters with 49 lessons; the reference lesson is open', async () => {
+  it('lists the 18 chapters (PR EXCEL-L); the reference lesson is open', async () => {
     await show('/me/courses/excel', '[data-testid="cx-ch-1"]');
-    expect(host.querySelectorAll('.cx-chapter')).toHaveLength(11);
+    expect(host.querySelectorAll('.cx-chapter')).toHaveLength(18);
     expect(q('cx-lesson-excel-2-3').getAttribute('href')).toBe('/me/courses/excel/excel-2-3');
     expect(q('cx-lesson-excel-9-1').getAttribute('href')).toBe('/me/courses/excel/excel-9-1'); // chapter 9 is live (E3)
   });
@@ -88,14 +88,14 @@ describe('the sheet placeholder (while the sheet drawing loads)', () => {
 });
 
 describe('the reference lesson: Absolute references', () => {
-  it('the same layout: crumbs, the playlist, x of 49 lessons, key points', async () => {
+  it('the same layout: crumbs, the playlist, x of 71 lessons, key points', async () => {
     await show('/me/courses/excel/excel-2-3', '[data-testid="cx-scene"]'); // the sheet drawing is a file of its own
-    expect(host.querySelector('h1').textContent).toBe('Absolute references: lock a cell with $');
+    expect(host.querySelector('h1').textContent).toBe('Absolute references - lock a cell with $');
     expect([...q('cx-crumbs').querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Courses', 'Excel for data analysts', 'Chapter 2', 'Lesson 3 of 5']);
     await ready('[data-testid="ls-playlist"] [aria-current="step"]');
     expect(q('cx-part-understand').textContent).toBe('Step-through5 min');
     expect(q('cx-part-practise').textContent).toBe('Practice15 min'); // no code in Excel: Practice
-    expect(q('cx-course-done').textContent).toBe('0 of 49 lessons');
+    expect(q('cx-course-done').textContent).toBe('0 of 71 lessons');
     expect([...q('cx-keypoints').querySelectorAll('li')].map((li) => li.textContent)).toEqual(lesson.keyPoints);
     expect(q('cx-scene').dataset.scene).toBe('excel');
   });

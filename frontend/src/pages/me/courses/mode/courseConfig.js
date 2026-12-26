@@ -2,7 +2,8 @@
 // (/me/courses/sql, PR CM1), DSA (/me/courses/dsa) and, PLAN PY, Python (/me/courses/py, the DSA screens),
 // JavaScript (/me/courses/js, the same), Prompt engineering (/me/courses/pe, the same), GenAI engineering
 // (/me/courses/ge, the same), Agentic AI (/me/courses/ag, the same), AI product management (/me/courses/pm, the
-// same), Data analysis (/me/courses/da, the same), Statistics (/me/courses/st) and Power BI (/me/courses/pb). What differs is here, never copied into the screens:
+// same), Data analysis (/me/courses/da, the same), Statistics (/me/courses/st), Power BI (/me/courses/pb) and Excel
+// (/me/courses/excel, PR EXCEL-L). What differs is here, never copied into the screens:
 //   base, brand          the course's address and its name in the title line
 //   topics               SQL chapters open with an Introduction (topic intro); DSA chapters do not
 //   keys                 the sidebar's remembered choices in this browser, one set per course
@@ -86,6 +87,12 @@ const loadPb = () => {
   if (!pbOrder) pbOrder = import('../../../../lib/pbcourse/load').then((m) => m.PB_LOAD.loadOrder()).then(dsaOrderOf, () => { pbOrder = null; return null; });
   return pbOrder;
 };
+// the Excel course's order the same way (content/excelcourse/order.json)
+let excelOrder = null;
+const loadExcel = () => {
+  if (!excelOrder) excelOrder = import('../../../../lib/excelcourse/load').then((m) => m.EXCEL_LOAD.loadOrder()).then(dsaOrderOf, () => { excelOrder = null; return null; });
+  return excelOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -155,7 +162,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-pbcourse-side', narrowKey: 'nm7-pbcourse-side-narrow', rowsKey: 'nm7-pbcourse-rows', loadOrder: loadPb,
     noGrand: true, practiseName: 'Practice tasks',
   },
+  // the Excel course (PR EXCEL-L): the first Excel course moved into course mode (its 49 lessons keep their ids, so
+  // /me/courses/excel/excel-6-4 still opens 6.4); no quick check, no grand assignments, a formula per practice task
+  excel: {
+    id: 'excel', base: '/me/courses/excel', brand: 'Excel for data analysts', topics: false, startLabel: 'Start here · Why Excel matters',
+    sideKey: 'nm7-excelcourse-side', narrowKey: 'nm7-excelcourse-side-narrow', rowsKey: 'nm7-excelcourse-rows', loadOrder: loadExcel,
+    noGrand: true, practiseName: 'Practice tasks',
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

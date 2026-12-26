@@ -5,6 +5,7 @@
 // (POST /api/me/dsacourse/questions/<id>/result) and completes Coding practice once all 10 are passed, the Assignment
 // once it is passed; the list shows what is solved (on the account, and in this browser). A course with files to
 // download (kit.downloads: the Power BI course's sample dataset) links them above the list and on the assignment card.
+// The Excel course's tasks ("type": "sheet") open in XlWorkspace.jsx (a formula on nm7's own sheet).
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { IcArrowRight } from '../../../../../components/icons';
@@ -18,6 +19,7 @@ import { Downloads, Soon, chapterLangs, useItemLang } from './shared';
 const DsaWorkspace = lazy(lazyRetry(() => import('./DsaWorkspace')));
 const PyExercise = lazy(lazyRetry(() => import('./PyExercise'))); // PLAN PY: Chapter 0's picture exercises
 const PeWorkspace = lazy(lazyRetry(() => import('./PeWorkspace'))); // the Prompt engineering course's prompt challenges
+const XlWorkspace = lazy(lazyRetry(() => import('./XlWorkspace'))); // the Excel course's formula tasks (type sheet)
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
 function List({ item, list, solved, downloads }) {
@@ -88,6 +90,8 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
           <PyExercise key={x.id} q={x} lang={kit.onlyLang || 'python'} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : x.type === 'prompt' ? (
           <PeWorkspace key={x.id} kit={kit} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+        ) : x.type === 'sheet' ? (
+          <XlWorkspace key={x.id} kit={kit} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : <DsaWorkspace key={x.id} kit={kit} q={x} langs={langs} lang={lang} setLang={setLang} back={back}
           prev={nav.prev} next={nav.next}
           solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />}
