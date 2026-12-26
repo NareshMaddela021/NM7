@@ -1,0 +1,1206 @@
+{
+ "lesson": "pb-4-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A map of Telangana and Andhra Pradesh with round stickers on five cities, the Hyderabad one the biggest; next to it, a ledger with cities down the side and months across the top."
+  },
+  "example": "Priya wants to see where sales are strongest at a glance, then check the exact numbers. A map shows where; a table or a matrix shows how much, to the rupee.",
+  "name": "Maps and tables",
+  "definition": "A map puts a measure on places (a bubble per city). A table lists exact values in columns; a matrix has rows and columns with totals, like a pivot table.",
+  "usedIn": "Regional reports: a map for where, and a matrix of store by month for the exact numbers a manager checks."
+ },
+ "questions": [
+  {
+   "id": "pb-4-3-q1",
+   "display": "4.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Bubbles for personal care",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A map has Stores[City] in Location. The manager wants each bubble's size to be the sales of personal care products. Write a measure named Personal Care Sales: Total Sales for the Personal care category only.",
+   "output": "One measure: CALCULATE with Total Sales and the filter Products[Category] = \"Personal care\".",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A map by City, the Hyderabad bubble",
+     "answer": "Rs 14,460",
+     "explain": "The biggest bubble: two shops."
+    },
+    {
+     "input": "A map by City, the Tirupati bubble",
+     "answer": "Rs 1,995",
+     "explain": "The smallest bubble."
+    },
+    {
+     "input": "A table by City, the Total row",
+     "answer": "Rs 31,635",
+     "explain": "All five cities: the Total row has no City filter."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Personal Care Sales",
+     "hint": "Start with: Personal Care Sales =",
+     "concepts": [
+      [
+       "personal care sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "category-column",
+     "text": "Filters the Category column of Products",
+     "hint": "Category lives in the Products table: Products[Category].",
+     "concepts": [
+      [
+       "products category"
+      ]
+     ]
+    },
+    {
+     "id": "personal-care",
+     "text": "Keeps only Personal care",
+     "hint": "The value is \"Personal care\", in double quotes, spelt as in the data.",
+     "concepts": [
+      [
+       "category personal care"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A bubble's size is a measure. What changes from Total Sales?",
+    "Only the category: CALCULATE adds a filter.",
+    "Which table has the Category column?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Personal Care Sales =",
+     "CALCULATE([Total Sales], ...)",
+     "Filter: Products[Category] = \"Personal care\"."
+    ],
+    "why": "The map brings each bubble's city; the measure adds the category. The same measure works in a table, where the Total row adds every city."
+   },
+   "reference": "Personal Care Sales = CALCULATE([Total Sales], Products[Category] = \"Personal care\")",
+   "refTokens": 19,
+   "starter": "Personal Care Sales = ",
+   "mistake": "Writing \"Personal Care\" with a capital C is fine (DAX text compare ignores capitals), but \"Personalcare\" without the space gives blank bubbles."
+  },
+  {
+   "id": "pb-4-3-q2",
+   "display": "4.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Items per bill in a table",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A table visual has one row per city. The manager wants a column with how many items a bill has on average. Write a measure named Items per Bill: Total Quantity divided by Orders, with DIVIDE.",
+   "output": "One measure: DIVIDE([Total Quantity], [Orders]), with 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A table by City, the Hyderabad row",
+     "answer": "2.70",
+     "explain": "919 items in 341 bills."
+    },
+    {
+     "input": "A table by City, the Tirupati row",
+     "answer": "2.55",
+     "explain": "168 items in 66 bills."
+    },
+    {
+     "input": "A table by City, the Total row",
+     "answer": "2.62",
+     "explain": "1889 items in 720 bills: the Total row divides again; it does not add the rows."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Items per Bill",
+     "hint": "Start with: Items per Bill =",
+     "concepts": [
+      [
+       "items per bill"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom) gives a blank, not an error, when the bottom is 0.",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Divides Total Quantity",
+     "hint": "The top is the items: [Total Quantity].",
+     "concepts": [
+      [
+       "divide total quantity",
+       "divide sum sales quantity"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "By Orders",
+     "hint": "The bottom is the number of bills: [Orders].",
+     "concepts": [
+      [
+       "orders",
+       "countrows"
+      ]
+     ]
+    },
+    {
+     "id": "pair",
+     "text": "Total Quantity over Orders",
+     "hint": "DIVIDE([Total Quantity], [Orders]).",
+     "concepts": [
+      [
+       "quantity orders",
+       "quantity countrows"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Items are Total Quantity; bills are Orders.",
+    "An average per bill is items divided by bills.",
+    "DIVIDE from 3.1."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Items per Bill =",
+     "Top: [Total Quantity]; bottom: [Orders].",
+     "DIVIDE([Total Quantity], [Orders])."
+    ],
+    "why": "Each row of the table has its own city, so both measures count only that city. The Total row has no city filter, so it divides all items by all bills."
+   },
+   "reference": "Items per Bill = DIVIDE([Total Quantity], [Orders])",
+   "refTokens": 13,
+   "starter": "Items per Bill = ",
+   "mistake": "Adding up the rows' values for the Total. A ratio is worked out again on the Total row, not summed."
+  },
+  {
+   "id": "pb-4-3-q3",
+   "display": "4.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A bubble in the wrong place",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran's map has Stores[City] in Location, and one bubble lands far from Andhra Pradesh and Telangana (another place has the same name). In 2 or 3 sentences, say how to make the map find the right cities.",
+   "output": "Two or three plain sentences: the column setting, where to set it, and what to add to Location.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Location = Stores[City] only",
+     "answer": "The map guesses each place from its name alone, so a bubble can land in the wrong place.",
+     "explain": "A name is not enough to find a place."
+    },
+    {
+     "input": "Data category = City, Location = State, then City",
+     "answer": "Every bubble sits on its city: Hyderabad's is the biggest, Rs 44,115.",
+     "explain": "The state tells the map which city of that name."
+    },
+    {
+     "input": "Location = Stores[State] only",
+     "answer": "Two bubbles: Telangana Rs 54,930, Andhra Pradesh Rs 35,325.",
+     "explain": "One bubble per state."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "data-category",
+     "text": "Uses Data category",
+     "hint": "The column setting that tells Power BI what kind of place a column holds.",
+     "concepts": [
+      [
+       "data category"
+      ]
+     ]
+    },
+    {
+     "id": "city",
+     "text": "Sets it to City",
+     "hint": "Which kind of place is in the City column?",
+     "concepts": [
+      [
+       "category city",
+       "category to city",
+       "category as city",
+       "category of city"
+      ]
+     ]
+    },
+    {
+     "id": "state",
+     "text": "Adds the State",
+     "hint": "What tells the map which of two places with one name?",
+     "concepts": [
+      [
+       "state"
+      ]
+     ]
+    },
+    {
+     "id": "location",
+     "text": "Puts it in Location",
+     "hint": "The map's well for places is called Location.",
+     "concepts": [
+      [
+       "location"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Says where: Table view, Column tools",
+     "hint": "Select the column in Table view; the setting is on Column tools.",
+     "concepts": [
+      [
+       "column tool",
+       "table view",
+       "data view"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "How does the map know where a name is?",
+    "A column can be marked as a kind of place.",
+    "Which other column says which part of India a city is in?"
+   ],
+   "tutorial": {
+    "steps": [
+     "In Table view, select Stores[City].",
+     "Column tools, Data category, City.",
+     "In Location, put Stores[State], then Stores[City]."
+    ],
+    "why": "The map looks up place names. Data category says the column holds cities, and the state narrows each name down, so every bubble lands where it should."
+   },
+   "reference": "In Table view, select Stores[City] and set Column tools, Data category to City. Then put Stores[State] and Stores[City] together in Location, so the map knows which state each city is in.",
+   "refTokens": 45,
+   "mistake": "Moving the bubble by hand. The map has no such button; the fix is in the data."
+  },
+  {
+   "id": "pb-4-3-q4",
+   "display": "4.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Cities down, months across",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The manager wants one visual with the cities down the side, the six months across the top and Total Sales in each cell, with totals for each city and each month. Which visual, and what goes in each of its wells?",
+   "output": "One or two sentences: the visual and its three wells, and the totals it adds.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Hyderabad row, the February column",
+     "answer": "Rs 8,690",
+     "explain": "The cell has two filters: City = Hyderabad and Month = February."
+    },
+    {
+     "input": "The Hyderabad row, the Total column",
+     "answer": "Rs 44,115",
+     "explain": "Only the City filter: all six months."
+    },
+    {
+     "input": "The Total row, the February column",
+     "answer": "Rs 17,215",
+     "explain": "Only the Month filter: all five cities."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "matrix",
+     "text": "Uses a matrix",
+     "hint": "Rows and columns with totals, like a pivot table: which visual?",
+     "concepts": [
+      [
+       "matrix"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Puts City on Rows",
+     "hint": "Down the side: Rows = Stores[City].",
+     "concepts": [
+      [
+       "rows city",
+       "city rows",
+       "city on rows",
+       "city in rows"
+      ]
+     ]
+    },
+    {
+     "id": "columns",
+     "text": "Puts Month on Columns",
+     "hint": "Across the top: Columns = Dates[Month].",
+     "concepts": [
+      [
+       "columns month",
+       "month columns",
+       "month on columns",
+       "month in columns"
+      ]
+     ]
+    },
+    {
+     "id": "values",
+     "text": "Puts Total Sales in Values",
+     "hint": "In each cell: Values = Total Sales.",
+     "concepts": [
+      [
+       "values total sales",
+       "value total sales",
+       "total sales values",
+       "total sales in values"
+      ]
+     ]
+    },
+    {
+     "id": "totals",
+     "text": "Says it adds totals",
+     "hint": "What does a matrix add at the end of each row and column?",
+     "concepts": [
+      [
+       "subtotal",
+       "grand total",
+       "total row",
+       "total column",
+       "row total",
+       "column total"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A table has columns only. Which visual has rows and columns?",
+    "It has three wells: Rows, Columns, Values.",
+    "What does it add at the ends?"
+   ],
+   "tutorial": {
+    "steps": [
+     "A matrix.",
+     "Rows = Stores[City], Columns = Dates[Month], Values = Total Sales.",
+     "It adds a total column for each city and a total row for each month."
+    ],
+    "why": "A matrix is a table with column headers from the data. Each cell has the filters of its row and its column; the totals drop one of them."
+   },
+   "reference": "A matrix. Rows = Stores[City], Columns = Dates[Month], Values = Total Sales. The matrix adds a total column for each city and a total row for each month.",
+   "refTokens": 37,
+   "mistake": "Using a table with one column per month made by hand. A matrix builds the columns from the data."
+  },
+  {
+   "id": "pb-4-3-q5",
+   "display": "4.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Each state's share",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A filled map colours the two states by their share of sales. Write a measure named State Share %: each state's Total Sales divided by the Total Sales of both states. Use DIVIDE, and CALCULATE with ALL on the State column.",
+   "output": "One measure: DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[State]))), as a percentage to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A filled map by State, Telangana",
+     "answer": "60.9%",
+     "explain": "Rs 54,930 out of Rs 90,255."
+    },
+    {
+     "input": "A filled map by State, Andhra Pradesh",
+     "answer": "39.1%",
+     "explain": "Rs 35,325 out of Rs 90,255."
+    },
+    {
+     "input": "A table by State, the Total row",
+     "answer": "100.0%",
+     "explain": "The Total row has no State filter, so the top and the bottom are the same."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure State Share %",
+     "hint": "Start with: State Share % =",
+     "concepts": [
+      [
+       "state share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales by both states' total",
+     "hint": "DIVIDE(top, bottom): the top is [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom part",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-state",
+     "text": "Removes the State filter with ALL",
+     "hint": "Inside CALCULATE, ALL(Stores[State]) takes away the state.",
+     "concepts": [
+      [
+       "all stores",
+       "removefilters stores"
+      ]
+     ]
+    },
+    {
+     "id": "base-all",
+     "text": "Keeps Total Sales inside CALCULATE with ALL",
+     "hint": "CALCULATE([Total Sales], ALL(Stores[State])).",
+     "concepts": [
+      [
+       "total sales all stores",
+       "sum sales amount all stores",
+       "total sales removefilters stores",
+       "sum sales amount removefilters stores"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A share is a part divided by the whole.",
+    "Each state on the map has a State filter. Which filter must the whole not have?",
+    "ALL(column) inside CALCULATE removes that column's filter."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales] (the state).",
+     "Bottom: CALCULATE([Total Sales], ALL(Stores[State])) (both states).",
+     "DIVIDE(top, bottom)."
+    ],
+    "why": "Each state on the map brings its own State filter. The top keeps it; the bottom removes it, so both states are divided by the same total."
+   },
+   "reference": "State Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[State])))",
+   "refTokens": 22,
+   "starter": "State Share % = ",
+   "mistake": "Using ALL(Products) in the bottom. It removes the wrong filter, so each state is divided by itself: 100%."
+  },
+  {
+   "id": "pb-4-3-q6",
+   "display": "4.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "The Total row of an average",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Priya's table by City shows Avg Bill = AVERAGE(Sales[Amount]). The rows show 139.08, 129.37, 110.38, 131.35, 103.99, but the Total row shows 125.35, not their sum. In 2 or 3 sentences, explain the Total row.",
+   "output": "Two or three plain sentences: the Total row's filter context, what AVERAGE does there, and why it is not a sum.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Total row",
+     "answer": "Rs 125.35",
+     "explain": "Rs 90,255 / 720 bills: the average of every bill."
+    },
+    {
+     "input": "The Guntur row",
+     "answer": "Rs 139.08",
+     "explain": "Rs 10,570 / 76 bills."
+    },
+    {
+     "input": "The sum of the five rows",
+     "answer": "Rs 614.17",
+     "explain": "It means nothing: no bill is that big."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "total-row",
+     "text": "Talks about the Total row",
+     "hint": "Say which row you explain: the Total row.",
+     "concepts": [
+      [
+       "total row"
+      ]
+     ]
+    },
+    {
+     "id": "no-city",
+     "text": "Says the Total row has no City filter",
+     "hint": "Which filter does the Total row not have?",
+     "concepts": [
+      [
+       "no city",
+       "without city",
+       "without a city",
+       "all cities",
+       "every bill",
+       "all bills",
+       "all sales",
+       "every sale",
+       "all 720",
+       "all the bills"
+      ]
+     ]
+    },
+    {
+     "id": "average",
+     "text": "Says it runs AVERAGE again",
+     "hint": "What does the measure do on the Total row? It averages again.",
+     "concepts": [
+      [
+       "average"
+      ]
+     ]
+    },
+    {
+     "id": "not-sum",
+     "text": "Says it is not a sum of the rows",
+     "hint": "Is the Total row the rows added up?",
+     "concepts": [
+      [
+       "not the sum",
+       "not a sum",
+       "not add",
+       "does not add",
+       "not the total of",
+       "not sum"
+      ]
+     ]
+    },
+    {
+     "id": "context",
+     "text": "Names the filter context",
+     "hint": "Use the word from 3.3: each row has its own filter context.",
+     "concepts": [
+      [
+       "filter context"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "What filter does each city row have? And the Total row?",
+    "The Total row runs the same measure with fewer filters.",
+    "An average of all bills is not the sum of averages."
+   ],
+   "tutorial": {
+    "steps": [
+     "The Total row has no City filter in its filter context.",
+     "So AVERAGE runs on all 720 bills: Rs 90,255 / 720 = 125.35.",
+     "It is not the sum of the rows."
+    ],
+    "why": "Power BI never adds up the rows for a Total: it runs the measure again with the Total row's filter context. For a sum the two agree; for an average or a share they do not."
+   },
+   "reference": "The Total row has no City filter in its filter context, so AVERAGE runs on all 720 bills: Rs 90,255 / 720 = 125.35. It is not the sum of the rows, and not the average of the five row values either.",
+   "refTokens": 56,
+   "mistake": "Saying the Total row is wrong. It is right: it is the average bill of the whole chain."
+  },
+  {
+   "id": "pb-4-3-q7",
+   "display": "4.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Sales per shop",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Hyderabad has two shops and the other cities one each, so Hyderabad always looks biggest. In a table by City, the manager wants sales per shop. Write a measure named Sales per Shop: Total Sales divided by the number of rows of the Stores table (COUNTROWS), with DIVIDE.",
+   "output": "One measure: DIVIDE([Total Sales], COUNTROWS(Stores)), in rupees to 2 decimal places.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A table by City, the Hyderabad row",
+     "answer": "Rs 22,057.50",
+     "explain": "Rs 44,115 / 2 shops."
+    },
+    {
+     "input": "A table by City, the Guntur row",
+     "answer": "Rs 10,570.00",
+     "explain": "One shop: the same as its Total Sales."
+    },
+    {
+     "input": "A table by City, the Total row",
+     "answer": "Rs 15,042.50",
+     "explain": "Rs 90,255 / 6 shops."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Sales per Shop",
+     "hint": "Start with: Sales per Shop =",
+     "concepts": [
+      [
+       "sales per shop"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Uses DIVIDE",
+     "hint": "DIVIDE(top, bottom).",
+     "concepts": [
+      [
+       "divide"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Divides Total Sales",
+     "hint": "The top is [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "count",
+     "text": "Counts the rows of Stores",
+     "hint": "Shops are rows of the Stores table: COUNTROWS(Stores).",
+     "concepts": [
+      [
+       "countrows stores"
+      ]
+     ]
+    },
+    {
+     "id": "pair",
+     "text": "Total Sales over the shop count",
+     "hint": "DIVIDE([Total Sales], COUNTROWS(Stores)).",
+     "concepts": [
+      [
+       "sales countrows stores",
+       "amount countrows stores"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "One row of Stores is one shop.",
+    "COUNTROWS (3.2) counts the rows of a table.",
+    "DIVIDE(sales, shops)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales].",
+     "Bottom: COUNTROWS(Stores), the shops in the row's city.",
+     "DIVIDE(top, bottom)."
+    ],
+    "why": "The City filter reaches the Stores table too, so COUNTROWS(Stores) counts only that city's shops: 2 for Hyderabad, 1 for the others, 6 on the Total row."
+   },
+   "reference": "Sales per Shop = DIVIDE([Total Sales], COUNTROWS(Stores))",
+   "refTokens": 15,
+   "starter": "Sales per Shop = ",
+   "mistake": "Dividing by [Orders]. That gives the average bill, not sales per shop."
+  },
+  {
+   "id": "pb-4-3-q8",
+   "display": "4.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Make the weak products stand out",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The manager reads a table of the 12 products with Total Sales and wants the weakest ones to stand out at a glance, without sorting the table. What do you add, and how?",
+   "output": "Two or three plain sentences: the feature, the kind (colour or bars), the column, and how the colours run.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Masala Chips row, Rs 2,820",
+     "answer": "The lowest: its cell is the reddest.",
+     "explain": "The colour scale runs from the lowest value to the highest."
+    },
+    {
+     "input": "The Coconut Hair Oil row, Rs 15,300",
+     "answer": "The highest: its cell is the greenest.",
+     "explain": "The best seller stands out too."
+    },
+    {
+     "input": "The Lemon Soda row, Rs 4,125",
+     "answer": "Light red: third from the bottom.",
+     "explain": "The colours follow the values, wherever the row is."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "cf",
+     "text": "Uses conditional formatting",
+     "hint": "The feature that colours cells by their value.",
+     "concepts": [
+      [
+       "conditional formatting",
+       "conditional format"
+      ]
+     ]
+    },
+    {
+     "id": "kind",
+     "text": "Picks a kind: background colour or data bars",
+     "hint": "Which look: a background colour, a font colour or data bars?",
+     "concepts": [
+      [
+       "background color",
+       "background colour",
+       "data bar",
+       "font color",
+       "font colour",
+       "color scale",
+       "colour scale",
+       "icon"
+      ]
+     ]
+    },
+    {
+     "id": "column",
+     "text": "Puts it on Total Sales",
+     "hint": "Which column's values set the colours?",
+     "concepts": [
+      [
+       "total sales"
+      ]
+     ]
+    },
+    {
+     "id": "low",
+     "text": "Says how the low values look",
+     "hint": "Say what the lowest values get, such as red.",
+     "concepts": [
+      [
+       "lowest",
+       "low",
+       "smallest",
+       "weakest",
+       "red"
+      ]
+     ]
+    },
+    {
+     "id": "where",
+     "text": "Says where to find it",
+     "hint": "It is in the field's menu in the Visualizations pane (or the Format pane).",
+     "concepts": [
+      [
+       "visualizations pane",
+       "visualisations pane",
+       "field menu",
+       "values well",
+       "format pane",
+       "format visual",
+       "right click"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Colours can follow the numbers.",
+    "Which column should drive the colours?",
+    "Find it in the menu of the field in the Visualizations pane."
+   ],
+   "tutorial": {
+    "steps": [
+     "Conditional formatting on the Total Sales column.",
+     "Background color: lowest red, highest green (or data bars).",
+     "Open it from the Total Sales field's menu in the Visualizations pane."
+    ],
+    "why": "Conditional formatting colours each cell by its own value, so the eye finds the weak rows in any order. The table keeps its sort; nothing is hidden."
+   },
+   "reference": "Conditional formatting on the Total Sales column: in the Visualizations pane, open the Total Sales field's menu, Conditional formatting, Background color, with the lowest values in red and the highest in green. Data bars also work.",
+   "refTokens": 45,
+   "mistake": "Colouring the rows by hand. Next month the weak products change, and the hand colours stay wrong."
+  },
+  {
+   "id": "pb-4-3-q9",
+   "display": "4.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "Each city's category mix",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A matrix has Stores[City] on Rows and Products[Category] on Columns. The manager wants each cell to show what part of that city's sales the category is, so every city's row adds up to 100%. Write a measure named Category Mix %.",
+   "output": "One measure: DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(...))), with ALL on the right table; percentages to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Hyderabad row, the Stationery column",
+     "answer": "39.9%",
+     "explain": "Rs 17,600 out of Hyderabad's Rs 44,115."
+    },
+    {
+     "input": "The Guntur row, the Snacks column",
+     "answer": "12.4%",
+     "explain": "Rs 1,310 out of Guntur's Rs 10,570."
+    },
+    {
+     "input": "The Total row, the Stationery column",
+     "answer": "36.9%",
+     "explain": "No City filter: Stationery's share of the whole chain."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Category Mix %",
+     "hint": "Start with: Category Mix % =",
+     "concepts": [
+      [
+       "category mix"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales by the row's total",
+     "hint": "DIVIDE(top, bottom): the top is [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom part",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-products",
+     "text": "Removes the Category filter (ALL on Products)",
+     "hint": "The bottom must keep the city and drop the category: ALL(Products) or ALL(Products[Category]).",
+     "concepts": [
+      [
+       "all products",
+       "removefilters products"
+      ]
+     ]
+    },
+    {
+     "id": "base-all",
+     "text": "Keeps Total Sales inside CALCULATE with ALL",
+     "hint": "CALCULATE([Total Sales], ALL(Products)).",
+     "concepts": [
+      [
+       "total sales all products",
+       "sum sales amount all products",
+       "total sales removefilters products",
+       "sum sales amount removefilters products"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Each cell has a City filter and a Category filter.",
+    "For the row to add up to 100%, the bottom is the city's total: which filter must go?",
+    "Remove the Category filter, keep the City one."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales] (the cell: city and category).",
+     "Bottom: CALCULATE([Total Sales], ALL(Products)) (the city, all categories).",
+     "DIVIDE(top, bottom)."
+    ],
+    "why": "ALL removes only the filters on the table you name. ALL(Products) drops the column's Category and keeps the row's City, so each row is divided by its own city's total."
+   },
+   "reference": "Category Mix % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Products)))",
+   "refTokens": 20,
+   "starter": "Category Mix % = ",
+   "mistake": "Using ALL(Stores). Then each column, not each row, adds up to 100%: the share of each city within a category."
+  },
+  {
+   "id": "pb-4-3-q10",
+   "display": "4.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "A map and a matrix",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The regional manager asks for two visuals: one to see at a glance where in Telangana and Andhra Pradesh sales are strongest, and one to check the exact sales of each store in each month. Name each visual and what goes in its wells.",
+   "output": "Two short parts: the visual for each need, and the field in each well.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The map",
+     "answer": "Hyderabad's bubble is the biggest, Rs 44,115; Tirupati's the smallest, Rs 7,285.",
+     "explain": "Bubble size shows where sales are strong."
+    },
+    {
+     "input": "The matrix, the Annapurna Ameerpet row, the March column",
+     "answer": "Rs 4,350",
+     "explain": "One store in one month, to the rupee."
+    },
+    {
+     "input": "The matrix, the Total row, the Total column",
+     "answer": "Rs 90,255",
+     "explain": "All stores, all months."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "map",
+     "text": "Uses a map for where",
+     "hint": "Where something is strong: which visual shows places?",
+     "concepts": [
+      [
+       "map"
+      ]
+     ]
+    },
+    {
+     "id": "bubble",
+     "text": "Total Sales as the bubble size",
+     "hint": "The map's well for the number is Bubble size.",
+     "concepts": [
+      [
+       "bubble size",
+       "size total sales"
+      ]
+     ]
+    },
+    {
+     "id": "matrix",
+     "text": "Uses a matrix for exact numbers",
+     "hint": "Stores down, months across, with totals: which visual?",
+     "concepts": [
+      [
+       "matrix"
+      ]
+     ]
+    },
+    {
+     "id": "rows",
+     "text": "Store on Rows",
+     "hint": "Each store is a row: Rows = Stores[Store].",
+     "concepts": [
+      [
+       "rows store",
+       "store rows",
+       "store on rows",
+       "store in rows"
+      ]
+     ]
+    },
+    {
+     "id": "columns",
+     "text": "Month on Columns",
+     "hint": "Months across the top: Columns = Dates[Month].",
+     "concepts": [
+      [
+       "columns month",
+       "month columns",
+       "month on columns",
+       "month in columns"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "At a glance and where: a picture of places.",
+    "Exact numbers in two directions: rows and columns.",
+    "Say the field in each well."
+   ],
+   "tutorial": {
+    "steps": [
+     "A map: Location = Stores[State] and Stores[City], Bubble size = Total Sales.",
+     "A matrix: Rows = Stores[Store], Columns = Dates[Month], Values = Total Sales."
+    ],
+    "why": "A map answers where, a matrix answers exactly how much. Naming the wells shows you can build them, which is what an interviewer checks."
+   },
+   "reference": "For where sales are strongest: a map with Stores[State] and Stores[City] in Location and Total Sales as the bubble size. For exact numbers: a matrix with Stores[Store] on Rows, Dates[Month] on Columns and Total Sales as Values.",
+   "refTokens": 54,
+   "mistake": "One big table for both. Exact numbers are there, but nobody sees at a glance where sales are strong."
+  },
+  {
+   "id": "pb-4-3-q11",
+   "display": "Assignment 4.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The cities matrix",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Build the cities page. Avg Bill: the AVERAGE of Sales[Amount] (3.2). Online Share %: online Total Sales divided by Total Sales, with CALCULATE and DIVIDE (3.3). Then one line: which visual shows both measures with the cities down the side and the months across the top, and what goes in its wells.",
+   "output": "Two measures, one per line, then one line naming the visual and its Rows, Columns and Values. Rupees to 2 decimal places, the share to 1.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "The Hyderabad row, the February column",
+     "answer": "Avg Bill Rs 152.46, Online Share % 33.5%",
+     "explain": "Both filters: Hyderabad and February."
+    },
+    {
+     "input": "The Total row, the February column",
+     "answer": "Avg Bill Rs 144.66, Online Share % 31.4%",
+     "explain": "All cities in February: worked out again, not added."
+    },
+    {
+     "input": "The Hyderabad row, the Total column",
+     "answer": "Avg Bill Rs 129.37, Online Share % 32.0%",
+     "explain": "Hyderabad, all six months."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "average",
+     "text": "Avg Bill is the AVERAGE of Sales[Amount]",
+     "hint": "Avg Bill = AVERAGE(Sales[Amount]), a measure from 3.2.",
+     "concepts": [
+      [
+       "average sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "top",
+     "text": "Online Share % divides a CALCULATE of Total Sales",
+     "hint": "DIVIDE(CALCULATE([Total Sales], ...), [Total Sales]).",
+     "concepts": [
+      [
+       "divide calculate total sales",
+       "divide calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "The top keeps only Online",
+     "hint": "The filter is Sales[Channel] = \"Online\".",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    },
+    {
+     "id": "matrix",
+     "text": "Uses a matrix",
+     "hint": "Rows and columns with totals: which visual?",
+     "concepts": [
+      [
+       "matrix"
+      ]
+     ]
+    },
+    {
+     "id": "wells",
+     "text": "City on Rows and Month on Columns",
+     "hint": "Rows = Stores[City], Columns = Dates[Month], both measures in Values.",
+     "concepts": [
+      [
+       "rows city",
+       "city rows",
+       "city on rows",
+       "city in rows"
+      ],
+      [
+       "columns month",
+       "month columns",
+       "month on columns",
+       "month in columns"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Write Avg Bill first and check it on a card.",
+    "Online Share %: the part is online sales, the whole is Total Sales.",
+    "Cities down and months across is a matrix."
+   ],
+   "tutorial": {
+    "steps": [
+     "Avg Bill = AVERAGE(Sales[Amount])",
+     "Online Share % = DIVIDE(CALCULATE([Total Sales], Sales[Channel] = \"Online\"), [Total Sales])",
+     "A matrix: Rows = Stores[City], Columns = Dates[Month], Values = Avg Bill and Online Share %."
+    ],
+    "why": "Each cell has a City and a Month filter; both measures work in it. The totals run the measures again with fewer filters, so an average and a share are right on the Total row too."
+   },
+   "reference": "Avg Bill = AVERAGE(Sales[Amount])\nOnline Share % = DIVIDE(CALCULATE([Total Sales], Sales[Channel] = \"Online\"), [Total Sales])\nA matrix with Rows = Stores[City], Columns = Dates[Month] and Values = Avg Bill and Online Share %.",
+   "refTokens": 60,
+   "starter": "Avg Bill = \nOnline Share % = \nVisual: ",
+   "mistake": "Adding the cities' Online Share % for the Total row. Shares are worked out again, never added."
+  }
+ ]
+}

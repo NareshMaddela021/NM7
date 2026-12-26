@@ -1,0 +1,1181 @@
+{
+ "lesson": "pb-4-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A shop wall with two dials, one for the month and one for the city; turning a dial changes every chart on the wall at once."
+  },
+  "example": "Ravi's manager asks the same questions every week, only for another month or city. Ravi adds slicers: the manager picks February and Guntur, and every visual on the page answers for them.",
+  "name": "Slicers and filters",
+  "definition": "A slicer is a filter box on the page that users click. The Filters pane holds filters for one visual, one page or all pages.",
+  "usedIn": "Every interactive report: the manager picks a month, a city or a channel, and the whole page answers for it."
+ },
+ "questions": [
+  {
+   "id": "pb-4-2-q1",
+   "display": "4.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A card that ignores the month",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The page has a Month slicer. The manager wants one card that always shows the half-year total, whatever month is picked. Write a measure named Half Year Sales: Total Sales with every filter on the Dates table removed.",
+   "output": "One measure: CALCULATE with Total Sales and ALL on the Dates table.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = February",
+     "answer": "Rs 90,255",
+     "explain": "ALL(Dates) removes the February filter."
+    },
+    {
+     "input": "A card, Month slicer = June",
+     "answer": "Rs 90,255",
+     "explain": "The same number for every month."
+    },
+    {
+     "input": "A card, City slicer = Guntur",
+     "answer": "Rs 10,570",
+     "explain": "ALL(Dates) removes only date filters: the City slicer still works."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Half Year Sales",
+     "hint": "Start with: Half Year Sales =",
+     "concepts": [
+      [
+       "half year sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-dates",
+     "text": "Removes the Dates filters with ALL",
+     "hint": "Inside CALCULATE, ALL(Dates) takes away every filter on the Dates table.",
+     "concepts": [
+      [
+       "all dates",
+       "removefilters dates"
+      ]
+     ]
+    },
+    {
+     "id": "base-all",
+     "text": "Keeps Total Sales inside CALCULATE with ALL",
+     "hint": "CALCULATE([Total Sales], ALL(Dates)): the measure first, then ALL.",
+     "concepts": [
+      [
+       "total sales all dates",
+       "sum sales amount all dates",
+       "total sales removefilters dates",
+       "sum sales amount removefilters dates"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A slicer is a filter. Which function from 3.3 removes filters?",
+    "The Month slicer filters the Dates table.",
+    "CALCULATE([Total Sales], ALL(...))."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Half Year Sales =",
+     "CALCULATE([Total Sales], ...)",
+     "Remove the date filters: ALL(Dates)."
+    ],
+    "why": "A slicer only adds a filter to the filter context. ALL inside CALCULATE removes it again, so this card ignores the Month slicer but still follows the City slicer."
+   },
+   "reference": "Half Year Sales = CALCULATE([Total Sales], ALL(Dates))",
+   "refTokens": 14,
+   "starter": "Half Year Sales = ",
+   "mistake": "Using ALL(Sales). It removes the City and Category filters too, so the card ignores every slicer."
+  },
+  {
+   "id": "pb-4-2-q2",
+   "display": "4.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Shop bills card",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Next to the slicers, the manager wants a card that counts shop orders only. Write a measure named Shop Bills: the Orders measure with the filter Sales[Channel] = \"Shop\".",
+   "output": "One measure: CALCULATE with Orders and one filter on the Channel column of Sales.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = April",
+     "answer": "84 bills",
+     "explain": "The Month slicer's filter stays: shop orders in April."
+    },
+    {
+     "input": "A card, City slicer = Guntur",
+     "answer": "59 bills",
+     "explain": "Shop orders of the Guntur shop."
+    },
+    {
+     "input": "A card, Channel slicer = Online",
+     "answer": "491 bills",
+     "explain": "CALCULATE replaces the Channel filter, so the card still counts shop orders."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Shop Bills",
+     "hint": "Start with: Shop Bills =",
+     "concepts": [
+      [
+       "shop bills"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "text": "Counts with the Orders measure",
+     "hint": "A count of rows: the first part of CALCULATE is [Orders].",
+     "concepts": [
+      [
+       "orders",
+       "countrows"
+      ]
+     ]
+    },
+    {
+     "id": "channel-column",
+     "text": "Filters the Channel column of Sales",
+     "hint": "Channel is a column of the Sales table: Sales[Channel].",
+     "concepts": [
+      [
+       "sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "shop",
+     "text": "Keeps only Shop",
+     "hint": "The value is \"Shop\", in double quotes.",
+     "concepts": [
+      [
+       "channel shop"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "Bills are counted, not added.",
+    "Which measure counts Sales rows?",
+    "CALCULATE([measure], column = \"value\")."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Shop Bills =",
+     "What to count: [Orders].",
+     "Filter: Sales[Channel] = \"Shop\"."
+    ],
+    "why": "Slicers on other columns (Month, City) stay in the filter context. A slicer on the same column, Channel, is replaced by the measure's own filter."
+   },
+   "reference": "Shop Bills = CALCULATE([Orders], Sales[Channel] = \"Shop\")",
+   "refTokens": 16,
+   "starter": "Shop Bills = ",
+   "mistake": "Expecting the Channel slicer to change this card. CALCULATE puts Shop in place of the slicer's pick."
+  },
+  {
+   "id": "pb-4-2-q3",
+   "display": "4.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "Which column for the City slicer",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "Kiran wants a City slicer. The Sales table has only StoreID; City is in the Stores table. In 2 or 3 sentences, say which column the slicer should use, and how picking Guntur reaches the Sales rows.",
+   "output": "Two or three plain sentences: the table and column, the relationship and its key, and what the slicer filters.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "City slicer = Guntur, a card with Total Sales",
+     "answer": "Rs 10,570: only the Sales rows with Guntur's StoreID, S05.",
+     "explain": "The filter goes from Stores to Sales on StoreID."
+    },
+    {
+     "input": "City slicer = Hyderabad, a bar chart by Category",
+     "answer": "Stationery Rs 17,600, Snacks Rs 5,325...",
+     "explain": "Hyderabad has two shops, S01 and S02: both are kept."
+    },
+    {
+     "input": "City slicer = Hyderabad, a line chart by Month",
+     "answer": "January Rs 6,300, June Rs 7,170...",
+     "explain": "Every visual on the page follows the slicer."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "column",
+     "text": "Uses the City column of Stores",
+     "hint": "The slicer's field is Stores[City].",
+     "concepts": [
+      [
+       "stores city",
+       "city column of stores",
+       "city from stores",
+       "city in stores"
+      ]
+     ]
+    },
+    {
+     "id": "relationship",
+     "text": "Names the relationship",
+     "hint": "How does a filter on Stores reach Sales? Through a ...",
+     "concepts": [
+      [
+       "relationship"
+      ]
+     ]
+    },
+    {
+     "id": "storeid",
+     "text": "Names the key StoreID",
+     "hint": "Which column joins Stores and Sales?",
+     "concepts": [
+      [
+       "storeid",
+       "store id"
+      ]
+     ]
+    },
+    {
+     "id": "kind",
+     "text": "Says it is one-to-many (a dimension table)",
+     "hint": "Stores has one row per store; Sales has many rows per store.",
+     "concepts": [
+      [
+       "one to many",
+       "many to one",
+       "dimension"
+      ]
+     ]
+    },
+    {
+     "id": "every-visual",
+     "text": "Says it filters every visual on the page",
+     "hint": "A slicer filters more than one visual: which ones?",
+     "concepts": [
+      [
+       "every visual",
+       "all visual",
+       "each visual",
+       "all the visual",
+       "whole page",
+       "every chart",
+       "all chart"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "City is not in Sales. Which table has it?",
+    "How did a filter on Stores reach Sales in 2.2?",
+    "Which visuals does a slicer filter?"
+   ],
+   "tutorial": {
+    "steps": [
+     "The slicer uses Stores[City].",
+     "Stores filters Sales through the one-to-many relationship on StoreID.",
+     "Picking Guntur keeps Guntur's Sales rows in every visual on the page."
+    ],
+    "why": "A slicer on a dimension table works because of the star schema: the filter flows from the one side (Stores) to the many side (Sales) on the key column."
+   },
+   "reference": "Use Stores[City] in the slicer. Stores is a dimension table with a one-to-many relationship to Sales on StoreID, so picking Guntur keeps only the Sales rows of Guntur's StoreID in every visual on the page.",
+   "refTokens": 51,
+   "mistake": "Adding a City column to Sales by hand. The relationship already brings City to every sale."
+  },
+  {
+   "id": "pb-4-2-q4",
+   "display": "4.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "title": "A filter for the whole page",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The Andhra Pradesh manager wants every visual on one page to show only Andhra Pradesh stores, with no slicer taking space on the page. Where do you put the filter, and on which column?",
+   "output": "One or two sentences: the pane, the level (visual, page or all pages), the column and the value.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card with Total Sales on that page",
+     "answer": "Rs 35,325",
+     "explain": "Vijayawada, Guntur and Tirupati only."
+    },
+    {
+     "input": "A bar chart by City on that page",
+     "answer": "Vijayawada Rs 17,470, Guntur Rs 10,570, Tirupati Rs 7,285",
+     "explain": "Hyderabad and Warangal are gone from every visual."
+    },
+    {
+     "input": "A card on another page",
+     "answer": "Rs 90,255",
+     "explain": "A page-level filter works on its own page only."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "page",
+     "text": "Uses Filters on this page",
+     "hint": "Not one visual, not all pages: the level for one whole page.",
+     "concepts": [
+      [
+       "filters on this page",
+       "page level",
+       "page filter",
+       "this page"
+      ]
+     ]
+    },
+    {
+     "id": "pane",
+     "text": "Uses the Filters pane",
+     "hint": "Filters without a slicer live in the Filters pane.",
+     "concepts": [
+      [
+       "filter pane",
+       "filters pane"
+      ]
+     ]
+    },
+    {
+     "id": "state-column",
+     "text": "Filters the State column of Stores",
+     "hint": "State is in the Stores table: Stores[State].",
+     "concepts": [
+      [
+       "stores state"
+      ]
+     ]
+    },
+    {
+     "id": "ap",
+     "text": "Keeps only Andhra Pradesh",
+     "hint": "The value is Andhra Pradesh.",
+     "concepts": [
+      [
+       "andhra pradesh"
+      ]
+     ]
+    },
+    {
+     "id": "every-visual",
+     "text": "Says it filters every visual on the page",
+     "hint": "Say what the filter reaches: every visual on that page.",
+     "concepts": [
+      [
+       "every visual",
+       "all visual",
+       "each visual",
+       "all the visual",
+       "whole page"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A filter with no slicer goes in a pane on the right.",
+    "The pane has three levels: this visual, this page, all pages.",
+    "Which column holds Andhra Pradesh?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Open the Filters pane.",
+     "Drag Stores[State] to Filters on this page.",
+     "Tick Andhra Pradesh: every visual on the page follows it."
+    ],
+    "why": "The Filters pane holds filters that users do not need to change. A page-level filter reaches every visual on the page and no other page."
+   },
+   "reference": "Put Stores[State] = Andhra Pradesh in the Filters pane, under Filters on this page. Every visual on the page then shows Andhra Pradesh only, with no slicer on the page.",
+   "refTokens": 40,
+   "mistake": "Putting it under Filters on this visual. Then only one visual is filtered and the others still show both states."
+  },
+  {
+   "id": "pb-4-2-q5",
+   "display": "4.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Share of the half year",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Next to the Month slicer, the manager wants a card with the picked month's share of the half year. Write a measure named Month Share %: Total Sales divided by Total Sales with ALL(Dates), using DIVIDE.",
+   "output": "One measure: DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Dates))), as a percentage to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = February",
+     "answer": "19.1%",
+     "explain": "Rs 17,215 out of Rs 90,255."
+    },
+    {
+     "input": "A card, Month slicer = June",
+     "answer": "17.6%",
+     "explain": "Rs 15,860 out of Rs 90,255."
+    },
+    {
+     "input": "A card, Month slicer = March, City slicer = Hyderabad",
+     "answer": "18.3%",
+     "explain": "Hyderabad: Rs 8,090 out of Rs 44,115; the City filter stays in both parts."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Month Share %",
+     "hint": "Start with: Month Share % =",
+     "concepts": [
+      [
+       "month share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales by the half-year total",
+     "hint": "DIVIDE(top, bottom): the top is [Total Sales].",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for the bottom part",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-dates",
+     "text": "Removes the Dates filters with ALL",
+     "hint": "ALL(Dates) takes away the Month slicer's filter in the bottom part.",
+     "concepts": [
+      [
+       "all dates",
+       "removefilters dates"
+      ]
+     ]
+    },
+    {
+     "id": "base-all",
+     "text": "Keeps Total Sales inside CALCULATE with ALL",
+     "hint": "CALCULATE needs what to add up first: [Total Sales], then ALL(Dates).",
+     "concepts": [
+      [
+       "total sales all dates",
+       "sum sales amount all dates",
+       "total sales removefilters dates",
+       "sum sales amount removefilters dates"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A share is a part divided by the whole.",
+    "The part follows the slicer. Which filter must the whole not have?",
+    "ALL(Dates) inside CALCULATE removes the date filters."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: [Total Sales] (the picked month).",
+     "Bottom: CALCULATE([Total Sales], ALL(Dates)) (all six months).",
+     "Put them in DIVIDE(top, bottom)."
+    ],
+    "why": "The slicer filters both parts; ALL removes it from the bottom only. Other slicers, such as City, stay in both, so the card gives the month's share for that city."
+   },
+   "reference": "Month Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Dates)))",
+   "refTokens": 20,
+   "starter": "Month Share % = ",
+   "mistake": "Dividing [Total Sales] by itself. The slicer filters both parts, so the card always shows 100%."
+  },
+  {
+   "id": "pb-4-2-q6",
+   "display": "4.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Last month next to this month",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager picks a month in the slicer and wants a second card with the month before it. Write a measure named Prior Sales: Total Sales shifted back one month, with CALCULATE and DATEADD (3.4).",
+   "output": "One measure: CALCULATE with Total Sales and DATEADD(Dates[Date], -1, MONTH).",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "Rs 17,215",
+     "explain": "February's sales."
+    },
+    {
+     "input": "A card, Month slicer = January",
+     "answer": "(Blank)",
+     "explain": "There is no December 2025 in the data, so the card is blank."
+    },
+    {
+     "input": "A card, Month slicer = June, City slicer = Warangal",
+     "answer": "Rs 2,075",
+     "explain": "Warangal in May: the City filter stays."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Prior Sales",
+     "hint": "Start with: Prior Sales =",
+     "concepts": [
+      [
+       "prior sales"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE",
+     "hint": "Wrap the measure in CALCULATE( ... ) so you can change its filter.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    },
+    {
+     "id": "total-sales",
+     "text": "Starts from the Total Sales measure",
+     "hint": "The first part of CALCULATE is what to add up: [Total Sales].",
+     "concepts": [
+      [
+       "total sales",
+       "sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dateadd",
+     "text": "Shifts the dates with DATEADD",
+     "hint": "DATEADD(Dates[Date], ...) moves the picked dates.",
+     "concepts": [
+      [
+       "dateadd",
+       "previousmonth",
+       "parallelperiod"
+      ]
+     ]
+    },
+    {
+     "id": "one-month",
+     "text": "Goes back one month",
+     "hint": "The shift is -1 and the unit is MONTH.",
+     "concepts": [
+      [
+       "dateadd 1 month",
+       "previousmonth",
+       "parallelperiod 1 month"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The slicer picks the dates; you need the dates one month earlier.",
+    "Which time intelligence function from 3.4 shifts dates?",
+    "DATEADD(Dates[Date], number, unit)."
+   ],
+   "tutorial": {
+    "steps": [
+     "Name: Prior Sales =",
+     "CALCULATE([Total Sales], ...)",
+     "Shift the dates: DATEADD(Dates[Date], -1, MONTH)."
+    ],
+    "why": "The slicer gives the dates of March; DATEADD swaps them for the dates of February inside CALCULATE, and every other filter stays."
+   },
+   "reference": "Prior Sales = CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))",
+   "refTokens": 21,
+   "starter": "Prior Sales = ",
+   "mistake": "Writing DATEADD(Dates[Date], -1, YEAR). The data has no 2025, so the card is always blank."
+  },
+  {
+   "id": "pb-4-2-q7",
+   "display": "4.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Stop the slicer filtering one chart",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "A page has a Month slicer, a card with Total Sales and a line chart by Month. When the slicer is set to February, the line chart shows only one point. The manager wants the line to show all six months always, while the card still follows the slicer. What do you change, and where?",
+   "output": "Two or three plain sentences: what to select, the setting, and what to set on the line chart and on the card.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Month slicer = February",
+     "answer": "Card Rs 17,215; the line chart shows all six months, January Rs 13,605 to June Rs 15,860.",
+     "explain": "Only the card follows the slicer."
+    },
+    {
+     "input": "Month slicer = May",
+     "answer": "Card Rs 15,125; the line chart does not change.",
+     "explain": "The line chart is set to None for this slicer."
+    },
+    {
+     "input": "Month slicer = May, and a new City slicer = Guntur",
+     "answer": "Card Rs 2,135; the line chart shows Guntur by month.",
+     "explain": "Edit interactions is set per slicer: the new one still filters the line."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "edit",
+     "text": "Uses Edit interactions",
+     "hint": "The setting is on the Format tab when a visual is selected.",
+     "concepts": [
+      [
+       "edit interaction"
+      ]
+     ]
+    },
+    {
+     "id": "none",
+     "text": "Sets the line chart to None",
+     "hint": "Each visual gets a small icon: Filter or None.",
+     "concepts": [
+      [
+       "none",
+       "no impact"
+      ]
+     ]
+    },
+    {
+     "id": "line",
+     "text": "Names the line chart",
+     "hint": "Which visual should stop following the slicer?",
+     "concepts": [
+      [
+       "line chart"
+      ]
+     ]
+    },
+    {
+     "id": "slicer",
+     "text": "Starts by selecting the Month slicer",
+     "hint": "Edit interactions works from the visual that filters: select it first.",
+     "concepts": [
+      [
+       "month slicer",
+       "select the slicer",
+       "slicer selected",
+       "click the slicer",
+       "click on the slicer"
+      ]
+     ]
+    },
+    {
+     "id": "format",
+     "text": "Finds it on the Format tab",
+     "hint": "Edit interactions is on the Format tab of the ribbon.",
+     "concepts": [
+      [
+       "format"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A slicer filters every visual. Can one visual say no?",
+    "Select the visual that filters, then look at the Format tab.",
+    "Each other visual shows an icon: Filter or None."
+   ],
+   "tutorial": {
+    "steps": [
+     "Select the Month slicer.",
+     "Format, Edit interactions.",
+     "On the line chart click None; leave the card on Filter."
+    ],
+    "why": "Edit interactions decides, for one slicer or visual, which other visuals it filters. The measure stays the same; only the page setting changes."
+   },
+   "reference": "Select the Month slicer, then Format, Edit interactions. On the line chart, click None, so the slicer no longer filters it. Leave the card on Filter, so it still follows the slicer.",
+   "refTokens": 43,
+   "mistake": "Deleting the slicer and making two pages. One setting does it."
+  },
+  {
+   "id": "pb-4-2-q8",
+   "display": "4.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "title": "Online share of bills",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "The manager wants a card with the online part of the bills, for whatever city or month is picked. Write a measure named Online Bill Share: online Orders divided by all Orders, with CALCULATE and DIVIDE.",
+   "output": "One measure: DIVIDE(CALCULATE([Orders], Sales[Channel] = \"Online\"), [Orders]), as a percentage to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, no slicer set",
+     "answer": "31.8%",
+     "explain": "229 of 720 bills."
+    },
+    {
+     "input": "A card, City slicer = Hyderabad",
+     "answer": "31.4%",
+     "explain": "107 of 341 Hyderabad bills."
+    },
+    {
+     "input": "A card, Month slicer = February",
+     "answer": "33.6%",
+     "explain": "40 of 119 February bills."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Online Bill Share",
+     "hint": "Start with: Online Bill Share =",
+     "concepts": [
+      [
+       "online bill share"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides a CALCULATE of Orders",
+     "hint": "DIVIDE(CALCULATE([Orders], ...), [Orders]).",
+     "concepts": [
+      [
+       "divide calculate orders",
+       "divide calculate countrows"
+      ]
+     ]
+    },
+    {
+     "id": "channel-column",
+     "text": "Filters Sales[Channel] in the top part",
+     "hint": "The top keeps one channel: Sales[Channel] = ...",
+     "concepts": [
+      [
+       "sales channel"
+      ]
+     ]
+    },
+    {
+     "id": "online",
+     "text": "Keeps only Online in the top part",
+     "hint": "The value is \"Online\", in double quotes.",
+     "concepts": [
+      [
+       "channel online"
+      ]
+     ]
+    },
+    {
+     "id": "bottom",
+     "text": "Divides by all Orders",
+     "hint": "The bottom is [Orders], all channels of the picked city or month.",
+     "concepts": [
+      [
+       "online orders",
+       "online countrows"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "A share is a part divided by the whole: here bills, not rupees.",
+    "The part: Orders with Channel = Online. The whole: Orders.",
+    "The slicers filter both parts."
+   ],
+   "tutorial": {
+    "steps": [
+     "Top: CALCULATE([Orders], Sales[Channel] = \"Online\").",
+     "Bottom: [Orders].",
+     "DIVIDE(top, bottom)."
+    ],
+    "why": "Both parts follow the City and Month slicers; only the top adds the Channel filter. So the card is the online share of whatever is picked."
+   },
+   "reference": "Online Bill Share = DIVIDE(CALCULATE([Orders], Sales[Channel] = \"Online\"), [Orders])",
+   "refTokens": 24,
+   "starter": "Online Bill Share = ",
+   "mistake": "Using [Total Sales] in one part and [Orders] in the other. Rupees divided by bills is not a share."
+  },
+  {
+   "id": "pb-4-2-q9",
+   "display": "4.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "This month against last month",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "A card next to the Month slicer should show this month's sales as a percentage of last month's. Write one measure named Vs Prior %: Total Sales divided by Total Sales one month back (CALCULATE, DATEADD), using DIVIDE.",
+   "output": "One measure: DIVIDE([Total Sales], CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH))), as a percentage to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "A card, Month slicer = March",
+     "answer": "85.5%",
+     "explain": "Rs 14,715 against Rs 17,215 in February: lower."
+    },
+    {
+     "input": "A card, Month slicer = February",
+     "answer": "133.1%",
+     "explain": "Rs 17,215 against Rs 13,605 in January: higher."
+    },
+    {
+     "input": "A card, Month slicer = January",
+     "answer": "(Blank)",
+     "explain": "Last month is blank, and DIVIDE gives a blank, not an error."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "name",
+     "text": "Names the measure Vs Prior %",
+     "hint": "Start with: Vs Prior % =",
+     "concepts": [
+      [
+       "vs prior"
+      ]
+     ]
+    },
+    {
+     "id": "divide",
+     "text": "Divides Total Sales",
+     "hint": "DIVIDE(top, bottom): the top is [Total Sales] of the picked month.",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Uses CALCULATE for last month",
+     "hint": "The bottom is CALCULATE([Total Sales], ...).",
+     "concepts": [
+      [
+       "calculate total sales",
+       "calculate sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "dateadd",
+     "text": "Shifts the dates with DATEADD",
+     "hint": "Inside CALCULATE: DATEADD(Dates[Date], ...).",
+     "concepts": [
+      [
+       "dateadd",
+       "previousmonth",
+       "parallelperiod"
+      ]
+     ]
+    },
+    {
+     "id": "one-month",
+     "text": "Goes back one month",
+     "hint": "The shift is -1 and the unit is MONTH.",
+     "concepts": [
+      [
+       "dateadd 1 month",
+       "previousmonth",
+       "parallelperiod 1 month"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "This month is [Total Sales]. How do you get last month?",
+    "CALCULATE with DATEADD moves the dates back.",
+    "Then DIVIDE this month by last month."
+   ],
+   "tutorial": {
+    "steps": [
+     "Bottom: CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH)).",
+     "Top: [Total Sales].",
+     "Vs Prior % = DIVIDE(top, bottom)."
+    ],
+    "why": "Both parts follow the slicer: the top keeps the picked month, the bottom shifts it back one month. DIVIDE turns a blank last month into a blank card instead of an error."
+   },
+   "reference": "Vs Prior % = DIVIDE([Total Sales], CALCULATE([Total Sales], DATEADD(Dates[Date], -1, MONTH)))",
+   "refTokens": 28,
+   "starter": "Vs Prior % = ",
+   "mistake": "Using / instead of DIVIDE. In January last month is blank and the card shows an error or infinity."
+  },
+  {
+   "id": "pb-4-2-q10",
+   "display": "4.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "title": "The card that never changes",
+   "type": "prompt",
+   "answerKind": "written",
+   "prompt": "The Month slicer changes the bar chart, but the card next to it shows Rs 90,255 for every month. Give two different reasons this can happen, and how to check and fix each.",
+   "output": "Two short parts: a page setting and a measure, each with how to check it and the fix.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Month slicer = February, the card shows Rs 90,255",
+     "answer": "It should show Rs 17,215.",
+     "explain": "Something stops the slicer's filter before it reaches the card."
+    },
+    {
+     "input": "Month slicer = June, the card shows Rs 90,255",
+     "answer": "It should show Rs 15,860.",
+     "explain": "The same number for every month means the month filter is gone."
+    },
+    {
+     "input": "After the fix, Month slicer = February",
+     "answer": "Rs 17,215",
+     "explain": "The card follows the slicer again."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "edit",
+     "text": "Checks Edit interactions",
+     "hint": "The page setting: select the slicer, then Format, Edit interactions.",
+     "concepts": [
+      [
+       "edit interaction"
+      ]
+     ]
+    },
+    {
+     "id": "none",
+     "text": "Says the card may be set to None",
+     "hint": "What icon would stop the slicer filtering the card?",
+     "concepts": [
+      [
+       "none",
+       "no impact"
+      ]
+     ]
+    },
+    {
+     "id": "all",
+     "text": "Says the measure may remove the date filter with ALL",
+     "hint": "A measure can remove the slicer's filter: ALL(Dates) inside CALCULATE.",
+     "concepts": [
+      [
+       "all dates",
+       "removefilters dates",
+       "all"
+      ]
+     ]
+    },
+    {
+     "id": "measure",
+     "text": "Checks the card's measure",
+     "hint": "Open the card's measure and read it.",
+     "concepts": [
+      [
+       "measure"
+      ]
+     ]
+    },
+    {
+     "id": "calculate",
+     "text": "Names CALCULATE as where ALL sits",
+     "hint": "ALL removes filters only inside CALCULATE.",
+     "concepts": [
+      [
+       "calculate"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "The slicer works for the bar chart, so the slicer itself is fine.",
+    "Can a page setting stop one visual from being filtered?",
+    "Can a measure throw away the month filter?"
+   ],
+   "tutorial": {
+    "steps": [
+     "Reason 1: Edit interactions has the card on None. Select the slicer, Format, Edit interactions, set the card to Filter.",
+     "Reason 2: the measure removes the date filter, such as CALCULATE([Total Sales], ALL(Dates)). Open it and use [Total Sales] instead."
+    ],
+    "why": "A number that never changes has lost its filter. It is lost either on the page (Edit interactions) or in the measure (ALL in CALCULATE); checking both is how an analyst debugs a report."
+   },
+   "reference": "Reason 1: Edit interactions has the card set to None. Select the Month slicer, Format, Edit interactions, and set the card to Filter. Reason 2: the card's measure removes the date filter, such as CALCULATE([Total Sales], ALL(Dates)). Open the measure and use [Total Sales] instead.",
+   "refTokens": 67,
+   "mistake": "Saying the slicer is broken. It filters the bar chart, so it works."
+  },
+  {
+   "id": "pb-4-2-q11",
+   "display": "Assignment 4.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "title": "The Telangana page",
+   "type": "prompt",
+   "answerKind": "dax",
+   "prompt": "Build the Telangana page. City Share %: each city's Total Sales divided by the sales of all cities, with DIVIDE and ALL(Stores[City]) (3.3). Sales YTD with TOTALYTD (3.4). Then one line: where to put the filter Stores[State] = Telangana so every visual on this page shows Telangana only.",
+   "output": "Two measures, one per line, then one line naming the Filters pane and the level. The share to 1 decimal place.",
+   "samples": [
+    "Tables (a made-up shop chain, Annapurna Stores; the sample dataset):\nSales: SaleID, Date, StoreID, ProductID, Channel (Shop or Online), Quantity, Amount\nStores: StoreID, Store, City, State\nProducts: ProductID, Product, Category, UnitPrice\nDates: Date, Year, MonthNo, Month, Quarter, Weekday, DayType (Weekday or Weekend)\nRelationships: one-to-many from Stores, Products and Dates to Sales.",
+    "Measures you already have:\nTotal Sales = SUM(Sales[Amount])\nTotal Quantity = SUM(Sales[Quantity])\nOrders = COUNTROWS(Sales)"
+   ],
+   "examples": [
+    {
+     "input": "Page filter State = Telangana; bar chart by City with City Share %, the Hyderabad bar",
+     "answer": "80.3%",
+     "explain": "Rs 44,115 out of Rs 54,930: ALL(Stores[City]) keeps the State filter."
+    },
+    {
+     "input": "Same page, Month slicer = April, the Warangal bar",
+     "answer": "24.7%",
+     "explain": "Rs 2,185 out of Rs 8,855, Telangana in April."
+    },
+    {
+     "input": "Same page, Month slicer = April, a card with Sales YTD",
+     "answer": "Rs 35,780",
+     "explain": "Telangana, 1 January to 30 April."
+    }
+   ],
+   "mustHaves": [
+    {
+     "id": "divide",
+     "text": "City Share % divides Total Sales",
+     "hint": "DIVIDE([Total Sales], bottom).",
+     "concepts": [
+      [
+       "divide total sales",
+       "divide sum sales amount"
+      ]
+     ]
+    },
+    {
+     "id": "all-city",
+     "text": "The bottom removes the City filter",
+     "hint": "CALCULATE([Total Sales], ALL(Stores[City])).",
+     "concepts": [
+      [
+       "all stores",
+       "removefilters stores"
+      ]
+     ]
+    },
+    {
+     "id": "ytd",
+     "text": "Sales YTD uses TOTALYTD",
+     "hint": "TOTALYTD([Total Sales], Dates[Date]).",
+     "concepts": [
+      [
+       "totalytd",
+       "datesytd"
+      ]
+     ]
+    },
+    {
+     "id": "page",
+     "text": "Puts the filter on this page",
+     "hint": "Filters pane, under Filters on this page.",
+     "concepts": [
+      [
+       "filters on this page",
+       "page level",
+       "page filter",
+       "this page"
+      ]
+     ]
+    },
+    {
+     "id": "telangana",
+     "text": "Filters the State to Telangana",
+     "hint": "Stores[State] = Telangana.",
+     "concepts": [
+      [
+       "state telangana",
+       "telangana"
+      ]
+     ]
+    }
+   ],
+   "hints": [
+    "City Share % is the share pattern of 3.3; ALL removes only the column you name.",
+    "Sales YTD follows the Month slicer through Dates[Date].",
+    "A filter for one whole page goes in the Filters pane."
+   ],
+   "tutorial": {
+    "steps": [
+     "City Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[City])))",
+     "Sales YTD = TOTALYTD([Total Sales], Dates[Date])",
+     "Filters pane, Filters on this page: Stores[State] = Telangana."
+    ],
+    "why": "ALL(Stores[City]) removes only the City filter, so the page filter on State stays in the bottom part: each city is a share of Telangana, not of all five cities."
+   },
+   "reference": "City Share % = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Stores[City])))\nSales YTD = TOTALYTD([Total Sales], Dates[Date])\nPut Stores[State] = Telangana in the Filters pane under Filters on this page.",
+   "refTokens": 56,
+   "starter": "City Share % = \nSales YTD = \nFilter: ",
+   "mistake": "Using ALL(Stores) in the bottom part. It removes the State filter too, so the shares are of all five cities and do not add up to 100% on the page."
+  }
+ ]
+}
