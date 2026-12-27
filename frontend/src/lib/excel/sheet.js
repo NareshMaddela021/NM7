@@ -77,7 +77,12 @@ export class Sheet {
       get: (c, rr) => this.at(c, rr), col, row, maxRow: this.maxRow, today: this.today,
       name: (n) => this.nameValue(n),
       table: (n) => this.tableRange(n),
-      tableAt: (r) => [...this.tables.keys()].map((n) => this.tableRange(n)).find((t) => r > t.r1 && r <= t.r2) || null,
+      // the table whose data rows hold row r: the one that also covers column c when two sit side by side (as Excel
+      // reads a bare [@Qty] in the table of the formula's own cell), else the first on that row
+      tableAt: (r, c) => {
+        const on = [...this.tables.keys()].map((n) => this.tableRange(n)).filter((t) => r > t.r1 && r <= t.r2);
+        return on.find((t) => c >= t.c1 && c <= t.c2) || on[0] || null;
+      },
     };
   }
 

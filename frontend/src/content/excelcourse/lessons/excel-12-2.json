@@ -1,0 +1,1595 @@
+{
+ "lesson": "excel-12-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A formula that reads like a sentence: the sum of the Amount column of the Sales table, =SUM(Sales[Amount])."
+  },
+  "example": "Ravi's report says =SUMIFS(Sales[Amount],Sales[Shop],F2). Anyone who opens it can read it: add the amounts of the sales whose shop is F2. And when 50 bills are added under the table, the report still adds them all.",
+  "name": "Structured references",
+  "definition": "Names for the parts of an Excel Table used in formulas: Table[Column] for a whole column, [@Column] for this row's value, Table[#All] for the whole table with its headers.",
+  "usedIn": "Every formula built on a table: totals, SUMIFS reports, lookups into a product list, calculated columns like Qty times Price."
+ },
+ "questions": [
+  {
+   "id": "excel-12-2-q1",
+   "display": "12.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "sheet",
+   "title": "Total of a column",
+   "prompt": "The bills are an Excel Table named Sales (A1:C6). In F2, give the total of the Amount column with SUM and the structured reference Sales[Amount], so a bill typed under the table is added too.",
+   "sheet": {
+    "rows": [
+     [
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      null,
+      "Total"
+     ],
+     [
+      "B-201",
+      "Guntur",
+      450
+     ],
+     [
+      "B-202",
+      "Warangal",
+      1200
+     ],
+     [
+      "B-203",
+      "Tirupati",
+      760
+     ],
+     [
+      "B-204",
+      "Guntur",
+      380
+     ],
+     [
+      "B-205",
+      "Hyderabad",
+      990
+     ]
+    ],
+    "tables": {
+     "Sales": "A1:C6"
+    }
+   },
+   "cell": "F2",
+   "fill": null,
+   "solution": "=SUM(Sales[Amount])",
+   "starter": "=",
+   "needs": [
+    "SUM"
+   ],
+   "checks": [
+    {
+     "name": "a new bill under the table",
+     "set": {
+      "A7": "B-206",
+      "B7": "Vijayawada",
+      "C7": 640
+     }
+    },
+    {
+     "name": "other amounts",
+     "set": {
+      "C2": 500,
+      "C4": 0
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "F2",
+     "why": "450 + 1200 + 760 + 380 + 990 = 3780."
+    },
+    {
+     "cell": "F2",
+     "set": {
+      "A7": "B-206",
+      "B7": "Vijayawada",
+      "C7": 640
+     },
+     "why": "B-206 typed under the table joins Sales[Amount]: 3780 + 640 = 4420."
+    },
+    {
+     "cell": "F2",
+     "set": {
+      "C2": 500
+     },
+     "why": "B-201 changed to 500: 3830."
+    }
+   ],
+   "hints": {
+    "idea": "TableName[Column] is the whole data part of one column.",
+    "approach": "The table is Sales, the column is Amount: Sales[Amount]. Add it up with SUM.",
+    "outline": "=SUM(Table[Column])"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Sales[Amount], which grows with the table."
+    },
+    {
+     "when": {
+      "result": "error"
+     },
+     "text": "Check the spelling: Sales[Amount], with square brackets around the column name."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The column: Sales[Amount].",
+     "Add it: =SUM(Sales[Amount])."
+    ],
+    "why": "Typing =SUM( and selecting C2:C6 with the mouse makes Excel write Sales[Amount] by itself. It reads like English and grows with the table."
+   },
+   "mistake": {
+    "text": "Typing =SUM(C2:C6).",
+    "why": "Today it gives 3780, but bill B-206 in row 7 is never added."
+   }
+  },
+  {
+   "id": "excel-12-2-q2",
+   "display": "12.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "sheet",
+   "title": "This row's amount",
+   "prompt": "Orders is an Excel Table (A1:D5) with an empty Amount column. In D2, give this row's Qty times this row's Price with [@Qty]*[@Price]. In a table, @ means this row. It is filled down to D5 (Excel would fill the column by itself).",
+   "sheet": {
+    "rows": [
+     [
+      "Item",
+      "Qty",
+      "Price",
+      "Amount"
+     ],
+     [
+      "Notebook",
+      4,
+      60
+     ],
+     [
+      "Gel pen",
+      10,
+      15
+     ],
+     [
+      "Stapler",
+      2,
+      120
+     ],
+     [
+      "File folder",
+      6,
+      45
+     ]
+    ],
+    "tables": {
+     "Orders": "A1:D5"
+    }
+   },
+   "cell": "D2",
+   "fill": "D5",
+   "solution": "=[@Qty]*[@Price]",
+   "starter": "=",
+   "needs": [],
+   "checks": [
+    {
+     "name": "other quantities",
+     "set": {
+      "B2": 7,
+      "B3": 1,
+      "B5": 12
+     }
+    },
+    {
+     "name": "new prices",
+     "set": {
+      "C3": 18,
+      "C4": 135
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "D2",
+     "why": "This row: 4 notebooks x 60 = 240."
+    },
+    {
+     "cell": "D3",
+     "why": "10 x 15 = 150."
+    },
+    {
+     "cell": "D5",
+     "why": "6 x 45 = 270."
+    }
+   ],
+   "hints": {
+    "idea": "[@Column] is the value of that column in the row of the formula.",
+    "approach": "[@Qty] is this row's quantity and [@Price] this row's price. Multiply them.",
+    "outline": "=[@Qty]*[@Price]"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "\\[Qty\\]|\\[Price\\]"
+     },
+     "text": "[Qty] without @ is the whole column. Put @ in: [@Qty] is this row only."
+    },
+    {
+     "when": {
+      "formula": "B2\\*C2"
+     },
+     "text": "B2*C2 works, but in a table write [@Qty]*[@Price]: it reads as words and is the same in every row."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "This row's quantity: [@Qty].",
+     "This row's price: [@Price].",
+     "=[@Qty]*[@Price] in D2, filled down."
+    ],
+    "why": "Every row of the column shows the very same formula, so nobody has to check that row 5 has the right cells."
+   },
+   "mistake": {
+    "text": "Writing =[Qty]*[Price], without @.",
+    "why": "Without @ each name is the whole column, a list of 4 values, not this row's value."
+   }
+  },
+  {
+   "id": "excel-12-2-q3",
+   "display": "12.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "sheet",
+   "title": "Top score of the class list",
+   "prompt": "The marks are an Excel Table named Marks (A1:C7). In F2, give the top Total with MAX and the structured reference to the Total column.",
+   "sheet": {
+    "rows": [
+     [
+      "Student",
+      "Class",
+      "Total",
+      null,
+      null,
+      "Top score"
+     ],
+     [
+      "Asha",
+      "BCom",
+      412
+     ],
+     [
+      "Ravi",
+      "BSc",
+      455
+     ],
+     [
+      "Priya",
+      "BCom",
+      438
+     ],
+     [
+      "Kiran",
+      "BBA",
+      391
+     ],
+     [
+      "Divya",
+      "BSc",
+      470
+     ],
+     [
+      "Suresh",
+      "BBA",
+      402
+     ]
+    ],
+    "tables": {
+     "Marks": "A1:C7"
+    }
+   },
+   "cell": "F2",
+   "fill": null,
+   "solution": "=MAX(Marks[Total])",
+   "starter": "=",
+   "needs": [
+    "MAX"
+   ],
+   "checks": [
+    {
+     "name": "a new student under the table",
+     "set": {
+      "A8": "Anil",
+      "B8": "BBA",
+      "C8": 488
+     }
+    },
+    {
+     "name": "other totals",
+     "set": {
+      "C6": 401,
+      "C3": 465
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "F2",
+     "why": "The biggest of 412, 455, 438, 391, 470 and 402 is Divya's 470."
+    },
+    {
+     "cell": "F2",
+     "set": {
+      "A8": "Anil",
+      "B8": "BBA",
+      "C8": 488
+     },
+     "why": "Anil, typed under the table with 488, joins Marks[Total]: 488."
+    },
+    {
+     "cell": "F2",
+     "set": {
+      "C6": 401
+     },
+     "why": "Divya's total changed to 401, so Ravi's 455 is the top."
+    }
+   ],
+   "hints": {
+    "idea": "Marks[Total] is the Total column of the table Marks.",
+    "approach": "Give MAX the column: Marks[Total].",
+    "outline": "=MAX(Table[Column])"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Marks[Total], which grows with the table."
+    },
+    {
+     "when": {
+      "result": "error"
+     },
+     "text": "Check the name: the table is Marks, the column is Total: Marks[Total]."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The column: Marks[Total].",
+     "=MAX(Marks[Total])."
+    ],
+    "why": "A new student typed under the table is in Marks[Total] at once."
+   },
+   "mistake": {
+    "text": "Writing =MAX(Marks).",
+    "why": "The table's name alone is every column; it happens to work here only because Total is the only column of numbers."
+   }
+  },
+  {
+   "id": "excel-12-2-q4",
+   "display": "12.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "sheet",
+   "title": "Full name column",
+   "prompt": "Students is an Excel Table (A1:C5). In C2, join this row's First, a space and this row's Last with & and [@First] and [@Last]. It is filled down to C5.",
+   "sheet": {
+    "rows": [
+     [
+      "First",
+      "Last",
+      "Full name"
+     ],
+     [
+      "Asha",
+      "Reddy"
+     ],
+     [
+      "Ravi",
+      "Teja"
+     ],
+     [
+      "Priya",
+      "Sharma"
+     ],
+     [
+      "Kiran",
+      "Kumar"
+     ]
+    ],
+    "tables": {
+     "Students": "A1:C5"
+    }
+   },
+   "cell": "C2",
+   "fill": "C5",
+   "solution": "=[@First]&\" \"&[@Last]",
+   "starter": "=",
+   "needs": [],
+   "checks": [
+    {
+     "name": "other names",
+     "set": {
+      "A2": "Divya",
+      "B2": "Sri",
+      "A4": "Suresh",
+      "B4": "Babu"
+     }
+    },
+    {
+     "name": "a changed last name",
+     "set": {
+      "B5": "Raju"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "C2",
+     "why": "Asha, a space, Reddy: Asha Reddy."
+    },
+    {
+     "cell": "C4",
+     "why": "Priya Sharma."
+    },
+    {
+     "cell": "C5",
+     "set": {
+      "B5": "Raju"
+     },
+     "why": "With Raju in B5: Kiran Raju."
+    }
+   ],
+   "hints": {
+    "idea": "[@First] and [@Last] are this row's two names.",
+    "approach": "Join them with & and a space in quotes between them (4.3).",
+    "outline": "=[@First] & \" \" & [@Last]"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "\\[@First\\]&\\[@Last\\]"
+     },
+     "text": "Put a space between the names: &\" \"&."
+    },
+    {
+     "when": {
+      "formula": "A2&"
+     },
+     "text": "A2&B2 works, but in a table write [@First] and [@Last]."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "This row's first name: [@First].",
+     "A space: \" \".",
+     "=[@First]&\" \"&[@Last], filled down."
+    ],
+    "why": "With @ the formula says what it joins, and a new row gets the same formula."
+   },
+   "mistake": {
+    "text": "Forgetting the space: =[@First]&[@Last].",
+    "why": "It gives AshaReddy, with no gap."
+   }
+  },
+  {
+   "id": "excel-12-2-q5",
+   "display": "12.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "sheet",
+   "title": "Total for each shop",
+   "prompt": "Sales is an Excel Table (A1:C9). In G2, give the total Amount of the shop in F2 with SUMIFS (7.2) and the structured references Sales[Amount] and Sales[Shop]. It is filled down to G4; a shop with no bills shows 0.",
+   "sheet": {
+    "rows": [
+     [
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      null,
+      "Shop",
+      "Total"
+     ],
+     [
+      "B-301",
+      "Guntur",
+      450,
+      null,
+      null,
+      "Guntur"
+     ],
+     [
+      "B-302",
+      "Warangal",
+      1200,
+      null,
+      null,
+      "Warangal"
+     ],
+     [
+      "B-303",
+      "Guntur",
+      380,
+      null,
+      null,
+      "Nellore"
+     ],
+     [
+      "B-304",
+      "Tirupati",
+      990
+     ],
+     [
+      "B-305",
+      "Warangal",
+      760
+     ],
+     [
+      "B-306",
+      "Guntur",
+      515
+     ],
+     [
+      "B-307",
+      "Tirupati",
+      640
+     ],
+     [
+      "B-308",
+      "Warangal",
+      905
+     ]
+    ],
+    "tables": {
+     "Sales": "A1:C9"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=SUMIFS(Sales[Amount],Sales[Shop],F2)",
+   "starter": "=",
+   "needs": [
+    "SUMIFS"
+   ],
+   "checks": [
+    {
+     "name": "a new bill under the table",
+     "set": {
+      "A10": "B-309",
+      "B10": "Nellore",
+      "C10": 300
+     }
+    },
+    {
+     "name": "other shops asked",
+     "set": {
+      "F2": "Tirupati",
+      "F3": "Guntur",
+      "F4": "Hyderabad"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "Guntur: 450 + 380 + 515 = 1345."
+    },
+    {
+     "cell": "G3",
+     "why": "Warangal: 1200 + 760 + 905 = 2865."
+    },
+    {
+     "cell": "G4",
+     "set": {
+      "A10": "B-309",
+      "B10": "Nellore",
+      "C10": 300
+     },
+     "why": "B-309 for Nellore, typed under the table, is in Sales[Shop]: 300."
+    }
+   ],
+   "hints": {
+    "idea": "SUMIFS(what to add, where to look, what to look for), with table columns in place of ranges.",
+    "approach": "Add Sales[Amount] where Sales[Shop] equals F2.",
+    "outline": "=SUMIFS(Table[Amount], Table[Shop], shop)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Sales[Amount] and Sales[Shop], which grows with the table."
+    },
+    {
+     "when": {
+      "formula": "Sales\\[Shop\\],Sales\\[Amount\\]"
+     },
+     "text": "The column to add comes first in SUMIFS: Sales[Amount], then Sales[Shop] and F2."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "What to add: Sales[Amount].",
+     "Where to look: Sales[Shop].",
+     "What to look for: F2.",
+     "Fill down to G4."
+    ],
+    "why": "A structured reference to a whole column does not move when filled down, so no $ is needed; F2 moves to F3 and F4."
+   },
+   "mistake": {
+    "text": "Locking $C$2:$C$9 and $B$2:$B$9 by hand.",
+    "why": "The $ keeps the range still, but it never grows: bill B-309 in row 10 is left out."
+   }
+  },
+  {
+   "id": "excel-12-2-q6",
+   "display": "12.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "sheet",
+   "title": "Big bills of each shop",
+   "prompt": "Sales is an Excel Table (A1:C9) and J1 holds the smallest amount that counts as a big bill. In G2, count the bills of the shop in F2 whose Amount is at least J1, with COUNTIFS (7.2), Sales[Shop] and Sales[Amount]. It is filled down to G4.",
+   "sheet": {
+    "rows": [
+     [
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      null,
+      "Shop",
+      "Big bills",
+      null,
+      "At least",
+      800
+     ],
+     [
+      "B-401",
+      "Guntur",
+      450,
+      null,
+      null,
+      "Guntur"
+     ],
+     [
+      "B-402",
+      "Warangal",
+      1200,
+      null,
+      null,
+      "Warangal"
+     ],
+     [
+      "B-403",
+      "Guntur",
+      980,
+      null,
+      null,
+      "Tirupati"
+     ],
+     [
+      "B-404",
+      "Tirupati",
+      990
+     ],
+     [
+      "B-405",
+      "Warangal",
+      760
+     ],
+     [
+      "B-406",
+      "Guntur",
+      815
+     ],
+     [
+      "B-407",
+      "Tirupati",
+      640
+     ],
+     [
+      "B-408",
+      "Warangal",
+      905
+     ]
+    ],
+    "tables": {
+     "Sales": "A1:C9"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=COUNTIFS(Sales[Shop],F2,Sales[Amount],\">=\"&$J$1)",
+   "starter": "=",
+   "needs": [
+    "COUNTIFS"
+   ],
+   "checks": [
+    {
+     "name": "a new limit",
+     "set": {
+      "J1": 900
+     }
+    },
+    {
+     "name": "a new bill under the table",
+     "set": {
+      "A10": "B-409",
+      "B10": "Tirupati",
+      "C10": 1500
+     }
+    },
+    {
+     "name": "a bill on the limit",
+     "set": {
+      "C2": 800
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "Guntur's bills are 450, 980 and 815; 980 and 815 are 800 or more: 2."
+    },
+    {
+     "cell": "G3",
+     "why": "Warangal: 1200 and 905 count, 760 does not: 2."
+    },
+    {
+     "cell": "G4",
+     "set": {
+      "J1": 900
+     },
+     "why": "With 900 in J1, Tirupati's 990 counts and 640 does not: 1."
+    }
+   ],
+   "hints": {
+    "idea": "COUNTIFS takes pairs: a column and what to look for in it.",
+    "approach": "Pair 1: Sales[Shop] and F2. Pair 2: Sales[Amount] and \">=\"&$J$1.",
+    "outline": "=COUNTIFS(Table[Shop], shop, Table[Amount], \">=\" & limit)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "first"
+     },
+     "text": "Your first row is right but the rows below are not. Lock the cells every row shares with $ before you fill down."
+    },
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Sales[Shop] and Sales[Amount], which grows with the table."
+    },
+    {
+     "when": {
+      "formula": "\">\"&"
+     },
+     "text": "At least means 800 itself counts: use \">=\"."
+    },
+    {
+     "when": {
+      "formula": "\">=J1\"|\">=\\$J\\$1\""
+     },
+     "text": "Inside quotes J1 is just text. Join the sign to the cell: \">=\"&$J$1."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "Pair 1: Sales[Shop], F2.",
+     "Pair 2: Sales[Amount], \">=\"&$J$1.",
+     "Fill down to G4."
+    ],
+    "why": "The table columns need no $, but J1 is a plain cell shared by every row, so it is locked."
+   },
+   "mistake": {
+    "text": "Writing \">=J1\" in quotes.",
+    "why": "Excel then looks for amounts equal to the text >=J1 and counts 0."
+   }
+  },
+  {
+   "id": "excel-12-2-q7",
+   "display": "12.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "sheet",
+   "title": "Price from a product table",
+   "prompt": "Products is an Excel Table (A1:C5). Orders are in E2:F5 (code and quantity, not a table). In G2, look up the code in E2 in Products[Code] with XLOOKUP (6.4), bring back Products[Price], use 0 when the code is not found, and multiply by the quantity. It is filled down to G5.",
+   "sheet": {
+    "rows": [
+     [
+      "Code",
+      "Item",
+      "Price",
+      null,
+      "Code",
+      "Qty",
+      "Amount"
+     ],
+     [
+      "K01",
+      "Notebook",
+      60,
+      null,
+      "K02",
+      3
+     ],
+     [
+      "K02",
+      "Gel pen",
+      15,
+      null,
+      "K05",
+      2
+     ],
+     [
+      "K03",
+      "Stapler",
+      120,
+      null,
+      "K01",
+      10
+     ],
+     [
+      "K04",
+      "Geometry box",
+      95,
+      null,
+      "K04",
+      1
+     ]
+    ],
+    "tables": {
+     "Products": "A1:C5"
+    }
+   },
+   "cell": "G2",
+   "fill": "G5",
+   "solution": "=XLOOKUP(E2,Products[Code],Products[Price],0)*F2",
+   "starter": "=",
+   "needs": [
+    "XLOOKUP"
+   ],
+   "checks": [
+    {
+     "name": "a new product under the table",
+     "set": {
+      "A6": "K05",
+      "B6": "Glue stick",
+      "C6": 30
+     }
+    },
+    {
+     "name": "other orders",
+     "set": {
+      "E2": "K03",
+      "F2": 4,
+      "E5": "K02",
+      "F5": 20
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "K02 is 15, times 3: 45."
+    },
+    {
+     "cell": "G3",
+     "why": "K05 is not in Products, so the price is 0: 0."
+    },
+    {
+     "cell": "G3",
+     "set": {
+      "A6": "K05",
+      "B6": "Glue stick",
+      "C6": 30
+     },
+     "why": "Once K05 is typed under the table at 30, Products[Code] has it: 30 x 2 = 60."
+    }
+   ],
+   "hints": {
+    "idea": "A lookup can search one table column and bring back another.",
+    "approach": "XLOOKUP(E2, Products[Code], Products[Price], 0), then times F2.",
+    "outline": "=XLOOKUP(code, Table[Code], Table[Price], 0) * qty"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Products[Code] and Products[Price], which grows with the table."
+    },
+    {
+     "when": {
+      "result": "error"
+     },
+     "text": "A missing code gives #N/A. Give XLOOKUP 0 as its 4th part."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "Look up E2 in Products[Code].",
+     "Bring back Products[Price], 0 when not found.",
+     "Times F2, filled down to G5."
+    ],
+    "why": "When a new product is added under the table, every order that uses it finds its price with no change to the formula."
+   },
+   "mistake": {
+    "text": "Looking up in $A$2:$A$5 and $C$2:$C$5.",
+    "why": "A product added in row 6 is never found, so its orders show 0."
+   }
+  },
+  {
+   "id": "excel-12-2-q8",
+   "display": "12.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "sheet",
+   "title": "Each shop's share",
+   "prompt": "Sales is an Excel Table (A1:C6). In C2, give this row's Amount as a per cent of the whole Amount column, rounded to 1 decimal with ROUND (3.3): [@Amount] divided by SUM([Amount]), times 100. It is filled down to C6.",
+   "sheet": {
+    "rows": [
+     [
+      "Shop",
+      "Amount",
+      "Share %"
+     ],
+     [
+      "Hyderabad",
+      5200
+     ],
+     [
+      "Warangal",
+      3100
+     ],
+     [
+      "Guntur",
+      4100
+     ],
+     [
+      "Tirupati",
+      2750
+     ],
+     [
+      "Vijayawada",
+      4850
+     ]
+    ],
+    "tables": {
+     "Sales": "A1:C6"
+    }
+   },
+   "cell": "C2",
+   "fill": "C6",
+   "solution": "=ROUND([@Amount]/SUM([Amount])*100,1)",
+   "starter": "=",
+   "needs": [
+    "ROUND",
+    "SUM"
+   ],
+   "checks": [
+    {
+     "name": "a new shop under the table",
+     "set": {
+      "A7": "Nellore",
+      "B7": 2000
+     }
+    },
+    {
+     "name": "other amounts",
+     "set": {
+      "B2": 8000,
+      "B4": 1000
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "C2",
+     "why": "The column adds up to 20000; 5200 / 20000 x 100 = 26."
+    },
+    {
+     "cell": "C5",
+     "why": "2750 / 20000 x 100 = 13.75, rounded to 1 decimal: 13.8."
+    },
+    {
+     "cell": "C2",
+     "set": {
+      "A7": "Nellore",
+      "B7": 2000
+     },
+     "why": "Nellore joins the table, so the total is 22000: 5200 / 22000 x 100 = 23.6."
+    }
+   ],
+   "hints": {
+    "idea": "[@Amount] is this row; [Amount] without @ is the whole column.",
+    "approach": "This row over the whole column: [@Amount]/SUM([Amount]), times 100, rounded to 1 decimal.",
+    "outline": "=ROUND([@Amount] / SUM([Amount]) * 100, 1)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "SUM\\(\\[@Amount\\]\\)"
+     },
+     "text": "SUM([@Amount]) is only this row. The total needs the whole column: SUM([Amount])."
+    },
+    {
+     "when": {
+      "formula": "B\\$?2:\\$?B\\$?6"
+     },
+     "text": "B2:B6 misses a shop added under the table. Use [Amount]."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "This row: [@Amount].",
+     "The whole column: SUM([Amount]).",
+     "Divide, times 100, ROUND to 1 decimal.",
+     "Fill down to C6."
+    ],
+    "why": "Inside a table the table's name can be left out: [Amount] means this table's Amount column."
+   },
+   "mistake": {
+    "text": "Dividing by SUM([@Amount]).",
+    "why": "That is the row divided by itself: every shop shows 100."
+   }
+  },
+  {
+   "id": "excel-12-2-q9",
+   "display": "12.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "sheet",
+   "title": "Order value of each shop",
+   "prompt": "Orders is an Excel Table (A1:D8). In G2, give the value of the shop in F2's orders: the sum of Qty times Price over its rows only. Use SUMPRODUCT (10.4) with (Orders[Shop]=F2), Orders[Qty] and Orders[Price]. It is filled down to G4.",
+   "sheet": {
+    "rows": [
+     [
+      "Shop",
+      "Item",
+      "Qty",
+      "Price",
+      null,
+      "Shop",
+      "Value"
+     ],
+     [
+      "Guntur",
+      "Notebook",
+      20,
+      60,
+      null,
+      "Guntur"
+     ],
+     [
+      "Warangal",
+      "Gel pen",
+      50,
+      15,
+      null,
+      "Warangal"
+     ],
+     [
+      "Guntur",
+      "Stapler",
+      4,
+      120,
+      null,
+      "Tirupati"
+     ],
+     [
+      "Tirupati",
+      "File folder",
+      30,
+      45
+     ],
+     [
+      "Warangal",
+      "Notebook",
+      12,
+      60
+     ],
+     [
+      "Guntur",
+      "Gel pen",
+      40,
+      15
+     ],
+     [
+      "Tirupati",
+      "Stapler",
+      6,
+      120
+     ]
+    ],
+    "tables": {
+     "Orders": "A1:D8"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=SUMPRODUCT((Orders[Shop]=F2)*Orders[Qty]*Orders[Price])",
+   "starter": "=",
+   "needs": [
+    "SUMPRODUCT"
+   ],
+   "checks": [
+    {
+     "name": "a new order under the table",
+     "set": {
+      "A9": "Tirupati",
+      "B9": "Notebook",
+      "C9": 10,
+      "D9": 60
+     }
+    },
+    {
+     "name": "other shops asked",
+     "set": {
+      "F2": "Warangal",
+      "F3": "Tirupati",
+      "F4": "Nellore"
+     }
+    },
+    {
+     "name": "new prices",
+     "set": {
+      "D2": 65,
+      "D5": 50
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "Guntur: 20 x 60 + 4 x 120 + 40 x 15 = 1200 + 480 + 600 = 2280."
+    },
+    {
+     "cell": "G3",
+     "why": "Warangal: 50 x 15 + 12 x 60 = 750 + 720 = 1470."
+    },
+    {
+     "cell": "G4",
+     "why": "Tirupati: 30 x 45 + 6 x 120 = 1350 + 720 = 2070."
+    }
+   ],
+   "hints": {
+    "idea": "(Orders[Shop]=F2) is 1 for the shop's rows and 0 for the rest; multiplying by it keeps only those rows.",
+    "approach": "Multiply the test, Qty and Price row by row, then SUMPRODUCT adds the products.",
+    "outline": "=SUMPRODUCT((Table[Shop]=shop) * Table[Qty] * Table[Price])"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Orders[Shop], Orders[Qty] and Orders[Price], which grows with the table."
+    },
+    {
+     "when": {
+      "formula": "@"
+     },
+     "text": "[@Qty] is one row only. SUMPRODUCT needs whole columns: Orders[Qty]."
+    },
+    {
+     "when": {
+      "formula": "^=SUMPRODUCT\\(Orders\\[Qty\\],Orders\\[Price\\]\\)$"
+     },
+     "text": "That is the value of every shop. Multiply by (Orders[Shop]=F2) to keep one shop."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The test: (Orders[Shop]=F2).",
+     "Times Orders[Qty] times Orders[Price].",
+     "SUMPRODUCT adds it all up.",
+     "Fill down to G4."
+    ],
+    "why": "Whole table columns in SUMPRODUCT grow with the table, so a new order is valued at once."
+   },
+   "mistake": {
+    "text": "Using [@Qty] and [@Price] in SUMPRODUCT.",
+    "why": "With @ each is one value of row 2 only, not the shop's whole list of orders."
+   }
+  },
+  {
+   "id": "excel-12-2-q10",
+   "display": "12.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "sheet",
+   "title": "Bill number of the biggest bill",
+   "prompt": "Sales is an Excel Table (A1:C9); no two bills have the same amount. In G2, show the bill number of the biggest bill of the shop in F2: find the shop's biggest amount with MAXIFS (7.2), then XLOOKUP (6.4) that amount in Sales[Amount] and bring back Sales[Bill]. Show No bills when the shop has none. It is filled down to G4.",
+   "sheet": {
+    "rows": [
+     [
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      null,
+      "Shop",
+      "Biggest bill"
+     ],
+     [
+      "B-501",
+      "Guntur",
+      450,
+      null,
+      null,
+      "Guntur"
+     ],
+     [
+      "B-502",
+      "Warangal",
+      1200,
+      null,
+      null,
+      "Warangal"
+     ],
+     [
+      "B-503",
+      "Guntur",
+      980,
+      null,
+      null,
+      "Nellore"
+     ],
+     [
+      "B-504",
+      "Tirupati",
+      990
+     ],
+     [
+      "B-505",
+      "Warangal",
+      760
+     ],
+     [
+      "B-506",
+      "Guntur",
+      815
+     ],
+     [
+      "B-507",
+      "Tirupati",
+      640
+     ],
+     [
+      "B-508",
+      "Warangal",
+      905
+     ]
+    ],
+    "tables": {
+     "Sales": "A1:C9"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=XLOOKUP(MAXIFS(Sales[Amount],Sales[Shop],F2),Sales[Amount],Sales[Bill],\"No bills\")",
+   "starter": "=",
+   "needs": [
+    "XLOOKUP",
+    "MAXIFS"
+   ],
+   "checks": [
+    {
+     "name": "a new bill under the table",
+     "set": {
+      "A10": "B-509",
+      "B10": "Guntur",
+      "C10": 1100
+     }
+    },
+    {
+     "name": "other shops asked",
+     "set": {
+      "F2": "Tirupati",
+      "F3": "Hyderabad",
+      "F4": "Warangal"
+     }
+    },
+    {
+     "name": "a changed amount",
+     "set": {
+      "C2": 1050
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "Guntur's amounts are 450, 980 and 815; the biggest, 980, is bill B-503."
+    },
+    {
+     "cell": "G3",
+     "why": "Warangal's biggest is 1200: B-502."
+    },
+    {
+     "cell": "G4",
+     "why": "Nellore has no bills, MAXIFS gives 0 and no bill is 0: No bills."
+    }
+   ],
+   "hints": {
+    "idea": "Two steps: the biggest amount of the shop, then the bill with that amount.",
+    "approach": "MAXIFS(Sales[Amount],Sales[Shop],F2) is the amount. XLOOKUP it in Sales[Amount] and return Sales[Bill], with \"No bills\" as the 4th part.",
+    "outline": "=XLOOKUP(MAXIFS(Table[Amount], Table[Shop], shop), Table[Amount], Table[Bill], \"No bills\")"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A range like C2:C6 stays the same size. Use the table's column, Sales[Amount], Sales[Shop] and Sales[Bill], which grows with the table."
+    },
+    {
+     "when": {
+      "formula": "MAX\\(Sales"
+     },
+     "text": "MAX gives the biggest bill of all shops. MAXIFS keeps only the shop in F2."
+    },
+    {
+     "when": {
+      "result": "error"
+     },
+     "text": "A shop with no bills gives #N/A. Give XLOOKUP \"No bills\" as its 4th part."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The amount: MAXIFS(Sales[Amount],Sales[Shop],F2).",
+     "XLOOKUP it in Sales[Amount].",
+     "Return Sales[Bill], \"No bills\" when missing.",
+     "Fill down to G4."
+    ],
+    "why": "Each part is a whole table column, so a bigger bill typed under the table takes over at once."
+   },
+   "mistake": {
+    "text": "Using MAX in place of MAXIFS.",
+    "why": "MAX(Sales[Amount]) is 1200 for every shop, so every row shows B-502."
+   }
+  },
+  {
+   "id": "excel-12-2-q11",
+   "display": "Assignment 12.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "sheet",
+   "title": "Target met or short",
+   "prompt": "This joins structured references with SUMIFS (7.2) and IF (3.4). Bills is an Excel Table (A1:C9) and Targets is another (E1:G4). In G2, Targets' Status column, show Met when the shop's total in Bills is at least its target, else Short by and the rupees missing, like Short by 250. Use Targets[@Shop] and Targets[@Target] for this row of Targets, and Bills[Amount] and Bills[Shop] for the bills. It is filled down to G4.",
+   "sheet": {
+    "rows": [
+     [
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      "Shop",
+      "Target",
+      "Status"
+     ],
+     [
+      "B-601",
+      "Guntur",
+      1450,
+      null,
+      "Guntur",
+      2500
+     ],
+     [
+      "B-602",
+      "Warangal",
+      2200,
+      null,
+      "Warangal",
+      5000
+     ],
+     [
+      "B-603",
+      "Guntur",
+      980,
+      null,
+      "Tirupati",
+      1800
+     ],
+     [
+      "B-604",
+      "Tirupati",
+      990
+     ],
+     [
+      "B-605",
+      "Warangal",
+      1760
+     ],
+     [
+      "B-606",
+      "Guntur",
+      315
+     ],
+     [
+      "B-607",
+      "Tirupati",
+      640
+     ],
+     [
+      "B-608",
+      "Warangal",
+      905
+     ]
+    ],
+    "tables": {
+     "Bills": "A1:C9",
+     "Targets": "E1:G4"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=IF(SUMIFS(Bills[Amount],Bills[Shop],Targets[@Shop])>=Targets[@Target],\"Met\",\"Short by \"&Targets[@Target]-SUMIFS(Bills[Amount],Bills[Shop],Targets[@Shop]))",
+   "starter": "=",
+   "needs": [
+    "IF",
+    "SUMIFS"
+   ],
+   "checks": [
+    {
+     "name": "a new bill under the table",
+     "set": {
+      "A10": "B-609",
+      "B10": "Tirupati",
+      "C10": 200
+     }
+    },
+    {
+     "name": "new targets",
+     "set": {
+      "F2": 3000,
+      "F3": 4865
+     }
+    },
+    {
+     "name": "a changed bill",
+     "set": {
+      "C3": 1000
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "Guntur sold 1450 + 980 + 315 = 2745, at least 2500: Met."
+    },
+    {
+     "cell": "G3",
+     "why": "Warangal sold 2200 + 1760 + 905 = 4865, less than 5000: Short by 135."
+    },
+    {
+     "cell": "G4",
+     "set": {
+      "A10": "B-609",
+      "B10": "Tirupati",
+      "C10": 200
+     },
+     "why": "Tirupati sold 990 + 640 = 1630; with B-609 typed under Bills it is 1830, at least 1800: Met."
+    }
+   ],
+   "hints": {
+    "idea": "One table's row asks the other table a question: how much did this shop sell?",
+    "approach": "SUMIFS(Bills[Amount],Bills[Shop],Targets[@Shop]) is the shop's sales. IF it is >= Targets[@Target], Met, else \"Short by \"& the target minus the sales.",
+    "outline": "=IF(SUMIFS(...)>=Targets[@Target], \"Met\", \"Short by \" & (Targets[@Target] - SUMIFS(...)))"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "Bills\\[@"
+     },
+     "text": "Bills[@Shop] is the bill in this row of the sheet, not this target's shop. Use Targets[@Shop]."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?9"
+     },
+     "text": "A range like C2:C9 misses bills typed under the table. Use Bills[Amount] and Bills[Shop]."
+    },
+    {
+     "when": {
+      "formula": ">Targets"
+     },
+     "text": "Met means at least the target: use >=."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The shop's sales: SUMIFS(Bills[Amount],Bills[Shop],Targets[@Shop]).",
+     "The test: sales >= Targets[@Target].",
+     "Yes: \"Met\". No: \"Short by \"&Targets[@Target]-sales.",
+     "Fill down to G4."
+    ],
+    "why": "Both tables grow by themselves: a new bill or a new shop target needs no change to the formula."
+   },
+   "mistake": {
+    "text": "Writing Bills[@Shop] in place of Targets[@Shop].",
+    "why": "@ reads the row of the formula in the table named, so it picks a bill's shop, not this target's shop."
+   }
+  }
+ ]
+}

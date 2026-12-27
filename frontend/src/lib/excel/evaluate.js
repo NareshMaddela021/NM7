@@ -90,9 +90,10 @@ export function nameValue(v, ctx) {
 
 /** A structured reference (lesson 12.2): Sales[Amount] the column's data, Sales[@Amount] the cell on this row,
  *  Sales[#All] / [#Data] / [#Headers], Sales[[Qty]:[Amount]]. [@Amount] with no table name reads the table whose data
- *  rows hold this cell's row. A table or column that is not there is #REF!. */
+ *  rows hold this cell's row, the one the cell sits in when two tables share the row. A table or column that is not
+ *  there is #REF!. */
 export function tableRefValue(n, ctx) {
-  const t = n.table ? ctx.table?.(n.table) : ctx.tableAt?.(ctx.row);
+  const t = n.table ? ctx.table?.(n.table) : ctx.tableAt?.(ctx.row, ctx.col);
   const s = n.spec || {};
   if (!t || s.bad) return ERR['#REF!'];
   if (s.part === 'all') return rangeValue(ctx, t.c1, t.r1, t.c2, t.r2);

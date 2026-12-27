@@ -3,8 +3,8 @@
 // Video and Practice screens: Start here (0.1, 0.2), Chapters 1 to 18 with the titles of the 73 videos, no Grand
 // Assignment. The sample lesson 6.4 (XLOOKUP) is upgraded: its step-through on the live sheet with the new words in
 // Telugu first, 10 practice tasks and the assignment, each a formula judged on nm7's sheet. A lesson of the first
-// course not upgraded yet keeps its step-through and its 3 old tasks; a new lesson (12.1) shows coming soon; a lesson
-// finished before (old learners) shows every part done.
+// course not upgraded yet keeps its step-through and its 3 old tasks; a new lesson whose files are not written yet
+// (18.2) shows coming soon; a lesson finished before (old learners) shows every part done.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -179,8 +179,8 @@ describe('the Excel course in the course mode', () => {
     expect(q('cm-q-title').textContent).toBe('14.1.1. Price with GST');
   });
 
-  it('a new lesson (12.1) shows coming soon', async () => {
-    await show('/me/courses/excel/excel-12-1?part=practise');
+  it('a lesson whose files are not written yet (18.2) shows coming soon', async () => {
+    await show('/me/courses/excel/excel-18-2?part=practise');
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
   });
 

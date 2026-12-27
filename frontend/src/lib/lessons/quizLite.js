@@ -16,7 +16,7 @@ import APT from '../../content/courses/aptitude/course.json';
 import ST from '../../content/courses/st/course.json';
 import PB from '../../content/courses/pb/course.json';
 
-const QUIZ_RANGES = { ai: [1, 8], excel: [1, 11], git: [1, 10], sql: [1, 10], web: [0, 9] };
+const QUIZ_RANGES = { ai: [1, 8], excel: [1, 14], git: [1, 10], sql: [1, 10], web: [0, 9] };
 // PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives), and
 // the JavaScript course (js-q<n>), the Prompt engineering course (pe-q<n>) the GenAI engineering course (ge-q<n>),
 // the Agentic AI course (ag-q<n>), the AI product management course (pm-q<n>) and the Data analysis course (da-q<n>).
