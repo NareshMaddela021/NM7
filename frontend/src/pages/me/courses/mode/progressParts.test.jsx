@@ -126,7 +126,7 @@ describe('E16: the MCQ reveals answers only after a pass or 3 attempts', () => {
       const was = JSON.parse(raw);
       if (!was.quiz) continue;
       expect(out.quiz.map((it) => [it.q, it.options])).toEqual(was.quiz.map((it) => [it.q, it.options]));
-      expect(JSON.stringify(out.quiz)).not.toMatch(/"(answer|explain)"/);
+      expect(JSON.stringify(out.quiz)).not.toMatch(/"(answer|explain|solve)"/);
       expect(out.cheatSheet).toEqual(was.cheatSheet);
     }
     // PLAN DSA-BEGINNER: the DSA course's MCQ and its quick check are marked on the server too; other courses are not

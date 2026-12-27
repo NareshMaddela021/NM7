@@ -1,18 +1,21 @@
 // Aptitude course (id aptitude, PR APT-L): the format of a finished lesson's course file
 // (content/aptitudecourse/lessons/<id>.json; content/courses/aptitude/WRITING.md): the intro card, 10 practice
 // questions (4 Easy, 4 Medium, 2 Hard) and 1 assignment, each a test question answered by one option ("choice") or a
-// number ("number"), with a hint, a full worked solution and, where it helps, the speed trick. Every answer is the one
-// its `solve` spec works out (lib/aptitudecourse/quad.js; solutions.test.js and the backend test solve them again).
-// The cheat sheet and the 5 MCQs (extras) and the new words follow the Statistics course's rules
-// (lib/gecourse/check.js extrasProblems and wordsProblems).
+// number ("number"), with a hint, a full worked solution and, where it helps, the speed trick. Part 2: a question may
+// also show a reading passage, tables, charts and figures (./visual.js), a figure per option and a figure with its
+// solution. Every answer is the one its `solve` spec works out (./solve.js, the generic verifier; solutions.test.js and
+// the backend test work them out again). The cheat sheet and the 5 MCQs (extras) and the new words follow the
+// Statistics course's rules (lib/gecourse/check.js extrasProblems and wordsProblems).
 import { introProblems } from '../gecourse/check';
 import { lessonEntry } from './order';
-import { RELATIONS, solveQuestion } from './quad';
+import { RELATIONS } from './quad';
+import { solveSpec } from './solve';
+import { visualProblems } from './visual';
 
 export { extrasProblems, wordsProblems } from '../gecourse/check';
 export const LEVELS = ['Easy', 'Easy', 'Easy', 'Easy', 'Medium', 'Medium', 'Medium', 'Medium', 'Hard', 'Hard'];
 const TYPES = ['choice', 'number'];
-const KEYS = ['id', 'display', 'kind', 'level', 'type', 'title', 'prompt', 'equations', 'options', 'answer', 'tolerance', 'solve', 'hint', 'solution', 'trick'];
+const KEYS = ['id', 'display', 'kind', 'level', 'type', 'title', 'prompt', 'passage', 'equations', 'visuals', 'options', 'optionFigs', 'answer', 'tolerance', 'solve', 'hint', 'solution', 'solutionVisual', 'trick'];
 const text = (x, max) => typeof x === 'string' && x.trim().length > 0 && x.length <= max;
 
 /** Everything wrong with one question (empty when it is fine). */
@@ -34,8 +37,18 @@ export function questionProblems(q, where) {
     if (!(Number.isFinite(q.tolerance) && q.tolerance >= 0)) bad.push(`${where}.tolerance: 0 or more`);
     if (q.options !== undefined) bad.push(`${where}: no options on a number answer`);
   }
+  if (q.passage !== undefined && !text(q.passage, 3000)) bad.push(`${where}.passage: up to 3000 characters`);
+  if (q.visuals !== undefined) {
+    if (!Array.isArray(q.visuals) || !q.visuals.length || q.visuals.length > 3) bad.push(`${where}.visuals: 1 to 3 tables, charts or figures`);
+    else q.visuals.forEach((v, k) => bad.push(...visualProblems(v, `${where}.visuals.${k}`)));
+  }
+  if (q.solutionVisual !== undefined) bad.push(...visualProblems(q.solutionVisual, `${where}.solutionVisual`));
+  if (q.optionFigs !== undefined) {
+    if (q.type !== 'choice' || !Array.isArray(q.optionFigs) || q.optionFigs.length !== (q.options || []).length) bad.push(`${where}.optionFigs: one figure per option`);
+    else q.optionFigs.forEach((f, k) => bad.push(...visualProblems({ fig: f }, `${where}.optionFigs.${k}`)));
+  }
   try {
-    const got = solveQuestion(q.solve || {});
+    const got = solveSpec(q.solve || {}, q);
     if (q.solve.kind === 'compare' && JSON.stringify(q.options) !== JSON.stringify(RELATIONS)) bad.push(`${where}.options: the five bank-style answers, in order`);
     const same = q.type === 'choice' ? got.answer === q.answer : Math.abs(got.answer - q.answer) <= (q.tolerance || 0) + 1e-9;
     if (!same) bad.push(`${where}.answer: ${q.answer}, but solving gives ${got.answer}`);
