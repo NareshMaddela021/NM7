@@ -1,0 +1,463 @@
+{
+ "id": "da-5-1",
+ "course": "da",
+ "chapter": 5,
+ "n": 1,
+ "title": "A first look at a dataset",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student meets a new file before analysing it: size and columns, blanks per column, different values, describe() for numbers, value_counts() for text, impossible values and duplicates, written up as a short profile.",
+ "words": [
+  {
+   "te": "సారాంశ గణాంకాలు",
+   "en": "describe",
+   "meaning": "describe(): count, mean, std, min, quartiles and max of every number column."
+  },
+  {
+   "te": "సాధ్యమయ్యే విలువల తనిఖీ",
+   "en": "sanity check",
+   "meaning": "Checking that values are possible, like marks from 0 to 100, with between(), before any analysis."
+  },
+  {
+   "te": "వేర్వేరు విలువల సంఖ్య",
+   "en": "nunique",
+   "meaning": "How many different values a column has; blanks are not counted."
+  },
+  {
+   "te": "విస్తరణ కొలత",
+   "en": "standard deviation (std)",
+   "meaning": "How far values usually are from the mean: small when they are close together."
+  },
+  {
+   "te": "నిలువు వరుసల పరిచయ పట్టిక",
+   "en": "data profile",
+   "meaning": "A small table with one row per column: blanks, different values, an example."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Meet the data before you analyse it",
+   "text": "The warden sends a mess survey and asks: which mess is better? Before answering, look at the file itself. How big is it, what are the columns, what do the first rows look like? Ten minutes of looking now saves an hour of wrong answers later. shape and head() are the first two questions.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+    "    \"rating\": [4, 2, 5, 3, None, 3],",
+    "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+    "})",
+    "print(survey.shape)",
+    "print(survey.head(3).to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "(6, 4)",
+    "    name   mess  rating  spend",
+    "0   Asha  South     4.0   1800",
+    "1   Ravi  North     2.0   2100",
+    "2  Priya  South     5.0   1950"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+        "    \"rating\": [4, 2, 5, 3, None, 3],",
+        "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+        "})",
+        "print(survey.shape)",
+        "print(survey.head(3).to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(6, 4)",
+        "    name   mess  rating  spend",
+        "0   Asha  South     4.0   1800",
+        "1   Ravi  North     2.0   2100",
+        "2  Priya  South     5.0   1950"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Blanks and different values in every column",
+   "text": "isna().sum() counts the blanks of every column at once, and nunique() counts the different values. Together they say a lot: name is different in every row (an id), mess has only two values but one blank, rating has a blank too. Every blank is a question to answer before analysis: drop it, fill it, or report it.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+    "    \"rating\": [4, 2, 5, 3, None, 3],",
+    "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+    "})",
+    "print(pd.DataFrame({\"blanks\": survey.isna().sum(), \"unique\": survey.nunique()}).to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "        blanks  unique",
+    "name         0       6",
+    "mess         1       2",
+    "rating       1       4",
+    "spend        0       6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+        "    \"rating\": [4, 2, 5, 3, None, 3],",
+        "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+        "})",
+        "print(pd.DataFrame({\"blanks\": survey.isna().sum(), \"unique\": survey.nunique()}).to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "        blanks  unique",
+        "name         0       6",
+        "mess         1       2",
+        "rating       1       4",
+        "spend        0       6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "describe() for numbers, value_counts() for text",
+   "text": "describe() summarises every number column: count (filled cells), mean, std (spread), min, quartiles, max. min and max catch impossible values at once. value_counts() lists each value of a text column with how often it appears, biggest first. These two tables are the core of a first look.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+    "    \"rating\": [4, 2, 5, 3, None, 3],",
+    "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+    "})",
+    "print(survey.describe().round(1).to_string())",
+    "print(survey[\"mess\"].value_counts().to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "       rating   spend",
+    "count     5.0     6.0",
+    "mean      3.4  2000.0",
+    "std       1.1   247.0",
+    "min       2.0  1700.0",
+    "25%       3.0  1837.5",
+    "50%       3.0  2000.0",
+    "75%       4.0  2087.5",
+    "max       5.0  2400.0",
+    "mess",
+    "South    3",
+    "North    2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+        "    \"rating\": [4, 2, 5, 3, None, 3],",
+        "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+        "})",
+        "print(survey.describe().round(1).to_string())",
+        "print(survey[\"mess\"].value_counts().to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "       rating   spend",
+        "count     5.0     6.0",
+        "mean      3.4  2000.0",
+        "std       1.1   247.0",
+        "min       2.0  1700.0",
+        "25%       3.0  1837.5",
+        "50%       3.0  2000.0",
+        "75%       4.0  2087.5",
+        "max       5.0  2400.0",
+        "mess",
+        "South    3",
+        "North    2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which columns does describe() show?",
+   "text": "The survey table has two text columns (name, mess) and two number columns (rating, spend). Read the code and guess which column names it prints.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+    "    \"rating\": [4, 2, 5, 3, None, 3],",
+    "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+    "})",
+    "print(list(survey.describe().columns))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "['rating', 'spend']"
+   ],
+   "guess": {
+    "question": "Which columns does survey.describe() have?",
+    "options": [
+     "All four",
+     "rating and spend",
+     "name and mess"
+    ],
+    "answer": 1,
+    "explain": "describe() summarises the number columns only. For a text column use value_counts() and nunique(), or describe(include=\"all\")."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+        "    \"rating\": [4, 2, 5, 3, None, 3],",
+        "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+        "})",
+        "print(list(survey.describe().columns))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+        "    \"rating\": [4, 2, 5, 3, None, 3],",
+        "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+        "})",
+        "print(list(survey.describe().columns))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['rating', 'spend']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: value_counts() hides the blanks",
+   "text": "Priya reports that 3 of the students eat in South mess and 2 in North. That is 5, but 6 students answered the survey: value_counts() leaves blanks out unless you ask with dropna=False. The shares she calculates from these counts are shares of the students who answered, not of all students. Always check the blanks too.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+    "    \"rating\": [4, 2, 5, 3, None, 3],",
+    "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+    "})",
+    "print(survey[\"mess\"].value_counts().to_dict())",
+    "print(survey[\"mess\"].value_counts(dropna=False).to_dict())",
+    "print(\"Rows:\", len(survey))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "{'South': 3, 'North': 2}",
+    "{'South': 3, 'North': 2, nan: 1}",
+    "Rows: 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"mess\": [\"South\", \"North\", \"South\", None, \"South\", \"North\"],",
+        "    \"rating\": [4, 2, 5, 3, None, 3],",
+        "    \"spend\": [1800, 2100, 1950, 2400, 1700, 2050],",
+        "})",
+        "print(survey[\"mess\"].value_counts().to_dict())",
+        "print(survey[\"mess\"].value_counts(dropna=False).to_dict())",
+        "print(\"Rows:\", len(survey))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'South': 3, 'North': 2}",
+        "{'South': 3, 'North': 2, nan: 1}",
+        "Rows: 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A first look at a dataset",
+   "text": "A first look answers five questions: how big is it (shape), what is in it (columns, head), what is missing (isna), how varied is each column (nunique, value_counts) and are the numbers possible (describe, between). Then write down what needs cleaning. Here between() finds a spend that cannot be right and duplicated() finds a row sent twice.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "fees = pd.DataFrame({\"name\": [\"Asha\", \"Ravi\", \"Ravi\", \"Kiran\"], \"spend\": [1800, 21000, 21000, 2400]})",
+    "print(\"Rows:\", len(fees), \" Duplicates:\", fees.duplicated().sum())",
+    "odd = fees[~fees[\"spend\"].between(500, 5000)]",
+    "print(\"Spend to check:\", odd[\"name\"].tolist())"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Rows: 4  Duplicates: 1",
+    "Spend to check: ['Ravi', 'Ravi']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "fees = pd.DataFrame({\"name\": [\"Asha\", \"Ravi\", \"Ravi\", \"Kiran\"], \"spend\": [1800, 21000, 21000, 2400]})",
+        "print(\"Rows:\", len(fees), \" Duplicates:\", fees.duplicated().sum())",
+        "odd = fees[~fees[\"spend\"].between(500, 5000)]",
+        "print(\"Spend to check:\", odd[\"name\"].tolist())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Rows: 4  Duplicates: 1",
+        "Spend to check: ['Ravi', 'Ravi']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Look before you analyse: shape, columns and head() first.",
+  "isna().sum() counts blanks per column; isna().any(axis=1) finds rows with any blank.",
+  "nunique() counts different values; a column unique in every row can be an id.",
+  "describe() summarises number columns; value_counts() (dropna=False for blanks) summarises a text column.",
+  "Check possible ranges with between() and copies with duplicated() before trusting any average."
+ ],
+ "recap": [
+  "A first look tells you what is in a file and what needs cleaning.",
+  "Blanks, odd values and duplicates are reported first, fixed second.",
+  "describe() for numbers and value_counts() for text are the two core tables."
+ ]
+}

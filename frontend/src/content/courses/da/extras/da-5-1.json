@@ -1,0 +1,94 @@
+{
+ "lesson": "da-5-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Size and names: df.shape, df.columns, df.head().",
+   "Blanks: df.isna().sum() per column; df.isna().any(axis=1).sum() rows with any blank.",
+   "Variety: df.nunique(); df[col].value_counts(dropna=False).",
+   "Numbers: df.describe() (count, mean, std, min, 25%, 50%, 75%, max).",
+   "Possible values: ~df[col].between(lo, hi); copies: df.duplicated().sum()."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nbooks = pd.DataFrame({\"title\": [\"Maths\", \"Physics\", \"Maths\"], \"pages\": [300, None, 300]})\nprint(books.shape)                  # (3, 2)\nprint(books.isna().sum().to_dict())   # {'title': 0, 'pages': 1}\nprint(books.nunique().to_dict())     # {'title': 2, 'pages': 1}",
+    "note": "Size, blanks and variety in three lines."
+   },
+   {
+    "code": "books.describe().round(1)        # pages: count 2.0, mean 300.0 ...\nbooks[\"title\"].value_counts(dropna=False)",
+    "note": "describe() for number columns, value_counts() for a text column."
+   },
+   {
+    "code": "books.duplicated().sum()                    # 1: the second Maths row\n~books[\"pages\"].between(1, 2000)          # True where pages is impossible (or blank)\npd.to_numeric(books[\"pages\"], errors=\"coerce\")",
+    "note": "Copies, impossible values, and numbers hiding as text. between() is False for a blank, so ~ marks blanks too."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading describe()'s count as the number of rows.",
+    "fix": "count is the filled cells; compare it with len(df) to see the blanks."
+   },
+   {
+    "mistake": "value_counts() and shares that ignore the blanks.",
+    "fix": "Use value_counts(dropna=False) and report how many did not answer."
+   },
+   {
+    "mistake": "Cleaning or dropping rows before writing down what the file looked like.",
+    "fix": "Report size, blanks and duplicates first, then clean."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A file has 50 rows. describe() shows count 46.0 for marks. What does that mean?",
+   "options": [
+    "46 students got marks above the mean",
+    "4 marks are blank",
+    "4 rows are duplicates",
+    "marks has 46 different values"
+   ],
+   "answer": 1,
+   "explain": "count is the number of filled cells. 50 - 46 = 4 cells are blank."
+  },
+  {
+   "q": "Which shows how many different branches a column has?",
+   "options": [
+    "df[\"branch\"].count()",
+    "len(df)",
+    "df[\"branch\"].describe()[\"max\"]",
+    "df[\"branch\"].nunique()"
+   ],
+   "answer": 3,
+   "explain": "nunique() counts different values; count() counts filled cells."
+  },
+  {
+   "q": "transport has 10 rows: Bus 5, Walk 2 and 3 blanks. What does value_counts() give?",
+   "options": [
+    "Bus 5, Walk 2",
+    "Bus 5, NaN 3, Walk 2",
+    "Bus 5, Walk 2, blank 0"
+   ],
+   "answer": 0,
+   "explain": "value_counts() leaves blanks out. value_counts(dropna=False) adds the NaN line with 3."
+  },
+  {
+   "q": "A column roll has 120 rows and nunique() is 118. What should you check?",
+   "options": [
+    "Nothing, it is normal",
+    "Duplicate rows or roll numbers typed twice",
+    "That roll is a text column"
+   ],
+   "answer": 1,
+   "explain": "An id should be different in every row; 2 repeats mean copies or typing mistakes."
+  },
+  {
+   "q": "describe() shows marks max 870 when marks are out of 100. What is the right first step?",
+   "options": [
+    "Use the mean as it is",
+    "Drop the marks column",
+    "Report it as a value to check: it is impossible"
+   ],
+   "answer": 2,
+   "explain": "min and max catch impossible values. Find the row (between()) and fix or report it before any average."
+  }
+ ]
+}

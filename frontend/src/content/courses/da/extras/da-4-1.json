@@ -1,0 +1,99 @@
+{
+ "lesson": "da-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Question first: compare groups means a bar chart; change over time means a line chart.",
+   "Bars: one row per group (groupby, then sort_values). Lines: one row per date or month, in time order.",
+   "df.plot(kind=\"bar\") and df.plot(kind=\"line\") draw the index on the x-axis and each column as bars or a line.",
+   "Always set title, xlabel and ylabel.",
+   ".diff() is the change from one point to the next; the first point has none (NaN)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nrooms = pd.DataFrame({\"block\": [\"A\", \"B\", \"A\"], \"beds\": [4, 2, 3]})\nbeds = rooms.groupby(\"block\")[\"beds\"].sum().sort_values(ascending=False)\nbeds.plot(kind=\"bar\", title=\"Beds by block\", xlabel=\"block\", ylabel=\"beds\")",
+    "note": "Notebook: a bar chart of a grouped, sorted Series. In nm7 practice there is no drawing library; print the same Series."
+   },
+   {
+    "code": "for block, n in beds.items():\n    print(f\"{block}: {'#' * n} {n}\")\n# A: ####### 7\n# B: ## 2",
+    "note": "A bar in text: a string times a whole number repeats it. Scale big numbers down with //."
+   },
+   {
+    "code": "rain[\"day\"] = pd.to_datetime(rain[\"day\"])\nrain = rain.sort_values(\"day\")\nrain.plot(kind=\"line\", x=\"day\", y=\"mm\", title=\"Rain per day\", ylabel=\"mm\")",
+    "note": "A line joins its points in row order: real dates, sorted, first."
+   },
+   {
+    "code": "rain[\"change\"] = rain[\"mm\"].diff()   # NaN, then each day minus the day before\nwide = pd.pivot_table(rain, index=\"day\", columns=\"town\", values=\"mm\", aggfunc=\"sum\", fill_value=0)\nwide.plot(kind=\"line\")   # one line per town",
+    "note": "diff() for rises and falls; a wide table for several lines or grouped bars."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Plotting the raw rows: one bar per bill, the same label many times.",
+    "fix": "Group and add up first, then plot the grouped result."
+   },
+   {
+    "mistake": "A line through month names: groupby sorts them alphabetically (April, August, February).",
+    "fix": "Group by the month number or a YYYY-MM label, which sort in calendar order."
+   },
+   {
+    "mistake": "A chart with no title or axis labels.",
+    "fix": "Pass title=, xlabel= and ylabel= to plot()."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The principal wants to compare the average marks of five branches. Which chart fits best?",
+   "options": [
+    "A line chart",
+    "A bar chart",
+    "A chart of every student's mark in file order"
+   ],
+   "answer": 1,
+   "explain": "Comparing groups is a bar chart: one bar per branch. A line suggests the branches come in a time order, which they do not."
+  },
+  {
+   "q": "You draw a line chart of daily visitors, but the file's rows are not in date order. What must you do before drawing?",
+   "options": [
+    "Nothing, the chart sorts the points itself",
+    "Sort the rows by visitors",
+    "Group by visitors",
+    "Turn date into real dates and sort by date"
+   ],
+   "answer": 3,
+   "explain": "A line joins its points in row order. Real dates sorted give left-to-right time order."
+  },
+  {
+   "q": "sales.plot(kind=\"bar\", x=\"item\", y=\"amount\") is called on the raw bills, where Tea appears three times. What does the chart show?",
+   "options": [
+    "One bar for Tea with its total",
+    "An error",
+    "Three separate Tea bars, one per bill"
+   ],
+   "answer": 2,
+   "explain": "plot draws one bar per row. Group by item and sum first to get one bar per item."
+  },
+  {
+   "q": "amount is [300, 350, 320]. What does amount.diff() give?",
+   "options": [
+    "[NaN, 50, -30]",
+    "[50, -30, NaN]",
+    "[300, 50, -30]",
+    "[0, 50, 30]"
+   ],
+   "answer": 0,
+   "explain": "Each value minus the one before. The first value has no value before it, so it is NaN."
+  },
+  {
+   "q": "Which table draws one line per branch with table.plot(kind=\"line\")?",
+   "options": [
+    "One row per student, with a branch column",
+    "One row per month, one column per branch",
+    "One row per branch, one column per student",
+    "One row per branch with its total"
+   ],
+   "answer": 1,
+   "explain": "plot puts the index on the x-axis (months) and draws one line per column (branches). pivot_table makes that table."
+  }
+ ]
+}
