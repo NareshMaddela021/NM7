@@ -173,6 +173,12 @@ async def run_rules(db: AsyncDatabase, mailer: Mailer | None = None) -> dict[str
         from app.admin import pagespeed
 
         done["pagespeed"] = await pagespeed.weekly_if_due(db)  # Daily report → PageSpeed: weekly, in the background
+        try:
+            from app.seo import indexnow
+
+            done["indexnow_urls"] = await indexnow.run(db)  # new / changed jobs and blog posts to Bing, every 30 min
+        except Exception:  # noqa: BLE001  (search engines' pings never stop the other rules)
+            logging.getLogger("nm7").exception("IndexNow failed")
         from app.jobs import repair as job_repair
 
         done.update({f"repair_{k}": 1 for k in await job_repair.run_once(db)})  # one-time repairs (17 Nov outage)
