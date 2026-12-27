@@ -1,0 +1,1082 @@
+{
+ "lesson": "da-2-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A register where one student is typed twice, and a fee column where 100 sits next to the words paid later. Both make totals wrong."
+  },
+  "example": "Ravi copies the sports-day registrations from two notebooks into one sheet. Kiran signed up in both, so he is counted twice. And one fee says paid later, so the computer thinks the whole fee column is words, not numbers.",
+  "name": "Duplicates and data types",
+  "definition": "A duplicate is a row that repeats an earlier one; drop_duplicates() removes it. A data type is the kind of value a column holds (whole numbers, decimals, text); astype() and to_numeric() change it.",
+  "usedIn": "Every file copied, merged or typed by hand: double entries inflate counts, and numbers stored as text cannot be added, averaged or sorted as numbers."
+ },
+ "questions": [
+  {
+   "id": "da-2-2-q1",
+   "display": "2.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Remove the rows typed twice",
+   "prompt": "The sports-day sign-ups of Kaveri College (made up) were copied from two notebooks into signups.csv with the columns name and event. Some rows were copied twice.\nRead signups.csv. Print Rows: and the number of rows, then Repeats: and how many rows are exact repeats of an earlier row. Drop them with drop_duplicates and print every row left, in the file's order, like Asha - Chess.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "signups.csv": "name,event\nAsha,Chess\nRavi,Run\nAsha,Chess\nKiran,Run\nRavi,Run\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 5\nRepeats: 2\nAsha - Chess\nRavi - Run\nKiran - Run",
+     "files": {
+      "signups.csv": "name,event\nAsha,Chess\nRavi,Run\nAsha,Chess\nKiran,Run\nRavi,Run\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nRepeats: 0\nPriya - Quiz\nSita - Quiz",
+     "files": {
+      "signups.csv": "name,event\nPriya,Quiz\nSita,Quiz\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4\nRepeats: 2\nAnil - Run\nAnil - Chess",
+     "files": {
+      "signups.csv": "name,event\nAnil,Run\nAnil,Chess\nAnil,Run\nAnil,Run\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 3\nRepeats: 2\nLata - Carrom",
+     "files": {
+      "signups.csv": "name,event\nLata,Carrom\nLata,Carrom\nLata,Carrom\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 6\nRepeats: 1\nTeja - Run\nVamsi - Run\nDivya - Chess\nMeena - Quiz\nDivya - Quiz",
+     "files": {
+      "signups.csv": "name,event\nTeja,Run\nVamsi,Run\nDivya,Chess\nVamsi,Run\nMeena,Quiz\nDivya,Quiz\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 1\nRepeats: 0\nSuresh - Kho-kho",
+     "files": {
+      "signups.csv": "name,event\nSuresh,Kho-kho\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha - Chess and Ravi - Run each appear twice: 2 repeats, and 3 rows are left."
+    },
+    {
+     "test": 1,
+     "why": "No row repeats: Repeats: 0 and both rows print."
+    },
+    {
+     "test": 2,
+     "why": "Anil - Run is there three times, so 2 of them are repeats. Anil - Chess is a different row and stays."
+    }
+   ],
+   "hints": {
+    "idea": "A repeat is a row that is the same as an earlier row in every column.",
+    "approach": "signups.duplicated().sum() counts the repeats; signups.drop_duplicates() removes them and keeps the first copy.",
+    "outline": "print len; print duplicated().sum(); signups = drop_duplicates(); loop over zip(name, event) and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read signups.csv and print its length.",
+     "signups.duplicated() is True for every row that repeats an earlier one; .sum() counts them.",
+     "signups = signups.drop_duplicates() keeps the first copy of each row.",
+     "Loop over zip(signups[\"name\"], signups[\"event\"]) and print each row."
+    ],
+    "why": "Counting the repeats before removing them tells you how dirty the file was. O(n) time (pandas compares rows with a hash) and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsignups = pd.read_csv(\"signups.csv\")\nprint(\"Rows:\", len(signups))\nprint(\"Repeats:\", signups.duplicated().sum())\nsignups = signups.drop_duplicates()\nfor name, event in zip(signups[\"name\"], signups[\"event\"]):\n    print(name, \"-\", event)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsignups = pd.read_csv(\"signups.csv\")\nprint(\"Rows:\", len(signups))\n# count the repeats, drop them, print the rows left\n"
+   },
+   "mistake": {
+    "text": "Using signups.duplicated(keep=False).sum() as the number of repeats.",
+    "why": "keep=False marks every copy, the first one too, so Asha's two rows count 2 instead of 1. The extra copies are what duplicated() counts."
+   }
+  },
+  {
+   "id": "da-2-2-q2",
+   "display": "2.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Keep the latest entry of each roll number",
+   "prompt": "The exam cell typed marks into entries.csv (columns roll, name, marks). When a mark was corrected, the clerk added a new row for the same roll number instead of changing the old one, so the later row is the right one.\nKeep only the last row of each roll number with drop_duplicates(subset=[\"roll\"], keep=\"last\"), sort the rows by roll, and print each like 101 Asha 72. Last, print Corrections: and how many rows were removed.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "entries.csv": "roll,name,marks\n101,Asha,70\n102,Ravi,55\n101,Asha,72\n103,Priya,88\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "101 Asha 72\n102 Ravi 55\n103 Priya 88\nCorrections: 1",
+     "files": {
+      "entries.csv": "roll,name,marks\n101,Asha,70\n102,Ravi,55\n101,Asha,72\n103,Priya,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "201 Sita 60\n202 Anil 61\nCorrections: 0",
+     "files": {
+      "entries.csv": "roll,name,marks\n201,Sita,60\n202,Anil,61\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "301 Teja 50\n305 Lata 49\nCorrections: 2",
+     "files": {
+      "entries.csv": "roll,name,marks\n305,Lata,40\n301,Teja,50\n305,Lata,45\n305,Lata,49\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "7 Meena 70\n8 Divya 79\n9 Vamsi 91\nCorrections: 2",
+     "files": {
+      "entries.csv": "roll,name,marks\n9,Vamsi,90\n8,Divya,80\n9,Vamsi,91\n8,Divya,79\n7,Meena,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "55 Suresh 35\nCorrections: 1",
+     "files": {
+      "entries.csv": "roll,name,marks\n55,Suresh,0\n55,Suresh,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "11 Harsha 58\n12 Kavya 66\n13 Bhavya 77\nCorrections: 1",
+     "files": {
+      "entries.csv": "roll,name,marks\n12,Kavya,66\n11,Harsha,59\n13,Bhavya,77\n11,Harsha,58\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Roll 101 has 70 and then 72; the last row wins, so 101 Asha 72. One row was removed."
+    },
+    {
+     "test": 1,
+     "why": "Every roll appears once: nothing changes and Corrections: 0."
+    },
+    {
+     "test": 2,
+     "why": "Roll 305 was corrected twice; the last mark, 49, stays. Sorting puts 301 first."
+    }
+   ],
+   "hints": {
+    "idea": "Two rows of the same roll are not exact copies (the marks differ), so compare only the roll column.",
+    "approach": "entries.drop_duplicates(subset=[\"roll\"], keep=\"last\") keeps the latest row of each roll. Then sort_values(\"roll\").",
+    "outline": "latest = drop duplicates on roll keeping the last; sort by roll; print each row; print the difference in lengths."
+   },
+   "tutorial": {
+    "steps": [
+     "Read entries.csv.",
+     "drop_duplicates(subset=[\"roll\"], keep=\"last\"): rows match when their roll matches, and the last one stays.",
+     "Sort the result by roll with sort_values(\"roll\").",
+     "Print each row with zip, then Corrections: len(entries) - len(latest)."
+    ],
+    "why": "subset says what makes two rows the same, and keep says which one to trust. O(n log n) time for the sort and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nentries = pd.read_csv(\"entries.csv\")\nlatest = entries.drop_duplicates(subset=[\"roll\"], keep=\"last\")\nlatest = latest.sort_values(\"roll\")\nfor roll, name, mark in zip(latest[\"roll\"], latest[\"name\"], latest[\"marks\"]):\n    print(roll, name, mark)\nprint(\"Corrections:\", len(entries) - len(latest))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nentries = pd.read_csv(\"entries.csv\")\nlatest = entries.drop_duplicates()\nlatest = latest.sort_values(\"roll\")\nfor roll, name, mark in zip(latest[\"roll\"], latest[\"name\"], latest[\"marks\"]):\n    print(roll, name, mark)\nprint(\"Corrections:\", len(entries) - len(latest))\n"
+   },
+   "mistake": {
+    "text": "Calling drop_duplicates() with no subset.",
+    "why": "Rows 101 Asha 70 and 101 Asha 72 differ in marks, so neither is an exact copy and both stay."
+   }
+  },
+  {
+   "id": "da-2-2-q3",
+   "display": "2.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many different items?",
+   "prompt": "sales.csv from Godavari Stores (made up) has the columns bill, item and amount. A bill number can appear on several rows (one row per item on that bill).\nPrint three lines: Rows: and the number of rows, Bills: and the number of different bill numbers, and Items: and the number of different items sold. Use nunique().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "bill,item,amount\n1,Pen,10\n1,Ink,30\n2,Pen,10\n3,Notebook,45\n3,Pen,20\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 5\nBills: 3\nItems: 3",
+     "files": {
+      "sales.csv": "bill,item,amount\n1,Pen,10\n1,Ink,30\n2,Pen,10\n3,Notebook,45\n3,Pen,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 1\nBills: 1\nItems: 1",
+     "files": {
+      "sales.csv": "bill,item,amount\n7,Glue,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4\nBills: 4\nItems: 1",
+     "files": {
+      "sales.csv": "bill,item,amount\n10,Pen,10\n11,Pen,10\n12,Pen,10\n13,Pen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4\nBills: 1\nItems: 4",
+     "files": {
+      "sales.csv": "bill,item,amount\n5,Ruler,10\n5,Eraser,5\n5,Sharpener,5\n5,Pencil,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 6\nBills: 4\nItems: 4",
+     "files": {
+      "sales.csv": "bill,item,amount\n20,Marker,35\n21,Chart paper,10\n20,Chart paper,10\n22,Marker,35\n23,Ink,30\n21,Glue,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nBills: 2\nItems: 2",
+     "files": {
+      "sales.csv": "bill,item,amount\n1,Pen,10\n2,Ink,30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bills 1, 2 and 3: 3 bills. Items Pen, Ink and Notebook: 3 items, though Pen is on three rows."
+    },
+    {
+     "test": 1,
+     "why": "One row: 1 bill and 1 item."
+    },
+    {
+     "test": 2,
+     "why": "Four bills, but every row is a Pen: Items: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Different values means each value counted once, however many rows it is on.",
+    "approach": "sales[\"bill\"].nunique() counts the different bill numbers; the same for item.",
+    "outline": "print len(sales); print nunique of bill; print nunique of item."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sales.csv and print len(sales).",
+     "sales[\"bill\"].nunique(): bill 1 on two rows counts once.",
+     "sales[\"item\"].nunique() in the same way."
+    ],
+    "why": "nunique() is the quick way to see how many real things a file is about, compared with how many rows it has. O(n) time and O(k) extra memory for k different values."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nprint(\"Rows:\", len(sales))\nprint(\"Bills:\", sales[\"bill\"].nunique())\nprint(\"Items:\", sales[\"item\"].nunique())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nprint(\"Rows:\", len(sales))\nprint(\"Bills:\", len(sales[\"bill\"]))\nprint(\"Items:\", len(sales[\"item\"]))\n"
+   },
+   "mistake": {
+    "text": "Using len(sales[\"bill\"]) or count() for the number of bills.",
+    "why": "Both count rows, so bill 1 with two items is counted twice. nunique() counts each different value once."
+   }
+  },
+  {
+   "id": "da-2-2-q4",
+   "display": "2.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Whole-number scores",
+   "prompt": "quiz.csv has the columns name and score. Students who did not attempt the quiz have a blank score, so pandas reads the scores as decimals (72.0).\nFill the blank scores with 0, make the column whole numbers with astype(int), and print the whole table with print(quiz.to_string()). Last, print Highest: and the highest score.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "quiz.csv": "name,score\nAsha,72\nRavi,\nPriya,85\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "    name  score\n0   Asha     72\n1   Ravi      0\n2  Priya     85\nHighest: 85",
+     "files": {
+      "quiz.csv": "name,score\nAsha,72\nRavi,\nPriya,85\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "    name  score\n0  Kiran     40\n1   Sita     41\nHighest: 41",
+     "files": {
+      "quiz.csv": "name,score\nKiran,40\nSita,41\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "   name  score\n0  Anil      0\n1  Lata      0\nHighest: 0",
+     "files": {
+      "quiz.csv": "name,score\nAnil,\nLata,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "    name  score\n0   Teja      9\n1  Vamsi      0\n2  Divya     10\n3  Meena      8\nHighest: 10",
+     "files": {
+      "quiz.csv": "name,score\nTeja,9\nVamsi,\nDivya,10\nMeena,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "     name  score\n0  Suresh    100\nHighest: 100",
+     "files": {
+      "quiz.csv": "name,score\nSuresh,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "     name  score\n0   Kavya      0\n1  Harsha     66\n2  Bhavya     67\n3  Naveen      0\n4  Swathi      5\nHighest: 67",
+     "files": {
+      "quiz.csv": "name,score\nKavya,\nHarsha,66\nBhavya,67\nNaveen,\nSwathi,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi's blank becomes 0, and the whole column prints without .0. The highest is 85."
+    },
+    {
+     "test": 1,
+     "why": "No blanks; the scores are already whole numbers and stay that way."
+    },
+    {
+     "test": 2,
+     "why": "Both scores are blank, so both become 0, and the highest is 0."
+    }
+   ],
+   "hints": {
+    "idea": "A whole-number column cannot hold a blank, so fill first, then convert.",
+    "approach": "quiz[\"score\"].fillna(0).astype(int) does both in one line.",
+    "outline": "fill and convert the score column, save it back; print(quiz.to_string()); print the max."
+   },
+   "tutorial": {
+    "steps": [
+     "Read quiz.csv.",
+     "quiz[\"score\"] = quiz[\"score\"].fillna(0).astype(int): fill, then convert.",
+     "print(quiz.to_string()) prints the table with whole numbers.",
+     "quiz[\"score\"].max() is the highest score."
+    ],
+    "why": "The order matters: astype(int) on a column with NaN stops with an error. O(n) time and O(n) extra memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nquiz = pd.read_csv(\"quiz.csv\")\nquiz[\"score\"] = quiz[\"score\"].fillna(0).astype(int)\nprint(quiz.to_string())\nprint(\"Highest:\", quiz[\"score\"].max())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nquiz = pd.read_csv(\"quiz.csv\")\nquiz[\"score\"] = quiz[\"score\"].fillna(0)\nprint(quiz.to_string())\nprint(\"Highest:\", quiz[\"score\"].max())\n"
+   },
+   "mistake": {
+    "text": "Converting before filling: quiz[\"score\"].astype(int).fillna(0).",
+    "why": "astype(int) meets the blank first and stops with an error. Fill the blanks, then convert."
+   }
+  },
+  {
+   "id": "da-2-2-q5",
+   "display": "2.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fees typed with words in them",
+   "prompt": "The fee clerk of Kaveri College typed fees.csv (columns name, fee). Most fees are numbers, but some cells say things like waived or pending, so the whole fee column is read as text.\nConvert the column with pd.to_numeric(..., errors=\"coerce\"). Print Not a number:, then the name of each student whose fee was text, in the file's order (a really empty cell does not count, only words), or none. Then print Total: Rs and the sum of the real fees as a whole number.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "fees.csv": "name,fee\nAsha,1500\nRavi,waived\nPriya,2000\nKiran,pending\nSita,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Not a number:\nRavi\nKiran\nTotal: Rs 3500",
+     "files": {
+      "fees.csv": "name,fee\nAsha,1500\nRavi,waived\nPriya,2000\nKiran,pending\nSita,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not a number:\nnone\nTotal: Rs 2000",
+     "files": {
+      "fees.csv": "name,fee\nAnil,1200\nLata,800\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not a number:\nTeja\nVamsi\nTotal: Rs 500",
+     "files": {
+      "fees.csv": "name,fee\nTeja,pending\nVamsi,pending\nDivya,500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not a number:\nSuresh\nTotal: Rs 999",
+     "files": {
+      "fees.csv": "name,fee\nMeena,\nSuresh,TBD\nKavya,999\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not a number:\nBhavya\nRahul\nTotal: Rs 6000",
+     "files": {
+      "fees.csv": "name,fee\nHarsha,3000\nBhavya,half\nNaveen,1500\nSwathi,1500\nRahul,waived\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not a number:\nnone\nTotal: Rs 10",
+     "files": {
+      "fees.csv": "name,fee\nAsha,10\nRavi,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi (waived) and Kiran (pending) were text. Sita's cell is empty, so she is not listed. 1500 + 2000 = 3500."
+    },
+    {
+     "test": 1,
+     "why": "Both fees are numbers: none, and 1200 + 800 = 2000."
+    },
+    {
+     "test": 2,
+     "why": "Teja and Vamsi are pending; only Divya's 500 is added."
+    }
+   ],
+   "hints": {
+    "idea": "After to_numeric with coerce, a word and an empty cell both become NaN. The original column tells them apart.",
+    "approach": "A word is a cell that was not blank before (fees[\"fee\"].notna()) but is NaN after (numbers.isna()). Join the two conditions with &.",
+    "outline": "numbers = to_numeric with coerce; words = fees[fees[\"fee\"].notna() & numbers.isna()]; print names or none; print int(numbers.sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read fees.csv; the fee column is text because of the words.",
+     "numbers = pd.to_numeric(fees[\"fee\"], errors=\"coerce\"): real numbers, and NaN for words and blanks.",
+     "words = fees[fees[\"fee\"].notna() & numbers.isna()]: not blank before, NaN after.",
+     "Print the names (or none), then int(numbers.sum()): sum() skips the NaN."
+    ],
+    "why": "coerce never stops on bad text, and comparing before and after shows exactly which cells it could not read, so someone can fix them. O(n) time and O(n) extra memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nnumbers = pd.to_numeric(fees[\"fee\"], errors=\"coerce\")\nwords = fees[fees[\"fee\"].notna() & numbers.isna()]\nprint(\"Not a number:\")\nif len(words) == 0:\n    print(\"none\")\nfor name in words[\"name\"]:\n    print(name)\nprint(\"Total: Rs\", int(numbers.sum()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nnumbers = pd.to_numeric(fees[\"fee\"], errors=\"coerce\")\nprint(\"Not a number:\")\nfor name in fees[numbers.isna()][\"name\"]:\n    print(name)\nprint(\"Total: Rs\", int(numbers.sum()))\n"
+   },
+   "mistake": {
+    "text": "Listing every row where the converted fee is NaN.",
+    "why": "That also lists the students whose cell was simply empty (Sita), who did not type a word. Check that the original cell was not blank too."
+   }
+  },
+  {
+   "id": "da-2-2-q6",
+   "display": "2.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Keep each student's best attempt",
+   "prompt": "The online quiz of Kaveri College lets a student try more than once. attempts.csv has the columns name, attempt (1, 2, 3 ...) and score.\nKeep one row per student: the attempt with the highest score; if two attempts tie, the earlier attempt. Then print the students in alphabetical order, like Asha 9 (attempt 2). Tip: sort first so the row you want comes first for each student, then drop_duplicates on name keeps the first.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "attempts.csv": "name,attempt,score\nAsha,1,6\nRavi,1,8\nAsha,2,9\nAsha,3,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha 9 (attempt 2)\nRavi 8 (attempt 1)",
+     "files": {
+      "attempts.csv": "name,attempt,score\nAsha,1,6\nRavi,1,8\nAsha,2,9\nAsha,3,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Priya 10 (attempt 1)",
+     "files": {
+      "attempts.csv": "name,attempt,score\nPriya,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kiran 5 (attempt 1)\nSita 6 (attempt 2)",
+     "files": {
+      "attempts.csv": "name,attempt,score\nKiran,1,5\nKiran,2,5\nSita,1,4\nSita,2,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil 3 (attempt 1)\nLata 9 (attempt 1)\nTeja 8 (attempt 1)",
+     "files": {
+      "attempts.csv": "name,attempt,score\nTeja,2,8\nAnil,1,3\nTeja,1,8\nLata,1,9\nAnil,2,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi 1 (attempt 3)",
+     "files": {
+      "attempts.csv": "name,attempt,score\nVamsi,1,0\nVamsi,2,0\nVamsi,3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Divya 7 (attempt 1)\nMeena 8 (attempt 2)",
+     "files": {
+      "attempts.csv": "name,attempt,score\nDivya,1,7\nMeena,1,7\nDivya,2,7\nMeena,2,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's best is 9 in attempt 2. Ravi tried once."
+    },
+    {
+     "test": 1,
+     "why": "One student, one attempt."
+    },
+    {
+     "test": 2,
+     "why": "Kiran scored 5 twice: the tie goes to the earlier attempt 1. Sita's best is 6 in attempt 2."
+    }
+   ],
+   "hints": {
+    "idea": "drop_duplicates keeps the first row of each name, so make the best row come first.",
+    "approach": "Sort by score (high first) and attempt (low first): sort_values([\"score\", \"attempt\"], ascending=[False, True]). Then drop_duplicates(subset=[\"name\"]).",
+    "outline": "sort by [score, attempt]; drop duplicates on name; sort by name; print each with an f-string."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort all attempts with sort_values([\"score\", \"attempt\"], ascending=[False, True]).",
+     "Now each student's first row is the best attempt (the earliest on a tie).",
+     "drop_duplicates(subset=[\"name\"]) keeps exactly that row.",
+     "Sort by name and print each line."
+    ],
+    "why": "Sort, then drop duplicates, is the standard way to keep the best row of each thing. O(n log n) time for the sorts and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nattempts = pd.read_csv(\"attempts.csv\")\nbest = attempts.sort_values([\"score\", \"attempt\"], ascending=[False, True])\nbest = best.drop_duplicates(subset=[\"name\"])\nbest = best.sort_values(\"name\")\nfor name, score, attempt in zip(best[\"name\"], best[\"score\"], best[\"attempt\"]):\n    print(f\"{name} {score} (attempt {attempt})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nattempts = pd.read_csv(\"attempts.csv\")\nbest = attempts.drop_duplicates(subset=[\"name\"])\nbest = best.sort_values(\"name\")\nfor name, score, attempt in zip(best[\"name\"], best[\"score\"], best[\"attempt\"]):\n    print(f\"{name} {score} (attempt {attempt})\")\n"
+   },
+   "mistake": {
+    "text": "Dropping the duplicates before sorting.",
+    "why": "Then the first attempt in the file stays, not the best one: Asha would keep 6 instead of 9."
+   }
+  },
+  {
+   "id": "da-2-2-q7",
+   "display": "2.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Roll numbers with leading zeros",
+   "prompt": "The library of Kaveri College stores roll numbers as four characters, like 0042. members.csv has the columns roll and name. Read with plain read_csv, 0042 becomes the number 42, and the zeros are lost.\nRead the file so that roll stays text (read_csv with dtype). Sort the rows by roll and print each like 0042 Ravi. Last, print Repeated rolls: and how many rows have a roll that already appeared above them.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "members.csv": "roll,name\n0042,Ravi\n0007,Asha\n0150,Priya\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "0007 Asha\n0042 Ravi\n0150 Priya\nRepeated rolls: 0",
+     "files": {
+      "members.csv": "roll,name\n0042,Ravi\n0007,Asha\n0150,Priya\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0999 Sita\n1001 Kiran\nRepeated rolls: 0",
+     "files": {
+      "members.csv": "roll,name\n1001,Kiran\n0999,Sita\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0001 Teja\n0010 Anil\n0010 Lata\nRepeated rolls: 1",
+     "files": {
+      "members.csv": "roll,name\n0010,Anil\n0010,Lata\n0001,Teja\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0300 Vamsi\nRepeated rolls: 0",
+     "files": {
+      "members.csv": "roll,name\n0300,Vamsi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0002 Meena\n0002 Kavya\n0002 Harsha\n0020 Divya\n0200 Suresh\nRepeated rolls: 2",
+     "files": {
+      "members.csv": "roll,name\n0020,Divya\n0002,Meena\n0200,Suresh\n0002,Kavya\n0002,Harsha\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0505 Bhavya\n5050 Naveen\nRepeated rolls: 0",
+     "files": {
+      "members.csv": "roll,name\n0505,Bhavya\n5050,Naveen\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Read as text, the rolls keep their zeros. Text of the same length sorts like numbers: 0007, 0042, 0150."
+    },
+    {
+     "test": 1,
+     "why": "0999 comes before 1001. No roll repeats."
+    },
+    {
+     "test": 2,
+     "why": "Anil and Lata both have 0010: Lata's row repeats a roll above it, so Repeated rolls: 1."
+    }
+   ],
+   "hints": {
+    "idea": "The type is decided when the file is read. Tell read_csv that roll is text.",
+    "approach": "pd.read_csv(\"members.csv\", dtype={\"roll\": str}). duplicated(subset=[\"roll\"]).sum() counts the repeated rolls.",
+    "outline": "read with dtype; sort by roll; print each; print the count of duplicated rolls."
+   },
+   "tutorial": {
+    "steps": [
+     "pd.read_csv(\"members.csv\", dtype={\"roll\": str}) keeps every character of roll.",
+     "Sort with sort_values(\"roll\"): all rolls have four characters, so text order is number order.",
+     "Print each roll and name.",
+     "members.duplicated(subset=[\"roll\"]).sum() counts the rows whose roll is already above them."
+    ],
+    "why": "Codes are labels, not amounts: you never add roll numbers or pin codes, so text is their right type. O(n log n) time for the sort and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmembers = pd.read_csv(\"members.csv\", dtype={\"roll\": str})\nprint_order = members.sort_values(\"roll\")\nfor roll, name in zip(print_order[\"roll\"], print_order[\"name\"]):\n    print(roll, name)\nprint(\"Repeated rolls:\", members.duplicated(subset=[\"roll\"]).sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmembers = pd.read_csv(\"members.csv\")\nprint_order = members.sort_values(\"roll\")\nfor roll, name in zip(print_order[\"roll\"], print_order[\"name\"]):\n    print(roll, name)\nprint(\"Repeated rolls:\", members.duplicated(subset=[\"roll\"]).sum())\n"
+   },
+   "mistake": {
+    "text": "Reading the file normally and adding the zeros back with formatting.",
+    "why": "That guesses the length of the code. Reading roll as text keeps exactly what the file has."
+   }
+  },
+  {
+   "id": "da-2-2-q8",
+   "display": "2.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Order ids that appear more than once",
+   "prompt": "The online order list of Godavari Stores, orders.csv (columns order_id, item, qty), should have one row per order_id, but a bug in the shop's app wrote some orders twice, sometimes with a different qty.\nPrint Repeated ids:, then every order_id that is on more than one row, from small to large, one per line, or none. Use duplicated(subset=[\"order_id\"], keep=False) to mark every copy. Then print Clean rows: and the number of rows after keeping only the first row of each order_id.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,item,qty\n501,Pen,2\n502,Ink,1\n501,Pen,3\n503,Glue,1\n502,Ink,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Repeated ids:\n501\n502\nClean rows: 3",
+     "files": {
+      "orders.csv": "order_id,item,qty\n501,Pen,2\n502,Ink,1\n501,Pen,3\n503,Glue,1\n502,Ink,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeated ids:\nnone\nClean rows: 2",
+     "files": {
+      "orders.csv": "order_id,item,qty\n1,Pen,1\n2,Pen,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeated ids:\n77\nClean rows: 1",
+     "files": {
+      "orders.csv": "order_id,item,qty\n77,Marker,1\n77,Marker,1\n77,Marker,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeated ids:\n100\n900\nClean rows: 3",
+     "files": {
+      "orders.csv": "order_id,item,qty\n900,A4 pad,2\n100,Ruler,1\n900,A4 pad,2\n100,Ruler,1\n450,Ink,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeated ids:\nnone\nClean rows: 1",
+     "files": {
+      "orders.csv": "order_id,item,qty\n5,Glue,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeated ids:\n12\n31\nClean rows: 4",
+     "files": {
+      "orders.csv": "order_id,item,qty\n31,Pen,1\n12,Ink,2\n31,Pen,1\n25,Glue,1\n12,Ink,1\n40,Pen,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "501 is there twice (qty 2 and 3) and 502 twice: both are repeated ids. Keeping the first of each gives 3 rows."
+    },
+    {
+     "test": 1,
+     "why": "Every id appears once: none, and 2 clean rows."
+    },
+    {
+     "test": 2,
+     "why": "Order 77 is on three rows, but it is one id, printed once. One clean row is left."
+    }
+   ],
+   "hints": {
+    "idea": "A repeated id can have different qty values, so compare only order_id. keep=False marks every copy, the first one too.",
+    "approach": "orders[orders.duplicated(subset=[\"order_id\"], keep=False)] gives all the rows of repeated ids; sorted(set(...)) lists each id once, small to large.",
+    "outline": "repeated rows with keep=False; ids = sorted(set(repeated[\"order_id\"])); print them or none; print len of drop_duplicates(subset=[\"order_id\"])."
+   },
+   "tutorial": {
+    "steps": [
+     "duplicated(subset=[\"order_id\"], keep=False) is True on every row whose id appears more than once.",
+     "Filter with it, take the order_id column, and turn it into sorted(set(...)) so each id prints once in order.",
+     "Print the ids, or none.",
+     "drop_duplicates(subset=[\"order_id\"]) keeps the first row of each id; print its length."
+    ],
+    "why": "keep=False is for showing the problem (all copies, so someone can check them); keep=\"first\" or \"last\" is for fixing it. O(n log n) time for sorting the ids and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nrepeated = orders[orders.duplicated(subset=[\"order_id\"], keep=False)]\nids = sorted(set(repeated[\"order_id\"]))\nprint(\"Repeated ids:\")\nif len(ids) == 0:\n    print(\"none\")\nfor i in ids:\n    print(i)\nprint(\"Clean rows:\", len(orders.drop_duplicates(subset=[\"order_id\"])))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nprint(\"Repeated ids:\")\nfor i in orders[orders.duplicated()][\"order_id\"]:\n    print(i)\nprint(\"Clean rows:\", len(orders.drop_duplicates()))\n"
+   },
+   "mistake": {
+    "text": "Using duplicated() with no subset.",
+    "why": "Order 501 has qty 2 in one row and 3 in the other, so the rows are not exact copies and the repeat is missed."
+   }
+  },
+  {
+   "id": "da-2-2-q9",
+   "display": "2.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean an exported register",
+   "prompt": "register.csv (columns roll, name, marks) came out of an old program. Problems: some rows are exact copies; some rolls were entered again later with a corrected mark (the later row is right); some marks are words like AB (absent) or blank.\nClean it in this order: 1. convert marks with pd.to_numeric(errors=\"coerce\"); 2. keep the last row of each roll; 3. fill marks that are still missing with 0 and make them whole numbers with astype(int). Print Students: and how many are left, then the students from the highest mark to the lowest (same mark: smaller roll first), like 103 Priya 88.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "register.csv": "roll,name,marks\n101,Asha,70\n102,Ravi,AB\n101,Asha,70\n103,Priya,88\n101,Asha,75\n104,Kiran,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Students: 4\n103 Priya 88\n101 Asha 75\n102 Ravi 0\n104 Kiran 0",
+     "files": {
+      "register.csv": "roll,name,marks\n101,Asha,70\n102,Ravi,AB\n101,Asha,70\n103,Priya,88\n101,Asha,75\n104,Kiran,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\n201 Sita 60\n202 Anil 60",
+     "files": {
+      "register.csv": "roll,name,marks\n201,Sita,60\n202,Anil,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 3\n301 Lata 55\n302 Teja 55\n303 Vamsi 0",
+     "files": {
+      "register.csv": "roll,name,marks\n301,Lata,AB\n301,Lata,55\n302,Teja,55\n303,Vamsi,absent\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 1\n9 Divya 0",
+     "files": {
+      "register.csv": "roll,name,marks\n9,Divya,90\n9,Divya,AB\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 4\n12 Suresh 93\n13 Kavya 91\n15 Meena 45\n14 Harsha 0",
+     "files": {
+      "register.csv": "roll,name,marks\n15,Meena,45\n12,Suresh,91\n15,Meena,45\n13,Kavya,91\n14,Harsha,-\n12,Suresh,93\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\n1 Bhavya 0\n2 Naveen 0",
+     "files": {
+      "register.csv": "roll,name,marks\n1,Bhavya,\n2,Naveen,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha has three rows; the last one (75) wins. Ravi's AB and Kiran's blank become 0. Four students are left."
+    },
+    {
+     "test": 1,
+     "why": "Two students with the same mark: the smaller roll, 201, comes first."
+    },
+    {
+     "test": 2,
+     "why": "Lata's later row (55) replaces her AB. Lata and Teja tie at 55, so 301 comes before 302. Vamsi's absent becomes 0."
+    }
+   ],
+   "hints": {
+    "idea": "Three problems, three tools: to_numeric for words, drop_duplicates with subset and keep=\"last\" for the corrections, fillna and astype for the blanks.",
+    "approach": "Exact copies are also rows with the same roll, so drop_duplicates(subset=[\"roll\"], keep=\"last\") removes them too. Sort with sort_values([\"marks\", \"roll\"], ascending=[False, True]).",
+    "outline": "to_numeric with coerce; drop duplicates on roll keeping the last; fillna(0).astype(int); print the count; sort; print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "reg[\"marks\"] = pd.to_numeric(reg[\"marks\"], errors=\"coerce\"): AB, absent and - become NaN.",
+     "reg = reg.drop_duplicates(subset=[\"roll\"], keep=\"last\"): one row per roll, the latest.",
+     "reg[\"marks\"] = reg[\"marks\"].fillna(0).astype(int).",
+     "Print Students:, then sort by [\"marks\", \"roll\"] with ascending=[False, True] and print each row."
+    ],
+    "why": "Each step fixes one kind of problem, and the order keeps them from getting in each other's way: Divya's later AB correctly turns her into 0. O(n log n) time for the sort and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nreg = pd.read_csv(\"register.csv\")\nreg[\"marks\"] = pd.to_numeric(reg[\"marks\"], errors=\"coerce\")\nreg = reg.drop_duplicates(subset=[\"roll\"], keep=\"last\")\nreg[\"marks\"] = reg[\"marks\"].fillna(0).astype(int)\nprint(\"Students:\", len(reg))\nreg = reg.sort_values([\"marks\", \"roll\"], ascending=[False, True])\nfor roll, name, mark in zip(reg[\"roll\"], reg[\"name\"], reg[\"marks\"]):\n    print(roll, name, mark)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nreg = pd.read_csv(\"register.csv\")\nreg = reg.drop_duplicates()\nprint(\"Students:\", len(reg))\nfor roll, name, mark in zip(reg[\"roll\"], reg[\"name\"], reg[\"marks\"]):\n    print(roll, name, mark)\n"
+   },
+   "mistake": {
+    "text": "Using drop_duplicates() with no subset to remove the corrections.",
+    "why": "A corrected row has a different mark, so it is not an exact copy: Asha would stay twice, with 70 and with 75."
+   }
+  },
+  {
+   "id": "da-2-2-q10",
+   "display": "2.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Find copies that disagree",
+   "prompt": "Two teachers typed the same marks into marks.csv (columns roll, name, marks), so most students are there twice. Exact copies are fine. But if the copies of one roll have different marks, someone made a typing error.\nFirst drop the exact copies. Then find the rolls that still have more than one row: their copies disagree. Print Conflicts: and how many such rolls, then one line per roll from small to large, like 102 Ravi: 55, 65 with that roll's marks sorted small to large. Print No conflicts when there are none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "roll,name,marks\n101,Asha,70\n102,Ravi,55\n101,Asha,70\n102,Ravi,65\n103,Priya,88\n103,Priya,88\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Conflicts: 1\n102 Ravi: 55, 65",
+     "files": {
+      "marks.csv": "roll,name,marks\n101,Asha,70\n102,Ravi,55\n101,Asha,70\n102,Ravi,65\n103,Priya,88\n103,Priya,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No conflicts",
+     "files": {
+      "marks.csv": "roll,name,marks\n201,Sita,60\n201,Sita,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Conflicts: 2\n301 Teja: 5, 50\n305 Lata: 40, 45",
+     "files": {
+      "marks.csv": "roll,name,marks\n305,Lata,40\n301,Teja,50\n305,Lata,45\n301,Teja,5\n305,Lata,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Conflicts: 1\n8 Meena: 80, 88",
+     "files": {
+      "marks.csv": "roll,name,marks\n9,Divya,90\n8,Meena,80\n9,Divya,90\n8,Meena,88\n7,Suresh,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Conflicts: 1\n12 Kavya: 60, 66, 69",
+     "files": {
+      "marks.csv": "roll,name,marks\n12,Kavya,66\n12,Kavya,69\n12,Kavya,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Conflicts: 2\n3 Naveen: 15, 51\n4 Harsha: 30, 33",
+     "files": {
+      "marks.csv": "roll,name,marks\n4,Harsha,30\n4,Harsha,33\n2,Bhavya,20\n2,Bhavya,20\n3,Naveen,15\n3,Naveen,51\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's and Priya's copies are exact and go. Ravi's two rows say 55 and 65: one conflict."
+    },
+    {
+     "test": 1,
+     "why": "The only copies are exact: No conflicts."
+    },
+    {
+     "test": 2,
+     "why": "After dropping the exact copy of Lata 40, Lata has 40 and 45, and Teja has 50 and 5. Two conflicts, 301 first."
+    }
+   ],
+   "hints": {
+    "idea": "Exact copies are not errors. Remove them first; any roll that still repeats has copies that disagree.",
+    "approach": "marks.drop_duplicates() then marks.duplicated(subset=[\"roll\"], keep=False) marks every row of a roll that still repeats. Loop over sorted(set(...)) of those rolls.",
+    "outline": "drop exact copies; clash = rows with keep=False on roll; rolls = sorted(set(clash[\"roll\"])); message or count; for each roll filter its rows, sort its marks, print."
+   },
+   "tutorial": {
+    "steps": [
+     "marks = marks.drop_duplicates(): exact copies are gone.",
+     "clash = marks[marks.duplicated(subset=[\"roll\"], keep=False)]: every row of a roll that is still there more than once.",
+     "rolls = sorted(set(clash[\"roll\"])); print No conflicts or Conflicts: and the count.",
+     "For each roll, filter clash[clash[\"roll\"] == roll], sort its marks with sorted(), take the name from .iloc[0], and print the joined marks."
+    ],
+    "why": "Exact copies are harmless, and disagreeing copies need a person to check. Separating the two is a common audit. A filter per roll costs O(n) each, so O(n x r) time for r conflicting rolls and O(n) extra memory; fine for a register."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nmarks = marks.drop_duplicates()\nclash = marks[marks.duplicated(subset=[\"roll\"], keep=False)]\nrolls = sorted(set(clash[\"roll\"]))\nif len(rolls) == 0:\n    print(\"No conflicts\")\nelse:\n    print(\"Conflicts:\", len(rolls))\nfor roll in rolls:\n    rows = clash[clash[\"roll\"] == roll]\n    values = sorted(rows[\"marks\"])\n    name = rows[\"name\"].iloc[0]\n    print(f\"{roll} {name}: \" + \", \".join(str(v) for v in values))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nclash = marks[marks.duplicated(subset=[\"roll\"], keep=False)]\nprint(\"Conflicts:\", clash[\"roll\"].nunique())\n"
+   },
+   "mistake": {
+    "text": "Looking for rolls that repeat without dropping the exact copies first.",
+    "why": "Then Asha and Priya, whose copies agree, are reported as conflicts too."
+   }
+  },
+  {
+   "id": "da-2-2-q11",
+   "display": "Assignment 2.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean the shop's sales export",
+   "prompt": "Godavari Stores (made up) exported sales.csv with the columns bill, item, qty and price. Problems: the export wrote some rows twice; qty has words like two or blank cells; price has blank cells. The owner's rules:\n1. Drop exact repeat rows. Print Repeats removed: and how many.\n2. Convert qty with pd.to_numeric(errors=\"coerce\"); rows whose qty is then missing are dropped (2.1). Print Bad qty dropped: and how many.\n3. A blank price is the median price of the rows left; then price becomes whole numbers (round to whole with .round() first, then astype(int)), and qty too.\n4. Make amount = qty times price. Print Bills: and the number of different bills, and Revenue: Rs and the sum.\n5. Print Top rows:, then the 3 rows with the biggest amount (same amount: smaller bill first), like 12 Ink 2 x 30 = 60.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "bill,item,qty,price\n11,Pen,2,10\n11,Ink,1,30\n12,Pen,2,10\n11,Pen,2,10\n13,Notebook,two,45\n13,Glue,1,\n14,Ink,3,30\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Repeats removed: 1\nBad qty dropped: 1\nBills: 4\nRevenue: Rs 180\nTop rows:\n14 Ink 3 x 30 = 90\n11 Ink 1 x 30 = 30\n11 Pen 2 x 10 = 20",
+     "files": {
+      "sales.csv": "bill,item,qty,price\n11,Pen,2,10\n11,Ink,1,30\n12,Pen,2,10\n11,Pen,2,10\n13,Notebook,two,45\n13,Glue,1,\n14,Ink,3,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeats removed: 0\nBad qty dropped: 0\nBills: 2\nRevenue: Rs 20\nTop rows:\n1 Pen 1 x 10 = 10\n2 Pen 1 x 10 = 10",
+     "files": {
+      "sales.csv": "bill,item,qty,price\n1,Pen,1,10\n2,Pen,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeats removed: 1\nBad qty dropped: 2\nBills: 3\nRevenue: Rs 131\nTop rows:\n5 Ruler 4 x 10 = 40\n6 Ruler 4 x 10 = 40\n7 Ink 1 x 31 = 31",
+     "files": {
+      "sales.csv": "bill,item,qty,price\n5,Marker,,35\n5,Ruler,4,10\n6,Ruler,4,10\n6,Glue,2,\n7,Chart,ten,5\n7,Ink,1,31\n6,Ruler,4,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeats removed: 2\nBad qty dropped: 0\nBills: 2\nRevenue: Rs 330\nTop rows:\n21 Pen 5 x 55 = 275\n20 A4 pad 1 x 55 = 55",
+     "files": {
+      "sales.csv": "bill,item,qty,price\n20,A4 pad,1,55\n20,A4 pad,1,55\n20,A4 pad,1,55\n21,Pen,5,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeats removed: 1\nBad qty dropped: 0\nBills: 6\nRevenue: Rs 130\nTop rows:\n33 Glue 2 x 25 = 50\n32 Ink 1 x 30 = 30\n35 Ink 2 x 10 = 20",
+     "files": {
+      "sales.csv": "bill,item,qty,price\n30,Pen,1,10\n31,Pencil,3,5\n32,Ink,1,30\n33,Glue,2,25\n34,Eraser,1,5\n30,Pen,1,10\n35,Ink,2,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Repeats removed: 0\nBad qty dropped: 1\nBills: 3\nRevenue: Rs 180\nTop rows:\n43 Pen 4 x 25 = 100\n41 Ink 2 x 30 = 60\n42 Glue 1 x 20 = 20",
+     "files": {
+      "sales.csv": "bill,item,qty,price\n40,Pen,five,10\n41,Ink,2,30\n42,Glue,1,20\n43,Pen,4,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One Pen row of bill 11 repeats. The Notebook qty two becomes NaN and its row goes. Glue gets the median of 10, 30, 10, 30: 20. Revenue 20 + 30 + 20 + 20 + 90 = 180."
+    },
+    {
+     "test": 1,
+     "why": "A clean file: nothing removed, 2 bills, Rs 20, and both rows are top rows."
+    },
+    {
+     "test": 2,
+     "why": "One Ruler row repeats; Marker (blank) and Chart (ten) are dropped. The median of 10, 10, 31 is 10, so Glue costs 2 x 10."
+    }
+   ],
+   "hints": {
+    "idea": "Each rule uses one tool from 2.1 or 2.2. Follow the order, and count the rows before and after each drop.",
+    "approach": "drop_duplicates(); pd.to_numeric(..., errors=\"coerce\") and dropna(subset=[\"qty\"]); fillna(median).round().astype(int); nunique() for bills; sort_values([\"amount\", \"bill\"], ascending=[False, True]).head(3).",
+    "outline": "repeats; coerce qty and drop; fill price, round, astype; qty astype; amount; Bills and Revenue; top 3 rows printed with an f-string."
+   },
+   "tutorial": {
+    "steps": [
+     "Remove exact repeats with drop_duplicates() and print the difference in lengths.",
+     "Convert qty with to_numeric and coerce, then dropna(subset=[\"qty\"]) and print how many went.",
+     "Fill price with the median of the rows left, .round(), .astype(int); qty.astype(int) too.",
+     "amount = qty * price; print sales[\"bill\"].nunique() and the sum.",
+     "Sort by [\"amount\", \"bill\"] with ascending=[False, True], .head(3), and print each row."
+    ],
+    "why": "This joins 2.2 (duplicates, to_numeric, astype, nunique) with 2.1 (dropna, fillna with the median) and Chapter 1 (new column, two-key sort, head). O(n log n) time for the sort and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nbefore = len(sales)\nsales = sales.drop_duplicates()\nprint(\"Repeats removed:\", before - len(sales))\n\nsales[\"qty\"] = pd.to_numeric(sales[\"qty\"], errors=\"coerce\")\nbefore = len(sales)\nsales = sales.dropna(subset=[\"qty\"]).copy()\nprint(\"Bad qty dropped:\", before - len(sales))\n\nsales[\"price\"] = sales[\"price\"].fillna(sales[\"price\"].median()).round().astype(int)\nsales[\"qty\"] = sales[\"qty\"].astype(int)\nsales[\"amount\"] = sales[\"qty\"] * sales[\"price\"]\nprint(\"Bills:\", sales[\"bill\"].nunique())\nprint(\"Revenue: Rs\", sales[\"amount\"].sum())\n\nprint(\"Top rows:\")\ntop = sales.sort_values([\"amount\", \"bill\"], ascending=[False, True]).head(3)\nfor bill, item, qty, price, amount in zip(top[\"bill\"], top[\"item\"], top[\"qty\"], top[\"price\"], top[\"amount\"]):\n    print(f\"{bill} {item} {qty} x {price} = {amount}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# 1. repeats  2. bad qty  3. fill price, whole numbers  4. amount, bills, revenue  5. top rows\nprint(\"Repeats removed:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Filling the price before dropping the bad qty rows.",
+    "why": "Then the prices of rows that are about to be dropped change the median. The rules say the median of the rows left."
+   }
+  }
+ ]
+}

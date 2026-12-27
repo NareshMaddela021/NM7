@@ -1,0 +1,104 @@
+{
+ "lesson": "da-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "duplicated(): True for each repeat (the first copy is False). keep=False marks every copy.",
+   "drop_duplicates(subset=[...], keep=\"first\" or \"last\") gives a new table.",
+   "nunique(): how many different values a column has.",
+   "dtypes: int64 whole numbers, float64 decimals, str text, bool True/False.",
+   "astype(int), astype(float), astype(str); pd.to_numeric(..., errors=\"coerce\") for messy numbers."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nbooks = pd.DataFrame({\"isbn\": [11, 12, 11], \"copies\": [\"3\", \"5\", \"3\"]})\nprint(books.duplicated().tolist())   # [False, False, True]\nprint(books.duplicated().sum())      # 1",
+    "note": "Count the extra copies before you remove them."
+   },
+   {
+    "code": "one_each = books.drop_duplicates()\nlatest = books.drop_duplicates(subset=[\"isbn\"], keep=\"last\")\nprint(books[\"isbn\"].nunique())   # 2",
+    "note": "subset decides which columns must match; keep decides which copy stays."
+   },
+   {
+    "code": "print(books.dtypes)\nbooks[\"copies\"] = books[\"copies\"].astype(int)",
+    "note": "Text that holds numbers becomes real numbers, so sum and mean work."
+   },
+   {
+    "code": "books[\"pages\"] = pd.to_numeric(books[\"pages\"], errors=\"coerce\")\nbooks[\"pages\"] = books[\"pages\"].fillna(0).astype(int)",
+    "note": "Words become NaN, the blanks are filled, then the column can be whole numbers."
+   },
+   {
+    "code": "books = pd.read_csv(\"books.csv\", dtype={\"shelf\": str})",
+    "note": "Codes like 007 stay text with their zeros; without it pandas reads 7."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "drop_duplicates() to keep one row per student when the rows differ in another column.",
+    "fix": "Name the id: drop_duplicates(subset=[\"roll\"])."
+   },
+   {
+    "mistake": "astype(int) on a column that has blanks.",
+    "fix": "fillna or dropna first; a whole-number column cannot hold NaN."
+   },
+   {
+    "mistake": "Adding a column of numbers stored as text.",
+    "fix": "The text is joined (\"10\" + \"20\" is \"1020\"). Convert with astype(int) or pd.to_numeric first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Rows: (Asha, Chess), (Ravi, Run), (Asha, Chess). What does df.duplicated().tolist() give?",
+   "options": [
+    "[True, False, True]",
+    "[True, True, True]",
+    "[False, False, False]",
+    "[False, False, True]"
+   ],
+   "answer": 3,
+   "explain": "Only a row that repeats an earlier one is True. The first copy of Asha, Chess stays False."
+  },
+  {
+   "q": "Each student should appear once, keeping the most recent row. Which line does that?",
+   "options": [
+    "df.drop_duplicates()",
+    "df.drop_duplicates(subset=[\"roll\"], keep=\"last\")",
+    "df.duplicated(subset=[\"roll\"])",
+    "df.dropna(subset=[\"roll\"])"
+   ],
+   "answer": 1,
+   "explain": "subset compares only roll, so rows of the same student match even if other columns differ, and keep=\"last\" keeps the latest."
+  },
+  {
+   "q": "A fee column has 500, 700 and the word waived. What is its dtype when read with read_csv?",
+   "options": [
+    "int64",
+    "float64",
+    "str (text)"
+   ],
+   "answer": 2,
+   "explain": "One word in a column makes pandas read the whole column as text."
+  },
+  {
+   "q": "What does pd.to_numeric(pd.Series([\"5\", \"five\", \"7\"]), errors=\"coerce\").tolist() give?",
+   "options": [
+    "[5.0, nan, 7.0]",
+    "[5, 5, 7]",
+    "An error",
+    "[\"5\", nan, \"7\"]"
+   ],
+   "answer": 0,
+   "explain": "coerce turns what is not a number into NaN; with a NaN in it the column holds decimals."
+  },
+  {
+   "q": "Roll numbers like 0042 come out as 42 after read_csv. How do you keep the zeros?",
+   "options": [
+    "astype(int)",
+    "drop_duplicates()",
+    "read_csv(\"file.csv\", dtype={\"roll\": str})",
+    "pd.to_numeric(df[\"roll\"], errors=\"coerce\").astype(str)"
+   ],
+   "answer": 2,
+   "explain": "Reading the column as text keeps every character, zeros included."
+  }
+ ]
+}

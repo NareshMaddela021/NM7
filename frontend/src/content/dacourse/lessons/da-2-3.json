@@ -1,0 +1,1086 @@
+{
+ "lesson": "da-2-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The same branch typed as CSE, cse and \" Cse \", and dates typed as 05-02-2026. Cleaned, the branches become one value and the dates become real dates that sort in time order."
+  },
+  "example": "Kiran counts the students of each branch from an online form's sheet, and gets five branches where there should be three: people typed cse, CSE and Cse. The fee dates are text too, so 20-01-2026 sorts after 05-02-2026.",
+  "name": "Text and dates",
+  "definition": "Text columns are cleaned with .str methods (strip, upper, title, replace, contains, split). Date text becomes real dates with pd.to_datetime, and .dt gives their year, month, day and weekday.",
+  "usedIn": "Names, branches, cities and items typed by people; order dates, joining dates and due dates. Grouping, counting and sorting are only right after this cleaning."
+ },
+ "questions": [
+  {
+   "id": "da-2-3-q1",
+   "display": "2.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One spelling per branch",
+   "prompt": "Students of Kaveri College (made up) typed their branch into form.csv (columns name, branch) in any way they liked: CSE, cse, \" Cse \".\nClean the branch column with .str.strip().str.upper(). Print Branches: and the number of different branches, then the branches in alphabetical order joined with \", \", like CSE, ECE.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "form.csv": "name,branch\nAsha,CSE\nRavi,cse \nPriya, Ece\nKiran,Cse\nSita,mech\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Branches: 3\nCSE, ECE, MECH",
+     "files": {
+      "form.csv": "name,branch\nAsha,CSE\nRavi,cse \nPriya, Ece\nKiran,Cse\nSita,mech\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Branches: 1\nIT",
+     "files": {
+      "form.csv": "name,branch\nAnil,IT\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Branches: 1\nCIVIL",
+     "files": {
+      "form.csv": "name,branch\nLata, civil \nTeja,CIVIL\nVamsi,Civil\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Branches: 4\nAIML, CSE, EEE, IT",
+     "files": {
+      "form.csv": "name,branch\nDivya,aiml\nMeena,AIML \nSuresh, eee\nKavya,Eee\nHarsha,cse\nBhavya,IT\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Branches: 2\nECE, MECH",
+     "files": {
+      "form.csv": "name,branch\nNaveen,ece\nSwathi,mech \n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Branches: 2\nCSE, IT",
+     "files": {
+      "form.csv": "name,branch\nRahul, CSE\nAsha,cSe\nRavi,it\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE, cse and Cse become one: CSE, ECE and MECH, 3 branches."
+    },
+    {
+     "test": 1,
+     "why": "One student, one branch: IT."
+    },
+    {
+     "test": 2,
+     "why": "Three spellings of civil, with spaces: after cleaning, one branch, CIVIL."
+    }
+   ],
+   "hints": {
+    "idea": "The same branch is typed in different ways; make every value look the same before counting.",
+    "approach": "form[\"branch\"].str.strip().str.upper(): no outer spaces, all capitals. Then nunique() and sorted(set(...)).",
+    "outline": "clean and save the column; print nunique(); print \", \".join(sorted(set(form[\"branch\"])))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read form.csv.",
+     "form[\"branch\"] = form[\"branch\"].str.strip().str.upper(): strip first, then one case.",
+     "form[\"branch\"].nunique() counts the different branches now.",
+     "sorted(set(form[\"branch\"])) lists each once in alphabetical order; join with \", \"."
+    ],
+    "why": "Counting before cleaning splits one branch into many. O(n) time and O(n) extra memory for the cleaned column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nform = pd.read_csv(\"form.csv\")\nform[\"branch\"] = form[\"branch\"].str.strip().str.upper()\nprint(\"Branches:\", form[\"branch\"].nunique())\nprint(\", \".join(sorted(set(form[\"branch\"]))))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nform = pd.read_csv(\"form.csv\")\nprint(\"Branches:\", form[\"branch\"].nunique())\nprint(\", \".join(sorted(set(form[\"branch\"]))))\n"
+   },
+   "mistake": {
+    "text": "Using only .str.upper() without .str.strip().",
+    "why": "\"CSE \" with a space at the end is still different from \"CSE\", so it is counted as another branch."
+   }
+  },
+  {
+   "id": "da-2-3-q2",
+   "display": "2.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Names in Title Case",
+   "prompt": "names.csv has one column, name, typed by hand: \" asha rani\", \"RAVI\", \"priya k \".\nClean each name with .str.strip().str.title() and print the names in the file's order, one per line. Then print With surname: and how many cleaned names have a space in them (.str.contains(\" \")).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "names.csv": "name\n asha rani\nRAVI\npriya k \n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha Rani\nRavi\nPriya K\nWith surname: 2",
+     "files": {
+      "names.csv": "name\n asha rani\nRAVI\npriya k \n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kiran\nWith surname: 0",
+     "files": {
+      "names.csv": "name\nkiran\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sita Devi\nAnil Kumar\nLata M\nTeja\nWith surname: 3",
+     "files": {
+      "names.csv": "name\nSITA DEVI\n anil kumar\nlata m\nteja\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi\nDivya\nWith surname: 0",
+     "files": {
+      "names.csv": "name\n  vamsi  \nDIVYA\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Meena R\nSuresh Babu\nWith surname: 2",
+     "files": {
+      "names.csv": "name\nmeena r\nsuresh babu\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kavya\nHarsha Vardhan\nBhavya\nWith surname: 1",
+     "files": {
+      "names.csv": "name\nkAVYA\n harsha vardhan \nbhavya\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\" asha rani\" becomes Asha Rani, RAVI becomes Ravi. Two names have a space after cleaning."
+    },
+    {
+     "test": 1,
+     "why": "kiran becomes Kiran; no surname."
+    },
+    {
+     "test": 2,
+     "why": "SITA DEVI becomes Sita Devi. Three of the four names have a surname."
+    }
+   ],
+   "hints": {
+    "idea": "strip removes the outer spaces, title makes each word start with a capital.",
+    "approach": "names[\"name\"].str.strip().str.title(); then .str.contains(\" \").sum() counts the names with a space.",
+    "outline": "clean and save; loop and print; print the sum of contains(\" \")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read names.csv.",
+     "names[\"name\"] = names[\"name\"].str.strip().str.title().",
+     "Print each name.",
+     "names[\"name\"].str.contains(\" \") is True for names with a space inside; .sum() counts them."
+    ],
+    "why": "Strip must come before the space check: otherwise \"priya k \" and \" vamsi\" count spaces at the edges. O(n) time and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nnames = pd.read_csv(\"names.csv\")\nnames[\"name\"] = names[\"name\"].str.strip().str.title()\nfor name in names[\"name\"]:\n    print(name)\nprint(\"With surname:\", names[\"name\"].str.contains(\" \").sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nnames = pd.read_csv(\"names.csv\")\nfor name in names[\"name\"]:\n    print(name)\nprint(\"With surname:\", names[\"name\"].str.contains(\" \").sum())\n"
+   },
+   "mistake": {
+    "text": "Counting spaces before stripping.",
+    "why": "A name like \"  vamsi  \" has spaces only at its edges, so it would count as having a surname."
+   }
+  },
+  {
+   "id": "da-2-3-q3",
+   "display": "2.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Find every pen",
+   "prompt": "stock.csv from Godavari Stores (made up) has the columns item and price. The owner wants every item with pen in its name in any case: Pen, Gel pen and Pencil all count.\nPrint the matching items in the file's order like Gel pen: Rs 15, then Found: and how many. Print none in place of the items if nothing matches.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "stock.csv": "item,price\nPen,10\nInk,30\nGel PEN,15\nPencil,5\nNotebook,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Pen: Rs 10\nGel PEN: Rs 15\nPencil: Rs 5\nFound: 3",
+     "files": {
+      "stock.csv": "item,price\nPen,10\nInk,30\nGel PEN,15\nPencil,5\nNotebook,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "none\nFound: 0",
+     "files": {
+      "stock.csv": "item,price\nGlue,25\nRuler,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "pen drive: Rs 400\nPen stand: Rs 60\nFound: 2",
+     "files": {
+      "stock.csv": "item,price\npen drive,400\nPen stand,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sharpener: Rs 5\nPENCIL BOX: Rs 80\nFound: 2",
+     "files": {
+      "stock.csv": "item,price\nSharpener,5\nPENCIL BOX,80\nEraser,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Open file: Rs 20\nPen: Rs 10\nFound: 2",
+     "files": {
+      "stock.csv": "item,price\nOpen file,20\nPen,10\nMarker,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Ink pen: Rs 120\nFound: 1",
+     "files": {
+      "stock.csv": "item,price\nInk pen,120\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen, Gel PEN and Pencil match in any case; Ink and Notebook do not. Found: 3."
+    },
+    {
+     "test": 1,
+     "why": "No item has pen in it: none and Found: 0."
+    },
+    {
+     "test": 2,
+     "why": "Both items match, though pen is in small letters."
+    }
+   ],
+   "hints": {
+    "idea": "contains finds a piece of text anywhere in the value; case=False ignores capitals.",
+    "approach": "stock[stock[\"item\"].str.contains(\"pen\", case=False)] keeps the matching rows.",
+    "outline": "pens = filter with contains and case=False; none if empty; print each; print Found: len(pens)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read stock.csv.",
+     "stock[\"item\"].str.contains(\"pen\", case=False) is True for every item with pen in it, any case.",
+     "Use it as a filter: pens = stock[...].",
+     "Print none if pens is empty, else each item and price; then Found:."
+    ],
+    "why": "contains is the text filter of pandas. O(n x L) time for names of length L and O(n) extra memory for the filter."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\")\npens = stock[stock[\"item\"].str.contains(\"pen\", case=False)]\nif len(pens) == 0:\n    print(\"none\")\nfor item, price in zip(pens[\"item\"], pens[\"price\"]):\n    print(f\"{item}: Rs {price}\")\nprint(\"Found:\", len(pens))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\")\npens = stock[stock[\"item\"].str.contains(\"pen\")]\nfor item, price in zip(pens[\"item\"], pens[\"price\"]):\n    print(f\"{item}: Rs {price}\")\nprint(\"Found:\", len(pens))\n"
+   },
+   "mistake": {
+    "text": "Writing .str.contains(\"pen\") without case=False.",
+    "why": "contains cares about capitals, so Pen and Gel PEN are missed."
+   }
+  },
+  {
+   "id": "da-2-3-q4",
+   "display": "2.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Weekday of each order",
+   "prompt": "orders.csv has the columns order and date, with dates written day-month-year like 05-02-2026.\nTurn the date column into dates with pd.to_datetime(..., format=\"%d-%m-%Y\"), and print each order in the file's order with its weekday, like 1: Thursday. Then print Weekend orders: and how many orders fell on a Saturday or Sunday.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order,date\n1,05-02-2026\n2,07-02-2026\n3,08-02-2026\n4,09-02-2026\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1: Thursday\n2: Saturday\n3: Sunday\n4: Monday\nWeekend orders: 2",
+     "files": {
+      "orders.csv": "order,date\n1,05-02-2026\n2,07-02-2026\n3,08-02-2026\n4,09-02-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "10: Thursday\nWeekend orders: 0",
+     "files": {
+      "orders.csv": "order,date\n10,01-01-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "7: Saturday\n8: Sunday\nWeekend orders: 2",
+     "files": {
+      "orders.csv": "order,date\n7,14-03-2026\n8,15-03-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "21: Tuesday\n22: Wednesday\n23: Thursday\nWeekend orders: 0",
+     "files": {
+      "orders.csv": "order,date\n21,30-06-2026\n22,01-07-2026\n23,02-07-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5: Thursday\n6: Friday\n9: Saturday\nWeekend orders: 1",
+     "files": {
+      "orders.csv": "order,date\n5,25-12-2025\n6,26-12-2025\n9,27-12-2025\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "30: Sunday\n31: Monday\nWeekend orders: 1",
+     "files": {
+      "orders.csv": "order,date\n30,16-08-2026\n31,17-08-2026\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 February 2026 is a Thursday; the 7th and 8th are Saturday and Sunday: 2 weekend orders."
+    },
+    {
+     "test": 1,
+     "why": "1 January 2026 is a Thursday: no weekend order."
+    },
+    {
+     "test": 2,
+     "why": "14 and 15 March 2026 are a Saturday and a Sunday: both are weekend orders."
+    }
+   ],
+   "hints": {
+    "idea": "Text cannot tell you the weekday; a real date can.",
+    "approach": "pd.to_datetime(orders[\"date\"], format=\"%d-%m-%Y\") and then .dt.day_name(). Filter Saturday or Sunday with | (or).",
+    "outline": "convert; day = dt.day_name(); print each; filter day == Saturday | day == Sunday; print the length."
+   },
+   "tutorial": {
+    "steps": [
+     "Convert: orders[\"date\"] = pd.to_datetime(orders[\"date\"], format=\"%d-%m-%Y\").",
+     "orders[\"day\"] = orders[\"date\"].dt.day_name() gives Monday, Tuesday ...",
+     "Print each order with its day.",
+     "Filter with (orders[\"day\"] == \"Saturday\") | (orders[\"day\"] == \"Sunday\") and print the count."
+    ],
+    "why": "Once the text is a date, pandas knows the calendar. O(n) time and O(n) extra memory for the new columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"date\"] = pd.to_datetime(orders[\"date\"], format=\"%d-%m-%Y\")\norders[\"day\"] = orders[\"date\"].dt.day_name()\nfor order, day in zip(orders[\"order\"], orders[\"day\"]):\n    print(f\"{order}: {day}\")\nweekend = orders[(orders[\"day\"] == \"Saturday\") | (orders[\"day\"] == \"Sunday\")]\nprint(\"Weekend orders:\", len(weekend))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nfor order, date in zip(orders[\"order\"], orders[\"date\"]):\n    print(f\"{order}: {date}\")\nprint(\"Weekend orders:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Leaving out format and letting pandas guess.",
+    "why": "05-02-2026 can be read as 2 May instead of 5 February. Giving the format removes the guess."
+   }
+  },
+  {
+   "id": "da-2-3-q5",
+   "display": "2.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rupee amounts typed as text",
+   "prompt": "The canteen manager typed amounts like Rs 1,200 and Rs 85 into bills.csv (columns item, amount), so the amount column is text.\nRemove Rs and the commas with .str.replace, strip the spaces, and make the column whole numbers with astype(int). Print Total: Rs and the sum, then Biggest: and the item with the biggest amount and the amount, like Biggest: Meals 1200. If two items tie, the one higher in the file.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "item,amount\nTea,Rs 85\nMeals,\"Rs 1,200\"\nDosa,Rs 340\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Total: Rs 1625\nBiggest: Meals 1200",
+     "files": {
+      "bills.csv": "item,amount\nTea,Rs 85\nMeals,\"Rs 1,200\"\nDosa,Rs 340\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 60\nBiggest: Juice 60",
+     "files": {
+      "bills.csv": "item,amount\nJuice,Rs 60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 4990\nBiggest: Biryani 2450",
+     "files": {
+      "bills.csv": "item,amount\nBiryani,\"Rs 2,450\"\nSamosa,Rs 90\nPuri,\"Rs 2,450\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 210\nBiggest: Coffee 120",
+     "files": {
+      "bills.csv": "item,amount\nIdli,Rs 30\nVada,Rs 45\nCoffee,Rs 120\nBun,Rs 15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 12510\nBiggest: Party order 12500",
+     "files": {
+      "bills.csv": "item,amount\nParty order,\"Rs 12,500\"\nTea,Rs 10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 50\nBiggest: Milk 25",
+     "files": {
+      "bills.csv": "item,amount\nMilk,Rs 25\nTea, Rs 25 \n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rs 1,200 becomes 1200. The total is 85 + 1200 + 340 = 1625, and Meals is the biggest."
+    },
+    {
+     "test": 1,
+     "why": "One bill: the total and the biggest are both 60."
+    },
+    {
+     "test": 2,
+     "why": "Biryani and Puri both cost 2450; Biryani is higher in the file, so it is printed."
+    }
+   ],
+   "hints": {
+    "idea": "A number with Rs and commas in it is text. Remove what is not a digit, then convert.",
+    "approach": "Chain .str.replace(\"Rs\", \"\"), .str.replace(\",\", \"\"), .str.strip(), then .astype(int). The biggest row is where amount == amount.max().",
+    "outline": "clean the column and convert; print the sum; top = rows equal to the max; print the first one's item and amount with .iloc[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv; the amount column is text.",
+     "Remove \"Rs\" and \",\" with .str.replace, then .str.strip() the spaces left over.",
+     ".astype(int) makes whole numbers (2.2); print the sum.",
+     "top = bills[bills[\"amount\"] == bills[\"amount\"].max()]; the first row of top is the one higher in the file."
+    ],
+    "why": "Cleaning the text first is what makes the numbers usable. O(n) time and O(n) extra memory for the cleaned column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nbills[\"amount\"] = bills[\"amount\"].str.replace(\"Rs\", \"\").str.replace(\",\", \"\").str.strip().astype(int)\nprint(\"Total: Rs\", bills[\"amount\"].sum())\ntop = bills[bills[\"amount\"] == bills[\"amount\"].max()]\nprint(\"Biggest:\", top[\"item\"].iloc[0], top[\"amount\"].iloc[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nbills[\"amount\"] = bills[\"amount\"].str.replace(\"Rs\", \"\").str.strip()\nprint(\"Total: Rs\", bills[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Converting with astype(int) before removing the comma.",
+    "why": "\"1,200\" is not a whole number to Python, so astype(int) stops with an error. Remove Rs and commas first."
+   }
+  },
+  {
+   "id": "da-2-3-q6",
+   "display": "2.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Usernames from email addresses",
+   "prompt": "contacts.csv has the columns name and email. Kaveri College emails end with @kaveri.edu; others are personal.\nClean the email column with .str.strip().str.lower(). Print each student's username (the part before @) in the file's order, like asha.r (college) or ravi99 (personal), using .str.endswith(\"@kaveri.edu\") to decide. Last, print Personal: and how many emails are personal.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "contacts.csv": "name,email\nAsha,Asha.R@kaveri.edu\nRavi,ravi99@mail.in \nPriya, priya@KAVERI.EDU\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "asha.r (college)\nravi99 (personal)\npriya (college)\nPersonal: 1",
+     "files": {
+      "contacts.csv": "name,email\nAsha,Asha.R@kaveri.edu\nRavi,ravi99@mail.in \nPriya, priya@KAVERI.EDU\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kiran (college)\nPersonal: 0",
+     "files": {
+      "contacts.csv": "name,email\nKiran,kiran@kaveri.edu\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sita.d (personal)\nanil_k (personal)\nPersonal: 2",
+     "files": {
+      "contacts.csv": "name,email\nSita,sita.d@post.in\nAnil,ANIL_K@MAIL.IN\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lata (college)\nteja (personal)\nvamsi (college)\nPersonal: 1",
+     "files": {
+      "contacts.csv": "name,email\nLata,lata@kaveri.edu\nTeja,teja@kaveri.edu.in\nVamsi,vamsi@Kaveri.edu\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "divya (personal)\nmeena.s (college)\nsuresh (personal)\nkavya (college)\nPersonal: 2",
+     "files": {
+      "contacts.csv": "name,email\nDivya,divya@mail.in\nMeena,meena.s@kaveri.edu\nSuresh,Suresh@Mail.in\nKavya,kavya@kaveri.edu\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "harsha.v (college)\nPersonal: 0",
+     "files": {
+      "contacts.csv": "name,email\nHarsha, HARSHA.V@KAVERI.EDU \n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha.R@kaveri.edu becomes asha.r (college). Priya's email has a space and capitals, but after cleaning it ends with @kaveri.edu."
+    },
+    {
+     "test": 1,
+     "why": "One college email."
+    },
+    {
+     "test": 2,
+     "why": "Both are personal; ANIL_K becomes anil_k."
+    }
+   ],
+   "hints": {
+    "idea": "Clean first (strip, lower), then split at @ and check the ending.",
+    "approach": "contacts[\"email\"].str.split(\"@\").str[0] is the username; .str.endswith(\"@kaveri.edu\") is True for college emails. ~ turns True into False for the personal count.",
+    "outline": "clean; user = split at @, piece 0; college = endswith; print each user with (college) or (personal); count the personal ones."
+   },
+   "tutorial": {
+    "steps": [
+     "contacts[\"email\"] = contacts[\"email\"].str.strip().str.lower().",
+     "contacts[\"user\"] = contacts[\"email\"].str.split(\"@\").str[0].",
+     "contacts[\"college\"] = contacts[\"email\"].str.endswith(\"@kaveri.edu\").",
+     "Print each user with the right word; count the personal ones with contacts[~contacts[\"college\"]]."
+    ],
+    "why": "endswith is safer than contains here: teja@kaveri.edu.in contains kaveri.edu but is not a college email. O(n) time and O(n) extra memory for the new columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncontacts = pd.read_csv(\"contacts.csv\")\ncontacts[\"email\"] = contacts[\"email\"].str.strip().str.lower()\ncontacts[\"user\"] = contacts[\"email\"].str.split(\"@\").str[0]\ncontacts[\"college\"] = contacts[\"email\"].str.endswith(\"@kaveri.edu\")\nfor user, college in zip(contacts[\"user\"], contacts[\"college\"]):\n    print(user, \"(college)\" if college else \"(personal)\")\nprint(\"Personal:\", len(contacts[~contacts[\"college\"]]))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncontacts = pd.read_csv(\"contacts.csv\")\ncontacts[\"user\"] = contacts[\"email\"].str.split(\"@\").str[0]\ncontacts[\"college\"] = contacts[\"email\"].str.endswith(\"@kaveri.edu\")\nfor user, college in zip(contacts[\"user\"], contacts[\"college\"]):\n    print(user, \"(college)\" if college else \"(personal)\")\nprint(\"Personal:\", len(contacts[~contacts[\"college\"]]))\n"
+   },
+   "mistake": {
+    "text": "Checking with .str.contains(\"kaveri.edu\").",
+    "why": "teja@kaveri.edu.in contains those letters but is not a college email; the rule is about how the email ends."
+   }
+  },
+  {
+   "id": "da-2-3-q7",
+   "display": "2.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Orders in one month",
+   "prompt": "orders.csv has the columns order, date (day-month-year like 28-01-2026) and amount. The owner wants the January 2026 orders only.\nConvert date with pd.to_datetime(format=\"%d-%m-%Y\"), keep the orders whose year is 2026 and month is 1, sort them by date (same date: smaller order number first), and print each like 2026-01-05 order 12: Rs 300, writing the date with .dt.strftime(\"%Y-%m-%d\"). Last, print January total: Rs and their sum (0 if there are none).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order,date,amount\n12,05-01-2026,300\n13,28-12-2025,150\n14,02-01-2026,90\n15,01-02-2026,500\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2026-01-02 order 14: Rs 90\n2026-01-05 order 12: Rs 300\nJanuary total: Rs 390",
+     "files": {
+      "orders.csv": "order,date,amount\n12,05-01-2026,300\n13,28-12-2025,150\n14,02-01-2026,90\n15,01-02-2026,500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-01-31 order 1: Rs 75\nJanuary total: Rs 75",
+     "files": {
+      "orders.csv": "order,date,amount\n1,31-01-2026,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January total: Rs 0",
+     "files": {
+      "orders.csv": "order,date,amount\n4,15-01-2025,100\n5,15-02-2026,200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-01-09 order 8: Rs 20\n2026-01-10 order 7: Rs 60\n2026-01-10 order 9: Rs 40\nJanuary total: Rs 120",
+     "files": {
+      "orders.csv": "order,date,amount\n9,10-01-2026,40\n7,10-01-2026,60\n8,09-01-2026,20\n6,11-03-2026,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-01-01 order 20: Rs 1000\n2026-01-31 order 22: Rs 1\nJanuary total: Rs 1001",
+     "files": {
+      "orders.csv": "order,date,amount\n20,01-01-2026,1000\n21,31-12-2025,999\n22,31-01-2026,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-01-20 order 2: Rs 55\nJanuary total: Rs 55",
+     "files": {
+      "orders.csv": "order,date,amount\n3,20-01-2027,50\n2,20-01-2026,55\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Orders 14 (2 January) and 12 (5 January) are in January 2026; 13 is December 2025 and 15 is February. 90 + 300 = 390."
+    },
+    {
+     "test": 1,
+     "why": "One order on 31 January: it counts."
+    },
+    {
+     "test": 2,
+     "why": "January 2025 is the wrong year and the other order is February, so no order prints and the total is 0."
+    }
+   ],
+   "hints": {
+    "idea": "Real dates give you the year and the month as numbers.",
+    "approach": "Filter with (orders[\"date\"].dt.year == 2026) & (orders[\"date\"].dt.month == 1). Sort by [\"date\", \"order\"]. .dt.strftime(\"%Y-%m-%d\") writes the date back as text.",
+    "outline": "convert; jan = filter on year and month; sort by date and order; print each line; print the sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Convert the date column with the format \"%d-%m-%Y\".",
+     "jan = orders[(orders[\"date\"].dt.year == 2026) & (orders[\"date\"].dt.month == 1)].",
+     "Sort with sort_values([\"date\", \"order\"]): real dates sort in time order.",
+     "Print each with the date written by .dt.strftime(\"%Y-%m-%d\"), then the sum (0 for no rows)."
+    ],
+    "why": "Checking the year as well as the month matters: January 2025 and January 2027 are not this January. O(n log n) time for the sort and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"date\"] = pd.to_datetime(orders[\"date\"], format=\"%d-%m-%Y\")\njan = orders[(orders[\"date\"].dt.year == 2026) & (orders[\"date\"].dt.month == 1)]\njan = jan.sort_values([\"date\", \"order\"])\nfor date, order, amount in zip(jan[\"date\"].dt.strftime(\"%Y-%m-%d\"), jan[\"order\"], jan[\"amount\"]):\n    print(f\"{date} order {order}: Rs {amount}\")\nprint(\"January total: Rs\", jan[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\njan = orders.sort_values([\"date\", \"order\"])\nfor date, order, amount in zip(jan[\"date\"], jan[\"order\"], jan[\"amount\"]):\n    print(f\"{date} order {order}: Rs {amount}\")\nprint(\"January total: Rs\", jan[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Filtering with .dt.month == 1 only.",
+    "why": "That also keeps January of other years, like order 4 from 2025."
+   }
+  },
+  {
+   "id": "da-2-3-q8",
+   "display": "2.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Library fines",
+   "prompt": "The Kaveri College library keeps loans.csv with the columns student, issued and returned (day-month-year). A blank returned date means the book is still out. A book may be kept 14 days; each day after that costs Rs 2.\nConvert both date columns, work out days = (returned - issued).dt.days, and print each loan in the file's order: Asha: 20 days, fine Rs 12 for returned books (fine Rs 0 when the days are 14 or fewer), or Ravi: not returned. Last, print Total fines: Rs and the sum.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "loans.csv": "student,issued,returned\nAsha,01-02-2026,21-02-2026\nRavi,05-02-2026,\nPriya,10-02-2026,20-02-2026\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha: 20 days, fine Rs 12\nRavi: not returned\nPriya: 10 days, fine Rs 0\nTotal fines: Rs 12",
+     "files": {
+      "loans.csv": "student,issued,returned\nAsha,01-02-2026,21-02-2026\nRavi,05-02-2026,\nPriya,10-02-2026,20-02-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kiran: 21 days, fine Rs 14\nTotal fines: Rs 14",
+     "files": {
+      "loans.csv": "student,issued,returned\nKiran,25-12-2025,15-01-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sita: 14 days, fine Rs 0\nAnil: 15 days, fine Rs 2\nTotal fines: Rs 2",
+     "files": {
+      "loans.csv": "student,issued,returned\nSita,01-03-2026,15-03-2026\nAnil,01-03-2026,16-03-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lata: not returned\nTeja: not returned\nTotal fines: Rs 0",
+     "files": {
+      "loans.csv": "student,issued,returned\nLata,10-01-2026,\nTeja,11-01-2026,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi: 33 days, fine Rs 38\nDivya: 0 days, fine Rs 0\nMeena: not returned\nSuresh: 18 days, fine Rs 8\nTotal fines: Rs 46",
+     "files": {
+      "loans.csv": "student,issued,returned\nVamsi,28-01-2026,02-03-2026\nDivya,01-02-2026,01-02-2026\nMeena,05-02-2026,\nSuresh,15-02-2026,05-03-2026\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kavya: 29 days, fine Rs 30\nTotal fines: Rs 30",
+     "files": {
+      "loans.csv": "student,issued,returned\nKavya,01-06-2026,30-06-2026\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha kept the book 20 days: 6 days late, Rs 12. Ravi has no returned date. Priya's 10 days cost nothing."
+    },
+    {
+     "test": 1,
+     "why": "25 December to 15 January is 21 days, crossing a new year: 7 days late, Rs 14."
+    },
+    {
+     "test": 2,
+     "why": "Sita returned on day 14 exactly: no fine. Anil's 15 days cost Rs 2."
+    }
+   ],
+   "hints": {
+    "idea": "Subtracting two date columns gives the gap; .dt.days turns it into a number. A blank returned date gives NaN days.",
+    "approach": "pd.isna(days) tells you the book is still out (pd.isna works on one value too). The fine is max(0, days - 14) * 2.",
+    "outline": "convert both columns; days = (returned - issued).dt.days; loop: not returned if pd.isna(days), else the fine; add up; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Convert issued and returned with format \"%d-%m-%Y\"; a blank returned becomes NaT.",
+     "loans[\"days\"] = (loans[\"returned\"] - loans[\"issued\"]).dt.days; NaT gives NaN.",
+     "Loop over student and days. pd.isna(days) means not returned.",
+     "Else fine = max(0, int(days) - 14) * 2; add it to the total and print the line.",
+     "Print the total after the loop."
+    ],
+    "why": "Date arithmetic counts real calendar days, months of different lengths and new years included. O(n) time and O(n) extra memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nloans[\"issued\"] = pd.to_datetime(loans[\"issued\"], format=\"%d-%m-%Y\")\nloans[\"returned\"] = pd.to_datetime(loans[\"returned\"], format=\"%d-%m-%Y\")\nloans[\"days\"] = (loans[\"returned\"] - loans[\"issued\"]).dt.days\ntotal = 0\nfor student, days in zip(loans[\"student\"], loans[\"days\"]):\n    if pd.isna(days):\n        print(f\"{student}: not returned\")\n    else:\n        fine = max(0, int(days) - 14) * 2\n        total += fine\n        print(f\"{student}: {int(days)} days, fine Rs {fine}\")\nprint(\"Total fines: Rs\", total)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nfor student in loans[\"student\"]:\n    print(f\"{student}: not returned\")\nprint(\"Total fines: Rs\", 0)\n"
+   },
+   "mistake": {
+    "text": "Subtracting the day numbers (.dt.day) of the two dates.",
+    "why": "21 February minus 1 February works, but 15 January minus 25 December gives -10. Subtract the whole dates and take .dt.days."
+   }
+  },
+  {
+   "id": "da-2-3-q9",
+   "display": "2.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean the phone numbers",
+   "prompt": "phones.csv (columns name, phone) was typed by hand: 98480 12345, 98480-12345, +91 9848012345, 91 9848012345. A phone number is valid when, after cleaning, it has exactly 10 digits and starts with 6, 7, 8 or 9.\nClean: read phone as text (dtype=str), remove spaces and dashes with .str.replace, then remove a leading +91 or 91 only when the rest would be 10 digits long (so the number is 12 or 13 characters). Print the valid ones in the file's order like Asha 9848012345, then Invalid: and the names of the others joined with \", \", or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "phones.csv": "name,phone\nAsha,98480 12345\nRavi,+91 9000011111\nPriya,12345\nKiran,98480-1234x\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha 9848012345\nRavi 9000011111\nInvalid: Priya, Kiran",
+     "files": {
+      "phones.csv": "name,phone\nAsha,98480 12345\nRavi,+91 9000011111\nPriya,12345\nKiran,98480-1234x\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sita 7012345678\nInvalid: none",
+     "files": {
+      "phones.csv": "name,phone\nSita,7012345678\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil 6300012345\nTeja 8000011111\nInvalid: Lata",
+     "files": {
+      "phones.csv": "name,phone\nAnil,91 6300012345\nLata,5300012345\nTeja,+91-80000-11111\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi 9100012345\nDivya 9100012345\nMeena 8000000000\nInvalid: none",
+     "files": {
+      "phones.csv": "name,phone\nVamsi,9100012345\nDivya,919100012345\nMeena,  8000 000 000 \n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Invalid: Suresh, Kavya",
+     "files": {
+      "phones.csv": "name,phone\nSuresh,000\nKavya,+9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Harsha 6300012345\nNaveen 9876543210\nInvalid: Bhavya",
+     "files": {
+      "phones.csv": "name,phone\nHarsha,6 3 0 0 0 1 2 3 4 5\nBhavya,98765432100\nNaveen,+919876543210\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's space goes; Ravi's +91 goes. Priya has 5 digits and Kiran's number has an x, so both are invalid."
+    },
+    {
+     "test": 1,
+     "why": "Already clean and valid."
+    },
+    {
+     "test": 2,
+     "why": "Anil's 91 prefix goes. Lata starts with 5, so she is invalid. Teja's +91, dashes and all, cleans to 8000011111."
+    }
+   ],
+   "hints": {
+    "idea": "Do it in small steps: remove spaces and dashes, remove the plus, then remove 91 only from 12-digit numbers, then check.",
+    "approach": "After removing \" \", \"-\" and \"+\", a number with a country code has 12 characters and starts with 91; keep .str[2:] for those. Valid: .str.len() == 10, .str.isdigit(), and the first character .str[0] is one of 6 to 9 (.isin([...])).",
+    "outline": "read as text; replace spaces, dashes, plus; long = len 12 and startswith 91; p[long] = p[long].str[2:]; ok = len 10 & isdigit & first in 6-9; print the valid; join the invalid names."
+   },
+   "tutorial": {
+    "steps": [
+     "Read phone as text with dtype={\"phone\": str} so nothing turns into a number.",
+     "p = phone with \" \", \"-\" and \"+\" removed by .str.replace.",
+     "long = (p.str.len() == 12) & p.str.startswith(\"91\"); p[long] = p[long].str[2:] cuts the 91.",
+     "ok = (p.str.len() == 10) & p.str.isdigit() & p.str[0].isin([\"6\", \"7\", \"8\", \"9\"]).",
+     "Print the valid rows, then the names of the rest, or none."
+    ],
+    "why": "Only cutting 91 from 12-digit numbers protects a real number that starts with 91, like Vamsi's 9100012345. O(n) time and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nphones = pd.read_csv(\"phones.csv\", dtype={\"phone\": str})\np = phones[\"phone\"].str.replace(\" \", \"\").str.replace(\"-\", \"\")\np = p.str.replace(\"+\", \"\")\nlong = (p.str.len() == 12) & p.str.startswith(\"91\")\np[long] = p[long].str[2:]\nphones[\"clean\"] = p\nok = (p.str.len() == 10) & p.str.isdigit() & p.str[0].isin([\"6\", \"7\", \"8\", \"9\"])\nfor name, phone in zip(phones[ok][\"name\"], phones[ok][\"clean\"]):\n    print(name, phone)\nbad = list(phones[~ok][\"name\"])\nprint(\"Invalid:\", \", \".join(bad) if bad else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nphones = pd.read_csv(\"phones.csv\", dtype={\"phone\": str})\np = phones[\"phone\"].str.replace(\" \", \"\")\nok = p.str.len() == 10\nfor name, phone in zip(phones[ok][\"name\"], p[ok]):\n    print(name, phone)\nbad = list(phones[~ok][\"name\"])\nprint(\"Invalid:\", \", \".join(bad) if bad else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Removing every leading 91 with .str.replace(\"91\", \"\").",
+    "why": "replace removes 91 anywhere, even inside the number, and a valid number like 9100012345 loses its first digits."
+   }
+  },
+  {
+   "id": "da-2-3-q10",
+   "display": "2.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Birthdays this month",
+   "prompt": "students.csv has the columns name and born (birth date as day/month/year with slashes, like 07/03/2006). Names were typed carelessly.\nThe class wants to celebrate the March birthdays of 2026. Clean the names with .str.strip().str.title(), convert born with format \"%d/%m/%Y\", keep the students born in March (any year), and print them by the day of the month (same day: alphabetical), like 7 March: Asha turns 20, where the age is 2026 minus the birth year. If nobody was born in March, print No March birthdays. Last, print Youngest: and the name of the student with the latest birth date in the whole file.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "name,born\n asha,07/03/2006\nRAVI ,21/03/2005\npriya,15/08/2006\nkiran,02/03/2007\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2 March: Kiran turns 19\n7 March: Asha turns 20\n21 March: Ravi turns 21\nYoungest: Kiran",
+     "files": {
+      "students.csv": "name,born\n asha,07/03/2006\nRAVI ,21/03/2005\npriya,15/08/2006\nkiran,02/03/2007\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No March birthdays\nYoungest: Sita",
+     "files": {
+      "students.csv": "name,born\nsita,30/01/2005\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "10 March: Anil turns 22\n10 March: Lata turns 20\nYoungest: Teja",
+     "files": {
+      "students.csv": "name,born\nanil,10/03/2004\n lata ,10/03/2006\nTEJA,31/12/2006\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 March: Vamsi turns 18\n31 March: Divya turns 18\nYoungest: Meena",
+     "files": {
+      "students.csv": "name,born\nvamsi,01/03/2008\ndivya,31/03/2008\nmeena,01/04/2008\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No March birthdays\nYoungest: Kavya",
+     "files": {
+      "students.csv": "name,born\nsuresh,09/09/2003\nkavya,11/11/2004\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "15 March: Bhavya turns 21\n15 March: Harsha turns 21\nYoungest: Naveen",
+     "files": {
+      "students.csv": "name,born\nharsha,15/03/2005\nbhavya,15/03/2005\nnaveen,16/02/2006\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Kiran (2 March), Asha (7 March) and Ravi (21 March). Asha was born in 2006, so she turns 20. Kiran, born in 2007, is the youngest."
+    },
+    {
+     "test": 1,
+     "why": "Sita was born in January: No March birthdays, and she is the youngest of one."
+    },
+    {
+     "test": 2,
+     "why": "Anil and Lata share 10 March; Anil comes first alphabetically. Teja, born on 31 December 2006, is the youngest."
+    }
+   ],
+   "hints": {
+    "idea": "Clean the names, convert the dates, then filter on .dt.month and sort on the day.",
+    "approach": "students[\"born\"].dt.month == 3 keeps March; a day column from .dt.day lets you sort_values([\"day\", \"name\"]). The age is 2026 - born.year (a single date has .year). The youngest has the latest date: sort born from latest to earliest and take the first.",
+    "outline": "clean names; convert born; day column; march = filter and sort; message or lines; youngest = sort born descending, .iloc[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean: students[\"name\"] = students[\"name\"].str.strip().str.title().",
+     "Convert born with format \"%d/%m/%Y\" and make students[\"day\"] = students[\"born\"].dt.day.",
+     "march = students[students[\"born\"].dt.month == 3].sort_values([\"day\", \"name\"]).",
+     "Print No March birthdays when empty, else each line with 2026 - born.year.",
+     "students.sort_values(\"born\", ascending=False)[\"name\"].iloc[0] is the youngest."
+    ],
+    "why": "Birthdays ignore the year, so sort by the day of the month, not by the full date. O(n log n) time for the sorts and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nstudents[\"name\"] = students[\"name\"].str.strip().str.title()\nstudents[\"born\"] = pd.to_datetime(students[\"born\"], format=\"%d/%m/%Y\")\nstudents[\"day\"] = students[\"born\"].dt.day\nmarch = students[students[\"born\"].dt.month == 3].sort_values([\"day\", \"name\"])\nif len(march) == 0:\n    print(\"No March birthdays\")\nfor name, day, born in zip(march[\"name\"], march[\"day\"], march[\"born\"]):\n    print(f\"{day} March: {name} turns {2026 - born.year}\")\nyoungest = students.sort_values(\"born\", ascending=False)\nprint(\"Youngest:\", youngest[\"name\"].iloc[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nmarch = students[students[\"born\"].str.contains(\"/03/\")]\nfor name, born in zip(march[\"name\"], march[\"born\"]):\n    print(name, born)\n"
+   },
+   "mistake": {
+    "text": "Sorting the March students by the full birth date.",
+    "why": "Then an older student born on 21 March 2005 would come before a younger one born on 7 March 2006. The list is by the day in March."
+   }
+  },
+  {
+   "id": "da-2-3-q11",
+   "display": "Assignment 2.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Canteen weekend report",
+   "prompt": "The Kaveri College canteen sends canteen.csv with the columns date (day-month-year), item, qty and price (like Rs 40). It was typed by hand: item names have random capitals and spaces, some rows are typed twice, and some qty cells are blank. Rules and what to print:\n1. Clean item with .str.strip().str.title(); make price whole numbers (remove Rs, strip); a blank qty means 1, then astype(int). Then drop exact duplicate rows. Print Orders: and how many rows are left.\n2. Convert date with format \"%d-%m-%Y\" and add amount = qty times price. Print Weekend: Rs and the total amount of Saturday and Sunday orders, and Weekdays: Rs and the rest.\n3. Print Tea orders: and how many orders have tea in the item name, in any case.\n4. Print Last order: and the latest date as YYYY-MM-DD with its weekday, like Last order: 2026-02-08 Sunday.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "canteen.csv": "date,item,qty,price\n06-02-2026, masala tea,2,Rs 15\n07-02-2026,DOSA,1,Rs 40\n07-02-2026,dosa ,1,Rs 40\n08-02-2026,Tea,,Rs 10\n09-02-2026,meals,2,Rs 60\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Orders: 4\nWeekend: Rs 50\nWeekdays: Rs 150\nTea orders: 2\nLast order: 2026-02-09 Monday",
+     "files": {
+      "canteen.csv": "date,item,qty,price\n06-02-2026, masala tea,2,Rs 15\n07-02-2026,DOSA,1,Rs 40\n07-02-2026,dosa ,1,Rs 40\n08-02-2026,Tea,,Rs 10\n09-02-2026,meals,2,Rs 60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 1\nWeekend: Rs 0\nWeekdays: Rs 60\nTea orders: 0\nLast order: 2026-03-02 Monday",
+     "files": {
+      "canteen.csv": "date,item,qty,price\n02-03-2026,Idli,2,Rs 30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 2\nWeekend: Rs 156\nWeekdays: Rs 0\nTea orders: 1\nLast order: 2026-03-15 Sunday",
+     "files": {
+      "canteen.csv": "date,item,qty,price\n14-03-2026,ginger TEA,3,Rs 12\n15-03-2026,Biryani,,Rs 120\n14-03-2026,Ginger Tea ,3,Rs 12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 4\nWeekend: Rs 10\nWeekdays: Rs 140\nTea orders: 1\nLast order: 2026-01-03 Saturday",
+     "files": {
+      "canteen.csv": "date,item,qty,price\n31-12-2025,coffee,2,Rs 20\n01-01-2026,Coffee,2,Rs 20\n02-01-2026,samosa,4,Rs 15\n03-01-2026,tea,1,Rs 10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 4\nWeekend: Rs 105\nWeekdays: Rs 85\nTea orders: 1\nLast order: 2026-04-13 Monday",
+     "files": {
+      "canteen.csv": "date,item,qty,price\n10-04-2026,Juice,,Rs 35\n11-04-2026,Iced tea,2,Rs 30\n12-04-2026,PURI,1,Rs 45\n13-04-2026,Lemon rice,1,Rs 50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 2\nWeekend: Rs 10\nWeekdays: Rs 50\nTea orders: 1\nLast order: 2026-06-20 Saturday",
+     "files": {
+      "canteen.csv": "date,item,qty,price\n20-06-2026,tea,1,Rs 10\n20-06-2026,Tea,1,Rs 10\n19-06-2026,Vada,2,Rs 25\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "DOSA and \"dosa \" become the same row after cleaning, so 4 orders are left. 7 and 8 February are the weekend: 40 + 10 = 50. Masala Tea and Tea are tea orders."
+    },
+    {
+     "test": 1,
+     "why": "One weekday order of 2 x 30 = 60; no weekend, no tea."
+    },
+    {
+     "test": 2,
+     "why": "The two ginger tea rows match after cleaning: 2 orders. 14 and 15 March are a Saturday and a Sunday, so all 36 + 120 = 156 is weekend money."
+    }
+   ],
+   "hints": {
+    "idea": "Clean before you drop duplicates: rows that differ only in capitals or spaces are the same order.",
+    "approach": "Text: .str.strip().str.title() and .str.replace(\"Rs\", \"\"). Blanks: fillna(1). Dates: pd.to_datetime with the format and .dt.day_name(); .isin([\"Saturday\", \"Sunday\"]) for the weekend. The latest date is .max(); a single date has .strftime() and .day_name().",
+    "outline": "clean item, price, qty; drop_duplicates; Orders; dates, amount, day; weekend and weekday sums; contains tea with case=False; max date printed with strftime and day_name()."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean item (strip, title), price (replace Rs, strip, astype(int)) and qty (fillna(1), astype(int)).",
+     "Now drop_duplicates() catches rows that were typed differently; print Orders:.",
+     "Convert date, make amount and a day column with .dt.day_name().",
+     "weekend = canteen[\"day\"].isin([\"Saturday\", \"Sunday\"]); sum the amount with it and with ~weekend.",
+     "Count the tea items with .str.contains(\"tea\", case=False); print the latest date with strftime and day_name()."
+    ],
+    "why": "This joins all of Chapter 2: missing values (2.1), duplicates and types (2.2), text and dates (2.3), with Chapter 1's filters. O(n) time and O(n) extra memory for the new columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\ncanteen[\"item\"] = canteen[\"item\"].str.strip().str.title()\ncanteen[\"price\"] = canteen[\"price\"].str.replace(\"Rs\", \"\").str.strip().astype(int)\ncanteen[\"qty\"] = canteen[\"qty\"].fillna(1).astype(int)\ncanteen = canteen.drop_duplicates()\nprint(\"Orders:\", len(canteen))\n\ncanteen[\"date\"] = pd.to_datetime(canteen[\"date\"], format=\"%d-%m-%Y\")\ncanteen[\"amount\"] = canteen[\"qty\"] * canteen[\"price\"]\ncanteen[\"day\"] = canteen[\"date\"].dt.day_name()\nweekend = canteen[\"day\"].isin([\"Saturday\", \"Sunday\"])\nprint(\"Weekend: Rs\", canteen[weekend][\"amount\"].sum())\nprint(\"Weekdays: Rs\", canteen[~weekend][\"amount\"].sum())\n\nprint(\"Tea orders:\", len(canteen[canteen[\"item\"].str.contains(\"tea\", case=False)]))\n\nlast = canteen[\"date\"].max()\nprint(\"Last order:\", last.strftime(\"%Y-%m-%d\"), last.day_name())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\nprint(\"Orders:\", len(canteen))\n# 2. dates and amounts, weekend and weekdays  3. tea orders  4. last order\n"
+   },
+   "mistake": {
+    "text": "Dropping duplicates before cleaning the item names.",
+    "why": "DOSA and \"dosa \" look different until they are cleaned, so the repeated order is counted twice."
+   }
+  }
+ ]
+}

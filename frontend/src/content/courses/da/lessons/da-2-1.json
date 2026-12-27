@@ -1,0 +1,500 @@
+{
+ "id": "da-2-1",
+ "course": "da",
+ "chapter": 2,
+ "n": 1,
+ "title": "Missing values",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student finds missing values with isna(), counts them per column, drops rows with dropna(subset=...), fills them with fillna() (a value, the mean or median, a dict per column) and reads files where blanks are typed as a dash.",
+ "words": [
+  {
+   "te": "తప్పిపోయిన విలువ",
+   "en": "missing value",
+   "meaning": "A cell with nothing in it, like the mark of an absent student."
+  },
+  {
+   "te": "సంఖ్య కాని గుర్తు",
+   "en": "NaN",
+   "meaning": "Not a Number: the mark pandas puts in a missing cell. A column with a NaN shows its numbers as decimals."
+  },
+  {
+   "te": "ఖాళీలను గుర్తించడం",
+   "en": "isna",
+   "meaning": "Gives True for every missing cell and False for every filled one; notna() is the opposite."
+  },
+  {
+   "te": "ఖాళీ వరుసలను తీసేయడం",
+   "en": "dropna",
+   "meaning": "Removes the rows that have a missing value (in the columns you name with subset)."
+  },
+  {
+   "te": "ఖాళీలను నింపడం",
+   "en": "fillna",
+   "meaning": "Puts a value of your choice in every missing cell: 0, a word, the mean or the median."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Empty boxes in the register",
+   "text": "Priya's lab register has five students. Ravi and Kiran were absent, so their marks are empty, and nobody wrote Priya's section. When pandas meets an empty cell it writes NaN (Not a Number). Look at the marks column: 72 became 72.0. NaN is a decimal kind of value, so a number column with a blank shows all its numbers as decimals. In a CSV file an empty cell between two commas becomes NaN the same way.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "lab = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"marks\": [72, None, 85, None, 64],",
+    "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+    "})",
+    "print(lab)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "    name  marks section",
+    "0   Asha   72.0       A",
+    "1   Ravi    NaN       B",
+    "2  Priya   85.0     NaN",
+    "3  Kiran    NaN       A",
+    "4   Sita   64.0       B"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "lab = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"marks\": [72, None, 85, None, 64],",
+        "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+        "})",
+        "print(lab)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    name  marks section",
+        "0   Asha   72.0       A",
+        "1   Ravi    NaN       B",
+        "2  Priya   85.0     NaN",
+        "3  Kiran    NaN       A",
+        "4   Sita   64.0       B"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Find and count the blanks with isna",
+   "text": "isna() asks every cell: are you missing? It gives True or False. True counts as 1 when you add, so isna().sum() is the number of blanks. Do it on one column, or loop over the columns for a full report. Use isna() as a filter to see the rows with a blank; notna() keeps the filled ones.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "lab = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"marks\": [72, None, 85, None, 64],",
+    "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+    "})",
+    "print(lab[\"marks\"].isna().tolist())",
+    "for col in lab.columns:",
+    "    print(col, \"blanks:\", lab[col].isna().sum())",
+    "print(lab[lab[\"marks\"].isna()])",
+    "print(\"Marked:\", len(lab[lab[\"marks\"].notna()]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "[False, True, False, True, False]",
+    "name blanks: 0",
+    "marks blanks: 2",
+    "section blanks: 1",
+    "    name  marks section",
+    "1   Ravi    NaN       B",
+    "3  Kiran    NaN       A",
+    "Marked: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "lab = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"marks\": [72, None, 85, None, 64],",
+        "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+        "})",
+        "print(lab[\"marks\"].isna().tolist())",
+        "for col in lab.columns:",
+        "    print(col, \"blanks:\", lab[col].isna().sum())",
+        "print(lab[lab[\"marks\"].isna()])",
+        "print(\"Marked:\", len(lab[lab[\"marks\"].notna()]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[False, True, False, True, False]",
+        "name blanks: 0",
+        "marks blanks: 2",
+        "section blanks: 1",
+        "    name  marks section",
+        "1   Ravi    NaN       B",
+        "3  Kiran    NaN       A",
+        "Marked: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Drop the rows, or fill the blanks",
+   "text": "dropna() removes every row with any blank: here only 2 of 5 students stay, because Priya has no section. Usually you name the column that matters with subset. fillna() keeps every row and puts a value in each blank. A dict fills each column its own way. Both give a new table; save it with = to keep it.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "lab = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"marks\": [72, None, 85, None, 64],",
+    "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+    "})",
+    "print(len(lab.dropna()), \"rows after dropna()\")",
+    "marked = lab.dropna(subset=[\"marks\"])",
+    "print(marked.to_string())",
+    "filled = lab.fillna({\"marks\": 0, \"section\": \"Not given\"})",
+    "print(filled.to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "2 rows after dropna()",
+    "    name  marks section",
+    "0   Asha   72.0       A",
+    "2  Priya   85.0     NaN",
+    "4   Sita   64.0       B",
+    "    name  marks    section",
+    "0   Asha   72.0          A",
+    "1   Ravi    0.0          B",
+    "2  Priya   85.0  Not given",
+    "3  Kiran    0.0          A",
+    "4   Sita   64.0          B"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "lab = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"marks\": [72, None, 85, None, 64],",
+        "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+        "})",
+        "print(len(lab.dropna()), \"rows after dropna()\")",
+        "marked = lab.dropna(subset=[\"marks\"])",
+        "print(marked.to_string())",
+        "filled = lab.fillna({\"marks\": 0, \"section\": \"Not given\"})",
+        "print(filled.to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 rows after dropna()",
+        "    name  marks section",
+        "0   Asha   72.0       A",
+        "2  Priya   85.0     NaN",
+        "4   Sita   64.0       B",
+        "    name  marks    section",
+        "0   Asha   72.0          A",
+        "1   Ravi    0.0          B",
+        "2  Priya   85.0  Not given",
+        "3  Kiran    0.0          A",
+        "4   Sita   64.0          B"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What is the average of 72, blank, 85, blank, 64?",
+   "text": "pandas skips blanks when it adds, counts or averages. Read the code and guess the first number it prints.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "lab = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"marks\": [72, None, 85, None, 64],",
+    "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+    "})",
+    "print(round(lab[\"marks\"].mean(), 1))",
+    "print(lab[\"marks\"].count(), \"of\", len(lab), \"have a mark\")",
+    "lab[\"marks\"] = lab[\"marks\"].fillna(lab[\"marks\"].mean())",
+    "print(lab[\"marks\"].tolist())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "73.7",
+    "3 of 5 have a mark",
+    "[72.0, 73.66666666666667, 85.0, 73.66666666666667, 64.0]"
+   ],
+   "guess": {
+    "question": "What does round(lab[\"marks\"].mean(), 1) print?",
+    "options": [
+     "44.2: the total 221 divided by all 5 students",
+     "73.7: the total 221 divided by the 3 marks that are there",
+     "nan: a blank makes the whole average missing"
+    ],
+    "answer": 1,
+    "explain": "mean() leaves the blanks out, so it is (72 + 85 + 64) / 3 = 73.7. Filling the blanks with that mean keeps the average the same; filling them with 0 would pull it down to 44.2."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "lab = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"marks\": [72, None, 85, None, 64],",
+        "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+        "})",
+        "print(round(lab[\"marks\"].mean(), 1))",
+        "print(lab[\"marks\"].count(), \"of\", len(lab), \"have a mark\")",
+        "lab[\"marks\"] = lab[\"marks\"].fillna(lab[\"marks\"].mean())",
+        "print(lab[\"marks\"].tolist())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "lab = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"marks\": [72, None, 85, None, 64],",
+        "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+        "})",
+        "print(round(lab[\"marks\"].mean(), 1))",
+        "print(lab[\"marks\"].count(), \"of\", len(lab), \"have a mark\")",
+        "lab[\"marks\"] = lab[\"marks\"].fillna(lab[\"marks\"].mean())",
+        "print(lab[\"marks\"].tolist())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "73.7",
+        "3 of 5 have a mark",
+        "[72.0, 73.66666666666667, 85.0, 73.66666666666667, 64.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: == None finds nothing",
+   "text": "Ravi wants the absent students and writes lab[lab[\"marks\"] == None]. He gets an empty table, though two marks are missing. A NaN is not equal to anything, not even to None or to another NaN, so == always says False. Always ask with isna().",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "lab = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"marks\": [72, None, 85, None, 64],",
+    "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+    "})",
+    "print(len(lab[lab[\"marks\"] == None]), \"rows with == None\")",
+    "print(len(lab[lab[\"marks\"].isna()]), \"rows with isna()\")",
+    "print(list(lab[lab[\"marks\"].isna()][\"name\"]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "0 rows with == None",
+    "2 rows with isna()",
+    "['Ravi', 'Kiran']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "lab = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"marks\": [72, None, 85, None, 64],",
+        "    \"section\": [\"A\", \"B\", None, \"A\", \"B\"],",
+        "})",
+        "print(len(lab[lab[\"marks\"] == None]), \"rows with == None\")",
+        "print(len(lab[lab[\"marks\"].isna()]), \"rows with isna()\")",
+        "print(list(lab[lab[\"marks\"].isna()][\"name\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0 rows with == None",
+        "2 rows with isna()",
+        "['Ravi', 'Kiran']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Missing values",
+   "text": "Three moves: find (isna, notna, isna().sum() per column, isna().sum(axis=1) per row), drop (dropna, with subset for the columns that matter) and fill (fillna with a value, a dict per column, the column's mean() or median(), or even another column: each blank takes the value from the same row). Some files type blanks as a dash or NA: read_csv(\"file.csv\", na_values=[\"-\"]) turns them into NaN as the file is read.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\"],",
+    "    \"mid1\": [70, None, 58],",
+    "    \"mid2\": [None, 66, 61],",
+    "})",
+    "print(marks.isna().sum(axis=1).tolist(), \"blanks in each row\")",
+    "marks[\"mid2\"] = marks[\"mid2\"].fillna(marks[\"mid1\"])",
+    "marks[\"mid1\"] = marks[\"mid1\"].fillna(marks[\"mid1\"].median())",
+    "print(marks.to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "[1, 1, 0] blanks in each row",
+    "    name  mid1  mid2",
+    "0   Asha  70.0  70.0",
+    "1   Ravi  64.0  66.0",
+    "2  Priya  58.0  61.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\"],",
+        "    \"mid1\": [70, None, 58],",
+        "    \"mid2\": [None, 66, 61],",
+        "})",
+        "print(marks.isna().sum(axis=1).tolist(), \"blanks in each row\")",
+        "marks[\"mid2\"] = marks[\"mid2\"].fillna(marks[\"mid1\"])",
+        "marks[\"mid1\"] = marks[\"mid1\"].fillna(marks[\"mid1\"].median())",
+        "print(marks.to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[1, 1, 0] blanks in each row",
+        "    name  mid1  mid2",
+        "0   Asha  70.0  70.0",
+        "1   Ravi  64.0  66.0",
+        "2  Priya  58.0  61.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A missing cell is NaN. A number column with a NaN shows its numbers as decimals (72.0).",
+  "df[\"col\"].isna() gives True for each blank; .sum() counts them; notna() is the opposite.",
+  "dropna(subset=[\"col\"]) drops only the rows with a blank in that column; dropna() alone drops a row with any blank.",
+  "fillna(0), fillna(\"Unknown\"), fillna(df[\"col\"].mean()) or a dict like fillna({\"a\": 0, \"b\": \"none\"}).",
+  "sum(), mean() and count() skip blanks. Never test for a blank with == None.",
+  "read_csv(\"file.csv\", na_values=[\"-\"]) reads a dash as a blank."
+ ],
+ "recap": [
+  "Find the blanks first: isna().sum() for every column.",
+  "Then decide: drop the rows (dropna with subset) or fill the blanks (fillna with a value that makes sense).",
+  "Save the result with =, because dropna and fillna give a new table."
+ ]
+}
