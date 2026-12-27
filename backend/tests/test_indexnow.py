@@ -34,7 +34,8 @@ def calls(monkeypatch):
 
 async def add_job(db, slug: str, age: timedelta, demo: bool = False) -> None:
     t = now() - age
-    await db[JOBS].insert_one({"slug": slug, "status": "active", "demo": demo, "created_at": t, "updated_at": t})
+    doc = {"slug": slug, "dedupe_key": f"test:{slug}", "status": "active", "demo": demo, "created_at": t, "updated_at": t}
+    await db[JOBS].insert_one(doc)
 
 
 def test_the_key_file_is_public():
