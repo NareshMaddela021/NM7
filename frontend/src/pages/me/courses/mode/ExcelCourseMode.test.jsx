@@ -137,6 +137,48 @@ describe('the Excel course in the course mode', () => {
     expect(host.querySelectorAll('[data-testid^="cm-qrow-excel-"][data-testid$="-status"]')).toHaveLength(3);
   });
 
+  it('13.1 Practise: a choice task (not a formula) shows its data, marks the option and sends the answer; then the worked solution', async () => {
+    await show('/me/courses/excel/excel-13-1?part=practise');
+    await wait(() => host.textContent.includes('Bring a CSV file in'), 'the 13.1 tasks');
+    await show('/me/courses/excel/excel-13-1?part=practise&q=13.1.2', 'xl-exercise');
+    expect(q('xl-ex-data')).not.toBeNull(); // the data on nm7's sheet, read only
+    const file = (await import('../../../../content/excelcourse/lessons/excel-13-1.json')).default;
+    const q2 = file.questions.find((x) => x.id === 'excel-13-1-q2');
+    const wrong = (q2.answer + 1) % q2.options.length;
+    await act(async () => { q(`xl-ex-opt-${wrong}`).click(); });
+    await act(async () => { q('xl-ex-check').click(); });
+    expect(q('xl-ex-wrong')).not.toBeNull();
+    expect(q('xl-ex-solution').textContent).toContain('Worked solution');
+    expect(sent.at(-1)[2]).toMatchObject({ lang: 'excel', passed: false, answer: String(wrong) });
+    await act(async () => { q('xl-ex-again').click(); });
+    await act(async () => { q(`xl-ex-opt-${q2.answer}`).click(); });
+    await act(async () => { q('xl-ex-check').click(); });
+    expect(q('xl-ex-right').textContent).toContain(q2.options[q2.answer]);
+    expect(sent.at(-1)[2]).toMatchObject({ lang: 'excel', passed: true, answer: String(q2.answer) });
+  });
+
+  it('13.1 Practise: an order task starts mixed up; moving the steps into place is right', async () => {
+    await show('/me/courses/excel/excel-13-1?part=practise&q=13.1.5', 'xl-exercise');
+    const file = (await import('../../../../content/excelcourse/lessons/excel-13-1.json')).default;
+    const q5 = file.questions.find((x) => x.id === 'excel-13-1-q5');
+    const at = () => [...host.querySelectorAll('[data-testid^="xl-ex-step-"] .py-order-t')].map((e) => e.textContent);
+    expect(at()).not.toEqual(q5.steps);
+    // a simple sort with Up: move each step to its place
+    for (let k = 0; k < q5.steps.length; k += 1) {
+      let i = at().indexOf(q5.steps[k]);
+      while (i > k) { await act(async () => { q(`xl-ex-up-${i}`).click(); }); i -= 1; }
+    }
+    expect(at()).toEqual(q5.steps);
+    await act(async () => { q('xl-ex-check').click(); });
+    expect(q('xl-ex-right')).not.toBeNull();
+    expect(sent.at(-1)[2]).toMatchObject({ lang: 'excel', passed: true, answer: q5.steps.map((_, k) => k).join(',') });
+  });
+
+  it('14.1 (a new formula lesson) opens its LET tasks in the formula workspace', async () => {
+    await show('/me/courses/excel/excel-14-1?part=practise&q=14.1.1', 'cm-workspace');
+    expect(q('cm-q-title').textContent).toBe('14.1.1. Price with GST');
+  });
+
   it('a new lesson (12.1) shows coming soon', async () => {
     await show('/me/courses/excel/excel-12-1?part=practise');
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');

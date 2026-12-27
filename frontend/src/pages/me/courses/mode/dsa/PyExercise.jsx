@@ -9,22 +9,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CardsView, FlowView } from '../../PyViews';
+import { inOrder, mixed } from '../../../../../lib/lessons/mixed';
+
+export { mixed };
 
 export const EXERCISE_TYPES = ['order', 'missing', 'flow'];
 export const isExercise = (q) => EXERCISE_TYPES.includes(q?.type);
 
-/** The steps mixed up, the same way every time for this exercise (never already in order). */
-export function mixed(id, steps) {
-  let seed = [...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
-  const idx = steps.map((_, k) => k);
-  for (let k = idx.length - 1; k > 0; k -= 1) { const j = Math.floor(rnd() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; }
-  if (idx.every((x, k) => x === k)) idx.push(idx.shift());
-  return idx;
-}
-
 /** Is this answer right? order: the order picked (indexes into steps); missing and flow: the option picked. */
-export const exerciseRight = (q, pick) => (q.type === 'order' ? Array.isArray(pick) && pick.every((x, k) => x === k) && pick.length === q.steps.length : pick === q.answer);
+export const exerciseRight = (q, pick) => (q.type === 'order' ? inOrder(q.steps, pick) : pick === q.answer);
 
 function Order({ q, pick, setPick, locked }) {
   const move = (k, d) => setPick((p) => { const n = [...p]; [n[k], n[k + d]] = [n[k + d], n[k]]; return n; });

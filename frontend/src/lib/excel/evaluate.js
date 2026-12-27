@@ -2,7 +2,7 @@
 // sheet: get(col, row) for a cell's value, the current cell (col, row), the used size (maxRow, maxCol) for whole
 // columns like A:A, and today's serial for TODAY(). Operators work on single values or, like Excel 365, on whole blocks
 // at once (B2:B5*C2:C5 gives 4 answers that spill). Errors travel: the first error met is the answer.
-import { ERR, Arr, compare, isArr, isErr, toNum, toStr } from './values.js';
+import { ERR, Arr, compare, isArr, isErr, isLambda, toNum, toStr } from './values.js';
 import { FUNCTIONS } from './functions.js';
 
 /** One item of a block for broadcasting: a single row or column stretches; outside the block is #N/A. */
@@ -77,12 +77,52 @@ export function rangeValue(ctx, c1, r1, c2, r2) {
   return new Arr(rows, { c1: Math.min(c1, c2), r1: Math.min(r1, r2), c2: Math.max(c1, c2), r2: Math.max(r1, r2) });
 }
 
+/** A name's value: a LET or LAMBDA name in scope, then a name the sheet defines (a named range or a named LAMBDA,
+ *  ctx.name), then an Excel Table's data (ctx.table); else #NAME?. */
+export function nameValue(v, ctx) {
+  if (ctx.scope && v in ctx.scope) return ctx.scope[v];
+  const named = ctx.name?.(v);
+  if (named !== undefined) return named;
+  const t = ctx.table?.(v);
+  if (t) return rangeValue(ctx, t.c1, t.r1 + 1, t.c2, t.r2);
+  return ERR['#NAME?'];
+}
+
+/** A structured reference (lesson 12.2): Sales[Amount] the column's data, Sales[@Amount] the cell on this row,
+ *  Sales[#All] / [#Data] / [#Headers], Sales[[Qty]:[Amount]]. [@Amount] with no table name reads the table whose data
+ *  rows hold this cell's row. A table or column that is not there is #REF!. */
+export function tableRefValue(n, ctx) {
+  const t = n.table ? ctx.table?.(n.table) : ctx.tableAt?.(ctx.row);
+  const s = n.spec || {};
+  if (!t || s.bad) return ERR['#REF!'];
+  if (s.part === 'all') return rangeValue(ctx, t.c1, t.r1, t.c2, t.r2);
+  if (s.part === 'data') return rangeValue(ctx, t.c1, t.r1 + 1, t.c2, t.r2);
+  if (s.part === 'headers') return rangeValue(ctx, t.c1, t.r1, t.c2, t.r1);
+  const colOf = (name) => {
+    for (let c = t.c1; c <= t.c2; c += 1) if (String(ctx.get(c, t.r1) ?? '').trim().toUpperCase() === name) return c;
+    return -1;
+  };
+  const c = colOf(s.col);
+  if (c < 0) return ERR['#REF!'];
+  if (s.at) return ctx.row > t.r1 && ctx.row <= t.r2 ? ctx.get(c, ctx.row) : ERR['#VALUE!'];
+  const c2 = s.col2 ? colOf(s.col2) : c;
+  if (c2 < 0) return ERR['#REF!'];
+  return rangeValue(ctx, c, t.r1 + 1, c2, t.r2);
+}
+
 export function evalNode(n, ctx) {
   switch (n.k) {
     case 'num': case 'str': case 'bool': return n.v;
     case 'err': return ERR[n.v] || ERR['#VALUE!'];
     case 'val': return n.v;
-    case 'name': return ERR['#NAME?'];
+    case 'name': return nameValue(n.v, ctx);
+    case 'sref': return tableRefValue(n, ctx);
+    case 'call': {
+      const f = evalNode(n.f, ctx);
+      if (isErr(f)) return f;
+      if (!isLambda(f)) return ERR['#VALUE!'];
+      return f.call(n.args.map((a) => evalNode(a, ctx)));
+    }
     case 'missing': return null;
     case 'ref': return ctx.get(n.ref.col, n.ref.row);
     case 'range': return rangeValue(ctx, n.a.col, n.a.row, n.b.col, n.b.row);
@@ -95,12 +135,16 @@ export function evalNode(n, ctx) {
     case 'arr': return new Arr(n.rows.map((row) => row.map((x) => evalNode(x, ctx))));
     case 'fn': {
       const f = FUNCTIONS[n.name];
-      if (!f) return ERR['#NAME?'];
+      if (!f) {
+        // a LAMBDA by name: a LET name or a name the sheet defines, like GST(B2) (lesson 14.2)
+        const own = ctx.scope && n.name in ctx.scope ? ctx.scope[n.name] : ctx.name?.(n.name);
+        return isLambda(own) ? own.call(n.args.map((a) => evalNode(a, ctx))) : ERR['#NAME?'];
+      }
       if (f.min !== undefined && n.args.length < f.min) return ERR['#VALUE!'];
       if (f.max !== undefined && n.args.length > f.max) return ERR['#VALUE!'];
       const thunks = n.args.map((a) => () => evalNode(a, ctx));
       try {
-        return f.lazy ? f.fn(thunks, ctx, n.args) : f.fn(thunks.map((t) => t()), ctx, n.args);
+        return f.lazy ? f.fn(thunks, ctx, n.args, evalNode) : f.fn(thunks.map((t) => t()), ctx, n.args);
       } catch (e) {
         if (isErr(e)) return e;
         throw e;

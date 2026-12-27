@@ -29,6 +29,7 @@ export const taskOf = (q, check = null) => ({
   sheet: check ? sheetWithSet(q.sheet, check.set) : q.sheet,
   cell: q.cell,
   fill: q.fill,
+  spill: q.spill || null,
   solution: q.solution,
   needs: q.needs || [],
   hints: q.fixes || [],

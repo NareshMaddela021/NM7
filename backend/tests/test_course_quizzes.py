@@ -202,7 +202,8 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
     assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"
     every = tuple(lesson["id"] for ch in plan["chapters"][:11] for lesson in ch["lessons"])
-    assert C.LESSONS["excel"] == every == C.CERT_LESSONS["excel"] and len(every) == 49  # E1, E2 and E3 all live
+    # E1, E2 and E3 all live (and new lessons of chapters 12 to 18 once written; the certificate stays the 49)
+    assert C.LESSONS["excel"][:49] == every == C.CERT_LESSONS["excel"] and len(every) == 49
     assert C.PLANNED["excel"] == 71 and len(plan["chapters"]) == 18
     for lesson in every:
         doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}

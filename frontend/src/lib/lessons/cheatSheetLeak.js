@@ -180,14 +180,30 @@ export function checklistLeaks(sheet, questions, score) {
   return out;
 }
 
-/** Sheet leaks of one lesson (the Excel course: every task is a formula judged on nm7's own sheet, with hidden
- *  checks, lib/excelcourse/judge.js): [{ question, title, kind, line, why }]. A task leaks when one cheat sheet
+/** Sheet leaks of one lesson (the Excel course: a formula task is judged on nm7's own sheet, with hidden checks,
+ *  lib/excelcourse/judge.js): [{ question, title, kind, line, why }]. A formula task leaks when one cheat sheet
  *  example, typed as it is into the task's cell, would pass it (submit: the sheet on screen and every hidden check).
  *  `submit(q, formula)` is the course's judge, passed in so this file stays free of the engine. Examples that are not
- *  formulas (a note like "Ctrl+T") are skipped. */
+ *  formulas (a note like "Ctrl+T") are skipped for them. A choice or order task (an action lesson) leaks when the cheat
+ *  sheet's examples or key points hold its right option word for word (an option of 4 words or more), or all of its
+ *  steps in the right order. */
 export function sheetLeaks(sheet, questions, submit) {
   const out = [];
+  const plain = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9%$]+/g, ' ').trim();
+  const texts = [...(sheet?.syntax || []).flatMap((x) => [x.code, x.note]), ...(sheet?.keyPoints || [])].filter(Boolean).map(plain);
   for (const q of questions || []) {
+    if (q.type === 'choice') {
+      const right = plain(q.options?.[q.answer]);
+      const line = right.split(' ').length >= 4 && texts.find((t) => t.includes(right));
+      if (line) out.push({ question: q.display, title: q.title, kind: q.kind, line, why: 'holds the right option' });
+      continue;
+    }
+    if (q.type === 'order') {
+      const steps = (q.steps || []).map(plain);
+      const line = texts.find((t) => { let at = 0; return steps.every((st) => { const k = t.indexOf(st, at); if (k < 0) return false; at = k + st.length; return true; }); });
+      if (line) out.push({ question: q.display, title: q.title, kind: q.kind, line, why: 'lists every step in order' });
+      continue;
+    }
     for (const x of sheet?.syntax || []) {
       const f = String(x.code || '').trim();
       if (!f.startsWith('=')) continue;
