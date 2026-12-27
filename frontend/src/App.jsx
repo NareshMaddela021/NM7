@@ -132,6 +132,8 @@ const MeVerification = lazy(() => import('./pages/me/MeVerification')); // Vetti
 const MeLearn = lazy(() => import('./pages/me/MeLearn'));
 const MeRoadmap = lazy(() => import('./pages/me/learn/Roadmap')); // Learning paths 2.0: one role's roadmap
 const MeCourses = lazy(() => import('./pages/me/courses/CoursesHome')); // nm7 Courses: animated lessons
+const MeRolePrograms = lazy(() => import('./pages/me/programs/ProgramsHome')); // Learning > Programs: role programs
+const MeRoleProgram = lazy(() => import('./pages/me/programs/ProgramPage')); // one role program: its path, price and certificate
 const MeCourse = lazy(() => import('./pages/me/courses/CoursePage'));
 const MeLesson = lazy(() => import('./pages/me/courses/LessonPage'));
 const MeTopicIntro = lazy(() => import('./pages/me/courses/TopicIntroPage')); // PR L6-SQL: a chapter's topic intro
@@ -264,6 +266,7 @@ const liveAdmin = { billing: () => import('./pages/admin/live/BillingPages'), pa
 // D3: Admin -> Demo college and its demo script (live API only, in both builds)
 const AdminDemoCollege = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoCollege })));
 const AdminDemoScript = lazy(() => import('./pages/admin/live/DemoCollege').then((m) => ({ default: m.LiveDemoScript })));
+const AdminRolePrograms = lazy(() => import('./pages/admin/live/RoleProgramsAdmin').then((m) => ({ default: m.LiveRolePrograms }))); // Practice -> Programs: price, fresher pay, visible (live API only)
 const AdminLessonVideos = lazy(() => import('./pages/admin/live/LessonVideosAdmin').then((m) => ({ default: m.LiveLessonVideos }))); // AV: Courses -> SQL -> Lesson videos
 const ADMIN = LIVE ? {
   Layout: named(liveAdmin.common, 'LiveAdminLayout'), Dashboard: named(liveAdmin.ops, 'LiveDashboard'), Orders: named(liveAdmin.ops, 'LiveOrders'),
@@ -607,6 +610,7 @@ export default function App() {
           <Route path="practice-courses/excel/videos" element={<AdminLessonVideos course="excel" />} />
           <Route path="practice-courses/aptitude/videos" element={<AdminLessonVideos course="aptitude" />} />
           <Route path="prep-packs" element={<ADMIN.PrepPacks />} />
+          <Route path="role-programs" element={<AdminRolePrograms />} />
           <Route path="demo-college" element={<AdminDemoCollege />} />
           <Route path="demo-college/script" element={<AdminDemoScript />} />
         </Route>
@@ -652,6 +656,8 @@ export default function App() {
           <Route path="verification" element={<MeVerification />} />
           <Route path="roles" element={<Navigate to="/me/learn" replace />} />{/* dropped from the dashboard (23 Dec 2026): old links land on the nearest page */}
           <Route path="courses" element={<MeCourses />} />
+          <Route path="role-programs" element={<MeRolePrograms />} />
+          <Route path="role-programs/:id" element={<MeRoleProgram />} />
           {/* PR CM1: the SQL course in course mode (its own sidebar, one item per screen); the other courses as before */}
           {['courses/sql', 'courses/sql/exam', 'courses/sql/start/:item', 'courses/sql/topic/:chapter', 'courses/sql/grand/:chapter', 'courses/sql/quiz/:chapter', 'courses/sql/:lesson'].map((p) => <Route key={p} path={p} element={<MeSqlCourse />} />)}
           {/* PLAN DSA-BEGINNER: the DSA course in the same course mode */}

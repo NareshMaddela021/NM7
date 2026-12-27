@@ -42,8 +42,8 @@ from app.core.time import IST, now
 # so a menu saved before D1 (and Admin's Off for them) is still accepted and read as the new layout in the browser.
 KEYS = frozenset(
     {
-        "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "learn", "practice",
-        "contests", "promptchallenges", "prep", "playground",
+        "home", "orders", "messages", "resumes", "templates", "profile", "roles", "courses", "roleprograms", "learn",
+        "practice", "contests", "promptchallenges", "prep", "playground",
         "offercheck", "feedback", "programs", "guidance", "progress", "ats", "covers", "certificates", "findjobs",
         "jobs", "auto", "integrations", "hire", "skills", "share", "groups", "launch", "payments", "upgrade",
         "settings", "help", "matches", "savedjobs", "autoresults", "alerts",
@@ -72,14 +72,14 @@ DEFAULT_GROUPS: dict[str, dict[str, str]] = {
             ("Manual apply", ("findjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "integrations", "alerts")),
             ("Resume tools", ("templates", "resumes", "ats", "covers", "share")),
-            ("Learning", ("courses", "learn", "practice", "prep", "playground")),
+            ("Learning", ("courses", "roleprograms", "learn", "practice", "prep", "playground")),
         ],
         "student": [
             ("Overview", ("home", "profile", "messages")),
             ("Manual apply", ("findjobs", "jobs", "hire")),
             ("Jobs automation", ("auto", "integrations", "alerts")),
             ("Resume tools", ("templates", "resumes", "ats", "covers", "share")),
-            ("Learning", ("courses", "learn", "practice", "prep", "playground")),
+            ("Learning", ("courses", "roleprograms", "learn", "practice", "prep", "playground")),
         ],
     }.items()
 }  # every other item (More) is in More
@@ -111,7 +111,7 @@ MENU_ICONS = frozenset(
 TARGETS = frozenset(
     {
         "/me", "/me/orders", "/me/messages", "/me/resumes", "/me/templates", "/me/profile", "/me/courses",
-        "/me/learn",
+        "/me/role-programs", "/me/learn",
         "/me/learn/data-analyst", "/me/learn/full-stack-developer", "/me/learn/software-tester",
         "/me/learn/ai-engineer", "/me/learn/cloud-engineer", "/me/learn/accountant", "/me/practice",
         "/me/prep#mock-tests", "/me/practice/daily", "/me/practice/aptitude/essay", "/me/practice/aptitude",

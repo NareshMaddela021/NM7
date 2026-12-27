@@ -119,7 +119,7 @@ describe('the /me menu with Admin’s names, sections and items', () => {
     await mount('/me/resumes', { groups: [['Learning', ['learn', 'practice', 'skills']]], hidden: ['playground'], tabs: ['home', 'jobs'] });
     const learning = host.querySelector('[role="group"][aria-label="Learning"]');
     const labels = [...learning.querySelectorAll('a')].map((a) => a.textContent);
-    expect(labels).toEqual(['Courses', 'Learning paths', 'Practice zone', 'Company prep']); // PR D1: a menu saved before takes the new layout and keeps its hiding; Skill checks is on My progress now
+    expect(labels).toEqual(['Courses', 'Programs', 'Learning paths', 'Practice zone', 'Company prep']); // PR D1: a menu saved before takes the new layout and keeps its hiding; Skill checks is on My progress now
     expect(host.querySelector('[role="group"][aria-label="Learning"]').textContent).not.toContain('Contests'); // a Practice card now
     expect(labels).not.toContain('Code playground'); // still hidden by them
     expect(side().textContent).toContain('Mock tests'); // Admin's new item, in its own section

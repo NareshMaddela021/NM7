@@ -25,8 +25,9 @@ export default function Verify() {
         {d && (
           <section className="card stack g8" data-testid="verify-ok">
             <strong className="row g4" style={{ alignItems: 'center' }}><IcCheckCircle size={18} style={{ color: 'var(--success)' }} />{t('verify.ok')}</strong>
-            <p style={{ margin: 0 }} data-kind={d.kind === 'course' ? 'course' : undefined}>{d.kind === 'course'
+            <p style={{ margin: 0 }} data-kind={d.kind === 'course' || d.kind === 'program' ? d.kind : undefined}>{d.kind === 'course'
               ? t('verify.course', { name: d.name, title: d.title, percent: d.percent, pass: d.passMark, date: d.date })
+              : d.kind === 'program' ? t('verify.program', { name: d.name, title: d.title, date: d.date })
               : t('verify.line', { name: d.name, title: d.title, company: d.company, from: d.from, to: d.to })}</p>
             <span className="xs muted">{t('verify.number', { n: d.number })}</span>
           </section>

@@ -40,6 +40,7 @@ export const ME_NAV = [
   ['profile', '/me/profile', 'Profile', IcUser], // the Job Profile
   ['roles', '/me/roles', 'Find my role', IcTarget],
   ['courses', '/me/courses', 'Courses', IcMonitor], // nm7 Courses: animated lessons (SQL first)
+  ['roleprograms', '/me/role-programs', 'Programs', IcFlag], // role programs: every course a role needs, in order (pages/me/programs)
   ['learn', '/me/learn', 'Learning paths', IcBook],
   ['practice', '/me/practice', 'Practice', IcEdit],
   ['contests', '/me/practice/contests', 'Contests', IcTrophy], // the weekly coding contests: a Practice card (PR D1: not a menu item)
@@ -98,7 +99,7 @@ export function meGroups(student = false) {
     [MANUAL_GROUP, MANUAL_KEYS],
     [AUTO_GROUP, AUTO_KEYS],
     ['Resume tools', ['templates', 'resumes', 'ats', 'covers', 'share']],
-    ['Learning', ['courses', 'learn', 'practice', 'prep', 'playground']],
+    ['Learning', ['courses', 'roleprograms', 'learn', 'practice', 'prep', 'playground']],
     [MORE_GROUP, MORE_KEYS],
   ];
 }

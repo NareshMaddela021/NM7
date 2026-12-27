@@ -151,9 +151,20 @@ def certificates(done: dict[str, Any], quizzes: dict[str, dict[str, Any]],
 
 
 async def certificates_of(db, uid: str) -> dict[str, dict[str, Any]]:
-    """Every course's certificate for the Job Profile (the caller checks the switch)."""
-    return certificates(await recorded_map(db, uid), await quiz_docs(db, uid), await EX.exam_certs(db, uid),
-                        await EX.live_times(db), await added_times(db))  # fmt: skip
+    """Every course's certificate for the Job Profile (the caller checks the switch), and each role certificate
+    earned (app/roleprograms: course key "program:<id>", kind "program", with its title and verify code)."""
+    exam = await EX.exam_certs(db, uid)
+    out = certificates(await recorded_map(db, uid), await quiz_docs(db, uid), exam, await EX.live_times(db),
+                       await added_times(db))  # fmt: skip
+    from app.roleprograms import rules as RP
+
+    for key, d in exam.items():
+        p = RP.program(key[len(RP.PLAN_PREFIX) :]) if RP.is_program_plan(key) else None
+        if p:
+            out[key] = {"earned": True, "at": ms(d["issued_at"]), "kind": "program", "title": f"{p['name']} program",
+                        "lessons": 0, "quizzes": 0, "rule": "program", "code": d["_id"],
+                        "verifyUrl": EX.verify_url(d["_id"])}  # fmt: skip
+    return out
 
 
 async def finished(db, uid: str, course: str) -> bool:

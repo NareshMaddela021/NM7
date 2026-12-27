@@ -13,7 +13,7 @@ from app.core.email import MailerDep, send_safely
 from app.core.errors import ApiError
 from app.core.schemas import CamelModel
 from app.orders.models import Order
-from app.orders.pricing import PLANS
+from app.orders.pricing import is_program, plan_name
 from app.orders.schemas import CreateOrderIn, CreateOrderOut, OrderOut, Prefill
 from app.orders.service import build_addon_order, build_order, get_order, order_view, order_views
 from app.payments.customer_invoice import CustomerBillingIn
@@ -71,7 +71,7 @@ async def _start_payment(db, rzp, order: Order, user, coupon=None) -> CreateOrde
 
 
 def _checkout_out(rzp, order: Order, razorpay_order_id: str, user) -> CreateOrderOut:
-    what = order.items[0].name if order.kind == "addon" and order.items else PLANS[order.plan][0]
+    what = order.items[0].name if order.kind == "addon" and order.items else plan_name(order.plan, order.items)
     return CreateOrderOut(
         order_id=order.id,
         razorpay_order_id=razorpay_order_id,
@@ -98,9 +98,22 @@ async def create_order(body: CreateOrderIn, request: Request, auth: CustomerAuth
     await _payments_on(db)
     rzp = get_razorpay()  # 503 until keys are set
     user = auth.user
-    c = await order_code(db, user.id, body.code, body.plan_id, client_ip(request))
-    if await free_order(db, user.id, c, body.plan_id, body.addons, body.role):
-        raise ApiError(409, "unlocked_with_code", "Code applied - unlocked. Nothing to pay.")
+    if is_program(body.plan_id):  # a role program (app/roleprograms): no codes, no add-ons, bought once
+        from app.roleprograms.router import owns
+        from app.roleprograms.rules import program_of_plan
+
+        pid = program_of_plan(body.plan_id)
+        if not pid:
+            raise ApiError(400, "unknown_plan", "Pick one of the plans.")
+        if body.code or body.addons:
+            raise ApiError(400, "not_for_programs", "Codes and add-ons can't be used for a program.")
+        if await owns(db, user.id, pid):
+            raise ApiError(409, "already_owned", "You already own this program.")
+        c = None
+    else:
+        c = await order_code(db, user.id, body.code, body.plan_id, client_ip(request))
+        if await free_order(db, user.id, c, body.plan_id, body.addons, body.role):
+            raise ApiError(409, "unlocked_with_code", "Code applied - unlocked. Nothing to pay.")
     order = await build_order(db, user, body.plan_id, body.role, body.addons, c)
     order.billing = await customer_billing(db, user.name, user.email, order.amount, body.billing)
     return await _start_payment(db, rzp, order, user, c)

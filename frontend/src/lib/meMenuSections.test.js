@@ -124,11 +124,11 @@ describe('drop-down sections: open and closed', () => {
 });
 
 describe('PR D1: Contests and Prompt challenges are Practice cards, not menu items', () => {
-  it('Learning holds Courses, Learning paths, Practice, Company prep and Code playground; the old pages still open', () => {
+  it('Learning holds Courses, Programs, Learning paths, Practice, Company prep and Code playground; the old pages still open', () => {
     expect(ME_NAV.find(([k]) => k === 'contests')[1]).toBe('/me/practice/contests');
     expect(ME_NAV.find(([k]) => k === 'promptchallenges')[1]).toBe('/me/practice/prompts?tab=challenges');
     for (const student of [false, true]) {
-      expect(meGroups(student).find(([g]) => g === 'Learning')[1]).toEqual(['courses', 'learn', 'practice', 'prep', 'playground']);
+      expect(meGroups(student).find(([g]) => g === 'Learning')[1]).toEqual(['courses', 'roleprograms', 'learn', 'practice', 'prep', 'playground']);
       const shown = keys(mergeMenu(meGroups(student), null, null, OPTS));
       expect(shown).not.toContain('contests');
       expect(shown).not.toContain('promptchallenges');

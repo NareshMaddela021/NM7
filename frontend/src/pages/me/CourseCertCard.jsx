@@ -32,16 +32,19 @@ export function CertLink({ code, url, t = en, testid = 'ex-cert-link' }) {
 }
 
 /** The certificate cards: { course: { earned, at, lessons, quizzes, code?, percent? } }. Nothing for a course not
- *  earned. One earned by the course exam (PR L3) says so and shows its verify code. */
+ *  earned. One earned by the course exam (PR L3) says so and shows its verify code; a role certificate (key
+ *  "program:<id>", kind "program", backend app/roleprograms) has its own title and verify code. */
 export function CourseCertView({ certs, testid = 'course-certs' }) {
   const list = Object.entries(certs || {}).filter(([, c]) => c?.earned);
   if (!list.length) return null;
   return (
     <div className="stack g8" data-testid={testid}>
       {list.map(([id, c]) => (
-        <section key={id} className="card stack g8" aria-label={`${TITLES[id] || id} certificate`}>
-          <strong className="row g8"><IcCap size={16} />{TITLES[id] || id} certificate</strong>
-          {c.code
+        <section key={id} className="card stack g8" aria-label={`${c.title || TITLES[id] || id} certificate`}>
+          <strong className="row g8"><IcCap size={16} />{c.title || TITLES[id] || id} certificate</strong>
+          {c.kind === 'program'
+            ? <span className="small">Finished every course of this nm7 role program and its final project{c.at ? `, ${when(c.at)}` : ''}.</span>
+            : c.code
             ? <span className="small">Passed the nm7 Courses exam with {c.percent}%{c.at ? `, ${when(c.at)}` : ''}.</span>
             : <span className="small">Finished all {c.lessons} lessons and {c.quizzes} chapter quizzes of nm7 Courses{c.at ? `, ${when(c.at)}` : ''}.</span>}
           {c.code && <CertLink code={c.code} url={c.verifyUrl} testid={`${testid}-${id}-verify`} />}

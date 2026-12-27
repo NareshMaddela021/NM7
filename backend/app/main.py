@@ -205,6 +205,7 @@ from app.profile.router import router as profile_router
 from app.projects.router import router as projects_router
 from app.prompt_challenges import router as prompt_challenges_router
 from app.reports import api as public_reports
+from app.roleprograms import router as role_programs
 from app.runner import router as runner
 from app.seek import aptitude as seek_aptitude
 from app.seek import basics as seek_basics
@@ -588,6 +589,8 @@ def create_app() -> FastAPI:
     app.include_router(lessons_git.me)  # /api/me/git (nm7 Practice, Git: my solved tasks in the practice terminal)
     app.include_router(prompt_challenges_router.me)  # /api/me/prompt-challenges (nm7 Practice: Prompt challenges)
     app.include_router(lessons_admin.admin)  # /api/admin/lessons (Admin -> Practice -> Courses: hide, edit words)
+    app.include_router(role_programs.me)  # /api/me/role-programs (Learning > Programs: role programs, my path)
+    app.include_router(role_programs.admin)  # /api/admin/role-programs (Admin -> Practice -> Programs: prices)
     app.include_router(course_videos.admin)  # /api/admin/course-videos (Admin -> Courses -> SQL -> Lesson videos, R2)
     app.include_router(course_videos.public)  # /api/public/course-videos/{course} ({lesson: url} for course mode)
     app.include_router(seek_points.me)  # /api/me/points (Nm7 Practice: points, activity grid, activity streak)
