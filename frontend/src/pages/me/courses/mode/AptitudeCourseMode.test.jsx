@@ -173,11 +173,21 @@ describe('the Aptitude course in the course mode', () => {
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
   });
 
-  it('a new lesson (3.1) shows coming soon; a chapter with no quiz yet says 15 questions are coming', async () => {
-    await show('/me/courses/aptitude/aptitude-n3-1?part=watch');
-    await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
-    await show('/me/courses/aptitude/quiz/aptitude-ch3', 'cm-chquiz');
-    expect(q('cm-chquiz').textContent).toContain('15 questions. Coming soon.');
+  it('a lesson not written yet shows coming soon; a chapter with no quiz yet says 15 questions are coming', async () => {
+    // the first new lesson with no file yet (none once every lesson is written)
+    const written = new Set(Object.keys(import.meta.glob('../../../../content/aptitudecourse/lessons/*.json')).map((k) => k.split('/').pop().replace('.json', '')));
+    const course = (await import('../../../../content/courses/aptitude/course.json')).default;
+    const all = course.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+    const missing = all.find((id) => /^aptitude-n/.test(id) && !written.has(id));
+    if (missing) {
+      await show(`/me/courses/aptitude/${missing}?part=watch`);
+      await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
+    }
+    const noQuiz = course.chapters.find((c) => !c.quiz);
+    if (noQuiz) {
+      await show(`/me/courses/aptitude/quiz/${noQuiz.id}`, 'cm-chquiz');
+      expect(q('cm-chquiz').textContent).toContain('15 questions. Coming soon.');
+    }
   });
 
   it('old addresses open: a lesson of the first course by its id, and the course itself', async () => {
