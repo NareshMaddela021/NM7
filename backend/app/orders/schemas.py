@@ -1,16 +1,18 @@
 from datetime import datetime
-from typing import Literal
 
 from pydantic import Field
 
 from app.core.schemas import CamelModel
 from app.orders.models import Order
-from app.orders.pricing import PLANS
+from app.orders.pricing import plan_name
 from app.payments.customer_invoice import CustomerBillingIn  # noqa: E402
+
+# the plans in orders/pricing.py, or a role program "program:<id>" (app/roleprograms; its id is checked there)
+PLAN_ID = r"^(diy|expert|launch|linkedin_pack|tailor_pack|interview_pack|annual_pass|program:[a-z0-9-]{2,40})$"
 
 
 class CreateOrderIn(CamelModel):
-    plan_id: Literal["diy", "expert", "launch", "linkedin_pack", "tailor_pack", "interview_pack", "annual_pass"]
+    plan_id: str = Field(pattern=PLAN_ID)
     role: str | None = Field(default=None, max_length=100)  # the job the resume is for
     addons: list[str] = Field(default_factory=list, max_length=5)
     code: str | None = Field(default=None, max_length=40)  # a code (Admin → Codes); one per order
@@ -93,7 +95,7 @@ class OrderOut(CamelModel):
         return cls(
             id=o.id,
             plan=o.plan,
-            plan_name=PLANS[o.plan][0] if o.plan in PLANS else (o.items[0].name if o.items else o.plan),
+            plan_name=plan_name(o.plan, o.items),
             target_role=o.target_role,
             status=o.status,
             amount=o.amount,

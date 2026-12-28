@@ -23,8 +23,27 @@ ADDONS: dict[str, tuple[str, int]] = {
 # orders keep their names; new orders, upgrades and codes for them are refused (409 plan_retired).
 RETIRED = ("launch", "expert", "linkedin_pack")  # LinkedIn pack: no longer sold (owner, 23 Dec 2026)
 SELF_SERVE = ("diy", "linkedin_pack", "tailor_pack", "interview_pack", "annual_pass")  # paid → done at once, no expert
+PROGRAM_PREFIX = "program:"  # a role program, "program:<id>" (app/roleprograms): priced from Admin, self-serve too
 DELIVERY_HOURS = 48
 CURRENCY = "INR"
+
+
+def is_program(plan: str | None) -> bool:
+    return bool(plan) and str(plan).startswith(PROGRAM_PREFIX)
+
+
+def is_self_serve(plan: str | None) -> bool:
+    """Paid → done at once, no expert: the self-serve plans and every role program."""
+    return plan in SELF_SERVE or is_program(plan)
+
+
+def plan_name(plan: str, items: list | None = None) -> str:
+    """The plan's name: PLANS', else its first order line's (a role program: "<Role> program")."""
+    if plan in PLANS:
+        return PLANS[plan][0]
+    first = (items or [None])[0]
+    name = getattr(first, "name", None) or (first.get("name") if isinstance(first, dict) else None)
+    return name or plan
 
 
 def price(plan: str, addons: list[str], site: dict | None = None) -> list[tuple[str, str, str, int]]:

@@ -567,6 +567,12 @@ async def verify(db, code: str) -> dict[str, Any] | None:
     u = await db[USERS].find_one({"_id": c["user_id"]}, {"name": 1, "deleted_at": 1}) or {}
     if not u or u.get("deleted_at"):
         return None
+    from app.roleprograms import rules as RP
+
+    if RP.is_program_plan(c["course"]):  # a role certificate (app/roleprograms): every course and the capstone done
+        p = RP.program(c["course"][len(RP.PLAN_PREFIX) :]) or {"name": c["course"]}
+        return {"kind": "program", "number": c["_id"], "name": u.get("name", ""), "title": f"{p['name']} program",
+                "date": c["issued_at"].astimezone(IST).strftime("%-d %b %Y"), "verifyUrl": verify_url(c["_id"])}  # fmt: skip
     b = bank(c["course"]) or {}
     return {"kind": "course", "number": c["_id"], "name": u.get("name", ""), "title": b.get("title", c["course"]),
             "course": c["course"], "percent": c.get("percent"), "passMark": X.PASS_MARK,

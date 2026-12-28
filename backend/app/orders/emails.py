@@ -2,7 +2,7 @@ from html import escape
 
 from app.core.email import Email
 from app.orders.models import Order
-from app.orders.pricing import PLANS
+from app.orders.pricing import is_program, plan_name
 
 
 def _inr(paise: int) -> str:
@@ -11,7 +11,7 @@ def _inr(paise: int) -> str:
 
 
 def payment_receipt(to: str, name: str, order: Order) -> Email:
-    plan = PLANS[order.plan][0]
+    plan = plan_name(order.plan, order.items)
     lines = [f"{i.name}: {_inr(i.amount)}" for i in order.items]
     next_step = {
         "diy": "Your exports are unlocked in the builder.",
@@ -22,7 +22,9 @@ def payment_receipt(to: str, name: str, order: Order) -> Email:
         "Interview and LinkedIn packs. Your dashboard shows the end date: nm7.si/me.",
     }.get(
         order.plan,
-        "Your expert will be assigned shortly. Answer the 4 quick questions in your dashboard so they can start.",
+        "Your program is yours: open nm7.si/me/role-programs to follow its path."
+        if is_program(order.plan)
+        else "Your expert will be assigned shortly. Answer the 4 quick questions in your dashboard so they can start.",
     )
     text = (
         f"Hi {name},\n\nThanks for your payment. Order {order.id} — {plan}.\n\n"

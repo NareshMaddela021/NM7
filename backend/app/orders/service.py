@@ -14,7 +14,7 @@ from app.core.time import financial_year, now
 from app.coupons.service import mark_used as coupon_used
 from app.linkedin.pack import on_order_paid as pack_paid
 from app.orders.models import ORDER_NO_START, Order, OrderItem
-from app.orders.pricing import CURRENCY, SELF_SERVE, price
+from app.orders.pricing import CURRENCY, is_program, is_self_serve, price
 from app.orders.schemas import OrderOut
 from app.partners.service import on_org_paid
 from app.payments.models import Payment
@@ -47,7 +47,12 @@ async def build_order(
     the code's use with app.coupons.flow.reserve_for). `coupon`: a checked code, its discount lowers the amount."""
     from app.coupons.flow import coupon_doc, discounted
 
-    items = price(plan, addons, await get_site(db))
+    if is_program(plan):  # a role program: its price only from Admin > Practice > Programs (app/roleprograms)
+        from app.roleprograms.router import program_items
+
+        items = await program_items(db, plan)
+    else:
+        items = price(plan, addons, await get_site(db))
     original = d = 0
     if coupon:
         items, original, d = discounted(items, coupon)
@@ -84,7 +89,7 @@ async def addon_price(db: AsyncDatabase, parent: Order, item: str) -> tuple[str,
         kind, code, name = "upgrade", to, f"Upgrade to {plans[to]['name']}"
     else:
         a = site["addons"].get(item)
-        if not a or not a.get("active") or parent.plan in SELF_SERVE:
+        if not a or not a.get("active") or is_self_serve(parent.plan):
             raise ApiError(400, "bad_item", "That add-on isn’t available.")
         if any(i.code == item for i in parent.items):
             raise ApiError(409, "already_added", "This order already has that.")
@@ -127,7 +132,7 @@ async def apply_addon(db: AsyncDatabase, order: Order, at: datetime, session: Se
     sets: dict = {"updated_at": at}
     if line.kind == "upgrade":
         sets["plan"] = line.code
-        if parent.status == "done" and parent.plan in SELF_SERVE:
+        if parent.status == "done" and is_self_serve(parent.plan):
             hours = (await get_site(db, session=session))["delivery_hours"]
             sets.update(status="offer", deadline_at=at + timedelta(hours=hours))
     elif line.code == "express" and parent.deadline_at and parent.status in ("offer", "in_progress", "waiting"):
@@ -179,8 +184,8 @@ async def mark_paid(
             if invoice and order.billing:
                 await issue_invoice(db, order, at, session=s)
             await apply_addon(db, order, at, session=s)
-        elif order.plan in SELF_SERVE:
-            order.status = "done"  # unlocked at once: downloads (diy) or the LinkedIn pack
+        elif is_self_serve(order.plan):
+            order.status = "done"  # unlocked at once: downloads (diy), the LinkedIn pack or a role program
             if invoice and order.billing:  # its GST invoice, under the same number (app/payments/customer_invoice.py)
                 await issue_invoice(db, order, at, session=s)
         else:

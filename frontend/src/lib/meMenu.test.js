@@ -157,7 +157,7 @@ describe('PR D1: one menu item per page', () => {
     ['Manual apply', ['findjobs', 'jobs', 'hire']],
     ['Jobs automation', ['auto', 'integrations', 'alerts']],
     ['Resume tools', ['templates', 'resumes', 'ats', 'covers', 'share']],
-    ['Learning', ['courses', 'learn', 'practice', 'prep', 'playground']],
+    ['Learning', ['courses', 'roleprograms', 'learn', 'practice', 'prep', 'playground']],
     ['More', ['progress', 'orders', 'settings', 'help', 'groups']],
   ];
   it('the menu: one item per page, the same for students and job seekers', async () => {
