@@ -1,0 +1,1049 @@
+{
+ "lesson": "da-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A seating chart of a classroom: a finger on a column of the chart, then on a seat counted from the door (position), then on a seat with a roll number card on it (label)."
+  },
+  "example": "The warden asks Kiran for room 3's student, then for the student in the fifth row of the register, then for just the names and rooms. Each question picks part of the same table in a different way.",
+  "name": "Selecting with [], loc and iloc",
+  "definition": "df[cols] picks columns. iloc picks rows (and columns) by position, counting from 0. loc picks them by label, like a roll number set as the index.",
+  "usedIn": "Every analysis: looking up one record, showing a few columns in a report, correcting a value, or taking a block of rows to check."
+ },
+ "questions": [
+  {
+   "id": "da-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Branch first, then name",
+   "prompt": "students.csv has the columns roll, name, branch and marks. For the branch notice board the office wants only two columns, and branch must come first.\nRead the file, keep the columns branch and name in that order with a list inside the brackets, and print the table without row labels: print(board.to_string(index=False)).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "branch  name\n   CSE  Ravi\n   ECE  Sita\n   CSE  Anil\n  MECH  Lata\n   ECE Kiran",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "branch  name\n    IT  Asha\n    IT  Teja\n   CSE Priya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "branch   name\n  MECH  Vamsi\n   CSE  Divya\n CIVIL  Meena\n  MECH Suresh\n   CSE  Kavya\n  AIML Harsha\n   ECE Bhavya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "branch   name\n    IT Naveen\n   ECE Swathi\n   CSE  Rahul",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "branch  name\n   CSE Divya\n  AIML  Ravi\n    IT  Lata\n   ECE  Teja",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Five students; only branch and name, branch on the left."
+    },
+    {
+     "test": 1,
+     "why": "Three students, all with the two columns in the order of the list."
+    },
+    {
+     "test": 2,
+     "why": "Seven students. roll and marks are left out."
+    }
+   ],
+   "hints": {
+    "idea": "A list of column names inside the brackets picks those columns, in the order of the list.",
+    "approach": "students[[\"branch\", \"name\"]]: the outer brackets select, the inner brackets make the list.",
+    "outline": "board = students[[\"branch\", \"name\"]]; print(board.to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read students.csv.",
+     "Write the list [\"branch\", \"name\"] in the order you want.",
+     "Put it inside the selecting brackets: students[[\"branch\", \"name\"]].",
+     "Print without row labels."
+    ],
+    "why": "Picking columns makes a smaller table with the same rows: O(n) time and memory for the two columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nboard = students[[\"branch\", \"name\"]]\nprint(board.to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nboard = students[[\"name\", \"branch\"]]\nprint(board.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Writing students[\"branch\", \"name\"] with one pair of brackets.",
+    "why": "pandas then looks for one column whose name is the pair (\"branch\", \"name\") and stops with a KeyError. Several columns need a list: double brackets."
+   }
+  },
+  {
+   "id": "da-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The third student in the list",
+   "prompt": "The office wants to check the third line of students.csv (columns roll, name, branch and marks).\nRead the file and take the third row by its position with .iloc. Positions start at 0, so the third row is position 2. Print the row with print(row.to_string()): one line per column.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "roll       103\nname      Anil\nbranch     CSE\nmarks       65",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll        203\nname      Priya\nbranch      CSE\nmarks        64",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll         13\nname      Meena\nbranch    CIVIL\nmarks        77",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll          9\nname      Rahul\nbranch      CSE\nmarks         0",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll       303\nname      Lata\nbranch      IT\nmarks       90",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Positions 0, 1, 2 are Ravi, Sita and Anil, so the third row is Anil's."
+    },
+    {
+     "test": 1,
+     "why": "The third and last row: Priya."
+    },
+    {
+     "test": 2,
+     "why": "Meena is third in this file."
+    }
+   ],
+   "hints": {
+    "idea": "iloc picks rows by their position, counting from 0.",
+    "approach": "students.iloc[2] is the third row. One row comes back as a Series: column names on the left, values on the right.",
+    "outline": "row = students.iloc[2]; print(row.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read students.csv.",
+     "The third row has position 2, because positions start at 0.",
+     "students.iloc[2] gives that row as a Series.",
+     "Print it with .to_string()."
+    ],
+    "why": "Jumping to a position is O(1) time; the row copy is O(c) for c columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nrow = students.iloc[2]\nprint(row.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nrow = students.iloc[3]\nprint(row.to_string())\n"
+   },
+   "mistake": {
+    "text": "Writing students.iloc[3] for the third row.",
+    "why": "Positions start at 0, so iloc[3] is the fourth row. The k-th row is iloc[k - 1]."
+   }
+  },
+  {
+   "id": "da-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look up a student by roll number",
+   "prompt": "The office keeps students.csv (columns roll, name, branch and marks; every roll is different). A clerk types a roll number and wants that student's name and marks.\nRead the file with the roll numbers as row labels (index_col=\"roll\"). Read one roll number with int(input()). Print the name and marks of that student with .loc[roll, column], like Anil: 65. The roll is always in the file.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "103",
+     "out": "Anil: 65",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "202",
+     "out": "Teja: 81",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "16",
+     "out": "Harsha: 88",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "9",
+     "out": "Rahul: 0",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "304",
+     "out": "Teja: 68",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    },
+    {
+     "in": "105",
+     "out": "Kiran: 70",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Roll 103 is Anil, with 65 marks."
+    },
+    {
+     "test": 1,
+     "why": "Roll 202 is Teja: 81."
+    },
+    {
+     "test": 2,
+     "why": "Roll 16 is Harsha: 88."
+    }
+   ],
+   "hints": {
+    "idea": "With roll numbers as labels, loc finds a row by its roll number, wherever it is in the file.",
+    "approach": "index_col=\"roll\" makes the labels; students.loc[roll, \"name\"] is one cell: that row, that column.",
+    "outline": "students = read_csv with index_col=\"roll\"; roll = int(input()); print the name and marks cells with loc."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with index_col=\"roll\".",
+     "roll = int(input()): the labels are numbers, so turn the text into an int.",
+     "students.loc[roll, \"name\"] and students.loc[roll, \"marks\"] are the two cells.",
+     "Print them with an f-string."
+    ],
+    "why": "loc finds a label in the index, which pandas looks up quickly; no loop over the rows is written. Reading the file is O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\nroll = int(input())\nprint(f\"{students.loc[roll, 'name']}: {students.loc[roll, 'marks']}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\nroll = int(input())\nrow = students.iloc[0]\nprint(f\"{row['name']}: {row['marks']}\")\n"
+   },
+   "mistake": {
+    "text": "Passing input() without int().",
+    "why": "input() gives the text \"103\", but the labels are the numbers 103, so loc does not find it (KeyError)."
+   }
+  },
+  {
+   "id": "da-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "First and last in the register",
+   "prompt": "students.csv lists students in the order they joined (columns roll, name, branch and marks). The principal asks who joined first and who joined last.\nPrint First: and the name in the first row, then Last: and the name in the last row. Use .iloc with position 0 and position -1 (counted from the end).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "First: Ravi\nLast: Kiran",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: Asha\nLast: Priya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: Vamsi\nLast: Bhavya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: Naveen\nLast: Rahul",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: Divya\nLast: Teja",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: Asha\nLast: Asha",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n1,Asha,IT,50\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi is at position 0; Kiran, at position -1, is the last."
+    },
+    {
+     "test": 1,
+     "why": "Asha first, Priya last."
+    },
+    {
+     "test": 2,
+     "why": "Vamsi first, Bhavya last."
+    }
+   ],
+   "hints": {
+    "idea": "Position 0 is the first row; position -1 is the last, as with Python lists.",
+    "approach": "students[\"name\"] is the name column; .iloc[0] and .iloc[-1] are its first and last values.",
+    "outline": "print First: students[\"name\"].iloc[0]; print Last: students[\"name\"].iloc[-1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Take the name column.",
+     "iloc[0] gives the first value, iloc[-1] the last.",
+     "A file with one row gives the same name twice."
+    ],
+    "why": "Two jumps to a position: O(1) time once the file is read."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nprint(\"First:\", students[\"name\"].iloc[0])\nprint(\"Last:\", students[\"name\"].iloc[-1])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nprint(\"First:\", students[\"name\"].iloc[0])\nprint(\"Last:\", students[\"name\"].iloc[0])\n"
+   },
+   "mistake": {
+    "text": "Writing students[\"name\"][-1] for the last name.",
+    "why": "Square brackets on a Series look for the label -1, and there is no row labelled -1 (KeyError). For positions, use .iloc[-1]."
+   }
+  },
+  {
+   "id": "da-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rows from a to b, as people count",
+   "prompt": "The warden says \"show me rows 2 to 4\", counting the first row as 1 and including both ends. students.csv has the columns roll, name, branch and marks.\nRead two numbers a and b from one input line (like 2 4). Print rows a to b (both included, counted from 1) with .iloc and a slice, without row labels: .to_string(index=False). b is never more than the number of rows.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "2 4",
+     "out": " roll name branch  marks\n  102 Sita    ECE     91\n  103 Anil    CSE     65\n  104 Lata   MECH     52",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "1 1",
+     "out": " roll name branch  marks\n  201 Asha     IT     60",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "5 7",
+     "out": " roll   name branch  marks\n   15  Kavya    CSE     79\n   16 Harsha   AIML     88\n   17 Bhavya    ECE     47",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "1 3",
+     "out": " roll   name branch  marks\n    7 Naveen     IT     66\n    8 Swathi    ECE    100\n    9  Rahul    CSE      0",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "2 3",
+     "out": " roll name branch  marks\n  302 Ravi   AIML     73\n  303 Lata     IT     90",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    },
+    {
+     "in": "1 7",
+     "out": " roll   name branch  marks\n   11  Vamsi   MECH     59\n   12  Divya    CSE     92\n   13  Meena  CIVIL     77\n   14 Suresh   MECH     55\n   15  Kavya    CSE     79\n   16 Harsha   AIML     88\n   17 Bhavya    ECE     47",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows 2 to 4 are positions 1, 2 and 3: Sita, Anil, Lata. The slice is iloc[1:4]."
+    },
+    {
+     "test": 1,
+     "why": "Rows 1 to 1: just Asha, iloc[0:1]."
+    },
+    {
+     "test": 2,
+     "why": "Rows 5 to 7: Kavya, Harsha and Bhavya, the last three."
+    }
+   ],
+   "hints": {
+    "idea": "People count from 1 and include both ends; iloc counts from 0 and stops before the end of a slice.",
+    "approach": "Row a is position a - 1. A slice stops before its end, so iloc[a - 1:b] ends at position b - 1, which is row b.",
+    "outline": "a, b = map(int, input().split()); print(students.iloc[a - 1:b].to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the two numbers.",
+     "Start at position a - 1 (row a).",
+     "End the slice at b: iloc stops before position b, so the last row shown is position b - 1, which is row b.",
+     "Print without row labels."
+    ],
+    "why": "A slice is a view of a block of rows: O(k) to print k rows. Getting the two ends right is the whole task."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\na, b = map(int, input().split())\nprint(students.iloc[a - 1:b].to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\na, b = map(int, input().split())\nprint(students.iloc[a:b].to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Using iloc[a:b].",
+    "why": "That starts one row too late (position a is row a + 1) and shows one row too few."
+   }
+  },
+  {
+   "id": "da-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A range of roll numbers",
+   "prompt": "students.csv has the columns roll, name, branch and marks, sorted by roll, but some rolls are missing (students who left). The exam cell asks for the name and marks of every student from roll a to roll b, both included.\nRead the file with index_col=\"roll\". Read a and b from one input line. Print students.loc[a:b, [\"name\", \"marks\"]] with .to_string() (keep the roll labels). a and b need not be rolls that exist; there is at least one roll between them.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n104,Anil,CSE,65\n107,Lata,MECH,52\n108,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "102 107",
+     "out": "      name  marks\nroll\n102   Sita     91\n104   Anil     65\n107   Lata     52",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n104,Anil,CSE,65\n107,Lata,MECH,52\n108,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "202 202",
+     "out": "      name  marks\nroll\n202   Teja     81",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "12 20",
+     "out": "        name  marks\nroll\n13     Divya     92\n14     Meena     77\n18    Suresh     55\n19     Kavya     79",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n13,Divya,CSE,92\n14,Meena,CIVIL,77\n18,Suresh,MECH,55\n19,Kavya,CSE,79\n25,Harsha,AIML,88\n"
+     }
+    },
+    {
+     "in": "7 8",
+     "out": "        name  marks\nroll\n7     Naveen     66\n8     Swathi    100",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "300 312",
+     "out": "       name  marks\nroll\n301   Divya     85\n305    Ravi     73\n310    Lata     90",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n305,Ravi,AIML,73\n310,Lata,IT,90\n320,Teja,ECE,68\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rolls 102 to 107: 102, 104 and 107. Roll 107 is the end, and loc includes it."
+    },
+    {
+     "test": 1,
+     "why": "Roll 202 to 202: only Teja."
+    },
+    {
+     "test": 2,
+     "why": "Rolls 12 to 20: 13, 14, 18 and 19. Neither 12 nor 20 exists, and that is fine on a sorted index."
+    }
+   ],
+   "hints": {
+    "idea": "loc slices by label, and, unlike iloc, includes the end label.",
+    "approach": "students.loc[a:b, [\"name\", \"marks\"]]: rows from label a to label b, and the two columns.",
+    "outline": "read with index_col=\"roll\"; a, b from input; print(students.loc[a:b, [\"name\", \"marks\"]].to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with index_col=\"roll\": the rolls become labels.",
+     "Read a and b as ints.",
+     "loc[a:b, ...] keeps every row whose label is from a to b, both included.",
+     "The second part, [\"name\", \"marks\"], keeps those two columns.",
+     "Print with to_string() to keep the rolls."
+    ],
+    "why": "On a sorted index pandas finds the two ends quickly and returns the block between them: O(log n + k) for k rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\na, b = map(int, input().split())\nprint(students.loc[a:b, [\"name\", \"marks\"]].to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\na, b = map(int, input().split())\nprint(students.iloc[a:b][[\"name\", \"marks\"]].to_string())\n"
+   },
+   "mistake": {
+    "text": "Using iloc[a:b] with roll numbers.",
+    "why": "iloc counts positions, not rolls: iloc[102:107] asks for rows at positions 102 to 106 of a 5-row file and returns nothing."
+   }
+  },
+  {
+   "id": "da-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Columns in the order you ask",
+   "prompt": "A teacher types which columns of students.csv (columns roll, name, branch and marks) she wants, and in which order, as one line of names split by commas, like marks,name.\nRead the line with input(), split it at the commas into a list, and print those columns in that order without row labels. Every name is a real column.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "marks,name",
+     "out": " marks  name\n    78  Ravi\n    91  Sita\n    65  Anil\n    52  Lata\n    70 Kiran",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "roll",
+     "out": " roll\n  201\n  202\n  203",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "branch,name,marks",
+     "out": "branch   name  marks\n  MECH  Vamsi     59\n   CSE  Divya     92\n CIVIL  Meena     77\n  MECH Suresh     55\n   CSE  Kavya     79\n  AIML Harsha     88\n   ECE Bhavya     47",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "name,roll,marks,branch",
+     "out": "  name  roll  marks branch\nNaveen     7     66     IT\nSwathi     8    100    ECE\n Rahul     9      0    CSE",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "marks,branch",
+     "out": " marks branch\n    85    CSE\n    73   AIML\n    90     IT\n    68    ECE",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    },
+    {
+     "in": "name",
+     "out": " name\n Asha\n Teja\nPriya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "marks,name: marks first, then name."
+    },
+    {
+     "test": 1,
+     "why": "Only one column, roll. A list with one name still gives a table."
+    },
+    {
+     "test": 2,
+     "why": "branch,name,marks: three columns in that order."
+    }
+   ],
+   "hints": {
+    "idea": "The list inside the brackets can be built while the program runs.",
+    "approach": "input().split(\",\") turns marks,name into [\"marks\", \"name\"]; students[cols] picks them in that order.",
+    "outline": "cols = input().split(\",\"); print(students[cols].to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Split the input line at commas: a Python list of names.",
+     "students[cols] keeps those columns in the list's order.",
+     "Print without row labels."
+    ],
+    "why": "Same as picking a fixed list: O(n x k) for k columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\ncols = input().split(\",\")\nprint(students[cols].to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\ncols = input().split(\",\")\nprint(students[[\"name\", \"marks\"]].to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Writing students[[cols]].",
+    "why": "cols is already a list; wrapping it again makes a list inside a list, and pandas fails. Use students[cols]."
+   }
+  },
+  {
+   "id": "da-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Correct one mark",
+   "prompt": "The revaluation result has come. One input line has a roll number and the new marks, like 103 70. students.csv has the columns roll, name, branch and marks.\nRead the file with index_col=\"roll\", read the two numbers, and change that student's marks with students.loc[roll, \"marks\"] = new. Print Changed: and the student's name, then the whole table with to_string() (keep the roll labels). The roll is always in the file.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "103 70",
+     "out": "Changed: Anil\n       name branch  marks\nroll\n101    Ravi    CSE     78\n102    Sita    ECE     91\n103    Anil    CSE     70\n104    Lata   MECH     52\n105   Kiran    ECE     70",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "201 66",
+     "out": "Changed: Asha\n       name branch  marks\nroll\n201    Asha     IT     66\n202    Teja     IT     81\n203   Priya    CSE     64",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "17 52",
+     "out": "Changed: Bhavya\n        name branch  marks\nroll\n11     Vamsi   MECH     59\n12     Divya    CSE     92\n13     Meena  CIVIL     77\n14    Suresh   MECH     55\n15     Kavya    CSE     79\n16    Harsha   AIML     88\n17    Bhavya    ECE     52",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "9 35",
+     "out": "Changed: Rahul\n        name branch  marks\nroll\n7     Naveen     IT     66\n8     Swathi    ECE    100\n9      Rahul    CSE     35",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "304 74",
+     "out": "Changed: Teja\n       name branch  marks\nroll\n301   Divya    CSE     85\n302    Ravi   AIML     73\n303    Lata     IT     90\n304    Teja    ECE     74",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Roll 103 (Anil) goes from 65 to 70; every other row stays the same."
+    },
+    {
+     "test": 1,
+     "why": "Roll 201 (Asha) from 60 to 66."
+    },
+    {
+     "test": 2,
+     "why": "Roll 17 (Bhavya), the last row, from 47 to 52."
+    }
+   ],
+   "hints": {
+    "idea": "loc can write a cell as well as read it: the same row, column pair on the left of =.",
+    "approach": "students.loc[roll, \"marks\"] = new changes exactly one cell in the table.",
+    "outline": "read with index_col=\"roll\"; roll, new from input; students.loc[roll, \"marks\"] = new; print Changed: name; print the table."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with index_col=\"roll\".",
+     "Read roll and new as ints.",
+     "students.loc[roll, \"marks\"] = new changes that one cell in place.",
+     "Print Changed: and the name from loc, then the table with to_string()."
+    ],
+    "why": "Finding the label and writing one cell is quick: no loop and no copy of the table. Printing is O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\nroll, new = map(int, input().split())\nstudents.loc[roll, \"marks\"] = new\nprint(\"Changed:\", students.loc[roll, \"name\"])\nprint(students.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\nroll, new = map(int, input().split())\n# change the marks of that roll\nprint(\"Changed:\", students.loc[roll, \"name\"])\nprint(students.to_string())\n"
+   },
+   "mistake": {
+    "text": "Writing row = students.loc[roll] and then row[\"marks\"] = new.",
+    "why": "row is a separate copy of that row, so the table itself may not change. Write through the table: students.loc[roll, \"marks\"] = new."
+   }
+  },
+  {
+   "id": "da-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Every k-th student for a survey",
+   "prompt": "For a canteen survey the principal picks every k-th student from students.csv (columns roll, name, branch and marks), starting with the first: rows 1, 1 + k, 1 + 2k and so on.\nRead k with int(input()). Take those rows with a slice that has a step: .iloc[::k]. Print Picked: and how many rows were picked, then their names joined by \", \" on one line.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "2",
+     "out": "Picked: 3\nRavi, Anil, Kiran",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n101,Ravi,CSE,78\n102,Sita,ECE,91\n103,Anil,CSE,65\n104,Lata,MECH,52\n105,Kiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "1",
+     "out": "Picked: 3\nAsha, Teja, Priya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n201,Asha,IT,60\n202,Teja,IT,81\n203,Priya,CSE,64\n"
+     }
+    },
+    {
+     "in": "3",
+     "out": "Picked: 3\nVamsi, Suresh, Bhavya",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    },
+    {
+     "in": "5",
+     "out": "Picked: 1\nNaveen",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n7,Naveen,IT,66\n8,Swathi,ECE,100\n9,Rahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "3",
+     "out": "Picked: 2\nDivya, Teja",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n301,Divya,CSE,85\n302,Ravi,AIML,73\n303,Lata,IT,90\n304,Teja,ECE,68\n"
+     }
+    },
+    {
+     "in": "10",
+     "out": "Picked: 1\nVamsi",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n11,Vamsi,MECH,59\n12,Divya,CSE,92\n13,Meena,CIVIL,77\n14,Suresh,MECH,55\n15,Kavya,CSE,79\n16,Harsha,AIML,88\n17,Bhavya,ECE,47\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "k = 2 on five rows: positions 0, 2, 4, so Ravi, Anil and Kiran."
+    },
+    {
+     "test": 1,
+     "why": "k = 1 picks every row."
+    },
+    {
+     "test": 2,
+     "why": "k = 3 on seven rows: positions 0, 3 and 6, so Vamsi, Suresh and Bhavya."
+    }
+   ],
+   "hints": {
+    "idea": "A slice can have a step, as with lists: start:stop:step.",
+    "approach": "students.iloc[::k] starts at position 0, goes to the end, and takes every k-th row.",
+    "outline": "k = int(input()); picked = students.iloc[::k]; print Picked: len(picked); print \", \".join(picked[\"name\"])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and k.",
+     "students.iloc[::k]: no start (0), no stop (the end), step k.",
+     "len(picked) is how many were picked.",
+     "\", \".join(picked[\"name\"]) joins the names: the name column holds text."
+    ],
+    "why": "The slice visits n / k rows: O(n / k) to build and print. A k bigger than the number of rows still picks the first row."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nk = int(input())\npicked = students.iloc[::k]\nprint(\"Picked:\", len(picked))\nprint(\", \".join(picked[\"name\"]))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nk = int(input())\npicked = students.iloc[k::k]\nprint(\"Picked:\", len(picked))\nprint(\", \".join(picked[\"name\"]))\n"
+   },
+   "mistake": {
+    "text": "Starting the slice at k: iloc[k::k].",
+    "why": "That skips the first student, but the survey starts with row 1, position 0."
+   }
+  },
+  {
+   "id": "da-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Room lookup for many students",
+   "prompt": "hostel.csv has the columns roll, name and room; every roll is different. The warden types several roll numbers on one line, split by spaces, like 101 109 103.\nRead the file with index_col=\"roll\". For each roll, in the order typed, print roll: name, room N, like 101: Ravi, room 12. If a roll is not in the file, print roll: not found. Check with roll in hostel.index before you use .loc.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "hostel.csv": "roll,name,room\n101,Ravi,12\n102,Sita,14\n103,Anil,12\n104,Lata,20\n"
+   },
+   "tests": [
+    {
+     "in": "101 109 103",
+     "out": "101: Ravi, room 12\n109: not found\n103: Anil, room 12",
+     "files": {
+      "hostel.csv": "roll,name,room\n101,Ravi,12\n102,Sita,14\n103,Anil,12\n104,Lata,20\n"
+     }
+    },
+    {
+     "in": "999",
+     "out": "999: not found",
+     "files": {
+      "hostel.csv": "roll,name,room\n201,Asha,5\n"
+     }
+    },
+    {
+     "in": "12 15 12 16 11",
+     "out": "12: Divya, room 2\n15: Kavya, room 4\n12: Divya, room 2\n16: not found\n11: Vamsi, room 1",
+     "files": {
+      "hostel.csv": "roll,name,room\n11,Vamsi,1\n12,Divya,2\n13,Meena,3\n14,Suresh,1\n15,Kavya,4\n"
+     }
+    },
+    {
+     "in": "8 7",
+     "out": "8: Swathi, room 31\n7: Naveen, room 30",
+     "files": {
+      "hostel.csv": "roll,name,room\n7,Naveen,30\n8,Swathi,31\n"
+     }
+    },
+    {
+     "in": "303 300 301 302",
+     "out": "303: Lata, room 101\n300: not found\n301: Divya, room 101\n302: Ravi, room 102",
+     "files": {
+      "hostel.csv": "roll,name,room\n301,Divya,101\n302,Ravi,102\n303,Lata,101\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "101 and 103 are in the file; 109 is not, so it prints not found between them, in the typed order."
+    },
+    {
+     "test": 1,
+     "why": "Only roll 999 is asked, and it is not there."
+    },
+    {
+     "test": 2,
+     "why": "Five rolls typed, the same roll 12 twice: it is printed twice."
+    }
+   ],
+   "hints": {
+    "idea": "loc fails on a label that is not there, so check first; the index answers in like a set.",
+    "approach": "roll in hostel.index is True or False. Only when True, read the name and room with loc.",
+    "outline": "read with index_col=\"roll\"; for each part of input().split(): roll = int(part); if roll in hostel.index: print the line; else print not found."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with index_col=\"roll\".",
+     "Split the input line and loop over the parts; turn each into an int.",
+     "roll in hostel.index tells whether the roll is a label.",
+     "If it is, loc gives the name and room; if not, print not found."
+    ],
+    "why": "Each check and lookup on the index is quick (about O(1)), so m rolls cost about O(m) after the O(n) read."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\", index_col=\"roll\")\nfor part in input().split():\n    roll = int(part)\n    if roll in hostel.index:\n        print(f\"{roll}: {hostel.loc[roll, 'name']}, room {hostel.loc[roll, 'room']}\")\n    else:\n        print(f\"{roll}: not found\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\", index_col=\"roll\")\nfor part in input().split():\n    roll = int(part)\n    # check that the roll is in the file first\n    print(f\"{roll}: {hostel.loc[roll, 'name']}, room {hostel.loc[roll, 'room']}\")\n"
+   },
+   "mistake": {
+    "text": "Calling hostel.loc[roll, \"name\"] without checking first.",
+    "why": "A missing roll stops the whole program with a KeyError, and the rolls typed after it are never printed."
+   }
+  },
+  {
+   "id": "da-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Report card from the exam cell export",
+   "prompt": "The exam cell exports marks.csv: one title line, then the header roll;name;maths;science;english, then one line per student, separated by semicolons. A student types a roll number.\n1. Read the file with the rolls as row labels and print Students: and the number of rows.\n2. Add a column total = maths + science + english.\n3. Read the roll with int(input()). If it is not in the file, print Roll N not found and stop.\n4. Otherwise print the student's whole row with .loc[roll] and .to_string(), then Class average total: and the mean of total rounded with round(x, 1).\n5. Print Next: and the name of the student in the next row (by position), or Next: none for the last row. Find the position with list(marks.index).index(roll).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "Kaveri College unit test\nroll;name;maths;science;english\n101;Ravi;78;70;66\n102;Sita;91;88;95\n103;Anil;65;72;58\n"
+   },
+   "tests": [
+    {
+     "in": "102",
+     "out": "Students: 3\nname       Sita\nmaths        91\nscience      88\nenglish      95\ntotal       274\nClass average total: 227.7\nNext: Anil",
+     "files": {
+      "marks.csv": "Kaveri College unit test\nroll;name;maths;science;english\n101;Ravi;78;70;66\n102;Sita;91;88;95\n103;Anil;65;72;58\n"
+     }
+    },
+    {
+     "in": "105",
+     "out": "Students: 3\nRoll 105 not found",
+     "files": {
+      "marks.csv": "Kaveri College unit test\nroll;name;maths;science;english\n101;Ravi;78;70;66\n102;Sita;91;88;95\n103;Anil;65;72;58\n"
+     }
+    },
+    {
+     "in": "7",
+     "out": "Students: 1\nname       Asha\nmaths        60\nscience      40\nenglish      55\ntotal       155\nClass average total: 155.0\nNext: none",
+     "files": {
+      "marks.csv": "Krishna Degree College\nroll;name;maths;science;english\n7;Asha;60;40;55\n"
+     }
+    },
+    {
+     "in": "25",
+     "out": "Students: 3\nname       Teja\nmaths        81\nscience      90\nenglish      77\ntotal       248\nClass average total: 232.3\nNext: Priya",
+     "files": {
+      "marks.csv": "Godavari Junior College\nroll;name;maths;science;english\n21;Kiran;72;64;80\n25;Teja;81;90;77\n22;Priya;64;99;70\n"
+     }
+    },
+    {
+     "in": "22",
+     "out": "Students: 3\nname       Priya\nmaths         64\nscience       99\nenglish       70\ntotal        233\nClass average total: 232.3\nNext: none",
+     "files": {
+      "marks.csv": "Godavari Junior College\nroll;name;maths;science;english\n21;Kiran;72;64;80\n25;Teja;81;90;77\n22;Priya;64;99;70\n"
+     }
+    },
+    {
+     "in": "301",
+     "out": "Students: 2\nname       Divya\nmaths         92\nscience       95\nenglish       90\ntotal        277\nClass average total: 252.5\nNext: Meena",
+     "files": {
+      "marks.csv": "Tungabhadra Degree College\nroll;name;maths;science;english\n301;Divya;92;95;90\n302;Meena;77;70;81\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Roll 102 is Sita: 91 + 88 + 95 = 274. The class average total is (214 + 274 + 195) / 3 = 227.7. Anil is in the next row."
+    },
+    {
+     "test": 1,
+     "why": "Roll 105 is not in the file, so only Students: 3 and the not found line are printed."
+    },
+    {
+     "test": 2,
+     "why": "Asha is the only student and the last row, so Next: none."
+    }
+   ],
+   "hints": {
+    "idea": "Read with the options from 1.2, add a column as in 1.1, then select with loc, in and iloc from this lesson.",
+    "approach": "read_csv with sep=\";\", skiprows=1, index_col=\"roll\"; roll in marks.index; marks.loc[roll].to_string(); the position of the roll in list(marks.index), then iloc[pos + 1].",
+    "outline": "read; Students; total; roll = int(input()); if not in index: not found; else print row, class average, Next."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with sep=\";\", skiprows=1 and index_col=\"roll\"; print Students:.",
+     "Add total from the three subject columns.",
+     "Read the roll; if roll not in marks.index, print the not found line and do nothing more.",
+     "Print marks.loc[roll].to_string() and the class average total.",
+     "pos = list(marks.index).index(roll); if pos + 1 < len(marks), the next name is marks[\"name\"].iloc[pos + 1], else none."
+    ],
+    "why": "The read and the total are O(n); the lookups are quick; list(marks.index).index(roll) is one O(n) search. Labels (loc) and positions (iloc) are both needed here."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\", sep=\";\", skiprows=1, index_col=\"roll\")\nprint(\"Students:\", len(marks))\nmarks[\"total\"] = marks[\"maths\"] + marks[\"science\"] + marks[\"english\"]\nroll = int(input())\nif roll not in marks.index:\n    print(f\"Roll {roll} not found\")\nelse:\n    print(marks.loc[roll].to_string())\n    print(\"Class average total:\", round(marks[\"total\"].mean(), 1))\n    pos = list(marks.index).index(roll)\n    if pos + 1 < len(marks):\n        print(\"Next:\", marks[\"name\"].iloc[pos + 1])\n    else:\n        print(\"Next: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\", sep=\";\", skiprows=1, index_col=\"roll\")\nprint(\"Students:\", len(marks))\nroll = int(input())\n# 2. total column  3. not found  4. the row and the class average  5. the next student\n"
+   },
+   "mistake": {
+    "text": "Using marks.loc[roll + 1] for the next student.",
+    "why": "Roll numbers are labels, not positions: the next row can have any roll (25 is followed by 22 in one file), or roll + 1 may not exist."
+   }
+  }
+ ]
+}

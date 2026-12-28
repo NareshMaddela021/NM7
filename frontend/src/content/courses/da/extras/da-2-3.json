@@ -1,0 +1,100 @@
+{
+ "lesson": "da-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Text: df[\"c\"].str.strip(), .str.upper(), .str.lower(), .str.title().",
+   "Pieces: .str.replace(\"a\", \"b\"), .str.split(\"-\").str[0], .str.len(), .str.contains(\"x\", case=False).",
+   "Dates: pd.to_datetime(df[\"d\"], format=\"%d-%m-%Y\"); %d day, %m month, %Y year.",
+   "Date parts: .dt.year, .dt.month, .dt.day, .dt.day_name(), .dt.strftime(\"%Y-%m\").",
+   "Gap: (df[\"end\"] - df[\"start\"]).dt.days. Filter: df[df[\"d\"] >= \"2026-01-01\"]."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nbooks = pd.DataFrame({\"author\": [\" r. k. rao \", \"S MURTHY\"]})\nbooks[\"author\"] = books[\"author\"].str.strip().str.title()\nprint(books[\"author\"].tolist())   # ['R. K. Rao', 'S Murthy']",
+    "note": "Chain .str methods; save the result back into the column."
+   },
+   {
+    "code": "books[\"code\"] = books[\"shelf\"].str.split(\"/\").str[0]\nbooks[\"pages\"] = books[\"pages\"].str.replace(\" pp\", \"\").astype(int)\nmaths = books[books[\"title\"].str.contains(\"maths\", case=False)]",
+    "note": "split and keep a piece, replace then convert (2.2), contains as a filter."
+   },
+   {
+    "code": "books[\"bought\"] = pd.to_datetime(books[\"bought\"], format=\"%d/%m/%Y\")\nbooks = books.sort_values(\"bought\")",
+    "note": "The format must match the text: here day/month/year with slashes."
+   },
+   {
+    "code": "books[\"year\"] = books[\"bought\"].dt.year\nbooks[\"weekday\"] = books[\"bought\"].dt.day_name()\nbooks[\"age_days\"] = (books[\"checked\"] - books[\"bought\"]).dt.days",
+    "note": "Parts of a date, and the gap between two dates in days."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "df[\"name\"].upper()",
+    "fix": "A column needs .str in between: df[\"name\"].str.upper()."
+   },
+   {
+    "mistake": "Sorting or comparing dates while they are still text.",
+    "fix": "Convert with pd.to_datetime(..., format=...) first; text sorts by characters."
+   },
+   {
+    "mistake": ".str.contains(\"pen\") to find Pen.",
+    "fix": "contains cares about capitals: add case=False or use .str.lower() first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does pd.Series([\" cse\", \"CSE \"]).str.strip().str.upper().nunique() give?",
+   "options": [
+    "1",
+    "2",
+    "0"
+   ],
+   "answer": 0,
+   "explain": "After strip and upper both values are CSE, so there is one different value."
+  },
+  {
+   "q": "Which line keeps the part before the @ of every email?",
+   "options": [
+    "df[\"email\"].split(\"@\")[0]",
+    "df[\"email\"].str[0]",
+    "df[\"email\"].str.replace(\"@\", \"\")",
+    "df[\"email\"].str.split(\"@\").str[0]"
+   ],
+   "answer": 3,
+   "explain": ".str.split gives a list per row, and .str[0] takes the first item of each list."
+  },
+  {
+   "q": "Dates are text like 03-04-2026 (day-month-year). Which line makes them real dates?",
+   "options": [
+    "pd.to_datetime(df[\"d\"], format=\"%Y-%m-%d\")",
+    "df[\"d\"].astype(int)",
+    "pd.to_datetime(df[\"d\"], format=\"%d-%m-%Y\")",
+    "df[\"d\"].str.date()"
+   ],
+   "answer": 2,
+   "explain": "The format must follow the text: day, month, year with dashes."
+  },
+  {
+   "q": "start is 2026-01-28 and end is 2026-02-03 (both dates). What is (end - start).days?",
+   "options": [
+    "5",
+    "6",
+    "7",
+    "-6"
+   ],
+   "answer": 1,
+   "explain": "From 28 January to 3 February: 3 days to the end of January and 3 more, 6 days."
+  },
+  {
+   "q": "Which filter keeps the items with the word tea in any case, like Tea and Masala TEA?",
+   "options": [
+    "df[df[\"item\"] == \"tea\"]",
+    "df[df[\"item\"].str.contains(\"tea\")]",
+    "df[df[\"item\"].str.startswith(\"Tea\")]",
+    "df[df[\"item\"].str.contains(\"tea\", case=False)]"
+   ],
+   "answer": 3,
+   "explain": "case=False ignores capitals, and contains finds the word anywhere in the text."
+  }
+ ]
+}

@@ -1,0 +1,521 @@
+{
+ "id": "da-3-2",
+ "course": "da",
+ "chapter": 3,
+ "n": 2,
+ "title": "Pivot tables in pandas",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student builds a pivot table with pivot_table(index, columns, values, aggfunc), fills empty cells with fill_value, adds totals with margins, counts with crosstab, and reads cells, rows and columns of the result.",
+ "words": [
+  {
+   "te": "అడ్డు-నిలువు సారాంశ పట్టిక",
+   "en": "pivot table",
+   "meaning": "A grid with one group per row and one group per column, and a summary number in each cell."
+  },
+  {
+   "te": "వరుస గుర్తులు",
+   "en": "index",
+   "meaning": "The column whose values become the row labels of the pivot table."
+  },
+  {
+   "te": "నిలువు వరుస లేబుళ్లు",
+   "en": "columns",
+   "meaning": "The column whose values become the column labels across the top."
+  },
+  {
+   "te": "లెక్కించే పద్ధతి",
+   "en": "aggfunc",
+   "meaning": "How each cell is worked out: sum, mean, count, max, min. pivot_table uses mean if you do not say."
+  },
+  {
+   "te": "మొత్తాల వరుస",
+   "en": "margins",
+   "meaning": "An extra row and column with the totals of every row and column."
+  },
+  {
+   "te": "లెక్కల పట్టిక",
+   "en": "crosstab",
+   "meaning": "A pivot table that counts how many rows fall in each pair."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A long list, and a grid you want",
+   "text": "The canteen's bills are a long list: one row per bill, with the item, the day and the amount. The manager wants a grid: items down the side, days across the top, and in each box the money that item made that day. groupby with two keys (3.1) gives the numbers, but as a long list of pairs. A pivot table lays the same numbers out as a grid.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+    "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+    "    \"amount\": [10, 40, 10, 15, 40, 20],",
+    "})",
+    "print(bills.to_string())",
+    "for (item, day), total in bills.groupby([\"item\", \"day\"])[\"amount\"].sum().items():",
+    "    print(item, day, total)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "     item  day  amount",
+    "0     Tea  Mon      10",
+    "1    Dosa  Mon      40",
+    "2     Tea  Tue      10",
+    "3     Tea  Tue      15",
+    "4    Dosa  Wed      40",
+    "5  Samosa  Wed      20",
+    "Dosa Mon 40",
+    "Dosa Wed 40",
+    "Samosa Wed 20",
+    "Tea Mon 10",
+    "Tea Tue 25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+        "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+        "    \"amount\": [10, 40, 10, 15, 40, 20],",
+        "})",
+        "print(bills.to_string())",
+        "for (item, day), total in bills.groupby([\"item\", \"day\"])[\"amount\"].sum().items():",
+        "    print(item, day, total)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "     item  day  amount",
+        "0     Tea  Mon      10",
+        "1    Dosa  Mon      40",
+        "2     Tea  Tue      10",
+        "3     Tea  Tue      15",
+        "4    Dosa  Wed      40",
+        "5  Samosa  Wed      20",
+        "Dosa Mon 40",
+        "Dosa Wed 40",
+        "Samosa Wed 20",
+        "Tea Mon 10",
+        "Tea Tue 25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "pivot_table: index, columns, values, aggfunc",
+   "text": "pivot_table needs four things: index (the row labels), columns (the labels across the top), values (the column to work on) and aggfunc (what to do in each box). Rows and columns come sorted. A box with no bills, like Dosa on Tue, is NaN, and so the numbers show as decimals.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+    "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+    "    \"amount\": [10, 40, 10, 15, 40, 20],",
+    "})",
+    "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\")",
+    "print(grid.to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "day      Mon   Tue   Wed",
+    "item",
+    "Dosa    40.0   NaN  40.0",
+    "Samosa   NaN   NaN  20.0",
+    "Tea     10.0  25.0   NaN"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+        "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+        "    \"amount\": [10, 40, 10, 15, 40, 20],",
+        "})",
+        "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\")",
+        "print(grid.to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "day      Mon   Tue   Wed",
+        "item",
+        "Dosa    40.0   NaN  40.0",
+        "Samosa   NaN   NaN  20.0",
+        "Tea     10.0  25.0   NaN"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "fill_value, margins, and reading a cell",
+   "text": "fill_value=0 puts 0 in the empty boxes, so the grid stays whole numbers. margins=True adds a row and a column of totals; margins_name names them. The result is a normal table: grid.loc[\"Tea\", \"Tue\"] is one box, grid[\"Mon\"] is one column, grid.loc[\"Tea\"] is one row, and grid.index lists the row labels.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+    "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+    "    \"amount\": [10, 40, 10, 15, 40, 20],",
+    "})",
+    "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\",",
+    "                         fill_value=0, margins=True, margins_name=\"Total\")",
+    "print(grid.to_string())",
+    "print(\"Tea on Tue:\", grid.loc[\"Tea\", \"Tue\"])",
+    "print(\"Mon column:\", grid[\"Mon\"].tolist())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "day     Mon  Tue  Wed  Total",
+    "item",
+    "Dosa     40    0   40     80",
+    "Samosa    0    0   20     20",
+    "Tea      10   25    0     35",
+    "Total    50   25   60    135",
+    "Tea on Tue: 25",
+    "Mon column: [40, 0, 10, 50]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+        "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+        "    \"amount\": [10, 40, 10, 15, 40, 20],",
+        "})",
+        "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\",",
+        "                         fill_value=0, margins=True, margins_name=\"Total\")",
+        "print(grid.to_string())",
+        "print(\"Tea on Tue:\", grid.loc[\"Tea\", \"Tue\"])",
+        "print(\"Mon column:\", grid[\"Mon\"].tolist())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "day     Mon  Tue  Wed  Total",
+        "item",
+        "Dosa     40    0   40     80",
+        "Samosa    0    0   20     20",
+        "Tea      10   25    0     35",
+        "Total    50   25   60    135",
+        "Tea on Tue: 25",
+        "Mon column: [40, 0, 10, 50]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What if you leave out aggfunc?",
+   "text": "Tea has two bills on Tue: 10 and 15. Read the code: it does not say aggfunc. Guess what the Tea, Tue box holds.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+    "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+    "    \"amount\": [10, 40, 10, 15, 40, 20],",
+    "})",
+    "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\")",
+    "print(grid.loc[\"Tea\", \"Tue\"])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "12.5"
+   ],
+   "guess": {
+    "question": "What does grid.loc[\"Tea\", \"Tue\"] print?",
+    "options": [
+     "25: the sum of the two bills",
+     "12.5: the mean of the two bills",
+     "2: the number of bills"
+    ],
+    "answer": 1,
+    "explain": "pivot_table's default aggfunc is mean, so the box holds (10 + 15) / 2 = 12.5. Always write aggfunc=\"sum\" (or what you mean) so the reader knows."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+        "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+        "    \"amount\": [10, 40, 10, 15, 40, 20],",
+        "})",
+        "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\")",
+        "print(grid.loc[\"Tea\", \"Tue\"])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+        "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+        "    \"amount\": [10, 40, 10, 15, 40, 20],",
+        "})",
+        "grid = bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\")",
+        "print(grid.loc[\"Tea\", \"Tue\"])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "12.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: pivot is not pivot_table",
+   "text": "Kiran uses bills.pivot(...), a shorter name. pivot only reshapes: it puts each row's value in its box and never adds anything up. Tea has two bills on Tue, two values for one box, so pivot stops with a ValueError. When any pair can repeat, use pivot_table with an aggfunc.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+    "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+    "    \"amount\": [10, 40, 10, 15, 40, 20],",
+    "})",
+    "try:",
+    "    bills.pivot(index=\"item\", columns=\"day\", values=\"amount\")",
+    "except ValueError:",
+    "    print(\"pivot failed: Tea, Tue has two values\")",
+    "print(bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\", fill_value=0).to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "pivot failed: Tea, Tue has two values",
+    "day     Mon  Tue  Wed",
+    "item",
+    "Dosa     40    0   40",
+    "Samosa    0    0   20",
+    "Tea      10   25    0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"item\": [\"Tea\", \"Dosa\", \"Tea\", \"Tea\", \"Dosa\", \"Samosa\"],",
+        "    \"day\": [\"Mon\", \"Mon\", \"Tue\", \"Tue\", \"Wed\", \"Wed\"],",
+        "    \"amount\": [10, 40, 10, 15, 40, 20],",
+        "})",
+        "try:",
+        "    bills.pivot(index=\"item\", columns=\"day\", values=\"amount\")",
+        "except ValueError:",
+        "    print(\"pivot failed: Tea, Tue has two values\")",
+        "print(bills.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\", fill_value=0).to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pivot failed: Tea, Tue has two values",
+        "day     Mon  Tue  Wed",
+        "item",
+        "Dosa     40    0   40",
+        "Samosa    0    0   20",
+        "Tea      10   25    0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pivot tables",
+   "text": "A pivot table is groupby by two columns, laid out as a grid. pivot_table(index=, columns=, values=, aggfunc=, fill_value=, margins=). Leave out columns for one row per group with several value columns. pd.crosstab(df[\"a\"], df[\"b\"]) counts the rows in each pair; pivot_table with aggfunc=\"size\" gives the same counts. pd.pivot_table(df, index=...) is the same as df.pivot_table(index=...): the table goes first. To work on the grid, use .loc, a column, .sum(axis=1) for row totals, or .idxmax(axis=1) for the column of each row's biggest box.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\"],",
+    "    \"result\": [\"Pass\", \"Pass\", \"Fail\", \"Pass\", \"Pass\"],",
+    "    \"marks\": [70, 81, 31, 66, 59],",
+    "})",
+    "print(pd.crosstab(marks[\"branch\"], marks[\"result\"]).to_string())",
+    "counts = pd.pivot_table(marks, index=\"branch\", columns=\"result\", aggfunc=\"size\", fill_value=0)",
+    "print(counts.to_string())",
+    "summary = marks.pivot_table(index=\"branch\", values=\"marks\", aggfunc=[\"count\", \"max\"])",
+    "print(summary.to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "result  Fail  Pass",
+    "branch",
+    "CSE        1     2",
+    "ECE        0     2",
+    "result  Fail  Pass",
+    "branch",
+    "CSE        1     2",
+    "ECE        0     2",
+    "       count   max",
+    "       marks marks",
+    "branch",
+    "CSE        3    70",
+    "ECE        2    81"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\"],",
+        "    \"result\": [\"Pass\", \"Pass\", \"Fail\", \"Pass\", \"Pass\"],",
+        "    \"marks\": [70, 81, 31, 66, 59],",
+        "})",
+        "print(pd.crosstab(marks[\"branch\"], marks[\"result\"]).to_string())",
+        "counts = pd.pivot_table(marks, index=\"branch\", columns=\"result\", aggfunc=\"size\", fill_value=0)",
+        "print(counts.to_string())",
+        "summary = marks.pivot_table(index=\"branch\", values=\"marks\", aggfunc=[\"count\", \"max\"])",
+        "print(summary.to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "result  Fail  Pass",
+        "branch",
+        "CSE        1     2",
+        "ECE        0     2",
+        "result  Fail  Pass",
+        "branch",
+        "CSE        1     2",
+        "ECE        0     2",
+        "       count   max",
+        "       marks marks",
+        "branch",
+        "CSE        3    70",
+        "ECE        2    81"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "df.pivot_table(index=\"a\", columns=\"b\", values=\"c\", aggfunc=\"sum\") makes a grid: a down the side, b across the top.",
+  "The default aggfunc is mean; always write the one you mean.",
+  "fill_value=0 fills empty boxes; margins=True, margins_name=\"Total\" adds a total row and column.",
+  "pd.crosstab(df[\"a\"], df[\"b\"]) counts the rows of each pair; pivot_table(..., aggfunc=\"size\") counts the same way.",
+  "The result is a normal table: grid.loc[row, col], grid[col], grid.sum(axis=1), grid.idxmax(axis=1).",
+  "pd.pivot_table(df, index=..., ...) is the same call as df.pivot_table(index=..., ...)."
+ ],
+ "recap": [
+  "A pivot table is a two-key groupby shown as a grid.",
+  "Choose index, columns, values and aggfunc; add fill_value and margins for a clean report.",
+  "Use pivot_table, not pivot, whenever a pair can appear on more than one row."
+ ]
+}

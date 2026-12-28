@@ -1,0 +1,104 @@
+{
+ "lesson": "da-1-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "pd.read_csv(path) loads a CSV file; the first line is the header.",
+   "Fix the file's quirks with options in the same call.",
+   "usecols keeps file order; nrows stops early; index_col sets row labels.",
+   "to_csv writes a table out: index=False leaves out the row labels.",
+   "Excel: pd.read_excel(path, sheet_name=...) with the same options."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\ntrains = pd.read_csv(\"trains.csv\")                      # commas, header line\ntrains = pd.read_csv(\"trains.csv\", sep=\";\")             # semicolons\ntrains = pd.read_csv(\"trains.csv\", sep=\"\\t\")            # tabs",
+    "note": "Open the file first and look at what is between the values."
+   },
+   {
+    "code": "trains = pd.read_csv(\"trains.csv\", skiprows=3)            # 3 title lines\ntrains = pd.read_csv(\"trains.csv\", header=None,\n                     names=[\"train\", \"from\", \"to\"])       # no header line",
+    "note": "skiprows drops lines at the top; header=None keeps the first line as data."
+   },
+   {
+    "code": "trains = pd.read_csv(\"trains.csv\", usecols=[\"train\", \"coaches\"], nrows=10)\ntrains = pd.read_csv(\"trains.csv\", index_col=\"train_no\")",
+    "note": "Load less: some columns, the first rows. index_col makes a column the row labels."
+   },
+   {
+    "code": "trains.to_csv(\"trains_clean.csv\", index=False)   # write a file\ntext = trains.to_csv(index=False)                 # or get the text back",
+    "note": "Without index=False the row labels are written as an extra first column."
+   },
+   {
+    "code": "plan = pd.read_excel(\"timetable.xlsx\", sheet_name=\"Monday\")\nplan = pd.read_excel(\"timetable.xlsx\", sheet_name=\"Monday\", skiprows=1, usecols=\"A:C\")",
+    "note": "Excel on your own computer (it needs the openpyxl package). nm7 practice uses CSV files."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading a semicolon file without sep=\";\".",
+    "fix": "Everything lands in one column; pass the right sep."
+   },
+   {
+    "mistake": "Reading a file with no header the normal way.",
+    "fix": "The first row becomes the column names; use header=None and names=[...]."
+   },
+   {
+    "mistake": "Writing to_csv(\"out.csv\") and finding an extra unnamed column later.",
+    "fix": "Write with index=False unless the labels are real data."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A file looks like this: name;marks then Ravi;78. Which line reads it into two columns?",
+   "options": [
+    "pd.read_csv(\"m.csv\")",
+    "pd.read_csv(\"m.csv\", sep=\";\")",
+    "pd.read_csv(\"m.csv\", header=None)",
+    "pd.read_csv(\"m.csv\", skiprows=1)"
+   ],
+   "answer": 1,
+   "explain": "The values are split by semicolons, so sep=\";\" is needed. The header line is normal."
+  },
+  {
+   "q": "The first line of a file is already a student: Ravi,CSE,78. What should you pass?",
+   "options": [
+    "header=None and names=[...]",
+    "skiprows=1",
+    "index_col=0",
+    "usecols=[0, 1, 2]"
+   ],
+   "answer": 0,
+   "explain": "header=None keeps the first line as data; names gives the columns their names. skiprows=1 would lose Ravi."
+  },
+  {
+   "q": "What does pd.read_excel(\"fees.xlsx\", sheet_name=\"March\") do?",
+   "options": [
+    "Reads every sheet of the workbook",
+    "Writes a sheet called March",
+    "Reads the sheet called March into a DataFrame",
+    "Reads a CSV file called March"
+   ],
+   "answer": 2,
+   "explain": "sheet_name picks one sheet of the workbook. Without it, read_excel reads the first sheet."
+  },
+  {
+   "q": "pd.read_csv(\"s.csv\", usecols=[\"marks\", \"name\"]) on a file with columns roll, name, marks. Which columns does the table have?",
+   "options": [
+    "marks, name",
+    "name, marks",
+    "roll, name, marks"
+   ],
+   "answer": 1,
+   "explain": "usecols picks which columns to load; they keep the file's order."
+  },
+  {
+   "q": "Which option of read_excel is NOT also an option of read_csv?",
+   "options": [
+    "skiprows",
+    "sheet_name",
+    "usecols",
+    "nrows"
+   ],
+   "answer": 1,
+   "explain": "Only an Excel workbook has sheets. skiprows, usecols, nrows, header and names work in both."
+  }
+ ]
+}

@@ -1,0 +1,1008 @@
+{
+ "lesson": "da-1-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A paper file of marks and a sheet from a spreadsheet, each going into a funnel marked read_csv or read_excel, and coming out as the same neat table."
+  },
+  "example": "Asha gets the hostel fee list from the office as a file. Some lines are titles, the values are split by semicolons, and there is no header. One read_csv line with the right options turns it into a clean table.",
+  "name": "read_csv and read_excel",
+  "definition": "pandas functions that load a file into a DataFrame. Options tell them the separator, where the header is, which lines to skip and which columns or rows to load.",
+  "usedIn": "The first line of almost every analysis: exports from billing programs, attendance machines, online forms and Excel sheets are read this way."
+ },
+ "questions": [
+  {
+   "id": "da-1-2-q1",
+   "display": "1.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A file split by semicolons",
+   "prompt": "The hostel office of Tungabhadra Degree College (made up) exports fees.csv from an old program that puts a semicolon (;) between values instead of a comma. The columns are name, block and fee.\nRead fees.csv with the right separator and print Total fee: and the sum of the fee column, like Total fee: 54000.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "fees.csv": "name;block;fee\nRavi;A;18000\nKiran;B;20000\nAnil;A;16000\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Total fee: 54000",
+     "files": {
+      "fees.csv": "name;block;fee\nRavi;A;18000\nKiran;B;20000\nAnil;A;16000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total fee: 12000",
+     "files": {
+      "fees.csv": "name;block;fee\nAsha;D;12000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total fee: 58000",
+     "files": {
+      "fees.csv": "name;block;fee\nSita;B;18500\nLata;A;18500\nPriya;B;21000\nMeena;C;0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total fee: 30000",
+     "files": {
+      "fees.csv": "name;block;fee\nHarsha;C;15000\nSuresh;C;15000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total fee: 101000",
+     "files": {
+      "fees.csv": "name;block;fee\nDivya;E;22000\nKavya;A;17500\nBhavya;D;19000\nSwathi;E;22000\nTeja;B;20500\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "18000 + 20000 + 16000 = 54000."
+    },
+    {
+     "test": 1,
+     "why": "One student, so the total is Asha's fee, 12000."
+    },
+    {
+     "test": 2,
+     "why": "18500 + 18500 + 21000 + 0 = 58000. Meena's fee of 0 still counts as a row."
+    }
+   ],
+   "hints": {
+    "idea": "read_csv splits each line at commas unless you tell it another separator.",
+    "approach": "pd.read_csv(\"fees.csv\", sep=\";\") splits at semicolons, so you get three real columns.",
+    "outline": "fees = pd.read_csv(\"fees.csv\", sep=\";\"); print(\"Total fee:\", fees[\"fee\"].sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Look at the file: values are separated by ;.",
+     "Read it with sep=\";\".",
+     "Now fees has the columns name, block and fee.",
+     "Add up fees[\"fee\"] and print it with the label."
+    ],
+    "why": "read_csv reads each line once: O(n) time and O(n) memory for n rows. The separator only changes where each line is cut."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\", sep=\";\")\nprint(\"Total fee:\", fees[\"fee\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\n# this file uses ; between values\nfees = pd.read_csv(\"fees.csv\")\nprint(\"Total fee:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Reading the file without sep=\";\".",
+    "why": "Then there is no comma to cut at, so every line becomes one long value in a single column named name;block;fee, and fees[\"fee\"] gives a KeyError."
+   }
+  },
+  {
+   "id": "da-1-2-q2",
+   "display": "1.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A file with no header line",
+   "prompt": "The exam cell of Kaveri College (made up) sends marks.csv with no header line: every line is a student's name, branch and marks, and the first line is already a student.\nRead the file with header=None and give the columns the names name, branch and marks with names=. Print the table without row labels: print(marks.to_string(index=False)).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "Ravi,CSE,78\nSita,ECE,91\nAnil,CSE,65\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name branch  marks\nRavi    CSE     78\nSita    ECE     91\nAnil    CSE     65",
+     "files": {
+      "marks.csv": "Ravi,CSE,78\nSita,ECE,91\nAnil,CSE,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name branch  marks\nAsha     IT     60",
+     "files": {
+      "marks.csv": "Asha,IT,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name branch  marks\nKiran    ECE     72\n Teja     IT     81\nPriya    CSE     64\nVamsi   MECH     59",
+     "files": {
+      "marks.csv": "Kiran,ECE,72\nTeja,IT,81\nPriya,CSE,64\nVamsi,MECH,59\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name branch  marks\nDivya    CSE     92\nMeena  CIVIL     70",
+     "files": {
+      "marks.csv": "Divya,CSE,92\nMeena,CIVIL,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name branch  marks\nSuresh   MECH     55\n Kavya    CSE     79\nHarsha   AIML     88\nBhavya    ECE     47\nNaveen     IT     66",
+     "files": {
+      "marks.csv": "Suresh,MECH,55\nKavya,CSE,79\nHarsha,AIML,88\nBhavya,ECE,47\nNaveen,IT,66\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three lines, three students. Ravi's line is data, not a header, so it stays a row."
+    },
+    {
+     "test": 1,
+     "why": "One line, so one row with the three column names you gave."
+    },
+    {
+     "test": 2,
+     "why": "Four students; the column names come from names=, not from the file."
+    }
+   ],
+   "hints": {
+    "idea": "By default read_csv takes the first line as the column names. Here that line is a student.",
+    "approach": "header=None says the file has no header line; names=[...] gives the column names yourself.",
+    "outline": "marks = pd.read_csv(\"marks.csv\", header=None, names=[\"name\", \"branch\", \"marks\"]); print(marks.to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with header=None so the first line stays data.",
+     "Pass names=[\"name\", \"branch\", \"marks\"] for the column names.",
+     "Print with to_string(index=False)."
+    ],
+    "why": "The same single pass over the file, O(n) time and memory; header=None only changes how the first line is used."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\", header=None, names=[\"name\", \"branch\", \"marks\"])\nprint(marks.to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# this file has no header line\nprint(marks.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Reading without header=None.",
+    "why": "pandas turns Ravi's line into the column names (Ravi, CSE, 78), so the table loses a student and has strange column names."
+   }
+  },
+  {
+   "id": "da-1-2-q3",
+   "display": "1.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Skip the title lines",
+   "prompt": "A teacher typed two title lines at the top of results.csv before the real header: the college name and the exam name. After them come the header name,marks and one line per student.\nRead the file skipping the first 2 lines with skiprows=2. Print Students: and the number of rows, then Average: and the mean of marks rounded with round(x, 1).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "Kaveri College\nMid-term 2026\nname,marks\nRavi,78\nSita,91\nAnil,65\nLata,52\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Students: 4\nAverage: 71.5",
+     "files": {
+      "results.csv": "Kaveri College\nMid-term 2026\nname,marks\nRavi,78\nSita,91\nAnil,65\nLata,52\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 1\nAverage: 60.0",
+     "files": {
+      "results.csv": "Kaveri College\nUnit test 1\nname,marks\nAsha,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 6\nAverage: 73.8",
+     "files": {
+      "results.csv": "Godavari Junior College\nPre-final\nname,marks\nKiran,70\nTeja,81\nPriya,64\nVamsi,59\nDivya,92\nMeena,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\nAverage: 50.0",
+     "files": {
+      "results.csv": "Krishna Degree College\nSlip test\nname,marks\nSuresh,0\nKavya,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 3\nAverage: 45.3",
+     "files": {
+      "results.csv": "Kaveri College\nRevision test\nname,marks\nHarsha,45\nBhavya,45\nNaveen,46\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two title lines go, then the header name,marks. Four students: (78 + 91 + 65 + 52) / 4 = 71.5."
+    },
+    {
+     "test": 1,
+     "why": "One student: Students: 1 and Average: 60.0."
+    },
+    {
+     "test": 2,
+     "why": "Six students: 443 / 6 = 73.83, rounded to 73.8."
+    }
+   ],
+   "hints": {
+    "idea": "Lines above the header are not part of the table, so read_csv should not see them.",
+    "approach": "skiprows=2 skips the first two lines of the file; the third line becomes the header.",
+    "outline": "results = pd.read_csv(\"results.csv\", skiprows=2); print Students: len(results); print Average: round(mean, 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the lines above the header: 2.",
+     "Read with skiprows=2.",
+     "len(results) is the number of students.",
+     "results[\"marks\"].mean(), rounded, is the average."
+    ],
+    "why": "The skipped lines are read and thrown away; the rest is the usual O(n) read."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\", skiprows=2)\nprint(\"Students:\", len(results))\nprint(\"Average:\", round(results[\"marks\"].mean(), 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\", skiprows=1)\nprint(\"Students:\", len(results))\n# then the average of marks\n"
+   },
+   "mistake": {
+    "text": "Skipping only 1 line.",
+    "why": "Then the exam name becomes the header, there is no marks column, and name,marks turns into a data row. Count every line above the real header."
+   }
+  },
+  {
+   "id": "da-1-2-q4",
+   "display": "1.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read only the columns you need",
+   "prompt": "The admissions office of Kaveri College keeps a wide file, students.csv, with many columns: roll, name, branch, phone, city and marks (and sometimes more). For a notice board, only the names and marks are wanted.\nRead the file with usecols=[\"name\", \"marks\"] so only those two columns are loaded, and print the table without row labels: print(students.to_string(index=False)).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch,phone,city,marks\n101,Ravi,CSE,900011,Gunupeta,78\n102,Sita,ECE,900012,Neelapuram,91\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name  marks\nRavi     78\nSita     91",
+     "files": {
+      "students.csv": "roll,name,branch,phone,city,marks\n101,Ravi,CSE,900011,Gunupeta,78\n102,Sita,ECE,900012,Neelapuram,91\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name  marks\nAsha     60",
+     "files": {
+      "students.csv": "roll,name,branch,phone,city,marks\n201,Asha,IT,900021,Kusumapuri,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  marks\nKiran     72\n Teja     81\nPriya     64",
+     "files": {
+      "students.csv": "roll,name,branch,phone,city,marks,year\n301,Kiran,ECE,900031,Omkarapuram,72,2\n302,Teja,IT,900032,Kadambapuri,81,3\n303,Priya,CSE,900033,Gunupeta,64,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  marks\nDivya     92\nMeena     70\nVamsi     59\n Lata     88",
+     "files": {
+      "students.csv": "roll,name,branch,phone,city,marks\n401,Divya,CSE,900041,Tejapuram,92\n402,Meena,CIVIL,900042,Elampeta,70\n403,Vamsi,MECH,900043,Nandipeta,59\n404,Lata,ECE,900044,Tilakapuri,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name  marks\nSuresh     55\n Kavya     79",
+     "files": {
+      "students.csv": "roll,name,branch,phone,city,marks\n501,Suresh,MECH,900051,Kakulapeta,55\n502,Kavya,CSE,900052,Vishnupeta,79\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Six columns in the file, but only name and marks are loaded."
+    },
+    {
+     "test": 1,
+     "why": "One student: Asha 60."
+    },
+    {
+     "test": 2,
+     "why": "This file has an extra year column; usecols still loads only name and marks."
+    }
+   ],
+   "hints": {
+    "idea": "read_csv can load just some columns of a wide file.",
+    "approach": "usecols=[\"name\", \"marks\"] keeps those two columns and skips the rest while reading.",
+    "outline": "students = pd.read_csv(\"students.csv\", usecols=[\"name\", \"marks\"]); print(students.to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Pass usecols with the two column names.",
+     "The table has only name and marks, in file order.",
+     "Print it without row labels."
+    ],
+    "why": "Skipping columns while reading saves memory: O(n) memory for two columns instead of all of them. Big files are often read this way."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", usecols=[\"name\", \"marks\"])\nprint(students.to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\n# load only name and marks\nprint(students.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Expecting usecols=[\"marks\", \"name\"] to put marks first.",
+    "why": "usecols chooses which columns to load, not their order: they keep the order of the file. Here the order asked for is the file's order anyway."
+   }
+  },
+  {
+   "id": "da-1-2-q5",
+   "display": "1.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Read only the first rows of a big file",
+   "prompt": "The canteen's sales.csv grows every day, and on a phone it is slow to load. The manager only wants to check the first 5 bills of the file (columns student, item, amount).\nRead only the first 5 data rows with nrows=5. Print Rows read: and how many rows were loaded, then Total: and the sum of their amount. A file with fewer than 5 bills is read whole.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nRavi,Meals,45\nSita,Tea,10\nTeja,Juice,35\nPriya,Puff,18\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows read: 5\nTotal: 125",
+     "files": {
+      "sales.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nRavi,Meals,45\nSita,Tea,10\nTeja,Juice,35\nPriya,Puff,18\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows read: 1\nTotal: 12",
+     "files": {
+      "sales.csv": "student,item,amount\nLata,Tea,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows read: 5\nTotal: 150",
+     "files": {
+      "sales.csv": "student,item,amount\nVamsi,Meals,60\nDivya,Tea,10\nMeena,Idli,30\nAnil,Dosa,40\nSuresh,Tea,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows read: 3\nTotal: 165",
+     "files": {
+      "sales.csv": "student,item,amount\nKavya,Biryani,120\nHarsha,Tea,10\nBhavya,Juice,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows read: 5\nTotal: 50",
+     "files": {
+      "sales.csv": "student,item,amount\nNaveen,Tea,10\nSwathi,Tea,10\nRahul,Tea,10\nAsha,Tea,10\nRavi,Tea,10\nKiran,Meals,500\nSita,Meals,500\nTeja,Meals,500\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Seven bills in the file; only the first five are read: 10 + 40 + 20 + 45 + 10 = 125."
+    },
+    {
+     "test": 1,
+     "why": "One bill: nrows=5 just reads what is there, so Rows read: 1."
+    },
+    {
+     "test": 2,
+     "why": "Exactly five bills: all are read, total 150."
+    }
+   ],
+   "hints": {
+    "idea": "nrows tells read_csv to stop after that many data rows. The header line does not count.",
+    "approach": "pd.read_csv(\"sales.csv\", nrows=5), then len and sum as usual.",
+    "outline": "sales = pd.read_csv(\"sales.csv\", nrows=5); print Rows read: len(sales); print Total: sales[\"amount\"].sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with nrows=5.",
+     "len(sales) is how many rows were really loaded (5 or fewer).",
+     "Sum the amount column and print both lines."
+    ],
+    "why": "read_csv stops early, so only 5 rows are read and stored: O(1) time and memory for any size of file. This is the quick way to look at a huge file."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\", nrows=5)\nprint(\"Rows read:\", len(sales))\nprint(\"Total:\", sales[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nprint(\"Rows read:\", len(sales))\nprint(\"Total:\", sales[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Reading the whole file and then using head(5).",
+    "why": "The answer is the same, but the whole file is loaded first, which is slow for a big file. nrows=5 never reads the rest."
+   }
+  },
+  {
+   "id": "da-1-2-q6",
+   "display": "1.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A tab-separated attendance export",
+   "prompt": "The attendance machine of Kaveri College writes attendance.csv with a tab between values (not a comma), with the columns name, present and days.\nRead it with sep=\"\\t\" (a tab). Add a column percent = present / days x 100, rounded to 1 decimal place with .round(1). Print the table without row labels, then Lowest: and the smallest percent.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "attendance.csv": "name\tpresent\tdays\nRavi\t45\t50\nSita\t50\t50\nAnil\t31\t50\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name  present  days  percent\nRavi       45    50     90.0\nSita       50    50    100.0\nAnil       31    50     62.0\nLowest: 62.0",
+     "files": {
+      "attendance.csv": "name\tpresent\tdays\nRavi\t45\t50\nSita\t50\t50\nAnil\t31\t50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name  present  days  percent\nAsha       20    24     83.3\nLowest: 83.3",
+     "files": {
+      "attendance.csv": "name\tpresent\tdays\nAsha\t20\t24\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  present  days  percent\nKiran       60    72     83.3\n Teja       70    72     97.2\nPriya       54    72     75.0\nVamsi       71    72     98.6\nLowest: 75.0",
+     "files": {
+      "attendance.csv": "name\tpresent\tdays\nKiran\t60\t72\nTeja\t70\t72\nPriya\t54\t72\nVamsi\t71\t72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  present  days  percent\nDivya        0    30      0.0\nMeena       29    30     96.7\nLowest: 0.0",
+     "files": {
+      "attendance.csv": "name\tpresent\tdays\nDivya\t0\t30\nMeena\t29\t30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name  present  days  percent\nSuresh       33    45     73.3\n Kavya       40    45     88.9\nHarsha       44    45     97.8\nBhavya       27    45     60.0\nNaveen       39    45     86.7\nLowest: 60.0",
+     "files": {
+      "attendance.csv": "name\tpresent\tdays\nSuresh\t33\t45\nKavya\t40\t45\nHarsha\t44\t45\nBhavya\t27\t45\nNaveen\t39\t45\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi 45 / 50 = 90.0, Sita 100.0, Anil 62.0. The lowest is 62.0."
+    },
+    {
+     "test": 1,
+     "why": "One student: 20 / 24 x 100 = 83.33, shown as 83.3."
+    },
+    {
+     "test": 2,
+     "why": "Priya 54 / 72 = 75.0 is the lowest; Vamsi 71 / 72 = 98.6."
+    }
+   ],
+   "hints": {
+    "idea": "A tab is just another separator. In Python a tab is written \"\\t\".",
+    "approach": "pd.read_csv(\"attendance.csv\", sep=\"\\t\"), then the percent column from 1.1's column arithmetic.",
+    "outline": "att = read_csv with sep=\"\\t\"; att[\"percent\"] = (present / days * 100).round(1); print table; print Lowest: min."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with sep=\"\\t\".",
+     "Divide present by days and multiply by 100: row by row.",
+     "Round the new column with .round(1) and store it as att[\"percent\"].",
+     "Print the table without row labels, then the min of percent."
+    ],
+    "why": "One read and two column operations: O(n) time and O(n) memory for n students."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\natt = pd.read_csv(\"attendance.csv\", sep=\"\\t\")\natt[\"percent\"] = (att[\"present\"] / att[\"days\"] * 100).round(1)\nprint(att.to_string(index=False))\nprint(\"Lowest:\", att[\"percent\"].min())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\natt = pd.read_csv(\"attendance.csv\")\n# the values are separated by tabs; then add the percent column\nprint(att.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Typing sep=\"    \" (four spaces) or sep=\"tab\".",
+    "why": "A tab is one character, written \"\\t\" in Python. Spaces or the word tab do not match it, so every line stays one column."
+   }
+  },
+  {
+   "id": "da-1-2-q7",
+   "display": "1.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Roll numbers as row labels",
+   "prompt": "students.csv has the columns roll, name and marks, and every roll number is different. The office wants the roll numbers as the row labels instead of 0, 1, 2.\nRead the file with index_col=\"roll\". Print the table with print(students.to_string()) (keep the labels), then print Columns: and the number of columns from shape. The label column is not counted as a column.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,marks\n101,Ravi,78\n102,Sita,91\n105,Anil,65\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "      name  marks\nroll\n101   Ravi     78\n102   Sita     91\n105   Anil     65\nColumns: 2",
+     "files": {
+      "students.csv": "roll,name,marks\n101,Ravi,78\n102,Sita,91\n105,Anil,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "      name  marks\nroll\n7     Asha     60\nColumns: 2",
+     "files": {
+      "students.csv": "roll,name,marks\n7,Asha,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "       name branch  marks\nroll\n21    Kiran    ECE     72\n22     Teja     IT     81\n23    Priya    CSE     64\n30    Vamsi   MECH     59\nColumns: 3",
+     "files": {
+      "students.csv": "roll,name,branch,marks\n21,Kiran,ECE,72\n22,Teja,IT,81\n23,Priya,CSE,64\n30,Vamsi,MECH,59\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "       name  marks\nroll\n500   Divya     92\n401   Meena     70\nColumns: 2",
+     "files": {
+      "students.csv": "roll,name,marks\n500,Divya,92\n401,Meena,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        name branch        city  marks\nroll\n1     Suresh   MECH    Gunupeta     55\n2      Kavya    CSE  Vishnupeta     79\nColumns: 4",
+     "files": {
+      "students.csv": "roll,name,branch,city,marks\n1,Suresh,MECH,Gunupeta,55\n2,Kavya,CSE,Vishnupeta,79\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The labels are 101, 102 and 105. The line with roll on its own is the name of the labels. name and marks are the 2 columns."
+    },
+    {
+     "test": 1,
+     "why": "One student labelled 7; still 2 columns."
+    },
+    {
+     "test": 2,
+     "why": "Four columns in the file; roll becomes the labels, so 3 columns are left: name, branch, marks."
+    }
+   ],
+   "hints": {
+    "idea": "Any column can become the row labels; then it is no longer one of the columns.",
+    "approach": "index_col=\"roll\" makes the roll numbers the labels while reading.",
+    "outline": "students = pd.read_csv(\"students.csv\", index_col=\"roll\"); print(students.to_string()); print Columns: students.shape[1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with index_col=\"roll\".",
+     "Print with to_string() to see the roll numbers on the left.",
+     "shape[1] counts the columns, without the labels."
+    ],
+    "why": "The same O(n) read; the roll column is stored as labels instead of data. Labels like these are how the next lesson finds a row by its roll number."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\", index_col=\"roll\")\nprint(students.to_string())\nprint(\"Columns:\", students.shape[1])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nprint(students.to_string())\nprint(\"Columns:\", students.shape[1])\n"
+   },
+   "mistake": {
+    "text": "Printing with to_string(index=False) here.",
+    "why": "index=False hides the row labels, which are now the roll numbers, so the roll numbers disappear from the output."
+   }
+  },
+  {
+   "id": "da-1-2-q8",
+   "display": "1.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Turn a semicolon file into a comma file",
+   "prompt": "A shopkeeper's billing program writes stock.csv with semicolons (columns item, qty, price). The college spreadsheet wants a normal comma file.\nRead stock.csv with sep=\";\" and print the same table as comma-separated text, without the row labels: print(stock.to_csv(index=False), end=\"\"). (to_csv with no file name gives the text back instead of writing a file.)",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "stock.csv": "item;qty;price\nPen;40;10\nNotebook;25;45\nEraser;60;5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "item,qty,price\nPen,40,10\nNotebook,25,45\nEraser,60,5",
+     "files": {
+      "stock.csv": "item;qty;price\nPen;40;10\nNotebook;25;45\nEraser;60;5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item,qty,price\nGlue,3,25",
+     "files": {
+      "stock.csv": "item;qty;price\nGlue;3;25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item,qty,price\nRuler,12,15\nPencil,100,5\nInk,0,30\nChart paper,50,8",
+     "files": {
+      "stock.csv": "item;qty;price\nRuler;12;15\nPencil;100;5\nInk;0;30\nChart paper;50;8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item,qty\nStapler,4\nPins,30",
+     "files": {
+      "stock.csv": "item;qty\nStapler;4\nPins;30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item,qty,price,shelf\nMarker,18,35,B2\nGraph book,7,60,A1",
+     "files": {
+      "stock.csv": "item;qty;price;shelf\nMarker;18;35;B2\nGraph book;7;60;A1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same three rows, now with commas. index=False leaves out a first column of row labels."
+    },
+    {
+     "test": 1,
+     "why": "One item, still with its header line."
+    },
+    {
+     "test": 2,
+     "why": "Four items; the 0 in Ink's qty is kept as it is."
+    }
+   ],
+   "hints": {
+    "idea": "Reading and writing are a pair: read_csv brings a file in, to_csv sends a table out.",
+    "approach": "Read with sep=\";\"; to_csv(index=False) gives the table as comma text, header included, rows without labels.",
+    "outline": "stock = pd.read_csv(\"stock.csv\", sep=\";\"); print(stock.to_csv(index=False), end=\"\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with sep=\";\" so the table has real columns.",
+     "stock.to_csv(index=False) builds the comma text; by default it uses commas.",
+     "Print it with end=\"\": the text already ends with a newline."
+    ],
+    "why": "One pass to read and one to write: O(n) time and O(n) memory. In a notebook you would write to_csv(\"stock_clean.csv\", index=False) to save a file."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\", sep=\";\")\nprint(stock.to_csv(index=False), end=\"\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\", sep=\";\")\nprint(stock.to_csv(), end=\"\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out index=False.",
+    "why": "Then to_csv writes the row labels 0, 1, 2 as an extra first column with an empty header, which the spreadsheet would read as data."
+   }
+  },
+  {
+   "id": "da-1-2-q9",
+   "display": "1.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A messy export: title, semicolons and no header",
+   "prompt": "The library of Kaveri College exports loans.csv from a very old program. The first line is a title, the values are separated by semicolons, and there is no header line. Every other line is student;book;days (days the book has been out).\nRead it into a table with the columns student, book and days. Print the table without row labels, then Loans: and the number of rows, then Average days: and the mean of days rounded with round(x, 1).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "loans.csv": "Library loans - Kaveri College\nRavi;Algebra;4\nSita;Optics;12\nAnil;Poems;2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "student    book  days\n   Ravi Algebra     4\n   Sita  Optics    12\n   Anil   Poems     2\nLoans: 3\nAverage days: 6.0",
+     "files": {
+      "loans.csv": "Library loans - Kaveri College\nRavi;Algebra;4\nSita;Optics;12\nAnil;Poems;2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "student   book  days\n   Asha Botany     7\nLoans: 1\nAverage days: 7.0",
+     "files": {
+      "loans.csv": "Library loans - Kaveri College\nAsha;Botany;7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "student    book  days\n  Kiran  Graphs     1\n   Teja Ballads    30\n  Priya   Rocks     9\n  Vamsi   Atlas    15\nLoans: 4\nAverage days: 13.8",
+     "files": {
+      "loans.csv": "Library loans - Krishna Degree College\nKiran;Graphs;1\nTeja;Ballads;30\nPriya;Rocks;9\nVamsi;Atlas;15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "student  book  days\n  Divya Stars     0\n  Meena  Maps     5\nLoans: 2\nAverage days: 2.5",
+     "files": {
+      "loans.csv": "Library loans\nDivya;Stars;0\nMeena;Maps;5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "student   book  days\n Suresh  Coins     3\n  Kavya  Birds     3\n Harsha Rivers     4\n Bhavya  Forts     8\n Naveen  Chess    21\nLoans: 5\nAverage days: 7.8",
+     "files": {
+      "loans.csv": "Library loans - Godavari Junior College\nSuresh;Coins;3\nKavya;Birds;3\nHarsha;Rivers;4\nBhavya;Forts;8\nNaveen;Chess;21\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The title line is skipped, Ravi's line is data, and the columns get their names: 3 loans, (4 + 12 + 2) / 3 = 6.0."
+    },
+    {
+     "test": 1,
+     "why": "One loan: Average days: 7.0."
+    },
+    {
+     "test": 2,
+     "why": "Four loans: (1 + 30 + 9 + 15) / 4 = 13.75, which round(x, 1) prints as 13.8."
+    }
+   ],
+   "hints": {
+    "idea": "Each problem of the file has its own option, and they all go in one read_csv call.",
+    "approach": "sep=\";\" for the separator, skiprows=1 for the title, header=None and names=[...] because there is no header.",
+    "outline": "loans = pd.read_csv(\"loans.csv\", sep=\";\", skiprows=1, header=None, names=[\"student\", \"book\", \"days\"]); print table, Loans, Average days."
+   },
+   "tutorial": {
+    "steps": [
+     "Open the file in your head line by line: title, then data with ; and no header.",
+     "skiprows=1 drops the title line.",
+     "header=None keeps the first student as data; names= gives the three column names.",
+     "sep=\";\" cuts each line at the semicolons.",
+     "Print the table, the row count and the rounded mean."
+    ],
+    "why": "Options do not cost extra: it is still one O(n) read. Reading the file correctly first saves fixing it later."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\", sep=\";\", skiprows=1, header=None, names=[\"student\", \"book\", \"days\"])\nprint(loans.to_string(index=False))\nprint(\"Loans:\", len(loans))\nprint(\"Average days:\", round(loans[\"days\"].mean(), 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\", sep=\";\")\n# skip the title line; there is no header, so name the columns\nprint(loans.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Using skiprows=1 but forgetting header=None.",
+    "why": "Then Ravi's line becomes the header, one loan is lost and the columns are called Ravi, Algebra and 4, so loans[\"days\"] fails."
+   }
+  },
+  {
+   "id": "da-1-2-q10",
+   "display": "1.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two files, one table",
+   "prompt": "The class teacher has two files from two terms: term1.csv and term2.csv. Each has the columns name and marks, with the same students in the same order.\nRead both files. Make one table with the columns name, t1 (term 1 marks), t2 (term 2 marks) and total (t1 + t2): start from term 1, rename nothing, just add new columns. Print it without row labels, then Best total: and the biggest total.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "term1.csv": "name,marks\nRavi,78\nSita,91\nAnil,65\n",
+    "term2.csv": "name,marks\nRavi,80\nSita,85\nAnil,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name  t1  t2  total\nRavi  78  80    158\nSita  91  85    176\nAnil  65  70    135\nBest total: 176",
+     "files": {
+      "term1.csv": "name,marks\nRavi,78\nSita,91\nAnil,65\n",
+      "term2.csv": "name,marks\nRavi,80\nSita,85\nAnil,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name  t1  t2  total\nAsha  60  75    135\nBest total: 135",
+     "files": {
+      "term1.csv": "name,marks\nAsha,60\n",
+      "term2.csv": "name,marks\nAsha,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  t1  t2  total\nKiran  72  68    140\n Teja  81  90    171\nPriya  64  99    163\nVamsi  59  61    120\nBest total: 171",
+     "files": {
+      "term1.csv": "name,marks\nKiran,72\nTeja,81\nPriya,64\nVamsi,59\n",
+      "term2.csv": "name,marks\nKiran,68\nTeja,90\nPriya,99\nVamsi,61\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  t1  t2  total\nDivya   0 100    100\nMeena 100   0    100\nBest total: 100",
+     "files": {
+      "term1.csv": "name,marks\nDivya,0\nMeena,100\n",
+      "term2.csv": "name,marks\nDivya,100\nMeena,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name  t1  t2  total\nSuresh  55  57    112\n Kavya  79  81    160\nHarsha  88  70    158\nBest total: 160",
+     "files": {
+      "term1.csv": "name,marks\nSuresh,55\nKavya,79\nHarsha,88\n",
+      "term2.csv": "name,marks\nSuresh,57\nKavya,81\nHarsha,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi 78 + 80 = 158, Sita 91 + 85 = 176, Anil 65 + 70 = 135. Best total 176."
+    },
+    {
+     "test": 1,
+     "why": "One student: 60 + 75 = 135."
+    },
+    {
+     "test": 2,
+     "why": "Priya jumps from 64 to 99 (total 163), but Teja's 81 + 90 = 171 is the best total."
+    }
+   ],
+   "hints": {
+    "idea": "Each file is its own DataFrame. A new DataFrame can be built from columns of both, row by row.",
+    "approach": "Read both, then pd.DataFrame({\"name\": t1[\"name\"], \"t1\": t1[\"marks\"], \"t2\": t2[\"marks\"]}), then the total column.",
+    "outline": "t1, t2 = read both; report = DataFrame from the three columns; report[\"total\"] = t1 + t2 columns; print; Best total: max."
+   },
+   "tutorial": {
+    "steps": [
+     "Read term1.csv and term2.csv into two tables.",
+     "Build a new DataFrame from a dict: name and marks from term 1, marks from term 2.",
+     "The rows line up by their labels 0, 1, 2, which works because both files list the students in the same order.",
+     "Add total, print the table and the biggest total."
+    ],
+    "why": "Two O(n) reads and a few column operations: O(n) time and memory. When the order of the two files is not the same, you need merging (3.3)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nt1 = pd.read_csv(\"term1.csv\")\nt2 = pd.read_csv(\"term2.csv\")\nreport = pd.DataFrame({\"name\": t1[\"name\"], \"t1\": t1[\"marks\"], \"t2\": t2[\"marks\"]})\nreport[\"total\"] = report[\"t1\"] + report[\"t2\"]\nprint(report.to_string(index=False))\nprint(\"Best total:\", report[\"total\"].max())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nt1 = pd.read_csv(\"term1.csv\")\n# read term2.csv too, then build name, t1, t2, total\nprint(t1.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Writing t1[\"t2\"] = t2 to add the second file.",
+    "why": "A whole table cannot be stored in one column. Take the one column you need: t2[\"marks\"]."
+   }
+  },
+  {
+   "id": "da-1-2-q11",
+   "display": "Assignment 1.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel dues from an old export",
+   "prompt": "The hostel office exports dues.csv: two title lines, then a header line name;block;fee;paid, then one line per student, all separated by semicolons. Make the warden's dues sheet.\n1. Read it correctly and print Students: and the number of rows.\n2. Add a column due = fee - paid and print the table without row labels.\n3. Print Total due: and the sum of due.\n4. Print Most due: and the name and due of the student who owes the most, like Most due: Kiran 15000 (the first in the file on a tie), with a for loop over zip of two columns.\n5. Print the dues as comma text with only the columns name and due: build a two-column table and print its to_csv(index=False) with end=\"\".",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "dues.csv": "Tungabhadra Degree College\nHostel dues, January\nname;block;fee;paid\nRavi;A;18000;18000\nKiran;B;20000;5000\nAnil;A;18000;9000\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Students: 3\n name block   fee  paid   due\n Ravi     A 18000 18000     0\nKiran     B 20000  5000 15000\n Anil     A 18000  9000  9000\nTotal due: 24000\nMost due: Kiran 15000\nname,due\nRavi,0\nKiran,15000\nAnil,9000",
+     "files": {
+      "dues.csv": "Tungabhadra Degree College\nHostel dues, January\nname;block;fee;paid\nRavi;A;18000;18000\nKiran;B;20000;5000\nAnil;A;18000;9000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 1\nname block   fee  paid   due\nAsha     D 12000  2000 10000\nTotal due: 10000\nMost due: Asha 10000\nname,due\nAsha,10000",
+     "files": {
+      "dues.csv": "Tungabhadra Degree College\nHostel dues, February\nname;block;fee;paid\nAsha;D;12000;2000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 4\n name block   fee  paid   due\n Sita     B 18500     0 18500\n Lata     A 18500 18500     0\nPriya     B 21000  2500 18500\nMeena     C 15000 15000     0\nTotal due: 37000\nMost due: Sita 18500\nname,due\nSita,18500\nLata,0\nPriya,18500\nMeena,0",
+     "files": {
+      "dues.csv": "Krishna Degree College\nHostel dues\nname;block;fee;paid\nSita;B;18500;0\nLata;A;18500;18500\nPriya;B;21000;2500\nMeena;C;15000;15000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\n  name block   fee  paid  due\nHarsha     C 15000 15000    0\nSuresh     C 15000 15000    0\nTotal due: 0\nMost due: Harsha 0\nname,due\nHarsha,0\nSuresh,0",
+     "files": {
+      "dues.csv": "Kaveri College\nHostel dues, March\nname;block;fee;paid\nHarsha;C;15000;15000\nSuresh;C;15000;15000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 5\n  name block   fee  paid   due\n Divya     E 22000 10000 12000\n Kavya     A 17500  5500 12000\nBhavya     D 19000 19000     0\nSwathi     E 22000     0 22000\n  Teja     B 20500  8500 12000\nTotal due: 58000\nMost due: Swathi 22000\nname,due\nDivya,12000\nKavya,12000\nBhavya,0\nSwathi,22000\nTeja,12000",
+     "files": {
+      "dues.csv": "Kaveri College\nHostel dues, April\nname;block;fee;paid\nDivya;E;22000;10000\nKavya;A;17500;5500\nBhavya;D;19000;19000\nSwathi;E;22000;0\nTeja;B;20500;8500\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two title lines and semicolons. Kiran owes 15000, Anil 9000 and Ravi 0: total 24000."
+    },
+    {
+     "test": 1,
+     "why": "One student: Asha owes 10000, which is the total and the most."
+    },
+    {
+     "test": 2,
+     "why": "Sita owes 18500 and Priya 18500: a tie, and Sita is first in the file."
+    }
+   ],
+   "hints": {
+    "idea": "Read the file right first (1.2), then it is all 1.1: a new column, a sum, a loop over two columns, and to_csv to send it out.",
+    "approach": "sep=\";\" and skiprows=2; due = fee - paid; zip(dues[\"name\"], dues[\"due\"]) with > for the first of a tie; pd.DataFrame from two columns for the short table.",
+    "outline": "read; Students; due column; print table; Total due; loop for Most due; short table; print to_csv(index=False)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with sep=\";\" and skiprows=2; print Students: len(dues).",
+     "Add due = fee - paid and print the table without row labels.",
+     "Print Total due: with the sum of due.",
+     "Loop over zip of name and due, keep the biggest with >, and print Most due:.",
+     "Build pd.DataFrame({\"name\": ..., \"due\": ...}) and print its to_csv(index=False) with end=\"\"."
+    ],
+    "why": "One read and a few passes over the rows: O(n) time and O(n) memory for n students."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndues = pd.read_csv(\"dues.csv\", sep=\";\", skiprows=2)\nprint(\"Students:\", len(dues))\ndues[\"due\"] = dues[\"fee\"] - dues[\"paid\"]\nprint(dues.to_string(index=False))\nprint(\"Total due:\", dues[\"due\"].sum())\nwho, most = None, -1\nfor name, due in zip(dues[\"name\"], dues[\"due\"]):\n    if due > most:\n        who, most = name, due\nprint(\"Most due:\", who, most)\nshort = pd.DataFrame({\"name\": dues[\"name\"], \"due\": dues[\"due\"]})\nprint(short.to_csv(index=False), end=\"\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndues = pd.read_csv(\"dues.csv\")\n# 1. read it correctly  2. due column  3. total  4. most due  5. comma text\nprint(\"Students:\", len(dues))\n"
+   },
+   "mistake": {
+    "text": "Using >= when looking for the student who owes the most.",
+    "why": "On a tie the later student replaces the earlier one, but the task wants the first in the file. Use > so the first stays."
+   }
+  }
+ ]
+}

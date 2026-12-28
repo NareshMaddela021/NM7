@@ -1,0 +1,1084 @@
+{
+ "lesson": "da-2-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A class register with some boxes left empty. pandas marks every empty box NaN, and you choose: count them, drop those rows, or fill them in."
+  },
+  "example": "Priya collects the lab marks of her class. Three students were absent, so their boxes are empty. Before she works out the class average, she has to decide what an empty box means: leave it out, or put a 0 or the average in it.",
+  "name": "Missing values",
+  "definition": "Cells with no value. pandas shows them as NaN. You find them with isna(), remove their rows with dropna() or put a value in them with fillna().",
+  "usedIn": "Every real file: blank survey answers, absent students, unpaid fees, sensor gaps. Cleaning missing values is the first job before any average or total."
+ },
+ "questions": [
+  {
+   "id": "da-2-1-q1",
+   "display": "2.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the blanks in each column",
+   "prompt": "Kaveri College (made up) asked students to fill a form, saved as students.csv with the columns name, phone, email and marks. Some students left boxes empty.\nRead students.csv and print one line per column, in the file's order: the column name, a colon and how many blanks it has, like phone: 2. Then print Total blanks: and the total over all columns.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "name,phone,email,marks\nAsha,9000011111,,78\nRavi,,ravi@kc.in,\nPriya,9000022222,priya@kc.in,91\nKiran,,,66\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name: 0\nphone: 2\nemail: 2\nmarks: 1\nTotal blanks: 5",
+     "files": {
+      "students.csv": "name,phone,email,marks\nAsha,9000011111,,78\nRavi,,ravi@kc.in,\nPriya,9000022222,priya@kc.in,91\nKiran,,,66\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: 0\nphone: 0\nemail: 0\nmarks: 0\nTotal blanks: 0",
+     "files": {
+      "students.csv": "name,phone,email,marks\nSita,9000033333,sita@kc.in,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: 0\nphone: 3\nemail: 2\nmarks: 1\nTotal blanks: 6",
+     "files": {
+      "students.csv": "name,phone,email,marks\nAnil,,,\nLata,,lata@kc.in,58\nTeja,,,81\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: 0\nphone: 0\nemail: 0\nmarks: 2\nTotal blanks: 2",
+     "files": {
+      "students.csv": "name,phone,email,marks\nVamsi,9000055555,vamsi@kc.in,\nDivya,9000066666,divya@kc.in,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: 0\nphone: 1\nemail: 4\nmarks: 0\nTotal blanks: 5",
+     "files": {
+      "students.csv": "name,phone,email,marks\nMeena,9000077777,,64\nSuresh,9000088888,,59\nKavya,,,90\nHarsha,9000099999,harsha@kc.in,73\nBhavya,9000010101,,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: 0\nphone: 2\nemail: 1\nmarks: 1\nTotal blanks: 4",
+     "files": {
+      "students.csv": "name,phone,email,marks\nNaveen,,naveen@kc.in,45\nSwathi,9000012121,swathi@kc.in,67\nRahul,,,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi and Kiran have no phone (2); Asha and Kiran have no email (2); Ravi has no mark (1). 2 + 2 + 1 = 5."
+    },
+    {
+     "test": 1,
+     "why": "One student who filled every box: every column has 0 blanks."
+    },
+    {
+     "test": 2,
+     "why": "Anil left three boxes empty, Lata one and Teja two: phone 3, email 2, marks 1, total 6."
+    }
+   ],
+   "hints": {
+    "idea": "isna() gives True for every blank cell, and adding Trues counts them.",
+    "approach": "Loop over students.columns; for each one, students[col].isna().sum() is its number of blanks. Keep a running total.",
+    "outline": "total = 0; for col in students.columns: n = students[col].isna().sum(); print(f\"{col}: {n}\"); total += n; then print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file with pd.read_csv(\"students.csv\").",
+     "Loop over students.columns: it gives the column names in the file's order.",
+     "For each column, students[col].isna().sum() counts its blanks. Print it with the name.",
+     "Add each count to a total and print Total blanks: after the loop."
+    ],
+    "why": "isna() turns every cell into True (blank) or False, and sum() counts the Trues because True is 1. This is the first check on any new file. It looks at every cell once: O(rows x columns) time and the same extra memory for the True/False table of one column at a time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\ntotal = 0\nfor col in students.columns:\n    n = students[col].isna().sum()\n    print(f\"{col}: {n}\")\n    total += n\nprint(\"Total blanks:\", total)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nfor col in students.columns:\n    # count the blanks of this column\n    print(f\"{col}: 0\")\n"
+   },
+   "mistake": {
+    "text": "Using students.count() and printing it as the number of blanks.",
+    "why": "count() gives the number of filled cells, the opposite. Blanks are len(students) minus count, or simply isna().sum()."
+   }
+  },
+  {
+   "id": "da-2-1-q2",
+   "display": "2.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Drop the students with no mark",
+   "prompt": "lab.csv has the columns name and marks. Students who were absent have an empty marks cell.\nRead lab.csv, drop the rows whose mark is blank with dropna, and print one line per student left, in the file's order: the name and the mark as a whole number with int(), like Asha 72. Last, print Absent: and how many rows were dropped.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "lab.csv": "name,marks\nAsha,72\nRavi,\nPriya,85\nKiran,\nSita,64\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha 72\nPriya 85\nSita 64\nAbsent: 2",
+     "files": {
+      "lab.csv": "name,marks\nAsha,72\nRavi,\nPriya,85\nKiran,\nSita,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil 55\nLata 60\nAbsent: 0",
+     "files": {
+      "lab.csv": "name,marks\nAnil,55\nLata,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi 91\nAbsent: 3",
+     "files": {
+      "lab.csv": "name,marks\nTeja,\nVamsi,91\nDivya,\nMeena,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Suresh 0\nHarsha 100\nAbsent: 1",
+     "files": {
+      "lab.csv": "name,marks\nSuresh,0\nKavya,\nHarsha,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bhavya 47\nNaveen 52\nRahul 68\nAsha 39\nRavi 74\nAbsent: 1",
+     "files": {
+      "lab.csv": "name,marks\nBhavya,47\nNaveen,52\nSwathi,\nRahul,68\nAsha,39\nRavi,74\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kiran 80\nAbsent: 1",
+     "files": {
+      "lab.csv": "name,marks\nPriya,\nKiran,80\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi and Kiran have no mark, so 3 students are left and 2 are absent. The marks are read as 72.0, so int() prints 72."
+    },
+    {
+     "test": 1,
+     "why": "Nobody was absent: both students print and Absent: 0."
+    },
+    {
+     "test": 2,
+     "why": "Only Vamsi has a mark. Three rows were dropped."
+    }
+   ],
+   "hints": {
+    "idea": "dropna removes rows with a blank; subset says which column to look at.",
+    "approach": "present = lab.dropna(subset=[\"marks\"]). The number dropped is len(lab) - len(present).",
+    "outline": "present = dropna on marks; loop over zip(present[\"name\"], present[\"marks\"]) and print name, int(mark); print Absent: len(lab) - len(present)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lab.csv.",
+     "present = lab.dropna(subset=[\"marks\"]) keeps only the rows with a mark.",
+     "Loop over zip(present[\"name\"], present[\"marks\"]) and print the name with int(mark): the column has decimals because it had blanks.",
+     "Absent is the difference of the two lengths: len(lab) - len(present)."
+    ],
+    "why": "dropna gives a new, smaller table and leaves lab as it was, so both lengths are there to compare. O(n) time and O(n) extra memory for the copy."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nlab = pd.read_csv(\"lab.csv\")\npresent = lab.dropna(subset=[\"marks\"])\nfor name, mark in zip(present[\"name\"], present[\"marks\"]):\n    print(name, int(mark))\nprint(\"Absent:\", len(lab) - len(present))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nlab = pd.read_csv(\"lab.csv\")\n# drop the rows with a blank mark, then print each student left\nprint(\"Absent:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Printing the mark as it is, like Asha 72.0.",
+    "why": "A column that had a blank is a decimal column, so its values are 72.0. The task asks for whole numbers: wrap them in int()."
+   }
+  },
+  {
+   "id": "da-2-1-q3",
+   "display": "2.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who has not paid the hostel fee?",
+   "prompt": "The warden of Tungabhadra Hostel (made up) keeps fees.csv with the columns name, room and fee. An empty fee cell means the student has not paid yet.\nRead fees.csv and print Not paid:, then the names of the students with a blank fee, one per line, in the file's order. If everybody has paid, print Everyone has paid in place of the names. Last, print Collected: Rs and the total of the fees that were paid, as a whole number, like Collected: Rs 9000.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "fees.csv": "name,room,fee\nAsha,101,4500\nRavi,102,\nPriya,103,4500\nKiran,104,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Not paid:\nRavi\nKiran\nCollected: Rs 9000",
+     "files": {
+      "fees.csv": "name,room,fee\nAsha,101,4500\nRavi,102,\nPriya,103,4500\nKiran,104,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not paid:\nEveryone has paid\nCollected: Rs 10000",
+     "files": {
+      "fees.csv": "name,room,fee\nSita,201,5000\nAnil,202,5000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not paid:\nLata\nVamsi\nCollected: Rs 12000",
+     "files": {
+      "fees.csv": "name,room,fee\nLata,301,\nTeja,302,4800\nVamsi,303,\nDivya,304,4800\nMeena,305,2400\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not paid:\nEveryone has paid\nCollected: Rs 3000",
+     "files": {
+      "fees.csv": "name,room,fee\nSuresh,1,3000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not paid:\nKavya\nCollected: Rs 6000",
+     "files": {
+      "fees.csv": "name,room,fee\nKavya,11,\nHarsha,12,6000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not paid:\nSwathi\nCollected: Rs 14000",
+     "files": {
+      "fees.csv": "name,room,fee\nBhavya,21,4000\nNaveen,22,4000\nSwathi,23,\nRahul,24,2000\nAsha,25,4000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi and Kiran have a blank fee. sum() skips the blanks: 4500 + 4500 = 9000."
+    },
+    {
+     "test": 1,
+     "why": "Both students paid, so the message prints, and 5000 + 5000 = 10000."
+    },
+    {
+     "test": 2,
+     "why": "Lata and Vamsi have not paid. Collected: 4800 + 4800 + 2400 = 12000."
+    }
+   ],
+   "hints": {
+    "idea": "A blank fee is a missing value, so isna() finds the students who have not paid.",
+    "approach": "fees[fees[\"fee\"].isna()] keeps those rows. fees[\"fee\"].sum() adds up the paid fees and skips the blanks.",
+    "outline": "unpaid = filter with isna(); print Not paid:; message if len(unpaid) == 0; loop over unpaid[\"name\"]; print the int of the sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Read fees.csv.",
+     "unpaid = fees[fees[\"fee\"].isna()]: isna() works as a filter, like any True/False column from Chapter 1.",
+     "Print Not paid:, then the message if unpaid is empty, else each name.",
+     "fees[\"fee\"].sum() leaves the blanks out, so it is the money collected. int() drops the .0."
+    ],
+    "why": "A filter with isna() is the way to list the rows that need attention. O(n) time; the filter makes one copy of the unpaid rows, O(n) extra memory at most."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nunpaid = fees[fees[\"fee\"].isna()]\nprint(\"Not paid:\")\nif len(unpaid) == 0:\n    print(\"Everyone has paid\")\nfor name in unpaid[\"name\"]:\n    print(name)\nprint(\"Collected: Rs\", int(fees[\"fee\"].sum()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nprint(\"Not paid:\")\n# the names with a blank fee, or Everyone has paid\nprint(\"Collected: Rs\", 0)\n"
+   },
+   "mistake": {
+    "text": "Writing fees[fees[\"fee\"] == None] to find the unpaid students.",
+    "why": "A NaN is not equal to anything, so == None is False on every row and the list comes out empty. Use isna()."
+   }
+  },
+  {
+   "id": "da-2-1-q4",
+   "display": "2.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Students with no section",
+   "prompt": "sections.csv has the columns name and section. Some new students have not been given a section yet, so their section cell is empty.\nRead sections.csv, fill the blank sections with the text Not assigned using fillna, and print one line per student in the file's order, like Ravi: Not assigned or Asha: B. Last, print Waiting: and how many students had no section.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sections.csv": "name,section\nAsha,B\nRavi,\nPriya,A\nKiran,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha: B\nRavi: Not assigned\nPriya: A\nKiran: Not assigned\nWaiting: 2",
+     "files": {
+      "sections.csv": "name,section\nAsha,B\nRavi,\nPriya,A\nKiran,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sita: C\nWaiting: 0",
+     "files": {
+      "sections.csv": "name,section\nSita,C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil: Not assigned\nLata: Not assigned\nTeja: Not assigned\nWaiting: 3",
+     "files": {
+      "sections.csv": "name,section\nAnil,\nLata,\nTeja,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi: A\nDivya: A\nMeena: Not assigned\nSuresh: B\nKavya: C\nWaiting: 1",
+     "files": {
+      "sections.csv": "name,section\nVamsi,A\nDivya,A\nMeena,\nSuresh,B\nKavya,C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Harsha: Not assigned\nBhavya: D\nWaiting: 1",
+     "files": {
+      "sections.csv": "name,section\nHarsha,\nBhavya,D\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Naveen: B\nSwathi: B\nRahul: A\nWaiting: 0",
+     "files": {
+      "sections.csv": "name,section\nNaveen,B\nSwathi,B\nRahul,A\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi and Kiran have no section, so they print Not assigned. Waiting: 2."
+    },
+    {
+     "test": 1,
+     "why": "One student with a section: Sita: C and Waiting: 0."
+    },
+    {
+     "test": 2,
+     "why": "Nobody has a section yet. Count the blanks before filling them: after fillna there are none left."
+    }
+   ],
+   "hints": {
+    "idea": "fillna puts the same text in every blank cell of a column.",
+    "approach": "Count the blanks first with isna().sum(), then sections[\"section\"] = sections[\"section\"].fillna(\"Not assigned\").",
+    "outline": "waiting = count blanks; fill; loop over zip(name, section) and print; print Waiting:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sections.csv.",
+     "waiting = sections[\"section\"].isna().sum(): count before you fill.",
+     "sections[\"section\"] = sections[\"section\"].fillna(\"Not assigned\") and save it back into the column.",
+     "Loop over the names and sections and print each line, then Waiting:."
+    ],
+    "why": "Filling keeps every row and writes a clear word where the blank was, which reads better in a report than nan. O(n) time and O(n) extra memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsections = pd.read_csv(\"sections.csv\")\nwaiting = sections[\"section\"].isna().sum()\nsections[\"section\"] = sections[\"section\"].fillna(\"Not assigned\")\nfor name, sec in zip(sections[\"name\"], sections[\"section\"]):\n    print(f\"{name}: {sec}\")\nprint(\"Waiting:\", waiting)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsections = pd.read_csv(\"sections.csv\")\nfor name, sec in zip(sections[\"name\"], sections[\"section\"]):\n    print(f\"{name}: {sec}\")\n"
+   },
+   "mistake": {
+    "text": "Counting the blanks after fillna.",
+    "why": "Once the blanks are filled there are none, so the count is always 0. Count first, then fill."
+   }
+  },
+  {
+   "id": "da-2-1-q5",
+   "display": "2.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fill missing marks with the class average",
+   "prompt": "quiz.csv has the columns name and marks. The teacher decides that an absent student gets the class average of the students who wrote the quiz.\nRead quiz.csv. Print Class average: and the mean of the marks that are there, with 1 decimal (f\"{x:.1f}\"). Fill every blank mark with that mean (not rounded), then print every student in the file's order with the mark with 1 decimal, like Ravi 73.7. Put a star after the name of a student whose mark was filled in, like Ravi* 73.7.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "quiz.csv": "name,marks\nAsha,72\nRavi,\nPriya,85\nKiran,\nSita,64\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Class average: 73.7\nAsha 72.0\nRavi* 73.7\nPriya 85.0\nKiran* 73.7\nSita 64.0",
+     "files": {
+      "quiz.csv": "name,marks\nAsha,72\nRavi,\nPriya,85\nKiran,\nSita,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 50.0\nAnil 50.0\nLata* 50.0",
+     "files": {
+      "quiz.csv": "name,marks\nAnil,50\nLata,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 80.0\nTeja 90.0\nVamsi 80.0\nDivya 70.0",
+     "files": {
+      "quiz.csv": "name,marks\nTeja,90\nVamsi,80\nDivya,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 34.5\nMeena* 34.5\nSuresh 33.0\nKavya 34.0\nHarsha* 34.5\nBhavya 35.0\nNaveen 36.0",
+     "files": {
+      "quiz.csv": "name,marks\nMeena,\nSuresh,33\nKavya,34\nHarsha,\nBhavya,35\nNaveen,36\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 100.0\nSwathi 100.0\nRahul* 100.0\nAsha* 100.0",
+     "files": {
+      "quiz.csv": "name,marks\nSwathi,100\nRahul,\nAsha,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 47.5\nRavi 47.0\nPriya 48.0\nKiran* 47.5",
+     "files": {
+      "quiz.csv": "name,marks\nRavi,47\nPriya,48\nKiran,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mean skips the blanks: (72 + 85 + 64) / 3 = 73.67, printed 73.7. Ravi and Kiran get it and a star."
+    },
+    {
+     "test": 1,
+     "why": "Only Anil wrote the quiz, so the average is 50.0 and Lata gets 50.0*."
+    },
+    {
+     "test": 2,
+     "why": "Nobody was absent: no stars, and the average is 80.0."
+    }
+   ],
+   "hints": {
+    "idea": "mean() leaves blanks out, so it is the average of the students who wrote the quiz.",
+    "approach": "Keep a True/False column of the blanks (quiz[\"marks\"].isna()) before you fill, so you know whom to star. Then fillna(avg).",
+    "outline": "avg = mean; print it; was = isna(); fillna(avg); loop over zip(name, marks, was) and print with a star when was is True."
+   },
+   "tutorial": {
+    "steps": [
+     "Read quiz.csv and work out avg = quiz[\"marks\"].mean(); print it with :.1f.",
+     "Remember the blanks before filling: filled = quiz[\"marks\"].isna().",
+     "quiz[\"marks\"] = quiz[\"marks\"].fillna(avg).",
+     "Loop over zip(quiz[\"name\"], quiz[\"marks\"], filled) and add a star when the mark was blank."
+    ],
+    "why": "Filling with the mean keeps the class average the same, which is why teachers and analysts use it. The star keeps the report honest about which numbers were made up. O(n) time and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nquiz = pd.read_csv(\"quiz.csv\")\navg = quiz[\"marks\"].mean()\nprint(f\"Class average: {avg:.1f}\")\nfilled = quiz[\"marks\"].isna()\nquiz[\"marks\"] = quiz[\"marks\"].fillna(avg)\nfor name, mark, was_blank in zip(quiz[\"name\"], quiz[\"marks\"], filled):\n    star = \"*\" if was_blank else \"\"\n    print(f\"{name}{star} {mark:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nquiz = pd.read_csv(\"quiz.csv\")\nquiz[\"marks\"] = quiz[\"marks\"].fillna(0)\nfor name, mark in zip(quiz[\"name\"], quiz[\"marks\"]):\n    print(f\"{name} {mark:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Filling the blanks with 0 and then taking the average.",
+    "why": "Then the zeros count as real marks and the average drops (for the first file to 44.2). Work out the mean first; mean() already skips blanks."
+   }
+  },
+  {
+   "id": "da-2-1-q6",
+   "display": "2.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Blanks typed as a dash",
+   "prompt": "The accounts office typed canteen_dues.csv by hand with the columns name and fee. Where a student owes nothing known yet, the clerk typed a dash (-) or the word absent instead of leaving the cell empty, and some cells are really empty.\nRead the file so that -, absent and empty cells all become NaN (read_csv with na_values). Print Unknown: and how many fees are missing, then Average fee: and the mean of the known fees with 2 decimals (f\"{x:.2f}\"). If no fee is known, print Average fee: none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "canteen_dues.csv": "name,fee\nAsha,120\nRavi,-\nPriya,80\nKiran,absent\nSita,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Unknown: 3\nAverage fee: 100.00",
+     "files": {
+      "canteen_dues.csv": "name,fee\nAsha,120\nRavi,-\nPriya,80\nKiran,absent\nSita,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown: 0\nAverage fee: 50.00",
+     "files": {
+      "canteen_dues.csv": "name,fee\nAnil,55\nLata,45\nTeja,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown: 2\nAverage fee: none",
+     "files": {
+      "canteen_dues.csv": "name,fee\nVamsi,-\nDivya,absent\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown: 2\nAverage fee: 17.50",
+     "files": {
+      "canteen_dues.csv": "name,fee\nMeena,10\nSuresh,-\nKavya,-\nHarsha,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown: 2\nAverage fee: 66.33",
+     "files": {
+      "canteen_dues.csv": "name,fee\nBhavya,\nNaveen,99\nSwathi,absent\nRahul,100\nAsha,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown: 1\nAverage fee: 7.00",
+     "files": {
+      "canteen_dues.csv": "name,fee\nRavi,absent\nPriya,7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi (-), Kiran (absent) and Sita (empty) are all missing: Unknown: 3. Average of 120 and 80 is 100.00."
+    },
+    {
+     "test": 1,
+     "why": "Every fee is a number: Unknown: 0 and (55 + 45 + 50) / 3 = 50.00."
+    },
+    {
+     "test": 2,
+     "why": "No fee is known, so there is no average to work out: Average fee: none."
+    }
+   ],
+   "hints": {
+    "idea": "pandas only turns empty cells into NaN by itself. A dash or a word is read as text, so the whole fee column becomes text.",
+    "approach": "pd.read_csv(\"canteen_dues.csv\", na_values=[\"-\", \"absent\"]) reads those as NaN too, and the column becomes numbers.",
+    "outline": "read with na_values; print the isna().sum(); if notna().sum() is 0 print none, else the mean with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file with na_values=[\"-\", \"absent\"] so every kind of blank becomes NaN.",
+     "The fee column is now numbers. dues[\"fee\"].isna().sum() counts the unknown fees.",
+     "If no fee is known (notna().sum() is 0), print Average fee: none.",
+     "Else print the mean with :.2f; mean() skips the blanks."
+    ],
+    "why": "Fixing blanks as the file is read is the cleanest place: every later step sees real NaN and real numbers. O(n) time and O(n) memory for the table."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndues = pd.read_csv(\"canteen_dues.csv\", na_values=[\"-\", \"absent\"])\nprint(\"Unknown:\", dues[\"fee\"].isna().sum())\nif dues[\"fee\"].notna().sum() == 0:\n    print(\"Average fee: none\")\nelse:\n    print(f\"Average fee: {dues['fee'].mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndues = pd.read_csv(\"canteen_dues.csv\")\nprint(\"Unknown:\", dues[\"fee\"].isna().sum())\nprint(f\"Average fee: {dues['fee'].mean():.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reading the file with plain read_csv and calling mean() on the fee column.",
+    "why": "The dashes make fee a text column, so isna() counts only the empty cells and mean() stops with an error on text."
+   }
+  },
+  {
+   "id": "da-2-1-q7",
+   "display": "2.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fill each column its own way",
+   "prompt": "The canteen of Kaveri College lost part of orders.csv (columns item, qty, price). The manager's rules: a blank item becomes Unknown, a blank qty means 1 piece, and a blank price becomes the median price of the file.\nFill the three columns with one fillna call and a dict. Then print one line per order, in the file's order, like Tea x2 = Rs 20.0, where the amount is qty times price with 1 decimal (f\"{x:.1f}\"). Last, print Total: Rs and the sum of the amounts with 1 decimal.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "item,qty,price\nTea,2,10\n,1,40\nSamosa,,15\nDosa,3,\nTea,1,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Tea x2 = Rs 20.0\nUnknown x1 = Rs 40.0\nSamosa x1 = Rs 15.0\nDosa x3 = Rs 37.5\nTea x1 = Rs 10.0\nTotal: Rs 122.5",
+     "files": {
+      "orders.csv": "item,qty,price\nTea,2,10\n,1,40\nSamosa,,15\nDosa,3,\nTea,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Idli x2 = Rs 40.0\nVada x4 = Rs 40.0\nTotal: Rs 80.0",
+     "files": {
+      "orders.csv": "item,qty,price\nIdli,2,20\nVada,4,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown x1 = Rs 30.0\nMeals x1 = Rs 60.0\nJuice x1 = Rs 45.0\nTotal: Rs 135.0",
+     "files": {
+      "orders.csv": "item,qty,price\n,,30\nMeals,1,60\nJuice,,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Puri x2 = Rs 50.0\nPuri x1 = Rs 25.0\nTea x3 = Rs 75.0\nUnknown x2 = Rs 24.0\nTotal: Rs 174.0",
+     "files": {
+      "orders.csv": "item,qty,price\nPuri,2,25\nPuri,,25\nTea,3,\n,2,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Biryani x1 = Rs 120.0\nTea x1 = Rs 120.0\nTotal: Rs 240.0",
+     "files": {
+      "orders.csv": "item,qty,price\nBiryani,1,120\nTea,,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown x1 = Rs 5.0\nUnknown x2 = Rs 30.0\nBun x1 = Rs 10.0\nCoffee x2 = Rs 20.0\nMilk x1 = Rs 20.0\nBun x3 = Rs 30.0\nTotal: Rs 115.0",
+     "files": {
+      "orders.csv": "item,qty,price\n,1,5\n,2,15\nBun,,10\nCoffee,2,\nMilk,1,20\nBun,3,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The known prices are 10, 40, 15, 10; their median is 12.5, so the Dosa costs 3 x 12.5 = 37.5. The blank item is Unknown and the Samosa qty becomes 1."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is blank, so the rows print as they are: 40.0 + 40.0 = 80.0."
+    },
+    {
+     "test": 2,
+     "why": "The median of 30 and 60 is 45.0, so the Juice is 1 x 45.0. The first row has no item and no qty: Unknown x1 = Rs 30.0."
+    }
+   ],
+   "hints": {
+    "idea": "Each column needs a different fill value, and a dict gives one per column.",
+    "approach": "orders.fillna({\"item\": \"Unknown\", \"qty\": 1, \"price\": orders[\"price\"].median()}). median() skips the blanks. Then make the amount column.",
+    "outline": "fill with the dict; amount = qty * price; loop over zip(item, qty, amount) printing int(qty) and amount with :.1f; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Work out the median price before filling: orders[\"price\"].median() leaves the blanks out.",
+     "orders = orders.fillna({...}) with the three rules in one dict, saved back into orders.",
+     "orders[\"amount\"] = orders[\"qty\"] * orders[\"price\"] (a new column, as in Chapter 1).",
+     "Print each order with int(qty) and the amount with :.1f, then the total."
+    ],
+    "why": "A dict lets every column follow its own rule in one step. The median is a safer fill than the mean when one price is much bigger than the rest. O(n) time and O(n) extra memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders = orders.fillna({\"item\": \"Unknown\", \"qty\": 1, \"price\": orders[\"price\"].median()})\norders[\"amount\"] = orders[\"qty\"] * orders[\"price\"]\nfor item, qty, amount in zip(orders[\"item\"], orders[\"qty\"], orders[\"amount\"]):\n    print(f\"{item} x{int(qty)} = Rs {amount:.1f}\")\nprint(f\"Total: Rs {orders['amount'].sum():.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders = orders.dropna()\norders[\"amount\"] = orders[\"qty\"] * orders[\"price\"]\nfor item, qty, amount in zip(orders[\"item\"], orders[\"qty\"], orders[\"amount\"]):\n    print(f\"{item} x{int(qty)} = Rs {amount:.1f}\")\nprint(f\"Total: Rs {orders['amount'].sum():.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Using dropna() to get rid of the blanks before working out the bill.",
+    "why": "That throws away whole orders, so the total is too small. The manager's rules say how to fill each blank, so fill instead of drop."
+   }
+  },
+  {
+   "id": "da-2-1-q8",
+   "display": "2.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Keep the forms that are nearly complete",
+   "prompt": "survey.csv has a name and four answers q1 to q4 (ratings from 1 to 5). Some students skipped questions.\nKeep only the students who skipped at most one of the four questions: count the blanks in each row of the answer columns with isna().sum(axis=1). Print Kept: and the number of students kept, then their names joined with \", \" in the file's order (print none if nobody is kept). Then print Dropped: and the number dropped.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "name,q1,q2,q3,q4\nAsha,5,4,,3\nRavi,,,2,4\nPriya,4,4,4,4\nKiran,,,,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Kept: 2\nAsha, Priya\nDropped: 2",
+     "files": {
+      "survey.csv": "name,q1,q2,q3,q4\nAsha,5,4,,3\nRavi,,,2,4\nPriya,4,4,4,4\nKiran,,,,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 2\nSita, Anil\nDropped: 0",
+     "files": {
+      "survey.csv": "name,q1,q2,q3,q4\nSita,3,3,3,3\nAnil,2,,1,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 0\nnone\nDropped: 2",
+     "files": {
+      "survey.csv": "name,q1,q2,q3,q4\nLata,,1,,1\nTeja,,,5,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 4\nVamsi, Divya, Meena, Suresh\nDropped: 1",
+     "files": {
+      "survey.csv": "name,q1,q2,q3,q4\nVamsi,1,2,3,\nDivya,,2,3,4\nMeena,1,,3,4\nSuresh,1,2,,4\nKavya,,,3,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 1\nHarsha\nDropped: 0",
+     "files": {
+      "survey.csv": "name,q1,q2,q3,q4\nHarsha,5,5,5,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 1\nNaveen\nDropped: 2",
+     "files": {
+      "survey.csv": "name,q1,q2,q3,q4\nBhavya,,3,3,\nNaveen,4,4,4,\nSwathi,,,,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha skipped one question and Priya none, so both stay. Ravi skipped two and Kiran four."
+    },
+    {
+     "test": 1,
+     "why": "Sita answered all four and Anil skipped one: both are kept."
+    },
+    {
+     "test": 2,
+     "why": "Lata skipped two and Teja three, so nobody is kept: none, and both are dropped."
+    }
+   ],
+   "hints": {
+    "idea": "Count the blanks of each row, not of each column.",
+    "approach": "survey[[\"q1\", \"q2\", \"q3\", \"q4\"]].isna().sum(axis=1) adds across a row: one count per student. Then filter with <= 1.",
+    "outline": "blanks = isna().sum(axis=1) on the four answers; kept = survey[blanks <= 1]; print the length, the joined names (or none), and the dropped count."
+   },
+   "tutorial": {
+    "steps": [
+     "Pick the four answer columns with a list: survey[[\"q1\", \"q2\", \"q3\", \"q4\"]].",
+     ".isna().sum(axis=1) counts the blanks in each row (axis=1 means across the columns).",
+     "kept = survey[blanks <= 1] is an ordinary filter.",
+     "Print Kept:, the names with \", \".join(kept[\"name\"]) or none, then Dropped:."
+    ],
+    "why": "dropna() would drop a form with even one skipped question, and dropna(how=\"all\") only a fully empty one; counting blanks per row lets you choose the limit. O(rows x 4) time and O(n) extra memory for the counts."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nanswers = [\"q1\", \"q2\", \"q3\", \"q4\"]\nblanks = survey[answers].isna().sum(axis=1)\nkept = survey[blanks <= 1]\nprint(\"Kept:\", len(kept))\nprint(\", \".join(kept[\"name\"]) if len(kept) > 0 else \"none\")\nprint(\"Dropped:\", len(survey) - len(kept))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nkept = survey.dropna()\nprint(\"Kept:\", len(kept))\nprint(\", \".join(kept[\"name\"]) if len(kept) > 0 else \"none\")\nprint(\"Dropped:\", len(survey) - len(kept))\n"
+   },
+   "mistake": {
+    "text": "Using survey.dropna() to drop incomplete forms.",
+    "why": "dropna() drops a form with even one blank, so Asha would be dropped though she skipped only one question."
+   }
+  },
+  {
+   "id": "da-2-1-q9",
+   "display": "2.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Missing-value report, worst column first",
+   "prompt": "Before any analysis, the data team of Godavari Stores (made up) checks every new file. data.csv can have any columns.\nFor each column that has at least one blank, print one line: the column, the number of blanks and the percent of rows that are blank with 1 decimal, like phone: 3 (37.5%). Order the lines by the number of blanks, most first; when two columns have the same number, alphabetical order of the column name decides. If no column has a blank, print No missing values. Last, print Complete rows: and how many rows have no blank at all.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "data.csv": "name,phone,city_code,amount\nAsha,,11,100\nRavi,,,250\nPriya,900,12,\nKiran,,13,80\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "phone: 3 (75.0%)\namount: 1 (25.0%)\ncity_code: 1 (25.0%)\nComplete rows: 0",
+     "files": {
+      "data.csv": "name,phone,city_code,amount\nAsha,,11,100\nRavi,,,250\nPriya,900,12,\nKiran,,13,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No missing values\nComplete rows: 2",
+     "files": {
+      "data.csv": "item,qty\nPen,2\nInk,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "grade: 2 (40.0%)\nscore: 2 (40.0%)\nComplete rows: 2",
+     "files": {
+      "data.csv": "roll,score,grade\n1,,\n2,,B\n3,77,\n4,81,A\n5,90,A\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tip: 3 (100.0%)\nComplete rows: 0",
+     "files": {
+      "data.csv": "bill,tip,total\n100,,100\n200,,200\n300,,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "a: 2 (40.0%)\nz: 2 (40.0%)\nm: 1 (20.0%)\nComplete rows: 1",
+     "files": {
+      "data.csv": "z,a,m\n,,1\n2,3,\n4,5,6\n7,,8\n,9,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sales: 1 (50.0%)\nComplete rows: 1",
+     "files": {
+      "data.csv": "day,sales\nMon,5\nTue,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "phone has 3 blanks of 4 rows (75.0%) and comes first. city_code and amount both have 1: alphabetical order puts amount first. Every row has a blank somewhere, so no row is complete."
+    },
+    {
+     "test": 1,
+     "why": "No blanks: the message, and both rows are complete."
+    },
+    {
+     "test": 2,
+     "why": "score and grade both have 2 blanks (40.0%), so grade comes before score. Rows 4 and 5 are complete."
+    }
+   ],
+   "hints": {
+    "idea": "Collect the columns with blanks first, then sort them by two rules: count (most first) and name.",
+    "approach": "Store a tuple (-n, col) for each column with n > 0. sorted() on these tuples puts the biggest n first, and the name breaks ties. len(data.dropna()) counts the complete rows.",
+    "outline": "for col in data.columns: n = isna().sum(); keep (-n, col) if n > 0; message if none; for each sorted tuple print col, n, percent; print len(data.dropna())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read data.csv; the code must not assume any column names, so loop over data.columns.",
+     "For each column, n = int(data[col].isna().sum()); keep (-n, col) when n > 0.",
+     "sorted(rows) sorts by -n (so the biggest n first), then by name for ties.",
+     "Print each line with the percent n / len(data) * 100 and :.1f, or the message when the list is empty.",
+     "data.dropna() keeps the rows with no blank at all; its length is the number of complete rows."
+    ],
+    "why": "A sorted report tells you which column needs the most cleaning first. The trick with -n sorts one key down and the other up in a single sorted call. O(rows x columns) time and O(columns) extra memory for the list."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\nrows = []\nfor col in data.columns:\n    n = int(data[col].isna().sum())\n    if n > 0:\n        rows.append((-n, col))\nif len(rows) == 0:\n    print(\"No missing values\")\nfor neg, col in sorted(rows):\n    n = -neg\n    print(f\"{col}: {n} ({n / len(data) * 100:.1f}%)\")\nprint(\"Complete rows:\", len(data.dropna()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\nfor col in data.columns:\n    n = int(data[col].isna().sum())\n    if n > 0:\n        print(f\"{col}: {n} ({n / len(data) * 100:.1f}%)\")\nprint(\"Complete rows:\", len(data))\n"
+   },
+   "mistake": {
+    "text": "Printing the columns in the file's order, or sorting only by the count.",
+    "why": "The task fixes the order: most blanks first, and alphabetical for ties. Sorting by count alone keeps the file order for ties, which is not always alphabetical (amount before city_code)."
+   }
+  },
+  {
+   "id": "da-2-1-q10",
+   "display": "2.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fill a mid-term from the other one",
+   "prompt": "results.csv has the columns name, mid1, mid2 and final. The college rules for blanks: a student who missed one mid-term gets the mark of the other mid-term; a student who missed both gets 0 for both; a student with a blank final was absent for the final and is left out of the list.\nApply the rules, make a total column (mid1 + mid2 + final), and print the students from the highest total to the lowest (same total: alphabetical by name), one line each, like Asha 160. Print the totals as whole numbers with int(). Last, print Left out: and how many students had a blank final.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,mid1,mid2,final\nAsha,30,,100\nRavi,,25,90\nPriya,28,27,\nKiran,,,80\nSita,20,22,95\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha 160\nRavi 140\nSita 137\nKiran 80\nLeft out: 1",
+     "files": {
+      "results.csv": "name,mid1,mid2,final\nAsha,30,,100\nRavi,,25,90\nPriya,28,27,\nKiran,,,80\nSita,20,22,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil 90\nLata 90\nLeft out: 0",
+     "files": {
+      "results.csv": "name,mid1,mid2,final\nAnil,15,15,60\nLata,15,15,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi 70\nLeft out: 1",
+     "files": {
+      "results.csv": "name,mid1,mid2,final\nTeja,,,\nVamsi,,10,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Divya 177\nKavya 177\nMeena 177\nSuresh 174\nLeft out: 0",
+     "files": {
+      "results.csv": "name,mid1,mid2,final\nDivya,40,38,99\nMeena,,39,99\nSuresh,37,,100\nKavya,,,177\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bhavya 82\nLeft out: 1",
+     "files": {
+      "results.csv": "name,mid1,mid2,final\nHarsha,25,,\nBhavya,18,19,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Swathi 134\nNaveen 130\nRahul 130\nRavi 20\nLeft out: 1",
+     "files": {
+      "results.csv": "name,mid1,mid2,final\nNaveen,,30,70\nSwathi,35,,64\nRahul,30,30,70\nAsha,12,13,\nRavi,5,,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's mid2 takes her mid1: 30 + 30 + 100 = 160. Ravi's mid1 takes 25: 140. Kiran missed both: 0 + 0 + 80. Priya has no final and is left out."
+    },
+    {
+     "test": 1,
+     "why": "Anil and Lata both have 90, so alphabetical order puts Anil first."
+    },
+    {
+     "test": 2,
+     "why": "Teja has a blank final and is left out (his blank mid-terms do not matter). Vamsi's mid1 takes 10: 70."
+    }
+   ],
+   "hints": {
+    "idea": "Three rules, three moves: drop the rows without a final, fill each mid-term from the other one, then 0 for what is still blank.",
+    "approach": "fillna can take a whole column: wrote[\"mid1\"].fillna(wrote[\"mid2\"]) gives each blank the value from the same row of mid2. After both fills, a student who missed both still has NaN there, and fillna({\"mid1\": 0, \"mid2\": 0}) handles that.",
+    "outline": "wrote = dropna(subset=[\"final\"]); fill mid1 from mid2 and mid2 from mid1; fill both with 0; total; sort by [total, name] with ascending=[False, True]; print; print Left out."
+   },
+   "tutorial": {
+    "steps": [
+     "wrote = results.dropna(subset=[\"final\"]).copy(); left out = len(results) - len(wrote). .copy() makes it a table of its own, so changing it later is clean.",
+     "wrote[\"mid1\"] = wrote[\"mid1\"].fillna(wrote[\"mid2\"]): each blank mid1 takes the mid2 of the same row.",
+     "Then wrote[\"mid2\"] = wrote[\"mid2\"].fillna(wrote[\"mid1\"]) the other way round.",
+     "A student who missed both still has blanks: wrote.fillna({\"mid1\": 0, \"mid2\": 0}).",
+     "Make total, sort with sort_values([\"total\", \"name\"], ascending=[False, True]) and print int(total)."
+    ],
+    "why": "Real rules often need several fills in a fixed order. Filling from another column keeps each student's own level instead of a class-wide number. O(n log n) time for the sort and O(n) extra memory for the copy."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nwrote = results.dropna(subset=[\"final\"]).copy()\nleft_out = len(results) - len(wrote)\nwrote[\"mid1\"] = wrote[\"mid1\"].fillna(wrote[\"mid2\"])\nwrote[\"mid2\"] = wrote[\"mid2\"].fillna(wrote[\"mid1\"])\nwrote = wrote.fillna({\"mid1\": 0, \"mid2\": 0})\nwrote[\"total\"] = wrote[\"mid1\"] + wrote[\"mid2\"] + wrote[\"final\"]\nwrote = wrote.sort_values([\"total\", \"name\"], ascending=[False, True])\nfor name, total in zip(wrote[\"name\"], wrote[\"total\"]):\n    print(name, int(total))\nprint(\"Left out:\", left_out)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nresults = results.fillna(0)\nresults[\"total\"] = results[\"mid1\"] + results[\"mid2\"] + results[\"final\"]\nresults = results.sort_values([\"total\", \"name\"], ascending=[False, True])\nfor name, total in zip(results[\"name\"], results[\"total\"]):\n    print(name, int(total))\nprint(\"Left out:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Filling every blank with 0 at the start.",
+    "why": "Then Asha's missed mid-term counts 0 instead of 30, and students without a final are still ranked. Follow the rules in order: drop, fill from the other column, and only then 0."
+   }
+  },
+  {
+   "id": "da-2-1-q11",
+   "display": "Assignment 2.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel mess bills",
+   "prompt": "The mess of Tungabhadra Hostel (made up) sends mess.csv with the columns name, room, meals (meals eaten this month) and rate (rupees per meal). The clerk left blanks. The warden's rules:\n1. A row with a blank room is a guest and is dropped. Print Guests dropped: and how many.\n2. A blank meals cell means the student ate no meals (0). A blank rate is the median rate of the rows left.\n3. bill = meals times rate. Print Total: Rs and the sum of all bills as a whole number (int).\n4. Print Above 2000:, then the students whose bill is more than 2000, biggest bill first (same bill: alphabetical), one per line like Asha (room 101): Rs 2400, with the room and bill as whole numbers. Print none if there are no such students.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "mess.csv": "name,room,meals,rate\nAsha,101,60,40\nRavi,,10,40\nPriya,102,55,\nKiran,103,,40\nSita,104,52,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Guests dropped: 1\nTotal: Rs 6940\nAbove 2000:\nAsha (room 101): Rs 2400\nSita (room 104): Rs 2340\nPriya (room 102): Rs 2200",
+     "files": {
+      "mess.csv": "name,room,meals,rate\nAsha,101,60,40\nRavi,,10,40\nPriya,102,55,\nKiran,103,,40\nSita,104,52,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Guests dropped: 0\nTotal: Rs 3500\nAbove 2000:\nnone",
+     "files": {
+      "mess.csv": "name,room,meals,rate\nAnil,201,30,50\nLata,202,40,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Guests dropped: 2\nTotal: Rs 4550\nAbove 2000:\nDivya (room 302): Rs 2450\nMeena (room 303): Rs 2100",
+     "files": {
+      "mess.csv": "name,room,meals,rate\nTeja,,60,40\nVamsi,301,,\nDivya,302,70,35\nMeena,303,60,35\nSuresh,,,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Guests dropped: 0\nTotal: Rs 6830\nAbove 2000:\nBhavya (room 3): Rs 2730\nHarsha (room 2): Rs 2050\nKavya (room 1): Rs 2050",
+     "files": {
+      "mess.csv": "name,room,meals,rate\nKavya,1,50,41\nHarsha,2,41,50\nBhavya,3,60,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Guests dropped: 1\nTotal: Rs 2000\nAbove 2000:\nnone",
+     "files": {
+      "mess.csv": "name,room,meals,rate\nNaveen,5,20,100\nSwathi,6,,100\nRahul,,,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Guests dropped: 0\nTotal: Rs 8070\nAbove 2000:\nAsha (room 7): Rs 2700\nRavi (room 8): Rs 2700\nPriya (room 9): Rs 2670",
+     "files": {
+      "mess.csv": "name,room,meals,rate\nAsha,7,90,30\nRavi,8,90,30\nPriya,9,89,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi has no room: 1 guest dropped. The rates left are 40, 40, 45, so Priya's blank rate is 40: 55 x 40 = 2200. Kiran ate 0 meals. Total 2400 + 2200 + 0 + 2340 = 6940."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is blank. Bills 1500 and 2000: 2000 is not more than 2000, so none."
+    },
+    {
+     "test": 2,
+     "why": "Teja and Suresh are guests. Vamsi gets 0 meals at the median rate 35. Divya 2450 and Meena 2100 are above 2000."
+    }
+   ],
+   "hints": {
+    "idea": "Do the rules in order: drop the guests first, then fill, then work out the bills.",
+    "approach": "dropna(subset=[\"room\"]); fillna with a dict where rate is the median of the rows left; a bill column; a filter and sort_values([\"bill\", \"name\"], ascending=[False, True]).",
+    "outline": "students = drop blank rooms; print the dropped count; fill meals 0 and rate median; bill; print int of the total; filter > 2000, sort, print each or none."
+   },
+   "tutorial": {
+    "steps": [
+     "students = mess.dropna(subset=[\"room\"]).copy() and print the number dropped.",
+     "Work out the median rate on the students only, then students.fillna({\"meals\": 0, \"rate\": median}).",
+     "students[\"bill\"] = students[\"meals\"] * students[\"rate\"] and print int of its sum.",
+     "Filter bill > 2000, sort by [\"bill\", \"name\"] with ascending=[False, True], and print each with int(room) and int(bill), or none."
+    ],
+    "why": "This joins 2.1 with Chapter 1: drop and fill (2.1), a new column (1.3), a filter and a two-key sort (1.4). The order of the rules matters, because the guests must not change the median. O(n log n) time for the sort and O(n) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmess = pd.read_csv(\"mess.csv\")\nstudents = mess.dropna(subset=[\"room\"]).copy()\nprint(\"Guests dropped:\", len(mess) - len(students))\nstudents = students.fillna({\"meals\": 0, \"rate\": students[\"rate\"].median()})\nstudents[\"bill\"] = students[\"meals\"] * students[\"rate\"]\nprint(\"Total: Rs\", int(students[\"bill\"].sum()))\nbig = students[students[\"bill\"] > 2000].sort_values([\"bill\", \"name\"], ascending=[False, True])\nprint(\"Above 2000:\")\nif len(big) == 0:\n    print(\"none\")\nfor name, room, bill in zip(big[\"name\"], big[\"room\"], big[\"bill\"]):\n    print(f\"{name} (room {int(room)}): Rs {int(bill)}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmess = pd.read_csv(\"mess.csv\")\nprint(\"Guests dropped:\", 0)\n# 2. fill meals and rate  3. bill and total  4. bills above 2000\n"
+   },
+   "mistake": {
+    "text": "Working out the median rate before dropping the guests.",
+    "why": "A guest's rate would then change the median used for the students. The rule says the median of the rows left, so drop first."
+   }
+  }
+ ]
+}

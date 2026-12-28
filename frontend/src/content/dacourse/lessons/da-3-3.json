@@ -1,0 +1,1176 @@
+{
+ "lesson": "da-3-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two lists side by side: one with roll numbers and names, one with roll numbers and marks. Matching roll numbers are joined into one row with the name and the mark."
+  },
+  "example": "The exam cell sends Priya the marks by roll number only. The office has another sheet with each roll number's name and branch. To find the average of each branch she must first put the two sheets together, row by row, by roll number.",
+  "name": "Merging tables",
+  "definition": "Joining two tables into one by matching the values of a key column (like roll), with merge(). how= decides what happens to rows that have no match. concat() stacks tables with the same columns.",
+  "usedIn": "Orders with customer details, sales with a price list, marks with student details, this month's file under last month's. SQL's JOIN and a spreadsheet's VLOOKUP or XLOOKUP do the same job."
+ },
+ "questions": [
+  {
+   "id": "da-3-3-q1",
+   "display": "3.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Put names to the marks",
+   "prompt": "The exam cell of Kaveri College (made up) sends marks.csv with the columns roll and marks. The office has students.csv with roll and name.\nMerge the two tables on roll (inner join: only rolls in both), sort by roll, and print one line per row like 101 Asha 72.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name\n101,Asha\n102,Ravi\n103,Priya\n",
+    "marks.csv": "roll,marks\n103,88\n101,72\n102,55\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "101 Asha 72\n102 Ravi 55\n103 Priya 88",
+     "files": {
+      "students.csv": "roll,name\n101,Asha\n102,Ravi\n103,Priya\n",
+      "marks.csv": "roll,marks\n103,88\n101,72\n102,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "201 Kiran 60",
+     "files": {
+      "students.csv": "roll,name\n201,Kiran\n",
+      "marks.csv": "roll,marks\n201,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "302 Anil 47",
+     "files": {
+      "students.csv": "roll,name\n301,Sita\n302,Anil\n303,Lata\n",
+      "marks.csv": "roll,marks\n302,47\n304,99\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 Teja 79\n6 Vamsi 81",
+     "files": {
+      "students.csv": "roll,name\n5,Teja\n6,Vamsi\n",
+      "marks.csv": "roll,marks\n6,81\n5,79\n7,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "11 Divya 90\n13 Suresh 35\n14 Kavya 66",
+     "files": {
+      "students.csv": "roll,name\n11,Divya\n12,Meena\n13,Suresh\n14,Kavya\n",
+      "marks.csv": "roll,marks\n14,66\n11,90\n13,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "21 Harsha 71\n22 Bhavya 70",
+     "files": {
+      "students.csv": "roll,name\n21,Harsha\n22,Bhavya\n",
+      "marks.csv": "roll,marks\n22,70\n21,71\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every roll is in both tables. The marks file is in another order, but the merge matches by roll, not by position."
+    },
+    {
+     "test": 1,
+     "why": "One student, one mark."
+    },
+    {
+     "test": 2,
+     "why": "Only 302 is in both tables: 301 and 303 have no mark, and 304 is not a student."
+    }
+   ],
+   "hints": {
+    "idea": "Both tables have roll; merge matches the rows with the same roll.",
+    "approach": "students.merge(marks, on=\"roll\") is an inner join: only rolls in both stay. Then sort_values(\"roll\").",
+    "outline": "read both; both = merge on roll, sorted by roll; loop over zip(roll, name, marks) and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read students.csv and marks.csv.",
+     "both = students.merge(marks, on=\"roll\"): each roll is looked up in both tables.",
+     "Sort by roll.",
+     "Print roll, name and marks for every row."
+    ],
+    "why": "merge matches by value, never by row position, so the two files can be in any order. pandas uses a hash of the key: O(n + m) time and O(n + m) memory for the joined table."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nmarks = pd.read_csv(\"marks.csv\")\nboth = students.merge(marks, on=\"roll\").sort_values(\"roll\")\nfor roll, name, mark in zip(both[\"roll\"], both[\"name\"], both[\"marks\"]):\n    print(roll, name, mark)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nmarks = pd.read_csv(\"marks.csv\")\n# join the two tables on roll, then sort by roll\nfor roll, mark in zip(marks[\"roll\"], marks[\"marks\"]):\n    print(roll, mark)\n"
+   },
+   "mistake": {
+    "text": "Putting the marks column next to the names with students[\"marks\"] = marks[\"marks\"].",
+    "why": "That pairs rows by position (row 0 with row 0), so Asha can get Priya's mark. Match by roll with merge."
+   }
+  },
+  {
+   "id": "da-3-3-q2",
+   "display": "3.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who has no marks yet?",
+   "prompt": "students.csv has roll and name; marks.csv has roll and marks (one row per student who wrote the exam).\nMerge with how=\"left\" so every student stays. Print one line per student in the students file's order: the name and the mark, or the name and absent when there is no mark, like Priya absent. Print marks as whole numbers with int(). Last, print Absent: and how many students have no mark.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name\n101,Asha\n102,Ravi\n103,Priya\n104,Kiran\n",
+    "marks.csv": "roll,marks\n101,72\n102,55\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha 72\nRavi 55\nPriya absent\nKiran absent\nAbsent: 2",
+     "files": {
+      "students.csv": "roll,name\n101,Asha\n102,Ravi\n103,Priya\n104,Kiran\n",
+      "marks.csv": "roll,marks\n101,72\n102,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sita 60\nAbsent: 0",
+     "files": {
+      "students.csv": "roll,name\n201,Sita\n",
+      "marks.csv": "roll,marks\n201,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil absent\nLata absent\nAbsent: 2",
+     "files": {
+      "students.csv": "roll,name\n301,Anil\n302,Lata\n",
+      "marks.csv": "roll,marks\n399,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Teja 81\nVamsi absent\nDivya 0\nAbsent: 1",
+     "files": {
+      "students.csv": "roll,name\n5,Teja\n6,Vamsi\n7,Divya\n",
+      "marks.csv": "roll,marks\n7,0\n5,81\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Meena 48\nSuresh 49\nAbsent: 0",
+     "files": {
+      "students.csv": "roll,name\n11,Meena\n12,Suresh\n",
+      "marks.csv": "roll,marks\n12,49\n11,48\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kavya absent\nHarsha 90\nBhavya absent\nAbsent: 2",
+     "files": {
+      "students.csv": "roll,name\n21,Kavya\n22,Harsha\n23,Bhavya\n",
+      "marks.csv": "roll,marks\n22,90\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Priya and Kiran have no marks row, so the left merge gives them NaN: absent. Absent: 2."
+    },
+    {
+     "test": 1,
+     "why": "Everyone wrote the exam."
+    },
+    {
+     "test": 2,
+     "why": "Nobody matches: roll 399 is not a student. Both students are absent."
+    }
+   ],
+   "hints": {
+    "idea": "A left merge keeps every student; a student with no marks row gets NaN.",
+    "approach": "students.merge(marks, on=\"roll\", how=\"left\"); pd.isna(mark) tells you a mark is missing.",
+    "outline": "left merge; loop and print absent when pd.isna(mark), else int(mark); print isna().sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files.",
+     "students.merge(marks, on=\"roll\", how=\"left\") keeps every student in the students file's order.",
+     "Loop over names and marks; NaN means there was no match.",
+     "Print absent or int(mark), then the number of NaN marks."
+    ],
+    "why": "how=\"left\" is the join to use when the left table is the full list that must stay. O(n + m) time and memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nmarks = pd.read_csv(\"marks.csv\")\nall_students = students.merge(marks, on=\"roll\", how=\"left\")\nfor name, mark in zip(all_students[\"name\"], all_students[\"marks\"]):\n    if pd.isna(mark):\n        print(name, \"absent\")\n    else:\n        print(name, int(mark))\nprint(\"Absent:\", all_students[\"marks\"].isna().sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nmarks = pd.read_csv(\"marks.csv\")\nboth = students.merge(marks, on=\"roll\")\nfor name, mark in zip(both[\"name\"], both[\"marks\"]):\n    print(name, mark)\nprint(\"Absent:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Using the default inner merge.",
+    "why": "Inner keeps only students with marks, so the absent students vanish instead of being listed."
+   }
+  },
+  {
+   "id": "da-3-3-q3",
+   "display": "3.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Price the orders",
+   "prompt": "The canteen keeps today's orders in orders.csv (item, qty) and the price list in prices.csv (item, price; one row per item, every ordered item is in it).\nMerge them on item, make amount = qty times price, and print each order in the orders file's order like Tea 2 x 10 = 20. Last, print Total: Rs and the sum of the amounts.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "item,qty\nTea,2\nDosa,1\nTea,3\n",
+    "prices.csv": "item,price\nDosa,40\nTea,10\nVada,15\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Tea 2 x 10 = 20\nDosa 1 x 40 = 40\nTea 3 x 10 = 30\nTotal: Rs 90",
+     "files": {
+      "orders.csv": "item,qty\nTea,2\nDosa,1\nTea,3\n",
+      "prices.csv": "item,price\nDosa,40\nTea,10\nVada,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Idli 4 x 20 = 80\nTotal: Rs 80",
+     "files": {
+      "orders.csv": "item,qty\nIdli,4\n",
+      "prices.csv": "item,price\nIdli,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Meals 1 x 60 = 60\nJuice 2 x 30 = 60\nTotal: Rs 120",
+     "files": {
+      "orders.csv": "item,qty\nMeals,1\nJuice,2\n",
+      "prices.csv": "item,price\nJuice,30\nMeals,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Coffee 1 x 20 = 20\nCoffee 1 x 20 = 20\nBun 5 x 5 = 25\nTotal: Rs 65",
+     "files": {
+      "orders.csv": "item,qty\nCoffee,1\nCoffee,1\nBun,5\n",
+      "prices.csv": "item,price\nBun,5\nCoffee,20\nTea,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Puri 2 x 45 = 90\nVada 2 x 15 = 30\nTea 1 x 10 = 10\nPuri 1 x 45 = 45\nTotal: Rs 175",
+     "files": {
+      "orders.csv": "item,qty\nPuri,2\nVada,2\nTea,1\nPuri,1\n",
+      "prices.csv": "item,price\nTea,10\nPuri,45\nVada,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Samosa 10 x 15 = 150\nTotal: Rs 150",
+     "files": {
+      "orders.csv": "item,qty\nSamosa,10\n",
+      "prices.csv": "item,price\nSamosa,15\nTea,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea costs 10 in the price list, so 2 Teas are 20 and 3 Teas 30. Total 20 + 40 + 30 = 90."
+    },
+    {
+     "test": 1,
+     "why": "One order: 4 x 20 = 80."
+    },
+    {
+     "test": 2,
+     "why": "The price list is in a different order; the merge matches by item. 60 + 60 = 120."
+    }
+   ],
+   "hints": {
+    "idea": "The price of each order is in another table; bring it over by matching item.",
+    "approach": "orders.merge(prices, on=\"item\", how=\"left\") keeps every order in its order and adds its price. Then amount = qty * price.",
+    "outline": "merge on item; amount column; loop and print with an f-string; print the sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files.",
+     "orders.merge(prices, on=\"item\", how=\"left\") gives each order its price; the left join keeps the orders' order.",
+     "bill[\"amount\"] = bill[\"qty\"] * bill[\"price\"].",
+     "Print each line and the total."
+    ],
+    "why": "A price list is a lookup table: merge it onto the orders like VLOOKUP in a spreadsheet. O(n + m) time and memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nprices = pd.read_csv(\"prices.csv\")\nbill = orders.merge(prices, on=\"item\", how=\"left\")\nbill[\"amount\"] = bill[\"qty\"] * bill[\"price\"]\nfor item, qty, price, amount in zip(bill[\"item\"], bill[\"qty\"], bill[\"price\"], bill[\"amount\"]):\n    print(f\"{item} {qty} x {price} = {amount}\")\nprint(\"Total: Rs\", bill[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nprices = pd.read_csv(\"prices.csv\")\n# bring each item's price into the orders table, then qty x price\nprint(\"Total: Rs\", 0)\n"
+   },
+   "mistake": {
+    "text": "Multiplying orders[\"qty\"] by prices[\"price\"] directly.",
+    "why": "That pairs rows by position, so the first order gets the first price in the list, whatever the item."
+   }
+  },
+  {
+   "id": "da-3-3-q4",
+   "display": "3.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Stack two months of sales",
+   "prompt": "Godavari Stores (made up) keeps one file per month with the same columns: jan.csv and feb.csv, each with date, item and amount.\nStack them with pd.concat([jan, feb], ignore_index=True). Print Rows: and the number of rows, Total: Rs and the sum of amount, and Biggest sale: with the item and amount of the biggest single sale, like Biggest sale: Ink 300 (ties: the one that comes first after stacking).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "jan.csv": "date,item,amount\n2026-01-05,Pen,100\n2026-01-20,Ink,300\n",
+    "feb.csv": "date,item,amount\n2026-02-02,Glue,90\n2026-02-14,Pen,250\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 4\nTotal: Rs 740\nBiggest sale: Ink 300",
+     "files": {
+      "jan.csv": "date,item,amount\n2026-01-05,Pen,100\n2026-01-20,Ink,300\n",
+      "feb.csv": "date,item,amount\n2026-02-02,Glue,90\n2026-02-14,Pen,250\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nTotal: Rs 30\nBiggest sale: Ruler 20",
+     "files": {
+      "jan.csv": "date,item,amount\n2026-01-01,Ruler,10\n",
+      "feb.csv": "date,item,amount\n2026-02-01,Ruler,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 3\nTotal: Rs 175\nBiggest sale: Marker 70",
+     "files": {
+      "jan.csv": "date,item,amount\n2026-01-10,Marker,70\n2026-01-11,Chart,70\n",
+      "feb.csv": "date,item,amount\n2026-02-10,Marker,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4\nTotal: Rs 550\nBiggest sale: A4 pad 500",
+     "files": {
+      "jan.csv": "date,item,amount\n2026-01-03,Pen,5\n",
+      "feb.csv": "date,item,amount\n2026-02-03,A4 pad,500\n2026-02-04,Pen,15\n2026-02-05,Ink,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 5\nTotal: Rs 175\nBiggest sale: Ink 60",
+     "files": {
+      "jan.csv": "date,item,amount\n2026-01-15,Glue,25\n2026-01-16,Ink,30\n2026-01-17,Pen,10\n",
+      "feb.csv": "date,item,amount\n2026-02-15,Glue,50\n2026-02-16,Ink,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nTotal: Rs 1300\nBiggest sale: Calculator 650",
+     "files": {
+      "jan.csv": "date,item,amount\n2026-01-30,Calculator,650\n",
+      "feb.csv": "date,item,amount\n2026-02-28,Calculator,650\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 + 2 = 4 rows; 100 + 300 + 90 + 250 = 740. Ink's 300 in January is the biggest."
+    },
+    {
+     "test": 1,
+     "why": "One sale each month: 2 rows, Rs 30, and February's 20 is the biggest."
+    },
+    {
+     "test": 2,
+     "why": "Marker and Chart both sold 70 in January; Marker comes first after stacking."
+    }
+   ],
+   "hints": {
+    "idea": "Same columns, more rows: stacking, not matching. That is concat, not merge.",
+    "approach": "pd.concat([jan, feb], ignore_index=True) puts February under January and numbers the rows 0, 1, 2 ... again. The biggest sale is the row where amount == amount.max().",
+    "outline": "concat; print len; print the sum; top = rows equal to the max; print the first one's item and amount."
+   },
+   "tutorial": {
+    "steps": [
+     "Read jan.csv and feb.csv.",
+     "sales = pd.concat([jan, feb], ignore_index=True): February's rows go under January's.",
+     "Print the number of rows and the sum of amount.",
+     "top = sales[sales[\"amount\"] == sales[\"amount\"].max()]; the first row of top is the answer."
+    ],
+    "why": "One file per month is common; concat makes them one table so every tool works on the whole year. O(n + m) time and memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\njan = pd.read_csv(\"jan.csv\")\nfeb = pd.read_csv(\"feb.csv\")\nsales = pd.concat([jan, feb], ignore_index=True)\nprint(\"Rows:\", len(sales))\nprint(\"Total: Rs\", sales[\"amount\"].sum())\ntop = sales[sales[\"amount\"] == sales[\"amount\"].max()]\nprint(\"Biggest sale:\", top[\"item\"].iloc[0], top[\"amount\"].iloc[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\njan = pd.read_csv(\"jan.csv\")\nfeb = pd.read_csv(\"feb.csv\")\nprint(\"Rows:\", len(jan))\nprint(\"Total: Rs\", jan[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Using jan.merge(feb) to put the months together.",
+    "why": "merge joins side by side on matching values; with no common key value it gives an empty or wrong table. Stacking rows is concat."
+   }
+  },
+  {
+   "id": "da-3-3-q5",
+   "display": "3.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Canteen spend by branch",
+   "prompt": "The canteen's bills.csv has roll and amount (one row per bill). The office's students.csv has roll, name and branch. The principal wants the canteen spend of each branch.\nMerge bills with students on roll (inner: bills of unknown rolls are left out), group by branch and add up the amount. Print one line per branch from the biggest spend to the smallest (ties: alphabetical) like CSE: Rs 240. Last, print Unknown bills: and how many bills had a roll that is not in students.csv.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "roll,amount\n101,60\n102,40\n101,20\n103,100\n109,30\n",
+    "students.csv": "roll,name,branch\n101,Asha,CSE\n102,Ravi,ECE\n103,Priya,ECE\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "ECE: Rs 140\nCSE: Rs 80\nUnknown bills: 1",
+     "files": {
+      "bills.csv": "roll,amount\n101,60\n102,40\n101,20\n103,100\n109,30\n",
+      "students.csv": "roll,name,branch\n101,Asha,CSE\n102,Ravi,ECE\n103,Priya,ECE\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT: Rs 50\nUnknown bills: 0",
+     "files": {
+      "bills.csv": "roll,amount\n201,50\n",
+      "students.csv": "roll,name,branch\n201,Kiran,IT\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MECH: Rs 20\nCIVIL: Rs 10\nUnknown bills: 1",
+     "files": {
+      "bills.csv": "roll,amount\n1,10\n2,10\n3,10\n4,10\n",
+      "students.csv": "roll,name,branch\n1,Sita,MECH\n2,Anil,CIVIL\n3,Lata,MECH\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "AIML: Rs 70\nCSE: Rs 70\nUnknown bills: 0",
+     "files": {
+      "bills.csv": "roll,amount\n7,70\n8,30\n9,40\n",
+      "students.csv": "roll,name,branch\n7,Teja,AIML\n8,Vamsi,CSE\n9,Divya,CSE\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown bills: 2",
+     "files": {
+      "bills.csv": "roll,amount\n55,5\n56,6\n",
+      "students.csv": "roll,name,branch\n57,Meena,ECE\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ECE: Rs 150\nIT: Rs 100\nUnknown bills: 0",
+     "files": {
+      "bills.csv": "roll,amount\n11,100\n12,25\n13,75\n11,50\n",
+      "students.csv": "roll,name,branch\n11,Suresh,ECE\n12,Kavya,IT\n13,Harsha,IT\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha (CSE) has 60 + 20 = 80; ECE has Ravi's 40 and Priya's 100 = 140, so ECE comes first. Roll 109 is not a student: 1 unknown bill."
+    },
+    {
+     "test": 1,
+     "why": "One bill, one branch."
+    },
+    {
+     "test": 2,
+     "why": "MECH has Sita and Lata: 20. CIVIL has 10. Roll 4 is unknown."
+    }
+   ],
+   "hints": {
+    "idea": "bills has no branch column; students has it. Merge first, then group.",
+    "approach": "bills.merge(students, on=\"roll\") gives each bill its branch. Then groupby(\"branch\")[\"amount\"].sum() (3.1). The unknown bills are the rows the inner merge dropped.",
+    "outline": "joined = merge on roll; spend = groupby branch, sum, reset_index, sort by [amount, branch]; print; print len(bills) - len(joined)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files and merge bills with students on roll.",
+     "joined.groupby(\"branch\")[\"amount\"].sum().reset_index() gives one total per branch.",
+     "Sort by [\"amount\", \"branch\"] with ascending=[False, True] and print.",
+     "Each student is once in students.csv, so every known bill keeps exactly one row: len(bills) - len(joined) is the number of unknown bills."
+    ],
+    "why": "Merge then group is the most common analysis in practice: the numbers live in one table and the labels in another. O(n + m) to merge and O(n) to group."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nstudents = pd.read_csv(\"students.csv\")\njoined = bills.merge(students, on=\"roll\")\nspend = joined.groupby(\"branch\")[\"amount\"].sum().reset_index()\nspend = spend.sort_values([\"amount\", \"branch\"], ascending=[False, True])\nfor branch, amount in zip(spend[\"branch\"], spend[\"amount\"]):\n    print(f\"{branch}: Rs {amount}\")\nprint(\"Unknown bills:\", len(bills) - len(joined))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nstudents = pd.read_csv(\"students.csv\")\n# merge on roll, then group by branch\nprint(\"Unknown bills:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Grouping the bills by roll and trying to read the branch from students by position.",
+    "why": "Rows of the two files are not in the same order or of the same number. Merge by roll first, then group by branch."
+   }
+  },
+  {
+   "id": "da-3-3-q6",
+   "display": "3.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Keys with different names",
+   "prompt": "The shop's orders.csv has order_id, customer_id and amount. customers.csv has id and name: its id is the same thing as customer_id.\nMerge with left_on=\"customer_id\" and right_on=\"id\" and how=\"left\", so every order stays. A customer that is not in customers.csv is shown as Unknown (fillna). Print one line per order sorted by order_id, like 1001 Asha: Rs 250.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,customer_id,amount\n1002,7,90\n1001,5,250\n1003,9,40\n",
+    "customers.csv": "id,name\n5,Asha\n7,Ravi\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1001 Asha: Rs 250\n1002 Ravi: Rs 90\n1003 Unknown: Rs 40",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1002,7,90\n1001,5,250\n1003,9,40\n",
+      "customers.csv": "id,name\n5,Asha\n7,Ravi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1 Priya: Rs 10",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,1,10\n",
+      "customers.csv": "id,name\n1,Priya\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "20 Kiran: Rs 100\n21 Kiran: Rs 200",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n20,3,100\n21,3,200\n",
+      "customers.csv": "id,name\n3,Kiran\n4,Sita\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "8 Unknown: Rs 6\n9 Unknown: Rs 5",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n9,8,5\n8,9,6\n",
+      "customers.csv": "id,name\n1,Anil\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "300 Teja: Rs 70\n301 Lata: Rs 80\n302 Teja: Rs 90\n303 Vamsi: Rs 60",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n300,12,70\n301,11,80\n302,12,90\n303,13,60\n",
+      "customers.csv": "id,name\n11,Lata\n12,Teja\n13,Vamsi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 Meena: Rs 55",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n5,2,55\n",
+      "customers.csv": "id,name\n1,Divya\n2,Meena\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Customer 5 is Asha and 7 is Ravi. Customer 9 is not in the list, so order 1003 is Unknown."
+    },
+    {
+     "test": 1,
+     "why": "One order, one customer."
+    },
+    {
+     "test": 2,
+     "why": "Kiran placed both orders; Sita placed none, and a left merge on orders does not add her."
+    }
+   ],
+   "hints": {
+    "idea": "The key has a different name in each table, so on= cannot be used.",
+    "approach": "orders.merge(customers, left_on=\"customer_id\", right_on=\"id\", how=\"left\"). Then fillna(\"Unknown\") on name (2.1).",
+    "outline": "merge with left_on, right_on and how=\"left\"; fill the names; sort by order_id; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files.",
+     "left_on=\"customer_id\" names the key in orders; right_on=\"id\" in customers.",
+     "how=\"left\" keeps every order; an order with no customer gets NaN in name.",
+     "joined[\"name\"] = joined[\"name\"].fillna(\"Unknown\"); sort by order_id and print."
+    ],
+    "why": "Real tables rarely use the same column name for the same thing; left_on and right_on handle that without renaming. O(n + m) time and memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncustomers = pd.read_csv(\"customers.csv\")\njoined = orders.merge(customers, left_on=\"customer_id\", right_on=\"id\", how=\"left\")\njoined[\"name\"] = joined[\"name\"].fillna(\"Unknown\")\njoined = joined.sort_values(\"order_id\")\nfor oid, name, amount in zip(joined[\"order_id\"], joined[\"name\"], joined[\"amount\"]):\n    print(f\"{oid} {name}: Rs {amount}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncustomers = pd.read_csv(\"customers.csv\")\njoined = orders.merge(customers, left_on=\"customer_id\", right_on=\"id\")\njoined = joined.sort_values(\"order_id\")\nfor oid, name, amount in zip(joined[\"order_id\"], joined[\"name\"], joined[\"amount\"]):\n    print(f\"{oid} {name}: Rs {amount}\")\n"
+   },
+   "mistake": {
+    "text": "Renaming nothing and writing on=\"id\".",
+    "why": "orders has no id column, so pandas stops with a KeyError. Name the key on each side with left_on and right_on."
+   }
+  },
+  {
+   "id": "da-3-3-q7",
+   "display": "3.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Registered, attended, or both",
+   "prompt": "For the coding workshop, registered.csv has roll and name of everyone who signed up, and attended.csv has the roll of everyone who came (one row each).\nMerge with how=\"outer\" and indicator=True. Print Came: and the number of registered students who came, Did not come: and their names in the registered file's order joined with \", \" (or none), and Walk-ins: and the rolls of people who came without registering, small to large, joined with \", \" (or none).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "registered.csv": "roll,name\n101,Asha\n102,Ravi\n103,Priya\n104,Kiran\n",
+    "attended.csv": "roll\n102\n101\n110\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Came: 2\nDid not come: Priya, Kiran\nWalk-ins: 110",
+     "files": {
+      "registered.csv": "roll,name\n101,Asha\n102,Ravi\n103,Priya\n104,Kiran\n",
+      "attended.csv": "roll\n102\n101\n110\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Came: 1\nDid not come: none\nWalk-ins: none",
+     "files": {
+      "registered.csv": "roll,name\n201,Sita\n",
+      "attended.csv": "roll\n201\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Came: 0\nDid not come: Anil, Lata\nWalk-ins: 398, 399",
+     "files": {
+      "registered.csv": "roll,name\n301,Anil\n302,Lata\n",
+      "attended.csv": "roll\n399\n398\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Came: 3\nDid not come: none\nWalk-ins: none",
+     "files": {
+      "registered.csv": "roll,name\n5,Teja\n6,Vamsi\n7,Divya\n",
+      "attended.csv": "roll\n7\n5\n6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Came: 1\nDid not come: Meena\nWalk-ins: 13, 15",
+     "files": {
+      "registered.csv": "roll,name\n11,Meena\n12,Suresh\n",
+      "attended.csv": "roll\n12\n15\n13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Came: 1\nDid not come: Kavya, Harsha\nWalk-ins: none",
+     "files": {
+      "registered.csv": "roll,name\n21,Kavya\n22,Harsha\n23,Bhavya\n",
+      "attended.csv": "roll\n23\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha and Ravi came; Priya and Kiran did not. Roll 110 came without registering."
+    },
+    {
+     "test": 1,
+     "why": "The one student who registered came: none for the other two lines."
+    },
+    {
+     "test": 2,
+     "why": "Nobody who registered came, and two walk-ins came instead."
+    }
+   ],
+   "hints": {
+    "idea": "An outer merge keeps every roll from both lists, and indicator=True says where each one was found.",
+    "approach": "_merge is both (registered and came), left_only (registered only) or right_only (came only). Filter on it.",
+    "outline": "check = outer merge with indicator; Came: rows with both; Did not come: names of left_only in the registered order; Walk-ins: sorted rolls of right_only."
+   },
+   "tutorial": {
+    "steps": [
+     "check = registered.merge(attended, on=\"roll\", how=\"outer\", indicator=True).",
+     "check[check[\"_merge\"] == \"both\"] are the registered students who came.",
+     "The students who did not come are the registered rows whose roll is not in attended; filtering the registered table keeps its order.",
+     "check[check[\"_merge\"] == \"right_only\"][\"roll\"], sorted, are the walk-ins.",
+     "Join each list with \", \" or print none."
+    ],
+    "why": "An outer merge with indicator is the standard way to compare two lists: what is in both, only the first, only the second. O(n + m) time and memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nregistered = pd.read_csv(\"registered.csv\")\nattended = pd.read_csv(\"attended.csv\")\ncheck = registered.merge(attended, on=\"roll\", how=\"outer\", indicator=True)\nprint(\"Came:\", len(check[check[\"_merge\"] == \"both\"]))\nmissed = registered[~registered[\"roll\"].isin(attended[\"roll\"])]\nprint(\"Did not come:\", \", \".join(missed[\"name\"]) if len(missed) else \"none\")\nwalk = sorted(check[check[\"_merge\"] == \"right_only\"][\"roll\"])\nprint(\"Walk-ins:\", \", \".join(str(r) for r in walk) if walk else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nregistered = pd.read_csv(\"registered.csv\")\nattended = pd.read_csv(\"attended.csv\")\ncheck = registered.merge(attended, on=\"roll\")\nprint(\"Came:\", len(check))\n"
+   },
+   "mistake": {
+    "text": "Using the default inner merge to compare the lists.",
+    "why": "Inner keeps only the rolls in both lists, so the students who did not come and the walk-ins never appear."
+   }
+  },
+  {
+   "id": "da-3-3-q8",
+   "display": "3.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Discounts for some items",
+   "prompt": "items.csv has item and price for everything the stationery shop sells. discounts.csv has item and discount (rupees off) for the few items on offer this week.\nMerge with how=\"left\" so every item stays; an item with no discount row gets 0 (fillna, then astype(int)). Make final = price - discount. Print one line per item sorted by final price, cheapest first (ties: alphabetical), like Pen: Rs 10 (Rs 2 off) for discounted items and Ink: Rs 30 for the rest. Last, print On offer: and how many items have a discount.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "items.csv": "item,price\nPen,12\nInk,30\nNotebook,45\nGlue,25\n",
+    "discounts.csv": "item,discount\nPen,2\nNotebook,15\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Pen: Rs 10 (Rs 2 off)\nGlue: Rs 25\nInk: Rs 30\nNotebook: Rs 30 (Rs 15 off)\nOn offer: 2",
+     "files": {
+      "items.csv": "item,price\nPen,12\nInk,30\nNotebook,45\nGlue,25\n",
+      "discounts.csv": "item,discount\nPen,2\nNotebook,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Ruler: Rs 9 (Rs 1 off)\nOn offer: 1",
+     "files": {
+      "items.csv": "item,price\nRuler,10\n",
+      "discounts.csv": "item,discount\nRuler,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Chart: Rs 10\nMarker: Rs 35\nOn offer: 0",
+     "files": {
+      "items.csv": "item,price\nMarker,35\nChart,10\n",
+      "discounts.csv": "item,discount\nEraser,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pencil: Rs 5\nA4 pad: Rs 40 (Rs 15 off)\nZip file: Rs 40\nOn offer: 2",
+     "files": {
+      "items.csv": "item,price\nA4 pad,55\nZip file,40\nPencil,5\n",
+      "discounts.csv": "item,discount\nA4 pad,15\nZip file,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Compass: Rs 20 (Rs 40 off)\nScale: Rs 20\nCalculator: Rs 600 (Rs 50 off)\nOn offer: 2",
+     "files": {
+      "items.csv": "item,price\nCalculator,650\nCompass,60\nScale,20\n",
+      "discounts.csv": "item,discount\nCalculator,50\nCompass,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Tape: Rs 20 (Rs 5 off)\nGlue: Rs 25\nOn offer: 1",
+     "files": {
+      "items.csv": "item,price\nGlue,25\nTape,25\n",
+      "discounts.csv": "item,discount\nTape,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen 12 - 2 = 10 and Notebook 45 - 15 = 30. Ink is also 30: a tie, and Ink comes first alphabetically."
+    },
+    {
+     "test": 1,
+     "why": "One item with Rs 1 off."
+    },
+    {
+     "test": 2,
+     "why": "The Eraser discount has no item in the shop's list, so it is ignored: nothing is on offer."
+    }
+   ],
+   "hints": {
+    "idea": "Most items have no discount row; a left merge keeps them with NaN, which means 0 off.",
+    "approach": "items.merge(discounts, on=\"item\", how=\"left\"); count the discounts with notna().sum() before filling; fillna(0).astype(int); sort_values([\"final\", \"item\"]).",
+    "outline": "left merge; on_offer = notna().sum(); fill and astype; final; sort; print each with or without the off part; print On offer."
+   },
+   "tutorial": {
+    "steps": [
+     "shop = items.merge(discounts, on=\"item\", how=\"left\"): every item stays.",
+     "Count the items on offer before filling: shop[\"discount\"].notna().sum() (a 0 discount row still counts).",
+     "shop[\"discount\"] = shop[\"discount\"].fillna(0).astype(int) (2.1 and 2.2).",
+     "final = price - discount; sort by [\"final\", \"item\"].",
+     "Print the line with (Rs x off) only when the discount is more than 0, then On offer:."
+    ],
+    "why": "A left merge followed by fillna is how you attach optional extra information to a full list. O(n + m) to merge and O(n log n) to sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nitems = pd.read_csv(\"items.csv\")\ndiscounts = pd.read_csv(\"discounts.csv\")\nshop = items.merge(discounts, on=\"item\", how=\"left\")\non_offer = shop[\"discount\"].notna().sum()\nshop[\"discount\"] = shop[\"discount\"].fillna(0).astype(int)\nshop[\"final\"] = shop[\"price\"] - shop[\"discount\"]\nshop = shop.sort_values([\"final\", \"item\"])\nfor item, final, off in zip(shop[\"item\"], shop[\"final\"], shop[\"discount\"]):\n    if off > 0:\n        print(f\"{item}: Rs {final} (Rs {off} off)\")\n    else:\n        print(f\"{item}: Rs {final}\")\nprint(\"On offer:\", on_offer)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nitems = pd.read_csv(\"items.csv\")\ndiscounts = pd.read_csv(\"discounts.csv\")\nshop = items.merge(discounts, on=\"item\")\nshop[\"final\"] = shop[\"price\"] - shop[\"discount\"]\nfor item, final in zip(shop[\"item\"], shop[\"final\"]):\n    print(f\"{item}: Rs {final}\")\nprint(\"On offer:\", len(shop))\n"
+   },
+   "mistake": {
+    "text": "Using an inner merge.",
+    "why": "Only the discounted items would be left, and the shop's other items vanish from the price list."
+   }
+  },
+  {
+   "id": "da-3-3-q9",
+   "display": "3.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Three tables: orders, students and the menu",
+   "prompt": "The hostel canteen keeps three files: orders.csv (order_id, roll, item_id, qty), students.csv (roll, name, hostel) and menu.csv (item_id, item, price). Every roll and item_id in the orders is in the other two files.\nMerge orders with menu on item_id and then with students on roll; make amount = qty times price. Print a pivot table of amount with index hostel, columns item, aggfunc \"sum\" and fill_value=0 (.to_string()). Then print Top spender: and the student with the biggest total amount and that total, like Top spender: Ravi (Rs 120); ties: alphabetical.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,roll,item_id,qty\n1,101,1,2\n2,102,2,1\n3,101,2,1\n4,103,1,4\n",
+    "students.csv": "roll,name,hostel\n101,Asha,Kaveri\n102,Ravi,Krishna\n103,Priya,Kaveri\n",
+    "menu.csv": "item_id,item,price\n1,Tea,10\n2,Dosa,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "item     Dosa  Tea\nhostel\nKaveri     40   60\nKrishna    40    0\nTop spender: Asha (Rs 60)",
+     "files": {
+      "orders.csv": "order_id,roll,item_id,qty\n1,101,1,2\n2,102,2,1\n3,101,2,1\n4,103,1,4\n",
+      "students.csv": "roll,name,hostel\n101,Asha,Kaveri\n102,Ravi,Krishna\n103,Priya,Kaveri\n",
+      "menu.csv": "item_id,item,price\n1,Tea,10\n2,Dosa,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item     Idli\nhostel\nKrishna    60\nTop spender: Kiran (Rs 60)",
+     "files": {
+      "orders.csv": "order_id,roll,item_id,qty\n1,201,5,3\n",
+      "students.csv": "roll,name,hostel\n201,Kiran,Krishna\n",
+      "menu.csv": "item_id,item,price\n5,Idli,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item      Juice  Meals\nhostel\nGodavari     60      0\nKaveri        0    120\nTop spender: Anil (Rs 60)",
+     "files": {
+      "orders.csv": "order_id,roll,item_id,qty\n1,1,1,1\n2,2,1,1\n3,3,2,2\n",
+      "students.csv": "roll,name,hostel\n1,Sita,Kaveri\n2,Anil,Kaveri\n3,Lata,Godavari\n",
+      "menu.csv": "item_id,item,price\n1,Meals,60\n2,Juice,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item    Bun  Coffee\nhostel\nTunga    20      40\nTop spender: Teja (Rs 30)",
+     "files": {
+      "orders.csv": "order_id,roll,item_id,qty\n1,7,3,1\n2,8,3,1\n3,7,4,2\n4,8,4,2\n",
+      "students.csv": "roll,name,hostel\n7,Teja,Tunga\n8,Vamsi,Tunga\n",
+      "menu.csv": "item_id,item,price\n3,Coffee,20\n4,Bun,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item     Biryani  Puri  Tea\nhostel\nKaveri         0    45   50\nKrishna      120    90    0\nTop spender: Meena (Rs 120)",
+     "files": {
+      "orders.csv": "order_id,roll,item_id,qty\n1,11,1,5\n2,12,2,1\n3,13,3,2\n4,11,3,1\n",
+      "students.csv": "roll,name,hostel\n11,Divya,Kaveri\n12,Meena,Krishna\n13,Suresh,Krishna\n",
+      "menu.csv": "item_id,item,price\n1,Tea,10\n2,Biryani,120\n3,Puri,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "item      Vada\nhostel\nGodavari    15\nKrishna     45\nTop spender: Harsha (Rs 45)",
+     "files": {
+      "orders.csv": "order_id,roll,item_id,qty\n1,21,9,1\n2,22,9,3\n",
+      "students.csv": "roll,name,hostel\n21,Kavya,Godavari\n22,Harsha,Krishna\n",
+      "menu.csv": "item_id,item,price\n9,Vada,15\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Kaveri has Asha's 2 Teas and 1 Dosa and Priya's 4 Teas: Tea 60, Dosa 40. Asha spent 20 + 40 = 60, Ravi 40 and Priya 40, so Asha is the top spender."
+    },
+    {
+     "test": 1,
+     "why": "One order: 3 Idlis, Rs 60."
+    },
+    {
+     "test": 2,
+     "why": "Sita and Anil both had Meals in Kaveri: 120 together. Lata's 2 Juices are 60. All three spent 60: a three-way tie, and Anil comes first alphabetically."
+    }
+   ],
+   "hints": {
+    "idea": "Each fact lives in one table: the price in menu, the hostel and name in students. Merge twice, then summarise.",
+    "approach": "orders.merge(menu, on=\"item_id\").merge(students, on=\"roll\") chains two merges. Then a pivot_table (3.2) and a groupby by name sorted by [amount, name] (3.1).",
+    "outline": "full = two merges; amount; grid = pivot hostel by item; print; per student = groupby name sum, sort, first row; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Merge orders with menu on item_id: each order gets its item and price.",
+     "Merge the result with students on roll: each order gets the name and hostel.",
+     "amount = qty * price; pivot amount by hostel and item with fill_value 0 and print.",
+     "groupby(\"name\")[\"amount\"].sum().reset_index(), sort by [\"amount\", \"name\"] with ascending=[False, True], and print the first row."
+    ],
+    "why": "Splitting data into small tables (orders, people, products) and merging them for each question is how databases work. Two merges are O(n + m) each; the grid is O(hostels x items)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nstudents = pd.read_csv(\"students.csv\")\nmenu = pd.read_csv(\"menu.csv\")\nfull = orders.merge(menu, on=\"item_id\").merge(students, on=\"roll\")\nfull[\"amount\"] = full[\"qty\"] * full[\"price\"]\ngrid = full.pivot_table(index=\"hostel\", columns=\"item\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\nper = full.groupby(\"name\")[\"amount\"].sum().reset_index()\ntop = per.sort_values([\"amount\", \"name\"], ascending=[False, True]).iloc[0]\nprint(f\"Top spender: {top['name']} (Rs {top['amount']})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nstudents = pd.read_csv(\"students.csv\")\nmenu = pd.read_csv(\"menu.csv\")\nfull = orders.merge(menu, on=\"item_id\")\nfull[\"amount\"] = full[\"qty\"] * full[\"price\"]\nprint(full.to_string())\n"
+   },
+   "mistake": {
+    "text": "Merging students with menu first.",
+    "why": "They share no column, so there is nothing to match. Each merge needs a key the two tables have in common: orders link to both."
+   }
+  },
+  {
+   "id": "da-3-3-q10",
+   "display": "3.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A price list with old prices still in it",
+   "prompt": "prices.csv (item, price, from) lists prices with the date each price started (YYYY-MM-DD). When a price changed, the shop added a new row and kept the old one. orders.csv (item, qty) has today's orders, priced at the latest price.\nKeep only the latest price of each item (sort by from, then drop_duplicates on item keeping the last). Print Old rows removed: and how many. Merge the orders with the cleaned list, make amount = qty times price and print Orders: and the number of rows after the merge and Total: Rs and the sum.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "prices.csv": "item,price,from\nTea,8,2025-06-01\nDosa,40,2025-06-01\nTea,10,2026-01-01\n",
+    "orders.csv": "item,qty\nTea,2\nDosa,1\nTea,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Old rows removed: 1\nOrders: 3\nTotal: Rs 70",
+     "files": {
+      "prices.csv": "item,price,from\nTea,8,2025-06-01\nDosa,40,2025-06-01\nTea,10,2026-01-01\n",
+      "orders.csv": "item,qty\nTea,2\nDosa,1\nTea,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Old rows removed: 0\nOrders: 1\nTotal: Rs 60",
+     "files": {
+      "prices.csv": "item,price,from\nIdli,20,2026-02-01\n",
+      "orders.csv": "item,qty\nIdli,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Old rows removed: 2\nOrders: 1\nTotal: Rs 60",
+     "files": {
+      "prices.csv": "item,price,from\nVada,15,2026-03-01\nVada,12,2025-03-01\nVada,14,2025-09-01\n",
+      "orders.csv": "item,qty\nVada,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Old rows removed: 2\nOrders: 2\nTotal: Rs 80",
+     "files": {
+      "prices.csv": "item,price,from\nCoffee,20,2026-01-10\nBun,5,2025-01-10\nCoffee,15,2025-01-10\nBun,6,2026-01-10\n",
+      "orders.csv": "item,qty\nBun,10\nCoffee,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Old rows removed: 1\nOrders: 3\nTotal: Rs 220",
+     "files": {
+      "prices.csv": "item,price,from\nMeals,60,2025-12-31\nMeals,65,2026-01-01\nJuice,30,2025-12-31\n",
+      "orders.csv": "item,qty\nJuice,1\nMeals,2\nJuice,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Old rows removed: 0\nOrders: 1\nTotal: Rs 50",
+     "files": {
+      "prices.csv": "item,price,from\nPuri,45,2026-04-01\nTea,10,2026-04-01\n",
+      "orders.csv": "item,qty\nTea,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea has an old price 8 and a new price 10; only 10 stays. 3 orders: 20 + 40 + 10 = 70. Without the cleaning the Tea orders would be doubled."
+    },
+    {
+     "test": 1,
+     "why": "One price, nothing to remove: 3 x 20 = 60."
+    },
+    {
+     "test": 2,
+     "why": "Vada has three prices; the one from 2026-03-01 is the latest, though it is the first row. 4 x 15 = 60."
+    }
+   ],
+   "hints": {
+    "idea": "Two price rows for one item make every order of that item match twice. Keep one row per item before merging.",
+    "approach": "The dates are YYYY-MM-DD text, which sorts in time order. prices.sort_values(\"from\").drop_duplicates(subset=[\"item\"], keep=\"last\") keeps the latest price of each item (2.2).",
+    "outline": "latest = sort by from, drop duplicates on item keeping last; print the removed count; merge orders with latest; amount; print rows and total."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort the price list by from, so each item's latest price is its last row.",
+     "drop_duplicates(subset=[\"item\"], keep=\"last\") keeps exactly that row; print how many went.",
+     "orders.merge(latest, on=\"item\") now matches each order once.",
+     "amount = qty * price; print the number of rows (the same as the orders) and the total."
+    ],
+    "why": "A repeated key in a lookup table silently doubles rows and totals; the row count after a merge is the quick check. O(m log m) to sort the price list and O(n + m) to merge."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nprices = pd.read_csv(\"prices.csv\")\norders = pd.read_csv(\"orders.csv\")\nlatest = prices.sort_values(\"from\").drop_duplicates(subset=[\"item\"], keep=\"last\")\nprint(\"Old rows removed:\", len(prices) - len(latest))\nbill = orders.merge(latest, on=\"item\")\nbill[\"amount\"] = bill[\"qty\"] * bill[\"price\"]\nprint(\"Orders:\", len(bill))\nprint(\"Total: Rs\", bill[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nprices = pd.read_csv(\"prices.csv\")\norders = pd.read_csv(\"orders.csv\")\nprint(\"Old rows removed:\", 0)\nbill = orders.merge(prices, on=\"item\")\nbill[\"amount\"] = bill[\"qty\"] * bill[\"price\"]\nprint(\"Orders:\", len(bill))\nprint(\"Total: Rs\", bill[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Merging with the price list as it is.",
+    "why": "Each Tea order matches both Tea rows, so it appears twice, once at each price: 5 rows instead of 3, and a wrong total."
+   }
+  },
+  {
+   "id": "da-3-3-q11",
+   "display": "Assignment 3.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two months of canteen bills by branch",
+   "prompt": "The canteen sends jan.csv and feb.csv (roll, item, amount), typed by hand: some rows are typed twice inside a month, and item names have random capitals and spaces. students.csv has roll, name and branch. What to do and print:\n1. Read the two months, add a month column (\"Jan\" or \"Feb\") to each, clean item with .str.strip().str.title(), drop exact duplicate rows in each month, and stack them with pd.concat. Print Bills: and the number of rows.\n2. Merge with students on roll, how=\"left\"; a bill whose roll is not a student gets branch Guest (fillna). Print a pivot table of amount with index branch, columns month, aggfunc \"sum\", fill_value=0 (.to_string()).\n3. With groupby, print Top item: and the item with the biggest total amount over both months, like Top item: Tea (Rs 90); ties: alphabetical.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "jan.csv": "roll,item,amount\n101,tea,10\n102,Dosa ,40\n101,tea,10\n109,TEA,20\n",
+    "feb.csv": "roll,item,amount\n101, Tea,30\n103,dosa,40\n102,Tea,10\n",
+    "students.csv": "roll,name,branch\n101,Asha,CSE\n102,Ravi,ECE\n103,Priya,CSE\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Bills: 6\nmonth   Feb  Jan\nbranch\nCSE      70   10\nECE      10   40\nGuest     0   20\nTop item: Dosa (Rs 80)",
+     "files": {
+      "jan.csv": "roll,item,amount\n101,tea,10\n102,Dosa ,40\n101,tea,10\n109,TEA,20\n",
+      "feb.csv": "roll,item,amount\n101, Tea,30\n103,dosa,40\n102,Tea,10\n",
+      "students.csv": "roll,name,branch\n101,Asha,CSE\n102,Ravi,ECE\n103,Priya,CSE\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 2\nmonth   Feb  Jan\nbranch\nIT       25   20\nTop item: Idli (Rs 45)",
+     "files": {
+      "jan.csv": "roll,item,amount\n201,Idli,20\n",
+      "feb.csv": "roll,item,amount\n201,Idli,25\n",
+      "students.csv": "roll,name,branch\n201,Kiran,IT\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 4\nmonth   Feb  Jan\nbranch\nCIVIL     0   60\nGuest    60    0\nMECH     30   60\nTop item: Meals (Rs 180)",
+     "files": {
+      "jan.csv": "roll,item,amount\n1,meals,60\n2,Meals,60\n",
+      "feb.csv": "roll,item,amount\n1,Juice,30\n1,juice ,30\n3,Meals,60\n",
+      "students.csv": "roll,name,branch\n1,Sita,MECH\n2,Anil,CIVIL\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 4\nmonth   Feb  Jan\nbranch\nAIML     35   25\nTop item: Coffee (Rs 40)",
+     "files": {
+      "jan.csv": "roll,item,amount\n7,Coffee,20\n8,Bun,5\n",
+      "feb.csv": "roll,item,amount\n7,coffee,20\n8,BUN,15\n",
+      "students.csv": "roll,name,branch\n7,Teja,AIML\n8,Vamsi,AIML\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 6\nmonth   Feb  Jan\nbranch\nCSE      10   10\nECE      25   90\nTop item: Puri (Rs 90)",
+     "files": {
+      "jan.csv": "roll,item,amount\n11,Puri,45\n12,Tea,10\n13,Puri,45\n",
+      "feb.csv": "roll,item,amount\n11,Tea,10\n12,Tea,10\n12,tea,10\n13,Vada,15\n",
+      "students.csv": "roll,name,branch\n11,Divya,ECE\n12,Meena,CSE\n13,Suresh,ECE\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bills: 3\nmonth   Feb  Jan\nbranch\nEEE     120    0\nGuest    10    0\nIT        0  120\nTop item: Biryani (Rs 240)",
+     "files": {
+      "jan.csv": "roll,item,amount\n21,Biryani,120\n",
+      "feb.csv": "roll,item,amount\n22,Biryani,120\n23,Tea,10\n",
+      "students.csv": "roll,name,branch\n21,Kavya,IT\n22,Harsha,EEE\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha's two January teas are the same row: one goes, leaving 6 bills. Roll 109 is not a student, so its Rs 20 is Guest. Tea earns 10 + 20 + 30 + 10 = 70 and Dosa 40 + 40 = 80, so Dosa is the top item."
+    },
+    {
+     "test": 1,
+     "why": "One bill a month for one IT student: Jan 20 and Feb 25."
+    },
+    {
+     "test": 2,
+     "why": "Juice and \"juice \" become the same February row, so 4 bills. Roll 3 is a Guest. Meals earn 180."
+    }
+   ],
+   "hints": {
+    "idea": "Clean inside each month first, then stack, then merge, then summarise.",
+    "approach": "Loop over the two tables: set table[\"month\"], clean item, drop_duplicates(); pd.concat the results. bills.merge(students, on=\"roll\", how=\"left\") and fillna(\"Guest\") on branch. pivot_table by branch and month; groupby item.",
+    "outline": "per month: month column, clean, drop duplicates; concat; print Bills; left merge, Guest; pivot and print; groupby item, sort by [amount, item], print the first."
+   },
+   "tutorial": {
+    "steps": [
+     "For each month table, add the month name, clean item with .str.strip().str.title() and drop_duplicates().",
+     "pd.concat([...], ignore_index=True) stacks the two cleaned months; print the row count.",
+     "Left merge with students on roll; fillna(\"Guest\") on branch for unknown rolls.",
+     "pivot_table(index=\"branch\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0) and print.",
+     "groupby(\"item\")[\"amount\"].sum().reset_index(), sort by [\"amount\", \"item\"] with ascending=[False, True], print the first row."
+    ],
+    "why": "This joins the whole course so far: cleaning (Chapter 2), stacking and merging (3.3), a pivot grid (3.2) and a groupby ranking (3.1). Each step is O(n) or O(n + m), and the grid is O(branches x months)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\njan = pd.read_csv(\"jan.csv\")\nfeb = pd.read_csv(\"feb.csv\")\nstudents = pd.read_csv(\"students.csv\")\nmonths = []\nfor name, table in [(\"Jan\", jan), (\"Feb\", feb)]:\n    table[\"month\"] = name\n    table[\"item\"] = table[\"item\"].str.strip().str.title()\n    months.append(table.drop_duplicates())\nbills = pd.concat(months, ignore_index=True)\nprint(\"Bills:\", len(bills))\n\nbills = bills.merge(students, on=\"roll\", how=\"left\")\nbills[\"branch\"] = bills[\"branch\"].fillna(\"Guest\")\ngrid = bills.pivot_table(index=\"branch\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\n\nitems = bills.groupby(\"item\")[\"amount\"].sum().reset_index()\ntop = items.sort_values([\"amount\", \"item\"], ascending=[False, True]).iloc[0]\nprint(f\"Top item: {top['item']} (Rs {top['amount']})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\njan = pd.read_csv(\"jan.csv\")\nfeb = pd.read_csv(\"feb.csv\")\nstudents = pd.read_csv(\"students.csv\")\n# 1. month column, clean item, drop duplicates, concat  2. merge, Guest, pivot  3. top item\nprint(\"Bills:\", len(jan) + len(feb))\n"
+   },
+   "mistake": {
+    "text": "Dropping duplicates after stacking the two months without a month column.",
+    "why": "The same bill in January and February (same roll, item, amount) would look like a duplicate and one month would lose it. Mark the month first."
+   }
+  }
+ ]
+}

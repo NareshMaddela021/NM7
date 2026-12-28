@@ -1,0 +1,1021 @@
+{
+ "lesson": "da-1-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A stack of answer sheets passing through a sieve that keeps only sheets with 35 or more, then being laid out from the highest mark to the lowest."
+  },
+  "example": "The principal asks Ravi two things: which students passed, and who are the toppers. Keeping the rows that match a condition and putting rows in order answer most everyday questions.",
+  "name": "Sorting and filtering",
+  "definition": "sort_values puts rows in order of one or more columns. A condition in brackets, like df[df[\"marks\"] >= 35], keeps only the rows where it is True.",
+  "usedIn": "Rank lists, top-10 reports, finding defaulters, picking one day's or one branch's rows, and every shortlist an analyst makes."
+ },
+ "questions": [
+  {
+   "id": "da-1-4-q1",
+   "display": "1.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Highest marks first",
+   "prompt": "The class teacher of Kaveri College (made up) wants the mid-term list from marks.csv (columns name, branch and marks) with the highest marks at the top. No two students have the same marks.\nRead the file, sort it by marks from high to low with sort_values, and print the sorted table without row labels: .to_string(index=False).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": " name branch  marks\n Sita    ECE     91\n Ravi    CSE     78\nKiran    ECE     70\n Lata   MECH     52\n Anil    CSE     34",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name branch  marks\nAsha     IT     60",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name branch  marks\n Divya    CSE     92\nHarsha   AIML     88\n Kavya    CSE     79\n Meena  CIVIL     77\n Vamsi   MECH     59\nBhavya    ECE     35\nSuresh   MECH     30",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,59\nDivya,CSE,92\nMeena,CIVIL,77\nSuresh,MECH,30\nKavya,CSE,79\nHarsha,AIML,88\nBhavya,ECE,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name branch  marks\nSwathi    ECE    100\nNaveen     IT     12\n Rahul    CSE      0",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,IT,12\nSwathi,ECE,100\nRahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name branch  marks\n Teja    CSE     85\nPriya   AIML     73\n Ravi    ECE     68\n Lata     IT     20",
+     "files": {
+      "marks.csv": "name,branch,marks\nTeja,CSE,85\nPriya,AIML,73\nLata,IT,20\nRavi,ECE,68\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sita 91 is first and Anil 34 is last."
+    },
+    {
+     "test": 1,
+     "why": "One student: the sorted table is the same row."
+    },
+    {
+     "test": 2,
+     "why": "Divya 92 first, then Harsha 88, down to Suresh 30."
+    }
+   ],
+   "hints": {
+    "idea": "sort_values puts the rows in order of one column. Low to high is the default.",
+    "approach": "marks.sort_values(\"marks\", ascending=False) puts the biggest marks first.",
+    "outline": "ranked = marks.sort_values(\"marks\", ascending=False); print(ranked.to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "sort_values(\"marks\") sorts low to high; ascending=False turns it round.",
+     "Keep the result in a name: sorting gives a new table.",
+     "Print it without row labels."
+    ],
+    "why": "Sorting n rows takes O(n log n) time and O(n) memory for the sorted copy. The rows move together: names stay with their marks."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nranked = marks.sort_values(\"marks\", ascending=False)\nprint(ranked.to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nranked = marks.sort_values(\"marks\")\nprint(ranked.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Calling marks.sort_values(\"marks\", ascending=False) on its own line and then printing marks.",
+    "why": "sort_values gives back a new sorted table and leaves marks as it was. Keep the result: ranked = marks.sort_values(...)."
+   }
+  },
+  {
+   "id": "da-1-4-q2",
+   "display": "1.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who passed?",
+   "prompt": "The pass mark at Kaveri College is 35. marks.csv has the columns name, branch and marks.\nKeep only the rows where marks is 35 or more with a condition inside the brackets: marks[marks[\"marks\"] >= 35]. Print Passed: and how many rows are left, then each passed student's name on its own line, in file order.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Passed: 4\nRavi\nSita\nLata\nKiran",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Passed: 1\nAsha",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Passed: 6\nVamsi\nDivya\nMeena\nKavya\nHarsha\nBhavya",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,59\nDivya,CSE,92\nMeena,CIVIL,77\nSuresh,MECH,30\nKavya,CSE,79\nHarsha,AIML,88\nBhavya,ECE,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Passed: 1\nSwathi",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,IT,12\nSwathi,ECE,100\nRahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Passed: 3\nTeja\nPriya\nRavi",
+     "files": {
+      "marks.csv": "name,branch,marks\nTeja,CSE,85\nPriya,AIML,73\nLata,IT,20\nRavi,ECE,68\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Passed: 1\nSita",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,34\nSita,ECE,35\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Anil has 34 and fails; the other four pass."
+    },
+    {
+     "test": 1,
+     "why": "Asha's 60 passes."
+    },
+    {
+     "test": 2,
+     "why": "Suresh (30) fails; Bhavya has exactly 35, and 35 or more passes."
+    }
+   ],
+   "hints": {
+    "idea": "A condition on a column gives True or False for every row; the table keeps the True rows.",
+    "approach": "marks[\"marks\"] >= 35 is the condition. marks[condition] keeps the rows where it is True.",
+    "outline": "passed = marks[marks[\"marks\"] >= 35]; print Passed: len(passed); for name in passed[\"name\"]: print(name)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "marks[\"marks\"] >= 35 makes a True/False column, one value per row.",
+     "marks[that] keeps only the True rows, in file order.",
+     "Print the count and loop over the name column."
+    ],
+    "why": "One comparison per row: O(n) time and O(n) memory for the True/False column and the kept rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\npassed = marks[marks[\"marks\"] >= 35]\nprint(\"Passed:\", len(passed))\nfor name in passed[\"name\"]:\n    print(name)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\npassed = marks[marks[\"marks\"] > 35]\nprint(\"Passed:\", len(passed))\nfor name in passed[\"name\"]:\n    print(name)\n"
+   },
+   "mistake": {
+    "text": "Using > 35 instead of >= 35.",
+    "why": "\"35 or more\" includes 35. With > a student with exactly 35 is wrongly failed."
+   }
+  },
+  {
+   "id": "da-1-4-q3",
+   "display": "1.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cheapest items first",
+   "prompt": "Godavari Stores (made up) has its price list in stock.csv with the columns item, price and qty. No two items have the same price. A student with little money wants the cheapest items first.\nSort by price from low to high and print one line per item: the item and its price, separated by a space, like Eraser 5.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "stock.csv": "item,price,qty\nNotebook,45,25\nPen,10,40\nEraser,5,60\nRuler,15,12\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Eraser 5\nPen 10\nRuler 15\nNotebook 45",
+     "files": {
+      "stock.csv": "item,price,qty\nNotebook,45,25\nPen,10,40\nEraser,5,60\nRuler,15,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Glue 25",
+     "files": {
+      "stock.csv": "item,price,qty\nGlue,25,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pencil 6\nChart paper 8\nInk 30\nMarker 35\nGraph book 60",
+     "files": {
+      "stock.csv": "item,price,qty\nGraph book,60,7\nPencil,6,100\nInk,30,0\nMarker,35,18\nChart paper,8,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pins 20\nStapler 120",
+     "files": {
+      "stock.csv": "item,price,qty\nStapler,120,4\nPins,20,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sharpener 7\nFile 18\nCompass 55",
+     "files": {
+      "stock.csv": "item,price,qty\nCompass,55,9\nSharpener,7,80\nFile,18,22\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Eraser 5, Pen 10, Ruler 15, Notebook 45."
+    },
+    {
+     "test": 1,
+     "why": "One item only."
+    },
+    {
+     "test": 2,
+     "why": "Pencil 6 comes first and Graph book 60 last."
+    }
+   ],
+   "hints": {
+    "idea": "sort_values sorts from low to high unless you say otherwise.",
+    "approach": "stock.sort_values(\"price\"), then zip the item and price columns of the sorted table.",
+    "outline": "cheap = stock.sort_values(\"price\"); for item, price in zip(cheap[\"item\"], cheap[\"price\"]): print(item, price)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read stock.csv.",
+     "Sort by price: low to high is the default.",
+     "Loop over zip of the sorted table's item and price columns.",
+     "Print each pair."
+    ],
+    "why": "O(n log n) for the sort and O(n) for the loop."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\")\ncheap = stock.sort_values(\"price\")\nfor item, price in zip(cheap[\"item\"], cheap[\"price\"]):\n    print(item, price)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\")\n# sort by price first\nfor item, price in zip(stock[\"item\"], stock[\"price\"]):\n    print(item, price)\n"
+   },
+   "mistake": {
+    "text": "Looping over stock instead of the sorted table.",
+    "why": "The loop must use the sorted copy (cheap). stock itself is still in file order."
+   }
+  },
+  {
+   "id": "da-1-4-q4",
+   "display": "1.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Bills of one day",
+   "prompt": "The Kaveri College canteen keeps bills.csv with the columns day, student and amount. The manager types a day, like Mon.\nRead the day with input(). Keep the rows of that day with a condition (== on the day column). Print Bills: and how many there are, then Total: and the sum of their amount. A day with no bills prints Bills: 0 and Total: 0.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "day,student,amount\nMon,Ravi,45\nTue,Asha,60\nMon,Kiran,20\nWed,Sita,80\nMon,Teja,35\n"
+   },
+   "tests": [
+    {
+     "in": "Mon",
+     "out": "Bills: 3\nTotal: 100",
+     "files": {
+      "bills.csv": "day,student,amount\nMon,Ravi,45\nTue,Asha,60\nMon,Kiran,20\nWed,Sita,80\nMon,Teja,35\n"
+     }
+    },
+    {
+     "in": "Sun",
+     "out": "Bills: 0\nTotal: 0",
+     "files": {
+      "bills.csv": "day,student,amount\nMon,Ravi,45\nTue,Asha,60\nMon,Kiran,20\nWed,Sita,80\nMon,Teja,35\n"
+     }
+    },
+    {
+     "in": "Fri",
+     "out": "Bills: 1\nTotal: 30",
+     "files": {
+      "bills.csv": "day,student,amount\nFri,Priya,30\n"
+     }
+    },
+    {
+     "in": "Thu",
+     "out": "Bills: 2\nTotal: 120",
+     "files": {
+      "bills.csv": "day,student,amount\nThu,Lata,25\nSat,Vamsi,40\nThu,Anil,95\n"
+     }
+    },
+    {
+     "in": "Tue",
+     "out": "Bills: 3\nTotal: 30",
+     "files": {
+      "bills.csv": "day,student,amount\nTue,Divya,10\nTue,Meena,10\nTue,Suresh,10\nWed,Kavya,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mon has three bills: 45 + 20 + 35 = 100."
+    },
+    {
+     "test": 1,
+     "why": "Sun is not in the file: no rows, so Bills: 0 and Total: 0."
+    },
+    {
+     "test": 2,
+     "why": "One bill on Fri: 30."
+    }
+   ],
+   "hints": {
+    "idea": "== on a column compares every row with the day you typed.",
+    "approach": "bills[bills[\"day\"] == day] keeps that day's rows; then len and sum as usual.",
+    "outline": "day = input(); that_day = bills[bills[\"day\"] == day]; print Bills: len(that_day); print Total: that_day[\"amount\"].sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv and the day.",
+     "bills[\"day\"] == day is True for that day's rows.",
+     "Keep them: that_day = bills[...].",
+     "len gives the count; the sum of an empty column is 0."
+    ],
+    "why": "One comparison per row: O(n) time. An empty result is still a table, so len and sum work and give 0."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nday = input()\nthat_day = bills[bills[\"day\"] == day]\nprint(\"Bills:\", len(that_day))\nprint(\"Total:\", that_day[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nday = input()\n# keep only the rows of that day\nprint(\"Bills:\", len(bills))\nprint(\"Total:\", bills[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Writing bills[\"day\"] = day inside the brackets.",
+    "why": "One = assigns: it would overwrite the whole day column. Comparing needs two: ==."
+   }
+  },
+  {
+   "id": "da-1-4-q5",
+   "display": "1.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top three, ties by name",
+   "prompt": "The prize committee of Kaveri College wants the top three students from marks.csv (columns name, branch and marks). When two students have the same marks, the name that comes first in alphabetical order is placed higher.\nSort by two columns, [\"marks\", \"name\"], with ascending=[False, True], take the first 3 rows with head(3) and print them without row labels. A file with fewer than 3 students prints all of them.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,78\nLata,MECH,52\nKiran,ECE,85\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": " name branch  marks\n Sita    ECE     91\nKiran    ECE     85\n Anil    CSE     78",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,78\nLata,MECH,52\nKiran,ECE,85\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name branch  marks\nAsha     IT     60\nTeja     IT     60",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\nTeja,IT,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name branch  marks\n Divya    CSE     92\n Meena  CIVIL     88\nSuresh   MECH     88",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,88\nDivya,CSE,92\nMeena,CIVIL,88\nSuresh,MECH,88\nKavya,CSE,79\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name branch  marks\nBhavya    ECE     73\n Rahul    CSE     72\nSwathi    ECE     71",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,IT,70\nSwathi,ECE,71\nRahul,CSE,72\nBhavya,ECE,73\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name branch  marks\nPriya   AIML     95",
+     "files": {
+      "marks.csv": "name,branch,marks\nPriya,AIML,95\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sita 91, Kiran 85, then Ravi and Anil both have 78: Anil comes first by name and takes third place."
+    },
+    {
+     "test": 1,
+     "why": "Two students with 60: Asha before Teja, and both are shown."
+    },
+    {
+     "test": 2,
+     "why": "Divya 92 is first. Three students have 88: Meena, Suresh and Vamsi by name, so Meena and Suresh make the top three."
+    }
+   ],
+   "hints": {
+    "idea": "Sort by marks first; the name only decides between rows with the same marks.",
+    "approach": "sort_values([\"marks\", \"name\"], ascending=[False, True]): marks high to low, then name A to Z. Then head(3).",
+    "outline": "ranked = marks.sort_values([\"marks\", \"name\"], ascending=[False, True]); print(ranked.head(3).to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "Pass a list of two columns to sort_values and a list of two directions.",
+     "marks decides first (high to low); name breaks ties (A to Z).",
+     "head(3) keeps the top three; print without row labels."
+    ],
+    "why": "One sort, O(n log n), then the first 3 rows. Sorting by two columns makes the order fixed even when marks tie."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nranked = marks.sort_values([\"marks\", \"name\"], ascending=[False, True])\nprint(ranked.head(3).to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nranked = marks.sort_values(\"marks\", ascending=False)\nprint(ranked.head(3).to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Sorting by marks only and hoping ties stay in a fair order.",
+    "why": "With only one column, the order of tied rows is not something you chose, and Ravi could beat Anil. Add name as the second column."
+   }
+  },
+  {
+   "id": "da-1-4-q6",
+   "display": "1.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One branch, at least some marks",
+   "prompt": "A teacher types a branch and a mark on one line, like CSE 60. marks.csv has the columns name, branch and marks.\nKeep the rows where branch is that branch AND marks is at least that mark. Join the two conditions with &, each in its own brackets. Print Found: and the count, then the names in alphabetical order, one per line (sort by name). If nobody matches, print only Found: 0.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "CSE 60",
+     "out": "Found: 1\nRavi",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+     }
+    },
+    {
+     "in": "CSE 75",
+     "out": "Found: 2\nDivya\nKavya",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,59\nDivya,CSE,92\nMeena,CIVIL,77\nSuresh,MECH,30\nKavya,CSE,79\nHarsha,AIML,88\nBhavya,ECE,35\n"
+     }
+    },
+    {
+     "in": "MECH 60",
+     "out": "Found: 0",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,59\nDivya,CSE,92\nMeena,CIVIL,77\nSuresh,MECH,30\nKavya,CSE,79\nHarsha,AIML,88\nBhavya,ECE,35\n"
+     }
+    },
+    {
+     "in": "ECE 0",
+     "out": "Found: 1\nSwathi",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,IT,12\nSwathi,ECE,100\nRahul,CSE,0\n"
+     }
+    },
+    {
+     "in": "IT 20",
+     "out": "Found: 1\nLata",
+     "files": {
+      "marks.csv": "name,branch,marks\nTeja,CSE,85\nPriya,AIML,73\nLata,IT,20\nRavi,ECE,68\n"
+     }
+    },
+    {
+     "in": "ECE 70",
+     "out": "Found: 2\nKiran\nSita",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,34\nLata,MECH,52\nKiran,ECE,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE 60: Ravi (78) is CSE with 60 or more; Anil is CSE but has 34."
+    },
+    {
+     "test": 1,
+     "why": "CSE 75: Divya (92) and Kavya (79), in alphabetical order."
+    },
+    {
+     "test": 2,
+     "why": "MECH 60: Vamsi has 59 and Suresh 30, so nobody: Found: 0."
+    }
+   ],
+   "hints": {
+    "idea": "Two conditions, both must be True: & joins them row by row.",
+    "approach": "(marks[\"branch\"] == branch) & (marks[\"marks\"] >= low). The brackets are needed: & is done before == and >=.",
+    "outline": "split the input; low = int(low); found = marks[(cond1) & (cond2)]; print Found:; loop over found.sort_values(\"name\")[\"name\"]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file; split the input into branch and low; make low an int.",
+     "Write each condition in brackets and join them with &.",
+     "Keep the rows where both are True.",
+     "Print the count, then the names from found.sort_values(\"name\")."
+    ],
+    "why": "Two comparisons per row and one small sort: O(n + k log k) for k matches."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nbranch, low = input().split()\nlow = int(low)\nfound = marks[(marks[\"branch\"] == branch) & (marks[\"marks\"] >= low)]\nprint(\"Found:\", len(found))\nfor name in found.sort_values(\"name\")[\"name\"]:\n    print(name)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nbranch, low = input().split()\nlow = int(low)\nfound = marks[marks[\"branch\"] == branch]\nprint(\"Found:\", len(found))\nfor name in found.sort_values(\"name\")[\"name\"]:\n    print(name)\n"
+   },
+   "mistake": {
+    "text": "Writing cond1 and cond2 with the word and, or leaving out the brackets.",
+    "why": "Python's and cannot handle a whole column of True/False and raises an error. Use &, and put each condition in brackets."
+   }
+  },
+  {
+   "id": "da-1-4-q7",
+   "display": "1.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Items in a price range",
+   "prompt": "stock.csv at Godavari Stores has the columns item, price and qty. A student types a low and a high price on one line, like 10 40.\nKeep the items whose price is between the two, both included, with .between(low, high). Sort them by price, then by item name for equal prices. Print one line per item: item and price. If none, print No items.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "stock.csv": "item,price,qty\nNotebook,45,25\nPen,10,40\nEraser,5,60\nRuler,15,12\nGlue,25,3\n"
+   },
+   "tests": [
+    {
+     "in": "10 40",
+     "out": "Pen 10\nRuler 15\nGlue 25",
+     "files": {
+      "stock.csv": "item,price,qty\nNotebook,45,25\nPen,10,40\nEraser,5,60\nRuler,15,12\nGlue,25,3\n"
+     }
+    },
+    {
+     "in": "46 100",
+     "out": "No items",
+     "files": {
+      "stock.csv": "item,price,qty\nNotebook,45,25\nPen,10,40\nEraser,5,60\nRuler,15,12\nGlue,25,3\n"
+     }
+    },
+    {
+     "in": "6 30",
+     "out": "Pencil 6\nChart paper 8\nInk 30\nMarker 30",
+     "files": {
+      "stock.csv": "item,price,qty\nGraph book,60,7\nPencil,6,100\nInk,30,0\nMarker,30,18\nChart paper,8,50\n"
+     }
+    },
+    {
+     "in": "20 20",
+     "out": "Pins 20",
+     "files": {
+      "stock.csv": "item,price,qty\nStapler,120,4\nPins,20,30\n"
+     }
+    },
+    {
+     "in": "5 20",
+     "out": "Clip 7\nSharpener 7\nFile 18",
+     "files": {
+      "stock.csv": "item,price,qty\nCompass,55,9\nSharpener,7,80\nFile,18,22\nClip,7,40\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 40: Pen 10, Ruler 15 and Glue 25. 10 itself is inside because between includes both ends."
+    },
+    {
+     "test": 1,
+     "why": "46 100: nothing costs that much, so No items."
+    },
+    {
+     "test": 2,
+     "why": "Ink and Marker both cost 30: Ink comes first by name."
+    }
+   ],
+   "hints": {
+    "idea": "between(low, high) is True when low <= value <= high.",
+    "approach": "stock[stock[\"price\"].between(low, high)], then sort_values([\"price\", \"item\"]).",
+    "outline": "low, high from input; keep with between; sort by price, item; if empty print No items; else print each item and price."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the two numbers.",
+     "stock[\"price\"].between(low, high) includes both ends.",
+     "Keep those rows and sort them by [\"price\", \"item\"].",
+     "If no rows are left, print No items; otherwise print each pair."
+    ],
+    "why": "O(n) to test every price and O(k log k) to sort the k items kept."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\")\nlow, high = map(int, input().split())\nin_range = stock[stock[\"price\"].between(low, high)]\nin_range = in_range.sort_values([\"price\", \"item\"])\nif len(in_range) == 0:\n    print(\"No items\")\nfor item, price in zip(in_range[\"item\"], in_range[\"price\"]):\n    print(item, price)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstock = pd.read_csv(\"stock.csv\")\nlow, high = map(int, input().split())\nin_range = stock[(stock[\"price\"] > low) & (stock[\"price\"] < high)]\nfor item, price in zip(in_range[\"item\"], in_range[\"price\"]):\n    print(item, price)\n"
+   },
+   "mistake": {
+    "text": "Writing (price > low) & (price < high).",
+    "why": "That leaves out items that cost exactly low or high. The task says both included, which is what between does."
+   }
+  },
+  {
+   "id": "da-1-4-q8",
+   "display": "1.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Bills for a few items",
+   "prompt": "bills.csv from the canteen has the columns student, item and amount. The manager types some items on one line, split by commas, like Tea,Dosa.\nKeep the bills whose item is one of them with .isin(list). Sort them by amount from high to low, then by student A to Z for equal amounts. Print them without row labels, then Total: and the sum of amount. At least one bill always matches.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nSita,Tea,15\nTeja,Meals,60\n"
+   },
+   "tests": [
+    {
+     "in": "Tea,Dosa",
+     "out": "student item  amount\n   Asha Dosa      40\n   Sita  Tea      15\n   Ravi  Tea      10\nTotal: 65",
+     "files": {
+      "bills.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nSita,Tea,15\nTeja,Meals,60\n"
+     }
+    },
+    {
+     "in": "Meals",
+     "out": "student  item  amount\n   Teja Meals      60\nTotal: 60",
+     "files": {
+      "bills.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nSita,Tea,15\nTeja,Meals,60\n"
+     }
+    },
+    {
+     "in": "Juice,Puff",
+     "out": "student  item  amount\n  Divya Juice      35\n  Priya Juice      35\n  Vamsi  Puff      20\nTotal: 90",
+     "files": {
+      "bills.csv": "student,item,amount\nPriya,Juice,35\nVamsi,Puff,20\nDivya,Juice,35\nMeena,Idli,30\n"
+     }
+    },
+    {
+     "in": "Biryani,Tea",
+     "out": "student    item  amount\n   Lata Biryani     120\nTotal: 120",
+     "files": {
+      "bills.csv": "student,item,amount\nLata,Biryani,120\n"
+     }
+    },
+    {
+     "in": "Tea,Coffee,Bun",
+     "out": "student   item  amount\n  Kavya Coffee      12\n Naveen Coffee      12\n Harsha    Tea      10\n Suresh    Tea      10\n Bhavya    Bun       8\nTotal: 52",
+     "files": {
+      "bills.csv": "student,item,amount\nSuresh,Tea,10\nKavya,Coffee,12\nHarsha,Tea,10\nBhavya,Bun,8\nNaveen,Coffee,12\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea,Dosa: Asha's Dosa 40 first, then the two Tea bills, 15 and 10. Total 65."
+    },
+    {
+     "test": 1,
+     "why": "Meals only: one bill of 60."
+    },
+    {
+     "test": 2,
+     "why": "Juice,Puff: two Juice bills of 35; Divya comes before Priya by name."
+    }
+   ],
+   "hints": {
+    "idea": "isin checks each value against a whole list, like many == joined by |.",
+    "approach": "bills[\"item\"].isin(items) where items = input().split(\",\"). Then sort by [\"amount\", \"student\"] with ascending=[False, True].",
+    "outline": "items = input().split(\",\"); picked = bills[bills[\"item\"].isin(items)]; sort; print table; print Total:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file; split the input at commas into a list.",
+     "bills[\"item\"].isin(items) is True when the item is in the list.",
+     "Keep those rows and sort by amount (high first), then student.",
+     "Print the table without row labels and the total."
+    ],
+    "why": "isin builds a set of the wanted items, so each row is checked in about O(1): O(n) in all, plus O(k log k) to sort k bills."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nitems = input().split(\",\")\npicked = bills[bills[\"item\"].isin(items)]\npicked = picked.sort_values([\"amount\", \"student\"], ascending=[False, True])\nprint(picked.to_string(index=False))\nprint(\"Total:\", picked[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nitems = input().split(\",\")\npicked = bills[bills[\"item\"] == items[0]]\nprint(picked.to_string(index=False))\nprint(\"Total:\", picked[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Writing bills[\"item\"] == items with a list.",
+    "why": "== compares each row with one value; with a list pandas either fails or compares position by position. Use isin for \"one of these\"."
+   }
+  },
+  {
+   "id": "da-1-4-q9",
+   "display": "1.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Rank list with shared ranks",
+   "prompt": "Kaveri College prints a rank list from marks.csv (columns name, branch and marks). Students with the same marks share a rank, and the next rank skips: 95, 90, 90, 85 get ranks 1, 2, 2, 4.\nSort by marks high to low, then by name A to Z. Print one line per student: rank, a dot, the name and the marks, like 2. Asha 90. Work out the ranks with a for loop over the sorted rows.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,90\nSita,ECE,95\nAsha,CSE,90\nLata,MECH,85\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1. Sita 95\n2. Asha 90\n2. Ravi 90\n4. Lata 85",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,90\nSita,ECE,95\nAsha,CSE,90\nLata,MECH,85\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Asha 60",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Divya 70\n1. Meena 70\n1. Vamsi 70\n4. Kavya 65\n4. Suresh 65",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,70\nDivya,CSE,70\nMeena,CIVIL,70\nSuresh,MECH,65\nKavya,CSE,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Rahul 60\n2. Swathi 50\n3. Naveen 40",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,IT,40\nSwathi,ECE,50\nRahul,CSE,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. Priya 92\n2. Kiran 88\n2. Teja 88\n4. Anil 75\n4. Harsha 75\n6. Bhavya 70",
+     "files": {
+      "marks.csv": "name,branch,marks\nTeja,CSE,88\nPriya,AIML,92\nKiran,IT,88\nAnil,ECE,75\nHarsha,ECE,75\nBhavya,IT,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sita 95 is 1. Asha and Ravi both have 90: rank 2, Asha first by name. Lata is 4, not 3."
+    },
+    {
+     "test": 1,
+     "why": "One student, rank 1."
+    },
+    {
+     "test": 2,
+     "why": "Three students share 70 and rank 1; the two with 65 share rank 4."
+    }
+   ],
+   "hints": {
+    "idea": "The rank of a student is the place of the first student with the same marks.",
+    "approach": "Walk down the sorted rows with a place counter. When the marks change, the rank becomes the place; when they repeat, the rank stays.",
+    "outline": "sort by [marks, name] with [False, True]; for place, (name, m) in enumerate(zip(...), start=1): if m != prev: rank = place; prev = m; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort by marks high to low, then name A to Z.",
+     "Loop with enumerate(..., start=1) to get each row's place.",
+     "Keep the previous marks. If this row's marks differ, the rank jumps to the place.",
+     "If they are the same, keep the rank: that is the shared rank, and the next new mark skips ahead.",
+     "Print rank. name marks."
+    ],
+    "why": "O(n log n) for the sort and O(n) for the loop. Sorting by name as well makes the order inside a tie fixed."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nranked = marks.sort_values([\"marks\", \"name\"], ascending=[False, True])\nrank, prev = 0, None\nfor place, (name, m) in enumerate(zip(ranked[\"name\"], ranked[\"marks\"]), start=1):\n    if m != prev:\n        rank = place\n        prev = m\n    print(f\"{rank}. {name} {m}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nranked = marks.sort_values([\"marks\", \"name\"], ascending=[False, True])\nfor place, (name, m) in enumerate(zip(ranked[\"name\"], ranked[\"marks\"]), start=1):\n    print(f\"{place}. {name} {m}\")\n"
+   },
+   "mistake": {
+    "text": "Adding 1 to the rank only when the marks change.",
+    "why": "That gives 1, 2, 2, 3: dense ranks. The college skips ranks after a tie (1, 2, 2, 4), so the rank must jump to the place."
+   }
+  },
+  {
+   "id": "da-1-4-q10",
+   "display": "1.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fee dues, one block left out",
+   "prompt": "The hostel office has fees.csv with the columns name, block, fee and paid. Block D is being repaired, so the warden types a block to leave out, like D.\nAdd a column due = fee - paid. Keep students who owe something (due more than 0) and who are NOT in that block: use ~ in front of the block condition. Sort by due high to low, then name A to Z. Print the columns name, block and due without row labels, then Total due: and the sum. If nobody is left, print only No dues.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "fees.csv": "name,block,fee,paid\nRavi,A,18000,18000\nKiran,B,20000,5000\nAnil,D,18000,9000\nLata,A,18000,13000\n"
+   },
+   "tests": [
+    {
+     "in": "D",
+     "out": " name block   due\nKiran     B 15000\n Lata     A  5000\nTotal due: 20000",
+     "files": {
+      "fees.csv": "name,block,fee,paid\nRavi,A,18000,18000\nKiran,B,20000,5000\nAnil,D,18000,9000\nLata,A,18000,13000\n"
+     }
+    },
+    {
+     "in": "A",
+     "out": " name block   due\nKiran     B 15000\n Anil     D  9000\nTotal due: 24000",
+     "files": {
+      "fees.csv": "name,block,fee,paid\nRavi,A,18000,18000\nKiran,B,20000,5000\nAnil,D,18000,9000\nLata,A,18000,13000\n"
+     }
+    },
+    {
+     "in": "D",
+     "out": "No dues",
+     "files": {
+      "fees.csv": "name,block,fee,paid\nAsha,D,12000,2000\n"
+     }
+    },
+    {
+     "in": "C",
+     "out": " name block   due\nPriya     B 18500\n Sita     B 18500\n Teja     A 18500\nTotal due: 55500",
+     "files": {
+      "fees.csv": "name,block,fee,paid\nSita,B,18500,0\nPriya,B,21000,2500\nMeena,C,15000,15000\nTeja,A,20000,1500\n"
+     }
+    },
+    {
+     "in": "E",
+     "out": " name block   due\nKavya     A 12000\nTotal due: 12000",
+     "files": {
+      "fees.csv": "name,block,fee,paid\nDivya,E,22000,10000\nKavya,A,17500,5500\nBhavya,D,19000,19000\nSwathi,E,22000,0\nHarsha,C,15000,15000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "D left out: Anil goes. Kiran owes 15000 and Lata 5000; Ravi owes nothing. Total 20000."
+    },
+    {
+     "test": 1,
+     "why": "A left out: Lata goes, and Anil (block D) is now kept: Kiran 15000, Anil 9000."
+    },
+    {
+     "test": 2,
+     "why": "Asha is the only one and she is in block D, so No dues."
+    }
+   ],
+   "hints": {
+    "idea": "Make the due column first (1.1), then filter on two conditions; ~ turns True into False.",
+    "approach": "(fees[\"due\"] > 0) & ~(fees[\"block\"] == skip), sort by [\"due\", \"name\"] with [False, True], select three columns (1.3).",
+    "outline": "due column; owe = fees[(due > 0) & ~(block == skip)]; if empty: No dues; else sort, print three columns, Total due."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the block to skip; add due = fee - paid.",
+     "Condition 1: due > 0. Condition 2: ~(block == skip), which means not in that block.",
+     "Join them with & and keep the rows.",
+     "If nothing is left, print No dues. Otherwise sort, print owe[[\"name\", \"block\", \"due\"]] and the total."
+    ],
+    "why": "O(n) for the column and the two conditions, O(k log k) to sort the k students kept."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nskip = input()\nfees[\"due\"] = fees[\"fee\"] - fees[\"paid\"]\nowe = fees[(fees[\"due\"] > 0) & ~(fees[\"block\"] == skip)]\nif len(owe) == 0:\n    print(\"No dues\")\nelse:\n    owe = owe.sort_values([\"due\", \"name\"], ascending=[False, True])\n    print(owe[[\"name\", \"block\", \"due\"]].to_string(index=False))\n    print(\"Total due:\", owe[\"due\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nskip = input()\nfees[\"due\"] = fees[\"fee\"] - fees[\"paid\"]\nowe = fees[fees[\"due\"] > 0]\n# leave out the block that was typed, then sort and print\nprint(owe[[\"name\", \"block\", \"due\"]].to_string(index=False))\nprint(\"Total due:\", owe[\"due\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Writing not (fees[\"block\"] == skip).",
+    "why": "Python's not works on one True or False, not a whole column, and raises an error. On a column, use ~."
+   }
+  },
+  {
+   "id": "da-1-4-q11",
+   "display": "Assignment 1.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Scholarship shortlist",
+   "prompt": "The scholarship cell of Kaveri College exports apply.csv: one title line, then the header roll;name;marks;out_of;income, all split by semicolons. One input line has the cut-off percent and the income limit, like 75 200000.\n1. Read the file and print Applicants: and the number of rows.\n2. Add percent = marks / out_of x 100, rounded with .round(1).\n3. Keep applicants with percent at least the cut-off AND income at most the limit.\n4. Sort by percent high to low, then name A to Z. Print Shortlisted: and the count.\n5. If any, print the columns roll, name and percent without row labels, then Top: and the first name (use .iloc). If none, print No one.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "apply.csv": "Scholarships 2026\nroll;name;marks;out_of;income\n101;Ravi;450;600;180000\n102;Sita;520;600;250000\n103;Anil;480;600;90000\n104;Lata;300;600;60000\n105;Kiran;480;600;150000\n"
+   },
+   "tests": [
+    {
+     "in": "75 200000",
+     "out": "Applicants: 5\nShortlisted: 3\n roll  name  percent\n  103  Anil     80.0\n  105 Kiran     80.0\n  101  Ravi     75.0\nTop: Anil",
+     "files": {
+      "apply.csv": "Scholarships 2026\nroll;name;marks;out_of;income\n101;Ravi;450;600;180000\n102;Sita;520;600;250000\n103;Anil;480;600;90000\n104;Lata;300;600;60000\n105;Kiran;480;600;150000\n"
+     }
+    },
+    {
+     "in": "90 200000",
+     "out": "Applicants: 5\nShortlisted: 0\nNo one",
+     "files": {
+      "apply.csv": "Scholarships 2026\nroll;name;marks;out_of;income\n101;Ravi;450;600;180000\n102;Sita;520;600;250000\n103;Anil;480;600;90000\n104;Lata;300;600;60000\n105;Kiran;480;600;150000\n"
+     }
+    },
+    {
+     "in": "90 150000",
+     "out": "Applicants: 1\nShortlisted: 1\n roll name  percent\n    7 Asha     95.0\nTop: Asha",
+     "files": {
+      "apply.csv": "Merit grant\nroll;name;marks;out_of;income\n7;Asha;95;100;120000\n"
+     }
+    },
+    {
+     "in": "70 200000",
+     "out": "Applicants: 4\nShortlisted: 2\n roll  name  percent\n   23 Vamsi     91.0\n   24 Divya     70.0\nTop: Vamsi",
+     "files": {
+      "apply.csv": "Merit grant\nroll;name;marks;out_of;income\n21;Teja;800;1000;300000\n22;Priya;640;1000;100000\n23;Vamsi;910;1000;199999\n24;Divya;700;1000;200000\n"
+     }
+    },
+    {
+     "in": "90 100000",
+     "out": "Applicants: 5\nShortlisted: 2\n roll   name  percent\n   34 Harsha     91.0\n   33  Kavya     91.0\nTop: Harsha",
+     "files": {
+      "apply.csv": "Scholarships 2026\nroll;name;marks;out_of;income\n31;Meena;380;500;50000\n32;Suresh;410;500;210000\n33;Kavya;455;500;80000\n34;Harsha;455;500;95000\n35;Bhavya;200;500;40000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "75 200000: Anil and Kiran have 80.0 and low incomes, Ravi 75.0. Sita has 86.7 but too much income. Anil and Kiran tie: Anil first."
+    },
+    {
+     "test": 1,
+     "why": "90 200000: nobody has 90 percent, so Shortlisted: 0 and No one."
+    },
+    {
+     "test": 2,
+     "why": "90 150000: Asha has 95.0 and an income of 120000, so she is shortlisted and Top."
+    }
+   ],
+   "hints": {
+    "idea": "Read right (1.2), add a column (1.1), filter and sort (this lesson), select columns and the first row (1.3).",
+    "approach": "read_csv with sep=\";\" and skiprows=1; percent with .round(1); two conditions with &; sort_values([\"percent\", \"name\"], ascending=[False, True]); short[[...]] and short[\"name\"].iloc[0].",
+    "outline": "read; Applicants; percent; cut, limit; short = filter; sort; Shortlisted; if none: No one; else table and Top."
+   },
+   "tutorial": {
+    "steps": [
+     "Read with sep=\";\" and skiprows=1; print Applicants:.",
+     "Add the percent column, rounded to 1 decimal place.",
+     "Keep (percent >= cut) & (income <= limit).",
+     "Sort by percent, then name; print Shortlisted: len(short).",
+     "If empty, print No one; else print the three columns and Top: with .iloc[0]."
+    ],
+    "why": "O(n) to read, add the column and filter; O(k log k) to sort k shortlisted applicants."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\napply = pd.read_csv(\"apply.csv\", sep=\";\", skiprows=1)\nprint(\"Applicants:\", len(apply))\napply[\"percent\"] = (apply[\"marks\"] / apply[\"out_of\"] * 100).round(1)\ncut, limit = map(int, input().split())\nshort = apply[(apply[\"percent\"] >= cut) & (apply[\"income\"] <= limit)]\nshort = short.sort_values([\"percent\", \"name\"], ascending=[False, True])\nprint(\"Shortlisted:\", len(short))\nif len(short) == 0:\n    print(\"No one\")\nelse:\n    print(short[[\"roll\", \"name\", \"percent\"]].to_string(index=False))\n    print(\"Top:\", short[\"name\"].iloc[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\napply = pd.read_csv(\"apply.csv\", sep=\";\", skiprows=1)\nprint(\"Applicants:\", len(apply))\ncut, limit = map(int, input().split())\n# 2. percent  3. keep  4. sort and count  5. print or No one\n"
+   },
+   "mistake": {
+    "text": "Taking the top applicant with short.loc[0, \"name\"].",
+    "why": "After filtering and sorting, the row labels are the old ones (like 2 or 4), so label 0 may be missing or wrong. The first row by position is .iloc[0]."
+   }
+  }
+ ]
+}

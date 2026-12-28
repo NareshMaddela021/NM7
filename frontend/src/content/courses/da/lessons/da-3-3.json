@@ -1,0 +1,477 @@
+{
+ "id": "da-3-3",
+ "course": "da",
+ "chapter": 3,
+ "n": 3,
+ "title": "Merging tables",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student joins two tables with merge(on=..., how=inner, left, right or outer), uses left_on and right_on, suffixes and indicator, handles unmatched rows and repeated keys, and stacks tables with concat.",
+ "words": [
+  {
+   "te": "పట్టికలను కలపడం",
+   "en": "merge",
+   "meaning": "Joins two tables into one by matching the values of a key column."
+  },
+  {
+   "te": "కలిపే నిలువు వరుస",
+   "en": "key",
+   "meaning": "The column both tables share, like roll or item, whose values are matched."
+  },
+  {
+   "te": "రెండింటిలో ఉన్నవే",
+   "en": "inner join",
+   "meaning": "Keeps only the keys found in both tables; this is merge's default."
+  },
+  {
+   "te": "ఎడమ పట్టిక మొత్తం",
+   "en": "left join",
+   "meaning": "Keeps every row of the left table; where the right table has no match, its columns are NaN."
+  },
+  {
+   "te": "రెండింటిలో అన్నీ",
+   "en": "outer join",
+   "meaning": "Keeps every key from both tables, matched or not."
+  },
+  {
+   "te": "ఒకదాని కింద ఒకటి పేర్చడం",
+   "en": "concat",
+   "meaning": "Stacks tables with the same columns one under the other, like January's rows under February's."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Two sheets that share a roll number",
+   "text": "The office has students: roll and name. The exam cell has marks: roll and marks. Neither sheet alone can say what Asha scored. Both have the roll column, so a row in one can be matched with a row in the other. Look closely: 102 wrote two tests, 103 and 104 have no marks yet, and 105 is not in the students sheet at all.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+    "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+    "print(students.to_string())",
+    "print(marks.to_string())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "   roll   name",
+    "0   101   Asha",
+    "1   102   Ravi",
+    "2   103  Priya",
+    "3   104  Kiran",
+    "   roll  marks",
+    "0   101     72",
+    "1   102     55",
+    "2   102     60",
+    "3   105     90"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+        "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+        "print(students.to_string())",
+        "print(marks.to_string())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   roll   name",
+        "0   101   Asha",
+        "1   102   Ravi",
+        "2   103  Priya",
+        "3   104  Kiran",
+        "   roll  marks",
+        "0   101     72",
+        "1   102     55",
+        "2   102     60",
+        "3   105     90"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "merge on the key",
+   "text": "students.merge(marks, on=\"roll\") looks for each roll in both tables and joins the matching rows into one. By default it is an inner join: only rolls found in both tables stay. 102 matches two marks rows, so Ravi appears twice, once with each mark. 103, 104 and 105 have no partner and are left out.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+    "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+    "both = students.merge(marks, on=\"roll\")",
+    "print(both.to_string())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "   roll  name  marks",
+    "0   101  Asha     72",
+    "1   102  Ravi     55",
+    "2   102  Ravi     60"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+        "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+        "both = students.merge(marks, on=\"roll\")",
+        "print(both.to_string())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   roll  name  marks",
+        "0   101  Asha     72",
+        "1   102  Ravi     55",
+        "2   102  Ravi     60"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "how: inner, left, right, outer",
+   "text": "how=\"left\" keeps every row of the left table (the one before .merge); a row with no match gets NaN in the right table's columns. how=\"right\" does the same for the right table, and how=\"outer\" keeps everything. indicator=True adds a _merge column saying where each row came from: both, left_only or right_only.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+    "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+    "left = students.merge(marks, on=\"roll\", how=\"left\")",
+    "print(left.to_string())",
+    "everything = students.merge(marks, on=\"roll\", how=\"outer\", indicator=True)",
+    "print(everything[[\"roll\", \"_merge\"]].to_string())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "   roll   name  marks",
+    "0   101   Asha   72.0",
+    "1   102   Ravi   55.0",
+    "2   102   Ravi   60.0",
+    "3   103  Priya    NaN",
+    "4   104  Kiran    NaN",
+    "   roll      _merge",
+    "0   101        both",
+    "1   102        both",
+    "2   102        both",
+    "3   103   left_only",
+    "4   104   left_only",
+    "5   105  right_only"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+        "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+        "left = students.merge(marks, on=\"roll\", how=\"left\")",
+        "print(left.to_string())",
+        "everything = students.merge(marks, on=\"roll\", how=\"outer\", indicator=True)",
+        "print(everything[[\"roll\", \"_merge\"]].to_string())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   roll   name  marks",
+        "0   101   Asha   72.0",
+        "1   102   Ravi   55.0",
+        "2   102   Ravi   60.0",
+        "3   103  Priya    NaN",
+        "4   104  Kiran    NaN",
+        "   roll      _merge",
+        "0   101        both",
+        "1   102        both",
+        "2   102        both",
+        "3   103   left_only",
+        "4   104   left_only",
+        "5   105  right_only"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many rows after a left merge?",
+   "text": "students has 4 rows. Read the code and guess how many rows the left merge gives.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+    "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+    "left = students.merge(marks, on=\"roll\", how=\"left\")",
+    "print(len(left), \"rows\")",
+    "print(left[\"name\"].tolist())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "5 rows",
+    "['Asha', 'Ravi', 'Ravi', 'Priya', 'Kiran']"
+   ],
+   "guess": {
+    "question": "How many rows does the left merge have?",
+    "options": [
+     "4: one per student, always",
+     "5: Ravi matches two marks rows",
+     "6: every row of both tables"
+    ],
+    "answer": 1,
+    "explain": "A left merge keeps every student, but a student who matches two rows appears twice. A repeated key on the other side makes extra rows, so check for duplicate keys (2.2) before you merge."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+        "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+        "left = students.merge(marks, on=\"roll\", how=\"left\")",
+        "print(len(left), \"rows\")",
+        "print(left[\"name\"].tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({\"roll\": [101, 102, 103, 104], \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\"]})",
+        "marks = pd.DataFrame({\"roll\": [101, 102, 102, 105], \"marks\": [72, 55, 60, 90]})",
+        "left = students.merge(marks, on=\"roll\", how=\"left\")",
+        "print(len(left), \"rows\")",
+        "print(left[\"name\"].tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 rows",
+        "['Asha', 'Ravi', 'Ravi', 'Priya', 'Kiran']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: keys of different types",
+   "text": "Here the marks file was read with roll as text (\"101\"), while students has numbers. 101 and \"101\" are not the same value, so pandas refuses and stops with a ValueError. Make the two keys the same type first, with astype(int) or astype(str) (2.2), then merge.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({\"roll\": [101, 102], \"name\": [\"Asha\", \"Ravi\"]})",
+    "marks = pd.DataFrame({\"roll\": [\"101\", \"102\"], \"marks\": [72, 55]})",
+    "try:",
+    "    students.merge(marks, on=\"roll\")",
+    "except ValueError:",
+    "    print(\"merge failed: roll is a number on the left and text on the right\")",
+    "marks[\"roll\"] = marks[\"roll\"].astype(int)",
+    "print(students.merge(marks, on=\"roll\").to_string())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "merge failed: roll is a number on the left and text on the right",
+    "   roll  name  marks",
+    "0   101  Asha     72",
+    "1   102  Ravi     55"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({\"roll\": [101, 102], \"name\": [\"Asha\", \"Ravi\"]})",
+        "marks = pd.DataFrame({\"roll\": [\"101\", \"102\"], \"marks\": [72, 55]})",
+        "try:",
+        "    students.merge(marks, on=\"roll\")",
+        "except ValueError:",
+        "    print(\"merge failed: roll is a number on the left and text on the right\")",
+        "marks[\"roll\"] = marks[\"roll\"].astype(int)",
+        "print(students.merge(marks, on=\"roll\").to_string())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "merge failed: roll is a number on the left and text on the right",
+        "   roll  name  marks",
+        "0   101  Asha     72",
+        "1   102  Ravi     55"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Merging tables",
+   "text": "merge joins side by side on a key: on= when both tables call it the same, left_on= and right_on= when they do not, how= for unmatched rows, suffixes= when both have another column with the same name. pd.concat([a, b], ignore_index=True) stacks tables with the same columns one under the other. After merging, everything from 3.1 and 3.2 works on the joined table.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "jan = pd.DataFrame({\"item_id\": [1, 2], \"qty\": [3, 1]})",
+    "feb = pd.DataFrame({\"item_id\": [1, 1], \"qty\": [2, 4]})",
+    "menu = pd.DataFrame({\"id\": [1, 2], \"item\": [\"Tea\", \"Dosa\"], \"price\": [10, 40]})",
+    "orders = pd.concat([jan, feb], ignore_index=True)",
+    "orders = orders.merge(menu, left_on=\"item_id\", right_on=\"id\")",
+    "orders[\"amount\"] = orders[\"qty\"] * orders[\"price\"]",
+    "print(orders.to_string())",
+    "print(orders.groupby(\"item\")[\"amount\"].sum().to_string())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "   item_id  qty  id  item  price  amount",
+    "0        1    3   1   Tea     10      30",
+    "1        2    1   2  Dosa     40      40",
+    "2        1    2   1   Tea     10      20",
+    "3        1    4   1   Tea     10      40",
+    "item",
+    "Dosa    40",
+    "Tea     90"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "jan = pd.DataFrame({\"item_id\": [1, 2], \"qty\": [3, 1]})",
+        "feb = pd.DataFrame({\"item_id\": [1, 1], \"qty\": [2, 4]})",
+        "menu = pd.DataFrame({\"id\": [1, 2], \"item\": [\"Tea\", \"Dosa\"], \"price\": [10, 40]})",
+        "orders = pd.concat([jan, feb], ignore_index=True)",
+        "orders = orders.merge(menu, left_on=\"item_id\", right_on=\"id\")",
+        "orders[\"amount\"] = orders[\"qty\"] * orders[\"price\"]",
+        "print(orders.to_string())",
+        "print(orders.groupby(\"item\")[\"amount\"].sum().to_string())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   item_id  qty  id  item  price  amount",
+        "0        1    3   1   Tea     10      30",
+        "1        2    1   2  Dosa     40      40",
+        "2        1    2   1   Tea     10      20",
+        "3        1    4   1   Tea     10      40",
+        "item",
+        "Dosa    40",
+        "Tea     90"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "left.merge(right, on=\"key\") joins rows whose key matches; the default is an inner join (keys in both).",
+  "how=\"left\" keeps every left row (no match: NaN); \"right\" every right row; \"outer\" every row of both.",
+  "left_on=\"a\", right_on=\"b\" when the key has different names; suffixes=(\"_x\", \"_y\") names clashing columns.",
+  "A key repeated in the other table repeats the row: check duplicates (2.2) before merging.",
+  "Keys must be the same type: 101 and \"101\" never match.",
+  "pd.concat([a, b], ignore_index=True) stacks tables with the same columns."
+ ],
+ "recap": [
+  "Find the key both tables share, make it the same type, and check it for duplicates.",
+  "Choose how= by asking which rows must stay when there is no match.",
+  "After a left or outer merge, deal with the NaN it leaves (2.1), then summarise (3.1, 3.2)."
+ ]
+}

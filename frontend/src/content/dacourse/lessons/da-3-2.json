@@ -1,0 +1,1085 @@
+{
+ "lesson": "da-3-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A long list of canteen bills turned into a grid: one row per item, one column per day, and the total of each item on each day in the cell where they meet."
+  },
+  "example": "The canteen manager asks Ravi for one small grid: items down the side, days across the top, and the money in each box, with a total row and a total column. Ravi does not loop over anything: one pivot_table call builds it.",
+  "name": "Pivot table",
+  "definition": "A table that groups rows by one column (the row labels) and another (the column labels), and puts one summary number, like a sum, mean or count, in every cell.",
+  "usedIn": "Sales by item and month, attendance by student and week, marks by branch and subject. It is the same grid as a spreadsheet pivot table."
+ },
+ "questions": [
+  {
+   "id": "da-3-2-q1",
+   "display": "3.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Sales grid: items by day",
+   "prompt": "Godavari Stores (made up) keeps sales.csv with the columns item, day and amount. The owner wants a grid with the items down the side and the days across the top, and the total amount in each box.\nBuild it with pivot_table (index item, columns day, values amount, aggfunc \"sum\") and fill_value=0 so empty boxes show 0. Print it with print(grid.to_string()).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,day,amount\nPen,Mon,20\nInk,Mon,30\nPen,Tue,10\nPen,Tue,20\nNotebook,Wed,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "day       Mon  Tue  Wed\nitem\nInk        30    0    0\nNotebook    0    0   45\nPen        20   30    0",
+     "files": {
+      "sales.csv": "item,day,amount\nPen,Mon,20\nInk,Mon,30\nPen,Tue,10\nPen,Tue,20\nNotebook,Wed,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day   Fri\nitem\nGlue   25",
+     "files": {
+      "sales.csv": "item,day,amount\nGlue,Fri,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day   Mon\nitem\nPen    30",
+     "files": {
+      "sales.csv": "item,day,amount\nPen,Mon,10\nPen,Mon,10\nPen,Mon,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day     Fri  Sat  Thu\nitem\nEraser    5    5    0\nPencil    0    0   15\nRuler     0   10   20",
+     "files": {
+      "sales.csv": "item,day,amount\nRuler,Sat,10\nEraser,Sat,5\nRuler,Thu,20\nEraser,Fri,5\nPencil,Thu,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day   Tue  Wed\nitem\nInk    30   60",
+     "files": {
+      "sales.csv": "item,day,amount\nInk,Tue,30\nInk,Wed,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day     Mon  Tue\nitem\nChart    10   20\nMarker  105    0",
+     "files": {
+      "sales.csv": "item,day,amount\nMarker,Mon,35\nChart,Mon,10\nMarker,Mon,70\nChart,Tue,20\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen has 10 + 20 = 30 on Tue. Ink sold nothing on Tue, so its box is 0. Items and days come in alphabetical order."
+    },
+    {
+     "test": 1,
+     "why": "One sale: a grid of one box."
+    },
+    {
+     "test": 2,
+     "why": "Three Pen sales on Monday: 10 + 10 + 10 = 30 in one box."
+    }
+   ],
+   "hints": {
+    "idea": "A grid with one group down the side and one across the top is a pivot table.",
+    "approach": "sales.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\", fill_value=0).",
+    "outline": "grid = pivot_table with the five arguments; print(grid.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sales.csv.",
+     "index=\"item\" puts the items down the side; columns=\"day\" puts the days across the top.",
+     "values=\"amount\" with aggfunc=\"sum\" adds up the amounts of each item and day.",
+     "fill_value=0 fills the boxes with no sales. Print with to_string()."
+    ],
+    "why": "pivot_table groups by item and day in one pass and lays the answers out as a grid. O(n) time to group and O(items x days) memory for the grid."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ngrid = sales.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ngrid = sales.pivot_table(index=\"item\", columns=\"day\", values=\"amount\")\nprint(grid.to_string())\n"
+   },
+   "mistake": {
+    "text": "Leaving out aggfunc.",
+    "why": "The default is mean, so Pen on Tue shows 15 (the mean of 10 and 20), not the total 30."
+   }
+  },
+  {
+   "id": "da-3-2-q2",
+   "display": "3.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Students by branch and year",
+   "prompt": "students.csv has the columns name, branch and year (1 to 4). The principal wants to know how many students each branch has in each year.\nCount them with pd.crosstab(students[\"branch\"], students[\"year\"]) and print the grid with .to_string(). Then print Biggest year: and the year with the most students over all branches (ties: the smaller year).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "name,branch,year\nAsha,CSE,1\nRavi,CSE,2\nPriya,ECE,1\nKiran,CSE,1\nSita,ECE,2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "year    1  2\nbranch\nCSE     2  1\nECE     1  1\nBiggest year: 1",
+     "files": {
+      "students.csv": "name,branch,year\nAsha,CSE,1\nRavi,CSE,2\nPriya,ECE,1\nKiran,CSE,1\nSita,ECE,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year    3\nbranch\nIT      1\nBiggest year: 3",
+     "files": {
+      "students.csv": "name,branch,year\nAnil,IT,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year    1  4\nbranch\nCIVIL   2  0\nMECH    0  2\nBiggest year: 1",
+     "files": {
+      "students.csv": "name,branch,year\nLata,MECH,4\nTeja,MECH,4\nVamsi,CIVIL,1\nDivya,CIVIL,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year    2  3\nbranch\nCSE     2  0\nECE     0  2\nIT      0  1\nBiggest year: 3",
+     "files": {
+      "students.csv": "name,branch,year\nMeena,CSE,2\nSuresh,ECE,3\nKavya,ECE,3\nHarsha,CSE,2\nBhavya,IT,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year    1  2\nbranch\nAIML    1  1\nBiggest year: 1",
+     "files": {
+      "students.csv": "name,branch,year\nNaveen,AIML,1\nSwathi,AIML,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year    4\nbranch\nCSE     1\nECE     1\nIT      1\nBiggest year: 4",
+     "files": {
+      "students.csv": "name,branch,year\nRahul,CSE,4\nAsha,IT,4\nRavi,ECE,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE has 2 first-years and 1 second-year. Year 1 has 3 students in all, the most."
+    },
+    {
+     "test": 1,
+     "why": "One student: a one-box grid, and year 3 is the biggest."
+    },
+    {
+     "test": 2,
+     "why": "Years 1 and 4 both have 2 students; the smaller year, 1, wins."
+    }
+   ],
+   "hints": {
+    "idea": "crosstab counts the rows of each (branch, year) pair.",
+    "approach": "grid.sum() adds each column (each year) over all branches; .idxmax() gives the label of the biggest, the first one on a tie.",
+    "outline": "grid = crosstab of branch and year; print it; print grid.sum().idxmax()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read students.csv.",
+     "grid = pd.crosstab(students[\"branch\"], students[\"year\"]): one row per branch, one column per year, counts in the boxes.",
+     "Print it with to_string().",
+     "grid.sum() is the number of students per year; .idxmax() the year with the most."
+    ],
+    "why": "crosstab is the quickest pivot table when you only need counts; empty pairs are 0 already. O(n) time and O(branches x years) memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\ngrid = pd.crosstab(students[\"branch\"], students[\"year\"])\nprint(grid.to_string())\nprint(\"Biggest year:\", grid.sum().idxmax())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\ngrid = pd.crosstab(students[\"branch\"], students[\"year\"])\nprint(grid.to_string())\n"
+   },
+   "mistake": {
+    "text": "Using grid.max().idxmax() for the biggest year.",
+    "why": "That finds the year with the biggest single box, not the most students over all branches. Add the column first with sum()."
+   }
+  },
+  {
+   "id": "da-3-2-q3",
+   "display": "3.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Average marks by branch and subject",
+   "prompt": "marks.csv has the columns name, branch, subject and marks. The exam cell wants the average mark of each branch in each subject.\nBuild a pivot table with index branch, columns subject, values marks and aggfunc \"mean\", round it to 1 decimal with .round(1), and print it with .to_string(). A pair with no students stays NaN.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,subject,marks\nAsha,CSE,Maths,72\nRavi,CSE,Maths,65\nPriya,ECE,Maths,88\nAsha,CSE,Physics,70\nPriya,ECE,Physics,91\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "subject  Maths  Physics\nbranch\nCSE       68.5     70.0\nECE       88.0     91.0",
+     "files": {
+      "marks.csv": "name,branch,subject,marks\nAsha,CSE,Maths,72\nRavi,CSE,Maths,65\nPriya,ECE,Maths,88\nAsha,CSE,Physics,70\nPriya,ECE,Physics,91\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  English\nbranch\nIT          67.5",
+     "files": {
+      "marks.csv": "name,branch,subject,marks\nKiran,IT,English,60\nSita,IT,English,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  Drawing  Maths\nbranch\nCIVIL        NaN   55.0\nMECH        81.0   64.0",
+     "files": {
+      "marks.csv": "name,branch,subject,marks\nAnil,MECH,Drawing,81\nLata,CIVIL,Maths,55\nTeja,MECH,Maths,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  Maths\nbranch\nCSE       91.3",
+     "files": {
+      "marks.csv": "name,branch,subject,marks\nVamsi,CSE,Maths,90\nDivya,CSE,Maths,91\nMeena,CSE,Maths,93\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  Maths  Physics\nbranch\nAIML      66.0     99.0\nECE       50.0     42.5",
+     "files": {
+      "marks.csv": "name,branch,subject,marks\nSuresh,ECE,Physics,40\nKavya,ECE,Maths,50\nHarsha,AIML,Physics,99\nBhavya,AIML,Maths,66\nNaveen,ECE,Physics,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  English  Maths\nbranch\nCSE         80.0    NaN\nIT           NaN   70.0",
+     "files": {
+      "marks.csv": "name,branch,subject,marks\nSwathi,IT,Maths,70\nRahul,CSE,English,80\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE Maths is (72 + 65) / 2 = 68.5. Every pair has students, so there is no NaN."
+    },
+    {
+     "test": 1,
+     "why": "One branch and one subject: (60 + 75) / 2 = 67.5."
+    },
+    {
+     "test": 2,
+     "why": "CIVIL has no Drawing student, so that box is NaN; MECH has both subjects."
+    }
+   ],
+   "hints": {
+    "idea": "Average in each box means aggfunc \"mean\".",
+    "approach": "marks.pivot_table(index=\"branch\", columns=\"subject\", values=\"marks\", aggfunc=\"mean\").round(1).",
+    "outline": "grid = pivot_table with mean, then .round(1); print(grid.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "pivot_table with index=\"branch\", columns=\"subject\", values=\"marks\", aggfunc=\"mean\".",
+     ".round(1) rounds every box at once.",
+     "Print with to_string(); pairs with no rows stay NaN."
+    ],
+    "why": "Leaving NaN in a mean grid is honest: 0 would look like a real average of zero. O(n) time and O(branches x subjects) memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ngrid = marks.pivot_table(index=\"branch\", columns=\"subject\", values=\"marks\", aggfunc=\"mean\").round(1)\nprint(grid.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ngrid = marks.pivot_table(index=\"branch\", columns=\"subject\", values=\"marks\", aggfunc=\"sum\")\nprint(grid.to_string())\n"
+   },
+   "mistake": {
+    "text": "Adding fill_value=0 to a grid of averages.",
+    "why": "An empty box means no students, not an average of 0. A 0 in an average grid reads as a real, very bad result."
+   }
+  },
+  {
+   "id": "da-3-2-q4",
+   "display": "3.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Canteen spend with totals",
+   "prompt": "spend.csv has the columns branch, month and spend (rupees, one row per bill). The principal wants a grid of branches by month with a total row and a total column.\nBuild it with pivot_table (index branch, columns month, values spend, aggfunc \"sum\", fill_value=0, margins=True, margins_name=\"Total\") and print it with .to_string(). Then print Grand total: and the bottom-right box.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "spend.csv": "branch,month,spend\nCSE,Jan,120\nECE,Jan,80\nCSE,Feb,200\nCSE,Jan,30\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "month   Feb  Jan  Total\nbranch\nCSE     200  150    350\nECE       0   80     80\nTotal   200  230    430\nGrand total: 430",
+     "files": {
+      "spend.csv": "branch,month,spend\nCSE,Jan,120\nECE,Jan,80\nCSE,Feb,200\nCSE,Jan,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   Mar  Total\nbranch\nIT       55     55\nTotal    55     55\nGrand total: 55",
+     "files": {
+      "spend.csv": "branch,month,spend\nIT,Mar,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   Apr  May  Total\nbranch\nCIVIL    40   30     70\nMECH     10   20     30\nTotal    50   50    100\nGrand total: 100",
+     "files": {
+      "spend.csv": "branch,month,spend\nMECH,Apr,10\nMECH,May,20\nCIVIL,May,30\nCIVIL,Apr,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   Jun  Total\nbranch\nECE     100    100\nTotal   100    100\nGrand total: 100",
+     "files": {
+      "spend.csv": "branch,month,spend\nECE,Jun,99\nECE,Jun,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   Feb  Jan  Mar  Total\nbranch\nAIML      0  300    0    300\nCSE     150    0    0    150\nIT        0    0   75     75\nTotal   150  300   75    525\nGrand total: 525",
+     "files": {
+      "spend.csv": "branch,month,spend\nAIML,Jan,300\nCSE,Feb,150\nIT,Mar,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   Feb  Mar  Total\nbranch\nCSE      60   80    140\nECE      70    0     70\nTotal   130   80    210\nGrand total: 210",
+     "files": {
+      "spend.csv": "branch,month,spend\nCSE,Feb,60\nECE,Feb,70\nCSE,Mar,80\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE spent 120 + 30 = 150 in Jan and 200 in Feb: 350 in all. The grand total is 430. Months are text, so Feb comes before Jan."
+    },
+    {
+     "test": 1,
+     "why": "One bill: every total is 55."
+    },
+    {
+     "test": 2,
+     "why": "Each branch spent 50 in all; the grand total is 100."
+    }
+   ],
+   "hints": {
+    "idea": "margins=True adds a Total row and a Total column; margins_name sets their name.",
+    "approach": "pivot_table(..., fill_value=0, margins=True, margins_name=\"Total\"); the bottom-right box is grid.loc[\"Total\", \"Total\"].",
+    "outline": "grid = pivot_table with sum, fill_value, margins and margins_name; print it; print grid.loc[\"Total\", \"Total\"]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read spend.csv.",
+     "Build the grid with aggfunc=\"sum\", fill_value=0, margins=True and margins_name=\"Total\".",
+     "Print it with to_string(): the last row and column are the totals.",
+     "grid.loc[\"Total\", \"Total\"] is the sum of everything."
+    ],
+    "why": "Totals are part of almost every report; margins adds them without any extra adding. O(n) time and O(branches x months) memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nspend = pd.read_csv(\"spend.csv\")\ngrid = spend.pivot_table(index=\"branch\", columns=\"month\", values=\"spend\", aggfunc=\"sum\", fill_value=0, margins=True, margins_name=\"Total\")\nprint(grid.to_string())\nprint(\"Grand total:\", grid.loc[\"Total\", \"Total\"])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nspend = pd.read_csv(\"spend.csv\")\ngrid = spend.pivot_table(index=\"branch\", columns=\"month\", values=\"spend\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\n"
+   },
+   "mistake": {
+    "text": "Adding up the grid yourself with grid.sum().sum() after margins.",
+    "why": "The Total row and column are already in the grid, so everything is counted several times. Read the bottom-right box."
+   }
+  },
+  {
+   "id": "da-3-2-q5",
+   "display": "3.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Best day for each item",
+   "prompt": "orders.csv has the columns item, day and qty. The canteen manager wants to know, for every item, the day it sold the most pieces.\nBuild a pivot table of qty with index item, columns day, aggfunc \"sum\" and fill_value=0. Then print one line per item (alphabetical) like Tea: Tue (25), with the day of its biggest box and that box. On a tie, the day that comes first in the grid's column order (alphabetical) wins.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "item,day,qty\nTea,Mon,10\nTea,Tue,15\nTea,Tue,10\nDosa,Mon,8\nDosa,Wed,6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Dosa: Mon (8)\nTea: Tue (25)",
+     "files": {
+      "orders.csv": "item,day,qty\nTea,Mon,10\nTea,Tue,15\nTea,Tue,10\nDosa,Mon,8\nDosa,Wed,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Idli: Fri (4)",
+     "files": {
+      "orders.csv": "item,day,qty\nIdli,Fri,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Puri: Thu (3)\nVada: Mon (5)",
+     "files": {
+      "orders.csv": "item,day,qty\nVada,Mon,5\nVada,Tue,5\nPuri,Thu,3\nPuri,Mon,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Coffee: Sun (12)\nJuice: Sat (7)",
+     "files": {
+      "orders.csv": "item,day,qty\nCoffee,Sat,9\nCoffee,Sun,12\nJuice,Sat,7\nJuice,Sun,7\nJuice,Fri,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Meals: Wed (55)",
+     "files": {
+      "orders.csv": "item,day,qty\nMeals,Wed,30\nMeals,Wed,25\nMeals,Thu,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bun: Tue (2)\nMilk: Mon (4)",
+     "files": {
+      "orders.csv": "item,day,qty\nBun,Tue,2\nMilk,Tue,3\nBun,Mon,1\nMilk,Mon,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea sold 10 on Mon and 15 + 10 = 25 on Tue, so Tue. Dosa's 8 on Mon beats 6 on Wed."
+    },
+    {
+     "test": 1,
+     "why": "One item, one day."
+    },
+    {
+     "test": 2,
+     "why": "Vada sold 5 on Mon and 5 on Tue: a tie, and Mon comes first in the grid. Puri's best is Thu."
+    }
+   ],
+   "hints": {
+    "idea": "The best day of an item is the column with the biggest box in that item's row.",
+    "approach": "grid.idxmax(axis=1) gives, for every row, the label of the column with the biggest value (the first one on a tie). grid.loc[item, day] reads the box.",
+    "outline": "grid = pivot_table; best = grid.idxmax(axis=1); for item in grid.index: day = best[item]; print item, day and grid.loc[item, day]."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the grid of qty: items down, days across, sums in the boxes, 0 for empty boxes.",
+     "best = grid.idxmax(axis=1): axis=1 looks along each row and gives the column label of its biggest box.",
+     "Loop over grid.index (the items in order).",
+     "Print the item, best[item] and the box grid.loc[item, best[item]]."
+    ],
+    "why": "A pivot table plus idxmax along the rows answers \"which column wins for each row\" in two lines. O(n) time to build and O(items x days) to scan the grid."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ngrid = orders.pivot_table(index=\"item\", columns=\"day\", values=\"qty\", aggfunc=\"sum\", fill_value=0)\nbest = grid.idxmax(axis=1)\nfor item in grid.index:\n    day = best[item]\n    print(f\"{item}: {day} ({grid.loc[item, day]})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ngrid = orders.pivot_table(index=\"item\", columns=\"day\", values=\"qty\", aggfunc=\"sum\", fill_value=0)\nfor item in grid.index:\n    print(f\"{item}: {grid.columns[0]} ({grid.loc[item, grid.columns[0]]})\")\n"
+   },
+   "mistake": {
+    "text": "Using grid.idxmax() without axis=1.",
+    "why": "Without axis=1, idxmax looks down each column and gives the best item of each day: the other question."
+   }
+  },
+  {
+   "id": "da-3-2-q6",
+   "display": "3.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Month by branch from dates",
+   "prompt": "fees.csv has the columns date (day-month-year), branch and amount (fees paid). The accounts office wants the money collected from each branch in each month.\nConvert date with pd.to_datetime(format=\"%d-%m-%Y\"), make a month column with .dt.strftime(\"%Y-%m\") so the months sort in time order, and build a pivot table with index branch, columns month, values amount, aggfunc \"sum\" and fill_value=0. Print it with .to_string(), then Best month: and the month with the biggest total over all branches.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "fees.csv": "date,branch,amount\n05-01-2026,CSE,5000\n20-01-2026,ECE,4000\n03-02-2026,CSE,3000\n15-12-2025,ECE,6000\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "month   2025-12  2026-01  2026-02\nbranch\nCSE           0     5000     3000\nECE        6000     4000        0\nBest month: 2026-01",
+     "files": {
+      "fees.csv": "date,branch,amount\n05-01-2026,CSE,5000\n20-01-2026,ECE,4000\n03-02-2026,CSE,3000\n15-12-2025,ECE,6000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   2026-03\nbranch\nIT         2500\nBest month: 2026-03",
+     "files": {
+      "fees.csv": "date,branch,amount\n01-03-2026,IT,2500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   2026-04  2026-05\nbranch\nCIVIL      2500      500\nMECH       1000     1500\nBest month: 2026-04",
+     "files": {
+      "fees.csv": "date,branch,amount\n10-04-2026,MECH,1000\n11-05-2026,MECH,1500\n12-05-2026,CIVIL,500\n30-04-2026,CIVIL,2500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   2025-12  2026-01\nbranch\nCSE         100      200\nBest month: 2026-01",
+     "files": {
+      "fees.csv": "date,branch,amount\n31-12-2025,CSE,100\n01-01-2026,CSE,200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   2026-02  2026-03\nbranch\nAIML       1500        0\nIT          900     2000\nBest month: 2026-02",
+     "files": {
+      "fees.csv": "date,branch,amount\n02-02-2026,AIML,700\n09-02-2026,AIML,800\n16-02-2026,IT,900\n23-03-2026,IT,2000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   2026-06  2026-07  2026-08\nbranch\nCSE           0        0       70\nECE          50       60        0\nBest month: 2026-08",
+     "files": {
+      "fees.csv": "date,branch,amount\n14-06-2026,ECE,50\n14-07-2026,ECE,60\n14-08-2026,CSE,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "December 2025 comes before January 2026 because the labels start with the year. January has 5000 + 4000 = 9000, the most."
+    },
+    {
+     "test": 1,
+     "why": "One fee, one month."
+    },
+    {
+     "test": 2,
+     "why": "April has 1000 + 2500 = 3500 and May 1500 + 500 = 2000, so April."
+    }
+   ],
+   "hints": {
+    "idea": "You cannot pivot by month until there is a month column, and the labels must sort in time order.",
+    "approach": "pd.to_datetime with the format, then .dt.strftime(\"%Y-%m\"): year first, so 2025-12 sorts before 2026-01. grid.sum() gives each month's total and .idxmax() the biggest.",
+    "outline": "convert; month column; grid = pivot_table; print; print grid.sum().idxmax()."
+   },
+   "tutorial": {
+    "steps": [
+     "Convert date with format \"%d-%m-%Y\" (2.3).",
+     "fees[\"month\"] = fees[\"date\"].dt.strftime(\"%Y-%m\").",
+     "Pivot with index branch, columns month, values amount, aggfunc sum, fill_value 0.",
+     "Print it; grid.sum() adds each month over the branches, and .idxmax() names the biggest."
+    ],
+    "why": "Year-month labels sort in time order across a new year, which month names or numbers do not. O(n) time and O(branches x months) memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nfees[\"date\"] = pd.to_datetime(fees[\"date\"], format=\"%d-%m-%Y\")\nfees[\"month\"] = fees[\"date\"].dt.strftime(\"%Y-%m\")\ngrid = fees.pivot_table(index=\"branch\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\nprint(\"Best month:\", grid.sum().idxmax())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\ngrid = fees.pivot_table(index=\"branch\", columns=\"date\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\n"
+   },
+   "mistake": {
+    "text": "Using .dt.month (the month number) as the columns.",
+    "why": "December 2025 (12) would come after January 2026 (1), and the Decembers of two years would share one column."
+   }
+  },
+  {
+   "id": "da-3-2-q7",
+   "display": "3.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pass rate by branch and year",
+   "prompt": "results.csv has the columns name, branch, year and marks. A student passes with 40 or more.\nMake a passed column that is 1 for a pass and 0 for a fail ((marks >= 40).astype(int)). The mean of a 0/1 column is the share of 1s, so a pivot table of passed with aggfunc \"mean\" gives the pass rate. Build it with index branch and columns year, multiply by 100, round to 1 decimal and print it with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,branch,year,marks\nAsha,CSE,1,72\nRavi,CSE,1,35\nPriya,ECE,1,88\nKiran,CSE,2,40\nSita,ECE,2,20\nAnil,ECE,2,61\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "year        1      2\nbranch\nCSE      50.0  100.0\nECE     100.0   50.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nAsha,CSE,1,72\nRavi,CSE,1,35\nPriya,ECE,1,88\nKiran,CSE,2,40\nSita,ECE,2,20\nAnil,ECE,2,61\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year       3\nbranch\nIT      66.7",
+     "files": {
+      "results.csv": "name,branch,year,marks\nLata,IT,3,90\nTeja,IT,3,10\nVamsi,IT,3,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year       4\nbranch\nMECH    50.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nDivya,MECH,4,39\nMeena,MECH,4,41\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year        1    2\nbranch\nCSE     100.0  NaN\nECE       NaN  0.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nSuresh,CSE,1,100\nKavya,ECE,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year        1      2\nbranch\nAIML    100.0    0.0\nCSE       0.0  100.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nHarsha,AIML,1,45\nBhavya,AIML,1,46\nNaveen,AIML,2,12\nSwathi,CSE,1,38\nRahul,CSE,2,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year       3\nbranch\nCIVIL   50.0",
+     "files": {
+      "results.csv": "name,branch,year,marks\nAsha,CIVIL,3,40\nRavi,CIVIL,3,39\nPriya,CIVIL,3,41\nKiran,CIVIL,3,38\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE year 1: Asha passes, Ravi fails, so 50.0. Kiran's 40 is a pass, so CSE year 2 is 100.0. ECE year 2: Sita fails and Anil passes, 50.0."
+    },
+    {
+     "test": 1,
+     "why": "Two of the three IT students pass: 66.7."
+    },
+    {
+     "test": 2,
+     "why": "40 is a pass but 39 is not: one of two, 50.0."
+    }
+   ],
+   "hints": {
+    "idea": "A share is the mean of a 0/1 column: three 1s and one 0 give 0.75.",
+    "approach": "results[\"passed\"] = (results[\"marks\"] >= 40).astype(int), then pivot_table(index=\"branch\", columns=\"year\", values=\"passed\", aggfunc=\"mean\"), times 100, .round(1).",
+    "outline": "passed column; rate = pivot with mean; rate = (rate * 100).round(1); print(rate.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "(results[\"marks\"] >= 40) is True or False; .astype(int) makes it 1 or 0 (2.2).",
+     "A pivot table of passed with aggfunc=\"mean\" gives the share of passes in each box.",
+     "Multiply the whole grid by 100 and .round(1) for percents.",
+     "Print it with to_string(); a pair with no students stays NaN."
+    ],
+    "why": "The mean of a 0/1 column is the most used trick for rates: pass rate, churn rate, attendance rate. O(n) time and O(branches x years) memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nresults[\"passed\"] = (results[\"marks\"] >= 40).astype(int)\nrate = results.pivot_table(index=\"branch\", columns=\"year\", values=\"passed\", aggfunc=\"mean\")\nrate = (rate * 100).round(1)\nprint(rate.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nrate = results.pivot_table(index=\"branch\", columns=\"year\", values=\"marks\", aggfunc=\"mean\")\nprint(rate.round(1).to_string())\n"
+   },
+   "mistake": {
+    "text": "Pivoting the marks with aggfunc \"count\".",
+    "why": "That counts all the students, passed or not. Count only passes by averaging the 0/1 column, or the rate is always 100."
+   }
+  },
+  {
+   "id": "da-3-2-q8",
+   "display": "3.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Item report with several value columns",
+   "prompt": "sales.csv has the columns item, qty, amount and discount. The owner wants one row per item with the total qty, the total amount and the total discount.\nBuild it with pivot_table(index=\"item\", values=[\"qty\", \"amount\", \"discount\"], aggfunc=\"sum\") (no columns). Add a net column = amount - discount, sort the rows by net from high to low (same net: alphabetical), keep the columns in the order qty, amount, discount, net, and print it with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,qty,amount,discount\nPen,2,20,0\nInk,1,30,5\nPen,3,30,2\nNotebook,1,45,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "          qty  amount  discount  net\nitem\nPen         5      50         2   48\nNotebook    1      45         0   45\nInk         1      30         5   25",
+     "files": {
+      "sales.csv": "item,qty,amount,discount\nPen,2,20,0\nInk,1,30,5\nPen,3,30,2\nNotebook,1,45,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "      qty  amount  discount  net\nitem\nGlue    1      25         0   25",
+     "files": {
+      "sales.csv": "item,qty,amount,discount\nGlue,1,25,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        qty  amount  discount  net\nitem\nPencil    4      20         0   20\nRuler     2      20         0   20\nEraser    3      15         5   10",
+     "files": {
+      "sales.csv": "item,qty,amount,discount\nRuler,2,20,0\nPencil,4,20,0\nEraser,3,15,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        qty  amount  discount  net\nitem\nChart     5      50         0   50\nMarker    2      70        20   50",
+     "files": {
+      "sales.csv": "item,qty,amount,discount\nMarker,1,35,10\nMarker,1,35,10\nChart,5,50,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "          qty  amount  discount  net\nitem\nA4 pad      2     110        10  100\nZip file    2      80        30   50",
+     "files": {
+      "sales.csv": "item,qty,amount,discount\nA4 pad,1,55,5\nZip file,2,80,30\nA4 pad,1,55,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "      qty  amount  discount  net\nitem\nInk     3      90        15   75\nPen     3      30         0   30",
+     "files": {
+      "sales.csv": "item,qty,amount,discount\nInk,1,30,0\nPen,3,30,0\nInk,2,60,15\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen: qty 5, amount 50, discount 2, net 48. Notebook 45 and Ink 25 come after it."
+    },
+    {
+     "test": 1,
+     "why": "One item: net 25."
+    },
+    {
+     "test": 2,
+     "why": "Ruler and Pencil both have net 20: Pencil comes first alphabetically, then Ruler, then Eraser with 10."
+    }
+   ],
+   "hints": {
+    "idea": "pivot_table with no columns gives one row per item and one column per value; pivot_table puts the value columns in alphabetical order, so pick the order you want at the end.",
+    "approach": "report[\"net\"] = report[\"amount\"] - report[\"discount\"]. To sort by net and then by the item label, reset_index() turns item into a column; set_index(\"item\") puts it back as the row labels. report[[\"qty\", \"amount\", \"discount\", \"net\"]] sets the column order.",
+    "outline": "pivot with values list; net column; reset_index and sort by [net, item] with ascending [False, True]; set_index(\"item\") and pick the four columns; print."
+   },
+   "tutorial": {
+    "steps": [
+     "pivot_table(index=\"item\", values=[\"qty\", \"amount\", \"discount\"], aggfunc=\"sum\"): one row per item.",
+     "Add net = amount - discount, a new column like in Chapter 1.",
+     "reset_index() makes item a normal column so sort_values([\"net\", \"item\"], ascending=[False, True]) can use it.",
+     "set_index(\"item\") makes item the row labels again; pick the columns in order and print."
+    ],
+    "why": "With no columns argument, a pivot table is a named-column groupby report. O(n) time to build, O(g log g) to sort g items."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nreport = sales.pivot_table(index=\"item\", values=[\"qty\", \"amount\", \"discount\"], aggfunc=\"sum\")\nreport[\"net\"] = report[\"amount\"] - report[\"discount\"]\nreport = report.reset_index().sort_values([\"net\", \"item\"], ascending=[False, True])\nreport = report.set_index(\"item\")[[\"qty\", \"amount\", \"discount\", \"net\"]]\nprint(report.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nreport = sales.pivot_table(index=\"item\", values=[\"qty\", \"amount\", \"discount\"], aggfunc=\"sum\")\nprint(report.to_string())\n"
+   },
+   "mistake": {
+    "text": "Printing the pivot table straight away.",
+    "why": "pivot_table sorts the value columns alphabetically (amount, discount, qty), and the rows by item, not by net."
+   }
+  },
+  {
+   "id": "da-3-2-q9",
+   "display": "3.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which pairs have no students?",
+   "prompt": "marks.csv has the columns branch, subject and marks. The exam cell suspects that some branch and subject pairs were never entered.\nBuild a crosstab of branch by subject. Every branch and every subject that appears in the file is in the grid; a box with 0 is a pair with no rows. Print Missing:, then each missing pair as branch - subject, going through the grid row by row (branches alphabetical, then subjects alphabetical), or All pairs present. Last, print Fullest: and the pair with the most rows, like CSE - Maths (3); on a tie, the first one met in the same order.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "branch,subject,marks\nCSE,Maths,70\nCSE,Physics,60\nECE,Maths,80\nCSE,Maths,75\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Missing:\nECE - Physics\nFullest: CSE - Maths (2)",
+     "files": {
+      "marks.csv": "branch,subject,marks\nCSE,Maths,70\nCSE,Physics,60\nECE,Maths,80\nCSE,Maths,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing:\nAll pairs present\nFullest: IT - English (2)",
+     "files": {
+      "marks.csv": "branch,subject,marks\nIT,English,50\nIT,English,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing:\nCIVIL - Drawing\nCIVIL - Physics\nEEE - Drawing\nEEE - Maths\nMECH - Maths\nMECH - Physics\nFullest: CIVIL - Maths (1)",
+     "files": {
+      "marks.csv": "branch,subject,marks\nMECH,Drawing,60\nCIVIL,Maths,70\nEEE,Physics,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing:\nAll pairs present\nFullest: ECE - Physics (2)",
+     "files": {
+      "marks.csv": "branch,subject,marks\nCSE,Maths,1\nECE,Maths,2\nCSE,Physics,3\nECE,Physics,4\nECE,Physics,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing:\nCSE - Maths\nFullest: CSE - Stats (2)",
+     "files": {
+      "marks.csv": "branch,subject,marks\nAIML,Maths,9\nAIML,Stats,8\nCSE,Stats,7\nCSE,Stats,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Missing:\nAll pairs present\nFullest: CSE - Maths (1)",
+     "files": {
+      "marks.csv": "branch,subject,marks\nCSE,Maths,50\nECE,Maths,50\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ECE has no Physics row. CSE - Maths has 2 rows, the most."
+    },
+    {
+     "test": 1,
+     "why": "One pair only, so nothing is missing. It has 2 rows."
+    },
+    {
+     "test": 2,
+     "why": "Three branches and three subjects, but only 3 of the 9 pairs have rows: 6 are missing. All three filled pairs have 1 row, so the first met, CIVIL - Maths, is the fullest."
+    }
+   ],
+   "hints": {
+    "idea": "In a crosstab a box of 0 means no rows for that pair.",
+    "approach": "Loop over grid.index and, inside, grid.columns; grid.loc[branch, subject] is the count. Track the biggest with a strict > so the first one met wins a tie.",
+    "outline": "grid = crosstab; print Missing:; two loops printing the 0 boxes and keeping the biggest; All pairs present if none; print Fullest."
+   },
+   "tutorial": {
+    "steps": [
+     "grid = pd.crosstab(marks[\"branch\"], marks[\"subject\"]): counts, 0 for missing pairs, rows and columns sorted.",
+     "Loop over branches (grid.index), and inside over subjects (grid.columns).",
+     "If grid.loc[branch, subject] is 0, print the pair and count it.",
+     "Keep the pair with the biggest count, updating only on a strictly bigger count.",
+     "After the loops print All pairs present if nothing was missing, then the fullest pair."
+    ],
+    "why": "A crosstab shows gaps that a groupby list hides: groupby only lists the pairs that exist. O(n) time to build and O(branches x subjects) to scan the grid."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ngrid = pd.crosstab(marks[\"branch\"], marks[\"subject\"])\nprint(\"Missing:\")\nmissing = 0\nbest, best_n = None, -1\nfor branch in grid.index:\n    for subject in grid.columns:\n        n = grid.loc[branch, subject]\n        if n == 0:\n            print(branch, \"-\", subject)\n            missing += 1\n        if n > best_n:\n            best, best_n = (branch, subject), n\nif missing == 0:\n    print(\"All pairs present\")\nprint(f\"Fullest: {best[0]} - {best[1]} ({best_n})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ngrid = pd.crosstab(marks[\"branch\"], marks[\"subject\"])\nprint(\"Missing:\")\nprint(\"All pairs present\")\n"
+   },
+   "mistake": {
+    "text": "Looking for missing pairs in marks.groupby([\"branch\", \"subject\"]).size().",
+    "why": "groupby only lists pairs that have rows, so a missing pair is simply not there to find. The grid has a box for every pair."
+   }
+  },
+  {
+   "id": "da-3-2-q10",
+   "display": "3.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Growth from the first month to the last",
+   "prompt": "sales.csv has the columns item, month (like 2026-01) and amount. The owner wants to know which items grew.\nBuild a pivot table of amount with index item, columns month, aggfunc \"sum\" and fill_value=0. The first month is the first column and the last month the last column (they sort in time order). For each item work out change = last month minus first month. Print First: and Last: with the two months, then one line per item from the biggest change to the smallest (same change: alphabetical), like Pen: 40 to 90 (+50), with a + for a change of 0 or more.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,month,amount\nPen,2026-01,40\nInk,2026-01,60\nPen,2026-03,90\nInk,2026-02,70\nGlue,2026-03,25\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "First: 2026-01 Last: 2026-03\nPen: 40 to 90 (+50)\nGlue: 0 to 25 (+25)\nInk: 60 to 0 (-60)",
+     "files": {
+      "sales.csv": "item,month,amount\nPen,2026-01,40\nInk,2026-01,60\nPen,2026-03,90\nInk,2026-02,70\nGlue,2026-03,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: 2026-05 Last: 2026-06\nPen: 10 to 10 (+0)",
+     "files": {
+      "sales.csv": "item,month,amount\nPen,2026-05,10\nPen,2026-06,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: 2025-12 Last: 2026-01\nEraser: 5 to 15 (+10)\nRuler: 30 to 20 (-10)",
+     "files": {
+      "sales.csv": "item,month,amount\nRuler,2025-12,30\nRuler,2026-01,20\nEraser,2025-12,5\nEraser,2026-01,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: 2026-02 Last: 2026-04\nPen: 80 to 80 (+0)\nInk: 150 to 0 (-150)",
+     "files": {
+      "sales.csv": "item,month,amount\nInk,2026-02,100\nInk,2026-02,50\nPen,2026-04,80\nPen,2026-02,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: 2026-07 Last: 2026-09\nChart: 0 to 30 (+30)\nMarker: 35 to 0 (-35)",
+     "files": {
+      "sales.csv": "item,month,amount\nMarker,2026-07,35\nChart,2026-08,10\nMarker,2026-09,0\nChart,2026-09,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First: 2026-01 Last: 2026-02\nA: 1 to 3 (+2)\nB: 2 to 4 (+2)\nC: 0 to 2 (+2)",
+     "files": {
+      "sales.csv": "item,month,amount\nA,2026-01,1\nB,2026-01,2\nA,2026-02,3\nB,2026-02,4\nC,2026-02,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen grew from 40 to 90 (+50). Glue had nothing in January: 0 to 25 (+25). Ink had 60 in January and nothing in March: -60."
+    },
+    {
+     "test": 1,
+     "why": "One item that stayed at 10: +0."
+    },
+    {
+     "test": 2,
+     "why": "December 2025 is the first month. Eraser grew by 10 and Ruler fell by 10."
+    }
+   ],
+   "hints": {
+    "idea": "The months sort in time order because they start with the year, so the first and last columns are the first and last months.",
+    "approach": "grid.columns[0] and grid.columns[-1] are those months. grid[last] - grid[first] gives each item's change. reset_index() then sort_values([\"change\", \"item\"], ascending=[False, True]).",
+    "outline": "grid = pivot with fill_value=0; first, last = columns[0], columns[-1]; change column; sort; print each line with a sign."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the grid; fill_value=0 so a month with no sales counts as 0.",
+     "first = grid.columns[0], last = grid.columns[-1]; print them.",
+     "grid[\"change\"] = grid[last] - grid[first]: one subtraction for every item.",
+     "reset_index(), sort by [\"change\", \"item\"] with ascending=[False, True].",
+     "Print each item with its first and last boxes and the change with + when it is 0 or more."
+    ],
+    "why": "Turning a long file into a grid makes \"compare two months\" a subtraction of two columns. O(n) time to build, O(g log g) to sort g items."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ngrid = sales.pivot_table(index=\"item\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nfirst, last = grid.columns[0], grid.columns[-1]\nprint(\"First:\", first, \"Last:\", last)\ngrid[\"change\"] = grid[last] - grid[first]\nrows = grid.reset_index().sort_values([\"change\", \"item\"], ascending=[False, True])\nfor item, a, b, c in zip(rows[\"item\"], rows[first], rows[last], rows[\"change\"]):\n    sign = \"+\" if c >= 0 else \"\"\n    print(f\"{item}: {a} to {b} ({sign}{c})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ngrid = sales.pivot_table(index=\"item\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(grid.to_string())\n"
+   },
+   "mistake": {
+    "text": "Taking the item's first and last sale in the file in place of the grid's first and last month.",
+    "why": "An item that did not sell in the first month must count 0 there (Glue). The grid with fill_value=0 gives every item a box for every month."
+   }
+  },
+  {
+   "id": "da-3-2-q11",
+   "display": "Assignment 3.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Weekly canteen grid for the principal",
+   "prompt": "canteen.csv has the columns date (day-month-year), item, branch, qty and price. It was typed by hand: items with random capitals and spaces, some rows typed twice, some blank qty cells. What to do and print:\n1. Clean: item with .str.strip().str.title(); a blank qty means 1, then astype(int); drop exact duplicate rows. Add amount = qty times price.\n2. Make a day column with .dt.day_name() and print a pivot table of amount, items by day, with aggfunc \"sum\", fill_value=0, margins=True and margins_name=\"Total\" (print it with .to_string()).\n3. Print Best day: and the day with the biggest total (the Total row, without the Total column; ties: the first column).\n4. With groupby, print Top branch: and the branch with the biggest total amount and that total, like Top branch: CSE (Rs 240) (ties: alphabetical).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "canteen.csv": "date,item,branch,qty,price\n02-02-2026,tea,CSE,2,10\n02-02-2026,Dosa ,ECE,1,40\n03-02-2026,TEA,CSE,,10\n03-02-2026,tea ,CSE,,10\n04-02-2026,dosa,CSE,2,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "day    Monday  Tuesday  Wednesday  Total\nitem\nDosa       40        0         80    120\nTea        20       10          0     30\nTotal      60       10         80    150\nBest day: Wednesday\nTop branch: CSE (Rs 110)",
+     "files": {
+      "canteen.csv": "date,item,branch,qty,price\n02-02-2026,tea,CSE,2,10\n02-02-2026,Dosa ,ECE,1,40\n03-02-2026,TEA,CSE,,10\n03-02-2026,tea ,CSE,,10\n04-02-2026,dosa,CSE,2,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day    Friday  Total\nitem\nIdli       60     60\nTotal      60     60\nBest day: Friday\nTop branch: IT (Rs 60)",
+     "files": {
+      "canteen.csv": "date,item,branch,qty,price\n06-03-2026,Idli,IT,3,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day    Saturday  Sunday  Total\nitem\nJuice        30       0     30\nMeals        60      60    120\nTotal        90      60    150\nBest day: Saturday\nTop branch: CIVIL (Rs 90)",
+     "files": {
+      "canteen.csv": "date,item,branch,qty,price\n07-03-2026,meals,MECH,1,60\n08-03-2026,Meals,CIVIL,1,60\n07-03-2026,Juice,CIVIL,,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day    Monday  Tuesday  Wednesday  Total\nitem\nTea        10       10          0     20\nVada        0        0         30     30\nTotal      10       10         30     50\nBest day: Wednesday\nTop branch: ECE (Rs 40)",
+     "files": {
+      "canteen.csv": "date,item,branch,qty,price\n09-03-2026,Tea,CSE,1,10\n09-03-2026,Tea,CSE,1,10\n10-03-2026,Tea,ECE,1,10\n11-03-2026,Vada,ECE,2,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day     Monday  Tuesday  Wednesday  Total\nitem\nCoffee      20        0         20     40\nPuri        90       90          0    180\nTotal      110       90         20    220\nBest day: Monday\nTop branch: AIML (Rs 110)",
+     "files": {
+      "canteen.csv": "date,item,branch,qty,price\n13-04-2026,puri,AIML,2,45\n14-04-2026,Puri,IT,2,45\n13-04-2026,coffee,IT,1,20\n15-04-2026,Coffee,AIML,1,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "day    Monday  Tuesday  Total\nitem\nBun        20       10     30\nMilk        0       15     15\nTotal      20       25     45\nBest day: Tuesday\nTop branch: ECE (Rs 25)",
+     "files": {
+      "canteen.csv": "date,item,branch,qty,price\n01-06-2026,Bun,CSE,4,5\n02-06-2026,bun,ECE,2,5\n02-06-2026,Milk,ECE,,15\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The two Tuesday tea rows become the same after cleaning (blank qty means 1), so one goes. Monday has 20 + 40 = 60, Tuesday 10, Wednesday 80: Wednesday is the best day. CSE spent 20 + 10 + 80 = 110."
+    },
+    {
+     "test": 1,
+     "why": "One order: Friday, IT, Rs 60."
+    },
+    {
+     "test": 2,
+     "why": "Saturday has 60 + 30 = 90 and Sunday 60. MECH spent 60 and CIVIL 90."
+    }
+   ],
+   "hints": {
+    "idea": "Clean first (Chapter 2), then build the grid (3.2), then the branch total (3.1).",
+    "approach": "grid.loc[\"Total\"] is the Total row; .drop(\"Total\") removes the Total column from it, and .idxmax() gives the best day. For the branch, groupby(\"branch\")[\"amount\"].sum().reset_index() and sort by [\"amount\", \"branch\"] with ascending=[False, True].",
+    "outline": "clean item and qty, drop_duplicates, amount; day column; grid with margins; print; best day from the Total row; top branch from a sorted groupby."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean the item text, fill qty with 1 and make it int, then drop_duplicates() and add amount.",
+     "day = pd.to_datetime(date, format=\"%d-%m-%Y\").dt.day_name().",
+     "Pivot amount with index item, columns day, aggfunc sum, fill_value 0, margins and margins_name \"Total\"; print it.",
+     "grid.loc[\"Total\"].drop(\"Total\").idxmax() is the best day.",
+     "groupby branch, sum amount, reset_index, sort by amount (high first) and branch, and print the first row."
+    ],
+    "why": "This joins Chapter 2's cleaning with both summaries of Chapter 3: a pivot grid for the two-way view and a groupby for one ranking. O(n) time for cleaning and grouping and O(items x days) memory for the grid."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\ncanteen[\"item\"] = canteen[\"item\"].str.strip().str.title()\ncanteen[\"qty\"] = canteen[\"qty\"].fillna(1).astype(int)\ncanteen = canteen.drop_duplicates().copy()\ncanteen[\"amount\"] = canteen[\"qty\"] * canteen[\"price\"]\n\ncanteen[\"day\"] = pd.to_datetime(canteen[\"date\"], format=\"%d-%m-%Y\").dt.day_name()\ngrid = canteen.pivot_table(index=\"item\", columns=\"day\", values=\"amount\", aggfunc=\"sum\", fill_value=0, margins=True, margins_name=\"Total\")\nprint(grid.to_string())\n\nday_totals = grid.loc[\"Total\"].drop(\"Total\")\nprint(\"Best day:\", day_totals.idxmax())\n\nbranches = canteen.groupby(\"branch\")[\"amount\"].sum().reset_index()\ntop = branches.sort_values([\"amount\", \"branch\"], ascending=[False, True]).iloc[0]\nprint(f\"Top branch: {top['branch']} (Rs {top['amount']})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\ncanteen[\"amount\"] = canteen[\"qty\"] * canteen[\"price\"]\n# 1. clean  2. pivot by item and day with totals  3. best day  4. top branch\n"
+   },
+   "mistake": {
+    "text": "Taking the best day from the Total row without dropping the Total column.",
+    "why": "The Total column holds the sum of all days, so it is always the biggest and Total would be printed as the best day."
+   }
+  }
+ ]
+}
