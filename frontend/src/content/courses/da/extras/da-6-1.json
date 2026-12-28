@@ -1,0 +1,100 @@
+{
+ "lesson": "da-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "revenue = qty * price, row by row, as a new column.",
+   "Time: month = pd.to_datetime(date).dt.month, then groupby(\"month\").",
+   "Growth % = (this - previous) / previous * 100; print with f\"{g:+.1f}%\".",
+   "Share % = part / part.sum() * 100.",
+   "Top item per group: groupby both keys, reset_index, sort, drop_duplicates(first key)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\ntrips = pd.DataFrame({\"route\": [\"R1\", \"R2\", \"R1\"], \"tickets\": [30, 12, 25], \"fare\": [15, 20, 15]})\ntrips[\"takings\"] = trips[\"tickets\"] * trips[\"fare\"]\nprint(trips.groupby(\"route\")[\"takings\"].sum().to_string())\n# route\n# R1    825\n# R2    240",
+    "note": "A bus depot's takings by route: the money column first, then a groupby sum."
+   },
+   {
+    "code": "trips[\"month\"] = pd.to_datetime(trips[\"day\"]).dt.month\nmonthly = trips.groupby(\"month\")[\"takings\"].sum()",
+    "note": "One total per month. The month numbers come out sorted."
+   },
+   {
+    "code": "previous = None\nfor month, total in monthly.items():\n    if previous is not None:\n        g = (total - previous) / previous * 100\n        print(month, f\"{g:+.1f}%\")\n    previous = total",
+    "note": "Growth against the month before. The + in the format prints the sign."
+   },
+   {
+    "code": "by_route = trips.groupby(\"route\")[\"takings\"].sum()\nshare = (by_route / by_route.sum() * 100).round(1)\ntable = pd.pivot_table(trips, index=\"route\", columns=\"month\", values=\"takings\", aggfunc=\"sum\", fill_value=0)",
+    "note": "Shares in percent, and a route by month table with 0 for empty cells."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Adding up price instead of qty * price.",
+    "fix": "price is for one piece. Make the revenue column first."
+   },
+   {
+    "mistake": "Averaging the lines to get the average order value.",
+    "fix": "Group by the order id and sum, then take the mean."
+   },
+   {
+    "mistake": "Grouping before cleaning names like \" north\" and \"North\".",
+    "fix": ".str.strip().str.title() first, so one region is one group."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A line says qty 4, price 25. What is its revenue?",
+   "options": [
+    "100",
+    "25",
+    "125",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "Revenue of a line is qty times price: 4 x 25 = 100."
+  },
+  {
+   "q": "January sold 400 and February sold 500. What is February's month-on-month growth?",
+   "options": [
+    "+20.0%",
+    "+25.0%",
+    "+100.0%",
+    "-20.0%"
+   ],
+   "answer": 1,
+   "explain": "(500 - 400) / 400 * 100 = 25. Growth is measured against the earlier month."
+  },
+  {
+   "q": "Two orders: order 1 has lines of 30 and 70, order 2 has one line of 50. What is the average order value?",
+   "options": [
+    "50.0",
+    "150.0",
+    "75.0"
+   ],
+   "answer": 2,
+   "explain": "Order totals are 100 and 50, so the average order is 75.0. The mean of the three lines (50.0) is the average line."
+  },
+  {
+   "q": "Which line gives each product's share of revenue in percent?",
+   "options": [
+    "by_product.sum() / by_product * 100",
+    "by_product / len(by_product) * 100",
+    "by_product.mean() * 100",
+    "by_product / by_product.sum() * 100"
+   ],
+   "answer": 3,
+   "explain": "A share is a part over the whole: each product's total divided by the sum of all of them."
+  },
+  {
+   "q": "What does fill_value=0 do in pd.pivot_table(sales, index=\"region\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)?",
+   "options": [
+    "Puts 0 in a cell where a region had no sales that month",
+    "Drops every region that had no sales in one of the months",
+    "Starts the months from 0",
+    "Replaces every amount with 0"
+   ],
+   "answer": 0,
+   "explain": "Without it, a region and month with no rows gives a blank (NaN) cell. With it, the cell shows 0."
+  }
+ ]
+}

@@ -1,0 +1,1082 @@
+{
+ "lesson": "da-4-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The marks of a class as bars standing on ranges of 20 marks, and next to them one box with a line in the middle, two whiskers and a single dot far below."
+  },
+  "example": "The average mark of a class is 60. Priya asks: are most students near 60, or are half near 90 and half near 30? And did anyone score far away from everyone else? One average cannot say; a picture of the spread can.",
+  "name": "Histograms and box plots",
+  "definition": "A histogram counts the values in each range (bin) to show a column's shape. A box plot shows the quartiles, the median, the whiskers and the outliers, and compares groups side by side.",
+  "usedIn": "Exam result analysis, delivery times, bill sizes, salaries: anywhere you need the spread, not just the average, and to spot unusual values."
+ },
+ "questions": [
+  {
+   "id": "da-4-2-q1",
+   "display": "4.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Students in each grade band",
+   "prompt": "marks.csv has the columns name and marks (whole numbers from 0 to 100) of a class of Kaveri College (made up). A histogram counts how many values fall into each bin. Here the bins are the grade bands.\nCut marks into bands with pd.cut(marks[\"marks\"], bins=[0, 40, 60, 75, 101], right=False, labels=[\"Fail\", \"Pass\", \"First\", \"Distinction\"]): right=False puts each left edge inside its band, so 40 is Pass and 100 is Distinction. Count each band with .value_counts().sort_index() and print one line per band in band order, every band even with 0 students, like Pass: 3.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,marks\nAsha,35\nRavi,40\nPriya,59\nKiran,60\nSita,75\nAnil,100\nLata,74\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Fail: 1\nPass: 2\nFirst: 2\nDistinction: 2",
+     "files": {
+      "marks.csv": "name,marks\nAsha,35\nRavi,40\nPriya,59\nKiran,60\nSita,75\nAnil,100\nLata,74\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fail: 2\nPass: 0\nFirst: 0\nDistinction: 0",
+     "files": {
+      "marks.csv": "name,marks\nTeja,0\nVamsi,39\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fail: 0\nPass: 0\nFirst: 0\nDistinction: 1",
+     "files": {
+      "marks.csv": "name,marks\nMeena,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fail: 4\nPass: 2\nFirst: 1\nDistinction: 8",
+     "files": {
+      "marks.csv": "name,marks\nNaveen,11\nBhavya,68\nRahul,88\nVamsi,81\nHarsha,5\nMeena,76\nKiran,50\nPriya,57\nSwathi,83\nTeja,94\nDivya,78\nAsha,83\nSuresh,20\nKavya,79\nRavi,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fail: 7\nPass: 8\nFirst: 7\nDistinction: 0",
+     "files": {
+      "marks.csv": "name,marks\nLata S,43\nRahul K,33\nKavya M,66\nHarsha S,42\nHarsha M,34\nVamsi R,62\nAsha K,73\nKavya R,51\nRavi,73\nSuresh R,55\nTeja S,35\nBhavya K,31\nSita S,33\nSita M,72\nSuresh K,62\nBhavya S,44\nAsha,35\nSuresh M,57\nPriya S,58\nVamsi M,37\nPriya K,72\nTeja R,57\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fail: 0\nPass: 2\nFirst: 4\nDistinction: 3",
+     "files": {
+      "marks.csv": "name,marks\nVamsi,63\nMeena,59\nAnil,89\nDivya,68\nKiran,73\nNaveen,56\nPriya,82\nHarsha,63\nSuresh,98\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "35 is Fail; 40 and 59 are Pass (40 is a left edge, and right=False keeps it in Pass); 60 and 74 are First; 75 and 100 are Distinction."
+    },
+    {
+     "test": 1,
+     "why": "0 and 39 are both Fail. The other bands have nobody, and they are still printed with 0."
+    },
+    {
+     "test": 2,
+     "why": "One student, 88: Distinction 1, the rest 0."
+    }
+   ],
+   "hints": {
+    "idea": "A histogram is counts per bin. pd.cut decides which bin each value goes into.",
+    "approach": "pd.cut(..., bins=[0, 40, 60, 75, 101], right=False, labels=[...]) gives a band for every row; value_counts() counts them, empty bands too; sort_index() puts them in band order.",
+    "outline": "bands = pd.cut(...); for band, n in bands.value_counts().sort_index().items(): print(f\"{band}: {n}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "pd.cut gives every mark its band. With right=False the bins are [0, 40), [40, 60), [60, 75), [75, 101): the left edge is in, the right edge is out, so 101 lets 100 in.",
+     "value_counts() counts each band; on a pd.cut result it also lists bands with 0. sort_index() puts the bands in the order of bins, not biggest first.",
+     "Print each band with its count."
+    ],
+    "why": "This is the table a histogram draws: one bar per bin, its height the count. pd.cut and value_counts each read the rows once: O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nbands = pd.cut(marks[\"marks\"], bins=[0, 40, 60, 75, 101], right=False, labels=[\"Fail\", \"Pass\", \"First\", \"Distinction\"])\nfor band, n in bands.value_counts().sort_index().items():\n    print(f\"{band}: {n}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# cut marks into the four bands with pd.cut, then count each band\nprint(\"Fail:\", (marks[\"marks\"] < 40).sum())\n"
+   },
+   "mistake": {
+    "text": "Leaving out right=False.",
+    "why": "Then the bins are (0, 40], (40, 60] ...: 40 becomes Fail, 60 Pass, and a 0 falls outside every bin and is not counted at all."
+   }
+  },
+  {
+   "id": "da-4-2-q2",
+   "display": "4.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Histogram of canteen bills",
+   "prompt": "bills.csv has the columns student and bill: one canteen bill each, from 1 to 200 rupees. The manager wants a histogram of the bills in bins of 50 rupees.\nCut bill with pd.cut(bills[\"bill\"], bins=[0, 50, 100, 150, 200]) (each bin includes its right edge, so 50 is in (0, 50]). Count the bins with .value_counts().sort_index() and draw one line per bin, every bin even when empty: the bin, a space, one # per bill, a space and the count, like (0, 50] ### 3.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "student,bill\nAsha,45\nRavi,50\nPriya,51\nKiran,120\nSita,30\nAnil,199\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "(0, 50] ### 3\n(50, 100] # 1\n(100, 150] # 1\n(150, 200] # 1",
+     "files": {
+      "bills.csv": "student,bill\nAsha,45\nRavi,50\nPriya,51\nKiran,120\nSita,30\nAnil,199\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(0, 50]  0\n(50, 100] # 1\n(100, 150] # 1\n(150, 200]  0",
+     "files": {
+      "bills.csv": "student,bill\nTeja,100\nVamsi,101\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(0, 50]  0\n(50, 100]  0\n(100, 150] ### 3\n(150, 200]  0",
+     "files": {
+      "bills.csv": "student,bill\nMeena,150\nDivya,150\nSuresh,150\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(0, 50] ##### 5\n(50, 100] ### 3\n(100, 150] ## 2\n(150, 200] ## 2",
+     "files": {
+      "bills.csv": "student,bill\nAnil,1\nHarsha,4\nRahul,95\nDivya,150\nSita,110\nTeja,18\nKiran,38\nKavya,193\nVamsi,60\nPriya,60\nSuresh,178\nLata,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(0, 50] ##### 5\n(50, 100] ###### 6\n(100, 150] ###### 6\n(150, 200] ######## 8",
+     "files": {
+      "bills.csv": "student,bill\nBhavya,150\nHarsha K,136\nKiran,187\nLata M,199\nKiran S,145\nAnil K,16\nSwathi,179\nVamsi R,84\nDivya,157\nSuresh K,86\nRahul K,67\nLata,48\nSita R,101\nSita M,80\nSita K,200\nRahul S,167\nRavi S,132\nNaveen M,37\nPriya,72\nSwathi K,70\nKiran R,171\nBhavya R,178\nLata K,48\nKavya M,111\nNaveen,13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(0, 50]  0\n(50, 100] ## 2\n(100, 150] ## 2\n(150, 200]  0",
+     "files": {
+      "bills.csv": "student,bill\nMeena,79\nPriya,109\nAsha,98\nBhavya,136\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "45, 50 and 30 are in (0, 50]: 50 is a right edge, so it is in. 51 is in (50, 100], 120 in (100, 150], 199 in (150, 200]."
+    },
+    {
+     "test": 1,
+     "why": "100 is the right edge of (50, 100]; 101 starts the next bin. The first and last bins are empty and still printed."
+    },
+    {
+     "test": 2,
+     "why": "All three bills are 150: one bar of 3 in (100, 150]."
+    }
+   ],
+   "hints": {
+    "idea": "Each bar of a histogram is a bin; its height is how many values fall into it.",
+    "approach": "pd.cut with bins=[0, 50, 100, 150, 200] labels every bill with its bin; value_counts().sort_index() counts them in bin order, empty bins too.",
+    "outline": "bins = pd.cut(...); for b, n in bins.value_counts().sort_index().items(): print(b, \"#\" * n, n)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read bills.csv.",
+     "pd.cut gives each bill its bin, written like (50, 100]: the round bracket means 50 is out, the square bracket means 100 is in.",
+     "value_counts().sort_index() counts each bin in order, with 0 for an empty bin.",
+     "print(b, \"#\" * n, n) prints the bin, the bar and the count with spaces between."
+    ],
+    "why": "bills[\"bill\"].plot(kind=\"hist\", bins=[0, 50, 100, 150, 200]) draws exactly these counts as touching bars. O(n) to cut and count."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nbins = pd.cut(bills[\"bill\"], bins=[0, 50, 100, 150, 200])\nfor b, n in bins.value_counts().sort_index().items():\n    print(b, \"#\" * n, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nbins = pd.cut(bills[\"bill\"], bins=[0, 50, 100, 150, 200])\n# count each bin, in bin order, and draw the bars\nprint(bins)\n"
+   },
+   "mistake": {
+    "text": "Using value_counts() without sort_index().",
+    "why": "value_counts() puts the biggest count first, so the bins come out of order, and a histogram's bars must stand in the order of the numbers."
+   }
+  },
+  {
+   "id": "da-4-2-q3",
+   "display": "4.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The five numbers of a box plot",
+   "prompt": "travel.csv has the columns student and minutes: how long each student takes to reach college. A box plot is drawn from five numbers: the smallest value, the first quartile Q1 (25% of values are below it), the median, the third quartile Q3 (75% below it) and the largest value.\nRead travel.csv and print the five numbers of minutes, one per line, each rounded to 1 decimal place with round(x, 1): Min:, Q1:, Median:, Q3:, Max:, like Q1: 12.5. Use .quantile(0.25) and .quantile(0.75) for the quartiles.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "travel.csv": "student,minutes\nAsha,10\nRavi,20\nPriya,30\nKiran,40\nSita,50\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Min: 10\nQ1: 20.0\nMedian: 30.0\nQ3: 40.0\nMax: 50",
+     "files": {
+      "travel.csv": "student,minutes\nAsha,10\nRavi,20\nPriya,30\nKiran,40\nSita,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Min: 5\nQ1: 12.5\nMedian: 20.0\nQ3: 30.0\nMax: 45",
+     "files": {
+      "travel.csv": "student,minutes\nAnil,15\nLata,5\nTeja,25\nVamsi,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Min: 18\nQ1: 18.0\nMedian: 18.0\nQ3: 18.0\nMax: 18",
+     "files": {
+      "travel.csv": "student,minutes\nMeena,18\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Min: 9\nQ1: 22.0\nMedian: 34.0\nQ3: 67.0\nMax: 89",
+     "files": {
+      "travel.csv": "student,minutes\nAsha,22\nSwathi,23\nKiran,9\nKavya,89\nLata,12\nPriya,22\nDivya,34\nBhavya,73\nNaveen,62\nRavi,72\nRahul,57\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Min: 10\nQ1: 16.0\nMedian: 25.5\nQ3: 34.2\nMax: 40",
+     "files": {
+      "travel.csv": "student,minutes\nMeena,27\nMeena K,34\nAsha K,35\nPriya R,14\nBhavya M,26\nKavya K,10\nMeena S,25\nKiran,33\nSita,34\nKavya,36\nAnil R,16\nSuresh S,36\nLata R,19\nTeja,40\nKavya S,39\nRahul M,16\nLata S,24\nSuresh R,12\nSita M,20\nAsha,13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Min: 53\nQ1: 76.8\nMedian: 95.5\nQ3: 105.2\nMax: 113",
+     "files": {
+      "travel.csv": "student,minutes\nAnil,97\nTeja,53\nVamsi,113\nRahul,108\nDivya,94\nSwathi,71\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted: 10, 20, 30, 40, 50. The median is the middle value, 30. Q1 is a quarter of the way along, 20, and Q3 three quarters, 40."
+    },
+    {
+     "test": 1,
+     "why": "Sorted: 5, 15, 25, 45. The median is between 15 and 25: 20.0. Q1 is 12.5 and Q3 30.0: quantile works out values between two numbers."
+    },
+    {
+     "test": 2,
+     "why": "One value: all five numbers are 18. min() and max() of whole numbers stay whole (18), the quartiles are decimals (18.0)."
+    }
+   ],
+   "hints": {
+    "idea": "A box plot is five numbers: min, Q1, median, Q3, max.",
+    "approach": "Series.min(), .quantile(0.25), .median(), .quantile(0.75), .max(); round each to 1 place.",
+    "outline": "m = travel[\"minutes\"]; print the five lines with round(..., 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read travel.csv and take the minutes column.",
+     "min() and max() are the ends.",
+     "quantile(0.25) is Q1 and quantile(0.75) is Q3; median() is the same as quantile(0.5). When the position falls between two values, quantile takes the value that far between them.",
+     "Round each to 1 place and print it with its name."
+    ],
+    "why": "The box covers Q1 to Q3, where the middle half of the values sit, and the line inside is the median. Each quantile sorts a copy: O(n log n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ntravel = pd.read_csv(\"travel.csv\")\nm = travel[\"minutes\"]\nprint(\"Min:\", round(m.min(), 1))\nprint(\"Q1:\", round(m.quantile(0.25), 1))\nprint(\"Median:\", round(m.median(), 1))\nprint(\"Q3:\", round(m.quantile(0.75), 1))\nprint(\"Max:\", round(m.max(), 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ntravel = pd.read_csv(\"travel.csv\")\nm = travel[\"minutes\"]\nprint(\"Min:\", m.min())\nprint(\"Max:\", m.max())\n# the quartiles and the median go in between\n"
+   },
+   "mistake": {
+    "text": "Taking the mean as the middle line of the box.",
+    "why": "The line in the box is the median, the middle value. One very long trip pulls the mean up but not the median."
+   }
+  },
+  {
+   "id": "da-4-2-q4",
+   "display": "4.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "IQR and the fences",
+   "prompt": "water.csv has the columns room and litres: water used by each hostel room in a day. A box plot marks a value as an outlier when it is far outside the box. Far means beyond a fence: the lower fence is Q1 - 1.5 x IQR and the upper fence Q3 + 1.5 x IQR, where IQR = Q3 - Q1 (the width of the box).\nRead water.csv and print IQR:, Lower fence: and Upper fence: for litres, each rounded to 1 decimal place with round(x, 1), like IQR: 20.0.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "water.csv": "room,litres\n101,100\n102,110\n103,120\n104,130\n105,140\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "IQR: 20.0\nLower fence: 80.0\nUpper fence: 160.0",
+     "files": {
+      "water.csv": "room,litres\n101,100\n102,110\n103,120\n104,130\n105,140\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IQR: 0.0\nLower fence: 80.0\nUpper fence: 80.0",
+     "files": {
+      "water.csv": "room,litres\n201,80\n202,80\n203,80\n204,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IQR: 118.8\nLower fence: -84.4\nUpper fence: 390.6",
+     "files": {
+      "water.csv": "room,litres\n301,90\n302,150\n303,95\n304,400\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IQR: 35.0\nLower fence: 43.2\nUpper fence: 183.2",
+     "files": {
+      "water.csv": "room,litres\n100,108\n101,102\n102,89\n103,81\n104,109\n105,133\n106,148\n107,96\n108,130\n109,95\n110,109\n111,153\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IQR: 27.0\nLower fence: 54.5\nUpper fence: 162.5",
+     "files": {
+      "water.csv": "room,litres\n100,130\n101,97\n102,91\n103,107\n104,105\n105,104\n106,98\n107,96\n108,124\n109,95\n110,127\n111,117\n112,92\n113,91\n114,95\n115,103\n116,104\n117,122\n118,128\n119,91\n120,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IQR: 186.5\nLower fence: -160.2\nUpper fence: 585.8",
+     "files": {
+      "water.csv": "room,litres\n100,29\n101,156\n102,366\n103,400\n104,83\n105,246\n106,199\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1 110, Q3 130, so IQR 20. Lower fence 110 - 30 = 80, upper fence 130 + 30 = 160."
+    },
+    {
+     "test": 1,
+     "why": "Every room used 80 litres: the box has no width (IQR 0.0), so both fences are 80.0."
+    },
+    {
+     "test": 2,
+     "why": "Q1 93.75 and Q3 212.5, IQR 118.75 (printed 118.8). The fences are wide because 400 stretches Q3."
+    }
+   ],
+   "hints": {
+    "idea": "IQR is the width of the box; the fences are 1.5 box widths beyond each end of the box.",
+    "approach": "q1 = quantile(0.25), q3 = quantile(0.75), iqr = q3 - q1; lower = q1 - 1.5 * iqr; upper = q3 + 1.5 * iqr.",
+    "outline": "compute q1, q3, iqr; print the three lines with round(x, 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read water.csv.",
+     "Q1 and Q3 with quantile(0.25) and quantile(0.75).",
+     "IQR = Q3 - Q1.",
+     "Lower fence Q1 - 1.5 * IQR, upper fence Q3 + 1.5 * IQR; round each to 1 place."
+    ],
+    "why": "The 1.5 x IQR rule is what box plots in pandas and matplotlib use to decide which points to draw as dots. Two quantiles: O(n log n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nwater = pd.read_csv(\"water.csv\")\nq1 = water[\"litres\"].quantile(0.25)\nq3 = water[\"litres\"].quantile(0.75)\niqr = q3 - q1\nprint(\"IQR:\", round(iqr, 1))\nprint(\"Lower fence:\", round(q1 - 1.5 * iqr, 1))\nprint(\"Upper fence:\", round(q3 + 1.5 * iqr, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nwater = pd.read_csv(\"water.csv\")\nq1 = water[\"litres\"].quantile(0.25)\nq3 = water[\"litres\"].quantile(0.75)\n# IQR is Q3 - Q1; the fences are 1.5 IQR beyond the box\nprint(\"IQR:\", round(q3 - q1, 1))\n"
+   },
+   "mistake": {
+    "text": "Building the fences from the min and the max: min - 1.5 x IQR.",
+    "why": "The fences start from the box, Q1 and Q3, not from the ends of the data. From the min and max, no value could ever be an outlier."
+   }
+  },
+  {
+   "id": "da-4-2-q5",
+   "display": "4.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the outliers",
+   "prompt": "water.csv has the columns room and litres (water used by each hostel room in a day). The warden wants the rooms a box plot would show as dots: litres below Q1 - 1.5 x IQR or above Q3 + 1.5 x IQR, with IQR = Q3 - Q1 and the quartiles from .quantile().\nPrint Outliers: and how many there are. Then one line per outlier room, smallest litres first (on a tie, the smaller room number first), like room 104: 400 litres. A value exactly on a fence is not an outlier.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "water.csv": "room,litres\n101,100\n102,110\n103,120\n104,400\n105,115\n106,105\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Outliers: 1\nroom 104: 400 litres",
+     "files": {
+      "water.csv": "room,litres\n101,100\n102,110\n103,120\n104,400\n105,115\n106,105\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Outliers: 0",
+     "files": {
+      "water.csv": "room,litres\n201,80\n202,85\n203,90\n204,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Outliers: 2\nroom 301: 5 litres\nroom 306: 300 litres",
+     "files": {
+      "water.csv": "room,litres\n301,5\n302,100\n303,105\n304,110\n305,95\n306,300\n307,102\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Outliers: 2\nroom 116: 20 litres\nroom 115: 250 litres",
+     "files": {
+      "water.csv": "room,litres\n100,105\n101,122\n102,125\n103,100\n104,105\n105,104\n106,125\n107,106\n108,115\n109,125\n110,119\n111,125\n112,123\n113,130\n114,111\n115,250\n116,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Outliers: 2\nroom 121: 300 litres\nroom 122: 300 litres",
+     "files": {
+      "water.csv": "room,litres\n100,108\n101,101\n102,116\n103,115\n104,111\n105,113\n106,101\n107,104\n108,105\n109,113\n110,105\n111,111\n112,114\n113,120\n114,100\n115,101\n116,117\n117,112\n118,114\n119,100\n120,125\n121,300\n122,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Outliers: 2\nroom 101: 53 litres\nroom 106: 200 litres",
+     "files": {
+      "water.csv": "room,litres\n100,59\n101,53\n102,57\n103,58\n104,57\n105,58\n106,200\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1 106.25, Q3 118.75, IQR 12.5: the fences are 87.5 and 137.5. Only room 104 (400) is outside."
+    },
+    {
+     "test": 1,
+     "why": "Evenly spread values: no room is outside the fences, so Outliers: 0 and nothing else."
+    },
+    {
+     "test": 2,
+     "why": "Two outliers, one at each end: 5 litres (room 301) is below the lower fence and 300 (room 306) above the upper. Smallest first."
+    }
+   ],
+   "hints": {
+    "idea": "An outlier is any value outside the two fences.",
+    "approach": "Work out low and high from Q1, Q3 and IQR, then filter with (litres < low) | (litres > high) and sort by [\"litres\", \"room\"].",
+    "outline": "q1, q3, iqr, low, high; out = water[(...) | (...)]; sort; print the count and one line per row."
+   },
+   "tutorial": {
+    "steps": [
+     "Compute Q1, Q3, IQR and the two fences.",
+     "Keep the rows outside either fence with | (or). Use < and >, so a value on the fence stays in.",
+     "Sort by litres, then room, so ties come in room order.",
+     "Print the count, then each room."
+    ],
+    "why": "These are the dots of a box plot: df.plot(kind=\"box\") draws them past the whiskers. O(n log n) for the quantiles and the sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nwater = pd.read_csv(\"water.csv\")\nq1 = water[\"litres\"].quantile(0.25)\nq3 = water[\"litres\"].quantile(0.75)\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\nout = water[(water[\"litres\"] < low) | (water[\"litres\"] > high)]\nout = out.sort_values([\"litres\", \"room\"])\nprint(\"Outliers:\", len(out))\nfor room, litres in zip(out[\"room\"], out[\"litres\"]):\n    print(f\"room {room}: {litres} litres\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nwater = pd.read_csv(\"water.csv\")\n# work out the fences, then keep the rooms outside them\nbig = water[water[\"litres\"] > water[\"litres\"].mean()]\nprint(\"Outliers:\", len(big))\n"
+   },
+   "mistake": {
+    "text": "Calling a room an outlier because it is above the mean.",
+    "why": "About half of all values are above the mean; that does not make them unusual. An outlier is outside the fences built from Q1, Q3 and the IQR."
+   }
+  },
+  {
+   "id": "da-4-2-q6",
+   "display": "4.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Box plot numbers for each branch",
+   "prompt": "marks.csv has the columns name, branch and marks. One box per branch, side by side, shows which branch scores higher and which is more spread out.\nMake a table with one row per branch (alphabetical) and the columns q1, median, q3 and iqr (q3 - q1), using groupby(\"branch\")[\"marks\"] with .quantile(0.25), .median() and .quantile(0.75). Build it with pd.DataFrame({\"q1\": ..., \"median\": ..., \"q3\": ..., \"iqr\": ...}), round it with .round(1) and print it with .to_string(). Then print Most spread: and the branch with the biggest iqr (on a tie, alphabetical first).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nAsha,CSE,60\nRavi,CSE,70\nPriya,CSE,80\nKiran,ECE,50\nSita,ECE,90\nAnil,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "          q1  median    q3   iqr\nbranch\nCSE     65.0    70.0  75.0  10.0\nECE     60.0    70.0  80.0  20.0\nMost spread: ECE",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,CSE,60\nRavi,CSE,70\nPriya,CSE,80\nKiran,ECE,50\nSita,ECE,90\nAnil,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "          q1  median    q3  iqr\nbranch\nIT      68.8    71.5  74.2  5.5\nMost spread: IT",
+     "files": {
+      "marks.csv": "name,branch,marks\nLata,IT,66\nTeja,IT,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "          q1  median    q3   iqr\nbranch\nCSE     60.0    65.0  70.0  10.0\nMECH    45.0    50.0  55.0  10.0\nMost spread: CSE",
+     "files": {
+      "marks.csv": "name,branch,marks\nVamsi,MECH,40\nMeena,CSE,55\nDivya,MECH,60\nSuresh,CSE,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "          q1  median    q3   iqr\nbranch\nCSE     36.5    41.0  58.5  22.0\nECE     31.8    52.5  64.2  32.5\nMECH    47.0    58.0  70.0  23.0\nMost spread: ECE",
+     "files": {
+      "marks.csv": "name,branch,marks\nSwathi,ECE,25\nAnil,MECH,36\nLata,MECH,47\nKavya,ECE,28\nRahul,ECE,43\nSita,CSE,76\nHarsha,ECE,62\nAsha,MECH,68\nTeja,ECE,65\nSuresh,MECH,72\nVamsi,MECH,47\nDivya,MECH,58\nKiran,ECE,77\nMeena,CSE,41\nPriya,CSE,32\nBhavya,MECH,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "          q1  median    q3   iqr\nbranch\nAIML    69.2    73.0  80.8  11.5\nCIVIL   38.0    56.0  68.0  30.0\nCSE     79.0    82.0  84.0   5.0\nIT      66.8    76.5  88.0  21.2\nMost spread: CIVIL",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi M,CIVIL,35\nSita K,CSE,94\nVamsi,IT,97\nKavya K,AIML,75\nAnil S,CSE,68\nKiran R,CSE,84\nMeena R,AIML,64\nKiran K,CSE,79\nSuresh S,CIVIL,60\nAnil K,CIVIL,47\nPriya K,AIML,98\nAsha,CIVIL,26\nSwathi K,CIVIL,56\nDivya M,CIVIL,38\nSwathi,CSE,82\nKiran,IT,63\nLata S,CIVIL,72\nBhavya M,CIVIL,68\nKavya S,CIVIL,76\nPriya,IT,68\nTeja R,IT,85\nTeja M,AIML,71\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "          q1  median    q3  iqr\nbranch\nCSE     50.0    50.0  50.0  0.0\nECE     33.5    34.5  35.2  1.8\nMost spread: ECE",
+     "files": {
+      "marks.csv": "name,branch,marks\nNaveen,ECE,36\nBhavya,ECE,35\nMeena,CSE,50\nRahul,ECE,34\nSita,ECE,32\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE 60, 70, 80: q1 65, median 70, q3 75, iqr 10. ECE 50, 70, 90: q1 60, q3 80, iqr 20. Same median, but ECE is twice as spread."
+    },
+    {
+     "test": 1,
+     "why": "One branch with two values, 66 and 77: q1 68.75 prints 68.8 and q3 74.25 prints 74.2, because .round(1) rounds an exact half to the even digit."
+    },
+    {
+     "test": 2,
+     "why": "CSE and MECH both have iqr 10.0: a tie, so CSE, the first row, is printed."
+    }
+   ],
+   "hints": {
+    "idea": "A side-by-side box plot needs the box numbers of every group.",
+    "approach": "g = marks.groupby(\"branch\")[\"marks\"]; g.quantile(0.25), g.median(), g.quantile(0.75) are Series with the branch as label; put them in one DataFrame.",
+    "outline": "g = groupby; q1, q3; box = pd.DataFrame({...}).round(1); print(box.to_string()); print(\"Most spread:\", box[\"iqr\"].idxmax())."
+   },
+   "tutorial": {
+    "steps": [
+     "Group by branch and pick marks: g.",
+     "g.quantile(0.25), g.median() and g.quantile(0.75) give one number per branch each; q3 - q1 subtracts branch by branch.",
+     "pd.DataFrame({...}) puts the four Series side by side, lined up on the branch.",
+     "Round, print, and take idxmax() of iqr: the first branch with the biggest box."
+    ],
+    "why": "marks.boxplot(column=\"marks\", by=\"branch\") draws one box per branch from these numbers. O(n log n) for the quantiles."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ng = marks.groupby(\"branch\")[\"marks\"]\nq1, q3 = g.quantile(0.25), g.quantile(0.75)\nbox = pd.DataFrame({\"q1\": q1, \"median\": g.median(), \"q3\": q3, \"iqr\": q3 - q1}).round(1)\nprint(box.to_string())\nprint(\"Most spread:\", box[\"iqr\"].idxmax())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# one row per branch: q1, median, q3, iqr\nprint(marks.groupby(\"branch\")[\"marks\"].median().to_string())\n"
+   },
+   "mistake": {
+    "text": "Comparing branches by the median alone.",
+    "why": "Two branches can have the same median and very different spreads, like CSE and ECE in the first example. The box width (IQR) shows the spread."
+   }
+  },
+  {
+   "id": "da-4-2-q7",
+   "display": "4.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The tallest bar of the histogram",
+   "prompt": "marks.csv has the columns name and marks (whole numbers from 1 to 100). A histogram with bins of 10 marks: (0, 10], (10, 20], ... (90, 100], made with pd.cut(marks[\"marks\"], bins=list(range(0, 101, 10))).\nCount the bins (in bin order) and print Bins used: and how many bins have at least one student. Then print Tallest: the bin with the most students, its count and its percent of all students rounded to a whole number, like Tallest: (60, 70] with 4, 40%. On a tie, the lower bin.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,marks\nAsha,61\nRavi,65\nPriya,70\nKiran,69\nSita,35\nAnil,88\nLata,92\nTeja,55\nVamsi,71\nMeena,80\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Bins used: 6\nTallest: (60, 70] with 4, 40%",
+     "files": {
+      "marks.csv": "name,marks\nAsha,61\nRavi,65\nPriya,70\nKiran,69\nSita,35\nAnil,88\nLata,92\nTeja,55\nVamsi,71\nMeena,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bins used: 2\nTallest: (0, 10] with 1, 50%",
+     "files": {
+      "marks.csv": "name,marks\nDivya,10\nSuresh,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bins used: 2\nTallest: (90, 100] with 2, 67%",
+     "files": {
+      "marks.csv": "name,marks\nKavya,100\nHarsha,95\nNaveen,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bins used: 7\nTallest: (30, 40] with 4, 20%",
+     "files": {
+      "marks.csv": "name,marks\nAnil R,51\nSuresh S,34\nTeja M,74\nRavi,33\nSwathi K,79\nRavi K,54\nTeja K,49\nSuresh,71\nTeja,85\nSita M,87\nLata K,42\nDivya S,32\nKiran,61\nRahul M,48\nHarsha S,49\nDivya R,61\nSita S,95\nRahul,75\nVamsi R,68\nDivya M,32\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bins used: 9\nTallest: (0, 10] with 6, 18%",
+     "files": {
+      "marks.csv": "name,marks\nMeena,63\nSita M,82\nAnil K,32\nVamsi R,45\nSwathi S,76\nTeja M,64\nSuresh R,90\nKiran R,24\nRahul M,39\nRahul,53\nTeja R,74\nSuresh K,43\nKavya R,20\nAsha K,59\nKiran,28\nDivya K,6\nSita S,8\nRavi,43\nKiran S,54\nVamsi,8\nRavi R,49\nSuresh,10\nDivya S,19\nSita R,39\nPriya,8\nBhavya R,57\nNaveen K,63\nBhavya,6\nSita K,85\nSwathi M,70\nNaveen,63\nLata S,71\nAsha S,51\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bins used: 1\nTallest: (70, 80] with 8, 100%",
+     "files": {
+      "marks.csv": "name,marks\nVamsi,71\nKiran,77\nSwathi,76\nMeena,78\nPriya,78\nTeja,73\nSita,77\nNaveen,71\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "61, 65, 70 and 69 are in (60, 70]: 4 of 10 students, 40%. 71 and 80 are both in (70, 80] (80 is a right edge). 6 bins have someone."
+    },
+    {
+     "test": 1,
+     "why": "10 is in (0, 10] and 11 in (10, 20]: one each, a tie, so the lower bin wins: 50%."
+    },
+    {
+     "test": 2,
+     "why": "100 and 95 are both in (90, 100], 2 of 3 students: 67%."
+    }
+   ],
+   "hints": {
+    "idea": "The tallest bar is the bin with the biggest count.",
+    "approach": "value_counts().sort_index() gives the counts in bin order; (counts > 0).sum() counts the bins used; idxmax() is the first bin with the biggest count.",
+    "outline": "bins = pd.cut(...); counts = value_counts().sort_index(); print Bins used; top = counts.idxmax(); print the f-string with round(n * 100 / len(marks))."
+   },
+   "tutorial": {
+    "steps": [
+     "Cut the marks into the ten bins.",
+     "counts = value_counts().sort_index(): all ten bins in order, empty ones with 0.",
+     "(counts > 0) is True for every used bin; .sum() counts the Trues.",
+     "counts.idxmax() is the first bin with the most students, so the lower bin on a tie; counts[top] is its count; divide by len(marks) for the percent."
+    ],
+    "why": "Where the tallest bar stands tells you where most students are. O(n) to cut and count; ten bins to scan."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nbins = pd.cut(marks[\"marks\"], bins=list(range(0, 101, 10)))\ncounts = bins.value_counts().sort_index()\nprint(\"Bins used:\", (counts > 0).sum())\ntop = counts.idxmax()\nn = counts[top]\nprint(f\"Tallest: {top} with {n}, {round(n * 100 / len(marks))}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nbins = pd.cut(marks[\"marks\"], bins=list(range(0, 101, 10)))\n# count the bins in bin order, then find the tallest\nprint(\"Bins used:\", bins.nunique())\n"
+   },
+   "mistake": {
+    "text": "Taking idxmax() of value_counts() before sort_index().",
+    "why": "value_counts() puts the biggest first, and on a tie its order is not the bin order, so the lower bin may not win. Sort by the bins first."
+   }
+  },
+  {
+   "id": "da-4-2-q8",
+   "display": "4.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two histograms side by side",
+   "prompt": "marks.csv has the columns name, section and marks (0 to 100). The teacher wants to compare the sections' histograms in one table: one row per band, one column per section.\nAdd a band column with pd.cut(marks[\"marks\"], bins=[0, 40, 60, 75, 101], right=False, labels=[\"Fail\", \"Pass\", \"First\", \"Distinction\"]). Then pd.pivot_table(marks, index=\"band\", columns=\"section\", aggfunc=\"size\", fill_value=0, observed=False): observed=False keeps every band, even an empty one. Print the table with .to_string(). Then print Most Distinctions: and the section with the most students in Distinction (on a tie, alphabetical first).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,section,marks\nAsha,A,35\nRavi,A,80\nPriya,B,76\nKiran,B,90\nSita,A,62\nAnil,B,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "section      A  B\nband\nFail         1  0\nPass         0  1\nFirst        1  0\nDistinction  1  2\nMost Distinctions: B",
+     "files": {
+      "marks.csv": "name,section,marks\nAsha,A,35\nRavi,A,80\nPriya,B,76\nKiran,B,90\nSita,A,62\nAnil,B,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "section      C\nband\nFail         0\nPass         2\nFirst        0\nDistinction  0\nMost Distinctions: C",
+     "files": {
+      "marks.csv": "name,section,marks\nLata,C,50\nTeja,C,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "section      A  B\nband\nFail         1  1\nPass         0  0\nFirst        0  0\nDistinction  1  1\nMost Distinctions: A",
+     "files": {
+      "marks.csv": "name,section,marks\nVamsi,A,100\nMeena,B,75\nDivya,A,10\nSuresh,B,39\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "section      A  B\nband\nFail         2  2\nPass         2  2\nFirst        2  2\nDistinction  4  2\nMost Distinctions: A",
+     "files": {
+      "marks.csv": "name,section,marks\nRahul,B,36\nNaveen,A,47\nDivya,B,94\nVamsi,A,62\nBhavya,A,69\nLata,A,77\nTeja,A,77\nAsha,A,91\nPriya,B,64\nMeena,B,64\nSuresh,B,94\nAnil,B,32\nSita,A,27\nSwathi,B,59\nHarsha,B,43\nRavi,A,79\nKiran,A,48\nKavya,A,34\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "section      A  B  C\nband\nFail         2  5  2\nPass         0  0  4\nFirst        3  3  1\nDistinction  1  1  3\nMost Distinctions: C",
+     "files": {
+      "marks.csv": "name,section,marks\nAsha K,A,20\nVamsi S,A,65\nDivya S,C,58\nRavi R,A,88\nSita K,B,91\nKiran K,C,76\nSwathi K,B,69\nPriya K,B,70\nSita,C,52\nRavi S,A,65\nLata S,B,34\nPriya M,C,51\nKavya,B,25\nTeja K,A,20\nKiran R,B,35\nBhavya S,C,29\nBhavya,C,63\nSwathi,A,71\nTeja S,C,99\nDivya,B,20\nAnil R,B,65\nVamsi R,C,45\nRahul M,C,31\nSuresh,C,78\nHarsha S,B,23\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "section      B  D\nband\nFail         0  0\nPass         2  1\nFirst        3  0\nDistinction  3  1\nMost Distinctions: B",
+     "files": {
+      "marks.csv": "name,section,marks\nSwathi,B,59\nNaveen,B,92\nPriya,B,66\nBhavya,B,62\nLata,D,75\nAsha,B,70\nKavya,B,92\nDivya,D,50\nKiran,B,90\nMeena,B,41\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Section A: 35 Fail, 62 First, 80 Distinction. Section B: 45 Pass, 76 and 90 Distinction. B has 2 Distinctions."
+    },
+    {
+     "test": 1,
+     "why": "One section, both Pass. Every band is still a row because of observed=False. No Distinction at all: 0 for C, and idxmax() gives C."
+    },
+    {
+     "test": 2,
+     "why": "A and B have one Distinction each (100 and 75): a tie, so A."
+    }
+   ],
+   "hints": {
+    "idea": "Two histograms are easiest to compare as one table: bins down the side, groups across the top.",
+    "approach": "A band column from pd.cut, then pivot_table with index=\"band\", columns=\"section\", aggfunc=\"size\", fill_value=0, observed=False. table.loc[\"Distinction\"] is one row.",
+    "outline": "band column; table = pivot_table(...); print(table.to_string()); print(\"Most Distinctions:\", table.loc[\"Distinction\"].idxmax())."
+   },
+   "tutorial": {
+    "steps": [
+     "Add the band column with pd.cut.",
+     "pivot_table with aggfunc=\"size\" counts the rows of every (band, section) pair; fill_value=0 for pairs with nobody.",
+     "observed=False keeps bands that no student is in, so every table has all four rows.",
+     "table.loc[\"Distinction\"] is the Distinction row, a Series with one value per section; idxmax() gives the first section with the biggest count."
+    ],
+    "why": "table.plot(kind=\"bar\") would draw the two histograms side by side. O(n) to build."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nmarks[\"band\"] = pd.cut(marks[\"marks\"], bins=[0, 40, 60, 75, 101], right=False, labels=[\"Fail\", \"Pass\", \"First\", \"Distinction\"])\ntable = pd.pivot_table(marks, index=\"band\", columns=\"section\", aggfunc=\"size\", fill_value=0, observed=False)\nprint(table.to_string())\nprint(\"Most Distinctions:\", table.loc[\"Distinction\"].idxmax())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nmarks[\"band\"] = pd.cut(marks[\"marks\"], bins=[0, 40, 60, 75, 101], right=False, labels=[\"Fail\", \"Pass\", \"First\", \"Distinction\"])\n# one row per band, one column per section\nprint(marks.groupby(\"section\").size().to_string())\n"
+   },
+   "mistake": {
+    "text": "Leaving out observed=False.",
+    "why": "Then a band nobody is in disappears from the table, and table.loc[\"Distinction\"] fails with a KeyError when no student got a Distinction."
+   }
+  },
+  {
+   "id": "da-4-2-q9",
+   "display": "4.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Where the whiskers end",
+   "prompt": "bus.csv has the columns trip and minutes: how late each college bus trip was. Some minutes are blank (not recorded). A box plot draws the box from Q1 to Q3 and a whisker out from each side. A whisker does not reach the fence: it stops at the last real value inside the fence. Values past the fences are dots (outliers).\nDrop the blank minutes. Work out Q1, Q3, IQR = Q3 - Q1 and the fences Q1 - 1.5 x IQR and Q3 + 1.5 x IQR. The low whisker ends at the smallest value that is not below the lower fence; the high whisker at the largest value not above the upper fence. Print, with every number as f\"{x:.1f}\":\nBox: Q1 to Q3\nWhiskers: low to high\nOutliers: the count",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bus.csv": "trip,minutes\n1,2\n2,4\n3,5\n4,\n5,6\n6,30\n7,3\n8,5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Box: 3.5 to 5.5\nWhiskers: 2.0 to 6.0\nOutliers: 1",
+     "files": {
+      "bus.csv": "trip,minutes\n1,2\n2,4\n3,5\n4,\n5,6\n6,30\n7,3\n8,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Box: 10.0 to 10.0\nWhiskers: 10.0 to 10.0\nOutliers: 0",
+     "files": {
+      "bus.csv": "trip,minutes\n1,10\n2,10\n3,\n4,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Box: 13.0 to 16.0\nWhiskers: 12.0 to 16.0\nOutliers: 3",
+     "files": {
+      "bus.csv": "trip,minutes\n1,0\n2,12\n3,14\n4,15\n5,13\n6,16\n7,14\n8,45\n9,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Box: 6.8 to 14.2\nWhiskers: 2.0 to 19.0\nOutliers: 1",
+     "files": {
+      "bus.csv": "trip,minutes\n1,2\n2,6\n3,14\n4,15\n5,5\n6,8\n7,5\n8,12\n9,14\n10,14\n11,7\n12,11\n13,18\n14,19\n15,60\n16,\n17,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Box: 6.8 to 14.2\nWhiskers: 0.0 to 15.0\nOutliers: 2",
+     "files": {
+      "bus.csv": "trip,minutes\n1,15\n2,10\n3,7\n4,6\n5,15\n6,12\n7,13\n8,14\n9,40\n10,13\n11,15\n12,\n13,11\n14,9\n15,5\n16,0\n17,14\n18,14\n19,13\n20,13\n21,1\n22,15\n23,15\n24,6\n25,7\n26,\n27,\n28,5\n29,14\n30,5\n31,41\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Box: 3.5 to 7.0\nWhiskers: 3.0 to 9.0\nOutliers: 0",
+     "files": {
+      "bus.csv": "trip,minutes\n1,4\n2,3\n3,3\n4,9\n5,7\n6,\n7,\n8,7\n9,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Seven real values: 2, 3, 4, 5, 5, 6, 30. Q1 3.5, Q3 5.5, IQR 2, fences 0.5 and 8.5. 30 is past the upper fence, so the high whisker stops at 6, the last value inside."
+    },
+    {
+     "test": 1,
+     "why": "Three 10s: the box, the whiskers and the fences are all 10.0, and nothing is an outlier."
+    },
+    {
+     "test": 2,
+     "why": "Q1 13.0, Q3 16.0, fences 8.5 and 20.5. 0 is below, 40 and 45 above: 3 outliers. The whiskers end at 12 and 16."
+    }
+   ],
+   "hints": {
+    "idea": "Whiskers end on real data values: the smallest and largest values still inside the fences.",
+    "approach": "Drop blanks with dropna(); fences from Q1, Q3 and IQR; inside = m[(m >= low) & (m <= high)]; its min() and max() are the whisker ends; the rest are outliers.",
+    "outline": "m = dropna; q1, q3, iqr, low, high; inside and out with & and |; print three lines with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Take the minutes column and drop the blanks: a blank trip has no lateness to draw.",
+     "Q1, Q3, IQR and the two fences, as before.",
+     "inside keeps the values from low to high (both ends included); out keeps the rest.",
+     "inside.min() and inside.max() are where the whiskers stop; len(out) is the number of dots. Print every number with :.1f so whole numbers and quartiles look alike."
+    ],
+    "why": "This is exactly how df.plot(kind=\"box\") and matplotlib draw a box plot (whis=1.5). O(n log n) for the quantiles, O(n) for the filters."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbus = pd.read_csv(\"bus.csv\")\nm = bus[\"minutes\"].dropna()\nq1, q3 = m.quantile(0.25), m.quantile(0.75)\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\ninside = m[(m >= low) & (m <= high)]\nout = m[(m < low) | (m > high)]\nprint(f\"Box: {q1:.1f} to {q3:.1f}\")\nprint(f\"Whiskers: {inside.min():.1f} to {inside.max():.1f}\")\nprint(\"Outliers:\", len(out))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbus = pd.read_csv(\"bus.csv\")\nm = bus[\"minutes\"].dropna()\nq1, q3 = m.quantile(0.25), m.quantile(0.75)\nprint(f\"Box: {q1:.1f} to {q3:.1f}\")\n# the whiskers stop at the last values inside the fences\nprint(f\"Whiskers: {m.min():.1f} to {m.max():.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Drawing the whiskers out to the fences.",
+    "why": "A fence is a limit, not a data value; often no bus was exactly that late. The whisker stops at the last real value inside the fence."
+   }
+  },
+  {
+   "id": "da-4-2-q10",
+   "display": "4.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Outliers inside each shop",
+   "prompt": "sales.csv has the columns shop, day and sales: each shop's sales on each day. A sale that is normal for the big canteen can be huge for the small juice stall, so each shop's outliers are found with its own box plot.\nFor each shop (alphabetical), work out Q1, Q3, IQR and the fences from that shop's sales only, with groupby(\"shop\") and a loop over the groups (for shop, rows in sales.groupby(\"shop\"):). Print one line per shop: the shop, a colon and the days whose sales are outside the fences, in day order, like Canteen: day 4 (560), day 9 (20), joined with \", \"; or Canteen: none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "shop,day,sales\nCanteen,1,500\nCanteen,2,520\nCanteen,3,510\nCanteen,4,900\nJuice,1,100\nJuice,2,110\nJuice,3,90\nJuice,4,105\nCanteen,5,505\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Canteen: day 4 (900)\nJuice: none",
+     "files": {
+      "sales.csv": "shop,day,sales\nCanteen,1,500\nCanteen,2,520\nCanteen,3,510\nCanteen,4,900\nJuice,1,100\nJuice,2,110\nJuice,3,90\nJuice,4,105\nCanteen,5,505\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Photocopy: none",
+     "files": {
+      "sales.csv": "shop,day,sales\nPhotocopy,1,50\nPhotocopy,2,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Books: none\nJuice: day 4 (300), day 5 (5)",
+     "files": {
+      "sales.csv": "shop,day,sales\nJuice,1,100\nJuice,2,101\nJuice,3,99\nJuice,4,300\nJuice,5,5\nBooks,1,300\nBooks,2,310\nBooks,3,290\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Canteen: none\nJuice: day 30 (400)\nPhotocopy: day 31 (10)",
+     "files": {
+      "sales.csv": "shop,day,sales\nPhotocopy,1,134\nCanteen,2,138\nPhotocopy,3,139\nJuice,4,109\nCanteen,5,122\nPhotocopy,6,93\nPhotocopy,7,94\nJuice,8,111\nPhotocopy,9,130\nCanteen,10,101\nJuice,11,84\nJuice,12,92\nCanteen,13,85\nJuice,14,129\nPhotocopy,15,103\nCanteen,16,110\nJuice,17,95\nPhotocopy,18,130\nJuice,19,107\nCanteen,20,84\nJuice,21,109\nJuice,22,93\nCanteen,23,121\nPhotocopy,24,123\nJuice,30,400\nPhotocopy,31,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bakery: day 10 (85)\nTea stall: day 20 (600), day 21 (0)",
+     "files": {
+      "sales.csv": "shop,day,sales\nBakery,1,123\nTea stall,2,90\nBakery,3,104\nTea stall,4,119\nTea stall,5,116\nBakery,6,126\nBakery,7,127\nTea stall,8,108\nBakery,9,112\nBakery,10,85\nBakery,11,124\nBakery,12,118\nTea stall,13,137\nBakery,14,125\nBakery,15,111\nTea stall,16,120\nTea stall,20,600\nTea stall,21,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Canteen: none\nJuice: none",
+     "files": {
+      "sales.csv": "shop,day,sales\nJuice,1,139\nCanteen,2,124\nCanteen,3,138\nCanteen,4,121\nJuice,5,109\nJuice,6,135\nCanteen,7,111\nCanteen,8,88\nCanteen,9,117\nCanteen,10,82\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Canteen: 500, 505, 510, 520 and 900. Q1 505, Q3 520, fences 482.5 and 542.5: day 4 (900) is out. Juice's sales are all close together: none."
+    },
+    {
+     "test": 1,
+     "why": "Two values only: nothing can be outside the fences."
+    },
+    {
+     "test": 2,
+     "why": "Juice: Q1 99, Q3 101, IQR 2, fences 96 and 104: day 4 (300) and day 5 (5) are out. With all shops together, 300 would look normal next to Books."
+    }
+   ],
+   "hints": {
+    "idea": "Each group gets its own fences, from its own quartiles.",
+    "approach": "for shop, rows in sales.groupby(\"shop\"): gives each shop's rows as a small table, alphabetical. Inside the loop, do the outlier steps on rows.",
+    "outline": "loop over groupby; q1, q3, iqr, low, high from rows[\"sales\"]; out = rows outside, sorted by day; build the \"day d (s)\" texts; print joined or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Loop over sales.groupby(\"shop\"): each step gives the shop name and its rows.",
+     "Inside the loop, Q1, Q3, IQR and fences from that shop's sales only.",
+     "Keep the rows outside the fences and sort them by day.",
+     "Make one \"day d (s)\" text per outlier with zip and an f-string, and join them, or print none."
+    ],
+    "why": "sales.boxplot(column=\"sales\", by=\"shop\") draws the same: one box with its own dots per shop. Each group is sorted once: O(n log n) overall."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nfor shop, rows in sales.groupby(\"shop\"):\n    q1, q3 = rows[\"sales\"].quantile(0.25), rows[\"sales\"].quantile(0.75)\n    iqr = q3 - q1\n    low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\n    out = rows[(rows[\"sales\"] < low) | (rows[\"sales\"] > high)].sort_values(\"day\")\n    days = [f\"day {d} ({s})\" for d, s in zip(out[\"day\"], out[\"sales\"])]\n    print(f\"{shop}:\", \", \".join(days) if days else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nq1, q3 = sales[\"sales\"].quantile(0.25), sales[\"sales\"].quantile(0.75)\n# fences for each shop separately, not for all shops together\nfor shop, rows in sales.groupby(\"shop\"):\n    print(f\"{shop}: none\")\n"
+   },
+   "mistake": {
+    "text": "Working out one pair of fences for all shops together.",
+    "why": "The big shop's sales stretch the box, so the small shop's odd days look normal, and the big shop's normal days look like outliers. Use each shop's own quartiles."
+   }
+  },
+  {
+   "id": "da-4-2-q11",
+   "display": "Assignment 4.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Exam spread report",
+   "prompt": "marks.csv (columns name, branch, marks) was typed by hand: branch has mixed case and spaces, some rows were typed twice and some marks are blank.\n1. Clean: branch .str.strip().str.upper(); drop exact duplicate rows; drop blank marks. Print Students: and the rows left.\n2. Print Histogram: and one line per band (bins [0, 40, 60, 75, 101], right=False, labels Fail, Pass, First, Distinction), every band, like Pass ### 3 (one # per student).\n3. Print Boxes: and one line per branch, biggest median first (on a tie, alphabetical), like CSE: median 72.0, IQR 11.5 (both with :.1f).\n4. Print Outliers: and the names whose marks are outside the fences of the whole class (Q1 - 1.5 x IQR, Q3 + 1.5 x IQR), alphabetical, joined with \", \", or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nAsha,CSE,72\nRavi,cse ,81\nAsha,CSE,72\nPriya,ECE,64\nKiran, ece,58\nSita,ECE,\nAnil,MECH,5\nLata,Mech,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Students: 6\nHistogram:\nFail # 1\nPass # 1\nFirst ### 3\nDistinction # 1\nBoxes:\nCSE: median 76.5, IQR 4.5\nECE: median 61.0, IQR 3.0\nMECH: median 37.5, IQR 32.5\nOutliers: Anil",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,CSE,72\nRavi,cse ,81\nAsha,CSE,72\nPriya,ECE,64\nKiran, ece,58\nSita,ECE,\nAnil,MECH,5\nLata,Mech,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\nHistogram:\nFail  0\nPass # 1\nFirst  0\nDistinction # 1\nBoxes:\nIT: median 65.0, IQR 25.0\nOutliers: none",
+     "files": {
+      "marks.csv": "name,branch,marks\nTeja,IT,90\nVamsi,it,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 5\nHistogram:\nFail  0\nPass  0\nFirst #### 4\nDistinction # 1\nBoxes:\nECE: median 68.0, IQR 2.0\nCSE: median 66.0, IQR 19.5\nOutliers: Suresh",
+     "files": {
+      "marks.csv": "name,branch,marks\nMeena,CSE,66\nDivya,ECE,66\nSuresh,cse,99\nKavya,ECE,70\nHarsha, cse,60\nHarsha,CSE,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 13\nHistogram:\nFail ###### 6\nPass #### 4\nFirst ## 2\nDistinction # 1\nBoxes:\nECE: median 98.0, IQR 0.0\nCSE: median 47.5, IQR 28.2\nMECH: median 44.0, IQR 18.8\nOutliers: Priya",
+     "files": {
+      "marks.csv": "name,branch,marks\nPriya,ece,98\nDivya, MECH,53\nHarsha, MECH,54\nAsha,cse,31\nKavya, CSE,39\nSita,mech,34\nAnil,MECH ,\nRahul,cse,56\nTeja,MECH,53\nSwathi,CSE,5\nMeena, MECH,35\nKiran, MECH,5\nVamsi,CSE,67\nSuresh,CSE,63\nDivya, MECH,53\nAsha,cse,31\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 16\nHistogram:\nFail ###### 6\nPass ###### 6\nFirst ## 2\nDistinction ## 2\nBoxes:\nCSE: median 69.0, IQR 19.5\nECE: median 49.0, IQR 23.8\nMECH: median 36.0, IQR 41.0\nOutliers: none",
+     "files": {
+      "marks.csv": "name,branch,marks\nHarsha R,CSE ,\nDivya M,CSE,78\nLata S,cse,69\nRahul R,ECE,50\nTeja K, ECE,31\nHarsha M,mech,\nNaveen R, CSE,\nTeja,MECH,41\nAsha S, CSE,39\nPriya S,mech,5\nKiran S,ECE ,42\nSita,ECE,83\nHarsha S,ece,73\nAnil R, MECH,55\nKavya M,ece,48\nKavya K,MECH,36\nMeena S,mech,5\nKavya S,MECH ,5\nLata K,mech,51\nSwathi R, ECE,\nSita M,mech,\nSwathi M, MECH,\nDivya M,CSE,78\nRahul R,ECE,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 7\nHistogram:\nFail ## 2\nPass # 1\nFirst ### 3\nDistinction # 1\nBoxes:\nECE: median 64.0, IQR 27.0\nCSE: median 63.0, IQR 16.5\nMECH: median 45.0, IQR 15.0\nOutliers: none",
+     "files": {
+      "marks.csv": "name,branch,marks\nPriya,CSE,74\nRavi,CSE ,63\nSwathi,mech,\nMeena,cse,41\nKiran,ECE,91\nAsha,ECE,37\nNaveen,MECH ,30\nSita,MECH,60\nSuresh,ece,\nRavi,CSE ,63\nMeena,cse,41\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning: 6 students (one duplicate Asha and Sita's blank go). Anil's 5 is far below the others: Q1 59.5 and Q3 71.5 give the fences 41.5 and 89.5, so Anil is the only outlier."
+    },
+    {
+     "test": 1,
+     "why": "Two students: IT, median 65.0, IQR 25.0. With two values the fences are wide, so no outliers."
+    },
+    {
+     "test": 2,
+     "why": "The two Harsha rows only match after cleaning the branch, so one goes: 5 students. CSE median 66.0, ECE 68.0: ECE first. 99 is above the upper fence: Suresh."
+    }
+   ],
+   "hints": {
+    "idea": "Clean (Chapter 2), then the three spread views of 4.2: a histogram, boxes per group and outliers.",
+    "approach": "pd.cut + value_counts().sort_index() for the histogram; groupby median and quantiles in one DataFrame, sorted by [\"median\", \"branch\"]; fences on the whole marks column.",
+    "outline": "clean; Students; Histogram lines; Boxes from a DataFrame sorted by median then branch; Outliers: sorted names outside the fences, or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean in the given order: branch text first, so rows that differ only in spaces become duplicates.",
+     "Histogram: band each mark with pd.cut and count with value_counts().sort_index(), every band.",
+     "Boxes: g = groupby(\"branch\")[\"marks\"]; a DataFrame of g.median() and g.quantile(0.75) - g.quantile(0.25); reset_index() and sort by median (big first) and branch.",
+     "Outliers: fences from the whole column; keep the rows outside, take their names and sort them."
+    ],
+    "why": "A histogram shows the shape, the boxes compare groups, and the fences find the odd values: together, the spread of a whole exam. O(n log n) for quantiles and sorting."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nmarks[\"branch\"] = marks[\"branch\"].str.strip().str.upper()\nmarks = marks.drop_duplicates()\nmarks = marks.dropna(subset=[\"marks\"])\nprint(\"Students:\", len(marks))\n\nprint(\"Histogram:\")\nbands = pd.cut(marks[\"marks\"], bins=[0, 40, 60, 75, 101], right=False, labels=[\"Fail\", \"Pass\", \"First\", \"Distinction\"])\nfor band, n in bands.value_counts().sort_index().items():\n    print(band, \"#\" * n, n)\n\nprint(\"Boxes:\")\ng = marks.groupby(\"branch\")[\"marks\"]\nbox = pd.DataFrame({\"median\": g.median(), \"iqr\": g.quantile(0.75) - g.quantile(0.25)}).reset_index()\nbox = box.sort_values([\"median\", \"branch\"], ascending=[False, True])\nfor branch, med, iqr in zip(box[\"branch\"], box[\"median\"], box[\"iqr\"]):\n    print(f\"{branch}: median {med:.1f}, IQR {iqr:.1f}\")\n\nq1, q3 = marks[\"marks\"].quantile(0.25), marks[\"marks\"].quantile(0.75)\nlow, high = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)\nout = sorted(marks[(marks[\"marks\"] < low) | (marks[\"marks\"] > high)][\"name\"])\nprint(\"Outliers:\", \", \".join(out) if out else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# 1. clean  2. histogram  3. boxes per branch  4. outliers\nprint(\"Students:\", len(marks))\n"
+   },
+   "mistake": {
+    "text": "Dropping blanks before cleaning the branch text.",
+    "why": "That order works here, but dropping duplicates before stripping does not: \" cse\" and \"CSE\" rows stay as two students. Clean the text first, then drop duplicates."
+   }
+  }
+ ]
+}

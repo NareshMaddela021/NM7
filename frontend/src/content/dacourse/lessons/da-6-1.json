@@ -1,0 +1,1090 @@
+{
+ "lesson": "da-6-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A shop's order book turned into four answers: how much came in, in which month, from which product and from which region."
+  },
+  "example": "The owner of Godavari Stores asks Asha: was March better than February, which product brings in the money, and which region should get more stock? Asha opens orders.csv and answers each question with a few lines of pandas.",
+  "name": "Sales analysis",
+  "definition": "Turning order lines into revenue, then splitting it by time, product and region to see what sells, when and where, and how it changes.",
+  "usedIn": "Every shop, e-commerce site and company: the monthly sales review, stock planning, targets for sales teams and a first analyst job."
+ },
+ "questions": [
+  {
+   "id": "da-6-1-q1",
+   "display": "6.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Total revenue of the shop",
+   "prompt": "Godavari Stores (a made-up college shop) keeps every order line in orders.csv with the columns order_id, product, qty (how many) and price (rupees for one piece). Revenue is money that came in: qty times price for each line.\nRead orders.csv, add a revenue column (qty times price) and print the total revenue of the shop as a whole number, like Revenue: 250.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,product,qty,price\n1,Pen,2,10\n2,Notebook,3,40\n3,Pen,1,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Revenue: 150",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Pen,2,10\n2,Notebook,3,40\n3,Pen,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 120",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Stapler,1,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 175",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Ruler,4,15\n2,Pencil,10,5\n3,Glue,2,25\n4,Ruler,1,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 210",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n7,Marker,3,35\n8,Marker,3,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 170",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Graph sheet,20,2\n2,Pen,5,10\n3,Notebook,1,40\n4,Eraser,6,5\n5,Pen,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 130",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n11,Chart paper,7,10\n12,Ink,2,30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen 2 x 10 = 20, Notebook 3 x 40 = 120, Pen 1 x 10 = 10. Total 150."
+    },
+    {
+     "test": 1,
+     "why": "One line: 1 x 120 = 120."
+    },
+    {
+     "test": 2,
+     "why": "60 + 50 + 50 + 15 = 175. Adding up the price column alone would give 60, which is wrong."
+    }
+   ],
+   "hints": {
+    "idea": "Each line earns qty times price. The shop's revenue is the sum of those.",
+    "approach": "orders[\"qty\"] * orders[\"price\"] multiplies the two columns row by row. Save it as a new column, then sum() it.",
+    "outline": "read the CSV; orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]; print(\"Revenue:\", orders[\"revenue\"].sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read orders.csv.",
+     "Make the revenue column: orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]. pandas multiplies the two columns row by row.",
+     "Add it up with orders[\"revenue\"].sum() and print it after Revenue:."
+    ],
+    "why": "Revenue is the first number of every sales analysis, and every later question (by month, by product) is a sum of this column. One pass over the rows: O(n) time, one new column of n values."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nprint(\"Revenue:\", orders[\"revenue\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# revenue of a line is qty times price\nprint(\"Revenue:\", orders[\"price\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Printing orders[\"price\"].sum().",
+    "why": "price is the rupees for one piece. A line of 3 notebooks at 40 earns 120, not 40. Multiply by qty first."
+   }
+  },
+  {
+   "id": "da-6-1-q2",
+   "display": "6.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Revenue by region, biggest first",
+   "prompt": "Godavari Stores sells in a few made-up regions. orders.csv has the columns order_id, region, qty and price.\nAdd a revenue column (qty times price), add it up for each region with groupby and print one line per region, the biggest revenue first, like North 300. (No two regions have the same revenue.)",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,region,qty,price\n1,North,2,50\n2,South,1,40\n3,North,1,100\n4,East,3,30\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "North 200\nEast 90\nSouth 40",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,North,2,50\n2,South,1,40\n3,North,1,100\n4,East,3,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "West 100",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,West,5,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "South 210\nEast 70\nWest 15",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,South,2,100\n2,East,10,5\n3,South,1,10\n4,East,4,5\n5,West,1,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Hills 70\nCoast 60",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,Coast,3,20\n2,Hills,1,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "North 40\nCentral 30\nSouth 30",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,North,1,10\n2,North,1,10\n3,Central,2,15\n4,South,6,5\n5,North,2,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "West 600\nEast 505",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,East,1,500\n2,West,2,300\n3,East,1,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "North 100 + 100 = 200, East 90, South 40: biggest first."
+    },
+    {
+     "test": 1,
+     "why": "One region with one order: 5 x 20 = 100."
+    },
+    {
+     "test": 2,
+     "why": "South 210 comes first, then East 70 and West 15. Alphabetical order would put East first, which is wrong here."
+    }
+   ],
+   "hints": {
+    "idea": "Revenue per region is a groupby sum; biggest first is a sort of that answer.",
+    "approach": "orders.groupby(\"region\")[\"revenue\"].sum() gives one total per region in alphabetical order. .sort_values(ascending=False) puts the biggest first.",
+    "outline": "revenue column; by_region = group by region, sum, sort_values(ascending=False); loop over .items() and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and make revenue = qty * price.",
+     "Group by region and sum revenue.",
+     "Sort that result with sort_values(ascending=False): the biggest region first.",
+     "Loop over .items() and print each region with its total."
+    ],
+    "why": "groupby gives the groups in label order, which answers nothing about which region matters most. Sorting by the value is what the manager reads. O(n) for the groupby, O(g log g) to sort g regions."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nby_region = orders.groupby(\"region\")[\"revenue\"].sum().sort_values(ascending=False)\nfor region, total in by_region.items():\n    print(region, total)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\n# one total per region, biggest first\nby_region = orders.groupby(\"region\")[\"revenue\"].sum()\nfor region, total in by_region.items():\n    print(region, total)\n"
+   },
+   "mistake": {
+    "text": "Printing the groupby result without sorting it.",
+    "why": "groupby sorts by the region name, so East comes before North even when North earns more. Sort the totals with sort_values(ascending=False)."
+   }
+  },
+  {
+   "id": "da-6-1-q3",
+   "display": "6.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Best-selling product by quantity",
+   "prompt": "The owner of Godavari Stores asks: which product sold the most pieces? orders.csv has the columns order_id, product and qty.\nAdd up qty for each product and print the best seller and its pieces, like Best seller: Pen (12 pieces). If two products tie, print the one that comes first alphabetically (idxmax() on the groupby answer does that).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,product,qty\n1,Pen,5\n2,Notebook,3\n3,Pen,7\n4,Eraser,9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Best seller: Pen (12 pieces)",
+     "files": {
+      "orders.csv": "order_id,product,qty\n1,Pen,5\n2,Notebook,3\n3,Pen,7\n4,Eraser,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best seller: Glue (2 pieces)",
+     "files": {
+      "orders.csv": "order_id,product,qty\n1,Glue,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best seller: Pencil (6 pieces)",
+     "files": {
+      "orders.csv": "order_id,product,qty\n1,Ruler,4\n2,Pencil,6\n3,Ruler,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best seller: Chart paper (12 pieces)",
+     "files": {
+      "orders.csv": "order_id,product,qty\n1,Marker,10\n2,Chart paper,4\n3,Marker,1\n4,Chart paper,8\n5,Ink,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best seller: Pins (31 pieces)",
+     "files": {
+      "orders.csv": "order_id,product,qty\n1,Stapler,1\n2,Pins,30\n3,Stapler,2\n4,Pins,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Best seller: Notebook (4 pieces)",
+     "files": {
+      "orders.csv": "order_id,product,qty\n1,Notebook,2\n2,Notebook,2\n3,Pen,1\n4,Pen,1\n5,Pen,1\n6,Eraser,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pen sold 5 + 7 = 12 pieces. Eraser has the biggest single order (9), but fewer pieces in all."
+    },
+    {
+     "test": 1,
+     "why": "Only one product: Glue, 2 pieces."
+    },
+    {
+     "test": 2,
+     "why": "Ruler 4 + 2 = 6 and Pencil 6 tie. Pencil comes first alphabetically, so Pencil."
+    }
+   ],
+   "hints": {
+    "idea": "Best seller means the most pieces in all, so add up each product's qty before you look for the biggest.",
+    "approach": "pieces = orders.groupby(\"product\")[\"qty\"].sum(); pieces.idxmax() is the label of the biggest value.",
+    "outline": "pieces = group by product, sum qty; best = pieces.idxmax(); print(f\"Best seller: {best} ({pieces[best]} pieces)\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read orders.csv.",
+     "Group by product and sum qty: one total per product, in alphabetical order.",
+     "idxmax() gives the product with the biggest total. On a tie it gives the first label, which is the alphabetical first.",
+     "Look up its total with pieces[best] and print the line."
+    ],
+    "why": "A sales question is almost always about totals, not single orders. O(n) for the groupby and O(g) for idxmax."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\npieces = orders.groupby(\"product\")[\"qty\"].sum()\nbest = pieces.idxmax()\nprint(f\"Best seller: {best} ({pieces[best]} pieces)\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# add up qty per product first; the biggest single order is not the answer\nrow = orders.sort_values(\"qty\", ascending=False).iloc[0]\nprint(f\"Best seller: {row['product']} ({row['qty']} pieces)\")\n"
+   },
+   "mistake": {
+    "text": "Sorting the order lines by qty and taking the first row.",
+    "why": "That finds the biggest single order. A product with many small orders can sell more in all. Add up per product first."
+   }
+  },
+  {
+   "id": "da-6-1-q4",
+   "display": "6.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Average order value",
+   "prompt": "One order can have several lines (a pen and a notebook in the same bill). orders.csv has the columns order_id, product, qty and price. The average order value is the total revenue divided by the number of orders, not by the number of lines.\nAdd a revenue column (qty times price), add it up for each order_id with groupby, then take the mean of those order totals. Print it rounded to 2 decimal places, like Average order value: 86.67.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,product,qty,price\n1,Pen,2,10\n1,Notebook,1,40\n2,Glue,1,25\n3,Pen,5,10\n3,Ruler,1,15\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Average order value: 50.0",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Pen,2,10\n1,Notebook,1,40\n2,Glue,1,25\n3,Pen,5,10\n3,Ruler,1,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average order value: 140.0",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n5,Stapler,1,120\n5,Pins,2,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average order value: 27.5",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Pen,1,10\n2,Pen,1,10\n3,Pen,1,10\n4,Notebook,2,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average order value: 53.33",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n9,Ink,1,30\n10,Marker,2,35\n10,Ink,1,30\n11,Chart paper,3,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average order value: 30.0",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n1,Graph sheet,10,2\n2,Eraser,3,5\n2,Pen,1,10\n2,Ruler,1,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average order value: 45.0",
+     "files": {
+      "orders.csv": "order_id,product,qty,price\n4,Notebook,1,40\n7,Notebook,1,40\n7,Pen,1,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Order 1: 20 + 40 = 60, order 2: 25, order 3: 50 + 15 = 65. (60 + 25 + 65) / 3 = 50.0."
+    },
+    {
+     "test": 1,
+     "why": "One order with two lines: 120 + 20 = 140, so 140.0. The average line would be 70.0."
+    },
+    {
+     "test": 2,
+     "why": "Orders 10, 10, 10 and 80: (10 + 10 + 10 + 80) / 4 = 27.5."
+    }
+   ],
+   "hints": {
+    "idea": "First make one total per order, then average those totals.",
+    "approach": "orders.groupby(\"order_id\")[\"revenue\"].sum() gives one number per order. .mean() of that is the average order value.",
+    "outline": "revenue column; per_order = group by order_id, sum revenue; print(round(per_order.mean(), 2))."
+   },
+   "tutorial": {
+    "steps": [
+     "Make revenue = qty * price.",
+     "Group by order_id and sum revenue: one total per bill.",
+     "Take the mean of the order totals.",
+     "Round to 2 places and print."
+    ],
+    "why": "Shops track average order value to see if customers buy more per visit. The bill is the unit, so the lines of one bill must be added before averaging. O(n) time, O(orders) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nper_order = orders.groupby(\"order_id\")[\"revenue\"].sum()\nprint(\"Average order value:\", round(per_order.mean(), 2))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\n# this is the average line, not the average order\nprint(\"Average order value:\", round(orders[\"revenue\"].mean(), 2))\n"
+   },
+   "mistake": {
+    "text": "orders[\"revenue\"].mean(): the mean of the lines.",
+    "why": "A bill with three lines then counts three times. Add the lines of each order first, then average."
+   }
+  },
+  {
+   "id": "da-6-1-q5",
+   "display": "6.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Revenue by month",
+   "prompt": "sales.csv has one line per sale of Godavari Stores with the columns date (like 2026-01-15), item and amount (rupees). All dates are in one year.\nTurn the date column into dates with pd.to_datetime, take the month number with .dt.month, add up amount for each month and print one line per month in month order, like Month 1: 450. Months with no sales are not printed.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "date,item,amount\n2026-01-05,Pen,100\n2026-01-20,Notebook,350\n2026-02-03,Pen,80\n2026-03-11,Glue,60\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Month 1: 450\nMonth 2: 80\nMonth 3: 60",
+     "files": {
+      "sales.csv": "date,item,amount\n2026-01-05,Pen,100\n2026-01-20,Notebook,350\n2026-02-03,Pen,80\n2026-03-11,Glue,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 6: 120",
+     "files": {
+      "sales.csv": "date,item,amount\n2026-06-30,Stapler,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 2: 80\nMonth 11: 50",
+     "files": {
+      "sales.csv": "date,item,amount\n2026-11-02,Ink,30\n2026-02-14,Marker,70\n2026-11-29,Pen,20\n2026-02-01,Pen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 1: 10\nMonth 12: 15",
+     "files": {
+      "sales.csv": "date,item,amount\n2026-01-01,Pen,10\n2026-12-31,Pen,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 4: 30\nMonth 5: 35\nMonth 7: 40",
+     "files": {
+      "sales.csv": "date,item,amount\n2026-04-10,Ruler,15\n2026-04-11,Ruler,15\n2026-05-01,Glue,25\n2026-07-07,Notebook,40\n2026-05-30,Pen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 9: 250\nMonth 10: 100",
+     "files": {
+      "sales.csv": "date,item,amount\n2026-09-09,Chart paper,200\n2026-10-10,Chart paper,100\n2026-09-19,Ink,50\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "January has 100 + 350 = 450, February 80, March 60."
+    },
+    {
+     "test": 1,
+     "why": "One sale in June: Month 6: 120."
+    },
+    {
+     "test": 2,
+     "why": "The file is out of order, but groupby on the month number sorts it: February 70 + 10 = 80 first, then November 30 + 20 = 50."
+    }
+   ],
+   "hints": {
+    "idea": "A month total is a groupby on the month of each date.",
+    "approach": "pd.to_datetime turns the text into dates; .dt.month gives 1 to 12. Group by that new column and sum amount.",
+    "outline": "sales[\"date\"] = pd.to_datetime(...); sales[\"month\"] = sales[\"date\"].dt.month; monthly = group by month, sum amount; loop and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sales.csv and convert date with pd.to_datetime.",
+     "Make a month column with sales[\"date\"].dt.month.",
+     "Group by month and sum amount. The month numbers sort themselves: 1, 2, 3 ...",
+     "Loop over .items() and print f\"Month {month}: {total}\"."
+    ],
+    "why": "Sales over time is the first chart and the first table of a sales report. The month column turns a date into a group key. O(n) time and O(12) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"date\"] = pd.to_datetime(sales[\"date\"])\nsales[\"month\"] = sales[\"date\"].dt.month\nmonthly = sales.groupby(\"month\")[\"amount\"].sum()\nfor month, total in monthly.items():\n    print(f\"Month {month}: {total}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# make dates, take the month, then one total per month\nprint(\"Total:\", sales[\"amount\"].sum())\n"
+   },
+   "mistake": {
+    "text": "Grouping by the date column itself.",
+    "why": "Every day becomes its own group, so you get daily totals, not monthly ones. Make a month column from the date first."
+   }
+  },
+  {
+   "id": "da-6-1-q6",
+   "display": "6.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Each product's share of revenue",
+   "prompt": "The owner wants to know which products bring in the money. orders.csv has the columns product, qty and price.\nMake revenue (qty times price), add it up per product, and work out each product's share of the total revenue in percent (product revenue / total revenue * 100), rounded to 1 decimal place. Print one line per product, the biggest share first, like Notebook 62.5%. (No two products have the same revenue.)",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "product,qty,price\nPen,3,10\nNotebook,2,40\nGlue,1,20\nPen,2,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Notebook 53.3%\nPen 33.3%\nGlue 13.3%",
+     "files": {
+      "orders.csv": "product,qty,price\nPen,3,10\nNotebook,2,40\nGlue,1,20\nPen,2,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Stapler 100.0%",
+     "files": {
+      "orders.csv": "product,qty,price\nStapler,2,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Marker 48.3%\nRuler 31.0%\nInk 20.7%",
+     "files": {
+      "orders.csv": "product,qty,price\nInk,1,30\nMarker,2,35\nRuler,3,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen 50.0%\nEraser 37.5%\nPencil 12.5%",
+     "files": {
+      "orders.csv": "product,qty,price\nPen,1,10\nPencil,1,5\nPen,1,10\nEraser,1,5\nEraser,1,5\nEraser,1,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Chart paper 49.8%\nGraph sheet 49.8%\nPins 0.5%",
+     "files": {
+      "orders.csv": "product,qty,price\nChart paper,10,10\nGraph sheet,50,2\nPins,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen 51.7%\nNotebook 48.3%",
+     "files": {
+      "orders.csv": "product,qty,price\nNotebook,7,40\nPen,30,10\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Revenue 150: Notebook 80, Pen 30 + 20 = 50, Glue 20. 80/150 = 53.3%, 50/150 = 33.3%, 20/150 = 13.3%."
+    },
+    {
+     "test": 1,
+     "why": "One product earns all the money: 100.0%."
+    },
+    {
+     "test": 2,
+     "why": "Marker 70, Ruler 45, Ink 30 out of 145: 48.3%, 31.0% and 20.7%. The rounded shares add to 100.0 here, but they need not."
+    }
+   ],
+   "hints": {
+    "idea": "A share is a part divided by the whole. The parts are the product totals; the whole is their sum.",
+    "approach": "by_product = groupby sum; by_product / by_product.sum() * 100 divides every value at once. Round with .round(1), then sort.",
+    "outline": "revenue column; by_product = group by product, sum; share = (by_product / by_product.sum() * 100).round(1).sort_values(ascending=False); loop and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Make revenue = qty * price and total it per product.",
+     "Divide the whole Series by its sum and multiply by 100: every product's percent in one line.",
+     "Round to 1 place with .round(1) and sort biggest first.",
+     "Print each product with its percent and a % sign."
+    ],
+    "why": "Shares tell the owner where to focus: often two or three products bring most of the money. O(n) for the groupby, O(g log g) for the sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nby_product = orders.groupby(\"product\")[\"revenue\"].sum()\nshare = (by_product / by_product.sum() * 100).round(1).sort_values(ascending=False)\nfor product, pct in share.items():\n    print(f\"{product} {pct}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nby_product = orders.groupby(\"product\")[\"revenue\"].sum().sort_values(ascending=False)\n# turn each total into a percent of the whole\nfor product, total in by_product.items():\n    print(f\"{product} {total}%\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of products or by the number of orders.",
+    "why": "A share is out of the total revenue. Divide by by_product.sum(), so the shares add up to about 100."
+   }
+  },
+  {
+   "id": "da-6-1-q7",
+   "display": "6.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Month-on-month growth",
+   "prompt": "sales.csv has the columns date (like 2026-03-04) and amount, all in one year. The owner asks: did each month do better or worse than the one before?\nMake monthly totals (to_datetime, .dt.month, groupby sum). Print the first month as Month 1: 300 (first month). For every later month print its total and the growth over the month before it in the table, in percent: (this - previous) / previous * 100, with a sign and 1 decimal place, like Month 2: 360 (+20.0%). Use f\"{g:+.1f}\".",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "date,amount\n2026-01-03,100\n2026-01-20,200\n2026-02-05,360\n2026-03-09,270\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Month 1: 300 (first month)\nMonth 2: 360 (+20.0%)\nMonth 3: 270 (-25.0%)",
+     "files": {
+      "sales.csv": "date,amount\n2026-01-03,100\n2026-01-20,200\n2026-02-05,360\n2026-03-09,270\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 4: 500 (first month)\nMonth 5: 500 (+0.0%)",
+     "files": {
+      "sales.csv": "date,amount\n2026-04-01,500\n2026-05-01,500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 2: 200 (first month)\nMonth 3: 300 (+50.0%)\nMonth 6: 100 (-66.7%)",
+     "files": {
+      "sales.csv": "date,amount\n2026-02-11,80\n2026-06-30,40\n2026-02-12,120\n2026-03-01,300\n2026-06-01,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 10: 1000 (first month)",
+     "files": {
+      "sales.csv": "date,amount\n2026-10-10,1000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 7: 300 (first month)\nMonth 8: 150 (-50.0%)\nMonth 9: 300 (+100.0%)",
+     "files": {
+      "sales.csv": "date,amount\n2026-07-01,300\n2026-08-15,100\n2026-09-02,150\n2026-09-20,150\n2026-08-01,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Month 11: 80 (first month)\nMonth 12: 90 (+12.5%)",
+     "files": {
+      "sales.csv": "date,amount\n2026-11-05,60\n2026-12-05,90\n2026-11-25,20\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "January 300, February 360: (360 - 300) / 300 = +20.0%. March 270: (270 - 360) / 360 = -25.0%."
+    },
+    {
+     "test": 1,
+     "why": "May equals April: +0.0%. The sign is still printed."
+    },
+    {
+     "test": 2,
+     "why": "No sales in April and May, so June is compared with March: (100 - 300) / 300 = -66.7%."
+    }
+   ],
+   "hints": {
+    "idea": "Growth needs two numbers: this month's total and the previous month's. Walk through the months in order and remember the last total.",
+    "approach": "monthly = groupby month, sum. Loop over monthly.items(), keep previous in a variable (None at the start).",
+    "outline": "previous = None; for month, total in monthly.items(): if previous is None print first month; else g = (total - previous) / previous * 100, print with {g:+.1f}; previous = total."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the month column and the monthly totals.",
+     "Start with previous = None.",
+     "For each month: if previous is None it is the first month; otherwise work out (total - previous) / previous * 100.",
+     "Print with f\"{g:+.1f}%\": + or - and 1 decimal place.",
+     "Set previous = total before the next month."
+    ],
+    "why": "Growth is how owners read sales: a 500 month means little until you know the month before was 400. One pass over at most 12 months after an O(n) groupby."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"month\"] = pd.to_datetime(sales[\"date\"]).dt.month\nmonthly = sales.groupby(\"month\")[\"amount\"].sum()\nprevious = None\nfor month, total in monthly.items():\n    if previous is None:\n        print(f\"Month {month}: {total} (first month)\")\n    else:\n        g = (total - previous) / previous * 100\n        print(f\"Month {month}: {total} ({g:+.1f}%)\")\n    previous = total\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"month\"] = pd.to_datetime(sales[\"date\"]).dt.month\nmonthly = sales.groupby(\"month\")[\"amount\"].sum()\n# compare every month with the one before it\nfor month, total in monthly.items():\n    print(f\"Month {month}: {total} (first month)\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by this month's total instead of the previous month's.",
+    "why": "Growth is measured against where you started. 300 to 360 is +20%, because 60 is 20% of 300; dividing by 360 gives 16.7%."
+   }
+  },
+  {
+   "id": "da-6-1-q8",
+   "display": "6.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Region by month table",
+   "prompt": "The owner wants one table: a row per region, a column per month, and the sales in each cell. sales.csv has the columns date (one year), region and amount.\nMake a month column (to_datetime and .dt.month), then build the table with pd.pivot_table(sales, index=\"region\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0) so a region with no sales in a month shows 0. Print the table with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "date,region,amount\n2026-01-04,North,100\n2026-01-09,South,50\n2026-02-02,North,70\n2026-02-20,North,30\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "month     1    2\nregion\nNorth   100  100\nSouth    50    0",
+     "files": {
+      "sales.csv": "date,region,amount\n2026-01-04,North,100\n2026-01-09,South,50\n2026-02-02,North,70\n2026-02-20,North,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month    5\nregion\nEast    40",
+     "files": {
+      "sales.csv": "date,region,amount\n2026-05-05,East,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month    3   4   5\nregion\nEast    30  20   0\nWest    10   0  40",
+     "files": {
+      "sales.csv": "date,region,amount\n2026-03-01,West,10\n2026-04-01,East,20\n2026-03-15,East,30\n2026-05-01,West,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month    1\nregion\nNorth   18",
+     "files": {
+      "sales.csv": "date,region,amount\n2026-01-01,North,5\n2026-01-02,North,6\n2026-01-03,North,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month   8   9   10\nregion\nCoast   15  60   0\nHills   90   0  30\nPlains   0   0  25",
+     "files": {
+      "sales.csv": "date,region,amount\n2026-08-08,Hills,90\n2026-09-09,Coast,60\n2026-10-10,Hills,30\n2026-08-18,Coast,15\n2026-10-11,Plains,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "month    11   12\nregion\nNorth   100    0\nSouth     0  200",
+     "files": {
+      "sales.csv": "date,region,amount\n2026-12-01,South,200\n2026-11-01,North,100\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "North: 100 in January, 70 + 30 = 100 in February. South sold only in January, so its February cell is 0."
+    },
+    {
+     "test": 1,
+     "why": "One region, one month: a 1 by 1 table."
+    },
+    {
+     "test": 2,
+     "why": "East has 30 in March and 20 in April, West 10 in March and 40 in May. Empty cells are 0."
+    }
+   ],
+   "hints": {
+    "idea": "A table with one key down the side and one across the top is a pivot table.",
+    "approach": "pd.pivot_table(sales, index=\"region\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0).",
+    "outline": "month column; table = pd.pivot_table(...); print(table.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the month column from the date.",
+     "Call pd.pivot_table with index region (rows), columns month (columns), values amount and aggfunc sum.",
+     "fill_value=0 puts 0 where a region sold nothing that month, instead of a blank.",
+     "Print with .to_string()."
+    ],
+    "why": "This is the table a manager pastes into a report: it shows both who sells and when. One O(n) pass to fill a regions by months grid."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"month\"] = pd.to_datetime(sales[\"date\"]).dt.month\ntable = pd.pivot_table(sales, index=\"region\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(table.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nsales[\"month\"] = pd.to_datetime(sales[\"date\"]).dt.month\n# a row per region and a column per month\nprint(sales.groupby(\"region\")[\"amount\"].sum().to_string())\n"
+   },
+   "mistake": {
+    "text": "Leaving out fill_value=0.",
+    "why": "A region with no sales in a month gets a blank (NaN) cell, and the table then shows decimals like 100.0. Sales of nothing are 0."
+   }
+  },
+  {
+   "id": "da-6-1-q9",
+   "display": "6.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean the sales file, then report",
+   "prompt": "The orders.csv of Godavari Stores was typed by hand. It has the columns order_id, region, qty and price, but the region is written in many ways (\" north\", \"NORTH \", \"North\") and some qty cells are blank.\nClean it: strip the spaces and write every region in title case (.str.strip().str.title()), and drop the rows with a blank qty. Then print Dropped: n (how many rows were dropped) and, for each region, its revenue (qty times price) as a whole number, biggest first, like North 250. (No two regions tie.)",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,region,qty,price\n1, north,2,50\n2,NORTH ,1,100\n3,South,,40\n4,south,3,20\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Dropped: 1\nNorth 200\nSouth 60",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1, north,2,50\n2,NORTH ,1,100\n3,South,,40\n4,south,3,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dropped: 0\nEast 30",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,East,1,10\n2,east,2,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dropped: 2\nWest 100\nCentral 90",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,west ,,10\n2, West,4,25\n3,CENTRAL,1,30\n4,central,,5\n5,Central ,2,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dropped: 1\nCoast 78\nHills 60",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,Hills,5,12\n2,coast,1,70\n3,HILLS,,12\n4, Coast ,1,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dropped: 2\nNorth 300\nSouth 110\nEast 5",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,North,1,300\n2,South,9,10\n3,south ,2,10\n4,NORTH,,100\n5,South,,1\n6,east,1,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dropped: 0\nPlains 360\nDelta 130",
+     "files": {
+      "orders.csv": "order_id,region,qty,price\n1,plains,3,40\n2,Plains,3,40\n3,PLAINS,3,40\n4,Delta,10,13\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "\" north\" and \"NORTH \" both become North: 100 + 100 = 200. One South row has no qty and is dropped, so South is 60."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is dropped; East and east are one region: 10 + 20 = 30."
+    },
+    {
+     "test": 2,
+     "why": "Two rows have no qty. Central keeps 30 + 60 = 90, West keeps 100, so West comes first."
+    }
+   ],
+   "hints": {
+    "idea": "Clean first, then analyse: one name per region, and only rows that have a qty.",
+    "approach": ".str.strip().str.title() makes \" north\" and \"NORTH \" the same North. dropna(subset=[\"qty\"]) removes rows with a blank qty; compare len before and after.",
+    "outline": "clean region; before = len; dropna(subset=[\"qty\"]); print Dropped; revenue; group by region, sum, sort descending; print int(total)."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean region with .str.strip().str.title().",
+     "Remember before = len(orders), drop the rows with a blank qty with dropna(subset=[\"qty\"]) and print the difference.",
+     "Make revenue = qty * price. qty was read as a decimal column because of the blanks, so revenue has .0; print int(total).",
+     "Group by region, sum, sort biggest first and print."
+    ],
+    "why": "Real sales files are messy. Without cleaning, \" north\" and \"North\" are two regions and the report splits one region's money. O(n) for each step."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"region\"] = orders[\"region\"].str.strip().str.title()\nbefore = len(orders)\norders = orders.dropna(subset=[\"qty\"])\nprint(\"Dropped:\", before - len(orders))\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nby_region = orders.groupby(\"region\")[\"revenue\"].sum().sort_values(ascending=False)\nfor region, total in by_region.items():\n    print(region, int(total))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# clean the region names and drop rows with a blank qty first\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\nby_region = orders.groupby(\"region\")[\"revenue\"].sum().sort_values(ascending=False)\nfor region, total in by_region.items():\n    print(region, int(total))\n"
+   },
+   "mistake": {
+    "text": "Grouping before cleaning the region names.",
+    "why": "groupby compares text exactly, so \"North\", \"NORTH \" and \" north\" become three regions with three small totals. Clean the key column first."
+   }
+  },
+  {
+   "id": "da-6-1-q10",
+   "display": "6.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Top product in each region",
+   "prompt": "The owner wants the product that earns the most in each region. orders.csv has the columns region, product, qty and price.\nMake revenue (qty times price) and total it for each (region, product) pair: groupby([\"region\", \"product\"]), then .reset_index() to get a table. Sort it by region (A to Z), revenue (biggest first) and product (A to Z) with sort_values([\"region\", \"revenue\", \"product\"], ascending=[True, False, True]) and keep the first row of each region with drop_duplicates(\"region\"). Print one line per region, like North: Notebook 160.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "region,product,qty,price\nNorth,Pen,5,10\nNorth,Notebook,4,40\nSouth,Pen,10,10\nSouth,Glue,2,25\nNorth,Pen,3,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "North: Notebook 160\nSouth: Pen 100",
+     "files": {
+      "orders.csv": "region,product,qty,price\nNorth,Pen,5,10\nNorth,Notebook,4,40\nSouth,Pen,10,10\nSouth,Glue,2,25\nNorth,Pen,3,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "East: Ink 30",
+     "files": {
+      "orders.csv": "region,product,qty,price\nEast,Ink,1,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "East: Pen 10\nWest: Glue 30",
+     "files": {
+      "orders.csv": "region,product,qty,price\nWest,Ruler,2,15\nWest,Glue,1,30\nEast,Pen,1,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Coast: Pins 100\nHills: Ink 90",
+     "files": {
+      "orders.csv": "region,product,qty,price\nHills,Marker,2,35\nHills,Ink,1,30\nHills,Ink,2,30\nCoast,Pins,100,1\nCoast,Chart paper,9,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Central: Eraser 15\nNorth: Pen 10\nSouth: Pen 10",
+     "files": {
+      "orders.csv": "region,product,qty,price\nNorth,Pen,1,10\nSouth,Pen,1,10\nCentral,Pen,1,10\nCentral,Eraser,3,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Delta: Notebook 40\nPlains: Graph sheet 60",
+     "files": {
+      "orders.csv": "region,product,qty,price\nDelta,Notebook,1,40\nDelta,Pen,4,10\nDelta,Glue,1,25\nPlains,Glue,2,25\nPlains,Graph sheet,30,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "North: Notebook 160 beats Pen 50 + 30 = 80. South: Pen 100 beats Glue 50."
+    },
+    {
+     "test": 1,
+     "why": "One region, one product: East: Ink 30."
+    },
+    {
+     "test": 2,
+     "why": "West: Ruler and Glue both earn 30. The tie goes to the product first alphabetically: Glue."
+    }
+   ],
+   "hints": {
+    "idea": "First total each product inside each region, then keep the best row per region.",
+    "approach": "groupby([\"region\", \"product\"])[\"revenue\"].sum().reset_index() is a table of pairs. Sorting puts each region's best product first, and drop_duplicates(\"region\") keeps that first row.",
+    "outline": "revenue; pairs = group by [region, product], sum, reset_index(); sort by region, revenue desc, product; top = pairs.drop_duplicates(\"region\"); loop over zip of the three columns and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Make revenue and total it per (region, product) pair, then reset_index() so region and product are columns again.",
+     "Sort by region A to Z, revenue biggest first, product A to Z (for ties).",
+     "drop_duplicates(\"region\") keeps the first row of each region: its top product.",
+     "Loop over zip(top[\"region\"], top[\"product\"], top[\"revenue\"]) and print region: product revenue."
+    ],
+    "why": "Top-N per group is one of the most asked analyst tasks. Sorting then keeping the first row per group avoids a loop over regions. O(n) for the groupby and O(p log p) to sort p pairs."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\npairs = orders.groupby([\"region\", \"product\"])[\"revenue\"].sum().reset_index()\npairs = pairs.sort_values([\"region\", \"revenue\", \"product\"], ascending=[True, False, True])\ntop = pairs.drop_duplicates(\"region\")\nfor region, product, revenue in zip(top[\"region\"], top[\"product\"], top[\"revenue\"]):\n    print(f\"{region}: {product} {revenue}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]\n# total each (region, product) pair before picking the top one\ntop = orders.sort_values(\"revenue\", ascending=False).drop_duplicates(\"region\").sort_values(\"region\")\nfor region, product, revenue in zip(top[\"region\"], top[\"product\"], top[\"revenue\"]):\n    print(f\"{region}: {product} {revenue}\")\n"
+   },
+   "mistake": {
+    "text": "Picking the biggest single order line in each region.",
+    "why": "A product can win with many small orders. Total each product within its region first; only then pick the top."
+   }
+  },
+  {
+   "id": "da-6-1-q11",
+   "display": "Assignment 6.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Monthly sales report from two files",
+   "prompt": "Godavari Stores keeps orders and prices in two files. orders.csv has the columns order_id, date (one year), product and qty; prices.csv has product and price. Some products in orders.csv are missing from the price list.\nMerge the two files with orders.merge(prices, on=\"product\", how=\"left\"). Count the lines with no price, then drop them. Make revenue (qty times price) and print four lines:\nRevenue: 900\nBest month: 2 (600)\nBest product: Notebook (800)\nLines without a price: 1\nRevenue and the totals are whole numbers (int). For the best month and best product use idxmax() on the groupby totals (a tie goes to the smaller month or the product first alphabetically).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,date,product,qty\n1,2026-01-05,Pen,10\n2,2026-01-20,Notebook,5\n3,2026-02-03,Notebook,15\n4,2026-02-10,Bag,1\n",
+    "prices.csv": "product,price\nPen,10\nNotebook,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Revenue: 900\nBest month: 2 (600)\nBest product: Notebook (800)\nLines without a price: 1",
+     "files": {
+      "orders.csv": "order_id,date,product,qty\n1,2026-01-05,Pen,10\n2,2026-01-20,Notebook,5\n3,2026-02-03,Notebook,15\n4,2026-02-10,Bag,1\n",
+      "prices.csv": "product,price\nPen,10\nNotebook,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 100\nBest month: 3 (100)\nBest product: Glue (100)\nLines without a price: 0",
+     "files": {
+      "orders.csv": "order_id,date,product,qty\n1,2026-03-03,Glue,4\n",
+      "prices.csv": "product,price\nGlue,25\nPen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 130\nBest month: 5 (70)\nBest product: Ink (60)\nLines without a price: 0",
+     "files": {
+      "orders.csv": "order_id,date,product,qty\n1,2026-04-01,Pen,3\n2,2026-05-01,Ink,2\n3,2026-05-02,Pen,1\n4,2026-04-15,Ruler,2\n",
+      "prices.csv": "product,price\nPen,10\nInk,30\nRuler,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 140\nBest month: 6 (70)\nBest product: Marker (140)\nLines without a price: 2",
+     "files": {
+      "orders.csv": "order_id,date,product,qty\n1,2026-06-01,Marker,2\n2,2026-06-02,Lamp,1\n3,2026-07-01,Marker,2\n4,2026-07-03,Clock,1\n",
+      "prices.csv": "product,price\nMarker,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 240\nBest month: 8 (100)\nBest product: Notebook (120)\nLines without a price: 0",
+     "files": {
+      "orders.csv": "order_id,date,product,qty\n1,2026-09-09,Notebook,1\n2,2026-08-08,Pen,10\n3,2026-09-10,Pen,2\n4,2026-10-01,Notebook,2\n",
+      "prices.csv": "product,price\nNotebook,40\nPen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Revenue: 340\nBest month: 12 (220)\nBest product: Stapler (240)\nLines without a price: 0",
+     "files": {
+      "orders.csv": "order_id,date,product,qty\n1,2026-12-01,Graph sheet,50\n2,2026-11-01,Stapler,1\n3,2026-12-24,Stapler,1\n",
+      "prices.csv": "product,price\nGraph sheet,2\nStapler,120\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bag has no price: 1 line dropped. January 100 + 200 = 300, February 600, so month 2. Notebook earns 200 + 600 = 800."
+    },
+    {
+     "test": 1,
+     "why": "One order, priced: 4 x 25 = 100 in March."
+    },
+    {
+     "test": 2,
+     "why": "April 30 + 30 = 60 and May 60 + 10 = 70: month 5. Ink earns 60, Pen 40, Ruler 30."
+    }
+   ],
+   "hints": {
+    "idea": "Bring the price next to each order line with a merge, set aside the lines that found no price, then answer the questions with groupby.",
+    "approach": "how=\"left\" keeps every order line; a line with no match gets a blank price. isna().sum() counts them and dropna(subset=[\"price\"]) drops them. Month from to_datetime(...).dt.month.",
+    "outline": "merge left; missing = isna().sum(); dropna; revenue; month; monthly = group by month; by_product = group by product; idxmax each; print the four lines with int()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files and merge them on product with how=\"left\".",
+     "Count the blank prices with isna().sum() and drop those lines with dropna(subset=[\"price\"]).",
+     "Make revenue and month columns. price became decimal because of the blanks, so print totals with int().",
+     "Group by month and by product, and use idxmax() for the best of each.",
+     "Print the four lines in order."
+    ],
+    "why": "This is a whole small sales report: join (3.3), clean (2.1), dates (2.3), groupby (3.1) and a written summary (5.3). Each step is O(n); the merge looks up each order's product once."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nprices = pd.read_csv(\"prices.csv\")\nlines = orders.merge(prices, on=\"product\", how=\"left\")\nmissing = int(lines[\"price\"].isna().sum())\nlines = lines.dropna(subset=[\"price\"])\nlines[\"revenue\"] = lines[\"qty\"] * lines[\"price\"]\nlines[\"month\"] = pd.to_datetime(lines[\"date\"]).dt.month\nmonthly = lines.groupby(\"month\")[\"revenue\"].sum()\nby_product = lines.groupby(\"product\")[\"revenue\"].sum()\nbest_month = monthly.idxmax()\nbest_product = by_product.idxmax()\nprint(\"Revenue:\", int(lines[\"revenue\"].sum()))\nprint(f\"Best month: {best_month} ({int(monthly[best_month])})\")\nprint(f\"Best product: {best_product} ({int(by_product[best_product])})\")\nprint(\"Lines without a price:\", missing)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nprices = pd.read_csv(\"prices.csv\")\n# merge, count and drop the lines without a price, then the report\nprint(\"Revenue:\", 0)\nprint(\"Best month: 1 (0)\")\nprint(\"Best product: - (0)\")\nprint(\"Lines without a price:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Using how=\"inner\" and never counting the unpriced lines.",
+    "why": "An inner merge drops them silently, so nobody learns that the price list is out of date. A report should say what it left out."
+   }
+  }
+ ]
+}

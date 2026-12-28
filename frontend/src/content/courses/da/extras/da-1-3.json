@@ -1,0 +1,100 @@
+{
+ "lesson": "da-1-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Columns: df[\"col\"] (a Series) or df[[\"a\", \"b\"]] (a table, in the list's order).",
+   "iloc: by position from 0; iloc[-1] is the last; iloc[2:5] is positions 2, 3, 4.",
+   "loc: by label; loc[\"x\":\"z\"] includes \"z\".",
+   "Both take [rows, columns]; a single row comes back as a Series.",
+   "Change a cell with df.loc[row, col] = value; check a label with label in df.index."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nbuses = pd.DataFrame({\n    \"bus\": [\"V12\", \"K7\", \"G3\", \"T9\"],\n    \"route\": [\"Station\", \"Market\", \"Port\", \"Fort\"],\n    \"seats\": [40, 32, 48, 36],\n})\nbuses[[\"route\", \"bus\"]]      # two columns, route first",
+    "note": "The list decides which columns and their order."
+   },
+   {
+    "code": "buses.iloc[0]          # first row, as a Series\nbuses.iloc[-1]         # last row\nbuses.iloc[1:3]        # positions 1 and 2\nbuses.iloc[::2]        # every second row\nbuses.iloc[0, 2]       # first row, third column: 40",
+    "note": "Positions work like Python list indexes."
+   },
+   {
+    "code": "buses = buses.set_index(\"bus\")\nbuses.loc[\"K7\", \"seats\"]        # 32\nbuses.loc[\"K7\":\"T9\"]             # K7, G3 and T9: the end is included\nbuses.loc[[\"T9\", \"V12\"], [\"seats\"]]",
+    "note": "With labels set, loc finds rows by name; lists pick several labels in your order."
+   },
+   {
+    "code": "buses.loc[\"G3\", \"seats\"] = 50     # change one cell\n\"X1\" in buses.index               # False: no such bus",
+    "note": "Write through loc; check with in before you look up a label that may be missing."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "df[\"a\", \"b\"] for two columns.",
+    "fix": "Use a list inside the brackets: df[[\"a\", \"b\"]]."
+   },
+   {
+    "mistake": "iloc[1] for the first row.",
+    "fix": "Positions start at 0: the first row is iloc[0]."
+   },
+   {
+    "mistake": "Expecting loc[2:4] and iloc[2:4] to give the same rows.",
+    "fix": "loc includes the end label 4; iloc stops before position 4."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which line gives a table with only the columns name and marks?",
+   "options": [
+    "df[\"name\", \"marks\"]",
+    "df[[\"name\", \"marks\"]]",
+    "df.iloc[\"name\", \"marks\"]",
+    "df.loc[\"name\"]"
+   ],
+   "answer": 1,
+   "explain": "Several columns need a list of names inside the brackets."
+  },
+  {
+   "q": "df has 10 rows with the labels 0 to 9. How many rows does df.iloc[2:5] give?",
+   "options": [
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 0,
+   "explain": "iloc slices stop before the end: positions 2, 3 and 4."
+  },
+  {
+   "q": "df has the roll numbers as its index. Which line gives the marks of roll 105?",
+   "options": [
+    "df.iloc[105, \"marks\"]",
+    "df[\"marks\"][0]",
+    "df.loc[105, \"marks\"]",
+    "df.loc[\"marks\", 105]"
+   ],
+   "answer": 2,
+   "explain": "loc takes the row label first, then the column name."
+  },
+  {
+   "q": "What does df.iloc[-1] give?",
+   "options": [
+    "The row labelled -1",
+    "The last row",
+    "The last column",
+    "An error"
+   ],
+   "answer": 1,
+   "explain": "Like a Python list, position -1 counts from the end."
+  },
+  {
+   "q": "How do you change the marks of roll 103 to 70?",
+   "options": [
+    "df.loc[103, \"marks\"] = 70",
+    "df[\"marks\"] = 70",
+    "df.iloc[103] = 70",
+    "df.loc[103] == 70"
+   ],
+   "answer": 0,
+   "explain": "loc with the row label and the column name points at one cell; = writes into it. df[\"marks\"] = 70 would change every row."
+  }
+ ]
+}

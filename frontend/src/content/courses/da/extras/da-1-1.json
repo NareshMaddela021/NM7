@@ -1,0 +1,100 @@
+{
+ "lesson": "da-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "A DataFrame is a table: rows with labels 0, 1, 2 ... and named columns.",
+   "Build one from a dict of lists, or load a file with pd.read_csv(\"file.csv\").",
+   "Look first: df.shape, len(df), df.columns, df.head(n), df.tail(n).",
+   "df[\"col\"] is one column (a Series) with .sum(), .mean(), .max(), .min().",
+   "New column: df[\"new\"] = an expression on other columns, worked out row by row."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\ntrains = pd.DataFrame({\n    \"train\": [\"Krishna Exp\", \"Godavari Exp\"],\n    \"coaches\": [18, 22],\n})\nprint(trains)\n#           train  coaches\n# 0   Krishna Exp       18\n# 1  Godavari Exp       22",
+    "note": "Each key of the dict is a column name; each list is that column, top to bottom."
+   },
+   {
+    "code": "trains.shape          # (2, 2)\nlen(trains)           # 2 rows\nlist(trains.columns)  # ['train', 'coaches']\ntrains.head(1)        # first row\ntrains.tail(1)        # last row",
+    "note": "The first look at any table: its size, its column names, its top and bottom rows."
+   },
+   {
+    "code": "c = trains[\"coaches\"]\nc.sum(), c.mean(), c.max(), c.min()   # 40, 20.0, 22, 18",
+    "note": "One column is a Series; each summary is one call. A mean is always a decimal."
+   },
+   {
+    "code": "trains[\"seats\"] = trains[\"coaches\"] * 72\ntrains[\"half\"] = (trains[\"seats\"] + 10) / 2\nprint(trains.to_string(index=False))",
+    "note": "Column arithmetic goes row by row. Brackets work as in normal maths. index=False hides the row labels."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "df.sum() when you want the total of one column.",
+    "fix": "Pick the column first: df[\"amount\"].sum()."
+   },
+   {
+    "mistake": "df[\"a\"] + df[\"b\"] / 2 for an average of two columns.",
+    "fix": "Brackets first: (df[\"a\"] + df[\"b\"]) / 2."
+   },
+   {
+    "mistake": "Thinking the header line is a row, or that rows start at 1.",
+    "fix": "The header gives the column names; the first data row has the label 0."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "df = pd.DataFrame({\"name\": [\"Asha\", \"Ravi\", \"Sita\"], \"marks\": [70, 80, 90]}). What is df.shape?",
+   "options": [
+    "(2, 3)",
+    "(3, 2)",
+    "(3, 3)",
+    "6"
+   ],
+   "answer": 1,
+   "explain": "shape is (rows, columns): 3 students in 2 columns."
+  },
+  {
+   "q": "What does df[\"marks\"] give?",
+   "options": [
+    "The first row",
+    "One column, as a Series",
+    "The column names",
+    "The number of marks"
+   ],
+   "answer": 1,
+   "explain": "Square brackets with a column name pick that column. One column of a DataFrame is a Series."
+  },
+  {
+   "q": "A file has 50 rows. What does df.head() show?",
+   "options": [
+    "The first 5 rows",
+    "The first row only",
+    "All 50 rows",
+    "The column names only"
+   ],
+   "answer": 0,
+   "explain": "head() with no number shows 5 rows. Pass a number for another count, like head(3)."
+  },
+  {
+   "q": "Which line adds a column total to every row?",
+   "options": [
+    "df.total = df.maths + df.science + 1",
+    "total = df[\"maths\"] + df[\"science\"]",
+    "df[\"total\"] = df[\"maths\"] + df[\"science\"]",
+    "df[\"total\"] = sum(df)"
+   ],
+   "answer": 2,
+   "explain": "Assigning to df[\"total\"] stores a new column; the sum of two columns is worked out row by row. The second option only makes a separate Series named total."
+  },
+  {
+   "q": "The rows of a DataFrame built from a dict are labelled with what?",
+   "options": [
+    "1, 2, 3 ...",
+    "0, 1, 2 ...",
+    "The first column's values"
+   ],
+   "answer": 1,
+   "explain": "pandas labels rows 0, 1, 2 ... unless you choose another label. That is why the first printed row has 0 on the left."
+  }
+ ]
+}

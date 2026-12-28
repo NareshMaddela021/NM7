@@ -1,0 +1,102 @@
+{
+ "lesson": "da-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "pivot_table(index=rows, columns=across, values=number column, aggfunc=\"sum\" / \"mean\" / \"count\" / \"max\").",
+   "Default aggfunc is mean. Empty boxes are NaN unless fill_value=0.",
+   "margins=True adds totals; margins_name=\"Total\" names them.",
+   "pd.crosstab(df[\"a\"], df[\"b\"]) or aggfunc=\"size\": how many rows in each pair.",
+   "Read it like any table: .loc[row, col], [col], .index, .columns.",
+   "pd.pivot_table(df, index=...) is the same as df.pivot_table(index=...)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nloans = pd.DataFrame({\"dept\": [\"Maths\", \"Physics\", \"Maths\"], \"month\": [\"Jan\", \"Jan\", \"Feb\"], \"books\": [5, 2, 4]})\ngrid = loans.pivot_table(index=\"dept\", columns=\"month\", values=\"books\", aggfunc=\"sum\", fill_value=0)\n# month    Feb  Jan\n# dept\n# Maths      4    5\n# Physics    0    2",
+    "note": "Rows and columns come sorted; fill_value keeps whole numbers."
+   },
+   {
+    "code": "grid = loans.pivot_table(index=\"dept\", columns=\"month\", values=\"books\",\n                         aggfunc=\"sum\", fill_value=0, margins=True, margins_name=\"All\")\ngrid.loc[\"Maths\", \"Jan\"]   # one box\ngrid.loc[\"All\", \"All\"]     # the grand total",
+    "note": "margins adds a total row and a total column with the name you give."
+   },
+   {
+    "code": "pd.crosstab(loans[\"dept\"], loans[\"month\"])\nloans.pivot_table(index=\"dept\", values=[\"books\", \"fine\"], aggfunc=\"sum\")",
+    "note": "crosstab counts; with no columns, pivot_table gives one row per group and one column per value."
+   },
+   {
+    "code": "grid.sum(axis=1)      # total of each row\ngrid.idxmax(axis=1)   # the column of the biggest box in each row\ngrid[\"Jan\"] - grid[\"Feb\"]",
+    "note": "Work on the grid with the tools you already know."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Leaving out aggfunc and expecting totals.",
+    "fix": "The default is mean. Write aggfunc=\"sum\"."
+   },
+   {
+    "mistake": "df.pivot(...) on data where a pair repeats.",
+    "fix": "pivot cannot add up; use pivot_table with an aggfunc."
+   },
+   {
+    "mistake": "Adding margins and then taking the max of each row.",
+    "fix": "The Total column is the biggest in every row. Leave margins out, or drop the Total row and column first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In df.pivot_table(index=\"branch\", columns=\"year\", values=\"marks\", aggfunc=\"mean\"), what is down the left side?",
+   "options": [
+    "The years",
+    "The branches",
+    "The marks",
+    "The row numbers"
+   ],
+   "answer": 1,
+   "explain": "index gives the row labels: one row per branch. columns gives the labels across the top."
+  },
+  {
+   "q": "Two bills of 20 and 30 fall in the same box. What does the box hold with no aggfunc given?",
+   "options": [
+    "50",
+    "2",
+    "NaN",
+    "25.0"
+   ],
+   "answer": 3,
+   "explain": "pivot_table's default aggfunc is mean: (20 + 30) / 2 = 25.0."
+  },
+  {
+   "q": "Which argument puts 0 in boxes that have no rows?",
+   "options": [
+    "fill_value=0",
+    "margins=True",
+    "dropna=0",
+    "aggfunc=0"
+   ],
+   "answer": 0,
+   "explain": "fill_value fills the empty boxes; without it they are NaN."
+  },
+  {
+   "q": "What does pd.crosstab(df[\"branch\"], df[\"result\"]) put in each box?",
+   "options": [
+    "The mean of the marks of the students with that branch and result",
+    "The sum of the marks",
+    "The number of rows with that branch and that result",
+    "True or False"
+   ],
+   "answer": 2,
+   "explain": "crosstab counts the rows of each pair."
+  },
+  {
+   "q": "Why does df.pivot(index=\"item\", columns=\"day\", values=\"amount\") fail when Tea has two bills on Monday?",
+   "options": [
+    "pivot needs fill_value",
+    "pivot only works on number columns, and item and day are text",
+    "pivot puts one value in each box and cannot combine two",
+    "pivot needs margins=True"
+   ],
+   "answer": 2,
+   "explain": "pivot only reshapes. Two values for one box need combining, which is what pivot_table's aggfunc does."
+  }
+ ]
+}

@@ -72,18 +72,24 @@ export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of
 // and kit; measured 94.0 KB with both, before Statistics Chapters 2 to 8)
 // 26 Dec 2026: 99 KB for the Aptitude course next to Excel in the course mode (PR APT-L after PR EXCEL-L: its 120
 // lessons' lazy-load entries and its kit; measured 98.0 KB with both)
-export const LESSON_BUDGET = 99 * 1024;
+// 28 Dec 2026: 103 KB as the 115 missing Aptitude, Excel and Data analysis lessons go live (each lesson file adds one
+// lazy-load entry; measured 99.1 KB with Aptitude chapters 12-15 and 19-20).
+export const LESSON_BUDGET = 103 * 1024;
 // 26 Dec 2026: 23 KB for the Excel course in the course mode (PR EXCEL-L). Its practice workspace and step-through use
 // the sheet grid and the formula engine too, so the build splits them into one more shared file (ExcelGrid); the same
 // code in one more file costs about 0.6 KB gzipped (measured 22.6 KB)
-export const EXCEL_BUDGET = 23 * 1024;
+// 27 Dec 2026: 25 KB for Excel chapters 12 to 18 (Excel course part 2): the engine learns Excel Tables and structured
+// references, Name Manager names, LET, LAMBDA, PERCENTILE, QUARTILE, NPV, IRR and FORECAST (measured 24.7 KB)
+export const EXCEL_BUDGET = 25 * 1024;
 // the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
 // /me layout and the course words that every /me page and lesson share)
 // 24 Dec 2026: 103 KB for AI product management with GenAI engineering and Agentic AI (the three courses' titles,
 // chapters and card words on the Courses list and the course menu; measured 101.7 KB with all three)
 // 25 Dec 2026: 106 KB for Power BI next to Data analysis and Statistics (each course adds its titles and card words;
 // measured 103.3 KB with all three)
-export const COURSE_PAGE_BUDGET = 106 * 1024;
+// 28 Dec 2026: 109 KB as the missing Aptitude, Excel and Data analysis lessons and the role programs go live
+// (measured 105.5 KB with Aptitude chapters 12-15 and 19-20).
+export const COURSE_PAGE_BUDGET = 109 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {

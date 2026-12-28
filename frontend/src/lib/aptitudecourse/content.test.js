@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/aptitude/course.json';
 import ORDER from '../../content/aptitudecourse/order.json';
 import { courseFileProblems, extrasProblems, wordsProblems } from './check';
+import { solveSpec } from './solve';
 import { CHAPTERS, EXAMS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
 
 const name = (p) => p.split('/').pop().replace(/\.json$/, '');
@@ -81,19 +82,66 @@ describe('the course shape', () => {
     for (const e of EXAMS) expect(lessonsInOrder().filter((l) => l.exams.includes(e.id)).length, e.id).toBeGreaterThan(20);
   });
 
-  it('the 11 old chapter quizzes each sit on the new chapter that holds their lessons; the others wait for their 15-question quiz', () => {
-    const named = COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz]);
-    expect(named).toHaveLength(11);
-    for (const [ch, q] of named) {
-      expect(OLD_QUIZZES[q], q).toBeTruthy();
-      expect(`aptitude-ch${OLD_QUIZZES[q].chapter}`, q).toBe(ch);
-      expect(OLD_QUIZZES[q].questions, q).toHaveLength(5);
-    }
+  it('every chapter names its 15-question quiz; the 11 old quizzes keep their files on the chapters that hold their lessons', () => {
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(CHAPTERS.map((c) => `aptitude-q${20 + c.n}`));
+    for (const c of COURSE.chapters) expect(OLD_QUIZZES[c.quiz]?.questions, c.quiz).toHaveLength(15);
+    // the interim quizzes of Aptitude, visually: learners' passes stay counted on the server (backend CERT_QUIZZES)
+    const old = Object.entries(OLD_QUIZZES).filter(([id]) => Number(id.replace('aptitude-q', '')) <= 10);
+    expect(old.map(([, q]) => q.chapter)).toEqual(expect.arrayContaining([1, 2, 5, 6, 7, 8, 9, 10, 17, 20, 22]));
+    expect(old).toHaveLength(11);
+    for (const [id, q] of old) expect(q.questions, id).toHaveLength(5);
   });
 
-  it('every file belongs to a lesson in order.json, and 3.2 (the sample) is finished', () => {
+  it('every file belongs to a lesson in order.json; 3.2 (the sample) and the three part 2 templates are finished', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    expect(FINISHED).toEqual(['aptitude-n3-2']);
+    for (const id of ['aptitude-n3-2', 'aptitude-n1-6', 'aptitude-n19-2', 'aptitude-n21-2']) expect(FINISHED, id).toContain(id);
+    // a finished lesson is always a new one (aptitude-n...): the 46 lessons of Aptitude, visually stay as they are
+    for (const id of FINISHED) expect(id).toMatch(/^aptitude-n\d+-\d+$/);
+  });
+});
+
+// a chapter's 15-question quiz (aptitude-q21 for Chapter 1 to aptitude-q42 for Chapter 22; WRITING.md section 7): its
+// keys sit on the server (backend/app/lessons/quiz_keys.json), each with the solve spec that works its answer out
+const QUIZ_KEYS = JSON.parse(readFileSync(fileURLToPath(new URL('../../../../backend/app/lessons/quiz_keys.json', import.meta.url)), 'utf8')).quizzes;
+const LONG_QUIZZES = Object.entries(OLD_QUIZZES).filter(([id]) => Number(id.replace('aptitude-q', '')) >= 21);
+describe.each(LONG_QUIZZES.length ? LONG_QUIZZES : [['(none yet)', null]])('chapter quiz %s', (qid, quiz) => {
+  it('15 questions over its chapter\'s lessons, no answers in the file, every key worked out by its solve spec', () => {
+    if (!quiz) return;
+    expect(quiz.id).toBe(qid);
+    expect(Number(qid.replace('aptitude-q', '')) - 20).toBe(quiz.chapter);
+    expect(quiz.questions).toHaveLength(15);
+    const lessons = CHAPTERS[quiz.chapter - 1].lessons.map((l) => l.id);
+    for (const x of quiz.questions) {
+      expect(lessons, x.q).toContain(x.lesson);
+      expect(x.answer, x.q).toBeUndefined();
+      expect(x.options.length >= 4 && x.options.length <= 5, x.q).toBe(true);
+    }
+    const keys = QUIZ_KEYS[qid];
+    expect(keys).toHaveLength(15);
+    keys.forEach((k, i) => {
+      expect(k.why, `${qid} ${i + 1}`).toBeTruthy();
+      expect(solveSpec(k.solve || {}, { type: 'choice', options: quiz.questions[i].options }).answer, `${qid} ${i + 1}`).toBe(k.answer);
+    });
+    // simple English, no Telugu (the quiz is not a lesson's words), no arrows or emoji; the right option moves around
+    const texts = quiz.questions.flatMap((x) => [x.q, x.code || '', ...x.options]);
+    for (const t of texts) expect(TELUGU.test(t) || BANNED.test(t), t).toBe(false);
+    expect(new Set(keys.map((k) => k.answer)).size, qid).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// the course exam (WRITING.md section 7): a bank of 60 over all 22 chapters, every answer worked out by its solve spec
+const BANK = JSON.parse(readFileSync(fileURLToPath(new URL('../../content/courses/aptitude/exam.json', import.meta.url)), 'utf8'));
+describe('the course exam bank', () => {
+  it('60 questions over all 22 chapters, papers of 40 in 60 minutes, every answer worked out by its solve spec', () => {
+    expect(BANK.questions).toHaveLength(60);
+    expect(BANK.settings).toMatchObject({ minutes: 60, count: 40 });
+    const per = Object.fromEntries(CHAPTERS.map((c) => [c.id, BANK.questions.filter((q) => q.chapter === c.id).length]));
+    for (const c of CHAPTERS) expect(per[c.id], c.id).toBeGreaterThanOrEqual(2);
+    for (const q of BANK.questions) {
+      expect(CHAPTERS.find((c) => c.id === q.chapter).lessons.map((l) => l.id), q.id).toContain(q.lesson);
+      expect(solveSpec(q.solve || {}, { type: 'choice', options: q.options }).answer, q.id).toBe(q.answer);
+      for (const t of [q.q, ...q.options]) expect(TELUGU.test(t) || BANNED.test(t), t).toBe(false);
+    }
   });
 });
 
@@ -108,11 +156,16 @@ describe.each(FINISHED)('finished lesson %s', (id) => {
     expect(s.steps.length).toBeLessThanOrEqual(7);
     expect(s.steps.filter((x) => x.label === 'guess')).toHaveLength(1);
     expect(s.steps.filter((x) => x.label === 'mistake')).toHaveLength(1);
-    if (lessonEntry(id).chapter === 21) expect(JSON.stringify(s)).not.toMatch(TELUGU);
-    else expect(wordsProblems(s.words)).toEqual([]);
+    if (lessonEntry(id).chapter === 21) {
+      // Chapter 21 is taught in English only: its new words are { en, meaning }, no Telugu anywhere
+      expect(JSON.stringify(s)).not.toMatch(TELUGU);
+      expect(s.words.length >= 1 && s.words.length <= 5 && s.words.every((w) => w.te === undefined && w.en && w.meaning)).toBe(true);
+    } else expect(wordsProblems(s.words)).toEqual([]);
   });
-  it('its extras: a cheat sheet and 5 MCQs', () => {
+  it('its extras: a cheat sheet and 5 MCQs, each MCQ answer worked out by its solve spec', () => {
     expect(extrasProblems(EXTRAS[id], id)).toEqual([]);
+    if (id === 'aptitude-n3-2') return; // the sample, written before MCQs had solve specs (lesson files are never changed)
+    for (const m of EXTRAS[id].quiz) expect(solveSpec(m.solve || {}, { type: 'choice', options: m.options }).answer, m.q).toBe(m.answer);
   });
   it('no emoji, arrows or links anywhere, and Telugu only in the new words', () => {
     for (const x of [COURSE_FILES[id], EXTRAS[id], STEPS[id]]) {
@@ -120,6 +173,7 @@ describe.each(FINISHED)('finished lesson %s', (id) => {
       expect(JSON.stringify(x)).not.toMatch(/https?:|www\./);
     }
     expect(JSON.stringify({ ...STEPS[id], words: [] })).not.toMatch(TELUGU);
+    expect(JSON.stringify([COURSE_FILES[id], EXTRAS[id]])).not.toMatch(/<->|->|<-|=>/);
     expect(JSON.stringify([COURSE_FILES[id], EXTRAS[id]])).not.toMatch(TELUGU);
   });
 });

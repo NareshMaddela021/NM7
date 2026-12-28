@@ -1,0 +1,1091 @@
+{
+ "lesson": "da-5-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Dots of students on a grid, hours across and marks up, rising from bottom left to top right, and next to them two bars: hostel above the class line, day scholars below."
+  },
+  "example": "The principal asks Priya: do students who attend more score more? Are hostel students doing better? Did sales fall because of one item? Each question asks what goes with what.",
+  "name": "Finding patterns",
+  "definition": "Checking what goes with what in a dataset: correlation between columns, groups against the whole, rates, time patterns and two-way tables, then checking each pattern before reporting it.",
+  "usedIn": "Every analysis after the first look: sales drivers, churn, survey results, exam results, and the standard data analyst interview case."
+ },
+ "questions": [
+  {
+   "id": "da-5-2-q1",
+   "display": "5.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Do study hours and marks move together?",
+   "prompt": "study.csv has the columns name, hours (study hours a week) and marks. The correlation r of two columns is a number from -1 to 1: near 1, one goes up when the other goes up; near -1, one goes down when the other goes up; near 0, no straight-line pattern.\nPrint Correlation: and hours.corr(marks) rounded to 2 places. Then print Pattern: and the strength (strong when the size of r, abs(r), is 0.7 or more, moderate when 0.4 or more, else weak) and the direction (positive when r is above 0, else negative), like Pattern: strong positive. Use the unrounded r for the words.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "study.csv": "name,hours,marks\nRavi,2,50\nSita,4,62\nAnil,6,70\nLata,8,85\nKiran,10,90\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Correlation: 0.99\nPattern: strong positive",
+     "files": {
+      "study.csv": "name,hours,marks\nRavi,2,50\nSita,4,62\nAnil,6,70\nLata,8,85\nKiran,10,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Correlation: -0.65\nPattern: moderate negative",
+     "files": {
+      "study.csv": "name,hours,marks\nAsha,1,80\nTeja,3,60\nVamsi,5,75\nMeena,7,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Correlation: -0.99\nPattern: strong negative",
+     "files": {
+      "study.csv": "name,hours,marks\nDivya,2,90\nSuresh,4,70\nKavya,6,60\nHarsha,8,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Correlation: 0.88\nPattern: strong positive",
+     "files": {
+      "study.csv": "name,hours,marks\nKiran S,2,50\nBhavya S,10,81\nAnil S,6,83\nSuresh S,10,95\nKiran M,10,83\nLata K,0,57\nAnil K,1,45\nLata S,3,70\nVamsi M,9,77\nLata M,7,75\nKavya,9,93\nPriya R,8,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Correlation: 0.1\nPattern: weak positive",
+     "files": {
+      "study.csv": "name,hours,marks\nLata S,9,45\nRahul K,0,58\nKavya M,2,76\nHarsha S,5,38\nHarsha M,3,31\nVamsi R,3,32\nAsha K,10,76\nKavya R,10,55\nRavi,1,27\nSuresh R,0,66\nTeja S,10,60\nBhavya K,1,75\nDivya M,6,78\nSita S,1,59\nRahul M,2,54\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Correlation: -0.74\nPattern: strong negative",
+     "files": {
+      "study.csv": "name,hours,marks\nSwathi K,4,51\nRavi R,6,50\nSwathi M,4,32\nAnil K,3,40\nSuresh M,8,29\nSuresh K,6,39\nHarsha M,6,38\nAsha K,10,5\nDivya K,9,35\nDivya M,4,46\nRahul,8,30\nMeena,2,42\nNaveen S,7,30\nMeena K,4,26\nKiran,8,20\nRavi S,5,33\nAnil M,9,14\nRavi,2,47\nBhavya K,8,15\nDivya,3,56\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Marks rise almost steadily with hours: r is 0.99, strong positive."
+    },
+    {
+     "test": 1,
+     "why": "The marks go up and down with no clear line: r is -0.65, a moderate negative pattern, from only 4 students."
+    },
+    {
+     "test": 2,
+     "why": "Each extra 2 hours comes with lower marks here: r is -0.99, strong negative (a made-up class; a pattern is not a cause)."
+    }
+   ],
+   "hints": {
+    "idea": "corr() measures how closely two columns follow a straight line together.",
+    "approach": "study[\"hours\"].corr(study[\"marks\"]) gives r; abs(r) is its size; the sign is the direction.",
+    "outline": "r = corr; print round(r, 2); strength from abs(r) with 0.7 and 0.4; direction from r > 0; print both words."
+   },
+   "tutorial": {
+    "steps": [
+     "Read study.csv.",
+     "r = study[\"hours\"].corr(study[\"marks\"]).",
+     "Strength from the size abs(r): 0.7 and up strong, 0.4 and up moderate, else weak.",
+     "Direction from the sign of r."
+    ],
+    "why": "Correlation is the first number to check when you suspect two columns are linked. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudy = pd.read_csv(\"study.csv\")\nr = study[\"hours\"].corr(study[\"marks\"])\nprint(\"Correlation:\", round(r, 2))\nstrength = \"strong\" if abs(r) >= 0.7 else \"moderate\" if abs(r) >= 0.4 else \"weak\"\ndirection = \"positive\" if r > 0 else \"negative\"\nprint(\"Pattern:\", strength, direction)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudy = pd.read_csv(\"study.csv\")\n# r = hours.corr(marks), then put it into words\nprint(\"Correlation:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Rounding r first and then choosing the words.",
+    "why": "A value like 0.698 rounds to 0.7 and would be called strong. Decide with the real r and round only what you print."
+   }
+  },
+  {
+   "id": "da-5-2-q2",
+   "display": "5.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Each section against the whole class",
+   "prompt": "marks.csv has the columns name, section and marks. A group pattern is how far each group is from everyone together.\nPrint Class average: and the mean of all marks with :.1f. Then one line per section, alphabetical: the section and its mean minus the class mean with a sign and 1 decimal place (f\"{d:+.1f}\"), like A +4.5.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,section,marks\nRavi,A,80\nSita,B,60\nAnil,A,70\nLata,B,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Class average: 70.0\nA +5.0\nB -5.0",
+     "files": {
+      "marks.csv": "name,section,marks\nRavi,A,80\nSita,B,60\nAnil,A,70\nLata,B,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 60.0\nC +0.0",
+     "files": {
+      "marks.csv": "name,section,marks\nAsha,C,55\nTeja,C,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 60.0\nA +30.0\nB -10.0",
+     "files": {
+      "marks.csv": "name,section,marks\nVamsi,A,90\nMeena,B,50\nDivya,B,52\nSuresh,B,48\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 72.3\nA +6.9\nB -9.3\nC +16.7",
+     "files": {
+      "marks.csv": "name,section,marks\nKiran K,B,77\nBhavya R,B,44\nRahul M,A,90\nMeena M,A,98\nAsha R,A,84\nTeja S,A,67\nMeena K,C,89\nLata S,B,79\nSuresh S,B,42\nAnil K,B,74\nDivya S,B,84\nHarsha S,A,81\nKavya K,B,41\nAsha,A,87\nRavi,A,47\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 68.1\nA +1.0\nB -4.1\nC +3.1\nD -2.1",
+     "files": {
+      "marks.csv": "name,section,marks\nBhavya,A,77\nHarsha K,A,84\nKiran,C,79\nLata M,C,56\nKiran S,B,65\nAnil K,C,97\nSwathi,B,57\nVamsi R,C,82\nDivya,B,67\nSuresh K,A,61\nRahul K,A,66\nLata,C,72\nSita R,C,73\nSita M,D,65\nSita K,B,59\nRahul S,C,65\nRavi S,A,59\nNaveen M,D,88\nPriya,D,45\nSwathi K,A,68\nKiran R,C,46\nBhavya R,D,89\nLata K,D,43\nKavya M,B,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Class average: 64.6\nB +2.2\nD -2.9",
+     "files": {
+      "marks.csv": "name,section,marks\nRavi R,D,48\nDivya,B,57\nPriya,D,40\nKiran M,B,79\nKiran R,D,97\nAsha S,B,46\nKavya R,B,85\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The class mean is 70.0. A averages 75.0 (+5.0) and B 65.0 (-5.0)."
+    },
+    {
+     "test": 1,
+     "why": "One section is the whole class: +0.0."
+    },
+    {
+     "test": 2,
+     "why": "The class mean is 60.0. A has one student with 90: +30.0. B (50 + 52 + 48) / 3 = 50.0: -10.0. A big gap from one student is a weak pattern."
+    }
+   ],
+   "hints": {
+    "idea": "A difference from the overall mean shows which groups stand out, and by how much.",
+    "approach": "marks[\"marks\"].mean() for the class; groupby(\"section\")[\"marks\"].mean() for the groups; subtract.",
+    "outline": "class_mean; print it; loop over the group means and print f\"{section} {m - class_mean:+.1f}\"."
+   },
+   "tutorial": {
+    "steps": [
+     "The class average is the mean of every student.",
+     "groupby(\"section\")[\"marks\"].mean() gives one mean per section, alphabetical.",
+     "Subtract the class mean from each; :+.1f writes the sign even for positive numbers."
+    ],
+    "why": "Group-minus-overall is the simplest pattern table: it shows who is above and below, on one scale. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nclass_mean = marks[\"marks\"].mean()\nprint(f\"Class average: {class_mean:.1f}\")\nfor section, m in marks.groupby(\"section\")[\"marks\"].mean().items():\n    print(f\"{section} {m - class_mean:+.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# each section mean minus the class mean\nfor section, m in marks.groupby(\"section\")[\"marks\"].mean().items():\n    print(section, round(m, 1))\n"
+   },
+   "mistake": {
+    "text": "Comparing each section with the other sections' best instead of the class.",
+    "why": "Against the best, every other group looks bad. Compare with the whole class, so above and below both show."
+   }
+  },
+  {
+   "id": "da-5-2-q3",
+   "display": "5.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pass rate of each branch",
+   "prompt": "results.csv has the columns name, branch and passed (yes or no). Comparing how many passed is unfair when branches have different sizes; compare the rate instead.\nMake a column ok that is True when passed is yes (results[\"passed\"] == \"yes\"). The mean of True/False values is the share of True. Print one line per branch, highest pass rate first (on a tie, alphabetical), like CSE 75% (3 of 4), with the rate rounded to a whole percent.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,branch,passed\nRavi,CSE,yes\nSita,ECE,yes\nAnil,CSE,no\nLata,CSE,yes\nKiran,ECE,yes\nAsha,CSE,yes\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "ECE 100% (2 of 2)\nCSE 75% (3 of 4)",
+     "files": {
+      "results.csv": "name,branch,passed\nRavi,CSE,yes\nSita,ECE,yes\nAnil,CSE,no\nLata,CSE,yes\nKiran,ECE,yes\nAsha,CSE,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT 0% (0 of 1)",
+     "files": {
+      "results.csv": "name,branch,passed\nTeja,IT,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CIVIL 50% (1 of 2)\nMECH 50% (1 of 2)",
+     "files": {
+      "results.csv": "name,branch,passed\nVamsi,MECH,yes\nMeena,CIVIL,no\nDivya,CIVIL,yes\nSuresh,MECH,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MECH 100% (2 of 2)\nECE 83% (5 of 6)\nCSE 62% (5 of 8)",
+     "files": {
+      "results.csv": "name,branch,passed\nRavi,CSE,no\nLata S,CSE,yes\nNaveen,ECE,yes\nNaveen R,CSE,yes\nAsha K,ECE,yes\nSwathi M,CSE,yes\nAnil,CSE,yes\nBhavya,MECH,yes\nNaveen S,CSE,no\nSuresh K,ECE,yes\nSita,CSE,no\nKavya M,ECE,yes\nTeja,MECH,yes\nKiran S,ECE,yes\nHarsha S,CSE,yes\nRahul R,ECE,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE 100% (3 of 3)\nIT 88% (7 of 8)\nECE 83% (5 of 6)\nAIML 62% (5 of 8)",
+     "files": {
+      "results.csv": "name,branch,passed\nMeena,IT,yes\nMeena K,AIML,yes\nAsha K,AIML,yes\nPriya R,IT,yes\nKavya K,AIML,no\nMeena S,ECE,yes\nKiran,IT,yes\nSita,IT,yes\nKavya,ECE,yes\nAnil R,AIML,yes\nSuresh S,ECE,yes\nLata R,ECE,yes\nTeja,IT,no\nKavya S,ECE,yes\nLata S,AIML,yes\nSuresh R,AIML,no\nAsha,IT,yes\nSwathi S,AIML,no\nRahul,CSE,yes\nHarsha S,AIML,yes\nRavi,CSE,yes\nVamsi S,CSE,yes\nTeja K,IT,yes\nAsha R,ECE,no\nRahul S,IT,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE 50% (2 of 4)\nECE 20% (1 of 5)",
+     "files": {
+      "results.csv": "name,branch,passed\nRavi M,CSE,no\nKiran K,ECE,no\nVamsi M,ECE,yes\nSuresh K,CSE,yes\nBhavya K,ECE,no\nTeja S,CSE,no\nSuresh M,ECE,no\nNaveen S,ECE,no\nHarsha S,CSE,yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ECE: 2 of 2 passed, 100%. CSE: 3 of 4, 75%. ECE has fewer passes but the better rate."
+    },
+    {
+     "test": 1,
+     "why": "One student who did not pass: IT 0% (0 of 1)."
+    },
+    {
+     "test": 2,
+     "why": "Both branches have 1 of 2: 50% each, a tie, so CIVIL comes before MECH."
+    }
+   ],
+   "hints": {
+    "idea": "A rate is a share: passes divided by students, per group.",
+    "approach": "results[\"passed\"] == \"yes\" gives True/False; groupby(...)[\"ok\"].agg([\"mean\", \"sum\", \"count\"]) gives the rate, the passes and the students.",
+    "outline": "ok column; rates = groupby agg mean, sum, count, reset_index; sort by [\"mean\", \"branch\"]; print each line."
+   },
+   "tutorial": {
+    "steps": [
+     "Compare passed with \"yes\": a True/False column.",
+     "True counts as 1 and False as 0, so mean() is the share that passed, sum() the passes, count() the students.",
+     "Sort by the rate, biggest first, then branch.",
+     "Print the rate as a whole percent and the counts after it."
+    ],
+    "why": "Rates make groups of different sizes comparable; showing \"3 of 4\" next to them warns the reader when a group is tiny. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nresults[\"ok\"] = results[\"passed\"] == \"yes\"\nrates = results.groupby(\"branch\")[\"ok\"].agg([\"mean\", \"sum\", \"count\"]).reset_index()\nrates = rates.sort_values([\"mean\", \"branch\"], ascending=[False, True])\nfor branch, rate, n, total in zip(rates[\"branch\"], rates[\"mean\"], rates[\"sum\"], rates[\"count\"]):\n    print(f\"{branch} {round(rate * 100)}% ({n} of {total})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\n# a True/False column, then its mean per branch\nfor branch, n in results[results[\"passed\"] == \"yes\"].groupby(\"branch\").size().items():\n    print(branch, n)\n"
+   },
+   "mistake": {
+    "text": "Ranking branches by how many students passed.",
+    "why": "A big branch has more passes just because it has more students. Rank by the rate, the share that passed."
+   }
+  },
+  {
+   "id": "da-5-2-q4",
+   "display": "5.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which weekday is busiest?",
+   "prompt": "canteen.csv has the columns date (like 2026-03-02) and amount, one row per bill. A weekly pattern shows when the same weekday is busy every week.\nTurn date into dates. Make day_no with .dt.dayofweek (Monday is 0, Sunday is 6) and day with .dt.day_name(). Group by [\"day_no\", \"day\"] and take the mean of amount, so the days come Monday first. Print one line per day that has bills, like Monday 120.0 (the mean with :.1f). Then print Busiest: and the day with the highest mean (on a tie, the earlier day of the week).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "canteen.csv": "date,amount\n2026-03-02,100\n2026-03-09,140\n2026-03-04,200\n2026-03-07,80\n2026-03-11,160\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Monday 120.0\nWednesday 180.0\nSaturday 80.0\nBusiest: Wednesday",
+     "files": {
+      "canteen.csv": "date,amount\n2026-03-02,100\n2026-03-09,140\n2026-03-04,200\n2026-03-07,80\n2026-03-11,160\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sunday 60.0\nBusiest: Sunday",
+     "files": {
+      "canteen.csv": "date,amount\n2026-03-08,50\n2026-03-01,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Tuesday 60.0\nThursday 90.0\nFriday 90.0\nBusiest: Thursday",
+     "files": {
+      "canteen.csv": "date,amount\n2026-03-06,90\n2026-03-05,90\n2026-03-03,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Monday 190.0\nTuesday 200.0\nWednesday 166.7\nThursday 200.0\nFriday 190.0\nSaturday 190.0\nSunday 106.0\nBusiest: Tuesday",
+     "files": {
+      "canteen.csv": "date,amount\n2026-03-13,120\n2026-03-08,100\n2026-03-29,150\n2026-03-19,260\n2026-03-10,200\n2026-03-09,150\n2026-03-28,260\n2026-03-25,200\n2026-03-01,100\n2026-03-22,80\n2026-03-15,100\n2026-03-05,260\n2026-03-11,100\n2026-03-09,260\n2026-03-23,200\n2026-03-19,80\n2026-03-04,200\n2026-03-02,150\n2026-03-28,120\n2026-03-27,260\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Monday 148.0\nTuesday 163.8\nWednesday 106.0\nThursday 100.0\nFriday 106.7\nSaturday 156.0\nSunday 171.2\nBusiest: Sunday",
+     "files": {
+      "canteen.csv": "date,amount\n2026-03-21,80\n2026-03-01,260\n2026-03-09,100\n2026-03-08,100\n2026-03-24,80\n2026-03-22,260\n2026-03-29,200\n2026-03-03,200\n2026-03-14,80\n2026-03-01,80\n2026-03-07,100\n2026-03-17,200\n2026-03-01,200\n2026-03-07,260\n2026-03-21,260\n2026-03-18,150\n2026-03-08,150\n2026-03-19,120\n2026-03-26,80\n2026-03-25,100\n2026-03-23,150\n2026-03-11,120\n2026-03-05,100\n2026-03-31,120\n2026-03-04,80\n2026-03-13,80\n2026-03-12,120\n2026-03-20,120\n2026-03-26,80\n2026-03-24,150\n2026-03-18,80\n2026-03-30,150\n2026-03-03,200\n2026-03-10,260\n2026-03-20,120\n2026-03-19,100\n2026-03-23,80\n2026-03-02,260\n2026-03-08,120\n2026-03-03,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Monday 100.0\nTuesday 150.0\nThursday 260.0\nSunday 200.0\nBusiest: Thursday",
+     "files": {
+      "canteen.csv": "date,amount\n2026-03-02,120\n2026-03-23,100\n2026-03-31,150\n2026-03-12,260\n2026-03-23,80\n2026-03-15,200\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 and 9 March are Mondays: (100 + 140) / 2 = 120.0. 4 and 11 March are Wednesdays: 180.0, the busiest. 7 March is a Saturday."
+    },
+    {
+     "test": 1,
+     "why": "1 and 8 March are both Sundays: one line, Sunday 60.0."
+    },
+    {
+     "test": 2,
+     "why": "Thursday and Friday both average 90.0: a tie, so the earlier day, Thursday, is busiest."
+    }
+   ],
+   "hints": {
+    "idea": "A weekly pattern groups by the day of the week, not by the date.",
+    "approach": "dt.dayofweek gives 0 to 6 for the order; dt.day_name() gives the name; group by both so the order is Monday first.",
+    "outline": "to_datetime; day_no; day; means = groupby([\"day_no\", \"day\"])[\"amount\"].mean(); print each; means.idxmax() is a (number, name) pair: print its [1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Turn date into dates.",
+     ".dt.dayofweek is 0 for Monday up to 6 for Sunday; .dt.day_name() is the name.",
+     "Group by both: the number sorts the days, the name is for printing.",
+     "idxmax() gives the first label with the highest mean, a (day_no, day) pair: [1] is the name."
+    ],
+    "why": "Weekday averages show a pattern that daily totals hide: the canteen can plan staff by weekday. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\ncanteen[\"date\"] = pd.to_datetime(canteen[\"date\"])\ncanteen[\"day_no\"] = canteen[\"date\"].dt.dayofweek\ncanteen[\"day\"] = canteen[\"date\"].dt.day_name()\nmeans = canteen.groupby([\"day_no\", \"day\"])[\"amount\"].mean()\nfor (no, day), m in means.items():\n    print(f\"{day} {m:.1f}\")\nprint(\"Busiest:\", means.idxmax()[1])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncanteen = pd.read_csv(\"canteen.csv\")\ncanteen[\"date\"] = pd.to_datetime(canteen[\"date\"])\ncanteen[\"day\"] = canteen[\"date\"].dt.day_name()\nfor day, m in canteen.groupby(\"day\")[\"amount\"].mean().items():\n    print(f\"{day} {m:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Grouping by the day name alone.",
+    "why": "The days come alphabetical: Friday, Monday, Saturday. The pattern of the week is then hard to see. Group by the day number too."
+   }
+  },
+  {
+   "id": "da-5-2-q5",
+   "display": "5.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which column goes with marks?",
+   "prompt": "habits.csv has a name column, some number columns about each student's habits (which ones changes from file to file) and a marks column.\nWork out the correlation of every other number column with marks (data.corr(numeric_only=True)[\"marks\"] gives them all; leave out marks itself). Print one line per column, strongest first by the size of r (abs), on a tie in column order, like attendance 0.82 (r rounded to 2 places). Then print Strongest: and that column, with the words goes up with marks when its r is above 0, else goes down as marks go up.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "habits.csv": "name,attendance,phone,marks\nRavi,90,2,85\nSita,60,6,55\nAnil,75,3,70\nLata,95,1,92\nKiran,50,7,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "attendance 1.0\nphone -0.99\nStrongest: attendance goes up with marks",
+     "files": {
+      "habits.csv": "name,attendance,phone,marks\nRavi,90,2,85\nSita,60,6,55\nAnil,75,3,70\nLata,95,1,92\nKiran,50,7,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sleep 0.16\nStrongest: sleep goes up with marks",
+     "files": {
+      "habits.csv": "name,sleep,marks\nAsha,6,70\nTeja,8,72\nVamsi,7,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "phone -1.0\ncanteen -0.61\nStrongest: phone goes down as marks go up",
+     "files": {
+      "habits.csv": "name,phone,canteen,marks\nMeena,8,100,40\nDivya,2,90,80\nSuresh,5,120,60\nKavya,1,80,85\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "attendance 0.68\nphone -0.47\nsleep 0.21\nStrongest: attendance goes up with marks",
+     "files": {
+      "habits.csv": "name,attendance,sleep,phone,marks\nHarsha K,87,7,7,59\nDivya S,75,5,2,51\nRahul S,66,5,8,38\nPriya K,61,7,5,39\nSuresh K,100,6,1,76\nNaveen K,60,8,1,60\nNaveen R,56,9,2,42\nAnil S,79,5,7,53\nBhavya M,62,7,2,51\nHarsha S,85,6,6,61\nVamsi M,81,5,8,47\nTeja R,77,9,1,71\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "attendance 0.8\nphone -0.69\nsleep 0.08\nStrongest: attendance goes up with marks",
+     "files": {
+      "habits.csv": "name,attendance,sleep,phone,marks\nRahul K,80,6,5,53\nLata,81,8,2,68\nSuresh S,89,8,2,69\nTeja S,92,7,3,60\nSuresh R,83,9,3,57\nRahul R,70,6,7,46\nSita,92,8,1,67\nBhavya,63,9,8,33\nPriya K,60,5,3,40\nAnil K,90,9,4,59\nVamsi R,85,9,7,43\nPriya S,60,6,3,47\nVamsi M,64,9,8,36\nAsha,59,6,7,35\nSwathi S,92,6,2,72\nHarsha R,59,5,1,50\nRavi,54,8,1,43\nKavya K,59,5,7,34\nVamsi,92,5,3,63\nKiran K,52,6,3,47\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "attendance 0.94\nphone -0.87\nsleep 0.11\nStrongest: attendance goes up with marks",
+     "files": {
+      "habits.csv": "name,attendance,sleep,phone,marks\nLata M,96,8,1,80\nMeena K,52,6,6,37\nSita S,66,5,3,43\nDivya S,64,8,4,42\nTeja S,58,7,6,37\nKavya S,75,5,6,43\nDivya R,55,9,7,30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both columns are strong: attendance 1.0 (rounded) and phone -0.99. Attendance is a bit stronger, and goes up with marks."
+    },
+    {
+     "test": 1,
+     "why": "One habit column only: sleep, with a weak r of 0.16."
+    },
+    {
+     "test": 2,
+     "why": "phone (r -1.0 after rounding) is stronger than canteen (-0.61): more phone hours go with lower marks."
+    }
+   ],
+   "hints": {
+    "idea": "Rank the columns by how strongly they move with marks, positive or negative.",
+    "approach": "data.corr(numeric_only=True) is the table of every pair; [\"marks\"] is the column of r with marks; .drop(\"marks\") removes the 1.0 of marks with itself; abs() makes -0.9 as strong as 0.9.",
+    "outline": "r = corr[\"marks\"].drop(\"marks\"); order = r.abs().sort_values(ascending=False, kind=\"stable\"); print each with round(r[col], 2); Strongest with the words."
+   },
+   "tutorial": {
+    "steps": [
+     "data.corr(numeric_only=True) correlates every pair of number columns and skips name.",
+     "Take its marks column and drop marks itself.",
+     "Sort by the size, r.abs(), biggest first; kind=\"stable\" keeps column order on a tie.",
+     "Print each with its signed r; the first is the strongest, and its sign gives the words."
+    ],
+    "why": "A correlation ranking is where pattern-hunting starts; then check each pattern with a chart and a reason. O(n x c^2) for c columns."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"habits.csv\")\nr = data.corr(numeric_only=True)[\"marks\"].drop(\"marks\")\norder = r.abs().sort_values(ascending=False, kind=\"stable\")\nfor col in order.index:\n    print(col, round(r[col], 2))\ntop = order.index[0]\nprint(\"Strongest:\", top, \"goes up with marks\" if r[top] > 0 else \"goes down as marks go up\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"habits.csv\")\n# correlation of every column with marks, strongest first\nprint(data.corr(numeric_only=True).round(2).to_string())\n"
+   },
+   "mistake": {
+    "text": "Sorting by r itself, biggest first.",
+    "why": "A strong negative r, like -0.98 for phone, would come last though it is one of the strongest patterns. Sort by abs(r)."
+   }
+  },
+  {
+   "id": "da-5-2-q6",
+   "display": "5.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The longest rising run",
+   "prompt": "monthly.csv has the columns month (like 2026-03) and sales, in any order. A trend is a run of months that keep rising.\nSort by month and add change = sales.diff(). Print Rising months: and how many months rose (change above 0). Then find the longest run of rising months one after another, and print Longest run: length k, ending YYYY-MM (on a tie, the earlier run), or Longest run: none when no month rose.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "monthly.csv": "month,sales\n2026-03,330\n2026-01,300\n2026-02,320\n2026-04,310\n2026-05,350\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rising months: 3\nLongest run: length 2, ending 2026-03",
+     "files": {
+      "monthly.csv": "month,sales\n2026-03,330\n2026-01,300\n2026-02,320\n2026-04,310\n2026-05,350\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rising months: 0\nLongest run: none",
+     "files": {
+      "monthly.csv": "month,sales\n2026-06,400\n2026-07,380\n2026-08,380\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rising months: 2\nLongest run: length 1, ending 2025-12",
+     "files": {
+      "monthly.csv": "month,sales\n2025-11,100\n2025-12,150\n2026-01,120\n2026-02,160\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rising months: 8\nLongest run: length 4, ending 2025-07",
+     "files": {
+      "monthly.csv": "month,sales\n2025-12,540\n2025-04,390\n2025-11,510\n2025-05,420\n2025-01,350\n2025-09,430\n2025-10,480\n2025-03,370\n2025-06,450\n2025-08,470\n2025-07,480\n2025-02,370\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rising months: 10\nLongest run: length 3, ending 2025-08",
+     "files": {
+      "monthly.csv": "month,sales\n2026-05,440\n2025-10,400\n2025-09,370\n2026-07,420\n2025-11,420\n2025-07,350\n2026-02,460\n2025-04,320\n2025-06,300\n2025-05,280\n2026-01,440\n2025-12,420\n2025-08,380\n2026-04,450\n2026-03,420\n2025-03,300\n2026-08,380\n2026-06,460\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rising months: 4\nLongest run: length 4, ending 2025-11",
+     "files": {
+      "monthly.csv": "month,sales\n2025-08,400\n2025-09,430\n2025-11,510\n2025-12,500\n2025-10,460\n2025-07,350\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Changes: +20, +10, -20, +40. Three months rose; the longest run is February and March: length 2, ending 2026-03."
+    },
+    {
+     "test": 1,
+     "why": "One fall and one month with no change: nothing rose, so none."
+    },
+    {
+     "test": 2,
+     "why": "Rises in December and February, each a run of 1: the earlier run ends in 2025-12."
+    }
+   ],
+   "hints": {
+    "idea": "A run counts rises one after another and starts again at 0 after a month that did not rise.",
+    "approach": "After sorting and diff(), loop over the changes: run = run + 1 if c > 0 else 0; keep the biggest run and the month it reached it. NaN > 0 is False, so the first month resets.",
+    "outline": "sort; diff; Rising months: (change > 0).sum(); loop with run, best, best_end; print the run or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort by month and take diff().",
+     "(change > 0).sum() counts the rising months.",
+     "Walk through the months: a rise adds 1 to the current run, anything else resets it to 0.",
+     "When the run passes the best so far, remember it and its month; only a longer run replaces it, so the earlier run wins a tie."
+    ],
+    "why": "Counting rises says how often sales grew; the longest run says whether there is a steady trend. One pass: O(n) after the O(n log n) sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmonthly = pd.read_csv(\"monthly.csv\").sort_values(\"month\")\nmonthly[\"change\"] = monthly[\"sales\"].diff()\nprint(\"Rising months:\", (monthly[\"change\"] > 0).sum())\nbest, best_end, run = 0, None, 0\nfor month, c in zip(monthly[\"month\"], monthly[\"change\"]):\n    run = run + 1 if c > 0 else 0\n    if run > best:\n        best, best_end = run, month\nprint(f\"Longest run: length {best}, ending {best_end}\" if best else \"Longest run: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmonthly = pd.read_csv(\"monthly.csv\").sort_values(\"month\")\nmonthly[\"change\"] = monthly[\"sales\"].diff()\nprint(\"Rising months:\", (monthly[\"change\"] > 0).sum())\n# count the runs of rises one after another\n"
+   },
+   "mistake": {
+    "text": "Calling 3 rising months out of 6 a trend.",
+    "why": "Up, down, up, down, up is no trend. A trend is rises one after another: measure the longest run."
+   }
+  },
+  {
+   "id": "da-5-2-q7",
+   "display": "5.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pass rate by stay and year",
+   "prompt": "results.csv has the columns name, stay (Hostel or Day), year and passed (yes or no). A pattern can depend on two things at once, so look at a two-way table.\nMake ok = (passed == \"yes\") * 100, so each student has 100 or 0. Then pd.pivot_table with index year, columns stay, values ok, aggfunc \"mean\": each cell is a pass rate in percent. Round with .round() and print the table with .to_string() (a cell with no students stays blank, shown NaN). Then print Hostel ahead in: and the years where Hostel's rate is higher than Day's, joined with \", \", or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,stay,year,passed\nRavi,Hostel,1,yes\nSita,Day,1,no\nAnil,Hostel,2,yes\nLata,Day,2,yes\nKiran,Day,1,yes\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "stay    Day  Hostel\nyear\n1      50.0   100.0\n2     100.0   100.0\nHostel ahead in: 1",
+     "files": {
+      "results.csv": "name,stay,year,passed\nRavi,Hostel,1,yes\nSita,Day,1,no\nAnil,Hostel,2,yes\nLata,Day,2,yes\nKiran,Day,1,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stay    Day  Hostel\nyear\n3     100.0     0.0\nHostel ahead in: none",
+     "files": {
+      "results.csv": "name,stay,year,passed\nAsha,Day,3,yes\nTeja,Hostel,3,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stay  Day  Hostel\nyear\n1     NaN    50.0\n2     0.0     0.0\nHostel ahead in: none",
+     "files": {
+      "results.csv": "name,stay,year,passed\nVamsi,Hostel,1,yes\nMeena,Hostel,2,no\nDivya,Day,2,no\nSuresh,Hostel,1,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stay    Day  Hostel\nyear\n1     100.0    71.0\n2      50.0   100.0\n3       0.0   100.0\nHostel ahead in: 2, 3",
+     "files": {
+      "results.csv": "name,stay,year,passed\nAnil R,Hostel,1,yes\nSuresh S,Hostel,2,yes\nTeja M,Hostel,1,yes\nRavi,Day,2,no\nSwathi K,Hostel,1,yes\nRavi K,Hostel,1,no\nTeja K,Day,2,yes\nSuresh,Day,2,yes\nTeja,Hostel,1,yes\nSita M,Hostel,2,yes\nLata K,Day,2,no\nDivya S,Day,2,no\nKiran,Hostel,2,yes\nRahul M,Hostel,3,yes\nHarsha S,Day,2,yes\nDivya R,Day,3,no\nSita S,Hostel,1,no\nRahul,Hostel,2,yes\nVamsi R,Day,1,yes\nDivya M,Hostel,1,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stay   Day  Hostel\nyear\n1     60.0   100.0\n2     50.0   100.0\n3      0.0    57.0\n4     80.0   100.0\nHostel ahead in: 1, 2, 3, 4",
+     "files": {
+      "results.csv": "name,stay,year,passed\nMeena,Hostel,3,no\nSita M,Hostel,3,yes\nAnil K,Hostel,3,no\nVamsi R,Day,2,yes\nSwathi S,Hostel,1,yes\nTeja M,Day,1,yes\nSuresh R,Hostel,3,yes\nKiran R,Day,4,yes\nRahul M,Day,4,yes\nRahul,Day,1,yes\nTeja R,Day,4,yes\nSuresh K,Day,3,no\nKavya R,Hostel,2,yes\nAsha K,Day,2,no\nKiran,Day,1,yes\nDivya K,Day,2,no\nSita S,Hostel,3,yes\nRavi,Hostel,1,yes\nKiran S,Day,2,yes\nVamsi,Hostel,1,yes\nRavi R,Day,2,yes\nSuresh,Hostel,3,yes\nDivya S,Day,4,yes\nSita R,Day,1,no\nPriya,Day,2,no\nBhavya R,Day,4,no\nNaveen K,Hostel,3,no\nBhavya,Hostel,4,yes\nSita K,Hostel,2,yes\nSwathi M,Day,1,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stay   Day  Hostel\nyear\n2      0.0   100.0\n3     50.0   100.0\nHostel ahead in: 2, 3",
+     "files": {
+      "results.csv": "name,stay,year,passed\nBhavya K,Day,3,yes\nSwathi,Hostel,3,yes\nDivya S,Day,3,no\nTeja S,Hostel,3,yes\nAsha M,Day,3,yes\nAnil K,Day,2,no\nAnil S,Day,2,no\nPriya R,Hostel,3,yes\nKiran M,Day,3,no\nMeena,Hostel,2,yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Year 1: Hostel 100%, Day 1 of 2 = 50%. Year 2: both 100%. Hostel is ahead only in year 1."
+    },
+    {
+     "test": 1,
+     "why": "Year 3: Day 100, Hostel 0. Hostel is not ahead anywhere."
+    },
+    {
+     "test": 2,
+     "why": "Day has no students in year 1, so that cell is NaN, and NaN > 50 is False: year 1 is not counted. Year 2: Hostel 0, Day 0."
+    }
+   ],
+   "hints": {
+    "idea": "A two-way table shows whether a pattern holds in every group, or only in some.",
+    "approach": "(passed == \"yes\") * 100 turns True/False into 100/0, so the mean is a percent; pivot_table with index year and columns stay; table.loc[y, \"Hostel\"] is one cell.",
+    "outline": "ok column; table = pivot_table mean, round; print; loop over table.index comparing the two cells; print joined or none."
+   },
+   "tutorial": {
+    "steps": [
+     "True * 100 is 100 and False * 100 is 0, so the mean of ok is the pass percent.",
+     "pivot_table puts years down the side and Hostel and Day across.",
+     "A cell with no students is NaN; comparisons with NaN are False, so such a year is never counted as ahead.",
+     "Collect the years where Hostel's cell is bigger and join them as text."
+    ],
+    "why": "Looking at year and stay together shows whether the hostel pattern is the same every year. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nresults[\"ok\"] = (results[\"passed\"] == \"yes\") * 100\ntable = pd.pivot_table(results, index=\"year\", columns=\"stay\", values=\"ok\", aggfunc=\"mean\").round()\nprint(table.to_string())\nahead = [str(y) for y in table.index if \"Hostel\" in table.columns and \"Day\" in table.columns and table.loc[y, \"Hostel\"] > table.loc[y, \"Day\"]]\nprint(\"Hostel ahead in:\", \", \".join(ahead) if ahead else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nresults[\"ok\"] = (results[\"passed\"] == \"yes\") * 100\n# a year x stay table of pass rates\nprint(results.groupby(\"stay\")[\"ok\"].mean().to_string())\n"
+   },
+   "mistake": {
+    "text": "Comparing only the overall Hostel and Day rates.",
+    "why": "If most hostel students are in a year where everyone passes, Hostel looks better overall even when it is not better inside any year. Look inside each year."
+   }
+  },
+  {
+   "id": "da-5-2-q8",
+   "display": "5.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Revenue per customer in each city",
+   "prompt": "orders.csv from an online stationery shop (made up) has the columns customer, city and amount. One city can earn more only because it has more customers; revenue per customer shows where customers spend more.\nFor each city work out customers (different customers, .nunique()), revenue (sum of amount) and per_customer = revenue / customers. Print one line per city, highest per_customer first (on a tie, alphabetical), like Amaravalli: Rs 450.0 per customer, customers 2, Rs 900 in all (per_customer with :.1f).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "customer,city,amount\nC1,Amaravalli,300\nC2,Amaravalli,200\nC1,Amaravalli,400\nC3,Bhimanagar,350\nC4,Bhimanagar,150\nC5,Bhimanagar,100\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Amaravalli: Rs 450.0 per customer, customers 2, Rs 900 in all\nBhimanagar: Rs 200.0 per customer, customers 3, Rs 600 in all",
+     "files": {
+      "orders.csv": "customer,city,amount\nC1,Amaravalli,300\nC2,Amaravalli,200\nC1,Amaravalli,400\nC3,Bhimanagar,350\nC4,Bhimanagar,150\nC5,Bhimanagar,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Hamsavaram: Rs 120.0 per customer, customers 1, Rs 120 in all",
+     "files": {
+      "orders.csv": "customer,city,amount\nC9,Hamsavaram,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Indrapuri: Rs 200.0 per customer, customers 1, Rs 200 in all\nChandrapeta: Rs 100.0 per customer, customers 2, Rs 200 in all",
+     "files": {
+      "orders.csv": "customer,city,amount\nC1,Chandrapeta,100\nC2,Indrapuri,100\nC2,Indrapuri,100\nC3,Chandrapeta,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Durgapuram: Rs 900.0 per customer, customers 2, Rs 1800 in all\nBhimanagar: Rs 500.0 per customer, customers 3, Rs 1500 in all\nAmaravalli: Rs 425.0 per customer, customers 4, Rs 1700 in all",
+     "files": {
+      "orders.csv": "customer,city,amount\nCDU3,Durgapuram,350\nCBH1,Bhimanagar,150\nCAM4,Amaravalli,500\nCAM3,Amaravalli,200\nCDU2,Durgapuram,150\nCBH2,Bhimanagar,500\nCAM2,Amaravalli,500\nCBH2,Bhimanagar,200\nCAM4,Amaravalli,150\nCDU2,Durgapuram,150\nCDU2,Durgapuram,100\nCDU3,Durgapuram,350\nCBH3,Bhimanagar,200\nCDU2,Durgapuram,500\nCBH1,Bhimanagar,150\nCAM4,Amaravalli,200\nCBH2,Bhimanagar,150\nCBH1,Bhimanagar,150\nCAM1,Amaravalli,150\nCDU3,Durgapuram,200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Amaravalli: Rs 1050.0 per customer, customers 2, Rs 2100 in all\nHamsavaram: Rs 666.7 per customer, customers 3, Rs 2000 in all\nIndrapuri: Rs 666.7 per customer, customers 3, Rs 2000 in all\nChandrapeta: Rs 350.0 per customer, customers 3, Rs 1050 in all",
+     "files": {
+      "orders.csv": "customer,city,amount\nCIN2,Indrapuri,200\nCIN1,Indrapuri,350\nCHA3,Hamsavaram,100\nCIN3,Indrapuri,500\nCIN1,Indrapuri,350\nCAM2,Amaravalli,200\nCHA1,Hamsavaram,350\nCIN1,Indrapuri,150\nCCH3,Chandrapeta,100\nCCH5,Chandrapeta,350\nCHA2,Hamsavaram,200\nCHA3,Hamsavaram,200\nCAM2,Amaravalli,200\nCAM1,Amaravalli,200\nCAM1,Amaravalli,100\nCCH1,Chandrapeta,100\nCCH1,Chandrapeta,350\nCHA1,Hamsavaram,200\nCCH5,Chandrapeta,150\nCAM2,Amaravalli,350\nCAM1,Amaravalli,500\nCHA3,Hamsavaram,200\nCHA1,Hamsavaram,200\nCAM2,Amaravalli,350\nCHA2,Hamsavaram,200\nCAM2,Amaravalli,200\nCIN1,Indrapuri,100\nCHA2,Hamsavaram,200\nCIN2,Indrapuri,350\nCHA3,Hamsavaram,150\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bhimanagar: Rs 437.5 per customer, customers 4, Rs 1750 in all\nDurgapuram: Rs 100.0 per customer, customers 1, Rs 100 in all",
+     "files": {
+      "orders.csv": "customer,city,amount\nCBH2,Bhimanagar,350\nCBH1,Bhimanagar,150\nCBH2,Bhimanagar,200\nCBH1,Bhimanagar,350\nCBH3,Bhimanagar,200\nCBH4,Bhimanagar,150\nCDU2,Durgapuram,100\nCBH1,Bhimanagar,350\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Amaravalli: C1 and C2 spend 900: 450.0 per customer. Bhimanagar: 3 customers spend 600: 200.0. Amaravalli comes first, though both earn similar totals."
+    },
+    {
+     "test": 1,
+     "why": "One order: Hamsavaram, 1 customer, 120.0."
+    },
+    {
+     "test": 2,
+     "why": "Indrapuri: one customer, C2, with two orders: 200.0 per customer. Chandrapeta: two customers, 100.0."
+    }
+   ],
+   "hints": {
+    "idea": "Divide a total by the number of people behind it to compare groups fairly.",
+    "approach": "groupby(\"city\").agg(customers=(\"customer\", \"nunique\"), revenue=(\"amount\", \"sum\")) gives both; divide to get per_customer.",
+    "outline": "cities = groupby agg, reset_index; per_customer column; sort by [\"per_customer\", \"city\"]; print each line."
+   },
+   "tutorial": {
+    "steps": [
+     "Group by city and use named aggregation: nunique of customer and sum of amount.",
+     "nunique counts each customer once, however many orders they placed.",
+     "per_customer = revenue / customers.",
+     "Sort by per_customer, biggest first, then city, and print."
+    ],
+    "why": "Revenue per customer separates two patterns: many customers, or bigger spenders. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncities = orders.groupby(\"city\").agg(customers=(\"customer\", \"nunique\"), revenue=(\"amount\", \"sum\")).reset_index()\ncities[\"per_customer\"] = cities[\"revenue\"] / cities[\"customers\"]\ncities = cities.sort_values([\"per_customer\", \"city\"], ascending=[False, True])\nfor city, c, rev, per in zip(cities[\"city\"], cities[\"customers\"], cities[\"revenue\"], cities[\"per_customer\"]):\n    print(f\"{city}: Rs {per:.1f} per customer, customers {c}, Rs {rev} in all\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# customers, revenue and revenue per customer for each city\nfor city, rev in orders.groupby(\"city\")[\"amount\"].sum().items():\n    print(f\"{city}: Rs {rev} in all\")\n"
+   },
+   "mistake": {
+    "text": "Counting customers with count() or size().",
+    "why": "That counts orders: a customer with three orders counts three times. nunique() counts each customer once."
+   }
+  },
+  {
+   "id": "da-5-2-q9",
+   "display": "5.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Strong pairs in a correlation table",
+   "prompt": "data.csv has only number columns (which ones changes from file to file). A correlation table has a value for every pair; the strong pairs are the patterns worth a closer look.\nWork out data.corr(). Look at every pair of different columns once (a before b in column order). Keep the pairs whose abs(r) is 0.7 or more, and print them strongest first by abs(r) (on a tie, in the order you found them), like study and practice: 0.98 (r rounded to 2 places, with its sign). Print No strong pairs when there are none. Then print Pairs checked: and how many pairs there were.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "data.csv": "study,practice,sleep\n2,4,8\n4,9,7\n6,12,8\n8,15,6\n10,21,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "study and practice: 0.99\nPairs checked: 3",
+     "files": {
+      "data.csv": "study,practice,sleep\n2,4,8\n4,9,7\n6,12,8\n8,15,6\n10,21,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No strong pairs\nPairs checked: 1",
+     "files": {
+      "data.csv": "a,b\n1,5\n2,3\n3,6\n4,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "x and y: -1.0\nx and z: 1.0\ny and z: -1.0\nPairs checked: 3",
+     "files": {
+      "data.csv": "x,y,z\n1,10,5\n2,8,5.5\n3,6,6\n4,4,6.4\n5,2,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "study and practice: 0.99\nsleep and phone: -0.98\nPairs checked: 6",
+     "files": {
+      "data.csv": "study,practice,sleep,phone\n3,6.5,6,33.4\n15,32.1,15,24.8\n9,16.5,20,22.0\n16,30.3,7,32.3\n3,7.6,3,38.8\n15,31.2,10,29.3\n12,23.3,18,21.6\n11,20.1,12,29.4\n18,38.0,7,35.4\n2,4.1,2,40.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "study and practice: 0.78\nPairs checked: 6",
+     "files": {
+      "data.csv": "study,practice,sleep,phone\n14,28.5,18,23.6\n19,31.4,4,38.0\n16,22.4,3,39.0\n11,9.7,1,43.0\n6,22.2,6,37.0\n6,18.4,16,30.8\n6,18.0,5,43.1\n3,4.1,14,13.0\n6,17.3,8,34.6\n8,26.4,5,34.5\n1,-1.4,10,24.1\n4,18.5,19,21.9\n12,20.6,20,22.8\n10,15.1,3,25.6\n16,31.7,10,43.4\n5,17.0,8,33.7\n16,41.2,6,47.0\n1,-10.7,5,39.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "only and one: 1.0\nPairs checked: 1",
+     "files": {
+      "data.csv": "only,one\n1,1\n2,2\n3,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "study and practice rise together (0.99). sleep goes weakly against both, so only one strong pair of 3."
+    },
+    {
+     "test": 1,
+     "why": "Two columns, one pair, r -0.4: No strong pairs."
+    },
+    {
+     "test": 2,
+     "why": "x and y fall exactly together (-1.0), x and z rise almost exactly (1.0), so y and z are strong too: 3 strong pairs out of 3."
+    }
+   ],
+   "hints": {
+    "idea": "A correlation table repeats every pair twice (a with b, b with a) and has 1.0 down the middle; look at each pair once.",
+    "approach": "Two loops with j starting at i + 1 visit each pair once; corr.loc[a, b] is the r of a pair; sort with key=lambda p: -abs(p[2]) (Python's sort keeps the found order on ties).",
+    "outline": "corr = data.corr(); collect (a, b, r) for i < j; keep abs(r) >= 0.7; sort by -abs(r); print each, or No strong pairs; print the number of pairs."
+   },
+   "tutorial": {
+    "steps": [
+     "data.corr() correlates every pair of columns.",
+     "Loop i over the columns and j from i + 1, so each pair comes once, a before b.",
+     "corr.loc[a, b] reads one cell; keep the pair with its r.",
+     "Keep abs(r) >= 0.7 and sort by -abs(r): the strongest first; Python's sort is stable, so ties stay in the found order.",
+     "c columns make c x (c - 1) / 2 pairs."
+    ],
+    "why": "This is how an analyst scans a wide dataset: the table has c x c numbers, the strong-pair list a handful. O(n x c^2)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\ncorr = data.corr()\ncols = list(data.columns)\npairs = []\nfor i in range(len(cols)):\n    for j in range(i + 1, len(cols)):\n        pairs.append((cols[i], cols[j], corr.loc[cols[i], cols[j]]))\nstrong = [p for p in pairs if abs(p[2]) >= 0.7]\nstrong.sort(key=lambda p: -abs(p[2]))\nfor a, b, r in strong:\n    print(f\"{a} and {b}: {round(r, 2)}\")\nif not strong:\n    print(\"No strong pairs\")\nprint(\"Pairs checked:\", len(pairs))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\n# every pair once, keep abs(r) >= 0.7, strongest first\nprint(data.corr().round(2).to_string())\n"
+   },
+   "mistake": {
+    "text": "Printing every cell of corr() with abs(r) >= 0.7.",
+    "why": "Each column with itself is 1.0, and every pair appears twice. Skip the diagonal and the repeats by taking only a before b."
+   }
+  },
+  {
+   "id": "da-5-2-q10",
+   "display": "5.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "What drove the change?",
+   "prompt": "sales.csv has the columns month, item and amount for exactly two months (like 2026-01 and 2026-02). Total sales changed between them; the finding is which items made that change.\nMake a table with pd.pivot_table: index item, columns month, values amount, aggfunc \"sum\", fill_value 0. The first column is the earlier month. Work out change = later - earlier for each item. Print one line per item, biggest size of change first (abs; on a tie, alphabetical), like Tea 120 to 200 (+80) (the change with :+d). Then print Total change: with :+d, and Biggest driver: the first item of that order.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "month,item,amount\n2026-01,Tea,120\n2026-02,Tea,200\n2026-01,Juice,100\n2026-02,Juice,70\n2026-02,Dosa,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Tea 120 to 200 (+80)\nDosa 0 to 40 (+40)\nJuice 100 to 70 (-30)\nTotal change: +90\nBiggest driver: Tea",
+     "files": {
+      "sales.csv": "month,item,amount\n2026-01,Tea,120\n2026-02,Tea,200\n2026-01,Juice,100\n2026-02,Juice,70\n2026-02,Dosa,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Idli 40 to 40 (+0)\nMeals 60 to 60 (+0)\nTotal change: +0\nBiggest driver: Idli",
+     "files": {
+      "sales.csv": "month,item,amount\n2026-01,Meals,60\n2026-02,Meals,60\n2026-01,Idli,40\n2026-02,Idli,20\n2026-02,Idli,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Puri 50 to 0 (-50)\nVada 0 to 50 (+50)\nTotal change: +0\nBiggest driver: Puri",
+     "files": {
+      "sales.csv": "month,item,amount\n2026-01,Puri,50\n2026-02,Vada,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bun 300 to 100 (-200)\nTea 180 to 0 (-180)\nCoffee 180 to 340 (+160)\nIdli 120 to 60 (-60)\nTotal change: -280\nBiggest driver: Bun",
+     "files": {
+      "sales.csv": "month,item,amount\n2026-01,Bun,80\n2026-01,Coffee,100\n2026-01,Bun,80\n2026-01,Bun,80\n2026-01,Bun,40\n2026-01,Tea,80\n2026-02,Coffee,80\n2026-02,Coffee,80\n2026-02,Coffee,20\n2026-02,Idli,60\n2026-01,Tea,100\n2026-02,Bun,80\n2026-02,Coffee,80\n2026-01,Idli,80\n2026-01,Idli,40\n2026-01,Bun,20\n2026-02,Bun,20\n2026-02,Coffee,20\n2026-02,Coffee,60\n2026-01,Coffee,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Puri 660 to 300 (-360)\nCake 300 to 100 (-200)\nMeals 40 to 160 (+120)\nJuice 160 to 60 (-100)\nDosa 40 to 0 (-40)\nTotal change: -580\nBiggest driver: Puri",
+     "files": {
+      "sales.csv": "month,item,amount\n2026-01,Puri,60\n2026-01,Puri,100\n2026-01,Cake,60\n2026-02,Puri,100\n2026-01,Puri,100\n2026-01,Cake,80\n2026-01,Puri,40\n2026-01,Dosa,40\n2026-02,Puri,40\n2026-01,Cake,100\n2026-02,Cake,20\n2026-01,Puri,20\n2026-02,Cake,40\n2026-02,Puri,80\n2026-02,Meals,40\n2026-02,Meals,20\n2026-01,Juice,80\n2026-01,Puri,100\n2026-02,Juice,60\n2026-02,Puri,80\n2026-01,Cake,40\n2026-01,Puri,100\n2026-01,Puri,60\n2026-01,Cake,20\n2026-02,Meals,60\n2026-01,Puri,80\n2026-02,Cake,40\n2026-01,Juice,80\n2026-01,Meals,40\n2026-02,Meals,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Coffee 80 to 0 (-80)\nTea 180 to 100 (-80)\nTotal change: -160\nBiggest driver: Coffee",
+     "files": {
+      "sales.csv": "month,item,amount\n2026-02,Tea,20\n2026-01,Coffee,80\n2026-02,Tea,80\n2026-01,Tea,40\n2026-01,Tea,40\n2026-01,Tea,100\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea +80, Dosa is new (+40), Juice -30: the total rose by 90, and Tea is the biggest driver."
+    },
+    {
+     "test": 1,
+     "why": "Idli 40 then 20 + 20 = 40: no change, like Meals. Total +0, and with all ties the driver is Idli (alphabetical)."
+    },
+    {
+     "test": 2,
+     "why": "Puri 50 to 0 and Vada 0 to 50: both size 50, total +0. The total hides two big moves that cancel out."
+    }
+   ],
+   "hints": {
+    "idea": "Split a total change into the change of each part; the biggest part is the driver.",
+    "approach": "pivot_table with item rows and the two months as columns, fill_value=0 for items sold in one month only; change = later - earlier; sort by abs(change), then item.",
+    "outline": "table = pivot_table(...); before, after = columns; change and size columns; reset_index and sort; print lines; total; first item."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the item x month table; fill_value=0 puts 0 for an item missing in a month.",
+     "table.columns[0] and [1] are the months; YYYY-MM sorts in time order.",
+     "change = after - before; size = abs(change) for ordering.",
+     "reset_index() makes item a column, so you can sort by size (biggest first) and item.",
+     "The sum of the changes is the total change; the first row is the biggest driver."
+    ],
+    "why": "Analysts are asked why a number moved more than any other question; splitting it by item answers it. O(n + k log k) for k items."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntable = pd.pivot_table(sales, index=\"item\", columns=\"month\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nbefore, after = table.columns[0], table.columns[1]\ntable[\"change\"] = table[after] - table[before]\ntable[\"size\"] = table[\"change\"].abs()\ntable = table.reset_index().sort_values([\"size\", \"item\"], ascending=[False, True])\nfor item, a, b, c in zip(table[\"item\"], table[before], table[after], table[\"change\"]):\n    print(f\"{item} {a} to {b} ({c:+d})\")\nprint(f\"Total change: {table['change'].sum():+d}\")\nprint(\"Biggest driver:\", table[\"item\"].iloc[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntotals = sales.groupby(\"month\")[\"amount\"].sum()\n# split the change by item to find what drove it\nprint(f\"Total change: {totals.iloc[1] - totals.iloc[0]:+d}\")\n"
+   },
+   "mistake": {
+    "text": "Looking only at the total change.",
+    "why": "A total of +0 can hide one item falling by 50 and another rising by 50. Split the change by item before saying nothing happened."
+   }
+  },
+  {
+   "id": "da-5-2-q11",
+   "display": "Assignment 5.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Attendance and marks: a pattern study",
+   "prompt": "The principal asks whether attendance goes with marks. marks.csv has roll, branch (mixed case, spaces) and marks. attendance.csv has roll and attendance (percent; some blank, and some rolls missing).\n1. Clean branch with .str.strip().str.upper(), merge the two files on roll (only rolls in both), drop blank attendance. Print Students: and the rows left.\n2. Print Correlation: attendance with marks, rounded to 2 places.\n3. Band attendance with pd.cut(..., bins=[0, 75, 101], right=False, labels=[\"below 75\", \"75 and above\"]). Print one line per band, like below 75: 58.3 average marks, students 3 (:.1f), every band (use observed=False in groupby); a band with nobody prints like below 75: no students.\n4. Print Best branch: the branch with the highest average marks (ties alphabetical), and its average with :.1f.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "roll,branch,marks\n101,CSE,85\n102,ece,60\n103, CSE,72\n104,MECH,45\n105,ECE,90\n",
+    "attendance.csv": "roll,attendance\n101,92\n102,70\n103,\n104,60\n105,95\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Students: 4\nCorrelation: 1.0\nbelow 75: 52.5 average marks, students 2\n75 and above: 87.5 average marks, students 2\nBest branch: CSE 85.0",
+     "files": {
+      "marks.csv": "roll,branch,marks\n101,CSE,85\n102,ece,60\n103, CSE,72\n104,MECH,45\n105,ECE,90\n",
+      "attendance.csv": "roll,attendance\n101,92\n102,70\n103,\n104,60\n105,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 2\nCorrelation: 1.0\nbelow 75: no students\n75 and above: 75.0 average marks, students 2\nBest branch: IT 75.0",
+     "files": {
+      "marks.csv": "roll,branch,marks\n201,IT,70\n202,it,80\n",
+      "attendance.csv": "roll,attendance\n201,80\n202,90\n999,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 3\nCorrelation: 0.72\nbelow 75: 50.0 average marks, students 1\n75 and above: 85.0 average marks, students 2\nBest branch: ECE 80.0",
+     "files": {
+      "marks.csv": "roll,branch,marks\n301,CSE,50\n302,ECE,80\n303,cse ,90\n",
+      "attendance.csv": "roll,attendance\n301,74\n302,75\n303,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 9\nCorrelation: 0.87\nbelow 75: 46.7 average marks, students 3\n75 and above: 70.5 average marks, students 6\nBest branch: CSE 73.3",
+     "files": {
+      "marks.csv": "roll,branch,marks\n134,CSE,78\n266,CSE,82\n315,CSE,60\n101, ECE,76\n244, MECH,71\n267,mech,77\n340, MECH,56\n238, CSE,40\n330,ECE,34\n346, CSE,52\n386,ece,50\n342,ECE,56\n",
+      "attendance.csv": "roll,attendance\n101,87\n267,\n340,64\n266,89\n386,51\n315,80\n238,\n134,81\n330,45\n342,82\n244,91\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 21\nCorrelation: 0.87\nbelow 75: 52.7 average marks, students 12\n75 and above: 72.8 average marks, students 9\nBest branch: MECH 70.8",
+     "files": {
+      "marks.csv": "roll,branch,marks\n297,ece,60\n340,CSE,58\n309,ECE,34\n201, CSE,56\n200,cse,64\n303,ECE,65\n128,cse,61\n319,MECH,53\n326,ECE,48\n331, CSE,56\n118, ECE,41\n370, MECH,72\n266,MECH,81\n203,mech,65\n221, CSE,46\n353,mech,59\n367,MECH,69\n198,mech,91\n305, ECE,50\n267,CSE,59\n343,ECE,73\n165,cse,83\n317,cse,38\n338,CSE,46\n227, CSE,66\n",
+      "attendance.csv": "roll,attendance\n221,56\n303,66\n227,86\n297,73\n200,64\n128,84\n338,\n319,67\n118,51\n326,67\n198,100\n340,\n203,\n201,59\n309,45\n331,50\n370,88\n353,83\n305,57\n165,99\n266,86\n343,93\n367,96\n267,71\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Students: 6\nCorrelation: 0.96\nbelow 75: 45.5 average marks, students 4\n75 and above: 71.5 average marks, students 2\nBest branch: MECH 67.5",
+     "files": {
+      "marks.csv": "roll,branch,marks\n146, CSE,60\n121,cse,47\n351,mech,57\n208,ece,43\n114,cse,35\n233,cse,63\n221, MECH,78\n111,ECE,65\n",
+      "attendance.csv": "roll,attendance\n351,69\n221,98\n208,49\n114,52\n111,85\n121,51\n233,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Roll 103 has a blank attendance and goes: 4 students, and r rounds to 1.0. Below 75: 60 and 45, average 52.5; 75 and above: 85 and 90, 87.5. CSE 85.0 is best (ECE averages 75.0)."
+    },
+    {
+     "test": 1,
+     "why": "Roll 999 is not in marks.csv, so the merge drops it: 2 students, both 75 and above. The below 75 band is empty, but observed=False keeps it: no students."
+    },
+    {
+     "test": 2,
+     "why": "74 is below 75; 75 is in the upper band (right=False puts the left edge in). CSE: 50 and 90 average 70.0, ECE 80.0 is best."
+    }
+   ],
+   "hints": {
+    "idea": "Clean and join (2.3, 3.3), then three patterns: a correlation, a comparison of bands (4.2's pd.cut) and a group ranking.",
+    "approach": "merge on roll keeps rolls in both files; dropna(subset=[\"attendance\"]); corr; pd.cut bands; groupby(\"band\", observed=False) keeps an empty band; groupby branch mean and idxmax.",
+    "outline": "clean branch; merge; dropna; Students; Correlation; band column; band agg mean and count; print each band; best branch."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean branch, then marks.merge(att, on=\"roll\"): rolls missing from either file drop out.",
+     "Drop the rows with a blank attendance and count the students.",
+     "attendance.corr(marks) for the overall pattern.",
+     "Band with pd.cut; groupby(\"band\", observed=False) keeps both bands even when one is empty.",
+     "groupby(\"branch\")[\"marks\"].mean() and idxmax() for the best branch."
+    ],
+    "why": "Three views of one question: a number (r), a plain comparison a principal understands (below 75 against the rest), and a group ranking. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\natt = pd.read_csv(\"attendance.csv\")\nmarks[\"branch\"] = marks[\"branch\"].str.strip().str.upper()\ndata = marks.merge(att, on=\"roll\").dropna(subset=[\"attendance\"])\nprint(\"Students:\", len(data))\nprint(\"Correlation:\", round(data[\"attendance\"].corr(data[\"marks\"]), 2))\ndata[\"band\"] = pd.cut(data[\"attendance\"], bins=[0, 75, 101], right=False, labels=[\"below 75\", \"75 and above\"])\nbands = data.groupby(\"band\", observed=False)[\"marks\"].agg([\"mean\", \"count\"])\nfor band, m, n in zip(bands.index, bands[\"mean\"], bands[\"count\"]):\n    print(f\"{band}: {m:.1f} average marks, students {n}\" if n else f\"{band}: no students\")\nbranches = data.groupby(\"branch\")[\"marks\"].mean()\nbest = branches.idxmax()\nprint(f\"Best branch: {best} {branches[best]:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\natt = pd.read_csv(\"attendance.csv\")\n# 1. clean and merge  2. correlation  3. bands  4. best branch\nprint(\"Students:\", len(marks))\n"
+   },
+   "mistake": {
+    "text": "Reporting the correlation as proof that attendance raises marks.",
+    "why": "A pattern is not a cause: students who attend more may also study more. Report the pattern and say what else could explain it."
+   }
+  }
+ ]
+}

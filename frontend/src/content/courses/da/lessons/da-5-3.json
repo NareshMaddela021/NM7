@@ -1,0 +1,408 @@
+{
+ "id": "da-5-3",
+ "course": "da",
+ "chapter": 5,
+ "n": 3,
+ "title": "Writing up findings",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student writes findings from computed numbers: a headline, comparisons with a baseline, shares and percentage points done right, counts and caveats, ranked findings, and checks every claim against the data.",
+ "words": [
+  {
+   "te": "కనుగొన్న విషయం",
+   "en": "finding",
+   "meaning": "One sentence with a number, a comparison and what it means."
+  },
+  {
+   "te": "ముఖ్య వాక్యం",
+   "en": "headline",
+   "meaning": "The first line of a report: the size of what was measured, or the main finding."
+  },
+  {
+   "te": "హెచ్చరిక గమనిక",
+   "en": "caveat",
+   "meaning": "A note on what was left out or is uncertain, like a group with only 2 students."
+  },
+  {
+   "te": "శాతం పాయింట్లు",
+   "en": "percentage points",
+   "meaning": "The difference of two percents: 60% to 75% is 15 points (and a 25% rise)."
+  },
+  {
+   "te": "పోలిక ఆధారం",
+   "en": "baseline",
+   "meaning": "What a number is compared with: last year, the average, a target."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Nobody reads the table",
+   "text": "The analysis is done and the numbers are in a table. But the principal will not read a table; she will read two or three sentences. A write-up turns numbers into findings: each finding is a number, a comparison and what it means. The table below is correct and still says nothing on its own.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"MECH\"],",
+    "    \"marks\": [78, 82, 75, 64, 70, 91],",
+    "})",
+    "print(marks.groupby(\"branch\")[\"marks\"].agg([\"mean\", \"count\"]).round(1).to_string())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "        mean  count",
+    "branch",
+    "CSE     78.3      3",
+    "ECE     67.0      2",
+    "MECH    91.0      1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"MECH\"],",
+        "    \"marks\": [78, 82, 75, 64, 70, 91],",
+        "})",
+        "print(marks.groupby(\"branch\")[\"marks\"].agg([\"mean\", \"count\"]).round(1).to_string())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "        mean  count",
+        "branch",
+        "CSE     78.3      3",
+        "ECE     67.0      2",
+        "MECH    91.0      1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A finding: a number, a comparison, a meaning",
+   "text": "Build each sentence from the data with an f-string, so it is always right for the data. A good finding gives the number (91.0), compares it with something (the college average, 76.7) and says how big the difference is (14.3 marks above). :.1f fixes the decimals so every number in the report looks the same.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"MECH\"],",
+    "    \"marks\": [78, 82, 75, 64, 70, 91],",
+    "})",
+    "college = marks[\"marks\"].mean()",
+    "avg = marks.groupby(\"branch\")[\"marks\"].mean()",
+    "top = avg.idxmax()",
+    "print(f\"{top} averaged {avg[top]:.1f}, {avg[top] - college:.1f} marks above the college ({college:.1f}).\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "MECH averaged 91.0, 14.3 marks above the college (76.7)."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"MECH\"],",
+        "    \"marks\": [78, 82, 75, 64, 70, 91],",
+        "})",
+        "college = marks[\"marks\"].mean()",
+        "avg = marks.groupby(\"branch\")[\"marks\"].mean()",
+        "top = avg.idxmax()",
+        "print(f\"{top} averaged {avg[top]:.1f}, {avg[top] - college:.1f} marks above the college ({college:.1f}).\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "MECH averaged 91.0, 14.3 marks above the college (76.7)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Percentage points and percent",
+   "text": "When a rate changes, say which change you mean. From 60% to 75% is 15 percentage points (a subtraction) and a 25% rise (15 divided by 60). Both are true; mixing them up is the most common error in written findings. The % format writes a share from 0 to 1 as a percent: :.0% gives 25%.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "rates = pd.DataFrame({\"year\": [2025, 2026], \"passed\": [60, 150], \"students\": [100, 200]})",
+    "r = rates[\"passed\"] / rates[\"students\"]",
+    "a, b = r.iloc[0], r.iloc[1]",
+    "print(f\"Pass rate went from {a:.0%} to {b:.0%}: up {(b - a) * 100:.0f} percentage points, a {(b - a) / a:.0%} rise.\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Pass rate went from 60% to 75%: up 15 percentage points, a 25% rise."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "rates = pd.DataFrame({\"year\": [2025, 2026], \"passed\": [60, 150], \"students\": [100, 200]})",
+        "r = rates[\"passed\"] / rates[\"students\"]",
+        "a, b = r.iloc[0], r.iloc[1]",
+        "print(f\"Pass rate went from {a:.0%} to {b:.0%}: up {(b - a) * 100:.0f} percentage points, a {(b - a) / a:.0%} rise.\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Pass rate went from 60% to 75%: up 15 percentage points, a 25% rise."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What does the % format print?",
+   "text": "Asha writes the share of bills paid by UPI with the % format. Read the code and guess what it prints.",
+   "program": true,
+   "prompt": [
+    "share = 13 / 20",
+    "print(f\"UPI paid for {share:.0%} of bills.\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "UPI paid for 65% of bills."
+   ],
+   "guess": {
+    "question": "What does the line print?",
+    "options": [
+     "UPI paid for 0.65% of bills.",
+     "UPI paid for 65% of bills.",
+     "UPI paid for 6500% of bills."
+    ],
+    "answer": 1,
+    "explain": "The % format multiplies by 100, rounds to the number of places given (0 here) and adds the % sign. Pass the share from 0 to 1, not the percent."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "share = 13 / 20",
+        "print(f\"UPI paid for {share:.0%} of bills.\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "share = 13 / 20",
+        "print(f\"UPI paid for {share:.0%} of bills.\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "UPI paid for 65% of bills."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a finding without its count",
+   "text": "Ravi writes: MECH is the top branch with 91.0. True, but MECH has one student. Without the count, the reader takes it as a branch-wide result. A careful write-up gives the count with every average and adds a caveat when a group is small.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"MECH\"],",
+    "    \"marks\": [78, 82, 75, 64, 70, 91],",
+    "})",
+    "g = marks.groupby(\"branch\")[\"marks\"].agg([\"mean\", \"count\"])",
+    "top = g[\"mean\"].idxmax()",
+    "print(f\"Careless: {top} is the top branch with {g.loc[top, 'mean']:.1f}.\")",
+    "n = g.loc[top, \"count\"]",
+    "print(f\"Careful: {top} averaged {g.loc[top, 'mean']:.1f}, but from only {n} student; treat with care.\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Careless: MECH is the top branch with 91.0.",
+    "Careful: MECH averaged 91.0, but from only 1 student; treat with care."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"MECH\"],",
+        "    \"marks\": [78, 82, 75, 64, 70, 91],",
+        "})",
+        "g = marks.groupby(\"branch\")[\"marks\"].agg([\"mean\", \"count\"])",
+        "top = g[\"mean\"].idxmax()",
+        "print(f\"Careless: {top} is the top branch with {g.loc[top, 'mean']:.1f}.\")",
+        "n = g.loc[top, \"count\"]",
+        "print(f\"Careful: {top} averaged {g.loc[top, 'mean']:.1f}, but from only {n} student; treat with care.\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Careless: MECH is the top branch with 91.0.",
+        "Careful: MECH averaged 91.0, but from only 1 student; treat with care."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Writing up findings",
+   "text": "A write-up has a fixed shape: a headline (the size of what was measured), three or so findings (number, comparison, meaning), and a caveat (what was left out or is uncertain). Every number comes from the code, and every number is checked before the report goes out.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({\"item\": [\"Tea\", \"Meals\", \"Tea\", \"Juice\"], \"amount\": [10, 60, None, 40]})",
+    "blank = bills[\"amount\"].isna().sum()",
+    "b = bills.dropna(subset=[\"amount\"])",
+    "total = int(b[\"amount\"].sum())",
+    "print(f\"Headline: Rs {total:,} from {len(b)} bills.\")",
+    "top = b.groupby(\"item\")[\"amount\"].sum().idxmax()",
+    "print(f\"Finding: {top} brought in the most.\")",
+    "print(f\"Caveat: {blank} bill had no amount and was left out.\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Headline: Rs 110 from 3 bills.",
+    "Finding: Meals brought in the most.",
+    "Caveat: 1 bill had no amount and was left out."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({\"item\": [\"Tea\", \"Meals\", \"Tea\", \"Juice\"], \"amount\": [10, 60, None, 40]})",
+        "blank = bills[\"amount\"].isna().sum()",
+        "b = bills.dropna(subset=[\"amount\"])",
+        "total = int(b[\"amount\"].sum())",
+        "print(f\"Headline: Rs {total:,} from {len(b)} bills.\")",
+        "top = b.groupby(\"item\")[\"amount\"].sum().idxmax()",
+        "print(f\"Finding: {top} brought in the most.\")",
+        "print(f\"Caveat: {blank} bill had no amount and was left out.\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Headline: Rs 110 from 3 bills.",
+        "Finding: Meals brought in the most.",
+        "Caveat: 1 bill had no amount and was left out."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A finding = a number + a comparison + what it means.",
+  "Build sentences with f-strings from the data: :, for thousands, :.1f for decimals, :.0% for shares.",
+  "Percentage points are a difference of rates; percent change divides by the starting value.",
+  "Give the count behind every average; add a caveat for small groups and for rows left out.",
+  "Shape: headline, a few numbered findings, a caveat. Check every claim against the data."
+ ],
+ "recap": [
+  "Readers read sentences, not tables: each finding states a number and compares it.",
+  "Say which change you mean: points or percent.",
+  "Counts and caveats keep a write-up honest."
+ ]
+}

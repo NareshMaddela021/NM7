@@ -1,0 +1,502 @@
+{
+ "id": "da-2-3",
+ "course": "da",
+ "chapter": 2,
+ "n": 3,
+ "title": "Text and dates",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student cleans a text column with .str (strip, upper, lower, title, replace, contains, split, len), turns date text into dates with pd.to_datetime(format=...), and uses .dt (year, month, day, day_name, strftime) and date differences.",
+ "words": [
+  {
+   "te": "పాఠ్య పద్ధతులు",
+   "en": ".str methods",
+   "meaning": "Python's string methods for a whole column at once: df[\"name\"].str.upper()."
+  },
+  {
+   "te": "అంచుల ఖాళీలు తీసేయడం",
+   "en": "strip",
+   "meaning": "Removes the spaces at the start and the end of the text."
+  },
+  {
+   "te": "పదం ఉందో లేదో చూడటం",
+   "en": "contains",
+   "meaning": "True when the text has the given piece in it, like pen in Pencil box (with case=False)."
+  },
+  {
+   "te": "తేదీగా మార్చడం",
+   "en": "to_datetime",
+   "meaning": "Turns date text like 05-02-2026 into a real date, using the format you give."
+  },
+  {
+   "te": "తేదీ భాగాలు",
+   "en": ".dt accessor",
+   "meaning": "Gives parts of a date column: .dt.year, .dt.month, .dt.day, .dt.day_name()."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three ways to type one branch",
+   "text": "Three students typed their branch in a form: CSE, cse with a space after it, and Cse with a space before it. To a person these are one branch. To pandas they are three different pieces of text, so nunique() says 3. Names have the same trouble: extra spaces and capitals typed at random. Printing the values as a list shows the hidden spaces.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({",
+    "    \"name\": [\" asha\", \"RAVI \", \"priya k\"],",
+    "    \"branch\": [\"CSE\", \"cse \", \" Cse\"],",
+    "})",
+    "print(students[\"branch\"].tolist())",
+    "print(\"Branches:\", students[\"branch\"].nunique())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "['CSE', 'cse ', ' Cse']",
+    "Branches: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({",
+        "    \"name\": [\" asha\", \"RAVI \", \"priya k\"],",
+        "    \"branch\": [\"CSE\", \"cse \", \" Cse\"],",
+        "})",
+        "print(students[\"branch\"].tolist())",
+        "print(\"Branches:\", students[\"branch\"].nunique())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['CSE', 'cse ', ' Cse']",
+        "Branches: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": ".str: string methods for a whole column",
+   "text": "A column of text has .str, and after it any string method works on every row: .str.strip() removes the outer spaces, .str.upper(), .str.lower() and .str.title() fix the capitals. Join them in a chain and save the result back into the column. Now the three branches are one.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "students = pd.DataFrame({",
+    "    \"name\": [\" asha\", \"RAVI \", \"priya k\"],",
+    "    \"branch\": [\"CSE\", \"cse \", \" Cse\"],",
+    "})",
+    "students[\"branch\"] = students[\"branch\"].str.strip().str.upper()",
+    "students[\"name\"] = students[\"name\"].str.strip().str.title()",
+    "print(students.to_string())",
+    "print(\"Branches:\", students[\"branch\"].nunique())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "      name branch",
+    "0     Asha    CSE",
+    "1     Ravi    CSE",
+    "2  Priya K    CSE",
+    "Branches: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "students = pd.DataFrame({",
+        "    \"name\": [\" asha\", \"RAVI \", \"priya k\"],",
+        "    \"branch\": [\"CSE\", \"cse \", \" Cse\"],",
+        "})",
+        "students[\"branch\"] = students[\"branch\"].str.strip().str.upper()",
+        "students[\"name\"] = students[\"name\"].str.strip().str.title()",
+        "print(students.to_string())",
+        "print(\"Branches:\", students[\"branch\"].nunique())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "      name branch",
+        "0     Asha    CSE",
+        "1     Ravi    CSE",
+        "2  Priya K    CSE",
+        "Branches: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "replace, split, len and contains",
+   "text": ".str.replace(old, new) swaps a piece of text, so \"Rs 1,200\" can become 1200 and then a number with astype(int) (2.2). .str.split(\"@\").str[0] splits each value and keeps the first part. .str.len() counts characters, and .str.contains(\"x\") gives True or False for filters. Other string methods work too, like .str.startswith(\"9\") or .str.isdigit(), and .isin([...]) checks a value against a list.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "pay = pd.DataFrame({",
+    "    \"email\": [\"asha@kc.in\", \"ravi.k@mail.in\"],",
+    "    \"amount\": [\"Rs 1,200\", \"Rs 850\"],",
+    "})",
+    "pay[\"amount\"] = pay[\"amount\"].str.replace(\"Rs\", \"\").str.replace(\",\", \"\").str.strip().astype(int)",
+    "pay[\"user\"] = pay[\"email\"].str.split(\"@\").str[0]",
+    "print(pay.to_string())",
+    "print(pay[\"user\"].str.len().tolist(), pay[\"email\"].str.contains(\"kc.in\").tolist())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "            email  amount    user",
+    "0      asha@kc.in    1200    asha",
+    "1  ravi.k@mail.in     850  ravi.k",
+    "[4, 6] [True, False]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "pay = pd.DataFrame({",
+        "    \"email\": [\"asha@kc.in\", \"ravi.k@mail.in\"],",
+        "    \"amount\": [\"Rs 1,200\", \"Rs 850\"],",
+        "})",
+        "pay[\"amount\"] = pay[\"amount\"].str.replace(\"Rs\", \"\").str.replace(\",\", \"\").str.strip().astype(int)",
+        "pay[\"user\"] = pay[\"email\"].str.split(\"@\").str[0]",
+        "print(pay.to_string())",
+        "print(pay[\"user\"].str.len().tolist(), pay[\"email\"].str.contains(\"kc.in\").tolist())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "            email  amount    user",
+        "0      asha@kc.in    1200    asha",
+        "1  ravi.k@mail.in     850  ravi.k",
+        "[4, 6] [True, False]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Sorting dates that are text",
+   "text": "Three fee dates were typed day-month-year. Read the code and guess the order of the first list.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "fees = pd.DataFrame({\"paid\": [\"05-02-2026\", \"20-01-2026\", \"11-03-2026\"]})",
+    "print(fees.sort_values(\"paid\")[\"paid\"].tolist())",
+    "fees[\"paid\"] = pd.to_datetime(fees[\"paid\"], format=\"%d-%m-%Y\")",
+    "print(fees.sort_values(\"paid\")[\"paid\"].dt.strftime(\"%d-%m-%Y\").tolist())"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['05-02-2026', '11-03-2026', '20-01-2026']",
+    "['20-01-2026', '05-02-2026', '11-03-2026']"
+   ],
+   "guess": {
+    "question": "Sorted as text, which date comes first?",
+    "options": [
+     "20-01-2026, the earliest date",
+     "05-02-2026, because 0 is the smallest first character",
+     "11-03-2026, the latest date"
+    ],
+    "answer": 1,
+    "explain": "Text sorts character by character, so 05 beats 11 and 20 whatever the month. After pd.to_datetime the column holds real dates, and they sort in time order: January, February, March."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "fees = pd.DataFrame({\"paid\": [\"05-02-2026\", \"20-01-2026\", \"11-03-2026\"]})",
+        "print(fees.sort_values(\"paid\")[\"paid\"].tolist())",
+        "fees[\"paid\"] = pd.to_datetime(fees[\"paid\"], format=\"%d-%m-%Y\")",
+        "print(fees.sort_values(\"paid\")[\"paid\"].dt.strftime(\"%d-%m-%Y\").tolist())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "fees = pd.DataFrame({\"paid\": [\"05-02-2026\", \"20-01-2026\", \"11-03-2026\"]})",
+        "print(fees.sort_values(\"paid\")[\"paid\"].tolist())",
+        "fees[\"paid\"] = pd.to_datetime(fees[\"paid\"], format=\"%d-%m-%Y\")",
+        "print(fees.sort_values(\"paid\")[\"paid\"].dt.strftime(\"%d-%m-%Y\").tolist())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['05-02-2026', '11-03-2026', '20-01-2026']",
+        "['20-01-2026', '05-02-2026', '11-03-2026']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Parts of a date with .dt",
+   "text": "pd.to_datetime turns text into dates; format says how the text is written (%d day, %m month, %Y year). A date column has .dt: .dt.year, .dt.month, .dt.day, .dt.day_name(), and .dt.strftime(\"%Y-%m\") to write it back as text in any format. Subtracting two date columns gives a gap; .dt.days turns it into a number of days. Dates also compare with text like \"2026-02-01\".",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "books = pd.DataFrame({",
+    "    \"title\": [\"Algebra\", \"Botany\"],",
+    "    \"issued\": [\"28-01-2026\", \"02-02-2026\"],",
+    "    \"returned\": [\"09-02-2026\", \"06-02-2026\"],",
+    "})",
+    "books[\"issued\"] = pd.to_datetime(books[\"issued\"], format=\"%d-%m-%Y\")",
+    "books[\"returned\"] = pd.to_datetime(books[\"returned\"], format=\"%d-%m-%Y\")",
+    "books[\"days\"] = (books[\"returned\"] - books[\"issued\"]).dt.days",
+    "books[\"day\"] = books[\"issued\"].dt.day_name()",
+    "print(books.to_string())",
+    "print(books[\"issued\"].dt.month.tolist(), len(books[books[\"issued\"] >= \"2026-02-01\"]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "     title     issued   returned  days        day",
+    "0  Algebra 2026-01-28 2026-02-09    12  Wednesday",
+    "1   Botany 2026-02-02 2026-02-06     4     Monday",
+    "[1, 2] 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "books = pd.DataFrame({",
+        "    \"title\": [\"Algebra\", \"Botany\"],",
+        "    \"issued\": [\"28-01-2026\", \"02-02-2026\"],",
+        "    \"returned\": [\"09-02-2026\", \"06-02-2026\"],",
+        "})",
+        "books[\"issued\"] = pd.to_datetime(books[\"issued\"], format=\"%d-%m-%Y\")",
+        "books[\"returned\"] = pd.to_datetime(books[\"returned\"], format=\"%d-%m-%Y\")",
+        "books[\"days\"] = (books[\"returned\"] - books[\"issued\"]).dt.days",
+        "books[\"day\"] = books[\"issued\"].dt.day_name()",
+        "print(books.to_string())",
+        "print(books[\"issued\"].dt.month.tolist(), len(books[books[\"issued\"] >= \"2026-02-01\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "     title     issued   returned  days        day",
+        "0  Algebra 2026-01-28 2026-02-09    12  Wednesday",
+        "1   Botany 2026-02-02 2026-02-06     4     Monday",
+        "[1, 2] 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: contains cares about capitals",
+   "text": "Asha wants every item with pen in its name and writes .str.contains(\"pen\"). She misses Pen and Gel Pen, because P is not p. Make both sides the same case first (.str.lower()), or pass case=False. Notice that Pencil is matched too: contains looks for the letters anywhere.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "items = pd.DataFrame({\"item\": [\"Pen\", \"pencil\", \"Gel Pen\", \"Ink\"]})",
+    "print(items[items[\"item\"].str.contains(\"pen\")][\"item\"].tolist())",
+    "print(items[items[\"item\"].str.contains(\"pen\", case=False)][\"item\"].tolist())",
+    "print(items[items[\"item\"].str.lower().str.contains(\"pen\")][\"item\"].tolist())"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['pencil']",
+    "['Pen', 'pencil', 'Gel Pen']",
+    "['Pen', 'pencil', 'Gel Pen']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "items = pd.DataFrame({\"item\": [\"Pen\", \"pencil\", \"Gel Pen\", \"Ink\"]})",
+        "print(items[items[\"item\"].str.contains(\"pen\")][\"item\"].tolist())",
+        "print(items[items[\"item\"].str.contains(\"pen\", case=False)][\"item\"].tolist())",
+        "print(items[items[\"item\"].str.lower().str.contains(\"pen\")][\"item\"].tolist())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['pencil']",
+        "['Pen', 'pencil', 'Gel Pen']",
+        "['Pen', 'pencil', 'Gel Pen']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Text and dates",
+   "text": "Clean text before you count or compare it: .str.strip() and one case (.str.upper(), .str.lower() or .str.title()), then .str.replace, .str.split(...).str[k], .str.contains(..., case=False). Turn date text into dates with pd.to_datetime(col, format=\"%d-%m-%Y\"), then sort, filter, take parts with .dt and subtract. A blank stays blank: NaN in text, NaT (not a time) in dates.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "orders = pd.DataFrame({",
+    "    \"item\": [\" masala dosa\", \"TEA \", None],",
+    "    \"date\": [\"31-12-2025\", \"01-01-2026\", None],",
+    "})",
+    "orders[\"item\"] = orders[\"item\"].str.strip().str.title()",
+    "orders[\"date\"] = pd.to_datetime(orders[\"date\"], format=\"%d-%m-%Y\")",
+    "orders[\"month\"] = orders[\"date\"].dt.strftime(\"%Y-%m\")",
+    "print(orders.to_string())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "          item       date    month",
+    "0  Masala Dosa 2025-12-31  2025-12",
+    "1          Tea 2026-01-01  2026-01",
+    "2          NaN        NaT      NaN"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"item\": [\" masala dosa\", \"TEA \", None],",
+        "    \"date\": [\"31-12-2025\", \"01-01-2026\", None],",
+        "})",
+        "orders[\"item\"] = orders[\"item\"].str.strip().str.title()",
+        "orders[\"date\"] = pd.to_datetime(orders[\"date\"], format=\"%d-%m-%Y\")",
+        "orders[\"month\"] = orders[\"date\"].dt.strftime(\"%Y-%m\")",
+        "print(orders.to_string())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "          item       date    month",
+        "0  Masala Dosa 2025-12-31  2025-12",
+        "1          Tea 2026-01-01  2026-01",
+        "2          NaN        NaT      NaN"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "df[\"col\"].str.method() runs a string method on every row: strip, upper, lower, title, replace, split, len, contains, startswith.",
+  "Clean with .str.strip() and one case before counting, comparing or removing duplicates.",
+  ".str.contains(\"word\", case=False) finds the word in any case; it also matches inside longer words.",
+  "pd.to_datetime(col, format=\"%d-%m-%Y\") turns text into dates that sort and compare in time order.",
+  ".dt.year, .dt.month, .dt.day, .dt.day_name(), .dt.strftime(\"%Y-%m\"); (later - earlier).dt.days is a gap in days."
+ ],
+ "recap": [
+  "People type text in many ways: strip the spaces and pick one case before anything else.",
+  "Dates typed as text sort wrongly: convert them with pd.to_datetime and a format.",
+  "After converting, .str and .dt give you every piece you need: words, parts, years, months, weekdays, gaps."
+ ]
+}

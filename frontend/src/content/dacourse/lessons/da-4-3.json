@@ -1,0 +1,1106 @@
+{
+ "lesson": "da-4-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The same five bars twice: first in file order with the title Sales by item, then sorted, one bar in a strong colour, a dashed average line, and the title Dosa is 40% of sales."
+  },
+  "example": "The principal has one minute for Ravi's chart. If the chart says the answer in its title and shows it with one bright bar, the principal acts on it. If not, the minute is spent searching.",
+  "name": "Telling a story with charts",
+  "definition": "Making a chart show one message: the right chart for the question, sorted and highlighted bars, a reference line, honest axes, rates where sizes differ, and the finding as the title.",
+  "usedIn": "Every report, slide and dashboard an analyst shows to a manager, a principal or a client."
+ },
+ "questions": [
+  {
+   "id": "da-4-3-q1",
+   "display": "4.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A title that states the finding",
+   "prompt": "sales.csv has the columns item and amount (one row per canteen bill). A chart title like Sales by item only says what is drawn; a story title says what the reader should see.\nRead sales.csv, add up amount per item and the total of all bills. Print one line: Title: <item> earned the most, Rs <its total> of Rs <all bills>, where item is the item with the biggest total (on a tie, alphabetical first). Then print Next: and the second item and its total, like Next: Dosa 120, or Next: none when there is only one item.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,amount\nTea,10\nDosa,40\nTea,15\nSamosa,20\nDosa,40\nTea,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Title: Dosa earned the most, Rs 80 of Rs 135\nNext: Tea 35",
+     "files": {
+      "sales.csv": "item,amount\nTea,10\nDosa,40\nTea,15\nSamosa,20\nDosa,40\nTea,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Idli earned the most, Rs 30 of Rs 60\nNext: Juice 30",
+     "files": {
+      "sales.csv": "item,amount\nJuice,30\nIdli,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Meals earned the most, Rs 120 of Rs 120\nNext: none",
+     "files": {
+      "sales.csv": "item,amount\nMeals,60\nMeals,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Idli earned the most, Rs 180 of Rs 345\nNext: Tea 90",
+     "files": {
+      "sales.csv": "item,amount\nIdli,40\nIdli,30\nCoffee,15\nIdli,60\nCoffee,10\nIdli,20\nCoffee,10\nTea,40\nIdli,30\nCoffee,40\nTea,40\nTea,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Dosa earned the most, Rs 290 of Rs 560\nNext: Vada 210",
+     "files": {
+      "sales.csv": "item,amount\nPuri,20\nVada,40\nVada,20\nDosa,30\nDosa,20\nPuri,20\nVada,30\nVada,40\nDosa,40\nDosa,60\nVada,15\nPuri,20\nDosa,20\nDosa,10\nVada,15\nDosa,40\nVada,20\nVada,30\nDosa,10\nDosa,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Meals earned the most, Rs 210 of Rs 270\nNext: Tea 40",
+     "files": {
+      "sales.csv": "item,amount\nJuice,20\nMeals,60\nMeals,60\nMeals,15\nMeals,15\nTea,40\nMeals,60\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Dosa 40 + 40 = 80, Tea 10 + 15 + 10 = 35, Samosa 20. All bills: 135. Dosa is first, Tea next."
+    },
+    {
+     "test": 1,
+     "why": "Juice and Idli both earned 30: alphabetical, so Idli is in the title and Juice is next."
+    },
+    {
+     "test": 2,
+     "why": "Only Meals: it earned all Rs 120, and there is no next item."
+    }
+   ],
+   "hints": {
+    "idea": "The title of a story chart is the finding: who is biggest, and how big.",
+    "approach": "Totals per item sorted by [\"amount\", \"item\"] with ascending=[False, True]; the first row goes in the title, the second is next.",
+    "outline": "totals = groupby sum, reset_index, sort; items, amounts as lists; print the title f-string with sales[\"amount\"].sum(); print Next or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Add up amount per item and reset_index() to a table.",
+     "Sort by amount, biggest first, and by item for ties.",
+     "The first row is the finding; sales[\"amount\"].sum() is the whole.",
+     "The second row, if there is one, is Next."
+    ],
+    "why": "A reader looks at the title first. Putting the finding there means the chart is read in one second. O(n) to group, O(g log g) to sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntotals = sales.groupby(\"item\")[\"amount\"].sum().reset_index()\ntotals = totals.sort_values([\"amount\", \"item\"], ascending=[False, True])\nitems, amounts = list(totals[\"item\"]), list(totals[\"amount\"])\nprint(f\"Title: {items[0]} earned the most, Rs {amounts[0]} of Rs {sales['amount'].sum()}\")\nprint(\"Next:\", f\"{items[1]} {amounts[1]}\" if len(items) > 1 else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# find the item with the biggest total and put it in the title\nprint(\"Title: Sales by item\")\n"
+   },
+   "mistake": {
+    "text": "Writing the title before looking at the data, like Tea is the best seller.",
+    "why": "A story title must come from the numbers. Build it from the sorted totals so it changes when the data changes."
+   }
+  },
+  {
+   "id": "da-4-3-q2",
+   "display": "4.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Highlight the bars above the average",
+   "prompt": "marks.csv has the columns name, branch and marks. In a story chart the bars that matter get a strong colour and the rest stay grey. Here the strong bars are the branches whose average is above the college average (the mean of all students' marks).\nPrint one line per branch, highest average first (on a tie, alphabetical), with the average rounded to 1 decimal place (round(x, 1)) and a * after it when that branch's average (not rounded) is above the college average, like ECE 81.5 *. Then print College average: and that average rounded to 1 decimal place.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,58\nKiran,ECE,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "ECE 81.5 *\nCSE 71.5\nMECH 58.0\nCollege average: 72.8",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,58\nKiran,ECE,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT 70.0\nCollege average: 70.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nAsha,IT,60\nPriya,IT,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE 70.0\nECE 70.0\nCollege average: 70.0",
+     "files": {
+      "marks.csv": "name,branch,marks\nTeja,CSE,70\nVamsi,ECE,70\nMeena,CSE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MECH 98.0 *\nCSE 72.2 *\nCIVIL 66.5\nECE 60.0\nCollege average: 68.9",
+     "files": {
+      "marks.csv": "name,branch,marks\nKiran K,CSE,82\nBhavya R,CIVIL,43\nRahul M,ECE,64\nMeena M,ECE,40\nAsha R,CIVIL,87\nTeja S,CIVIL,39\nMeena K,MECH,98\nLata S,CSE,82\nSuresh S,CSE,54\nAnil K,CSE,50\nDivya S,CSE,93\nHarsha S,ECE,78\nKavya K,CIVIL,97\nAsha,ECE,58\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE 64.0 *\nIT 63.1 *\nAIML 50.0\nCollege average: 62.2",
+     "files": {
+      "marks.csv": "name,branch,marks\nBhavya,IT,41\nHarsha K,IT,37\nKiran,IT,68\nLata M,CSE,88\nKiran S,AIML,58\nAnil K,AIML,42\nBhavya M,IT,76\nSwathi,IT,77\nSuresh M,CSE,58\nVamsi R,CSE,74\nDivya,IT,53\nSuresh K,CSE,69\nRahul K,IT,58\nLata,CSE,41\nSita R,CSE,39\nSita M,CSE,67\nSita K,IT,71\nRahul S,IT,87\nSwathi M,CSE,58\nRavi S,CSE,82\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CIVIL 93.0 *\nMECH 91.0 *\nIT 80.0 *\nECE 59.0\nCSE 55.5\nCollege average: 72.3",
+     "files": {
+      "marks.csv": "name,branch,marks\nRavi R,IT,80\nDivya,ECE,59\nPriya,MECH,91\nKiran M,CSE,63\nKiran R,CIVIL,93\nAsha S,CSE,48\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The college average is (78 + 91 + 65 + 58 + 72) / 5 = 72.8. ECE 81.5 is above it and gets a *; CSE 71.5 and MECH 58.0 do not."
+    },
+    {
+     "test": 1,
+     "why": "One branch: its average is the college average, 70.0, which is not above itself, so no *."
+    },
+    {
+     "test": 2,
+     "why": "Every average is 70.0: nothing is above, and the tie is broken alphabetically: CSE, then ECE."
+    }
+   ],
+   "hints": {
+    "idea": "Highlighting means: decide which bars matter by a rule, then mark them.",
+    "approach": "college = marks[\"marks\"].mean(); branch averages with groupby, reset_index and sort; a * when a > college.",
+    "outline": "college; avg table sorted by [\"marks\", \"branch\"]; loop: print(branch, round(a, 1), \"*\" if a > college else \"\"); print the college average."
+   },
+   "tutorial": {
+    "steps": [
+     "The college average is the mean of every student's marks.",
+     "Branch averages with groupby, as a table so you can sort by value and name.",
+     "For each branch, print the rounded average and a * when the real average is above the college's.",
+     "print with \"\" as the last value leaves a trailing space, which the checker ignores."
+    ],
+    "why": "The * stands for a highlight colour; the college average is the reference line a reader compares against. O(n) to group, O(g log g) to sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\ncollege = marks[\"marks\"].mean()\navg = marks.groupby(\"branch\")[\"marks\"].mean().reset_index()\navg = avg.sort_values([\"marks\", \"branch\"], ascending=[False, True])\nfor branch, a in zip(avg[\"branch\"], avg[\"marks\"]):\n    print(branch, round(a, 1), \"*\" if a > college else \"\")\nprint(\"College average:\", round(college, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\navg = marks.groupby(\"branch\")[\"marks\"].mean()\n# sort, then mark the branches above the college average with *\nfor branch, a in avg.items():\n    print(branch, round(a, 1))\n"
+   },
+   "mistake": {
+    "text": "Comparing against the mean of the branch averages instead of all students.",
+    "why": "A branch with 2 students counts as much as one with 50. The college average is the mean over every student."
+   }
+  },
+  {
+   "id": "da-4-3-q3",
+   "display": "4.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Put the share in the title",
+   "prompt": "complaints.csv has one row per hostel complaint, with the columns id and category. The warden's chart should say in its title how big the biggest problem is.\nCount the complaints of each category. Print Title: <category> is <p>% of all complaints, where category has the most complaints (on a tie, alphabetical first) and p is its share of all rows rounded to a whole number with round(). Then print Categories: and how many categories there are.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "complaints.csv": "id,category\n1,Water\n2,Wifi\n3,Water\n4,Food\n5,Water\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Title: Water is 60% of all complaints\nCategories: 3",
+     "files": {
+      "complaints.csv": "id,category\n1,Water\n2,Wifi\n3,Water\n4,Food\n5,Water\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Fan is 33% of all complaints\nCategories: 4",
+     "files": {
+      "complaints.csv": "id,category\n1,Fan\n2,Noise\n3,Noise\n4,Fan\n5,Food\n6,Wifi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Laundry is 100% of all complaints\nCategories: 1",
+     "files": {
+      "complaints.csv": "id,category\n1,Laundry\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Fan is 35% of all complaints\nCategories: 4",
+     "files": {
+      "complaints.csv": "id,category\n1,Water\n2,Fan\n3,Water\n4,Cleaning\n5,Fan\n6,Fan\n7,Fan\n8,Water\n9,Water\n10,Fan\n11,Fan\n12,Cleaning\n13,Noise\n14,Cleaning\n15,Noise\n16,Fan\n17,Cleaning\n18,Water\n19,Water\n20,Water\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Water is 38% of all complaints\nCategories: 3",
+     "files": {
+      "complaints.csv": "id,category\n1,Food\n2,Noise\n3,Water\n4,Food\n5,Water\n6,Noise\n7,Water\n8,Water\n9,Food\n10,Noise\n11,Food\n12,Water\n13,Noise\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Water is 23% of all complaints\nCategories: 7",
+     "files": {
+      "complaints.csv": "id,category\n1,Water\n2,Laundry\n3,Wifi\n4,Wifi\n5,Noise\n6,Water\n7,Water\n8,Cleaning\n9,Noise\n10,Wifi\n11,Noise\n12,Laundry\n13,Wifi\n14,Cleaning\n15,Water\n16,Laundry\n17,Fan\n18,Water\n19,Water\n20,Wifi\n21,Fan\n22,Fan\n23,Noise\n24,Noise\n25,Laundry\n26,Fan\n27,Water\n28,Food\n29,Cleaning\n30,Fan\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Water has 3 of 5 complaints: 60%."
+    },
+    {
+     "test": 1,
+     "why": "Fan and Noise both have 2 of 6: a tie, so Fan (alphabetical); 2 / 6 = 33.3%, rounded to 33."
+    },
+    {
+     "test": 2,
+     "why": "One complaint, one category: Laundry is 100%."
+    }
+   ],
+   "hints": {
+    "idea": "A share is a count divided by all the rows; it belongs in the title when it is the story.",
+    "approach": "groupby(\"category\").size() counts; idxmax() gives the first biggest, and the groups are alphabetical, so ties go to the first name.",
+    "outline": "counts = size; top = counts.idxmax(); share = round(counts[top] * 100 / len(complaints)); print the title and len(counts)."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the rows of each category with groupby and size().",
+     "idxmax() gives the category with the most rows; the labels are alphabetical, so a tie gives the first.",
+     "Its share is its count over all rows, times 100, rounded.",
+     "len(counts) is the number of categories."
+    ],
+    "why": "60% of all complaints is a message a warden acts on; a bar of height 3 is not. O(n) to count."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncomplaints = pd.read_csv(\"complaints.csv\")\ncounts = complaints.groupby(\"category\").size()\ntop = counts.idxmax()\nshare = round(counts[top] * 100 / len(complaints))\nprint(f\"Title: {top} is {share}% of all complaints\")\nprint(\"Categories:\", len(counts))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncomplaints = pd.read_csv(\"complaints.csv\")\ncounts = complaints.groupby(\"category\").size()\n# the top category and its share of all complaints\nprint(\"Title: Complaints by category\")\nprint(\"Categories:\", len(counts))\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of categories instead of the number of complaints.",
+    "why": "The share is of all complaints: divide by len(complaints), the rows, not by len(counts)."
+   }
+  },
+  {
+   "id": "da-4-3-q4",
+   "display": "4.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pick the chart for the question",
+   "prompt": "questions.csv lists the questions a manager asked, with the columns id and goal. goal is one of: compare groups, change over time, shape of values, unusual values. Each goal has its chart: compare groups - bar, change over time - line, shape of values - histogram, unusual values - box plot.\nRead questions.csv and print one line per question, in file order, like 101: bar. Then print one line per chart that was picked, alphabetical, with how many questions need it, like bar 2 (group the picked charts with groupby and size()).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "questions.csv": "id,goal\n101,compare groups\n102,change over time\n103,compare groups\n104,unusual values\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "101: bar\n102: line\n103: bar\n104: box plot\nbar 2\nbox plot 1\nline 1",
+     "files": {
+      "questions.csv": "id,goal\n101,compare groups\n102,change over time\n103,compare groups\n104,unusual values\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "201: histogram\nhistogram 1",
+     "files": {
+      "questions.csv": "id,goal\n201,shape of values\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "301: line\n302: line\n303: histogram\n304: box plot\n305: bar\nbar 1\nbox plot 1\nhistogram 1\nline 2",
+     "files": {
+      "questions.csv": "id,goal\n301,change over time\n302,change over time\n303,shape of values\n304,unusual values\n305,compare groups\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "100: box plot\n101: histogram\n102: line\n103: line\n104: box plot\n105: histogram\n106: histogram\n107: box plot\nbox plot 3\nhistogram 3\nline 2",
+     "files": {
+      "questions.csv": "id,goal\n100,unusual values\n101,shape of values\n102,change over time\n103,change over time\n104,unusual values\n105,shape of values\n106,shape of values\n107,unusual values\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "100: bar\n101: bar\n102: histogram\n103: line\n104: line\n105: line\n106: bar\n107: bar\n108: box plot\n109: bar\n110: bar\n111: bar\nbar 7\nbox plot 1\nhistogram 1\nline 3",
+     "files": {
+      "questions.csv": "id,goal\n100,compare groups\n101,compare groups\n102,shape of values\n103,change over time\n104,change over time\n105,change over time\n106,compare groups\n107,compare groups\n108,unusual values\n109,compare groups\n110,compare groups\n111,compare groups\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "100: bar\n101: histogram\n102: line\nbar 1\nhistogram 1\nline 1",
+     "files": {
+      "questions.csv": "id,goal\n100,compare groups\n101,shape of values\n102,change over time\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two compare questions are bars, one line, one box plot. Charts in alphabetical order: bar 2, box plot 1, line 1."
+    },
+    {
+     "test": 1,
+     "why": "One question about the shape of values: a histogram."
+    },
+    {
+     "test": 2,
+     "why": "Two questions about change over time need lines; each other chart is needed once."
+    }
+   ],
+   "hints": {
+    "idea": "The question decides the chart: compare, change, shape or unusual values.",
+    "approach": "A dict from goal to chart; a new column made with a list comprehension over questions[\"goal\"]; groupby(\"chart\").size() for the counts.",
+    "outline": "CHART = {...}; questions[\"chart\"] = [CHART[g] for g in questions[\"goal\"]]; print each id; print each chart and count."
+   },
+   "tutorial": {
+    "steps": [
+     "Write the four goal-to-chart pairs as a dict.",
+     "Make a chart column: [CHART[g] for g in questions[\"goal\"]] gives one chart per row, in order.",
+     "Print each id with its chart.",
+     "groupby(\"chart\").size() counts the questions of each chart, alphabetical."
+    ],
+    "why": "Bars compare, lines follow time, histograms show shape, box plots find odd values. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nCHART = {\"compare groups\": \"bar\", \"change over time\": \"line\", \"shape of values\": \"histogram\", \"unusual values\": \"box plot\"}\nquestions = pd.read_csv(\"questions.csv\")\nquestions[\"chart\"] = [CHART[g] for g in questions[\"goal\"]]\nfor qid, chart in zip(questions[\"id\"], questions[\"chart\"]):\n    print(f\"{qid}: {chart}\")\nfor chart, n in questions.groupby(\"chart\").size().items():\n    print(chart, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nquestions = pd.read_csv(\"questions.csv\")\n# a dict from goal to chart, then a chart column\nfor qid, goal in zip(questions[\"id\"], questions[\"goal\"]):\n    print(f\"{qid}: bar\")\n"
+   },
+   "mistake": {
+    "text": "Using a line chart to compare branches.",
+    "why": "A line joins points as if one came after the other in time. Branches have no order: compare them with bars."
+   }
+  },
+  {
+   "id": "da-4-3-q5",
+   "display": "4.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A title for a line chart",
+   "prompt": "monthly.csv has the columns month (like 2026-03) and sales; the rows are in any order. The title of a line chart should say where the line went.\nSort by month. Compare the first and the last month: the change in percent is (last - first) * 100 / first, rounded to a whole number. Print Title: Sales rose <p>% from <first month> to <last month> when it went up, Title: Sales fell <p>% from ... when it went down (p without a minus sign), or Title: Sales did not change from ... to ... when the rounded percent is 0. Then print Peak: and the month with the highest sales (on a tie, the earlier).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "monthly.csv": "month,sales\n2026-03,300\n2026-01,400\n2026-02,350\n2026-04,500\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Title: Sales rose 25% from 2026-01 to 2026-04\nPeak: 2026-04",
+     "files": {
+      "monthly.csv": "month,sales\n2026-03,300\n2026-01,400\n2026-02,350\n2026-04,500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Sales fell 50% from 2026-05 to 2026-07\nPeak: 2026-05",
+     "files": {
+      "monthly.csv": "month,sales\n2026-06,450\n2026-05,600\n2026-07,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Sales did not change from 2025-12 to 2026-02\nPeak: 2026-01",
+     "files": {
+      "monthly.csv": "month,sales\n2025-12,200\n2026-01,260\n2026-02,201\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Sales did not change from 2025-01 to 2025-06\nPeak: 2025-02",
+     "files": {
+      "monthly.csv": "month,sales\n2025-01,250\n2025-02,400\n2025-06,250\n2025-04,250\n2025-03,400\n2025-05,250\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Sales rose 27% from 2025-10 to 2026-06\nPeak: 2025-12",
+     "files": {
+      "monthly.csv": "month,sales\n2026-04,520\n2025-11,500\n2026-06,610\n2026-02,610\n2025-10,480\n2026-05,520\n2026-01,480\n2026-03,500\n2025-12,610\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Sales rose 1% from 2025-04 to 2025-05\nPeak: 2025-05",
+     "files": {
+      "monthly.csv": "month,sales\n2025-04,99\n2025-05,100\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted, the line starts at 400 and ends at 500: (500 - 400) * 100 / 400 = 25, so Sales rose 25%. The peak is 2026-04."
+    },
+    {
+     "test": 1,
+     "why": "600 to 300 is a fall of 50%. The peak is the first month, 2026-05."
+    },
+    {
+     "test": 2,
+     "why": "200 to 201 is +0.5%, which rounds to 0, so the title says it did not change, even though the line went up to 260 in between."
+    }
+   ],
+   "hints": {
+    "idea": "A line's title says the direction and size of the change from start to end.",
+    "approach": "sort_values(\"month\"); iloc[0] and iloc[-1] are the first and last rows; the percent change uses the first value as the base.",
+    "outline": "sort; first, last = iloc[0], iloc[-1]; p = round(...); rose / fell / did not change; Peak: the month of idxmax()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read and sort by month (YYYY-MM sorts in time order).",
+     "iloc[0] and iloc[-1] are the first and last rows.",
+     "p = round((last - first) * 100 / first): the change as a percent of where it started.",
+     "Pick the word by the sign of p; print -p for a fall so the number has no minus.",
+     "idxmax() gives the label of the first highest row (the earlier month after sorting); .loc reads its month."
+    ],
+    "why": "A start-to-end change is the simplest story of a line, but the third example shows its limit: check the peak too. O(n log n) for the sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmonthly = pd.read_csv(\"monthly.csv\").sort_values(\"month\")\nfirst, last = monthly.iloc[0], monthly.iloc[-1]\np = round((last[\"sales\"] - first[\"sales\"]) * 100 / first[\"sales\"])\nspan = f\"from {first['month']} to {last['month']}\"\nif p > 0:\n    print(f\"Title: Sales rose {p}% {span}\")\nelif p < 0:\n    print(f\"Title: Sales fell {-p}% {span}\")\nelse:\n    print(f\"Title: Sales did not change {span}\")\nprint(\"Peak:\", monthly.loc[monthly[\"sales\"].idxmax(), \"month\"])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmonthly = pd.read_csv(\"monthly.csv\")\n# sort by month, compare the first and last month, and find the peak\nprint(\"Title: Sales by month\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the change by the last value: (last - first) / last.",
+    "why": "A percent change is measured from where you started. 400 to 500 is +25% (100 / 400), not +20% (100 / 500)."
+   }
+  },
+  {
+   "id": "da-4-3-q6",
+   "display": "4.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Is the axis honest?",
+   "prompt": "chart.csv has the columns label and value of a bar chart, and axis.csv has one column start: the number where the chart's y-axis begins. When the axis does not begin at 0, the bars are drawn from start, so a small difference can look huge.\nWork out the true ratio: the biggest value / the smallest value. Work out the drawn ratio: (biggest - start) / (smallest - start). Print True ratio: and Drawn ratio: with 1 decimal place (f\"{x:.1f}\"). Then print Verdict: misleading when the drawn ratio is more than 1.5 times the true ratio, else Verdict: fair. The smallest value is always above start.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "chart.csv": "label,value\nShop A,95\nShop B,100\nShop C,98\n",
+    "axis.csv": "start\n90\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "True ratio: 1.1\nDrawn ratio: 2.0\nVerdict: misleading",
+     "files": {
+      "chart.csv": "label,value\nShop A,95\nShop B,100\nShop C,98\n",
+      "axis.csv": "start\n90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "True ratio: 2.0\nDrawn ratio: 2.0\nVerdict: fair",
+     "files": {
+      "chart.csv": "label,value\nShop A,40\nShop B,80\n",
+      "axis.csv": "start\n0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "True ratio: 1.2\nDrawn ratio: 1.3\nVerdict: fair",
+     "files": {
+      "chart.csv": "label,value\nShop A,300\nShop B,360\n",
+      "axis.csv": "start\n100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "True ratio: 1.1\nDrawn ratio: 1.7\nVerdict: misleading",
+     "files": {
+      "chart.csv": "label,value\nShop A,963\nShop B,923\nShop C,971\nShop D,927\nShop E,941\n",
+      "axis.csv": "start\n850\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "True ratio: 2.3\nDrawn ratio: 3.3\nVerdict: fair",
+     "files": {
+      "chart.csv": "label,value\nShop A,56\nShop B,31\nShop C,24\nShop D,35\n",
+      "axis.csv": "start\n10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "True ratio: 1.2\nDrawn ratio: 1.7\nVerdict: fair",
+     "files": {
+      "chart.csv": "label,value\nShop A,228\nShop B,228\nShop C,218\nShop D,259\nShop E,258\nShop F,216\n",
+      "axis.csv": "start\n150\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "100 / 95 is 1.05 (printed 1.1). From 90, the bars are 10 and 5 long: drawn ratio 2.0. Shop B looks twice as big, but is only 5% bigger: misleading."
+    },
+    {
+     "test": 1,
+     "why": "The axis starts at 0, so the drawn ratio is the true ratio, 2.0: fair."
+    },
+    {
+     "test": 2,
+     "why": "True 360 / 300 = 1.2. From 100: 260 / 200 = 1.3. 1.3 is not more than 1.5 x 1.2 = 1.8, so fair."
+    }
+   ],
+   "hints": {
+    "idea": "A bar's length is value - start. When start is not 0, lengths stop being in proportion to the values.",
+    "approach": "Read the start with pd.read_csv(\"axis.csv\")[\"start\"].iloc[0]; max() and min() of value; two divisions; compare drawn > 1.5 * true.",
+    "outline": "start; big, small; true_ratio; drawn_ratio; print both with :.1f; print the verdict."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files; the axis start is the one value of axis.csv.",
+     "The true ratio compares the biggest and smallest values.",
+     "The drawn ratio compares the bar lengths, value - start.",
+     "Misleading when the picture exaggerates by more than half again."
+    ],
+    "why": "Bar charts should start at 0, because readers compare lengths. Line charts may start elsewhere, because readers follow the shape. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchart = pd.read_csv(\"chart.csv\")\nstart = pd.read_csv(\"axis.csv\")[\"start\"].iloc[0]\nbig, small = chart[\"value\"].max(), chart[\"value\"].min()\ntrue_ratio = big / small\ndrawn_ratio = (big - start) / (small - start)\nprint(f\"True ratio: {true_ratio:.1f}\")\nprint(f\"Drawn ratio: {drawn_ratio:.1f}\")\nprint(\"Verdict:\", \"misleading\" if drawn_ratio > 1.5 * true_ratio else \"fair\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchart = pd.read_csv(\"chart.csv\")\nstart = pd.read_csv(\"axis.csv\")[\"start\"].iloc[0]\nbig, small = chart[\"value\"].max(), chart[\"value\"].min()\nprint(f\"True ratio: {big / small:.1f}\")\n# the drawn bars start at start, not at 0\n"
+   },
+   "mistake": {
+    "text": "Rounding the ratios before comparing them.",
+    "why": "Compare the real ratios; round only when printing. A rounded 1.1 against a rounded 1.6 could give a different verdict than 1.05 against 1.6."
+   }
+  },
+  {
+   "id": "da-4-3-q7",
+   "display": "4.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top 3 and the rest, in shares",
+   "prompt": "sales.csv has the columns item and amount. The owner's story: a few items bring in most of the money.\nTotal the amount of each item and sort biggest first (on a tie, alphabetical). Print one line for each of the top 3 items with its share of all sales in percent, rounded to a whole number, like Notebook 45%. If more items are left, print one line Others and their share together. Then print Title: Top 3 items make <p>% of sales, where p is the rounded share of the top 3 together (if there are fewer than 3 items, use all of them).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,amount\nNotebook,90\nPen,20\nMarker,45\nNotebook,45\nFiles,30\nGlue,10\nPen,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Notebook 54%\nMarker 18%\nFiles 12%\nOthers 16%\nTitle: Top 3 items make 84% of sales",
+     "files": {
+      "sales.csv": "item,amount\nNotebook,90\nPen,20\nMarker,45\nNotebook,45\nFiles,30\nGlue,10\nPen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Ink 75%\nPen 25%\nTitle: Top 3 items make 100% of sales",
+     "files": {
+      "sales.csv": "item,amount\nPen,10\nInk,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Files 25%\nGlue 25%\nInk 25%\nOthers 25%\nTitle: Top 3 items make 75% of sales",
+     "files": {
+      "sales.csv": "item,amount\nPen,25\nInk,25\nGlue,25\nFiles,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen 29%\nGlue 19%\nInk 17%\nOthers 35%\nTitle: Top 3 items make 65% of sales",
+     "files": {
+      "sales.csv": "item,amount\nGlue,30\nRuler,20\nMarker,10\nMarker,20\nMarker,10\nInk,60\nStapler,45\nGlue,30\nInk,20\nRuler,30\nMarker,10\nPen,90\nMarker,20\nGlue,30\nPen,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen 21%\nNotebook 19%\nFiles 17%\nOthers 44%\nTitle: Top 3 items make 56% of sales",
+     "files": {
+      "sales.csv": "item,amount\nGlue,90\nFiles,20\nRuler,20\nNotebook,90\nInk,45\nNotebook,45\nStapler,30\nStapler,60\nFiles,90\nNotebook,45\nMarker,30\nFiles,30\nInk,30\nPen,90\nInk,30\nPen,90\nGlue,30\nRuler,60\nFiles,20\nPen,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Pen 62%\nGlue 31%\nInk 7%\nTitle: Top 3 items make 100% of sales",
+     "files": {
+      "sales.csv": "item,amount\nPen,60\nGlue,45\nPen,60\nGlue,45\nPen,60\nInk,20\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "All sales: 250. Notebook 135 (54%), Marker 45 (18%), Files and Pen 30 each: Files wins the tie (12%). Glue and Pen make Others: 40, 16%. Top 3: 210 of 250 = 84%."
+    },
+    {
+     "test": 1,
+     "why": "Only two items, so no Others line, and the top 3 are all of them: 100%."
+    },
+    {
+     "test": 2,
+     "why": "Four items of 25 each: the first three alphabetically, Files, Glue and Ink, 25% each, Others 25%, and the top 3 make 75%."
+    }
+   ],
+   "hints": {
+    "idea": "Shares make the story: the top few against everything else.",
+    "approach": "Totals sorted by [\"amount\", \"item\"]; head(3) and iloc[3:] split them; every share is round(x * 100 / total).",
+    "outline": "total; items sorted; top, rest; print the top 3 shares; Others when rest is not empty; title from the top 3 sum."
+   },
+   "tutorial": {
+    "steps": [
+     "The total of all bills is the base of every share.",
+     "Totals per item, sorted biggest first, ties by name.",
+     "head(3) gives the top 3 and iloc[3:] the rest.",
+     "Round the top 3 together for the title (round the sum, not the sum of rounded shares)."
+    ],
+    "why": "Readers remember one number: the top 3 make 84%. O(n) to group, O(g log g) to sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntotal = sales[\"amount\"].sum()\nitems = sales.groupby(\"item\")[\"amount\"].sum().reset_index()\nitems = items.sort_values([\"amount\", \"item\"], ascending=[False, True])\ntop, rest = items.head(3), items.iloc[3:]\nfor item, amount in zip(top[\"item\"], top[\"amount\"]):\n    print(item, f\"{round(amount * 100 / total)}%\")\nif len(rest) > 0:\n    print(\"Others\", f\"{round(rest['amount'].sum() * 100 / total)}%\")\nprint(f\"Title: Top 3 items make {round(top['amount'].sum() * 100 / total)}% of sales\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nitems = sales.groupby(\"item\")[\"amount\"].sum()\n# sort, take the top 3, and give shares in percent\nfor item, amount in items.items():\n    print(item, amount)\n"
+   },
+   "mistake": {
+    "text": "Adding the three rounded percents for the title.",
+    "why": "Rounding each share first can be 1 off: 33% + 33% + 33% = 99%, while the true share is 100%. Round the total share once."
+   }
+  },
+  {
+   "id": "da-4-3-q8",
+   "display": "4.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rate, not count",
+   "prompt": "complaints.csv has one row per complaint (id, block) and blocks.csv has block and students: how many students live in each block. A big block gets more complaints just because more people live there, so the fair chart shows complaints per 100 students.\nCount the complaints of each block, join the counts to blocks.csv with merge on block (how=\"left\", so a block with no complaints stays, then fillna(0)), and work out rate = complaints * 100 / students. Print one line per block, highest rate first (on a tie, alphabetical), like B: complaints 3, 5.0 per 100 students (rate with :.1f). Then print Title: Block <b> has the most complaints per student.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "complaints.csv": "id,block\n1,A\n2,A\n3,A\n4,B\n5,B\n6,A\n",
+    "blocks.csv": "block,students\nA,200\nB,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "B: complaints 2, 5.0 per 100 students\nA: complaints 4, 2.0 per 100 students\nTitle: Block B has the most complaints per student",
+     "files": {
+      "complaints.csv": "id,block\n1,A\n2,A\n3,A\n4,B\n5,B\n6,A\n",
+      "blocks.csv": "block,students\nA,200\nB,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C: complaints 1, 2.0 per 100 students\nD: complaints 0, 0.0 per 100 students\nTitle: Block C has the most complaints per student",
+     "files": {
+      "complaints.csv": "id,block\n1,C\n",
+      "blocks.csv": "block,students\nC,50\nD,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A: complaints 1, 1.0 per 100 students\nB: complaints 1, 1.0 per 100 students\nTitle: Block A has the most complaints per student",
+     "files": {
+      "complaints.csv": "id,block\n1,A\n2,B\n",
+      "blocks.csv": "block,students\nA,100\nB,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C: complaints 4, 5.0 per 100 students\nB: complaints 5, 4.2 per 100 students\nA: complaints 3, 2.0 per 100 students\nD: complaints 3, 2.0 per 100 students\nTitle: Block C has the most complaints per student",
+     "files": {
+      "complaints.csv": "id,block\n1,D\n2,D\n3,A\n4,B\n5,B\n6,D\n7,A\n8,C\n9,C\n10,C\n11,B\n12,C\n13,B\n14,A\n15,B\n",
+      "blocks.csv": "block,students\nA,150\nB,120\nC,80\nD,150\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "E: complaints 4, 6.7 per 100 students\nF: complaints 4, 3.3 per 100 students\nG: complaints 1, 0.7 per 100 students\nTitle: Block E has the most complaints per student",
+     "files": {
+      "complaints.csv": "id,block\n1,F\n2,E\n3,E\n4,G\n5,F\n6,E\n7,E\n8,F\n9,F\n",
+      "blocks.csv": "block,students\nE,60\nF,120\nG,150\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C: complaints 4, 10.0 per 100 students\nD: complaints 5, 8.3 per 100 students\nA: complaints 7, 5.8 per 100 students\nB: complaints 7, 5.8 per 100 students\nE: complaints 2, 1.7 per 100 students\nTitle: Block C has the most complaints per student",
+     "files": {
+      "complaints.csv": "id,block\n1,A\n2,A\n3,B\n4,B\n5,B\n6,C\n7,A\n8,A\n9,D\n10,B\n11,C\n12,C\n13,E\n14,B\n15,D\n16,B\n17,D\n18,B\n19,A\n20,A\n21,A\n22,D\n23,C\n24,D\n25,E\n",
+      "blocks.csv": "block,students\nA,120\nB,120\nC,40\nD,60\nE,120\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A has 4 complaints and B 2, but A has 200 students and B 40: A 2.0 and B 5.0 per 100. B comes first and is in the title."
+    },
+    {
+     "test": 1,
+     "why": "D has no complaints: how=\"left\" keeps it, fillna(0) gives 0, so 0.0 per 100. C: 1 per 50 students = 2.0."
+    },
+    {
+     "test": 2,
+     "why": "Same size, same count: both 1.0, a tie, so A first."
+    }
+   ],
+   "hints": {
+    "idea": "To compare groups of different sizes, divide by the size: a rate.",
+    "approach": "groupby(\"block\").size().reset_index(name=\"complaints\"); blocks.merge(counts, on=\"block\", how=\"left\").fillna(0); rate = complaints * 100 / students.",
+    "outline": "counts; merge left; fillna(0) and astype(int); rate; sort by [\"rate\", \"block\"]; print lines; title from the first row."
+   },
+   "tutorial": {
+    "steps": [
+     "Count the complaints of each block as a table with a complaints column.",
+     "Merge it onto blocks.csv with how=\"left\": every block stays, and a block with no complaints gets NaN, which fillna(0) makes 0.",
+     "rate = complaints * 100 / students: complaints per 100 students.",
+     "Sort by rate, biggest first, block for ties; the first row goes in the title."
+    ],
+    "why": "Counts tell you where most complaints are; rates tell you where living is worst. A story chart must say which one it shows. O(n + b log b)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncomplaints = pd.read_csv(\"complaints.csv\")\nblocks = pd.read_csv(\"blocks.csv\")\ncounts = complaints.groupby(\"block\").size().reset_index(name=\"complaints\")\ntable = blocks.merge(counts, on=\"block\", how=\"left\").fillna(0)\ntable[\"complaints\"] = table[\"complaints\"].astype(int)\ntable[\"rate\"] = table[\"complaints\"] * 100 / table[\"students\"]\ntable = table.sort_values([\"rate\", \"block\"], ascending=[False, True])\nfor b, c, rate in zip(table[\"block\"], table[\"complaints\"], table[\"rate\"]):\n    print(f\"{b}: complaints {c}, {rate:.1f} per 100 students\")\nprint(f\"Title: Block {table['block'].iloc[0]} has the most complaints per student\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncomplaints = pd.read_csv(\"complaints.csv\")\nblocks = pd.read_csv(\"blocks.csv\")\ncounts = complaints.groupby(\"block\").size().sort_values(ascending=False)\n# join the students and divide\nfor b, c in counts.items():\n    print(f\"{b}: {c} complaints\")\n"
+   },
+   "mistake": {
+    "text": "Drawing the raw counts and calling the biggest block the worst.",
+    "why": "Block A has the most complaints only because it has five times the students. Per 100 students, B is worse."
+   }
+  },
+  {
+   "id": "da-4-3-q9",
+   "display": "4.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Point out the biggest rise and fall",
+   "prompt": "monthly.csv has the columns month (like 2026-03) and sales, in any order. A story line chart labels the two points that matter: where it rose most and where it fell most.\nSort by month and add a change column with .diff(). Print one line per month: the month and its sales, and after them rise for the month with the biggest change above 0 and fall for the month with the most negative change (on a tie, the earlier month gets the label), like 2026-04 500 rise. Then print the title: Title: biggest rise 2026-04 (+150), biggest fall 2026-03 (-50), with the changes as f\"{int(c):+d}\"; write none for a rise or fall that does not happen, like biggest fall none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "monthly.csv": "month,sales\n2026-02,350\n2026-01,400\n2026-03,300\n2026-04,450\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2026-01 400\n2026-02 350 fall\n2026-03 300\n2026-04 450 rise\nTitle: biggest rise 2026-04 (+150), biggest fall 2026-02 (-50)",
+     "files": {
+      "monthly.csv": "month,sales\n2026-02,350\n2026-01,400\n2026-03,300\n2026-04,450\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-05 100\n2026-06 200 rise\n2026-07 300\nTitle: biggest rise 2026-06 (+100), biggest fall none",
+     "files": {
+      "monthly.csv": "month,sales\n2026-05,100\n2026-06,200\n2026-07,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-11 500\n2025-12 450 fall\n2026-01 400\n2026-02 450 rise\n2026-03 400\nTitle: biggest rise 2026-02 (+50), biggest fall 2025-12 (-50)",
+     "files": {
+      "monthly.csv": "month,sales\n2025-11,500\n2025-12,450\n2026-01,400\n2026-02,450\n2026-03,400\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-01 200\n2025-02 400 rise\n2025-03 250 fall\n2025-04 250\n2025-05 350\n2025-06 350\n2025-07 350\n2025-08 350\nTitle: biggest rise 2025-02 (+200), biggest fall 2025-03 (-150)",
+     "files": {
+      "monthly.csv": "month,sales\n2025-01,200\n2025-04,250\n2025-06,350\n2025-05,350\n2025-02,400\n2025-03,250\n2025-07,350\n2025-08,350\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-11 520\n2025-12 480 fall\n2026-01 480\n2026-02 480\n2026-03 480\n2026-04 480\nTitle: biggest rise none, biggest fall 2025-12 (-40)",
+     "files": {
+      "monthly.csv": "month,sales\n2025-12,480\n2026-04,480\n2026-03,480\n2026-02,480\n2025-11,520\n2026-01,480\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-08 70\nTitle: biggest rise none, biggest fall none",
+     "files": {
+      "monthly.csv": "month,sales\n2026-08,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted: 400, 350, 300, 450. Changes: -50, -50, +150. The rise is 2026-04 (+150); the falls tie at -50, so the earlier month 2026-02 is labelled."
+    },
+    {
+     "test": 1,
+     "why": "The line only goes up, by +100 twice: the earlier, 2026-06, is labelled, and there is no fall."
+    },
+    {
+     "test": 2,
+     "why": "Down -50, -50, up +50, down -50. Three falls tie: 2025-12 gets the label. 2026-02 is the only rise."
+    }
+   ],
+   "hints": {
+    "idea": "Annotations go on the points with the biggest change, found from diff().",
+    "approach": "After sorting, reset_index(drop=True) numbers the rows 0, 1, 2 in time order; idxmax() of the rises and idxmin() of the falls give the first such row number.",
+    "outline": "sort, reset_index; change = diff(); rises, falls; up, down = idxmax / idxmin or None; loop with enumerate and print a label; build the title parts."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort by month and reset_index(drop=True), so the row labels are 0, 1, 2 in time order.",
+     "diff() gives each change; keep the rises (> 0) and the falls (< 0).",
+     "idxmax() of the rises and idxmin() of the falls give the first row with the biggest change: the earlier month on a tie. Use None when there are none.",
+     "Loop with enumerate: the row number k tells you whether this month gets rise, fall or nothing.",
+     "Build the title from the two rows, or none."
+    ],
+    "why": "In a notebook, ax.annotate(\"rise\", ...) writes the same labels on the drawn line. O(n log n) for the sort, O(n) for the rest."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmonthly = pd.read_csv(\"monthly.csv\").sort_values(\"month\").reset_index(drop=True)\nmonthly[\"change\"] = monthly[\"sales\"].diff()\nrises = monthly[monthly[\"change\"] > 0]\nfalls = monthly[monthly[\"change\"] < 0]\nup = rises[\"change\"].idxmax() if len(rises) else None\ndown = falls[\"change\"].idxmin() if len(falls) else None\nfor k, (month, sales) in enumerate(zip(monthly[\"month\"], monthly[\"sales\"])):\n    mark = \" rise\" if k == up else \" fall\" if k == down else \"\"\n    print(f\"{month} {sales}{mark}\")\nr = f\"{monthly['month'][up]} ({int(monthly['change'][up]):+d})\" if up is not None else \"none\"\nf = f\"{monthly['month'][down]} ({int(monthly['change'][down]):+d})\" if down is not None else \"none\"\nprint(f\"Title: biggest rise {r}, biggest fall {f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmonthly = pd.read_csv(\"monthly.csv\").sort_values(\"month\")\nmonthly[\"change\"] = monthly[\"sales\"].diff()\n# find the biggest rise and fall, label their months, and write the title\nfor month, sales in zip(monthly[\"month\"], monthly[\"sales\"]):\n    print(month, sales)\n"
+   },
+   "mistake": {
+    "text": "Looking for the biggest rise with idxmax() on the whole change column.",
+    "why": "When the line only falls, the biggest change is still a fall (the least negative), and it would be labelled rise. Keep only changes above 0 first."
+   }
+  },
+  {
+   "id": "da-4-3-q10",
+   "display": "4.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One sentence per branch",
+   "prompt": "results.csv has the columns name, branch, year and marks, for several exam years. Small multiples are one small line chart per branch; under each, one sentence says where that branch went.\nMake a table of the average marks with pd.pivot_table: index branch, columns year, values marks, aggfunc \"mean\". For each branch, compare its first and last year that have marks (drop its blank years with dropna()). Print one line per branch, alphabetical: CSE: rose 4.5 from 2024 to 2026, or fell 3.0, or stayed level from ... when the change rounds to 0.0 (the change with :.1f and no sign), or CSE: only 2025 when the branch has one year. Then print Most improved: and the branch with the biggest rise (on a tie, alphabetical), or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,branch,year,marks\nRavi,CSE,2024,60\nSita,CSE,2025,70\nAnil,CSE,2025,66\nLata,ECE,2024,80\nKiran,ECE,2025,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE: rose 8.0 from 2024 to 2025\nECE: fell 8.0 from 2024 to 2025\nMost improved: CSE",
+     "files": {
+      "results.csv": "name,branch,year,marks\nRavi,CSE,2024,60\nSita,CSE,2025,70\nAnil,CSE,2025,66\nLata,ECE,2024,80\nKiran,ECE,2025,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT: only 2025\nMost improved: none",
+     "files": {
+      "results.csv": "name,branch,year,marks\nAsha,IT,2025,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE: stayed level from 2023 to 2026\nECE: only 2026\nMECH: rose 12.0 from 2024 to 2026\nMost improved: MECH",
+     "files": {
+      "results.csv": "name,branch,year,marks\nTeja,CSE,2023,70\nVamsi,CSE,2026,70\nMeena,MECH,2024,50\nDivya,MECH,2026,62\nPriya,ECE,2026,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CSE: rose 24.5 from 2024 to 2026\nECE: rose 19.5 from 2024 to 2026\nMECH: fell 9.0 from 2024 to 2026\nMost improved: CSE",
+     "files": {
+      "results.csv": "name,branch,year,marks\nS1,MECH,2024,74\nS2,ECE,2025,43\nS3,MECH,2026,53\nS4,MECH,2024,58\nS5,ECE,2026,90\nS6,CSE,2025,68\nS7,CSE,2025,52\nS8,CSE,2024,68\nS9,MECH,2025,52\nS10,ECE,2025,55\nS11,MECH,2025,67\nS12,CSE,2024,67\nS13,ECE,2025,53\nS14,CSE,2026,92\nS15,MECH,2026,61\nS16,MECH,2025,65\nS17,ECE,2024,67\nS18,CSE,2025,87\nS19,MECH,2025,40\nS20,ECE,2024,74\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "AIML: fell 24.5 from 2025 to 2026\nCSE: rose 16.3 from 2025 to 2026\nIT: rose 1.0 from 2025 to 2026\nMost improved: CSE",
+     "files": {
+      "results.csv": "name,branch,year,marks\nS1,AIML,2026,50\nS2,IT,2025,64\nS3,CSE,2026,76\nS4,IT,2025,86\nS5,IT,2025,87\nS6,CSE,2026,54\nS7,IT,2025,45\nS8,AIML,2025,78\nS9,IT,2026,72\nS10,AIML,2025,71\nS11,IT,2026,80\nS12,CSE,2025,55\nS13,IT,2025,93\nS14,CSE,2026,84\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "CIVIL: fell 31.5 from 2023 to 2025\nCSE: only 2026\nECE: rose 29.5 from 2023 to 2026\nMost improved: ECE",
+     "files": {
+      "results.csv": "name,branch,year,marks\nS1,ECE,2026,86\nS2,ECE,2024,84\nS3,CIVIL,2023,81\nS4,CSE,2026,61\nS5,ECE,2023,71\nS6,CIVIL,2024,54\nS7,ECE,2023,42\nS8,CIVIL,2023,84\nS9,CIVIL,2025,51\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE averages 60.0 in 2024 and 68.0 in 2025: rose 8.0. ECE 80 to 72: fell 8.0. CSE is the most improved."
+    },
+    {
+     "test": 1,
+     "why": "One branch with one year: IT: only 2025, and no branch rose."
+    },
+    {
+     "test": 2,
+     "why": "CSE has no marks in 2024 and 2025 (blank cells, dropped): 2023 to 2026, 70 to 70, stayed level. ECE has one year. MECH rose 12.0."
+    }
+   ],
+   "hints": {
+    "idea": "Small multiples share one rule: each branch gets the same sentence built from its own first and last points.",
+    "approach": "pivot_table gives one row per branch with one column per year, NaN where a branch has no marks that year; iterrows() gives each branch and its row; row.dropna() keeps the years it has.",
+    "outline": "table = pivot_table mean; for branch, row in table.iterrows(): row = row.dropna(); only, or rose / fell / stayed level; track the biggest rise; print Most improved."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the branch x year table of average marks.",
+     "Loop over table.iterrows(): each step gives a branch and its row of years.",
+     "row.dropna() removes the years with no marks; row.index[0] and [-1] are the first and last of the rest.",
+     "change = last - first; the word comes from the rounded change; the printed number has no sign.",
+     "Keep the branch with the biggest rise above 0; the loop is alphabetical and only a bigger rise replaces it, so ties go to the first."
+    ],
+    "why": "The same small chart repeated per group lets readers compare shapes. O(n) to pivot, O(b x y) for the loop."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\ntable = pd.pivot_table(results, index=\"branch\", columns=\"year\", values=\"marks\", aggfunc=\"mean\")\nbest, best_rise = None, 0\nfor branch, row in table.iterrows():\n    row = row.dropna()\n    if len(row) == 1:\n        print(f\"{branch}: only {row.index[0]}\")\n        continue\n    change = row.iloc[-1] - row.iloc[0]\n    span = f\"from {row.index[0]} to {row.index[-1]}\"\n    if round(change, 1) > 0:\n        print(f\"{branch}: rose {change:.1f} {span}\")\n    elif round(change, 1) < 0:\n        print(f\"{branch}: fell {-change:.1f} {span}\")\n    else:\n        print(f\"{branch}: stayed level {span}\")\n    if change > best_rise:\n        best, best_rise = branch, change\nprint(\"Most improved:\", best if best else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\ntable = pd.pivot_table(results, index=\"branch\", columns=\"year\", values=\"marks\", aggfunc=\"mean\")\n# one sentence per branch: first year with marks against the last\nprint(table.to_string())\n"
+   },
+   "mistake": {
+    "text": "Using the table's first and last year columns for every branch.",
+    "why": "A branch with no marks in the first year has NaN there, and NaN in a sum gives NaN. Drop each branch's blank years first."
+   }
+  },
+  {
+   "id": "da-4-3-q11",
+   "display": "Assignment 4.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A one-slide story for the canteen",
+   "prompt": "The canteen sends bills.csv (date, item, amount), typed by hand: item has mixed case and spaces and some amounts are blank. menu.csv has item and category (Drinks, Tiffin, Lunch, Snacks), clean.\n1. Clean: item .str.strip().str.title(); drop blank amounts. Join the category with merge on item.\n2. Print Title: <category> brings in <p>% of sales, for the category with the biggest total (ties: alphabetical), p rounded to a whole number.\n3. Print Bars: and one line per category, biggest total first (ties alphabetical), like Lunch 360 *, with a * when the total is above the average of the category totals.\n4. Print Trend: Daily sales rose from <first day> to <last day>, or fell, or did not change, comparing the totals of the first and last day (dates as YYYY-MM-DD, in date order).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "date,item,amount\n2026-06-01,tea,10\n2026-06-01, Meals,60\n2026-06-02,BIRYANI ,120\n2026-06-02,Dosa,40\n2026-06-03,Tea,\n2026-06-03,samosa,20\n",
+    "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Title: Lunch brings in 72% of sales\nBars:\nLunch 180 *\nTiffin 40\nSnacks 20\nDrinks 10\nTrend: Daily sales fell from 2026-06-01 to 2026-06-03",
+     "files": {
+      "bills.csv": "date,item,amount\n2026-06-01,tea,10\n2026-06-01, Meals,60\n2026-06-02,BIRYANI ,120\n2026-06-02,Dosa,40\n2026-06-03,Tea,\n2026-06-03,samosa,20\n",
+      "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Drinks brings in 100% of sales\nBars:\nDrinks 60\nTrend: Daily sales fell from 2026-06-04 to 2026-06-05",
+     "files": {
+      "bills.csv": "date,item,amount\n2026-06-05,Coffee,20\n2026-06-04,Juice,40\n",
+      "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Tiffin brings in 73% of sales\nBars:\nTiffin 80 *\nDrinks 30\nTrend: Daily sales fell from 2026-06-01 to 2026-06-02",
+     "files": {
+      "bills.csv": "date,item,amount\n2026-06-02,Idli,30\n2026-06-01,Dosa,40\n2026-06-02,dosa,10\n2026-06-01,Tea,30\n",
+      "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Tiffin brings in 32% of sales\nBars:\nTiffin 130 *\nDrinks 120 *\nSnacks 120 *\nLunch 40\nTrend: Daily sales rose from 2026-06-01 to 2026-06-07",
+     "files": {
+      "bills.csv": "date,item,amount\n2026-06-06, Coffee,40\n2026-06-07, Tea,20\n2026-06-05, Samosa,40\n2026-06-07,SAMOSA ,10\n2026-06-01,samosa,10\n2026-06-01, Dosa,\n2026-06-05, Dosa,10\n2026-06-06,Samosa,60\n2026-06-07,COFFEE ,60\n2026-06-04,Idli,60\n2026-06-05, Idli,60\n2026-06-02,Biryani,40\n",
+      "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Tiffin brings in 33% of sales\nBars:\nTiffin 270 *\nDrinks 250 *\nLunch 220 *\nSnacks 70\nTrend: Daily sales fell from 2026-06-01 to 2026-06-07",
+     "files": {
+      "bills.csv": "date,item,amount\n2026-06-06,BIRYANI ,40\n2026-06-02,DOSA ,\n2026-06-04,BIRYANI ,\n2026-06-02,meals,40\n2026-06-07,DOSA ,20\n2026-06-02,SAMOSA ,40\n2026-06-05,tea,20\n2026-06-04,SAMOSA ,20\n2026-06-02,Tea,\n2026-06-03,Biryani,10\n2026-06-02,Dosa,20\n2026-06-02,juice,40\n2026-06-03, Dosa,10\n2026-06-03, Idli,40\n2026-06-03,Dosa,60\n2026-06-07,DOSA ,40\n2026-06-03,MEALS ,10\n2026-06-05, Dosa,20\n2026-06-02, Coffee,\n2026-06-06,COFFEE ,60\n2026-06-01, Meals,120\n2026-06-03,JUICE ,120\n2026-06-06,idli,60\n2026-06-06,JUICE ,10\n2026-06-01,Samosa,10\n",
+      "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Title: Lunch brings in 49% of sales\nBars:\nLunch 220 *\nDrinks 160 *\nTiffin 70\nTrend: Daily sales fell from 2026-06-01 to 2026-06-06",
+     "files": {
+      "bills.csv": "date,item,amount\n2026-06-01,COFFEE ,60\n2026-06-01, Dosa,60\n2026-06-06,Dosa,10\n2026-06-06,Meals,120\n2026-06-01,Juice,60\n2026-06-05, Meals,60\n2026-06-04,biryani,40\n2026-06-03,Coffee,40\n",
+      "menu.csv": "item,category\nTea,Drinks\nCoffee,Drinks\nJuice,Drinks\nDosa,Tiffin\nIdli,Tiffin\nMeals,Lunch\nBiryani,Lunch\nSamosa,Snacks\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning: Lunch 60 + 120 = 180 of 250, 72%. Category totals 180, 40, 20, 10: average 62.5, only Lunch gets a *. 1 June 70, 3 June 20: fell."
+    },
+    {
+     "test": 1,
+     "why": "Drinks only: 100%, and one bar, which is not above its own average. 4 June 40, 5 June 20: fell."
+    },
+    {
+     "test": 2,
+     "why": "Tiffin 40 + 30 + 10 = 80 of 110: 73%. 1 June 70 and 2 June 40: fell."
+    }
+   ],
+   "hints": {
+    "idea": "Clean and join (Chapters 2 and 3), then the three parts of a story: the finding title, highlighted bars, and the trend sentence.",
+    "approach": "strip and title the item; dropna amount; merge menu on item; category totals sorted; mean of the totals for the *; daily totals by date for the trend.",
+    "outline": "clean; merge; cats sorted; Title; Bars with *; to_datetime, days = groupby date sum; compare days.iloc[0] and iloc[-1]; Trend line."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean item so it matches menu.csv, drop blank amounts, and merge to get the category.",
+     "Category totals, sorted by amount then name: the first row is the title's finding; divide by all sales for p.",
+     "The average of the category totals is the reference line: a * for each bar above it.",
+     "Daily totals grouped by real dates come in date order; compare the first and last."
+    ],
+    "why": "A one-slide story: a title with the finding, bars with the important ones marked, and one sentence on direction. O(n) to clean, join and group."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nmenu = pd.read_csv(\"menu.csv\")\nbills[\"item\"] = bills[\"item\"].str.strip().str.title()\nbills = bills.dropna(subset=[\"amount\"])\nbills[\"amount\"] = bills[\"amount\"].astype(int)\nbills = bills.merge(menu, on=\"item\")\n\ncats = bills.groupby(\"category\")[\"amount\"].sum().reset_index()\ncats = cats.sort_values([\"amount\", \"category\"], ascending=[False, True])\ntotal = bills[\"amount\"].sum()\nprint(f\"Title: {cats['category'].iloc[0]} brings in {round(cats['amount'].iloc[0] * 100 / total)}% of sales\")\n\nprint(\"Bars:\")\nmean = cats[\"amount\"].mean()\nfor cat, amount in zip(cats[\"category\"], cats[\"amount\"]):\n    print(cat, amount, \"*\" if amount > mean else \"\")\n\nbills[\"date\"] = pd.to_datetime(bills[\"date\"])\ndays = bills.groupby(\"date\")[\"amount\"].sum()\nfirst, last = days.index[0].strftime(\"%Y-%m-%d\"), days.index[-1].strftime(\"%Y-%m-%d\")\nif days.iloc[-1] > days.iloc[0]:\n    word = \"rose\"\nelif days.iloc[-1] < days.iloc[0]:\n    word = \"fell\"\nelse:\n    word = \"did not change\"\nprint(f\"Trend: Daily sales {word} from {first} to {last}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nmenu = pd.read_csv(\"menu.csv\")\n# 1. clean and merge  2. title  3. bars  4. trend\nprint(\"Bars:\")\n"
+   },
+   "mistake": {
+    "text": "Merging before cleaning the item names.",
+    "why": "\"tea\" and \" Meals\" do not match the menu, so merge drops them silently, and the shares come out wrong. Clean first, then merge."
+   }
+  }
+ ]
+}

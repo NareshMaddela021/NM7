@@ -1,0 +1,500 @@
+{
+ "id": "da-6-2",
+ "course": "da",
+ "chapter": 6,
+ "n": 2,
+ "title": "Customer churn",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student measures churn with a 0/1 column, compares churn rates across plans, cities and tenure bands, profiles leavers against stayers, prices the loss and writes the finding.",
+ "words": [
+  {
+   "te": "కస్టమర్లు వదిలి వెళ్ళడం",
+   "en": "churn",
+   "meaning": "Customers leaving: stopping a plan or no longer buying."
+  },
+  {
+   "te": "వదిలి వెళ్ళినవారి శాతం",
+   "en": "churn rate",
+   "meaning": "Leavers divided by all customers, times 100."
+  },
+  {
+   "te": "కస్టమర్‌గా ఉన్న కాలం",
+   "en": "tenure",
+   "meaning": "How long someone has been a customer, like 14 months."
+  },
+  {
+   "te": "ఉంటే 1, లేకపోతే 0 ఉండే నిలువు వరుస",
+   "en": "0/1 column",
+   "meaning": "A column of 1s and 0s: its sum is a count and its mean is a rate."
+  },
+  {
+   "te": "ఎక్కువగా వదిలే ప్రమాదం ఉన్న గుంపు",
+   "en": "at-risk group",
+   "meaning": "A group of customers with a high churn rate, like new customers with complaints."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Eight customers, three of them left",
+   "text": "Sahyadri Fibre has eight customers in the list. Each row says the plan, how many months the customer has stayed, how many complaints they made, and churned: Yes if they left. The first question is always the churn rate: leavers divided by all customers. 3 of 8 left, so 37.5%.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+    "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+    "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+    "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+    "})",
+    "print(customers.to_string())",
+    "left = (customers[\"churned\"] == \"Yes\").sum()",
+    "print(\"Churn rate:\", left / len(customers) * 100)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "       plan  months  complaints churned",
+    "0     Basic       2           2     Yes",
+    "1     Basic       4           1     Yes",
+    "2     Basic      30           0      No",
+    "3     Basic      14           0      No",
+    "4   Premium       3           3     Yes",
+    "5   Premium      26           0      No",
+    "6  Standard       9           1      No",
+    "7  Standard      20           0      No",
+    "Churn rate: 37.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+        "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+        "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+        "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+        "})",
+        "print(customers.to_string())",
+        "left = (customers[\"churned\"] == \"Yes\").sum()",
+        "print(\"Churn rate:\", left / len(customers) * 100)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "       plan  months  complaints churned",
+        "0     Basic       2           2     Yes",
+        "1     Basic       4           1     Yes",
+        "2     Basic      30           0      No",
+        "3     Basic      14           0      No",
+        "4   Premium       3           3     Yes",
+        "5   Premium      26           0      No",
+        "6  Standard       9           1      No",
+        "7  Standard      20           0      No",
+        "Churn rate: 37.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The 0/1 column: its sum counts, its mean is a rate",
+   "text": "Turn Yes and No into 1 and 0 with (customers[\"churned\"] == \"Yes\").astype(int). Now sum() counts the leavers and mean() is the share of leavers. That works inside groupby too: the mean of left per plan is each plan's churn rate. Basic loses half its customers.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+    "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+    "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+    "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+    "})",
+    "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+    "report = customers.groupby(\"plan\").agg(customers=(\"left\", \"size\"), left=(\"left\", \"sum\"), rate=(\"left\", \"mean\"))",
+    "report[\"rate\"] = (report[\"rate\"] * 100).round(1)",
+    "print(report.to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "          customers  left  rate",
+    "plan",
+    "Basic             4     2  50.0",
+    "Premium           2     1  50.0",
+    "Standard          2     0   0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+        "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+        "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+        "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+        "})",
+        "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+        "report = customers.groupby(\"plan\").agg(customers=(\"left\", \"size\"), left=(\"left\", \"sum\"), rate=(\"left\", \"mean\"))",
+        "report[\"rate\"] = (report[\"rate\"] * 100).round(1)",
+        "print(report.to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "          customers  left  rate",
+        "plan",
+        "Basic             4     2  50.0",
+        "Premium           2     1  50.0",
+        "Standard          2     0   0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Compare leavers with stayers",
+   "text": "Group by churned and look at the average of every number column. Leavers stayed about 3 months and made 2 complaints each; stayers stayed about 20 months and rarely complained. That is the profile of a customer at risk: new, and unhappy. It says the two go together, not that one causes the other.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+    "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+    "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+    "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+    "})",
+    "profile = customers.groupby(\"churned\").agg(months=(\"months\", \"mean\"), complaints=(\"complaints\", \"mean\"))",
+    "print(profile.round(1).to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "         months  complaints",
+    "churned",
+    "No         19.8         0.2",
+    "Yes         3.0         2.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+        "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+        "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+        "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+        "})",
+        "profile = customers.groupby(\"churned\").agg(months=(\"months\", \"mean\"), complaints=(\"complaints\", \"mean\"))",
+        "print(profile.round(1).to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "         months  complaints",
+        "churned",
+        "No         19.8         0.2",
+        "Yes         3.0         2.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which plan looks the riskiest?",
+   "text": "Basic has 4 customers and Premium has only 2. Read the code and guess the churn rates it prints.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+    "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+    "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+    "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+    "})",
+    "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+    "rates = customers.groupby(\"plan\")[\"left\"].mean().sort_values(ascending=False)",
+    "for plan, rate in rates.items():",
+    "    print(plan, rate * 100)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Basic 50.0",
+    "Premium 50.0",
+    "Standard 0.0"
+   ],
+   "guess": {
+    "question": "Basic lost 2 customers and Premium lost 1. How do their churn rates compare?",
+    "options": [
+     "Basic is higher: it lost more customers",
+     "They are equal: 50.0 each",
+     "Premium is higher"
+    ],
+    "answer": 1,
+    "explain": "Basic lost 2 of 4 and Premium 1 of 2: both 50.0. With only 2 customers, Premium's rate swings with one person, so always print the group size next to a rate."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+        "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+        "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+        "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+        "})",
+        "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+        "rates = customers.groupby(\"plan\")[\"left\"].mean().sort_values(ascending=False)",
+        "for plan, rate in rates.items():",
+        "    print(plan, rate * 100)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+        "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+        "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+        "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+        "})",
+        "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+        "rates = customers.groupby(\"plan\")[\"left\"].mean().sort_values(ascending=False)",
+        "for plan, rate in rates.items():",
+        "    print(plan, rate * 100)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Basic 50.0",
+        "Premium 50.0",
+        "Standard 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: counting leavers instead of a rate",
+   "text": "Priya ranks plans by how many customers left. Basic lost 3 and Gold lost 2, so Basic looks worse. But Basic has 10 customers and Gold has 3: Basic's rate is 30.0% and Gold's is 66.7%. Counts grow with the size of the plan; rates divide by it.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "big = pd.DataFrame({\"plan\": [\"Basic\"] * 10 + [\"Gold\"] * 3, \"left\": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0]})",
+    "print(\"Leavers:\")",
+    "print(big.groupby(\"plan\")[\"left\"].sum().to_string())",
+    "print(\"Rate:\")",
+    "print((big.groupby(\"plan\")[\"left\"].mean() * 100).round(1).to_string())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "Leavers:",
+    "plan",
+    "Basic    3",
+    "Gold     2",
+    "Rate:",
+    "plan",
+    "Basic    30.0",
+    "Gold     66.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "big = pd.DataFrame({\"plan\": [\"Basic\"] * 10 + [\"Gold\"] * 3, \"left\": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0]})",
+        "print(\"Leavers:\")",
+        "print(big.groupby(\"plan\")[\"left\"].sum().to_string())",
+        "print(\"Rate:\")",
+        "print((big.groupby(\"plan\")[\"left\"].mean() * 100).round(1).to_string())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Leavers:",
+        "plan",
+        "Basic    3",
+        "Gold     2",
+        "Rate:",
+        "plan",
+        "Basic    30.0",
+        "Gold     66.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Customer churn",
+   "text": "Churn analysis: make a 0/1 left column (or define churn yourself, like no order in 60 days), work out the overall rate, the rate per group (plan, city, tenure band) with the group size next to it, compare leavers with stayers, and put a price on it: the fees the leavers paid. Then write the finding in one plain line.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+    "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+    "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+    "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+    "})",
+    "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+    "customers.loc[customers[\"months\"] < 6, \"band\"] = \"under 6 months\"",
+    "customers.loc[customers[\"months\"] >= 6, \"band\"] = \"6 months or more\"",
+    "rates = (customers.groupby(\"band\")[\"left\"].mean() * 100).round(1)",
+    "for band, rate in rates.items():",
+    "    print(f\"{band}: {rate}% left\")",
+    "print(f\"Finding: customers {rates.idxmax()} leave most ({rates.max()}%).\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "6 months or more: 0.0% left",
+    "under 6 months: 100.0% left",
+    "Finding: customers under 6 months leave most (100.0%)."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"plan\": [\"Basic\", \"Basic\", \"Basic\", \"Basic\", \"Premium\", \"Premium\", \"Standard\", \"Standard\"],",
+        "    \"months\": [2, 4, 30, 14, 3, 26, 9, 20],",
+        "    \"complaints\": [2, 1, 0, 0, 3, 0, 1, 0],",
+        "    \"churned\": [\"Yes\", \"Yes\", \"No\", \"No\", \"Yes\", \"No\", \"No\", \"No\"],",
+        "})",
+        "customers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)",
+        "customers.loc[customers[\"months\"] < 6, \"band\"] = \"under 6 months\"",
+        "customers.loc[customers[\"months\"] >= 6, \"band\"] = \"6 months or more\"",
+        "rates = (customers.groupby(\"band\")[\"left\"].mean() * 100).round(1)",
+        "for band, rate in rates.items():",
+        "    print(f\"{band}: {rate}% left\")",
+        "print(f\"Finding: customers {rates.idxmax()} leave most ({rates.max()}%).\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "6 months or more: 0.0% left",
+        "under 6 months: 100.0% left",
+        "Finding: customers under 6 months leave most (100.0%)."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Churn rate = leavers / all customers * 100.",
+  "left = (churned == \"Yes\").astype(int): its sum counts leavers, its mean is the rate, in any groupby.",
+  "Compare groups by rate, not count, and show each group's size; ignore tiny groups.",
+  "groupby(\"churned\") compares leavers with stayers on every number column.",
+  "No churned column? Define it, like more than 60 days since the last order."
+ ],
+ "recap": [
+  "Make a 0/1 left column; mean is the churn rate for the whole list or for each group.",
+  "Rates and group sizes together, then compare leavers with stayers.",
+  "Findings say what goes together, not what causes what."
+ ]
+}

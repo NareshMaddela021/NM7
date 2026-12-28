@@ -1,0 +1,98 @@
+{
+ "lesson": "da-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Message first: write the one sentence the chart must show, then build the chart for it.",
+   "Compare: sorted bars. Time: a line in date order. Spread: histogram or box plot.",
+   "Highlight one or two bars; mark a reference line (average, target, last year).",
+   "Bar charts start at 0. Groups of different sizes: compare rates, not counts.",
+   "Title = the finding, built from the numbers with an f-string."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\ntrees = pd.DataFrame({\"area\": [\"North\", \"South\", \"East\"], \"planted\": [120, 300, 180]})\nt = trees.sort_values(\"planted\", ascending=False)\nbest = t.iloc[0]\nprint(f\"{best['area']} planted {round(best['planted'] * 100 / t['planted'].sum())}% of all trees\")\n# South planted 50% of all trees",
+    "note": "A finding title from the sorted data: it updates itself when the data changes."
+   },
+   {
+    "code": "colors = [\"tab:blue\" if a == best[\"area\"] else \"lightgrey\" for a in t[\"area\"]]\nax = t.plot(kind=\"bar\", x=\"area\", y=\"planted\", color=colors, legend=False, title=\"South planted half of all trees\")\nax.axhline(t[\"planted\"].mean(), color=\"black\", linestyle=\"--\")",
+    "note": "Notebook: one strong colour, the rest grey, and a dashed average line."
+   },
+   {
+    "code": "trees[\"per_100_people\"] = trees[\"planted\"] * 100 / trees[\"people\"]",
+    "note": "A rate: divide by the size of each group before comparing groups of different sizes."
+   },
+   {
+    "code": "ax.set_ylim(bottom=0)   # bars start at 0\nax.annotate(\"peak\", xy=(2, 180))",
+    "note": "Notebook: keep a bar chart's axis at 0, and label the one point that matters."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A y-axis that starts at 90 on a bar chart: 95 against 100 looks like 1 against 2.",
+    "fix": "Start bar charts at 0 (ax.set_ylim(bottom=0))."
+   },
+   {
+    "mistake": "Comparing raw counts of groups of very different sizes.",
+    "fix": "Divide by the group size: a rate per 100 or a percent."
+   },
+   {
+    "mistake": "A title that only names the axes, like Sales by item.",
+    "fix": "Say the finding: Dosa is 40% of sales."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which title tells a story?",
+   "options": [
+    "Sales by month",
+    "Monthly sales chart",
+    "Sales rose 25% from January to June",
+    "Sales (rupees)"
+   ],
+   "answer": 2,
+   "explain": "A story title states the finding. The others only describe what is drawn."
+  },
+  {
+   "q": "Shop A sold 95 boxes and shop B 100. A bar chart's y-axis starts at 90. How does B's bar look next to A's?",
+   "options": [
+    "Twice as tall",
+    "About 5% taller",
+    "The same height"
+   ],
+   "answer": 0,
+   "explain": "From 90 the bars are 5 and 10 long. Start bar charts at 0 so lengths match the values."
+  },
+  {
+   "q": "Block A has 8 complaints and 200 students, block B has 4 complaints and 40 students. Which block has more complaints per student?",
+   "options": [
+    "A",
+    "B",
+    "They are the same"
+   ],
+   "answer": 1,
+   "explain": "A: 8 / 200 = 4 per 100. B: 4 / 40 = 10 per 100. B is worse though it has fewer complaints."
+  },
+  {
+   "q": "Why add a reference line, such as the average, to a bar chart?",
+   "options": [
+    "To make the chart colourful",
+    "To replace the axis labels",
+    "To start the axis at 0",
+    "So each bar reads as above or below something that matters"
+   ],
+   "answer": 3,
+   "explain": "A number means something next to a comparison: the average, a target or last year."
+  },
+  {
+   "q": "Which order of bars tells the ranking at a glance?",
+   "options": [
+    "The order of the file",
+    "Alphabetical",
+    "Biggest first"
+   ],
+   "answer": 2,
+   "explain": "Sorted bars show the ranking without the reader comparing heights."
+  }
+ ]
+}

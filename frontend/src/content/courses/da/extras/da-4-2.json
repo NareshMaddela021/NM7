@@ -1,0 +1,99 @@
+{
+ "lesson": "da-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Histogram: pd.cut(col, bins=[...]) then .value_counts().sort_index().",
+   "(a, b] means more than a and up to b; right=False gives [a, b). labels=[...] names the bins.",
+   "Box plot: q1 = col.quantile(0.25), q3 = col.quantile(0.75), iqr = q3 - q1, median = col.median().",
+   "Outlier: below q1 - 1.5 * iqr or above q3 + 1.5 * iqr. Whiskers end at the last values inside.",
+   "Notebook: col.plot(kind=\"hist\", bins=...), df.plot(kind=\"box\"), df.boxplot(column=..., by=...)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nrain = pd.DataFrame({\"town\": [\"Amaravalli\", \"Amaravalli\", \"Bhimanagar\", \"Bhimanagar\", \"Amaravalli\", \"Bhimanagar\", \"Amaravalli\"], \"mm\": [3, 8, 12, 25, 31, 2, 9]})\nbands = pd.cut(rain[\"mm\"], bins=[0, 10, 20, 40], labels=[\"light\", \"medium\", \"heavy\"])\nprint(bands.value_counts().sort_index().to_dict())\n# {'light': 4, 'medium': 1, 'heavy': 2}",
+    "note": "Bins with names. value_counts() lists every bin, even an empty one; sort_index() keeps the bin order."
+   },
+   {
+    "code": "q1, q3 = rain[\"mm\"].quantile(0.25), rain[\"mm\"].quantile(0.75)   # 5.5 and 18.5\niqr = q3 - q1                                                 # 13.0\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr                     # -14.0 and 38.0",
+    "note": "The box and its fences. A value outside low or high is an outlier."
+   },
+   {
+    "code": "g = rain.groupby(\"town\")[\"mm\"]\npd.DataFrame({\"median\": g.median(), \"iqr\": g.quantile(0.75) - g.quantile(0.25)})",
+    "note": "Box numbers per group, lined up on the group label."
+   },
+   {
+    "code": "rain[\"mm\"].plot(kind=\"hist\", bins=[0, 10, 20, 40], title=\"Rain\")\nrain.plot(kind=\"box\", title=\"Rain\")\nrain.boxplot(column=\"mm\", by=\"town\")",
+    "note": "Notebook only (a drawing library is needed): the same numbers as pictures."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A value equal to the first edge, like 0 with bins=[0, 20, ...], gets no bin and is not counted.",
+    "fix": "Start the bins lower, or use right=False; check that the counts add up to len(df)."
+   },
+   {
+    "mistake": "value_counts() without sort_index(): bins come biggest first.",
+    "fix": "Add .sort_index() so the bars stand in number order."
+   },
+   {
+    "mistake": "Fences from min and max, or whiskers drawn to the fences.",
+    "fix": "Fences come from Q1 and Q3; whiskers stop at the last real value inside."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "pd.cut(s, bins=[0, 50, 100]) is used on the value 50. Which bin is it in?",
+   "options": [
+    "(0, 50]",
+    "(50, 100]",
+    "No bin",
+    "Both"
+   ],
+   "answer": 0,
+   "explain": "By default each bin includes its right edge, so 50 is in (0, 50]."
+  },
+  {
+   "q": "Q1 is 40 and Q3 is 60. What are the fences of the box plot?",
+   "options": [
+    "40 and 60",
+    "20 and 80",
+    "0 and 100",
+    "10 and 90"
+   ],
+   "answer": 3,
+   "explain": "IQR = 60 - 40 = 20. 40 - 1.5 x 20 = 10 and 60 + 1.5 x 20 = 90."
+  },
+  {
+   "q": "Which tells you that two branches have the same middle mark but one is much more spread out?",
+   "options": [
+    "Their means, worked out separately for each of the branches",
+    "Their row counts",
+    "Their box plots: same median, different box widths"
+   ],
+   "answer": 2,
+   "explain": "The median line can be the same while the IQR (box width) differs. Means and counts do not show spread."
+  },
+  {
+   "q": "A histogram's bars add up to 48, but the file has 50 rows. What is the most likely reason?",
+   "options": [
+    "pd.cut rounds the values",
+    "Two values fell outside every bin (or were blank)",
+    "value_counts() drops the biggest bin",
+    "The bins overlap"
+   ],
+   "answer": 1,
+   "explain": "A value outside the bins, or a blank, gets NaN from pd.cut and is not counted. Widen the bins or check the edges."
+  },
+  {
+   "q": "The values inside the fences are 4 to 30, the upper fence is 36, and one value is 90. Where does the high whisker end?",
+   "options": [
+    "At 36, where the upper fence of the box plot is",
+    "At 90",
+    "At 30, the largest value inside the fence"
+   ],
+   "answer": 2,
+   "explain": "Whiskers stop at real values inside the fences. 90 is an outlier, drawn as a dot."
+  }
+ ]
+}

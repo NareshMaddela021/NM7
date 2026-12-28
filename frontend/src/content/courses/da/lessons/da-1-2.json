@@ -1,0 +1,479 @@
+{
+ "id": "da-1-2",
+ "course": "da",
+ "chapter": 1,
+ "n": 2,
+ "title": "Reading CSV and Excel files",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student loads CSV files with read_csv and the options sep, header=None, names, skiprows, usecols, nrows and index_col, writes a table out with to_csv, and reads read_excel code.",
+ "words": [
+  {
+   "te": "కామాలతో విడదీసిన విలువల ఫైల్",
+   "en": "CSV file",
+   "meaning": "A text file with one row per line and commas (or another mark) between the values."
+  },
+  {
+   "te": "విలువలను వేరు చేసే గుర్తు",
+   "en": "separator (sep)",
+   "meaning": "The character between values: a comma, a semicolon or a tab."
+  },
+  {
+   "te": "శీర్షిక వరుస",
+   "en": "header",
+   "meaning": "The first line of a file that gives the column names."
+  },
+  {
+   "te": "ఫైల్ నుండి చదవడం",
+   "en": "read_csv",
+   "meaning": "The pandas function that loads a CSV file into a DataFrame."
+  },
+  {
+   "te": "ఎక్సెల్ షీట్",
+   "en": "sheet_name",
+   "meaning": "Which sheet of an Excel workbook read_excel loads."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A CSV file is just text",
+   "text": "A CSV file is plain text: the first line is the header (the column names) and every other line is one row, with commas between the values. pd.read_csv turns that text into a DataFrame. Normally you write pd.read_csv(\"marks.csv\"). Here io.StringIO(text) lets a string stand in for the file, so you can see the file and the table together on screen.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"name,branch,marks",
+    "Ravi,CSE,78",
+    "Sita,ECE,91",
+    "Anil,CSE,65",
+    "\"\"\"",
+    "marks = pd.read_csv(io.StringIO(text))",
+    "print(marks)",
+    "print(marks.shape)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "   name branch  marks",
+    "0  Ravi    CSE     78",
+    "1  Sita    ECE     91",
+    "2  Anil    CSE     65",
+    "(3, 3)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"name,branch,marks",
+        "Ravi,CSE,78",
+        "Sita,ECE,91",
+        "Anil,CSE,65",
+        "\"\"\"",
+        "marks = pd.read_csv(io.StringIO(text))",
+        "print(marks)",
+        "print(marks.shape)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   name branch  marks",
+        "0  Ravi    CSE     78",
+        "1  Sita    ECE     91",
+        "2  Anil    CSE     65",
+        "(3, 3)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Other separators: sep",
+   "text": "Not every program uses commas. Many write a semicolon (;) or a tab between values. Tell read_csv with sep: sep=\";\" or sep=\"\\t\" (a tab). With the wrong separator every line stays one long value in a single column, so look at the file before you read it.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"name;block;fee",
+    "Ravi;A;18000",
+    "Kiran;B;20000",
+    "\"\"\"",
+    "fees = pd.read_csv(io.StringIO(text), sep=\";\")",
+    "print(fees)",
+    "print(\"Total:\", fees[\"fee\"].sum())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "    name block    fee",
+    "0   Ravi     A  18000",
+    "1  Kiran     B  20000",
+    "Total: 38000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"name;block;fee",
+        "Ravi;A;18000",
+        "Kiran;B;20000",
+        "\"\"\"",
+        "fees = pd.read_csv(io.StringIO(text), sep=\";\")",
+        "print(fees)",
+        "print(\"Total:\", fees[\"fee\"].sum())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    name block    fee",
+        "0   Ravi     A  18000",
+        "1  Kiran     B  20000",
+        "Total: 38000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Title lines and no header: skiprows, header, names",
+   "text": "skiprows=2 throws away the first two lines, like a title. header=None says there is no header line, so the first line is data, and names=[...] gives the column names yourself. nrows=5 reads only the first 5 rows, handy for a quick look at a big file.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"Kaveri College",
+    "Unit test 1",
+    "Ravi,CSE,78",
+    "Sita,ECE,91",
+    "Anil,CSE,65",
+    "\"\"\"",
+    "marks = pd.read_csv(io.StringIO(text), skiprows=2, header=None,",
+    "                    names=[\"name\", \"branch\", \"marks\"])",
+    "print(marks)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "   name branch  marks",
+    "0  Ravi    CSE     78",
+    "1  Sita    ECE     91",
+    "2  Anil    CSE     65"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"Kaveri College",
+        "Unit test 1",
+        "Ravi,CSE,78",
+        "Sita,ECE,91",
+        "Anil,CSE,65",
+        "\"\"\"",
+        "marks = pd.read_csv(io.StringIO(text), skiprows=2, header=None,",
+        "                    names=[\"name\", \"branch\", \"marks\"])",
+        "print(marks)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   name branch  marks",
+        "0  Ravi    CSE     78",
+        "1  Sita    ECE     91",
+        "2  Anil    CSE     65"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which order do the columns come in?",
+   "text": "usecols loads only some columns of a wide file. The list asks for marks first, then name. Read the code and guess the header line it prints.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"roll,name,city,marks",
+    "101,Ravi,Gunupeta,78",
+    "102,Sita,Neelapuram,91",
+    "\"\"\"",
+    "small = pd.read_csv(io.StringIO(text), usecols=[\"marks\", \"name\"])",
+    "print(small.to_string(index=False))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "name  marks",
+    "Ravi     78",
+    "Sita     91"
+   ],
+   "guess": {
+    "question": "Which columns are printed, and in what order?",
+    "options": [
+     "marks, then name",
+     "name, then marks",
+     "roll, name, city, marks"
+    ],
+    "answer": 1,
+    "explain": "usecols chooses which columns to load; they keep the order they have in the file, so name comes before marks. roll and city are not loaded."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"roll,name,city,marks",
+        "101,Ravi,Gunupeta,78",
+        "102,Sita,Neelapuram,91",
+        "\"\"\"",
+        "small = pd.read_csv(io.StringIO(text), usecols=[\"marks\", \"name\"])",
+        "print(small.to_string(index=False))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"roll,name,city,marks",
+        "101,Ravi,Gunupeta,78",
+        "102,Sita,Neelapuram,91",
+        "\"\"\"",
+        "small = pd.read_csv(io.StringIO(text), usecols=[\"marks\", \"name\"])",
+        "print(small.to_string(index=False))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "name  marks",
+        "Ravi     78",
+        "Sita     91"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a file with no header",
+   "text": "Kiran's file has no header line, but he reads it the normal way. pandas takes the first student as the header: the columns are called Ravi, CSE and 78, and the table has 2 rows instead of 3. When the first line is data, pass header=None and names=[...].",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"Ravi,CSE,78",
+    "Sita,ECE,91",
+    "Anil,CSE,65",
+    "\"\"\"",
+    "wrong = pd.read_csv(io.StringIO(text))",
+    "print(wrong)",
+    "print(wrong.shape)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "   Ravi  CSE  78",
+    "0  Sita  ECE  91",
+    "1  Anil  CSE  65",
+    "(2, 3)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"Ravi,CSE,78",
+        "Sita,ECE,91",
+        "Anil,CSE,65",
+        "\"\"\"",
+        "wrong = pd.read_csv(io.StringIO(text))",
+        "print(wrong)",
+        "print(wrong.shape)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   Ravi  CSE  78",
+        "0  Sita  ECE  91",
+        "1  Anil  CSE  65",
+        "(2, 3)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "read_csv and read_excel",
+   "text": "read_csv loads a text file; its options fix the file's quirks. index_col makes a column the row labels. to_csv sends a table back out as text or a file. Excel files work the same way with pd.read_excel(\"fees.xlsx\", sheet_name=\"January\"), which takes the same header, names, skiprows, usecols and nrows options. nm7's practice runs in your browser on CSV files only, so read_excel is shown here as code to read.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"roll,name,marks",
+    "101,Ravi,78",
+    "102,Sita,91",
+    "\"\"\"",
+    "marks = pd.read_csv(io.StringIO(text), index_col=\"roll\")",
+    "print(marks)",
+    "print(marks.to_csv(), end=\"\")",
+    "# On your own laptop, an Excel sheet loads the same way:",
+    "# fees = pd.read_excel(\"fees.xlsx\", sheet_name=\"January\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "      name  marks",
+    "roll",
+    "101   Ravi     78",
+    "102   Sita     91",
+    "roll,name,marks",
+    "101,Ravi,78",
+    "102,Sita,91"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"roll,name,marks",
+        "101,Ravi,78",
+        "102,Sita,91",
+        "\"\"\"",
+        "marks = pd.read_csv(io.StringIO(text), index_col=\"roll\")",
+        "print(marks)",
+        "print(marks.to_csv(), end=\"\")",
+        "# On your own laptop, an Excel sheet loads the same way:",
+        "# fees = pd.read_excel(\"fees.xlsx\", sheet_name=\"January\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "      name  marks",
+        "roll",
+        "101   Ravi     78",
+        "102   Sita     91",
+        "roll,name,marks",
+        "101,Ravi,78",
+        "102,Sita,91"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "pd.read_csv(\"file.csv\") loads a file; look at the file first to choose the options.",
+  "sep=\";\" or sep=\"\\t\" for other separators; skiprows=n skips lines at the top.",
+  "header=None with names=[...] when the first line is already data.",
+  "usecols loads some columns (in file order), nrows loads the first rows, index_col sets the row labels.",
+  "df.to_csv(\"out.csv\", index=False) writes a file; pd.read_excel(\"f.xlsx\", sheet_name=\"S\") reads an Excel sheet with the same options."
+ ],
+ "recap": [
+  "Read the file right once, and the rest of the analysis is easy.",
+  "Every quirk has an option: sep, skiprows, header and names, usecols, nrows, index_col.",
+  "read_excel works like read_csv, plus sheet_name; to_csv writes a table back out."
+ ]
+}

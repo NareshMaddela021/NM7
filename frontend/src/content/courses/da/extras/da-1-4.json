@@ -1,0 +1,100 @@
+{
+ "lesson": "da-1-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "sort_values returns a new sorted table; the old one is unchanged.",
+   "Low to high is the default; ascending=False reverses it.",
+   "A list of columns sorts by the first, then breaks ties with the next.",
+   "A True/False condition inside df[...] keeps the True rows.",
+   "& | ~ with brackets; isin for a list; between for a range (both ends)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\ntrains = pd.DataFrame({\n    \"train\": [\"Krishna Exp\", \"Godavari Exp\", \"Tunga Exp\"],\n    \"late\": [15, 0, 40],\n    \"day\": [\"Mon\", \"Mon\", \"Tue\"],\n})\ntrains.sort_values(\"late\", ascending=False)       # most late first\ntrains.sort_values([\"day\", \"late\"], ascending=[True, False])",
+    "note": "Keep the result: late_first = trains.sort_values(...)."
+   },
+   {
+    "code": "trains[trains[\"late\"] > 10]                      # late trains\ntrains[trains[\"day\"] == \"Mon\"]                    # Monday only\nlen(trains[trains[\"late\"] == 0])                  # on time: 1",
+    "note": "A comparison on a column gives one True or False per row."
+   },
+   {
+    "code": "trains[(trains[\"day\"] == \"Mon\") & (trains[\"late\"] > 0)]\ntrains[(trains[\"late\"] == 0) | (trains[\"late\"] > 30)]\ntrains[~(trains[\"day\"] == \"Tue\")]",
+    "note": "& is and, | is or, ~ is not. Brackets around every condition."
+   },
+   {
+    "code": "trains[trains[\"day\"].isin([\"Sat\", \"Sun\"])]\ntrains[trains[\"late\"].between(5, 20)]              # 5 <= late <= 20\ntrains.sort_values(\"late\").head(2)                 # the two most on time",
+    "note": "isin for several values, between for a range, head after a sort for a top list."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "df.sort_values(\"col\") on its own line, then printing df.",
+    "fix": "Keep the sorted copy: df2 = df.sort_values(\"col\")."
+   },
+   {
+    "mistake": "df[df[\"a\"] > 1 and df[\"b\"] < 5].",
+    "fix": "Use & and brackets: df[(df[\"a\"] > 1) & (df[\"b\"] < 5)]."
+   },
+   {
+    "mistake": "Taking the top row of a filtered table with loc[0].",
+    "fix": "Labels are kept after a filter or sort; use iloc[0] for the first row."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which line puts the highest marks first?",
+   "options": [
+    "df.sort_values(\"marks\")",
+    "df.sort_values(\"marks\", ascending=False)",
+    "df.sort_index(\"marks\")",
+    "df[\"marks\"] > 0"
+   ],
+   "answer": 1,
+   "explain": "sort_values sorts low to high by default; ascending=False puts the biggest first."
+  },
+  {
+   "q": "What does df[df[\"marks\"] >= 35] give?",
+   "options": [
+    "A column of True and False",
+    "The rows where marks is 35 or more",
+    "The number of students who passed",
+    "The marks sorted"
+   ],
+   "answer": 1,
+   "explain": "The condition makes True/False per row; inside df[...] it keeps the True rows."
+  },
+  {
+   "q": "Which condition keeps CSE students with at least 60?",
+   "options": [
+    "df[\"branch\"] == \"CSE\" and df[\"marks\"] >= 60",
+    "(df[\"branch\"] == \"CSE\") | (df[\"marks\"] >= 60)",
+    "(df[\"branch\"] == \"CSE\") & (df[\"marks\"] >= 60)",
+    "df[\"branch\", \"marks\"] == (\"CSE\", 60)"
+   ],
+   "answer": 2,
+   "explain": "Both must be true, so &, with each condition in brackets. | would keep rows where either is true."
+  },
+  {
+   "q": "df[\"price\"].between(10, 20) is True for which prices?",
+   "options": [
+    "11 to 19 only",
+    "10 to 20, both included",
+    "10 to 19"
+   ],
+   "answer": 1,
+   "explain": "between includes both ends unless told otherwise."
+  },
+  {
+   "q": "After good = df[df[\"marks\"] > 50].sort_values(\"marks\", ascending=False), how do you get the top student's name?",
+   "options": [
+    "good[\"name\"].iloc[0]",
+    "good.loc[0, \"name\"]",
+    "good[\"name\"][1]",
+    "df[\"name\"].iloc[0]"
+   ],
+   "answer": 0,
+   "explain": "Filtering and sorting keep the old labels, so label 0 may not be first or may be gone. The first row by position is iloc[0]."
+  }
+ ]
+}

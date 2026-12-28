@@ -1,0 +1,753 @@
+{
+ "lesson": "excel-13-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A report that updates itself: new files go into a folder, one Refresh All, and every table, formula and pivot shows the new month."
+  },
+  "example": "Every month Kiran spent a day copying files and fixing formulas for the sales report. Now each shop saves its file into one folder; Kiran opens the report, it refreshes itself, and the new month is there.",
+  "name": "Self-refreshing report",
+  "definition": "A report built on a Power Query (often From Folder) loaded as an Excel Table, with formulas and pivots that read the table, so Refresh All, or opening the file, brings in new data with no other work.",
+  "usedIn": "Monthly sales and attendance reports, branch reports from many files, dashboards (10.4) that must show the latest month."
+ },
+ "questions": [
+  {
+   "id": "excel-13-3-q1",
+   "display": "13.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "choice",
+   "title": "Refresh everything",
+   "prompt": "Your report workbook has two queries, their loaded tables and a pivot. The new month's file has arrived. Which keys refresh every query and pivot in the workbook at once?",
+   "options": [
+    "F9",
+    "Ctrl+S",
+    "Ctrl+Alt+F5",
+    "Ctrl+Z"
+   ],
+   "answer": 2,
+   "hint": "The same as Data, Refresh All.",
+   "solution": [
+    "Ctrl+Alt+F5 is Data, Refresh All: every query reads its source again and every pivot is refreshed.",
+    "F9 only works out the formulas again; it does not read the files.",
+    "Ctrl+S saves the workbook as it is."
+   ]
+  },
+  {
+   "id": "excel-13-3-q2",
+   "display": "13.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "choice",
+   "title": "One query for every month's file",
+   "prompt": "Every month Annapurna Stores (a made-up shop chain) saves a new bills file, june.csv, july.csv and so on, into one folder, all with the same columns. You want one query that takes in every file in the folder, today's and next month's. Where do you start?",
+   "options": [
+    "Data, Get Data, From File, From Folder, then Combine & Transform Data",
+    "Data, Get Data, From File, From Text/CSV, pick june.csv, then do the same each month",
+    "Home, Append Queries, and add each new file by hand",
+    "Insert, PivotTable, From External Data Source"
+   ],
+   "answer": 0,
+   "hint": "The source is not one file but the place the files are kept.",
+   "solution": [
+    "From Folder reads the list of files in a folder; Combine & Transform Data stacks them into one query, like an append (13.2) that finds the files by itself.",
+    "A new file saved in the folder is taken in at the next refresh, with no change to the query.",
+    "From Text/CSV reads one file only, and appending each month by hand is the work the folder saves."
+   ]
+  },
+  {
+   "id": "excel-13-3-q3",
+   "display": "13.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "choice",
+   "title": "Fresh numbers when the file opens",
+   "prompt": "Your manager opens the report every morning and forgets to refresh it. Which setting refreshes the query by itself each time the workbook is opened?",
+   "options": [
+    "File, Options, Formulas, Workbook Calculation: Automatic, so every formula updates on open",
+    "In the query's Properties, tick Refresh data when opening the file",
+    "Review, Protect Workbook",
+    "View, Freeze Panes"
+   ],
+   "answer": 1,
+   "hint": "It is one of the query's own properties.",
+   "solution": [
+    "Query Properties (right-click the query in the Queries & Connections pane, Properties) has a Refresh control section.",
+    "Refresh data when opening the file runs the query each time the workbook opens; Refresh every n minutes runs it on a timer.",
+    "Automatic calculation only works out formulas again; it does not read the source file."
+   ]
+  },
+  {
+   "id": "excel-13-3-q4",
+   "display": "13.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "sheet",
+   "title": "A total that follows the refresh",
+   "prompt": "The query loads every bills file of the folder into an Excel Table named Bills (A1:D7). In G2, give the total of the Amount column with SUM and Bills[Amount] (12.2), so the total includes the rows the next refresh adds.",
+   "sheet": {
+    "rows": [
+     [
+      "Source.Name",
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      null,
+      "Total"
+     ],
+     [
+      "june.csv",
+      "B-601",
+      "Guntur",
+      450
+     ],
+     [
+      "june.csv",
+      "B-602",
+      "Warangal",
+      1200
+     ],
+     [
+      "june.csv",
+      "B-603",
+      "Tirupati",
+      760
+     ],
+     [
+      "july.csv",
+      "B-701",
+      "Guntur",
+      515
+     ],
+     [
+      "july.csv",
+      "B-702",
+      "Warangal",
+      640
+     ],
+     [
+      "july.csv",
+      "B-703",
+      "Guntur",
+      905
+     ]
+    ],
+    "tables": {
+     "Bills": "A1:D7"
+    }
+   },
+   "cell": "G2",
+   "fill": null,
+   "solution": "=SUM(Bills[Amount])",
+   "starter": "=",
+   "needs": [
+    "SUM"
+   ],
+   "checks": [
+    {
+     "name": "a refresh with August's file",
+     "set": {
+      "A8": "august.csv",
+      "B8": "B-801",
+      "C8": "Tirupati",
+      "D8": 820,
+      "A9": "august.csv",
+      "B9": "B-802",
+      "C9": "Guntur",
+      "D9": 300
+     }
+    },
+    {
+     "name": "a changed bill",
+     "set": {
+      "D2": 500
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "450 + 1200 + 760 + 515 + 640 + 905 = 4470."
+    },
+    {
+     "cell": "G2",
+     "set": {
+      "A8": "august.csv",
+      "B8": "B-801",
+      "C8": "Tirupati",
+      "D8": 820,
+      "A9": "august.csv",
+      "B9": "B-802",
+      "C9": "Guntur",
+      "D9": 300
+     },
+     "why": "After August's file is refreshed in, its 820 and 300 are in the table: 4470 + 1120 = 5590."
+    },
+    {
+     "cell": "G2",
+     "set": {
+      "D2": 500
+     },
+     "why": "B-601 changed to 500 in the file: 4520."
+    }
+   ],
+   "hints": {
+    "idea": "The loaded table grows and shrinks with each refresh, so the report must read the table, not fixed cells.",
+    "approach": "SUM of the table's Amount column.",
+    "outline": "=SUM(Table[Amount])"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A fixed range like D2:D7 misses the rows the next refresh adds. Use the table's columns, like Bills[Amount]."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The column: Bills[Amount].",
+     "=SUM(Bills[Amount])."
+    ],
+    "why": "Every report formula built on the table's columns updates with Refresh All, with nothing to change by hand."
+   },
+   "mistake": {
+    "text": "Writing =SUM(D2:D7).",
+    "why": "After August's file is refreshed in, the table runs to row 9 and the total misses 1120."
+   }
+  },
+  {
+   "id": "excel-13-3-q5",
+   "display": "13.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "sheet",
+   "title": "Total of each file",
+   "prompt": "Bills (A1:D7) is the folder query's table; Source.Name is the file each bill came from. In G2, give the total Amount of the file named in F2 with SUMIFS (7.2), Bills[Amount] and Bills[Source.Name]. It is filled down to G4; a file not loaded yet shows 0.",
+   "sheet": {
+    "rows": [
+     [
+      "Source.Name",
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      "File",
+      "Total"
+     ],
+     [
+      "june.csv",
+      "B-601",
+      "Guntur",
+      450,
+      null,
+      "june.csv"
+     ],
+     [
+      "june.csv",
+      "B-602",
+      "Warangal",
+      1200,
+      null,
+      "july.csv"
+     ],
+     [
+      "june.csv",
+      "B-603",
+      "Tirupati",
+      760,
+      null,
+      "august.csv"
+     ],
+     [
+      "july.csv",
+      "B-701",
+      "Guntur",
+      515
+     ],
+     [
+      "july.csv",
+      "B-702",
+      "Warangal",
+      640
+     ],
+     [
+      "july.csv",
+      "B-703",
+      "Guntur",
+      905
+     ]
+    ],
+    "tables": {
+     "Bills": "A1:D7"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=SUMIFS(Bills[Amount],Bills[Source.Name],F2)",
+   "starter": "=",
+   "needs": [
+    "SUMIFS"
+   ],
+   "checks": [
+    {
+     "name": "a refresh with August's file",
+     "set": {
+      "A8": "august.csv",
+      "B8": "B-801",
+      "C8": "Tirupati",
+      "D8": 820,
+      "A9": "august.csv",
+      "B9": "B-802",
+      "C9": "Guntur",
+      "D9": 300
+     }
+    },
+    {
+     "name": "other amounts",
+     "set": {
+      "D3": 1000,
+      "D6": 700
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "june.csv: 450 + 1200 + 760 = 2410."
+    },
+    {
+     "cell": "G3",
+     "why": "july.csv: 515 + 640 + 905 = 2060."
+    },
+    {
+     "cell": "G4",
+     "set": {
+      "A8": "august.csv",
+      "B8": "B-801",
+      "C8": "Tirupati",
+      "D8": 820,
+      "A9": "august.csv",
+      "B9": "B-802",
+      "C9": "Guntur",
+      "D9": 300
+     },
+     "why": "After the refresh brings in august.csv: 820 + 300 = 1120."
+    }
+   ],
+   "hints": {
+    "idea": "From Folder adds Source.Name, the file of each row, so the report can split by file.",
+    "approach": "Add Bills[Amount] where Bills[Source.Name] is F2.",
+    "outline": "=SUMIFS(Table[Amount], Table[Source.Name], file)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A fixed range like D2:D7 misses the rows the next refresh adds. Use the table's columns, like Bills[Amount]."
+    },
+    {
+     "when": {
+      "formula": "SUMIFS\\(Bills\\[Source"
+     },
+     "text": "The column to add comes first: Bills[Amount]."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "What to add: Bills[Amount].",
+     "Where to look: Bills[Source.Name].",
+     "What to look for: F2.",
+     "Fill down to G4."
+    ],
+    "why": "august.csv shows 0 until its file is in the folder and Refresh All runs; then the same formula shows its total."
+   },
+   "mistake": {
+    "text": "Using fixed ranges like $D$2:$D$7.",
+    "why": "After the refresh, August's rows are in rows 8 and 9, outside the range, so august.csv stays 0."
+   }
+  },
+  {
+   "id": "excel-13-3-q6",
+   "display": "13.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "choice",
+   "title": "The pivot did not change",
+   "prompt": "A pivot (9.2) built on the Bills table shows Guntur 1870. August's file is now in the folder. Ravi right-clicks the Bills table and picks Refresh: the table now has August's rows, but the pivot still shows 1870. Why, and what fixes it?",
+   "options": [
+    "The pivot keeps its own copy of the data: refresh it too, or use Data, Refresh All",
+    "The query failed: delete it and build it again",
+    "Pivots never show rows added after they were made: build a new pivot on the table each month",
+    "August's Guntur bill is a duplicate, so the pivot skips it"
+   ],
+   "answer": 0,
+   "hint": "Refreshing the table refreshes one query only.",
+   "solution": [
+    "A pivot works from its own saved copy of the source (the pivot cache), refreshed only when the pivot is refreshed.",
+    "Right-click the pivot, Refresh; or use Data, Refresh All, which refreshes the queries and the pivots.",
+    "Then Guntur shows 2170, with August's 300 added."
+   ]
+  },
+  {
+   "id": "excel-13-3-q7",
+   "display": "13.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "choice",
+   "title": "An odd file in the folder",
+   "prompt": "The folder query worked for months. Then someone saved notes.txt, a short note with no bill columns, into the same folder, and now Refresh All gives an error. What is the lasting fix in Power Query?",
+   "options": [
+    "Turn off Refresh data when opening the file",
+    "Delete the Transform File helper query",
+    "Filter the Extension column to .csv in the query's Source step",
+    "Rename notes.txt to notes.csv, so every file in the folder has the same type"
+   ],
+   "answer": 2,
+   "hint": "Tell the query which files it may combine.",
+   "solution": [
+    "From Folder takes every file in the folder, so a file of another shape breaks the combine step.",
+    "Click the Source step and filter the Extension column to .csv: from now on only CSV files are combined, whatever else is saved there.",
+    "Renaming the note to .csv lets it in, and it still has no bill columns. Deleting the helper query breaks the combine."
+   ]
+  },
+  {
+   "id": "excel-13-3-q8",
+   "display": "13.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "order",
+   "title": "Build a report from a folder",
+   "prompt": "Build a sales report that updates itself from a folder of monthly bills files. Put the steps in the order you do them.",
+   "steps": [
+    "Data, Get Data, From File, From Folder, and pick the Bills folder",
+    "In the list of files, press Combine & Transform Data",
+    "In the Combine Files window, keep the first file as the example and press OK",
+    "In the Power Query Editor, set Amount's data type to Decimal Number",
+    "Home, Close & Load",
+    "Select a cell of the loaded table, then Insert, PivotTable"
+   ],
+   "hint": "The table must be loaded before a pivot can be built on it, and the files must be combined before Amount is a column.",
+   "solution": [
+    "From Folder lists the files; Combine & Transform Data starts combining them.",
+    "The Combine Files window uses one file as the example of the shape of all of them.",
+    "Amount exists only after the files are combined; its type is set in the editor.",
+    "Close & Load makes the table, and the pivot is built on that table. Next month, Refresh All."
+   ]
+  },
+  {
+   "id": "excel-13-3-q9",
+   "display": "13.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "choice",
+   "title": "Refresh All, but the pivot is a step behind",
+   "prompt": "Divya presses Data, Refresh All. The query's table gets August's rows, but the pivot built on it still shows July's numbers until she presses Refresh All a second time. Which setting fixes this?",
+   "options": [
+    "Untick Enable background refresh in the query's Properties",
+    "Tick Refresh every 1 minute in the query's Properties, so the pivot catches up by itself",
+    "Turn on Freeze Panes on the pivot's sheet",
+    "Change the pivot's layout to Tabular Form"
+   ],
+   "answer": 0,
+   "hint": "The pivot is refreshed while the query is still reading the files.",
+   "solution": [
+    "With background refresh on, Refresh All lets the query run in the background and refreshes the pivot at the same time, from the old table.",
+    "Untick Enable background refresh (Query Properties, Usage): the query finishes first, then the pivot is refreshed from the new table.",
+    "A timer only repeats the same problem every minute."
+   ]
+  },
+  {
+   "id": "excel-13-3-q10",
+   "display": "13.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "sheet",
+   "title": "Month to date",
+   "prompt": "Bills (A1:C8) is a refreshed query table with a Date column, and I2 holds the report date. In G2, give the total Amount of the shop in F2 from the first day of the report date's month up to the report date itself, with SUMIFS (7.2), EOMONTH (5.2) and the table's columns: Date at least EOMONTH($I$2,-1)+1 and at most $I$2. It is filled down to G4.",
+   "sheet": {
+    "rows": [
+     [
+      "Date",
+      "Shop",
+      "Amount",
+      null,
+      null,
+      "Shop",
+      "This month",
+      null,
+      "Report date"
+     ],
+     [
+      "2026-06-28",
+      "Guntur",
+      450,
+      null,
+      null,
+      "Guntur",
+      null,
+      null,
+      "2026-07-15"
+     ],
+     [
+      "2026-06-30",
+      "Warangal",
+      1200,
+      null,
+      null,
+      "Warangal",
+      null
+     ],
+     [
+      "2026-07-01",
+      "Guntur",
+      515,
+      null,
+      null,
+      "Tirupati",
+      null
+     ],
+     [
+      "2026-07-08",
+      "Tirupati",
+      760,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "2026-07-12",
+      "Warangal",
+      640,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "2026-07-15",
+      "Guntur",
+      905,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "2026-07-16",
+      "Tirupati",
+      380,
+      null,
+      null,
+      null,
+      null
+     ]
+    ],
+    "tables": {
+     "Bills": "A1:C8"
+    }
+   },
+   "cell": "G2",
+   "fill": "G4",
+   "solution": "=SUMIFS(Bills[Amount],Bills[Shop],F2,Bills[Date],\">=\"&EOMONTH($I$2,-1)+1,Bills[Date],\"<=\"&$I$2)",
+   "starter": "=",
+   "needs": [
+    "SUMIFS",
+    "EOMONTH"
+   ],
+   "checks": [
+    {
+     "name": "a later report date",
+     "set": {
+      "I2": "2026-07-31"
+     }
+    },
+    {
+     "name": "a refresh with new bills",
+     "set": {
+      "A9": "2026-07-14",
+      "B9": "Tirupati",
+      "C9": 300,
+      "A10": "2026-07-20",
+      "B10": "Guntur",
+      "C10": 610
+     }
+    },
+    {
+     "name": "the end of June",
+     "set": {
+      "I2": "2026-06-30"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "G2",
+     "why": "Guntur in July up to 15 July: 515 (1 July) + 905 (15 July) = 1420. The 28 June bill is last month."
+    },
+    {
+     "cell": "G3",
+     "why": "Warangal: only 640 (12 July); the 1200 is from 30 June: 640."
+    },
+    {
+     "cell": "G4",
+     "set": {
+      "I2": "2026-07-31"
+     },
+     "why": "With 31 July as the report date, Tirupati's 760 and 380 both count: 1140."
+    }
+   ],
+   "hints": {
+    "idea": "The first day of a month is the last day of the month before, plus 1.",
+    "approach": "Pairs: Bills[Shop] and F2; Bills[Date] and \">=\"&EOMONTH($I$2,-1)+1; Bills[Date] and \"<=\"&$I$2.",
+    "outline": "=SUMIFS(Table[Amount], Table[Shop], shop, Table[Date], \">=\" & first day, Table[Date], \"<=\" & report date)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "first"
+     },
+     "text": "Your first row is right but the rows below are not. Lock the cells every row shares with $ before you fill down."
+    },
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. The hidden checks use other values, so a typed answer cannot pass."
+    },
+    {
+     "when": {
+      "formula": "[A-Z]\\$?2:\\$?[A-Z]\\$?\\d"
+     },
+     "text": "A fixed range like D2:D7 misses the rows the next refresh adds. Use the table's columns, like Bills[Amount]."
+    },
+    {
+     "when": {
+      "formula": "EOMONTH\\(\\$?I\\$?2,0\\)"
+     },
+     "text": "EOMONTH(date,0) is the last day of this month. The first day is EOMONTH(date,-1)+1."
+    },
+    {
+     "when": {
+      "formula": "\">=EOMONTH|\"<=\\$?I"
+     },
+     "text": "Inside quotes a formula is just text. Join the sign to the value with &."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "First day: EOMONTH($I$2,-1)+1.",
+     "Pair 1: Bills[Shop], F2.",
+     "Pair 2 and 3: Bills[Date] from the first day to $I$2.",
+     "Fill down to G4."
+    ],
+    "why": "After each refresh the table has new dates; change I2 and the report shows the month so far, with nothing else to change."
+   },
+   "mistake": {
+    "text": "Starting from EOMONTH($I$2,0).",
+    "why": "That is 31 July, the end of the month, so no bill up to 15 July counts and every shop shows 0."
+   }
+  },
+  {
+   "id": "excel-13-3-q11",
+   "display": "Assignment 13.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "choice",
+   "title": "Guntur after August",
+   "prompt": "This joins the folder query with structured references (12.2) and Append (13.2). A1:D7 is the Bills table loaded from the folder, with june.csv and july.csv. F1:I3 shows august.csv, just saved into the folder. The report cell has =SUMIFS(Bills[Amount],Bills[Shop],\"Guntur\"). After Data, Refresh All, what does it show?",
+   "sheet": {
+    "rows": [
+     [
+      "Source.Name",
+      "Bill",
+      "Shop",
+      "Amount",
+      null,
+      "Source.Name",
+      "Bill",
+      "Shop",
+      "Amount"
+     ],
+     [
+      "june.csv",
+      "B-601",
+      "Guntur",
+      450,
+      null,
+      "august.csv",
+      "B-801",
+      "Tirupati",
+      820
+     ],
+     [
+      "june.csv",
+      "B-602",
+      "Warangal",
+      1200,
+      null,
+      "august.csv",
+      "B-802",
+      "Guntur",
+      300
+     ],
+     [
+      "june.csv",
+      "B-603",
+      "Tirupati",
+      760
+     ],
+     [
+      "july.csv",
+      "B-701",
+      "Guntur",
+      515
+     ],
+     [
+      "july.csv",
+      "B-702",
+      "Warangal",
+      640
+     ],
+     [
+      "july.csv",
+      "B-703",
+      "Guntur",
+      905
+     ]
+    ],
+    "tables": {
+     "Bills": "A1:D7"
+    }
+   },
+   "options": [
+    "1870",
+    "2990",
+    "2170",
+    "1120"
+   ],
+   "answer": 2,
+   "hint": "From Folder takes in every file in the folder, and the formula reads the whole table.",
+   "solution": [
+    "Refresh All combines all three files, so Bills grows by August's 2 rows.",
+    "Guntur's bills: 450 + 515 + 905 from June and July, and 300 from August.",
+    "1870 + 300 = 2170. 1870 is the old total, before the refresh; Tirupati's 820 is not Guntur's."
+   ]
+  }
+ ]
+}

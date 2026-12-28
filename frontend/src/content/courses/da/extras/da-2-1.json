@@ -1,0 +1,105 @@
+{
+ "lesson": "da-2-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Missing = NaN. Find it with isna(), the opposite with notna().",
+   "Count blanks: df[\"col\"].isna().sum(); in every row: df.isna().sum(axis=1).",
+   "Drop: df.dropna(subset=[\"col\"]). Fill: df[\"col\"].fillna(value) or df.fillna({\"col\": value}).",
+   "sum, mean, median, count skip blanks; len(df) counts every row.",
+   "Blanks typed as text: read_csv(..., na_values=[\"-\", \"absent\"])."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nbooks = pd.DataFrame({\"title\": [\"Maths I\", \"Physics\", \"Chemistry\"], \"pages\": [320, None, 280]})\nprint(books[\"pages\"].isna().sum())   # 1\nprint(books[books[\"pages\"].isna()][\"title\"].tolist())   # ['Physics']",
+    "note": "isna() marks each blank True; sum() counts the Trues; as a filter it shows the rows with a blank."
+   },
+   {
+    "code": "shelf = books.dropna(subset=[\"pages\"])   # only rows that have pages\nkept = books.dropna()                     # rows with no blank anywhere",
+    "note": "Name the column that matters with subset, or a row with any blank goes."
+   },
+   {
+    "code": "books[\"pages\"] = books[\"pages\"].fillna(books[\"pages\"].median())\nbooks = books.fillna({\"title\": \"No title\", \"pages\": 0})",
+    "note": "Fill one column with a number from the column itself, or several columns at once with a dict."
+   },
+   {
+    "code": "books[\"pages\"] = books[\"pages\"].fillna(books[\"old_pages\"])",
+    "note": "Fill from another column: each blank takes the value in the same row of old_pages."
+   },
+   {
+    "code": "books = pd.read_csv(\"books.csv\", na_values=[\"-\", \"none\"])",
+    "note": "Cells that say - or none are read as NaN, so isna() and mean() treat them as blanks."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "df[df[\"marks\"] == None] to find blanks.",
+    "fix": "NaN is not equal to anything. Use df[df[\"marks\"].isna()]."
+   },
+   {
+    "mistake": "df.dropna() and then using df as if it changed.",
+    "fix": "dropna and fillna give a new table: df = df.dropna(subset=[\"marks\"])."
+   },
+   {
+    "mistake": "Filling blank marks with 0 before taking the average.",
+    "fix": "A 0 counts as a real mark and pulls the average down. Leave blanks out, or fill with the mean or median if the task says so."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A column has the marks 50, blank, 70. What does df[\"marks\"].mean() give?",
+   "options": [
+    "40.0",
+    "NaN",
+    "60.0",
+    "An error"
+   ],
+   "answer": 2,
+   "explain": "mean() skips blanks: (50 + 70) / 2 = 60.0."
+  },
+  {
+   "q": "Which line keeps only the rows where phone is not blank, and keeps rows with blanks in other columns?",
+   "options": [
+    "df.dropna()",
+    "df.dropna(subset=[\"phone\"])",
+    "df.fillna(\"phone\")",
+    "df[df[\"phone\"] != None]"
+   ],
+   "answer": 1,
+   "explain": "subset names the column to look at. dropna() alone drops a row with a blank in any column, and != None does not find NaN."
+  },
+  {
+   "q": "What does df.isna().sum() give?",
+   "options": [
+    "The number of filled cells in each column",
+    "The total of each column",
+    "The rows with a blank",
+    "The number of blanks in each column"
+   ],
+   "answer": 3,
+   "explain": "isna() gives True for each blank and sum() counts the Trues, column by column."
+  },
+  {
+   "q": "A file types a blank fee as a dash (-). What happens if you read it with plain pd.read_csv(\"fees.csv\")?",
+   "options": [
+    "The fee column stays text, so isna() finds nothing and mean() fails",
+    "pandas turns every dash into NaN by itself while it reads the file",
+    "pandas drops those rows",
+    "The dash becomes 0"
+   ],
+   "answer": 0,
+   "explain": "A dash is text, so the column is read as text. Read it with na_values=[\"-\"] to turn the dashes into NaN."
+  },
+  {
+   "q": "Which line fills blank city cells with Unknown and blank fees with 0 in one go?",
+   "options": [
+    "df.fillna(\"Unknown\", 0)",
+    "df.fillna([\"Unknown\", 0])",
+    "df.dropna({\"city\": \"Unknown\", \"fee\": 0})",
+    "df.fillna({\"city\": \"Unknown\", \"fee\": 0})"
+   ],
+   "answer": 3,
+   "explain": "A dict gives each column its own fill value."
+  }
+ ]
+}

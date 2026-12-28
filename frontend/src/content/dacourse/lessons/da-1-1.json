@@ -1,0 +1,1030 @@
+{
+ "lesson": "da-1-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A register page with ruled columns name, branch and marks, one student per line, and a row number written in the margin of every line."
+  },
+  "example": "Ravi's class teacher keeps marks in a notebook: one line per student, one column per thing. In Python that page becomes one object, a DataFrame, which can print itself, count itself and add up any column.",
+  "name": "DataFrame",
+  "definition": "A table in pandas: rows and named columns, with a label for every row. Each column is a Series, a list of values that can sum, average and compare itself.",
+  "usedIn": "Every pandas program. Marks lists, sales bills, survey answers and Excel sheets are all loaded as DataFrames before any analysis starts."
+ },
+ "questions": [
+  {
+   "id": "da-1-1-q1",
+   "display": "1.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How big is the file?",
+   "prompt": "Kaveri College (made up) sends its mid-term list as students.csv. Before anything else, an analyst checks how big the table is.\nRead the file with pd.read_csv(\"students.csv\"). Print two lines: Rows: and the number of rows, then Columns: and the number of columns, like Rows: 4 and Columns: 3. Use the table's shape.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 4\nColumns: 3",
+     "files": {
+      "students.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\nLata,MECH,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 1\nColumns: 2",
+     "files": {
+      "students.csv": "name,marks\nAsha,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 6\nColumns: 5",
+     "files": {
+      "students.csv": "roll,name,branch,year,marks\n101,Kiran,IT,2,70\n102,Teja,IT,2,81\n103,Priya,CSE,1,64\n104,Vamsi,ECE,3,59\n105,Divya,CSE,1,92\n106,Meena,ECE,2,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nColumns: 3",
+     "files": {
+      "students.csv": "name,branch,marks\nSuresh,CIVIL,55\nKavya,CSE,79\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 3\nColumns: 5",
+     "files": {
+      "students.csv": "name,maths,physics,chemistry,english\nHarsha,70,65,80,72\nBhavya,88,90,79,85\nNaveen,45,52,60,58\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 7\nColumns: 1",
+     "files": {
+      "students.csv": "item\nPen\nPencil\nEraser\nRuler\nNotebook\nGlue\nStapler\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four students, so 4 rows. The header line name,branch,marks is not a row: it gives the 3 column names."
+    },
+    {
+     "test": 1,
+     "why": "One student and two columns: shape is (1, 2)."
+    },
+    {
+     "test": 2,
+     "why": "Six students and five columns: roll, name, branch, year and marks."
+    }
+   ],
+   "hints": {
+    "idea": "A DataFrame knows its own size: shape is a pair (rows, columns).",
+    "approach": "students.shape gives a tuple like (4, 3). Unpack it into two names, or use shape[0] and shape[1].",
+    "outline": "students = pd.read_csv(\"students.csv\"); rows, cols = students.shape; print both with their labels."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file: students = pd.read_csv(\"students.csv\").",
+     "students.shape is a tuple (rows, columns). The header line is not counted as a row.",
+     "Unpack it: rows, cols = students.shape.",
+     "Print Rows: and Columns: with the two numbers."
+    ],
+    "why": "pandas stores the size of the table, so shape costs O(1) time and no extra memory once the file is read. Reading the file itself is O(n) for n rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\nrows, cols = students.shape\nprint(\"Rows:\", rows)\nprint(\"Columns:\", cols)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\n# shape gives (rows, columns)\nprint(\"Rows:\", 0)\nprint(\"Columns:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting the header line as a row, or printing len(students.columns) as the number of rows.",
+    "why": "The header names the columns; it is not data. shape[0] counts the data rows and shape[1] the columns. len(students) is also the number of rows."
+   }
+  },
+  {
+   "id": "da-1-1-q2",
+   "display": "1.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "List the column names",
+   "prompt": "Godavari Stores (made up) exports its data from an old billing program, and nobody remembers which columns it has. The file is sales.csv.\nRead it and print every column name on its own line, numbered from 1, in the order they are in the file, like 1. item. Loop over the table's columns.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,qty,amount\nPen,2,20\nNotebook,1,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1. item\n2. qty\n3. amount",
+     "files": {
+      "sales.csv": "item,qty,amount\nPen,2,20\nNotebook,1,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. bill_no\n2. date\n3. item\n4. price\n5. qty",
+     "files": {
+      "sales.csv": "bill_no,date,item,price,qty\n1,2026-01-05,Glue,25,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. amount",
+     "files": {
+      "sales.csv": "amount\n10\n20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. day\n2. cashier\n3. item\n4. qty\n5. price\n6. discount",
+     "files": {
+      "sales.csv": "day,cashier,item,qty,price,discount\nMon,Ravi,Pen,1,10,0\nTue,Asha,Ink,2,30,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1. customer\n2. phone",
+     "files": {
+      "sales.csv": "customer,phone\nKiran,900001\nSita,900002\nLata,900003\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three columns: item, qty and amount, in the order of the header line."
+    },
+    {
+     "test": 1,
+     "why": "Five columns. The numbers in the data rows do not matter here, only the header."
+    },
+    {
+     "test": 2,
+     "why": "A file with a single column still has one column name."
+    }
+   ],
+   "hints": {
+    "idea": "The header line of a CSV file becomes the table's column names, kept in order in .columns.",
+    "approach": "for col in sales.columns: gives each name in turn. Keep a counter for the number, or use enumerate(sales.columns, start=1).",
+    "outline": "sales = pd.read_csv(\"sales.csv\"); for number, col in enumerate(sales.columns, start=1): print(f\"{number}. {col}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file into sales.",
+     "sales.columns holds the column names in file order.",
+     "Loop over it with a counter that starts at 1.",
+     "Print f\"{number}. {col}\" for each name."
+    ],
+    "why": "A plain loop over the column names: O(c) time for c columns and no extra memory beyond the counter."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nnumber = 1\nfor col in sales.columns:\n    print(f\"{number}. {col}\")\n    number += 1\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# loop over sales.columns and number them from 1\nprint(\"1. item\")\n"
+   },
+   "mistake": {
+    "text": "Writing print(sales.columns) and hoping for one name per line.",
+    "why": "That prints an Index(...) line with brackets and quotes, not the numbered list. Loop over the names and print each one yourself."
+   }
+  },
+  {
+   "id": "da-1-1-q3",
+   "display": "1.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Total of the amount column",
+   "prompt": "The Kaveri College canteen keeps today's bills in bills.csv with the columns student, item and amount (rupees). The manager wants one number: how much came in today.\nRead bills.csv, take the amount column with bills[\"amount\"] and add it up with .sum(). Print Total: and the number, like Total: 115.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nRavi,Meals,45\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Total: 115",
+     "files": {
+      "bills.csv": "student,item,amount\nRavi,Tea,10\nAsha,Dosa,40\nKiran,Samosa,20\nRavi,Meals,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 10",
+     "files": {
+      "bills.csv": "student,item,amount\nSita,Tea,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 255",
+     "files": {
+      "bills.csv": "student,item,amount\nTeja,Biryani,120\nPriya,Juice,35\nVamsi,Meals,60\nDivya,Tea,10\nMeena,Idli,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 0",
+     "files": {
+      "bills.csv": "student,item,amount\nAnil,Tea,0\nLata,Tea,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 195",
+     "files": {
+      "bills.csv": "student,item,amount\nKavya,Meals,65\nHarsha,Meals,65\nBhavya,Meals,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: 139",
+     "files": {
+      "bills.csv": "student,item,amount\nNaveen,Tea,12\nSwathi,Puff,18\nRahul,Juice,40\nAsha,Tea,12\nRavi,Dosa,45\nKiran,Tea,12\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 + 40 + 20 + 45 = 115."
+    },
+    {
+     "test": 1,
+     "why": "One bill, so the total is that bill: 10."
+    },
+    {
+     "test": 2,
+     "why": "120 + 35 + 60 + 10 + 30 = 255."
+    }
+   ],
+   "hints": {
+    "idea": "One column of a DataFrame works like a list of numbers that knows how to add itself up.",
+    "approach": "bills[\"amount\"] is the amount column. .sum() adds every value in it.",
+    "outline": "bills = pd.read_csv(\"bills.csv\"); print(\"Total:\", bills[\"amount\"].sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file into bills.",
+     "Pick the column with bills[\"amount\"].",
+     "Call .sum() on it to add every value.",
+     "Print Total: and the answer."
+    ],
+    "why": "sum() reads each value once: O(n) time for n bills and O(1) extra memory. No for loop is needed; pandas does the loop for you."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nprint(\"Total:\", bills[\"amount\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\n# take the amount column and add it up\nprint(\"Total:\", len(bills))\n"
+   },
+   "mistake": {
+    "text": "Writing bills.sum() for the whole table.",
+    "why": "That adds every column, and for the text columns it glues the words together. Pick the one column you want first: bills[\"amount\"].sum()."
+   }
+  },
+  {
+   "id": "da-1-1-q4",
+   "display": "1.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A first look at the top rows",
+   "prompt": "The hostel office of Tungabhadra Degree College (made up) has a long list in hostel.csv. The warden only wants to see the first three rows to check the file looks right.\nRead hostel.csv and print its first 3 rows with .head(3), as a table: print(hostel.head(3).to_string()). If the file has fewer than 3 rows, head shows all of them.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "hostel.csv": "name,block,room\nRavi,A,101\nKiran,B,204\nAnil,A,102\nTeja,C,301\nVamsi,A,101\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "    name block  room\n0   Ravi     A   101\n1  Kiran     B   204\n2   Anil     A   102",
+     "files": {
+      "hostel.csv": "name,block,room\nRavi,A,101\nKiran,B,204\nAnil,A,102\nTeja,C,301\nVamsi,A,101\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "   name block  room\n0  Asha     D    12",
+     "files": {
+      "hostel.csv": "name,block,room\nAsha,D,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "    name block  room    fee\n0   Sita     B     5  18000\n1   Lata     A     7  18000\n2  Priya     B     5  18000",
+     "files": {
+      "hostel.csv": "name,block,room,fee\nSita,B,5,18000\nLata,A,7,18000\nPriya,B,5,18000\nMeena,B,6,20000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "     name block  room\n0  Harsha     C    30\n1  Suresh     C    31",
+     "files": {
+      "hostel.csv": "name,block,room\nHarsha,C,30\nSuresh,C,31\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  student block\n0   Divya     E\n1   Kavya     A\n2  Bhavya     D",
+     "files": {
+      "hostel.csv": "student,block\nDivya,E\nKavya,A\nBhavya,D\nSwathi,E\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Five rows in the file; head(3) keeps rows 0, 1 and 2. The numbers on the left are the row labels pandas gives."
+    },
+    {
+     "test": 1,
+     "why": "Only one row, so head(3) shows just that row."
+    },
+    {
+     "test": 2,
+     "why": "The fourth row (Meena) is not shown. A fourth column, fee, is shown like the others."
+    }
+   ],
+   "hints": {
+    "idea": "head(n) gives the first n rows as a smaller DataFrame. It is the usual first look at any new file.",
+    "approach": "hostel.head(3) keeps rows 0 to 2. .to_string() turns the whole small table into text for print.",
+    "outline": "hostel = pd.read_csv(\"hostel.csv\"); print(hostel.head(3).to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file into hostel.",
+     "hostel.head(3) is a new DataFrame with at most 3 rows.",
+     "If the file has fewer rows, head simply returns all of them; there is no error.",
+     "Print it with .to_string() so every row and column is shown."
+    ],
+    "why": "head only copies the first n rows: O(n) for the n rows shown, whatever the size of the file once it is read."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\nprint(hostel.head(3).to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\n# only the first 3 rows\nprint(hostel.to_string())\n"
+   },
+   "mistake": {
+    "text": "Writing hostel.head() with no number.",
+    "why": "head() with no number shows 5 rows, not 3. Always pass the number of rows you want: head(3)."
+   }
+  },
+  {
+   "id": "da-1-1-q5",
+   "display": "1.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Average, highest and lowest",
+   "prompt": "The class teacher of Kaveri College has the unit test marks in marks.csv with the columns name and marks. She wants three numbers for her report.\nRead marks.csv and print three lines: Average: and the mean of marks rounded to 1 decimal place with round(x, 1); Highest: and the max; Lowest: and the min. Like Average: 71.5.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,marks\nRavi,78\nSita,91\nAnil,65\nLata,52\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Average: 71.5\nHighest: 91\nLowest: 52",
+     "files": {
+      "marks.csv": "name,marks\nRavi,78\nSita,91\nAnil,65\nLata,52\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average: 60.0\nHighest: 60\nLowest: 60",
+     "files": {
+      "marks.csv": "name,marks\nAsha,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average: 73.8\nHighest: 92\nLowest: 59",
+     "files": {
+      "marks.csv": "name,marks\nKiran,70\nTeja,81\nPriya,64\nVamsi,59\nDivya,92\nMeena,77\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average: 50.0\nHighest: 100\nLowest: 0",
+     "files": {
+      "marks.csv": "name,marks\nSuresh,0\nKavya,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average: 45.3\nHighest: 46\nLowest: 45",
+     "files": {
+      "marks.csv": "name,marks\nHarsha,45\nBhavya,45\nNaveen,46\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Average: 64.3\nHighest: 88\nLowest: 33",
+     "files": {
+      "marks.csv": "name,marks\nSwathi,33\nRahul,88\nAsha,72\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(78 + 91 + 65 + 52) / 4 = 71.5. Highest 91 (Sita), lowest 52 (Lata)."
+    },
+    {
+     "test": 1,
+     "why": "One mark: it is the average, the highest and the lowest. The average prints as 60.0 because a mean is a decimal."
+    },
+    {
+     "test": 2,
+     "why": "443 / 6 = 73.83..., rounded to 73.8. Highest 92, lowest 59."
+    }
+   ],
+   "hints": {
+    "idea": "A column has a ready function for each summary: mean, max, min, sum.",
+    "approach": "Keep the column in a name, m = marks[\"marks\"], then ask it for m.mean(), m.max() and m.min().",
+    "outline": "m = marks[\"marks\"]; print Average with round(m.mean(), 1); print Highest with m.max(); print Lowest with m.min()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "Keep the column: m = marks[\"marks\"].",
+     "m.mean() is the average; round it with round(..., 1).",
+     "m.max() and m.min() are the highest and lowest marks.",
+     "Print the three lines with their labels."
+    ],
+    "why": "Each summary reads the column once: O(n) time per summary for n students, O(1) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nm = marks[\"marks\"]\nprint(\"Average:\", round(m.mean(), 1))\nprint(\"Highest:\", m.max())\nprint(\"Lowest:\", m.min())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nm = marks[\"marks\"]\nprint(\"Average:\", round(m.mean(), 1))\n# the highest and the lowest\n"
+   },
+   "mistake": {
+    "text": "Rounding the highest and lowest marks too, or forgetting to round the average.",
+    "why": "max and min are marks from the file, so they stay whole numbers. Only the mean can have many decimals, like 73.8333, so only it is rounded."
+   }
+  },
+  {
+   "id": "da-1-1-q6",
+   "display": "1.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Add a total column",
+   "prompt": "marks.csv has the columns name, maths and science (marks out of 100). The teacher wants a third column with each student's total.\nRead marks.csv, add a new column total that is maths + science for every row, and print the whole table without the row labels: print(marks.to_string(index=False)).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,maths,science\nRavi,78,70\nSita,91,88\nAnil,65,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name  maths  science  total\nRavi     78       70    148\nSita     91       88    179\nAnil     65       72    137",
+     "files": {
+      "marks.csv": "name,maths,science\nRavi,78,70\nSita,91,88\nAnil,65,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name  maths  science  total\nAsha     60       40    100",
+     "files": {
+      "marks.csv": "name,maths,science\nAsha,60,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  maths  science  total\nKiran      0        0      0\n Teja    100      100    200\nPriya     55       45    100\nVamsi     81       79    160",
+     "files": {
+      "marks.csv": "name,maths,science\nKiran,0,0\nTeja,100,100\nPriya,55,45\nVamsi,81,79\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  maths  science  total\nDivya     92       95    187\nMeena     77       70    147",
+     "files": {
+      "marks.csv": "name,maths,science\nDivya,92,95\nMeena,77,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name  maths  science  total\nSuresh     35       36     71\n Kavya     49       50     99\nHarsha     64       61    125\nBhavya     88       12    100\nNaveen     70       70    140",
+     "files": {
+      "marks.csv": "name,maths,science\nSuresh,35,36\nKavya,49,50\nHarsha,64,61\nBhavya,88,12\nNaveen,70,70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi 78 + 70 = 148, Sita 91 + 88 = 179, Anil 65 + 72 = 137. The new column comes last."
+    },
+    {
+     "test": 1,
+     "why": "One row: 60 + 40 = 100."
+    },
+    {
+     "test": 2,
+     "why": "Kiran has 0 + 0 = 0 and Teja 100 + 100 = 200: every row gets its own total."
+    }
+   ],
+   "hints": {
+    "idea": "Adding two columns adds them row by row, the first row with the first row, and so on.",
+    "approach": "marks[\"maths\"] + marks[\"science\"] is a new column of totals. Assign it to a new name: marks[\"total\"] = ...",
+    "outline": "marks[\"total\"] = marks[\"maths\"] + marks[\"science\"]; print(marks.to_string(index=False))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read marks.csv.",
+     "marks[\"maths\"] + marks[\"science\"] adds the two columns row by row.",
+     "Assigning it to marks[\"total\"] adds a new column at the right end of the table.",
+     "Print the table with to_string(index=False) so the row labels 0, 1, 2 are not shown."
+    ],
+    "why": "Column arithmetic runs over all rows in one step: O(n) time and O(n) memory for the new column. No for loop over rows is needed."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\nmarks[\"total\"] = marks[\"maths\"] + marks[\"science\"]\nprint(marks.to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nmarks = pd.read_csv(\"marks.csv\")\n# add the total column here\nprint(marks.to_string(index=False))\n"
+   },
+   "mistake": {
+    "text": "Looping over the rows and adding the two numbers one at a time into a Python list.",
+    "why": "It can work, but it is long and slow. A column plus a column already adds every row, and marks[\"total\"] = ... stores it as a column."
+   }
+  },
+  {
+   "id": "da-1-1-q7",
+   "display": "1.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Average of three tests for each student",
+   "prompt": "tests.csv has the columns name, t1, t2 and t3: the marks of three unit tests. The teacher wants each student's average and the class average.\nRead tests.csv. Add a column avg that is (t1 + t2 + t3) / 3, rounded to 1 decimal place with .round(1). Print the table without row labels: print(tests.to_string(index=False)). Then print Class average: and the mean of the avg column, rounded with round(x, 1).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "tests.csv": "name,t1,t2,t3\nRavi,18,20,16\nSita,25,22,24\nAnil,10,14,13\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name  t1  t2  t3  avg\nRavi  18  20  16 18.0\nSita  25  22  24 23.7\nAnil  10  14  13 12.3\nClass average: 18.0",
+     "files": {
+      "tests.csv": "name,t1,t2,t3\nRavi,18,20,16\nSita,25,22,24\nAnil,10,14,13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name  t1  t2  t3  avg\nAsha  20  20  21 20.3\nClass average: 20.3",
+     "files": {
+      "tests.csv": "name,t1,t2,t3\nAsha,20,20,21\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  t1  t2  t3  avg\nKiran   0   0   0  0.0\n Teja  25  25  25 25.0\nPriya  12  19  17 16.0\nVamsi  21   8  15 14.7\nClass average: 13.9",
+     "files": {
+      "tests.csv": "name,t1,t2,t3\nKiran,0,0,0\nTeja,25,25,25\nPriya,12,19,17\nVamsi,21,8,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  t1  t2  t3  avg\nDivya  23  24  25 24.0\nMeena  15  16  16 15.7\nClass average: 19.8",
+     "files": {
+      "tests.csv": "name,t1,t2,t3\nDivya,23,24,25\nMeena,15,16,16\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name  t1  t2  t3  avg\nSuresh   9  11  10 10.0\n Kavya  17  18  18 17.7\nHarsha  22  19  20 20.3\nBhavya  13  13  14 13.3\nNaveen  24  21  23 22.7\nClass average: 16.8",
+     "files": {
+      "tests.csv": "name,t1,t2,t3\nSuresh,9,11,10\nKavya,17,18,18\nHarsha,22,19,20\nBhavya,13,13,14\nNaveen,24,21,23\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi (18 + 20 + 16) / 3 = 18.0, Sita 71 / 3 = 23.67 shown as 23.7, Anil 37 / 3 = 12.3. The class average of 18.0, 23.7 and 12.3 is 18.0."
+    },
+    {
+     "test": 1,
+     "why": "One student: 61 / 3 = 20.3, and the class average is the same 20.3."
+    },
+    {
+     "test": 2,
+     "why": "Kiran 0.0 and Teja 25.0. Vamsi (21 + 8 + 15) / 3 = 14.7. The class average of the four is 15.9."
+    }
+   ],
+   "hints": {
+    "idea": "Columns can be added and divided like numbers; the brackets decide what is divided by 3.",
+    "approach": "Add the three columns inside brackets, divide by 3, then .round(1) the whole new column.",
+    "outline": "tests[\"avg\"] = ((t1 + t2 + t3) / 3).round(1); print the table; print Class average: round(tests[\"avg\"].mean(), 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read tests.csv.",
+     "Add the three columns inside brackets: (tests[\"t1\"] + tests[\"t2\"] + tests[\"t3\"]).",
+     "Divide by 3 and call .round(1) on the result, then store it as tests[\"avg\"].",
+     "Print the table with to_string(index=False).",
+     "Take tests[\"avg\"].mean(), round it, and print Class average:."
+    ],
+    "why": "Each step works on whole columns: O(n) time for n students and O(n) memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ntests = pd.read_csv(\"tests.csv\")\ntests[\"avg\"] = ((tests[\"t1\"] + tests[\"t2\"] + tests[\"t3\"]) / 3).round(1)\nprint(tests.to_string(index=False))\nprint(\"Class average:\", round(tests[\"avg\"].mean(), 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ntests = pd.read_csv(\"tests.csv\")\ntests[\"avg\"] = tests[\"t1\"] + tests[\"t2\"] + tests[\"t3\"] / 3\nprint(tests.to_string(index=False))\n# then the class average\n"
+   },
+   "mistake": {
+    "text": "Writing tests[\"t1\"] + tests[\"t2\"] + tests[\"t3\"] / 3 without brackets.",
+    "why": "Division comes before addition, so only t3 is divided by 3 and the averages come out far too big. Put the sum in brackets first."
+   }
+  },
+  {
+   "id": "da-1-1-q8",
+   "display": "1.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "First rows and last rows",
+   "prompt": "The library of Kaveri College keeps every book it lends in loans.csv, oldest first. The librarian wants to see the two oldest loans and the two newest.\nRead loans.csv. Print First:, then the first 2 rows with head(2); then Last:, then the last 2 rows with tail(2). Print both tables without row labels, with .to_string(index=False). A short file can show the same row in both.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "loans.csv": "student,book,day\nRavi,Algebra,1\nSita,Optics,2\nAnil,Poems,4\nLata,Atlas,5\nKiran,Chess,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "First:\nstudent    book  day\n   Ravi Algebra    1\n   Sita  Optics    2\nLast:\nstudent  book  day\n   Lata Atlas    5\n  Kiran Chess    7",
+     "files": {
+      "loans.csv": "student,book,day\nRavi,Algebra,1\nSita,Optics,2\nAnil,Poems,4\nLata,Atlas,5\nKiran,Chess,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First:\nstudent   book  day\n   Asha Botany    3\nLast:\nstudent   book  day\n   Asha Botany    3",
+     "files": {
+      "loans.csv": "student,book,day\nAsha,Botany,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First:\nstudent    book  day\n   Teja  Graphs    2\n  Priya Ballads    9\nLast:\nstudent    book  day\n  Priya Ballads    9\n  Vamsi   Rocks   11",
+     "files": {
+      "loans.csv": "student,book,day\nTeja,Graphs,2\nPriya,Ballads,9\nVamsi,Rocks,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First:\nstudent  book  day\n  Divya Stars    6\n  Meena  Maps    8\nLast:\nstudent  book  day\n  Divya Stars    6\n  Meena  Maps    8",
+     "files": {
+      "loans.csv": "student,book,day\nDivya,Stars,6\nMeena,Maps,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "First:\nstudent  book  day\n Suresh Coins    1\n  Kavya Birds    2\nLast:\nstudent   book  day\n Harsha Rivers    3\n Bhavya  Forts    3",
+     "files": {
+      "loans.csv": "student,book,day\nSuresh,Coins,1\nKavya,Birds,2\nHarsha,Rivers,3\nBhavya,Forts,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Five loans: head(2) is Ravi and Sita, tail(2) is Lata and Kiran."
+    },
+    {
+     "test": 1,
+     "why": "One loan only: head(2) and tail(2) both show Asha's single row."
+    },
+    {
+     "test": 2,
+     "why": "Three loans: Priya is in the middle, so she is in both the first two and the last two."
+    }
+   ],
+   "hints": {
+    "idea": "head(n) is the top of the table and tail(n) is the bottom; both give a small DataFrame.",
+    "approach": "loans.head(2) and loans.tail(2), each printed with .to_string(index=False).",
+    "outline": "print First:; print head(2) as text; print Last:; print tail(2) as text."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv.",
+     "loans.head(2) keeps the first two rows.",
+     "loans.tail(2) keeps the last two rows.",
+     "Print each with a label line and .to_string(index=False)."
+    ],
+    "why": "Each call copies only the rows it shows: O(1) for two rows once the file is read."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nprint(\"First:\")\nprint(loans.head(2).to_string(index=False))\nprint(\"Last:\")\nprint(loans.tail(2).to_string(index=False))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nprint(\"First:\")\nprint(loans.head(2).to_string(index=False))\nprint(\"Last:\")\n# the last 2 rows\n"
+   },
+   "mistake": {
+    "text": "Using head(-2) to mean the last two rows.",
+    "why": "head(-2) means every row except the last two, which is a different thing. The bottom of the table is tail(2)."
+   }
+  },
+  {
+   "id": "da-1-1-q9",
+   "display": "1.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Total and top mark of every subject",
+   "prompt": "Every branch of Kaveri College sends its results as results.csv. The first column is always name; every other column is one subject, and different files have different subjects.\nRead results.csv. For each column except name, in file order, print one line: the subject, its total and its top mark, like maths: total 213, top 91. Loop over the column names and use results[col] for each one.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,maths,physics\nRavi,78,70\nSita,91,88\nAnil,44,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "maths: total 213, top 91\nphysics: total 230, top 88",
+     "files": {
+      "results.csv": "name,maths,physics\nRavi,78,70\nSita,91,88\nAnil,44,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "telugu: total 60, top 60",
+     "files": {
+      "results.csv": "name,telugu\nAsha,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "maths: total 203, top 88\nphysics: total 207, top 90\nchemistry: total 219, top 80\nenglish: total 215, top 85",
+     "files": {
+      "results.csv": "name,maths,physics,chemistry,english\nKiran,70,65,80,72\nTeja,88,90,79,85\nPriya,45,52,60,58\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "drawing: total 0, top 0\nworkshop: total 199, top 100",
+     "files": {
+      "results.csv": "name,drawing,workshop\nVamsi,0,100\nDivya,0,99\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "c_lab: total 241, top 70\ndbms: total 239, top 60\nos: total 244, top 70",
+     "files": {
+      "results.csv": "name,c_lab,dbms,os\nMeena,50,60,70\nSuresh,70,60,50\nKavya,60,60,60\nHarsha,61,59,64\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two subjects. maths: 78 + 91 + 44 = 213, top 91. physics: 70 + 88 + 72 = 230, top 88."
+    },
+    {
+     "test": 1,
+     "why": "One subject and one student: total and top are both 60."
+    },
+    {
+     "test": 2,
+     "why": "Four subjects, each on its own line in file order: maths, physics, chemistry, english."
+    }
+   ],
+   "hints": {
+    "idea": "The column names come from the file, so the program has to find them instead of naming them.",
+    "approach": "Loop over results.columns, skip \"name\", and use results[col] for the column of each subject.",
+    "outline": "for col in results.columns: if col == \"name\": continue; print(f\"{col}: total {results[col].sum()}, top {results[col].max()}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read results.csv.",
+     "Loop over results.columns; each col is a column name.",
+     "Skip the name column: it is text and not a subject.",
+     "results[col] is that subject's column. .sum() and .max() give the total and the top mark.",
+     "Print one line per subject with an f-string."
+    ],
+    "why": "The program works for any number of subjects because it reads the names from the table. O(n x s) time for n students and s subjects, O(1) extra memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nfor col in results.columns:\n    if col == \"name\":\n        continue\n    print(f\"{col}: total {results[col].sum()}, top {results[col].max()}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\nprint(f\"maths: total {results['maths'].sum()}, top {results['maths'].max()}\")\n# every subject, not only maths\n"
+   },
+   "mistake": {
+    "text": "Writing results[\"col\"] with quotes inside the loop.",
+    "why": "That looks for a column really called col, which does not exist (KeyError). Without quotes, results[col] uses the name stored in the loop variable."
+   }
+  },
+  {
+   "id": "da-1-1-q10",
+   "display": "1.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Highest earner without sorting",
+   "prompt": "Godavari Stores pays its helpers by the day. wages.csv has the columns name, days and rate (rupees per day). The owner wants each helper's pay and the best paid helper.\nRead wages.csv and add a column pay = days x rate. Print the table without row labels. Then print Top: and the name and pay of the helper with the highest pay, like Top: Ravi 4500. If two have the same highest pay, print the one that comes first in the file. Find them with a for loop over zip(wages[\"name\"], wages[\"pay\"]).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "wages.csv": "name,days,rate\nRavi,10,450\nSita,12,400\nAnil,8,500\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name  days  rate  pay\nRavi    10   450 4500\nSita    12   400 4800\nAnil     8   500 4000\nTop: Sita 4800",
+     "files": {
+      "wages.csv": "name,days,rate\nRavi,10,450\nSita,12,400\nAnil,8,500\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name  days  rate  pay\nAsha     3   300  900\nTop: Asha 900",
+     "files": {
+      "wages.csv": "name,days,rate\nAsha,3,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  days  rate  pay\nKiran     5   400 2000\n Teja     4   500 2000\nPriya     2   900 1800\nVamsi     6   300 1800\nTop: Kiran 2000",
+     "files": {
+      "wages.csv": "name,days,rate\nKiran,5,400\nTeja,4,500\nPriya,2,900\nVamsi,6,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": " name  days  rate  pay\nDivya     0   500    0\nMeena     1   350  350\nTop: Meena 350",
+     "files": {
+      "wages.csv": "name,days,rate\nDivya,0,500\nMeena,1,350\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "  name  days  rate  pay\nSuresh    20   300 6000\n Kavya    15   420 6300\nHarsha    18   330 5940\nBhavya    25   250 6250\nNaveen    21   299 6279\nTop: Kavya 6300",
+     "files": {
+      "wages.csv": "name,days,rate\nSuresh,20,300\nKavya,15,420\nHarsha,18,330\nBhavya,25,250\nNaveen,21,299\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ravi 10 x 450 = 4500, Sita 4800, Anil 4000. Sita is paid the most."
+    },
+    {
+     "test": 1,
+     "why": "One helper: Asha 3 x 300 = 900 is the top."
+    },
+    {
+     "test": 2,
+     "why": "Kiran, Teja and Priya all earn 2000, and Vamsi 1800. On the tie, Kiran is first in the file."
+    }
+   ],
+   "hints": {
+    "idea": "Make the pay column first, then walk down the names and pays together, keeping the best so far.",
+    "approach": "zip(wages[\"name\"], wages[\"pay\"]) gives (name, pay) pairs row by row. Replace the best only when pay is strictly bigger, so the first of a tie stays.",
+    "outline": "pay column = days * rate; print table; best = None, -1; for name, pay in zip(...): if pay > best_pay: keep it; print Top:."
+   },
+   "tutorial": {
+    "steps": [
+     "Read wages.csv and add pay = wages[\"days\"] * wages[\"rate\"].",
+     "Print the table with to_string(index=False).",
+     "Start with best_pay = -1, lower than any pay.",
+     "Loop over zip of the name and pay columns. Use > (not >=) so a later tie does not replace the first.",
+     "Print Top: with the name and pay."
+    ],
+    "why": "One pass over the rows: O(n) time and O(1) extra memory for the best so far. The > keeps the first of a tie, as asked."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nwages = pd.read_csv(\"wages.csv\")\nwages[\"pay\"] = wages[\"days\"] * wages[\"rate\"]\nprint(wages.to_string(index=False))\nbest_name, best_pay = None, -1\nfor name, pay in zip(wages[\"name\"], wages[\"pay\"]):\n    if pay > best_pay:\n        best_name, best_pay = name, pay\nprint(\"Top:\", best_name, best_pay)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nwages = pd.read_csv(\"wages.csv\")\nwages[\"pay\"] = wages[\"days\"] * wages[\"rate\"]\nprint(wages.to_string(index=False))\nbest_name, best_pay = None, -1\nfor name, pay in zip(wages[\"name\"], wages[\"pay\"]):\n    if pay >= best_pay:\n        best_name, best_pay = name, pay\nprint(\"Top:\", best_name, best_pay)\n"
+   },
+   "mistake": {
+    "text": "Using >= in the comparison.",
+    "why": "Then a later helper with the same pay replaces the earlier one, and the last of a tie is printed instead of the first."
+   }
+  },
+  {
+   "id": "da-1-1-q11",
+   "display": "Assignment 1.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "Canteen day sheet",
+   "prompt": "At closing time the Kaveri College canteen has day.csv with the columns item, price (rupees for one) and qty (how many were sold). Make the day sheet for the manager.\n1. Print Items: and the number of rows.\n2. Add a column amount = price x qty and print the table without row labels.\n3. Print Total: and the sum of amount.\n4. Print Average sale: and the mean of amount rounded with round(x, 2).\n5. Print Best seller: and the item with the biggest amount (the first in the file on a tie), using a for loop over zip of two columns.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "day.csv": "item,price,qty\nTea,10,42\nSamosa,15,30\nDosa,40,12\nMeals,60,9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Items: 4\n  item  price  qty  amount\n   Tea     10   42     420\nSamosa     15   30     450\n  Dosa     40   12     480\n Meals     60    9     540\nTotal: 1890\nAverage sale: 472.5\nBest seller: Meals",
+     "files": {
+      "day.csv": "item,price,qty\nTea,10,42\nSamosa,15,30\nDosa,40,12\nMeals,60,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 1\nitem  price  qty  amount\n Tea     10    5      50\nTotal: 50\nAverage sale: 50.0\nBest seller: Tea",
+     "files": {
+      "day.csv": "item,price,qty\nTea,10,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 4\n   item  price  qty  amount\n  Juice     30   10     300\n   Puff     20   15     300\n   Idli     25   12     300\nBiryani    120    0       0\nTotal: 900\nAverage sale: 225.0\nBest seller: Juice",
+     "files": {
+      "day.csv": "item,price,qty\nJuice,30,10\nPuff,20,15\nIdli,25,12\nBiryani,120,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 3\n  item  price  qty  amount\nCoffee     12    7      84\n   Bun      8   11      88\n  Vada     10    9      90\nTotal: 262\nAverage sale: 87.33\nBest seller: Vada",
+     "files": {
+      "day.csv": "item,price,qty\nCoffee,12,7\nBun,8,11\nVada,10,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Items: 5\n      item  price  qty  amount\n     Meals     65   20    1300\n Curd rice     35   14     490\n       Tea     10   80     800\nLemon rice     30    3      90\n  Egg puff     25   18     450\nTotal: 3130\nAverage sale: 626.0\nBest seller: Meals",
+     "files": {
+      "day.csv": "item,price,qty\nMeals,65,20\nCurd rice,35,14\nTea,10,80\nLemon rice,30,3\nEgg puff,25,18\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tea 420, Samosa 450, Dosa 480, Meals 540: total 1890, average 472.5. Meals earned the most."
+    },
+    {
+     "test": 1,
+     "why": "One item: Tea 10 x 5 = 50 is the total, the average and the best seller."
+    },
+    {
+     "test": 2,
+     "why": "Juice and Puff both make 300 and Idli also 300; Biryani sold none (0). On the tie Juice comes first in the file."
+    }
+   ],
+   "hints": {
+    "idea": "Every line is one thing from this lesson: size, a new column, sum, mean, and a loop over two columns.",
+    "approach": "len(day) for the rows; day[\"amount\"] = day[\"price\"] * day[\"qty\"]; .sum() and .mean(); zip(day[\"item\"], day[\"amount\"]) with > for the first of a tie.",
+    "outline": "Items; amount column; print table; Total; Average sale rounded to 2; loop for the best seller; print it."
+   },
+   "tutorial": {
+    "steps": [
+     "Read day.csv and print Items: len(day).",
+     "Add the amount column as price times qty and print the table with to_string(index=False).",
+     "Print Total: with day[\"amount\"].sum() and Average sale: with round(day[\"amount\"].mean(), 2).",
+     "Loop over zip(day[\"item\"], day[\"amount\"]), keep the biggest with >, then print Best seller:."
+    ],
+    "why": "The whole sheet is a few passes over the rows: O(n) time for n items and O(n) memory for the new column."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nday = pd.read_csv(\"day.csv\")\nprint(\"Items:\", len(day))\nday[\"amount\"] = day[\"price\"] * day[\"qty\"]\nprint(day.to_string(index=False))\nprint(\"Total:\", day[\"amount\"].sum())\nprint(\"Average sale:\", round(day[\"amount\"].mean(), 2))\nbest, most = None, -1\nfor item, amount in zip(day[\"item\"], day[\"amount\"]):\n    if amount > most:\n        best, most = item, amount\nprint(\"Best seller:\", best)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nday = pd.read_csv(\"day.csv\")\nprint(\"Items:\", len(day))\n# 2. amount column and the table  3. total  4. average  5. best seller\n"
+   },
+   "mistake": {
+    "text": "Printing the table before adding the amount column.",
+    "why": "The order of the steps matters: a column only appears in the printed table after it has been added. Add amount first, then print."
+   }
+  }
+ ]
+}

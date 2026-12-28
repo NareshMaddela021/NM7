@@ -1,0 +1,476 @@
+{
+ "id": "da-2-2",
+ "course": "da",
+ "chapter": 2,
+ "n": 2,
+ "title": "Duplicates and data types",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student finds and removes duplicate rows (all columns or chosen ones, keeping the first or last), reads a column's type with dtypes, and converts columns with astype(), to_numeric(errors=\"coerce\") and read_csv(dtype=...).",
+ "words": [
+  {
+   "te": "రెండుసార్లు వచ్చిన వరుస",
+   "en": "duplicate",
+   "meaning": "A row that repeats an earlier row, in every column or in the columns you choose."
+  },
+  {
+   "te": "పునరావృతాలను తీసేయడం",
+   "en": "drop_duplicates",
+   "meaning": "Keeps one copy of each repeated row and removes the others."
+  },
+  {
+   "te": "విలువ రకం",
+   "en": "data type (dtype)",
+   "meaning": "The kind of value a column holds: int64 whole numbers, float64 decimals, str text, bool True/False."
+  },
+  {
+   "te": "రకం మార్చడం",
+   "en": "astype",
+   "meaning": "Changes a column to another type, like decimals to whole numbers with astype(int)."
+  },
+  {
+   "te": "బలవంతంగా సంఖ్యగా మార్చడం",
+   "en": "to_numeric with coerce",
+   "meaning": "Turns text into numbers; with errors=\"coerce\" anything that is not a number becomes NaN."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A sign-up sheet copied from two notebooks",
+   "text": "Ravi joined the sports-day sign-ups from two notebooks. Ravi's row was in both, so it is there twice, exactly the same. Kiran signed up twice too, but for two different events. duplicated() asks each row: are you the same as a row above you? Only an exact copy of an earlier row gets True; the first copy stays False.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "reg = pd.DataFrame({",
+    "    \"roll\": [101, 102, 102, 103, 104, 104],",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Ravi\", \"Priya\", \"Kiran\", \"Kiran\"],",
+    "    \"event\": [\"Chess\", \"Run\", \"Run\", \"Chess\", \"Run\", \"Quiz\"],",
+    "})",
+    "print(reg)",
+    "print(reg.duplicated().tolist())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "   roll   name  event",
+    "0   101   Asha  Chess",
+    "1   102   Ravi    Run",
+    "2   102   Ravi    Run",
+    "3   103  Priya  Chess",
+    "4   104  Kiran    Run",
+    "5   104  Kiran   Quiz",
+    "[False, False, True, False, False, False]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "reg = pd.DataFrame({",
+        "    \"roll\": [101, 102, 102, 103, 104, 104],",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Ravi\", \"Priya\", \"Kiran\", \"Kiran\"],",
+        "    \"event\": [\"Chess\", \"Run\", \"Run\", \"Chess\", \"Run\", \"Quiz\"],",
+        "})",
+        "print(reg)",
+        "print(reg.duplicated().tolist())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   roll   name  event",
+        "0   101   Asha  Chess",
+        "1   102   Ravi    Run",
+        "2   102   Ravi    Run",
+        "3   103  Priya  Chess",
+        "4   104  Kiran    Run",
+        "5   104  Kiran   Quiz",
+        "[False, False, True, False, False, False]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "drop_duplicates, on all columns or a few",
+   "text": "duplicated().sum() counts the extra copies. drop_duplicates() removes them and keeps the first. If one student may sign up only once, compare only the roll column with subset=[\"roll\"]; keep=\"last\" keeps the latest row instead of the first. Like dropna, these give a new table.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "reg = pd.DataFrame({",
+    "    \"roll\": [101, 102, 102, 103, 104, 104],",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Ravi\", \"Priya\", \"Kiran\", \"Kiran\"],",
+    "    \"event\": [\"Chess\", \"Run\", \"Run\", \"Chess\", \"Run\", \"Quiz\"],",
+    "})",
+    "print(\"Extra copies:\", reg.duplicated().sum())",
+    "print(reg.drop_duplicates().to_string())",
+    "print(reg.drop_duplicates(subset=[\"roll\"], keep=\"last\").to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Extra copies: 1",
+    "   roll   name  event",
+    "0   101   Asha  Chess",
+    "1   102   Ravi    Run",
+    "3   103  Priya  Chess",
+    "4   104  Kiran    Run",
+    "5   104  Kiran   Quiz",
+    "   roll   name  event",
+    "0   101   Asha  Chess",
+    "2   102   Ravi    Run",
+    "3   103  Priya  Chess",
+    "5   104  Kiran   Quiz"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "reg = pd.DataFrame({",
+        "    \"roll\": [101, 102, 102, 103, 104, 104],",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Ravi\", \"Priya\", \"Kiran\", \"Kiran\"],",
+        "    \"event\": [\"Chess\", \"Run\", \"Run\", \"Chess\", \"Run\", \"Quiz\"],",
+        "})",
+        "print(\"Extra copies:\", reg.duplicated().sum())",
+        "print(reg.drop_duplicates().to_string())",
+        "print(reg.drop_duplicates(subset=[\"roll\"], keep=\"last\").to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Extra copies: 1",
+        "   roll   name  event",
+        "0   101   Asha  Chess",
+        "1   102   Ravi    Run",
+        "3   103  Priya  Chess",
+        "4   104  Kiran    Run",
+        "5   104  Kiran   Quiz",
+        "   roll   name  event",
+        "0   101   Asha  Chess",
+        "2   102   Ravi    Run",
+        "3   103  Priya  Chess",
+        "5   104  Kiran   Quiz"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Every column has a type",
+   "text": "dtypes shows each column's type: int64 is whole numbers, float64 decimals, str text. The fee column has the words paid later in one cell, so pandas reads the whole column as text. pd.to_numeric(..., errors=\"coerce\") turns the numbers into numbers and anything else into NaN, which 2.1 taught you to handle.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "fees = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\"],",
+    "    \"fee\": [\"1500\", \"paid later\", \"2000\"],",
+    "})",
+    "print(fees.dtypes)",
+    "fees[\"fee\"] = pd.to_numeric(fees[\"fee\"], errors=\"coerce\")",
+    "print(fees[\"fee\"].tolist())",
+    "print(\"Collected:\", fees[\"fee\"].sum())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "name    str",
+    "fee     str",
+    "dtype: object",
+    "[1500.0, nan, 2000.0]",
+    "Collected: 3500.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "fees = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\"],",
+        "    \"fee\": [\"1500\", \"paid later\", \"2000\"],",
+        "})",
+        "print(fees.dtypes)",
+        "fees[\"fee\"] = pd.to_numeric(fees[\"fee\"], errors=\"coerce\")",
+        "print(fees[\"fee\"].tolist())",
+        "print(\"Collected:\", fees[\"fee\"].sum())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "name    str",
+        "fee     str",
+        "dtype: object",
+        "[1500.0, nan, 2000.0]",
+        "Collected: 3500.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Adding up numbers that are really text",
+   "text": "These scores came from a file as text. Read the code and guess what the first sum prints.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "scores = pd.DataFrame({\"score\": [\"10\", \"20\", \"30\"]})",
+    "print(scores[\"score\"].sum())",
+    "print(scores[\"score\"].astype(int).sum())"
+   ],
+   "newLine": 3,
+   "answer": [
+    "102030",
+    "60"
+   ],
+   "guess": {
+    "question": "What does scores[\"score\"].sum() print?",
+    "options": [
+     "60",
+     "102030",
+     "An error"
+    ],
+    "answer": 1,
+    "explain": "Adding text joins it: \"10\" + \"20\" + \"30\" is \"102030\". After astype(int) the values are numbers and the sum is 60."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "scores = pd.DataFrame({\"score\": [\"10\", \"20\", \"30\"]})",
+        "print(scores[\"score\"].sum())",
+        "print(scores[\"score\"].astype(int).sum())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "scores = pd.DataFrame({\"score\": [\"10\", \"20\", \"30\"]})",
+        "print(scores[\"score\"].sum())",
+        "print(scores[\"score\"].astype(int).sum())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "102030",
+        "60"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: astype(int) on a column with blanks",
+   "text": "Priya wants whole-number marks and calls astype(int), but one mark is blank. A whole-number column cannot hold NaN, so pandas stops with an error (IntCastingNaNError). Deal with the blanks first: fill them (fillna(0)) or drop those rows, then convert.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({\"name\": [\"Asha\", \"Ravi\"], \"marks\": [72.0, None]})",
+    "try:",
+    "    marks[\"marks\"].astype(int)",
+    "except Exception as e:",
+    "    print(\"Error:\", type(e).__name__)",
+    "marks[\"marks\"] = marks[\"marks\"].fillna(0).astype(int)",
+    "print(marks.to_string())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Error: IntCastingNaNError",
+    "   name  marks",
+    "0  Asha     72",
+    "1  Ravi      0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({\"name\": [\"Asha\", \"Ravi\"], \"marks\": [72.0, None]})",
+        "try:",
+        "    marks[\"marks\"].astype(int)",
+        "except Exception as e:",
+        "    print(\"Error:\", type(e).__name__)",
+        "marks[\"marks\"] = marks[\"marks\"].fillna(0).astype(int)",
+        "print(marks.to_string())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Error: IntCastingNaNError",
+        "   name  marks",
+        "0  Asha     72",
+        "1  Ravi      0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Duplicates and data types",
+   "text": "Duplicates: duplicated() marks repeats (keep=False marks every copy), drop_duplicates(subset=..., keep=...) removes them, nunique() counts the different values. Types: dtypes shows them, astype(int / float / str) changes them, pd.to_numeric(errors=\"coerce\") rescues numbers typed among words, and read_csv(\"file.csv\", dtype={\"roll\": str}) keeps codes like 0042 as text so the zeros stay.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "items = pd.DataFrame({",
+    "    \"code\": [\"007\", \"012\", \"007\"],",
+    "    \"price\": [\"15\", \"20\", \"15\"],",
+    "})",
+    "print(items.duplicated(keep=False).tolist())",
+    "print(\"Different codes:\", items[\"code\"].nunique())",
+    "items[\"price\"] = items[\"price\"].astype(int)",
+    "print(items.drop_duplicates().to_string())",
+    "print(\"Total:\", items[\"price\"].sum())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "[True, False, True]",
+    "Different codes: 2",
+    "  code  price",
+    "0  007     15",
+    "1  012     20",
+    "Total: 50"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "items = pd.DataFrame({",
+        "    \"code\": [\"007\", \"012\", \"007\"],",
+        "    \"price\": [\"15\", \"20\", \"15\"],",
+        "})",
+        "print(items.duplicated(keep=False).tolist())",
+        "print(\"Different codes:\", items[\"code\"].nunique())",
+        "items[\"price\"] = items[\"price\"].astype(int)",
+        "print(items.drop_duplicates().to_string())",
+        "print(\"Total:\", items[\"price\"].sum())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[True, False, True]",
+        "Different codes: 2",
+        "  code  price",
+        "0  007     15",
+        "1  012     20",
+        "Total: 50"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "df.duplicated() is True for a row that repeats an earlier one; .sum() counts the extra copies.",
+  "df.drop_duplicates() keeps the first copy; subset=[\"roll\"] compares only those columns; keep=\"last\" keeps the last copy.",
+  "df.dtypes shows each column's type: int64, float64, str (text), bool.",
+  "astype(int) or astype(float) converts; fill or drop blanks before astype(int).",
+  "pd.to_numeric(col, errors=\"coerce\") turns words in a number column into NaN.",
+  "read_csv(..., dtype={\"code\": str}) keeps leading zeros."
+ ],
+ "recap": [
+  "Check for duplicates before you count anything: a row typed twice is counted twice.",
+  "Decide what makes two rows the same: every column, or only an id like roll (subset).",
+  "Check dtypes before you add or average: text that looks like numbers must be converted first."
+ ]
+}
