@@ -4,7 +4,7 @@
 // bad argument throws its error (#VALUE!, #N/A ...) and the evaluator returns it as the answer.
 // Functions on single values (LEFT, ROUND, YEAR ...) also take blocks and answer item by item, like Excel 365.
 import {
-  ERR, Arr, DAYS, MONTHS, compare, formatValue, fromSerial, isArr, isErr, numberFromText, one, roundHalf, serial, tidy,
+  ERR, Arr, Lambda, DAYS, MONTHS, compare, formatValue, fromSerial, isArr, isErr, numberFromText, one, roundHalf, serial, tidy,
   toBool, toNum, toStr, weekday1,
 } from './values.js';
 
@@ -620,5 +620,93 @@ def('TAKE', (vals) => {
   if (given(vals, 2)) { const c = I(one(vals[2])); rows = rows.map((r) => cut(r, c)); }
   return new Arr(rows);
 }, { min: 2, max: 3 });
+
+/* ---------- Excel course chapters 12 to 18 ---------- */
+
+// LET(name1, value1, [name2, value2, ...], calculation) (lesson 14.1): each name is worked out once, in order (a later
+// value may use an earlier name), then the calculation with them. LET(x, 5, SUM(x, 1)) is 6.
+def('LET', (args, ctx, nodes, ev) => {
+  if (nodes.length < 3 || nodes.length % 2 === 0) throw ERR['#VALUE!'];
+  const scope = Object.create(ctx.scope || null);
+  const inner = { ...ctx, scope };
+  for (let k = 0; k + 1 < nodes.length; k += 2) {
+    if (nodes[k].k !== 'name') throw ERR['#NAME?'];
+    scope[nodes[k].v] = ev(nodes[k + 1], inner);
+  }
+  return ev(nodes[nodes.length - 1], inner);
+}, { min: 3, lazy: true });
+// LAMBDA(param1, [param2, ...], calculation) (lesson 14.2): a function of your own. Called in place,
+// =LAMBDA(x, x*2)(A2), by a LET name, or by a name the sheet defines (Name Manager: GST = LAMBDA(amt, amt*18%)).
+// Left in a cell uncalled it is #CALC!.
+def('LAMBDA', (args, ctx, nodes, ev) => {
+  const params = nodes.slice(0, -1);
+  if (!params.every((x) => x.k === 'name') || new Set(params.map((x) => x.v)).size !== params.length) throw ERR['#VALUE!'];
+  return new Lambda(params.map((x) => x.v), nodes[nodes.length - 1], ctx, ev);
+}, { min: 1, max: 254, lazy: true });
+
+// PERCENTILE.INC(range, k) (lesson 14.4): the value below which k of the data lies, 0 <= k <= 1, worked out between
+// the two nearest values like Excel: PERCENTILE({1,2,3,4}, 0.3) is 1.9. QUARTILE.INC(range, q) is PERCENTILE at q/4.
+function percentile(vals, k) {
+  const n = numbers([asArr(vals[0])]).sort((a, b) => a - b);
+  if (!n.length || k < 0 || k > 1) throw ERR['#NUM!'];
+  const pos = k * (n.length - 1);
+  const lo = Math.floor(pos);
+  return lo + 1 < n.length ? n[lo] + (pos - lo) * (n[lo + 1] - n[lo]) : n[lo];
+}
+def(['PERCENTILE', 'PERCENTILE.INC'], (vals) => percentile(vals, N(one(vals[1]))), { min: 2, max: 2 });
+def(['QUARTILE', 'QUARTILE.INC'], (vals) => {
+  const q = I(one(vals[1]));
+  if (q < 0 || q > 4) throw ERR['#NUM!'];
+  return percentile(vals, q / 4);
+}, { min: 2, max: 2 });
+
+// NPV(rate, value1, ...) (lesson 16.3): today's worth of money that comes at the end of each period, the first one
+// period away. Inside ranges only numbers count. NPV(10%, -10000, 3000, 4200, 6800) is 1188.44.
+def('NPV', (vals) => {
+  const r = N(one(vals[0]));
+  if (r === -1) throw ERR['#DIV/0!'];
+  return numbers(vals.slice(1)).reduce((s, v, k) => s + v / (1 + r) ** (k + 1), 0);
+}, { min: 2 });
+// IRR(values, [guess]) (lesson 16.3): the rate at which the NPV of the cash flows (the first one today) is 0. Needs a
+// money-out and a money-in value, else #NUM!. IRR({-70000,12000,15000,18000,21000,26000}) is 8.66%.
+def('IRR', (vals) => {
+  const cf = numbers([asArr(vals[0])]);
+  if (!cf.some((v) => v < 0) || !cf.some((v) => v > 0)) throw ERR['#NUM!'];
+  const npv = (r) => cf.reduce((s, v, k) => s + v / (1 + r) ** k, 0);
+  const d = (r) => cf.reduce((s, v, k) => s - (k * v) / (1 + r) ** (k + 1), 0);
+  let r = given(vals, 1) ? N(one(vals[1])) : 0.1;
+  for (let k = 0; k < 100; k += 1) {
+    const f = npv(r); const g = d(r);
+    if (!Number.isFinite(f) || !Number.isFinite(g) || g === 0 || r <= -1) break;
+    const next = r - f / g;
+    if (Math.abs(next - r) < 1e-12) return next;
+    r = next;
+  }
+  // Newton did not settle: halve an interval where the NPV changes sign
+  let lo = -0.9999; let hi = 10;
+  if (Math.sign(npv(lo)) === Math.sign(npv(hi))) throw ERR['#NUM!'];
+  for (let k = 0; k < 200; k += 1) {
+    const mid = (lo + hi) / 2;
+    if (Math.sign(npv(mid)) === Math.sign(npv(lo))) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}, { min: 1, max: 2 });
+
+// FORECAST.LINEAR(x, known_ys, known_xs) (lesson 15.4): the y on the straight line that fits the known points, at x.
+// FORECAST(30, {6,7,9,15,21}, {20,28,31,38,40}) is 10.607253.
+def(['FORECAST', 'FORECAST.LINEAR'], (vals) => {
+  const x = N(one(vals[0]));
+  const ys = asArr(vals[1]).flat(); const xs = asArr(vals[2]).flat();
+  if (ys.length !== xs.length) throw ERR['#N/A'];
+  const pts = ys.map((y, k) => [xs[k], y]).filter(([a, b]) => typeof a === 'number' && typeof b === 'number');
+  for (const v of [...ys, ...xs]) if (isErr(v)) throw v;
+  if (!pts.length) throw ERR['#DIV/0!'];
+  const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const sxx = pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+  if (sxx === 0) throw ERR['#DIV/0!'];
+  const b = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / sxx;
+  return my + b * (x - mx);
+}, { min: 3, max: 3 });
 
 export const FUNCTION_NAMES = Object.keys(FUNCTIONS).sort();

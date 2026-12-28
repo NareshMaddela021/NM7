@@ -78,7 +78,8 @@ describe.each(LESSONS.map((x) => [x.file, x]))('%s', (_, { file, lesson }) => {
     const words = LONG.has(file) ? lesson.words : lesson.newWords;
     expect(words.length).toBeGreaterThanOrEqual(1);
     expect(words.length).toBeLessThanOrEqual(5);
-    for (const w of words) expect(LONG.has(file) ? w.te && w.en && w.meaning : w.word && w.means, JSON.stringify(w)).toBeTruthy();
+    // Chapter 21 (English) is taught in English only: its long-format words are { en, meaning }
+    for (const w of words) expect(LONG.has(file) ? (lesson.chapter === 21 || w.te) && w.en && w.meaning : w.word && w.means, JSON.stringify(w)).toBeTruthy();
     expect(lesson.keyPoints.length).toBeGreaterThanOrEqual(2);
     expect(lesson.keyPoints.length).toBeLessThanOrEqual(4);
     expect(lesson.recap.length).toBeGreaterThanOrEqual(2);

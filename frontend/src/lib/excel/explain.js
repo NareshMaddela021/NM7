@@ -46,6 +46,8 @@ function reduce(n, ctx) {
     }
     case 'fn': {
       const a = n.args;
+      // LET and LAMBDA work with names: shown worked out in one go
+      if (['LET', 'LAMBDA'].includes(n.name)) return val(evalNode(n, ctx));
       if (['IF', 'IFERROR', 'IFNA'].includes(n.name) && a.length >= 2) {
         if (!isValue(a[0])) { const x = reduce(a[0], ctx); return x && { ...n, args: [x, ...a.slice(1)] }; }
         const first = evalNode(a[0], ctx);
@@ -99,7 +101,7 @@ export function explain(sheet, formula, at) {
   const m = /^([A-Z]+)(\d+)$/.exec(at || 'A1');
   const col = m ? [...m[1]].reduce((x, ch) => x * 26 + ch.charCodeAt(0) - 64, 0) - 1 : 0;
   const row = m ? Number(m[2]) - 1 : 0;
-  const ctx = { get: (c, r) => sheet.at(c, r), col, row, maxRow: sheet.maxRow, today: sheet.today };
+  const ctx = sheet.ctxAt(col, row);
   let tree = parse(formula);
   const lines = [`=${print(tree, showVal)}`];
   const add = (t) => { const s = `=${print(t, showVal)}`; if (s !== lines[lines.length - 1]) lines.push(s); };

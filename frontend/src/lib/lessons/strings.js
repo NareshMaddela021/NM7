@@ -149,6 +149,8 @@ export const COURSE_STRINGS = {
     'cx.quizAnswerAll': 'Answer all 5 questions to check them.',
     'cx.quizPass': 'Passed: {r} of 5 right.',
     'cx.quizFail': '{r} of 5 right. You need 4 to pass. Read the notes and try again.',
+    'cx.quizOpenN': '{q} questions, {p} right to pass. +{n} points the first time.',
+    'cx.quizAnswerAllN': 'Answer all {n} questions to check them.',
     'cx.quizPassN': 'Passed: {r} of {n} right.',
     'cx.quizFailN': '{r} of {n} right. You need {p} to pass. Read the notes and try again.',
     'cx.quizSoon15': '15 questions. Coming soon.',

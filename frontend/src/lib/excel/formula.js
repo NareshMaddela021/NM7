@@ -11,12 +11,28 @@ const REF = /^\$?[A-Za-z]{1,3}\$?[0-9]{1,6}(?![A-Za-z0-9_(])/;
 const COLS = /^(\$?)([A-Za-z]{1,3}):(\$?)([A-Za-z]{1,3})(?![A-Za-z0-9_(])/;
 const NAME = /^[A-Za-z_][A-Za-z0-9_.]*/;
 const NUM = /^(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/;
+const TABLE = /^([A-Za-z_][A-Za-z0-9_.]*)?\[/;
 const OPS = ['<>', '<=', '>=', '+', '-', '*', '/', '^', '&', '=', '<', '>', '%', ',', ';', '(', ')', '{', '}', ':'];
 
 export class FormulaError extends Error {}
 
+/** What is inside a structured reference's brackets (Excel Tables, lesson 12.2): Sales[Amount] is { col: 'AMOUNT' },
+ *  Sales[@Amount] and Sales[@[Unit Price]] are { col, at: true } (this row), Sales[#All] / [#Data] / [#Headers] are
+ *  { part }, Sales[[Qty]:[Amount]] is { col, col2 }. Anything else is { bad: true } (it gives #REF!). */
+function tableSpec(inner) {
+  const s = inner.trim();
+  const plain = (x) => x.trim().replace(/^\[(.*)\]$/, '$1').trim().toUpperCase();
+  let m;
+  if ((m = /^@\s*(.+)$/.exec(s)) && !/[[\]]/.test(plain(m[1]))) return { col: plain(m[1]), at: true };
+  if ((m = /^#(all|data|headers)$/i.exec(s))) return { part: m[1].toLowerCase() };
+  if ((m = /^\[([^[\]]+)\]\s*:\s*\[([^[\]]+)\]$/.exec(s))) return { col: plain(m[1]), col2: plain(m[2]) };
+  if (s && !/[[\]]/.test(plain(s)) && !s.startsWith('#')) return { col: plain(s) };
+  return { bad: true };
+}
+
 /** Tokens of a formula (with or without its leading =): { t, text, s, e, ... }. t: num, str, bool, err, ref, cols,
- *  fn, name, op, ws. Never throws: an unknown character is an op token the parser refuses. */
+ *  fn, name, sref (a table reference: Sales[Amount], [@Qty]), op, ws. Never throws: an unknown character is an op token
+ *  the parser refuses. */
 export function tokenize(src) {
   const text = String(src || '');
   const out = [];
@@ -41,6 +57,16 @@ export function tokenize(src) {
       if (code) { push({ t: 'err', v: code }, code.length); continue; }
     }
     if ((m = NUM.exec(rest))) { push({ t: 'num', v: Number(m[0]) }, m[0].length); continue; }
+    if ((m = TABLE.exec(rest))) {
+      let depth = 0;
+      let j = m[0].length - 1;
+      for (; j < rest.length; j += 1) { if (rest[j] === '[') depth += 1; if (rest[j] === ']') { depth -= 1; if (depth === 0) break; } }
+      if (depth === 0) {
+        const start = m[0].length;
+        push({ t: 'sref', table: m[1] ? m[1].toUpperCase() : null, spec: tableSpec(rest.slice(start, j)) }, j + 1);
+        continue;
+      }
+    }
     if ((m = FN.exec(rest))) { push({ t: 'fn', name: m[0].toUpperCase() }, m[0].length); continue; }
     if ((m = COLS.exec(rest))) {
       const a = colIndex(m[2]); const b = colIndex(m[4]);
@@ -82,6 +108,7 @@ export function parse(src) {
     if (t.t === 'bool') return { k: 'bool', v: t.v };
     if (t.t === 'err') return { k: 'err', v: t.v };
     if (t.t === 'name') return { k: 'name', v: t.v };
+    if (t.t === 'sref') return { k: 'sref', table: t.table, spec: t.spec, text: t.text };
     if (t.t === 'cols') return { k: 'cols', a: t.a, b: t.b };
     if (t.t === 'ref') {
       if (isOp(':') && toks[k + 1]?.t === 'ref') { take(); const b = take().ref; return { k: 'range', a: t.ref, b }; }
@@ -114,7 +141,25 @@ export function parse(src) {
     }
     throw new FormulaError(`Unexpected ${t.text}`);
   };
-  const postfix = () => { let x = primary(); while (isOp('%')) { take(); x = { k: 'pct', x }; } return x; };
+  const args = () => {
+    expect('(');
+    const out = [];
+    if (isOp(')')) { take(); return out; }
+    for (;;) {
+      if (isOp(',') || isOp(')')) out.push({ k: 'missing' }); else out.push(comparison());
+      if (isOp(',')) { take(); continue; }
+      expect(')');
+      return out;
+    }
+  };
+  // a call of a LAMBDA written in place: =LAMBDA(x, x*2)(A2) (lesson 14.2)
+  const callable = (x) => (x.k === 'fn' && x.name === 'LAMBDA') || x.k === 'call' || x.k === 'paren' || x.k === 'name';
+  const postfix = () => {
+    let x = primary();
+    while (isOp('(') && callable(x)) x = { k: 'call', f: x, args: args() };
+    while (isOp('%')) { take(); x = { k: 'pct', x }; }
+    return x;
+  };
   const unary = () => {
     if (isOp('-')) { take(); return { k: 'neg', x: unary() }; }
     if (isOp('+')) { take(); return { k: 'plus', x: unary() }; }
@@ -146,6 +191,8 @@ export function print(n, show = String) {
     case 'bool': return n.v ? 'TRUE' : 'FALSE';
     case 'err': return n.v;
     case 'name': return n.v;
+    case 'sref': return n.text;
+    case 'call': return `${p(n.f)}(${n.args.map(p).join(',')})`;
     case 'missing': return '';
     case 'ref': return refText(n.ref);
     case 'range': return `${refText(n.a)}:${refText(n.b)}`;
@@ -204,6 +251,13 @@ export function replaceRefAt(src, pos, next) {
   const t = tokenize(src).find((x) => x.t === 'ref' && x.s === pos);
   if (!t) return src;
   return src.slice(0, t.s) + refText(next(t.ref)) + src.slice(t.e);
+}
+
+/** Does the formula read the sheet: a cell or range, a table reference, or a name the sheet defines (`known`: the
+ *  sheet's names and tables in capitals)? A typed number, or LET names alone, do not. */
+export function readsCells(src, known = []) {
+  const k = new Set([...known].map((x) => String(x).toUpperCase()));
+  return tokenize(src).some((t) => ['ref', 'cols', 'sref'].includes(t.t) || (t.t === 'name' && k.has(t.v)));
 }
 
 /** Function names a formula uses, in capitals. */

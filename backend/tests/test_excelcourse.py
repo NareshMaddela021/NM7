@@ -12,13 +12,13 @@ the certificate, which is still the 49 lessons and 11 quizzes. Runs on the test 
 
 import importlib.util
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import COURSE_QUIZZES, EXCEL_TASKS, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER
+from app.core.db import COURSE_QUIZZES, EXCEL_TASKS, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER, SETTINGS
 from app.core.errors import ApiError
 from app.courses import videos as V
 from app.lessons import catalog as C
@@ -74,14 +74,20 @@ def test_the_catalog_follows_the_course_order():
     assert order["exam"] == {"passPercent": 85, "tries": 3, "waitHours": 24}
     assert course_module("excel") is X and X.RUN_LANGS == ("excel",)
     k = C.code_keys("excel")["lessons"]
-    assert list(k) == [LESSON]
-    assert len(k[LESSON]["practice"]) == 10 and k[LESSON]["assignment"] == f"{LESSON}-q11"
+    assert {LESSON, "excel-13-1", "excel-14-1"} <= set(k)  # the sample and the two templates (more as they are written)
+    for lesson in k:
+        assert len(k[lesson]["practice"]) == 10 and k[lesson]["assignment"] == f"{lesson}-q11"
 
 
 def test_the_49_old_lessons_keep_their_ids_quizzes_and_practice_tasks():
-    assert C.LESSONS["excel"] == OLD_49  # every old lesson is still live, in course order
+    assert C.LESSONS["excel"][:49] == OLD_49  # every old lesson is still live, in course order
+    new = C.LESSONS["excel"][49:]  # then new ones (chapters 12 to 18), once written
+    assert all(int(C.chapter_id(x).removeprefix("excel-ch")) >= 12 for x in new)
+    assert {"excel-13-1", "excel-14-1"} <= set(C.LESSONS["excel"])
     assert C.CERT_LESSONS["excel"] == OLD_49
-    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+    # chapters 1 to 11 keep their quizzes; chapters 12 to 18 have their own now
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 19)}
+    assert C.CERT_QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
     assert all(C.course_of(x) == "excel" for x in OLD_49)
     assert all(len(C.PRACTICE[x]) == 3 for x in OLD_49)  # the old Practise tasks are still the lessons'
     assert C.PRACTICE[LESSON] == ("excel-m19", "excel-m20", "excel-m21")
@@ -105,7 +111,7 @@ def test_the_exam_lock_asks_every_lesson_and_no_grand_assignment():
     assert [x for its in items.values() for x in its if x["kind"] == "grand"] == []
     assert len([x["id"] for its in items.values() for x in its if x["kind"] == "lesson"]) == 71
     quizzes = [x["id"] for its in items.values() for x in its if x["kind"] == "quiz"]
-    assert quizzes == [f"excel-q{n}" for n in range(1, 12)]
+    assert quizzes == [f"excel-q{n}" for n in range(1, 19)]
     assert all(f"excel-ch{n}" in EX.NO_GRAND for n in range(1, 19))
 
 
@@ -197,9 +203,11 @@ async def test_a_new_learner_finishes_6_4_only_with_its_new_steps():
 async def test_old_quiz_passes_and_the_certificate_still_count():
     """Chapter quizzes passed before (excel-q1 to excel-q11 in course_quizzes) still count: GET /api/me/lessons
     shows them passed, and a learner with all 49 old lessons and 11 quizzes keeps the certificate though the course now
-    plans 71 lessons (the 22 new ones are not asked of it)."""
+    plans 71 lessons (the 22 new ones are not asked of it). The course now has an exam: a certificate earned this way
+    before the exam went live stays valid (exams.merge_certificate), so the exam goes live a day after AT here."""
     db = FakeDB()
     uid, me = "x7", auth("x7")
+    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.excel", "at": AT + timedelta(days=1)})
     for lesson in OLD_49:
         await db[LESSON_PROGRESS].insert_one({"_id": f"{uid}:{lesson}", "user_id": uid, "course": "excel",
                                               "lesson": lesson, "done_at": AT, "tries": 0})  # fmt: skip
@@ -223,3 +231,45 @@ def test_old_addresses_still_open_the_same_lesson():
     order = json.loads((CONTENT / "excelcourse" / "order.json").read_text(encoding="utf-8"))
     ids = {lesson["id"] for c in order["chapters"] for lesson in c["lessons"]}
     assert set(OLD_49) <= ids and not order.get("redirects")
+
+
+async def test_choice_and_order_tasks_are_marked_on_the_server(db):
+    """13.1's tasks are not formulas: a choice task (pick one option) and an order task (put the steps in order). The
+    browser's `passed` is never trusted for them; the server marks the answer it is sent from excelcourse_keys.json.
+    A formula task is still the browser's result."""
+    me = auth("x8")
+    keys = X.keys()["questions"]
+    choice = next(q for q, k in keys.items() if k["lesson"] == "excel-13-1" and k.get("type") == "choice")
+    order = next(q for q, k in keys.items() if k["lesson"] == "excel-13-1" and k.get("type") == "order")
+    right = str(keys[choice]["answer"])
+    wrong = str((keys[choice]["answer"] + 1) % keys[choice]["options"])
+    r = await X.result(choice, X.ResultIn(lang="excel", passed=True, answer=wrong), me, db)
+    assert r["solved"] is False  # the browser said passed, the answer is wrong
+    r = await X.result(choice, X.ResultIn(lang="excel", passed=False, answer=right), me, db)
+    assert r["solved"] is True
+    n = keys[order]["steps"]
+    mixed = ",".join(str(x) for x in [1, 0, *range(2, n)])
+    assert (await X.result(order, X.ResultIn(lang="excel", passed=True, answer=mixed), me, db))["solved"] is False
+    ok = ",".join(str(x) for x in range(n))
+    assert (await X.result(order, X.ResultIn(lang="excel", passed=False, answer=ok), me, db))["solved"] is True
+    with pytest.raises(ApiError) as e:
+        await X.result(order, X.ResultIn(lang="excel", passed=True), me, db)
+    assert e.value.code == "no_answer"
+    assert X.right_order({"steps": 3}, "0,1,2")
+    assert not X.right_order({"steps": 3}, "0,1") and not X.right_order({"steps": 3}, "a")
+    # a formula task of the template 14.1 is still the browser's
+    assert (await X.result("excel-14-1-q1", X.ResultIn(lang="excel", passed=True), me, db))["solved"] is True
+
+
+async def test_the_13_1_practise_step_needs_all_ten_marked_right(db):
+    me = auth("x9")
+    k = X.lesson_keys("excel-13-1")
+    keys = X.keys()["questions"]
+
+    def answer(q: str) -> str:
+        return str(keys[q]["answer"]) if keys[q]["type"] == "choice" else ",".join(map(str, range(keys[q]["steps"])))
+
+    for q in k["practice"]:
+        await X.result(q, X.ResultIn(lang="excel", passed=True, answer=answer(q)), me, db)
+    assert await X.practice_done(db, "x9", "excel-13-1") is True
+    assert await L.solved_practice(db, "x9", "excel-13-1") is True

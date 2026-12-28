@@ -37,7 +37,7 @@ const WHY = {
 
 /** "E4 = K03, D2 = 2106" for an example's changed cells; the sheet as shown otherwise. */
 const exampleInput = (set) => (set && Object.keys(set).length ? Object.entries(set).map(([c, v]) => `${c} = ${v === null ? '(empty)' : v}`).join(', ') : 'The sheet as shown');
-const where = (q) => (q.fill ? `${q.cell}, filled to ${q.fill}` : q.cell);
+const where = (q) => (q.fill ? `${q.cell}, filled to ${q.fill}` : q.spill ? `${q.cell}, spilling to ${q.spill}` : q.cell);
 
 /** The Test result tab: the verdict, then each checked cell (yours and the right one), and the hidden checks. */
 export function SheetResult({ res, q }) {

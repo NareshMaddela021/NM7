@@ -5,7 +5,8 @@
 // (POST /api/me/dsacourse/questions/<id>/result) and completes Coding practice once all 10 are passed, the Assignment
 // once it is passed; the list shows what is solved (on the account, and in this browser). A course with files to
 // download (kit.downloads: the Power BI course's sample dataset) links them above the list and on the assignment card.
-// The Excel course's tasks ("type": "sheet") open in XlWorkspace.jsx (a formula on nm7's own sheet).
+// The Excel course's tasks ("type": "sheet") open in XlWorkspace.jsx (a formula on nm7's own sheet); its choice and order
+// tasks (the action lessons: Power Query, pivots, charts, macros) in XlExercise.jsx.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { IcArrowRight } from '../../../../../components/icons';
@@ -21,6 +22,7 @@ const PyExercise = lazy(lazyRetry(() => import('./PyExercise'))); // PLAN PY: Ch
 const PeWorkspace = lazy(lazyRetry(() => import('./PeWorkspace'))); // the Prompt engineering course's prompt challenges
 const XlWorkspace = lazy(lazyRetry(() => import('./XlWorkspace'))); // the Excel course's formula tasks (type sheet)
 const AptExercise = lazy(lazyRetry(() => import('./AptExercise'))); // the Aptitude course's questions (PR APT-L)
+const XlExercise = lazy(lazyRetry(() => import('./XlExercise'))); // the Excel course's choice and order tasks
 const Wait = () => <div className="cm-wait" aria-busy="true" />;
 
 function List({ item, list, solved, downloads }) {
@@ -87,7 +89,9 @@ export default function DsaCodingScreen({ item, items, order, progress, lr, q, c
     const nav = questionNav(items, item, list, k);
     return (
       <Suspense fallback={<Wait />}>
-        {['order', 'missing', 'flow'].includes(x.type) ? (
+        {kit.id === 'excel' && ['choice', 'order'].includes(x.type) ? (
+          <XlExercise key={x.id} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
+        ) : ['order', 'missing', 'flow'].includes(x.type) ? (
           <PyExercise key={x.id} q={x} lang={kit.onlyLang || 'python'} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
         ) : ['choice', 'number'].includes(x.type) ? (
           <AptExercise key={x.id} q={x} back={back} prev={nav.prev} next={nav.next} solved={solved(x.id) === 'solved'} onResult={(body) => report(x.id, body)} />
