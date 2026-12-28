@@ -12,13 +12,13 @@ the certificate, which is still the 49 lessons and 11 quizzes. Runs on the test 
 
 import importlib.util
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import COURSE_QUIZZES, EXCEL_TASKS, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER
+from app.core.db import COURSE_QUIZZES, EXCEL_TASKS, LESSON_PROGRESS, LESSON_STEPS, POINTS_LEDGER, SETTINGS
 from app.core.errors import ApiError
 from app.courses import videos as V
 from app.lessons import catalog as C
@@ -85,8 +85,8 @@ def test_the_49_old_lessons_keep_their_ids_quizzes_and_practice_tasks():
     assert all(int(C.chapter_id(x).removeprefix("excel-ch")) >= 12 for x in new)
     assert {"excel-13-1", "excel-14-1"} <= set(C.LESSONS["excel"])
     assert C.CERT_LESSONS["excel"] == OLD_49
-    # chapters 1 to 11 keep their quizzes; a new chapter names its quiz once its lessons are written (12 to 14 now)
-    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 15)}
+    # chapters 1 to 11 keep their quizzes; chapters 12 to 18 have their own now
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 19)}
     assert C.CERT_QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
     assert all(C.course_of(x) == "excel" for x in OLD_49)
     assert all(len(C.PRACTICE[x]) == 3 for x in OLD_49)  # the old Practise tasks are still the lessons'
@@ -111,7 +111,7 @@ def test_the_exam_lock_asks_every_lesson_and_no_grand_assignment():
     assert [x for its in items.values() for x in its if x["kind"] == "grand"] == []
     assert len([x["id"] for its in items.values() for x in its if x["kind"] == "lesson"]) == 71
     quizzes = [x["id"] for its in items.values() for x in its if x["kind"] == "quiz"]
-    assert quizzes == [f"excel-q{n}" for n in range(1, 15)]
+    assert quizzes == [f"excel-q{n}" for n in range(1, 19)]
     assert all(f"excel-ch{n}" in EX.NO_GRAND for n in range(1, 19))
 
 
@@ -203,9 +203,11 @@ async def test_a_new_learner_finishes_6_4_only_with_its_new_steps():
 async def test_old_quiz_passes_and_the_certificate_still_count():
     """Chapter quizzes passed before (excel-q1 to excel-q11 in course_quizzes) still count: GET /api/me/lessons
     shows them passed, and a learner with all 49 old lessons and 11 quizzes keeps the certificate though the course now
-    plans 71 lessons (the 22 new ones are not asked of it)."""
+    plans 71 lessons (the 22 new ones are not asked of it). The course now has an exam: a certificate earned this way
+    before the exam went live stays valid (exams.merge_certificate), so the exam goes live a day after AT here."""
     db = FakeDB()
     uid, me = "x7", auth("x7")
+    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.excel", "at": AT + timedelta(days=1)})
     for lesson in OLD_49:
         await db[LESSON_PROGRESS].insert_one({"_id": f"{uid}:{lesson}", "user_id": uid, "course": "excel",
                                               "lesson": lesson, "done_at": AT, "tries": 0})  # fmt: skip
