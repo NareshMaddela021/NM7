@@ -82,9 +82,15 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("aptitude")["titles"]["aptitude-ch3"] == "Algebra"
     assert course_module("aptitude") is G and G.RUN_LANGS == ("aptitude",)
     assert [c["lang"] for c in order["chapters"]] == ["aptitude"] * 22
-    # live: the 46 first lessons, the sample and the three part 2 templates (1.6, 19.2, 21.2), in course order
-    templates = {"aptitude-n1-6", "aptitude-n19-2", "aptitude-n21-2"}
-    assert set(C.LESSONS["aptitude"]) == {*C.CERT_LESSONS["aptitude"], SAMPLE, *templates}
+    # live: the 46 first lessons and every long-format lesson whose course file is finished (the sample 3.2, the
+    # part 2 templates 1.6, 19.2 and 21.2, and the lessons the later parts add)
+    written = {
+        f.stem
+        for f in (CONTENT / "aptitudecourse" / "lessons").glob("*.json")
+        if json.loads(f.read_text(encoding="utf-8")).get("finished")
+    }
+    assert {SAMPLE, "aptitude-n1-6", "aptitude-n19-2", "aptitude-n21-2"} <= written
+    assert set(C.LESSONS["aptitude"]) == {*C.CERT_LESSONS["aptitude"], *written}
     k = C.code_keys("aptitude")["lessons"][SAMPLE]
     assert len(k["practice"]) == 10 and k["assignment"] == f"{SAMPLE}-q11"
     assert order["exam"] == {"passPercent": ER.PASS_MARK, "tries": ER.TRIES, "waitHours": 24}
