@@ -129,21 +129,22 @@ describe('course-only test-strategy questions', () => {
 describe('A3 certificate', () => {
   // PR APT-L: the course is now 120 lessons in 22 chapters; the certificate stays on its first rule (the 46 first
   // lessons and the 11 old chapter quizzes, backend catalog.CERT_LESSONS and CERT_QUIZZES) until the whole course is in
-  it('the 46 first lessons are all live in the 120, and the 11 old chapter quizzes are each on a chapter', () => {
+  it('the 46 first lessons are all live in the 120; every chapter has its quiz, and the 11 old quiz files stay', () => {
     const c = courseById('aptitude');
     expect(c.certificate?.title).toBe('Aptitude, visually');
     expect(c.lessons).toHaveLength(120);
     const first = c.lessons.filter((l) => /^aptitude-\d+-\d+$/.test(l.id));
     expect(first).toHaveLength(46);
     expect(first.every((l) => l.live)).toBe(true);
-    const quizzes = c.chapters.map((ch) => ch.quiz).filter(Boolean);
-    expect([...quizzes].sort()).toEqual(Array.from({ length: 11 }, (_, n) => `aptitude-q${n}`).sort());
+    const quizzes = c.chapters.map((ch) => ch.quiz);
+    expect(quizzes).toEqual(Array.from({ length: 22 }, (_, n) => `aptitude-q${21 + n}`));
     for (const q of quizzes) expect(hasQuiz('aptitude', q), q).toBe(true);
+    for (let n = 0; n <= 10; n += 1) expect(hasQuiz('aptitude', `aptitude-q${n}`)).toBe(true); // passes stay counted
     const done = Object.fromEntries(first.map((l) => [l.id, 1]));
     expect(progressOf(first, done)).toMatchObject({ done: 46, total: 46 });
     const passed = Object.fromEntries(quizzes.map((q) => [q, { passed: true }]));
-    expect(quizProgress(c, passed)).toEqual({ done: 11, total: 11 });
+    expect(quizProgress(c, passed)).toEqual({ done: 22, total: 22 });
     const oneShort = Object.fromEntries(quizzes.slice(0, -1).map((q) => [q, { passed: true }]));
-    expect(quizProgress(c, oneShort)).toEqual({ done: 10, total: 11 });
+    expect(quizProgress(c, oneShort)).toEqual({ done: 21, total: 22 });
   });
 });
