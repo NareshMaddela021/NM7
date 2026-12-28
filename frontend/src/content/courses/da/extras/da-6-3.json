@@ -1,0 +1,103 @@
+{
+ "lesson": "da-6-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Answers to a question: df[\"q\"].count(); respondents: len(df).",
+   "Clean text: df[\"q\"].str.strip().str.lower().",
+   "Share: (df[\"q\"] >= 4).sum() / df[\"q\"].count() * 100.",
+   "NPS = (promoters - detractors) / answers * 100.",
+   "Words to numbers: merge with a lookup DataFrame."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nfeedback = pd.DataFrame({\"stars\": [5, None, 3, 4], \"again\": [\"Y\", \" y\", \"n\", \"Y \"]})\nprint(feedback[\"stars\"].count(), \"of\", len(feedback), \"answered\")\nprint(feedback[\"stars\"].mean())\n# 3 of 4 answered\n# 4.0",
+    "note": "A bus service's feedback: count() and mean() both skip the blank."
+   },
+   {
+    "code": "again = feedback[\"again\"].str.strip().str.lower()\nprint((again == \"y\").sum())   # 3",
+    "note": "Strip and lower before comparing typed answers."
+   },
+   {
+    "code": "level = pd.DataFrame({\"word\": [\"never\", \"sometimes\", \"often\"], \"points\": [1, 2, 3]})\nscored = feedback.merge(level, on=\"word\")",
+    "note": "A lookup table turns words into numbers; clean the words first so they match."
+   },
+   {
+    "code": "picked = feedback[\"extras\"].fillna(\"\")\nfor item in [\"Snacks\", \"Water\"]:\n    print(item, picked.str.contains(item).sum())",
+    "note": "Ticks stored as \"Snacks;Water\": count each option on its own."
+   },
+   {
+    "code": "feedback = feedback.drop_duplicates(subset=\"rider\", keep=\"last\")\nfeedback = feedback[feedback[\"seconds\"] >= 20]",
+    "note": "Keep each person's last answer, then drop answers too fast to be real."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Filling skipped ratings with 0.",
+    "fix": "Leave them out; mean() already skips blanks."
+   },
+   {
+    "mistake": "Counting raw typed answers.",
+    "fix": "Strip and lower first, or Yes and \" yes\" count apart."
+   },
+   {
+    "mistake": "Reporting a percent without the number of answers.",
+    "fix": "Write 75% of 8 answers, not just 75%."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A rating column has 10 rows and 2 of them are blank. What do len(df) and df[\"rating\"].count() give?",
+   "options": [
+    "10 and 10",
+    "8 and 8",
+    "8 and 10",
+    "10 and 8"
+   ],
+   "answer": 3,
+   "explain": "len counts every row (respondents); count() counts only the filled cells (answers)."
+  },
+  {
+   "q": "Ratings 5, 4, blank, 3. What is df[\"rating\"].mean()?",
+   "options": [
+    "3.0",
+    "4.0",
+    "12.0"
+   ],
+   "answer": 1,
+   "explain": "mean() skips the blank: (5 + 4 + 3) / 3 = 4.0."
+  },
+  {
+   "q": "10 people answer a 0 to 10 question: 5 give 9 or 10, 3 give 7 or 8, 2 give 6 or less. What is the NPS?",
+   "options": [
+    "50",
+    "30",
+    "80",
+    "70"
+   ],
+   "answer": 1,
+   "explain": "50% promoters minus 20% detractors = 30. Passives count in the total only."
+  },
+  {
+   "q": "The answers are \"Yes\", \" yes\" and \"YES\". What should you do before counting them?",
+   "options": [
+    "Clean them with .str.strip().str.lower()",
+    "Nothing: pandas already treats different capitals and spaces as the same text",
+    "Drop them as duplicates"
+   ],
+   "answer": 0,
+   "explain": "To pandas these are three different texts. Stripping and lowering makes them one answer, yes."
+  },
+  {
+   "q": "Why would you drop a response that took 8 seconds for a 20-question form?",
+   "options": [
+    "Short answers are always negative",
+    "pandas cannot read fast answers",
+    "It must be a duplicate of a response the same student sent a little earlier",
+    "It is a speeder: nobody can read 20 questions in 8 seconds"
+   ],
+   "answer": 3,
+   "explain": "Answers that fast are clicks, not opinions. Analysts set a minimum time and drop the rest before analysing."
+  }
+ ]
+}

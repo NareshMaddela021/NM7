@@ -1,0 +1,1097 @@
+{
+ "lesson": "da-7-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An interviewer slides over a small table and asks one question. The candidate names the edge cases out loud (ties, blanks, an empty answer), then writes a few clear lines."
+  },
+  "example": "In her first analyst interview Priya is asked: find the second highest salary. She asks one question back (do equal salaries count once?), writes four lines of pandas and tests them on a tie and on a one-row table.",
+  "name": "Data analyst interview practice",
+  "definition": "The pandas tasks interviewers ask most: second highest, top N per group, compare with the group average, anti-joins, distinct counts, reshaping and retention.",
+  "usedIn": "Analyst interviews and online tests at product companies, banks, startups and campus placements; and take-home tasks."
+ },
+ "questions": [
+  {
+   "id": "da-7-2-q1",
+   "display": "7.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Second highest salary",
+   "prompt": "Interview question: employees.csv has the columns name, dept and salary. Find the second highest salary. Two people with the same salary count once, so the second highest is the second biggest different value.\nPrint it like Second highest: 50000. If there are fewer than two different salaries, print No second salary.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "employees.csv": "name,dept,salary\nAsha,CSE,60000\nRavi,ECE,50000\nPriya,CSE,45000\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Second highest: 50000",
+     "files": {
+      "employees.csv": "name,dept,salary\nAsha,CSE,60000\nRavi,ECE,50000\nPriya,CSE,45000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No second salary",
+     "files": {
+      "employees.csv": "name,dept,salary\nKiran,IT,40000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Second highest: 80000",
+     "files": {
+      "employees.csv": "name,dept,salary\nSita,CSE,90000\nAnil,ECE,90000\nLata,IT,70000\nTeja,IT,80000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Second highest: 25000",
+     "files": {
+      "employees.csv": "name,dept,salary\nVamsi,MECH,30000\nDivya,MECH,30000\nRahul,MECH,25000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Second highest: 55000",
+     "files": {
+      "employees.csv": "name,dept,salary\nMeena,CSE,55000\nSuresh,ECE,75000\nKavya,CSE,75000\nHarsha,IT,55000\nBhavya,IT,20000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Second highest: 100",
+     "files": {
+      "employees.csv": "name,dept,salary\nNaveen,ECE,100\nSwathi,ECE,200\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Salaries 60000, 50000, 45000: the second is 50000."
+    },
+    {
+     "test": 1,
+     "why": "One employee, so there is no second salary."
+    },
+    {
+     "test": 2,
+     "why": "Sita and Anil share the top (90000). The second different salary is 80000, not 90000 again."
+    }
+   ],
+   "hints": {
+    "idea": "Make the salaries unique, sort them from high to low and take the second one, if there is one.",
+    "approach": "employees[\"salary\"].drop_duplicates() keeps each value once; sort_values(ascending=False); .iloc[1] is the second. Check len() first.",
+    "outline": "salaries = drop_duplicates, sort descending; if len(salaries) < 2: No second salary; else print salaries.iloc[1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Take the salary column and drop repeated values.",
+     "Sort from highest to lowest.",
+     "If fewer than 2 values are left, print No second salary.",
+     "Otherwise print the value at position 1 with .iloc[1]."
+    ],
+    "why": "This is the most asked analyst interview question because of its two catches: ties at the top and a table too small. Saying both out loud before coding is half the answer. O(n log n) for the sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\nsalaries = employees[\"salary\"].drop_duplicates().sort_values(ascending=False)\nif len(salaries) < 2:\n    print(\"No second salary\")\nelse:\n    print(\"Second highest:\", salaries.iloc[1])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\n# equal salaries count once; and there may be no second salary\nsalaries = employees[\"salary\"].sort_values(ascending=False)\nprint(\"Second highest:\", salaries.iloc[1])\n"
+   },
+   "mistake": {
+    "text": "Sorting the salaries and taking .iloc[1] without dropping duplicates.",
+    "why": "If two people share the top salary, position 1 is the top salary again. Interviewers add that tie on purpose."
+   }
+  },
+  {
+   "id": "da-7-2-q2",
+   "display": "7.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Headcount by department",
+   "prompt": "Interview question: how many employees does each department have? employees.csv has name, dept and salary.\nBuild a table with groupby(\"dept\").agg(count=(\"name\", \"size\")).reset_index(), sort it by count (biggest first) and dept (A to Z) for ties, and print one line per department like CSE 3.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "employees.csv": "name,dept,salary\nAsha,CSE,1\nRavi,ECE,2\nPriya,CSE,3\nKiran,IT,4\nSita,CSE,5\nAnil,IT,6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE 3\nIT 2\nECE 1",
+     "files": {
+      "employees.csv": "name,dept,salary\nAsha,CSE,1\nRavi,ECE,2\nPriya,CSE,3\nKiran,IT,4\nSita,CSE,5\nAnil,IT,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "HR 1",
+     "files": {
+      "employees.csv": "name,dept,salary\nLata,HR,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "HR 2\nSales 2",
+     "files": {
+      "employees.csv": "name,dept,salary\nTeja,Sales,5\nVamsi,HR,5\nDivya,Sales,5\nMeena,HR,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Ops 2\nAdmin 1\nFinance 1",
+     "files": {
+      "employees.csv": "name,dept,salary\nSuresh,Ops,1\nKavya,Finance,2\nHarsha,Ops,3\nBhavya,Admin,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT 3\nCSE 1",
+     "files": {
+      "employees.csv": "name,dept,salary\nNaveen,IT,1\nSwathi,IT,2\nRahul,IT,3\nAsha,CSE,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A 1\nB 1\nC 1",
+     "files": {
+      "employees.csv": "name,dept,salary\nRavi,B,1\nKiran,A,2\nSita,C,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE 3, then ECE 1 and IT 2 sorted by count: CSE 3, IT 2, ECE 1."
+    },
+    {
+     "test": 1,
+     "why": "One department with one person."
+    },
+    {
+     "test": 2,
+     "why": "HR and Sales both have 2: the tie is broken A to Z, so HR first."
+    }
+   ],
+   "hints": {
+    "idea": "A count per group, then a sort with a tie rule. Interviewers like to ask what happens on ties.",
+    "approach": "groupby(\"dept\").agg(count=(\"name\", \"size\")).reset_index() gives a table with dept and count. sort_values([\"count\", \"dept\"], ascending=[False, True]).",
+    "outline": "heads = agg + reset_index; sort by count desc, dept asc; for dept, n in zip(...): print."
+   },
+   "tutorial": {
+    "steps": [
+     "Group by dept and count rows into a column named count.",
+     "reset_index() so dept is a column.",
+     "Sort by count (high first), then dept (A to Z).",
+     "Print each pair."
+    ],
+    "why": "Counting with a clear tie rule gives the same answer every time. Without one, two equal departments can come out in any order. O(n) plus a sort of the departments."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\nheads = employees.groupby(\"dept\").agg(count=(\"name\", \"size\")).reset_index()\nheads = heads.sort_values([\"count\", \"dept\"], ascending=[False, True])\nfor dept, n in zip(heads[\"dept\"], heads[\"count\"]):\n    print(dept, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\nheads = employees.groupby(\"dept\").agg(count=(\"name\", \"size\")).reset_index()\n# biggest first, ties A to Z\nfor dept, n in zip(heads[\"dept\"], heads[\"count\"]):\n    print(dept, n)\n"
+   },
+   "mistake": {
+    "text": "Sorting by count only.",
+    "why": "Equal counts can come out in any order, so the answer is not fixed. Add a second sort key for ties."
+   }
+  },
+  {
+   "id": "da-7-2-q3",
+   "display": "7.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Find duplicate emails",
+   "prompt": "Interview question: users.csv has user_id and email. Some people signed up twice with the same email, typed with other capitals or spaces (\"Asha@mail.in\" and \" asha@mail.in\").\nClean email with .str.strip().str.lower(), count the rows of each email with groupby and size(), and print every email that appears more than once, in the order groupby gives (A to Z), one per line. If there is none, print No duplicates.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "users.csv": "user_id,email\n1,asha@mail.in\n2,Ravi@mail.in\n3, Asha@mail.in\n4,kiran@mail.in\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "asha@mail.in",
+     "files": {
+      "users.csv": "user_id,email\n1,asha@mail.in\n2,Ravi@mail.in\n3, Asha@mail.in\n4,kiran@mail.in\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No duplicates",
+     "files": {
+      "users.csv": "user_id,email\n1,priya@mail.in\n2,sita@mail.in\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "a@x.in\nb@x.in",
+     "files": {
+      "users.csv": "user_id,email\n1,a@x.in\n2,B@x.in\n3,b@x.in \n4,A@X.IN\n5,c@x.in\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "teja@mail.in",
+     "files": {
+      "users.csv": "user_id,email\n1,teja@mail.in\n2,TEJA@mail.in\n3,teja@mail.in\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lata@mail.in",
+     "files": {
+      "users.csv": "user_id,email\n1,lata@mail.in\n2,LATA@mail.in \n3,ravi@mail.in\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "zoya@mail.in",
+     "files": {
+      "users.csv": "user_id,email\n1,zoya@mail.in\n2,anil@mail.in\n3,Zoya@mail.in\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "asha@mail.in and \" Asha@mail.in\" are the same email once cleaned."
+    },
+    {
+     "test": 1,
+     "why": "Two different emails: No duplicates."
+    },
+    {
+     "test": 2,
+     "why": "a@x.in and b@x.in are each there twice in different spellings."
+    }
+   ],
+   "hints": {
+    "idea": "Clean the text so equal emails look equal, then find the values with a count above 1.",
+    "approach": ".str.strip().str.lower(); counts = users.groupby(\"email\").size(); counts[counts > 1] keeps the repeated ones.",
+    "outline": "clean email; counts; repeated = counts[counts > 1]; if empty: No duplicates; else print each label of repeated.index."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean email with strip and lower.",
+     "Count rows per email with groupby and size().",
+     "Keep the counts above 1.",
+     "Print their labels, or No duplicates if none."
+    ],
+    "why": "Finding duplicates is a daily data quality task and a common interview warm-up. Counting per value finds all of them in one pass: O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nusers = pd.read_csv(\"users.csv\")\nusers[\"email\"] = users[\"email\"].str.strip().str.lower()\ncounts = users.groupby(\"email\").size()\nrepeated = counts[counts > 1]\nif len(repeated) == 0:\n    print(\"No duplicates\")\nelse:\n    for email in repeated.index:\n        print(email)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nusers = pd.read_csv(\"users.csv\")\n# clean the emails first, then count each one\ncounts = users.groupby(\"email\").size()\nrepeated = counts[counts > 1]\nif len(repeated) == 0:\n    print(\"No duplicates\")\nelse:\n    for email in repeated.index:\n        print(email)\n"
+   },
+   "mistake": {
+    "text": "Counting without cleaning the emails.",
+    "why": "\"Asha@mail.in\" and \" asha@mail.in\" are different text, so each counts once and the duplicate is missed."
+   }
+  },
+  {
+   "id": "da-7-2-q4",
+   "display": "7.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Customers who never ordered",
+   "prompt": "Interview question: customers.csv has customer_id and name; orders.csv has order_id and customer_id. Which customers have never ordered?\nKeep the customers whose customer_id is not in the orders' customer_id column (~ and .isin) and print their names A to Z, one per line. If everyone ordered, print Everyone ordered.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,name\n1,Asha\n2,Ravi\n3,Priya\n4,Kiran\n",
+    "orders.csv": "order_id,customer_id\n10,1\n11,3\n12,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Kiran\nRavi",
+     "files": {
+      "customers.csv": "customer_id,name\n1,Asha\n2,Ravi\n3,Priya\n4,Kiran\n",
+      "orders.csv": "order_id,customer_id\n10,1\n11,3\n12,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Everyone ordered",
+     "files": {
+      "customers.csv": "customer_id,name\n1,Sita\n",
+      "orders.csv": "order_id,customer_id\n10,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Anil\nLata\nTeja",
+     "files": {
+      "customers.csv": "customer_id,name\n5,Teja\n6,Anil\n7,Lata\n",
+      "orders.csv": "order_id,customer_id\n1,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Zoya",
+     "files": {
+      "customers.csv": "customer_id,name\n1,Zoya\n2,Bhavya\n",
+      "orders.csv": "order_id,customer_id\n1,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Divya",
+     "files": {
+      "customers.csv": "customer_id,name\n1,Meena\n2,Divya\n3,Vamsi\n",
+      "orders.csv": "order_id,customer_id\n1,3\n2,3\n3,1\n4,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Asha\nKavya",
+     "files": {
+      "customers.csv": "customer_id,name\n8,Kavya\n9,Harsha\n10,Asha\n",
+      "orders.csv": "order_id,customer_id\n1,9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Customers 1 and 3 ordered; Ravi (2) and Kiran (4) never did."
+    },
+    {
+     "test": 1,
+     "why": "Sita ordered: Everyone ordered."
+    },
+    {
+     "test": 2,
+     "why": "The only order is from customer 9, who is not in the list, so all three never ordered: Anil, Lata, Teja."
+    }
+   ],
+   "hints": {
+    "idea": "Never ordered means: the customer's id does not appear among the order ids.",
+    "approach": "customers[\"customer_id\"].isin(orders[\"customer_id\"]) is True for buyers; ~ flips it to True for non-buyers.",
+    "outline": "never = customers[~customers[\"customer_id\"].isin(orders[\"customer_id\"])]; if empty: Everyone ordered; else print the sorted names."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files.",
+     "isin checks each customer_id against the orders' customer_id column.",
+     "~ keeps the ones that are not there.",
+     "Print their names sorted A to Z, or Everyone ordered."
+    ],
+    "why": "This anti-join (rows of one table with no match in another) comes up in every interview. isin uses a hash lookup, so it is O(n + m)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\norders = pd.read_csv(\"orders.csv\")\nnever = customers[~customers[\"customer_id\"].isin(orders[\"customer_id\"])]\nif len(never) == 0:\n    print(\"Everyone ordered\")\nelse:\n    for name in never[\"name\"].sort_values():\n        print(name)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\norders = pd.read_csv(\"orders.csv\")\n# keep the customers whose id is NOT in the orders\nbuyers = customers[customers[\"customer_id\"].isin(orders[\"customer_id\"])]\nfor name in buyers[\"name\"].sort_values():\n    print(name)\n"
+   },
+   "mistake": {
+    "text": "Forgetting the ~.",
+    "why": "isin alone keeps the customers who did order: the opposite of the question."
+   }
+  },
+  {
+   "id": "da-7-2-q5",
+   "display": "7.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Earning more than the department average",
+   "prompt": "Interview question: employees.csv has name, dept and salary. Who earns more than the average salary of their own department?\nMake a table of averages with groupby(\"dept\").agg(avg=(\"salary\", \"mean\")).reset_index(), merge it into employees on dept, and keep the rows with salary greater than avg. Sort by dept then name, and print each like Asha (CSE). If nobody does, print Nobody.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "employees.csv": "name,dept,salary\nAsha,CSE,90\nRavi,CSE,60\nPriya,CSE,60\nKiran,ECE,50\nSita,ECE,70\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Asha (CSE)\nSita (ECE)",
+     "files": {
+      "employees.csv": "name,dept,salary\nAsha,CSE,90\nRavi,CSE,60\nPriya,CSE,60\nKiran,ECE,50\nSita,ECE,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Nobody",
+     "files": {
+      "employees.csv": "name,dept,salary\nAnil,IT,40\nLata,IT,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Vamsi (HR)",
+     "files": {
+      "employees.csv": "name,dept,salary\nTeja,HR,30\nVamsi,HR,31\nDivya,Ops,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Harsha (CSE)\nKavya (CSE)",
+     "files": {
+      "employees.csv": "name,dept,salary\nMeena,CSE,10\nSuresh,CSE,20\nKavya,CSE,30\nHarsha,CSE,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rahul (Admin)\nNaveen (Sales)\nZoya (Sales)",
+     "files": {
+      "employees.csv": "name,dept,salary\nBhavya,Sales,50\nNaveen,Sales,80\nSwathi,Admin,20\nRahul,Admin,25\nZoya,Sales,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lata (B)",
+     "files": {
+      "employees.csv": "name,dept,salary\nRavi,B,5\nLata,B,9\nZoya,A,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE averages 70, so only Asha (90). ECE averages 60, so Sita (70)."
+    },
+    {
+     "test": 1,
+     "why": "Both earn exactly the average: Nobody."
+    },
+    {
+     "test": 2,
+     "why": "HR averages 30.5, so Vamsi. Divya is alone in Ops and equals her own average. Against the company average she would count."
+    }
+   ],
+   "hints": {
+    "idea": "Each person needs their own department's average next to them. Make the averages, then bring them back with a merge.",
+    "approach": "groupby(\"dept\").agg(avg=(\"salary\", \"mean\")).reset_index() is a small table dept, avg. employees.merge(averages, on=\"dept\") adds avg to every row.",
+    "outline": "averages; table = merge on dept; above = rows where salary > avg, sorted by dept, name; print or Nobody."
+   },
+   "tutorial": {
+    "steps": [
+     "Work out the average salary per department as a table.",
+     "Merge it into employees on dept: every row gets its department's avg.",
+     "Keep salary > avg and sort by dept and name.",
+     "Print each as name (dept), or Nobody."
+    ],
+    "why": "Compare a row with its group is a classic interview task. Aggregate, then merge back is the way with groupby and merge. O(n) for the groupby and the merge."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\naverages = employees.groupby(\"dept\").agg(avg=(\"salary\", \"mean\")).reset_index()\ntable = employees.merge(averages, on=\"dept\")\nabove = table[table[\"salary\"] > table[\"avg\"]].sort_values([\"dept\", \"name\"])\nif len(above) == 0:\n    print(\"Nobody\")\nelse:\n    for name, dept in zip(above[\"name\"], above[\"dept\"]):\n        print(f\"{name} ({dept})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\n# compare with the average of the person's own department, not the whole company\navg = employees[\"salary\"].mean()\nabove = employees[employees[\"salary\"] > avg].sort_values([\"dept\", \"name\"])\nfor name, dept in zip(above[\"name\"], above[\"dept\"]):\n    print(f\"{name} ({dept})\")\n"
+   },
+   "mistake": {
+    "text": "Comparing with the company-wide average.",
+    "why": "A low-paid department's best earner may be below the company average but above their own department's. The question is about their own department."
+   }
+  },
+  {
+   "id": "da-7-2-q6",
+   "display": "7.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top 2 earners in each department",
+   "prompt": "Interview question: employees.csv has name, dept and salary. List the two highest paid people of each department.\nSort by dept (A to Z), salary (highest first) and name (A to Z). Get the departments in that order with drop_duplicates() on the dept column. For each department take its first two rows with .head(2) and print one line like CSE: Asha 90, Ravi 80 (a department with one person shows one).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "employees.csv": "name,dept,salary\nAsha,CSE,90\nRavi,CSE,80\nPriya,CSE,70\nKiran,ECE,60\nSita,ECE,65\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE: Asha 90, Ravi 80\nECE: Sita 65, Kiran 60",
+     "files": {
+      "employees.csv": "name,dept,salary\nAsha,CSE,90\nRavi,CSE,80\nPriya,CSE,70\nKiran,ECE,60\nSita,ECE,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT: Anil 40",
+     "files": {
+      "employees.csv": "name,dept,salary\nAnil,IT,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "HR: Divya 50, Teja 50",
+     "files": {
+      "employees.csv": "name,dept,salary\nTeja,HR,50\nVamsi,HR,50\nDivya,HR,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Admin: Suresh 20\nOps: Kavya 30, Harsha 20",
+     "files": {
+      "employees.csv": "name,dept,salary\nMeena,Ops,10\nSuresh,Admin,20\nKavya,Ops,30\nHarsha,Ops,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sales: Naveen 85, Rahul 85",
+     "files": {
+      "employees.csv": "name,dept,salary\nBhavya,Sales,55\nNaveen,Sales,85\nSwathi,Sales,70\nRahul,Sales,85\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A: Ravi 3, Lata 2\nB: Zoya 1",
+     "files": {
+      "employees.csv": "name,dept,salary\nZoya,B,1\nLata,A,2\nRavi,A,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE: Asha 90 and Ravi 80; Priya (70) is third. ECE: Sita 65 before Kiran 60."
+    },
+    {
+     "test": 1,
+     "why": "One person, one department: IT: Anil 40."
+    },
+    {
+     "test": 2,
+     "why": "Everyone in HR earns 50, so the name decides: Divya and Teja come first A to Z."
+    }
+   ],
+   "hints": {
+    "idea": "Once the rows are sorted the right way, the top 2 of a department are simply its first two rows.",
+    "approach": "sort_values([\"dept\", \"salary\", \"name\"], ascending=[True, False, True]); ranked[\"dept\"].drop_duplicates() lists each department once, in order; .head(2) takes two rows.",
+    "outline": "ranked = sort; for dept in ranked[\"dept\"].drop_duplicates(): top = ranked rows of dept .head(2); join \"name salary\" pairs with \", \"; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort by dept A to Z, salary high to low, name A to Z.",
+     "List the departments once each with drop_duplicates() on the dept column.",
+     "For each department, filter its rows and take .head(2).",
+     "Join the name and salary pairs with \", \" and print after the department."
+    ],
+    "why": "Top N per group is asked in almost every analyst interview. The tie rule (name A to Z) makes the answer fixed. O(n log n) for the sort and O(n) per department."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\nranked = employees.sort_values([\"dept\", \"salary\", \"name\"], ascending=[True, False, True])\nfor dept in ranked[\"dept\"].drop_duplicates():\n    top = ranked[ranked[\"dept\"] == dept].head(2)\n    people = [f\"{name} {salary}\" for name, salary in zip(top[\"name\"], top[\"salary\"])]\n    print(f\"{dept}: \" + \", \".join(people))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\n# sort so the highest paid come first inside each department\nfor dept in employees[\"dept\"].drop_duplicates():\n    top = employees[employees[\"dept\"] == dept].head(2)\n    people = [f\"{name} {salary}\" for name, salary in zip(top[\"name\"], top[\"salary\"])]\n    print(f\"{dept}: \" + \", \".join(people))\n"
+   },
+   "mistake": {
+    "text": "Taking .head(2) of the whole table.",
+    "why": "That gives two people for the company, not two per department. Filter each department first."
+   }
+  },
+  {
+   "id": "da-7-2-q7",
+   "display": "7.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Daily active users",
+   "prompt": "Interview question: logins.csv has one row per login with the columns user and date (like 2026-03-01). A user can log in many times a day. Daily active users (DAU) is the number of different users who logged in on a day.\nDrop repeated (user, date) pairs with drop_duplicates(subset=[\"user\", \"date\"]), count the rows of each date with groupby and size(), and print one line per date in date order, like 2026-03-01 2.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "logins.csv": "user,date\nu1,2026-03-01\nu1,2026-03-01\nu2,2026-03-01\nu1,2026-03-02\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2026-03-01 2\n2026-03-02 1",
+     "files": {
+      "logins.csv": "user,date\nu1,2026-03-01\nu1,2026-03-01\nu2,2026-03-01\nu1,2026-03-02\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-04-10 1",
+     "files": {
+      "logins.csv": "user,date\nu9,2026-04-10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-05-01 2\n2026-05-02 2",
+     "files": {
+      "logins.csv": "user,date\nu1,2026-05-02\nu2,2026-05-01\nu3,2026-05-01\nu2,2026-05-01\nu3,2026-05-02\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-06-06 1",
+     "files": {
+      "logins.csv": "user,date\nu5,2026-06-06\nu5,2026-06-06\nu5,2026-06-06\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-01-31 1\n2026-02-01 3",
+     "files": {
+      "logins.csv": "user,date\nu1,2026-01-31\nu2,2026-02-01\nu1,2026-02-01\nu3,2026-02-01\nu3,2026-02-01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-12-30 2\n2026-12-31 2",
+     "files": {
+      "logins.csv": "user,date\nu7,2026-12-30\nu8,2026-12-31\nu7,2026-12-31\nu8,2026-12-30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "u1 logged in twice on 03-01 but counts once: u1 and u2, so 2. On 03-02 only u1."
+    },
+    {
+     "test": 1,
+     "why": "One login, one user, one day."
+    },
+    {
+     "test": 2,
+     "why": "On 05-01, u2 twice and u3 once: 2 users. On 05-02, u1 and u3: 2."
+    }
+   ],
+   "hints": {
+    "idea": "Active users counts people, not logins. Make one row per user per day, then count rows per day.",
+    "approach": "logins.drop_duplicates(subset=[\"user\", \"date\"]) leaves one row per user and day; groupby(\"date\").size() counts them. Dates written as YYYY-MM-DD sort in date order.",
+    "outline": "active = drop_duplicates(subset=[\"user\", \"date\"]); loop over active.groupby(\"date\").size().items(); print(date, n)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read logins.csv.",
+     "Drop repeated (user, date) pairs.",
+     "Group by date and count the rows: one row is one active user.",
+     "Print each date and its count."
+    ],
+    "why": "DAU is a core metric of every app, and interviewers check that you count distinct users. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nlogins = pd.read_csv(\"logins.csv\")\nactive = logins.drop_duplicates(subset=[\"user\", \"date\"])\nfor date, n in active.groupby(\"date\").size().items():\n    print(date, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nlogins = pd.read_csv(\"logins.csv\")\n# a user who logs in twice in a day counts once\nfor date, n in logins.groupby(\"date\").size().items():\n    print(date, n)\n"
+   },
+   "mistake": {
+    "text": "Counting the login rows per date.",
+    "why": "A user who logs in five times would count five times. DAU counts users, so remove the repeats per day first."
+   }
+  },
+  {
+   "id": "da-7-2-q8",
+   "display": "7.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Long table to wide table",
+   "prompt": "Interview question: scores.csv is a long table: one row per student and subject, with the columns student, subject and marks. Make it wide: one row per student and one column per subject.\nUse pd.pivot_table(scores, index=\"student\", columns=\"subject\", values=\"marks\", aggfunc=\"sum\", fill_value=0) (a missing subject shows 0) and print it with .to_string(). Then print the student with the highest total marks (groupby sum and idxmax; a tie goes to the name first A to Z), like Top student: Asha (170).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "scores.csv": "student,subject,marks\nAsha,Maths,90\nAsha,Physics,80\nRavi,Maths,70\nRavi,Physics,95\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "subject  Maths  Physics\nstudent\nAsha        90       80\nRavi        70       95\nTop student: Asha (170)",
+     "files": {
+      "scores.csv": "student,subject,marks\nAsha,Maths,90\nAsha,Physics,80\nRavi,Maths,70\nRavi,Physics,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  Telugu\nstudent\nKiran        88\nTop student: Kiran (88)",
+     "files": {
+      "scores.csv": "student,subject,marks\nKiran,Telugu,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  English  Maths\nstudent\nPriya         50     60\nSita           0     75\nTop student: Priya (110)",
+     "files": {
+      "scores.csv": "student,subject,marks\nPriya,Maths,60\nSita,Maths,75\nPriya,English,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  Maths\nstudent\nAnil        50\nTeja        50\nTop student: Anil (50)",
+     "files": {
+      "scores.csv": "student,subject,marks\nTeja,Maths,50\nAnil,Maths,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  Chemistry  Maths\nstudent\nDivya            0     99\nLata            40     45\nVamsi           90      0\nTop student: Divya (99)",
+     "files": {
+      "scores.csv": "student,subject,marks\nLata,Chemistry,40\nLata,Maths,45\nVamsi,Chemistry,90\nDivya,Maths,99\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "subject  English  Maths  Physics\nstudent\nMeena         30     30       30\nTop student: Meena (90)",
+     "files": {
+      "scores.csv": "student,subject,marks\nMeena,Physics,30\nMeena,Maths,30\nMeena,English,30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha 90 + 80 = 170 and Ravi 70 + 95 = 165: Asha is top."
+    },
+    {
+     "test": 1,
+     "why": "One student with one subject: a 1 by 1 table."
+    },
+    {
+     "test": 2,
+     "why": "Sita has no English mark, so her cell is 0. Priya 60 + 50 = 110 beats Sita's 75."
+    }
+   ],
+   "hints": {
+    "idea": "Reshaping long to wide is a pivot table: the row key, the column key and the values.",
+    "approach": "pd.pivot_table(scores, index=\"student\", columns=\"subject\", values=\"marks\", aggfunc=\"sum\", fill_value=0). For the top student, groupby(\"student\")[\"marks\"].sum().idxmax().",
+    "outline": "wide = pivot_table(...); print(wide.to_string()); totals = group by student, sum; best = totals.idxmax(); print the top line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the long table.",
+     "pivot_table with index student, columns subject, values marks, fill_value 0.",
+     "Print the wide table.",
+     "Total the marks per student and print the idxmax with its total."
+    ],
+    "why": "Long data is how databases store results; wide is how people read them. Moving between the two is a standard interview check. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nscores = pd.read_csv(\"scores.csv\")\nwide = pd.pivot_table(scores, index=\"student\", columns=\"subject\", values=\"marks\", aggfunc=\"sum\", fill_value=0)\nprint(wide.to_string())\ntotals = scores.groupby(\"student\")[\"marks\"].sum()\nbest = totals.idxmax()\nprint(f\"Top student: {best} ({totals[best]})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nscores = pd.read_csv(\"scores.csv\")\n# one row per student, one column per subject\nprint(scores.to_string())\n"
+   },
+   "mistake": {
+    "text": "Leaving out fill_value=0.",
+    "why": "A student with no mark in a subject gets a blank (NaN), and the whole column turns into decimals like 90.0."
+   }
+  },
+  {
+   "id": "da-7-2-q9",
+   "display": "7.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Retention: who came back?",
+   "prompt": "Interview question: orders.csv has customer_id and date (one year). Of the customers who ordered in January (month 1), what percent ordered again in February (month 2)? Every file has at least one January customer.\nMake a month column. Take the January customer ids and the February customer ids, each with drop_duplicates(). Count the January ids that are in the February ids (isin). Print:\nJanuary customers: 4\nCame back in February: 2 (50.0%)\nwith the percent rounded to 1 decimal place.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "customer_id,date\n1,2026-01-05\n2,2026-01-07\n3,2026-01-20\n4,2026-01-28\n1,2026-02-02\n3,2026-02-14\n5,2026-02-15\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "January customers: 4\nCame back in February: 2 (50.0%)",
+     "files": {
+      "orders.csv": "customer_id,date\n1,2026-01-05\n2,2026-01-07\n3,2026-01-20\n4,2026-01-28\n1,2026-02-02\n3,2026-02-14\n5,2026-02-15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January customers: 1\nCame back in February: 0 (0.0%)",
+     "files": {
+      "orders.csv": "customer_id,date\n9,2026-01-01\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January customers: 2\nCame back in February: 2 (100.0%)",
+     "files": {
+      "orders.csv": "customer_id,date\n1,2026-01-03\n1,2026-01-09\n2,2026-01-11\n1,2026-02-05\n1,2026-02-06\n2,2026-02-27\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January customers: 3\nCame back in February: 0 (0.0%)",
+     "files": {
+      "orders.csv": "customer_id,date\n1,2026-01-15\n2,2026-01-16\n3,2026-01-17\n1,2026-03-01\n2,2026-03-02\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January customers: 3\nCame back in February: 2 (66.7%)",
+     "files": {
+      "orders.csv": "customer_id,date\n7,2026-01-31\n8,2026-02-01\n7,2026-02-28\n8,2026-01-02\n9,2026-01-03\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January customers: 2\nCame back in February: 1 (50.0%)",
+     "files": {
+      "orders.csv": "customer_id,date\n4,2026-01-10\n6,2026-01-12\n5,2026-02-10\n6,2026-02-11\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Customers 1 to 4 ordered in January; 1 and 3 ordered in February too. Customer 5 is new in February and does not count."
+    },
+    {
+     "test": 1,
+     "why": "One January customer, no February orders: 0 (0.0%)."
+    },
+    {
+     "test": 2,
+     "why": "Customer 1 ordered twice in each month but counts once: both January customers came back, 100.0%."
+    }
+   ],
+   "hints": {
+    "idea": "Retention compares two sets of people: who was there in month 1, and which of them are also there in month 2.",
+    "approach": "jan = January customer ids, drop_duplicates(); feb the same for February. jan.isin(feb) is True for those who came back; .sum() counts them.",
+    "outline": "month column; jan; feb; back = jan.isin(feb).sum(); print len(jan) and back with the percent."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the month column from date.",
+     "January ids: filter month 1, take customer_id, drop_duplicates(). The same for February.",
+     "jan.isin(feb).sum() counts the January customers who also ordered in February.",
+     "Print the count of January customers and the returners with back / len(jan) * 100."
+    ],
+    "why": "Retention (or its opposite, churn) is one of the first metrics any app or shop asks about. Thinking in sets of customers, not rows, is the key. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"month\"] = pd.to_datetime(orders[\"date\"]).dt.month\njan = orders[orders[\"month\"] == 1][\"customer_id\"].drop_duplicates()\nfeb = orders[orders[\"month\"] == 2][\"customer_id\"].drop_duplicates()\nback = jan.isin(feb).sum()\nprint(\"January customers:\", len(jan))\nprint(f\"Came back in February: {back} ({round(back / len(jan) * 100, 1)}%)\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"month\"] = pd.to_datetime(orders[\"date\"]).dt.month\n# count people once, and only January customers can come back\njan = orders[orders[\"month\"] == 1][\"customer_id\"]\nfeb = orders[orders[\"month\"] == 2][\"customer_id\"]\nprint(\"January customers:\", len(jan))\nprint(f\"Came back in February: {len(feb)} ({round(len(feb) / len(jan) * 100, 1)}%)\")\n"
+   },
+   "mistake": {
+    "text": "Dividing February customers by January customers.",
+    "why": "New customers in February are not returners. Only January customers who ordered again count, so check each January id against February."
+   }
+  },
+  {
+   "id": "da-7-2-q10",
+   "display": "7.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Highest paid in each department, ties included",
+   "prompt": "Interview question: employees.csv has name, dept and salary. Show the highest paid person of each department; if several share the top salary, show all of them.\nMake the top salary of each department with groupby(\"dept\").agg(top=(\"salary\", \"max\")).reset_index(), merge it into employees on dept and keep rows where salary equals top. Print one line per department (A to Z) with the names A to Z joined by \", \", like CSE: Asha, Ravi (90).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "employees.csv": "name,dept,salary\nRavi,CSE,90\nAsha,CSE,90\nPriya,CSE,70\nKiran,ECE,60\nSita,ECE,50\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "CSE: Asha, Ravi (90)\nECE: Kiran (60)",
+     "files": {
+      "employees.csv": "name,dept,salary\nRavi,CSE,90\nAsha,CSE,90\nPriya,CSE,70\nKiran,ECE,60\nSita,ECE,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "IT: Anil (40)",
+     "files": {
+      "employees.csv": "name,dept,salary\nAnil,IT,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "HR: Divya, Teja, Vamsi (30)",
+     "files": {
+      "employees.csv": "name,dept,salary\nTeja,HR,30\nVamsi,HR,30\nDivya,HR,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Admin: Harsha (25)\nOps: Kavya (30)",
+     "files": {
+      "employees.csv": "name,dept,salary\nMeena,Ops,10\nSuresh,Admin,20\nKavya,Ops,30\nHarsha,Admin,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Admin: Bhavya, Rahul (5)\nSales: Naveen, Zoya (85)",
+     "files": {
+      "employees.csv": "name,dept,salary\nZoya,Sales,85\nNaveen,Sales,85\nSwathi,Sales,70\nBhavya,Admin,5\nRahul,Admin,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A: Ravi (2)\nB: Lata (1)",
+     "files": {
+      "employees.csv": "name,dept,salary\nLata,B,1\nRavi,A,2\nAsha,A,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Asha and Ravi both earn CSE's top 90, so both are shown, A to Z. ECE: Kiran 60."
+    },
+    {
+     "test": 1,
+     "why": "One person: IT: Anil (40)."
+    },
+    {
+     "test": 2,
+     "why": "All three in HR share the top: Divya, Teja, Vamsi."
+    }
+   ],
+   "hints": {
+    "idea": "First the top salary of each department, then everyone who matches it. idxmax would keep only one person per tie.",
+    "approach": "groupby(\"dept\").agg(top=(\"salary\", \"max\")).reset_index(); employees.merge(tops, on=\"dept\"); keep salary == top; sort by dept and name.",
+    "outline": "tops; merge; best = rows with salary == top, sorted; for each dept in best[\"dept\"].drop_duplicates(): join its names; print with the top salary."
+   },
+   "tutorial": {
+    "steps": [
+     "Find each department's top salary as a small table.",
+     "Merge it into employees on dept.",
+     "Keep rows where salary equals top, sorted by dept and name.",
+     "For each department, join its names with \", \" and print them with the salary."
+    ],
+    "why": "With ties included is the follow-up interviewers ask after any top-1 question. Max, merge back and filter handles any number of ties. O(n) time plus a sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\ntops = employees.groupby(\"dept\").agg(top=(\"salary\", \"max\")).reset_index()\ntable = employees.merge(tops, on=\"dept\")\nbest = table[table[\"salary\"] == table[\"top\"]].sort_values([\"dept\", \"name\"])\nfor dept in best[\"dept\"].drop_duplicates():\n    rows = best[best[\"dept\"] == dept]\n    print(f\"{dept}: \" + \", \".join(rows[\"name\"]) + f\" ({rows['top'].iloc[0]})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nemployees = pd.read_csv(\"employees.csv\")\n# keep everyone who equals the top salary, not just one person\ntops = employees.groupby(\"dept\")[\"salary\"].idxmax()\nbest = employees.loc[tops].sort_values([\"dept\", \"name\"])\nfor dept, name, salary in zip(best[\"dept\"], best[\"name\"], best[\"salary\"]):\n    print(f\"{dept}: {name} ({salary})\")\n"
+   },
+   "mistake": {
+    "text": "Using idxmax() per department.",
+    "why": "idxmax returns one row per group, so a second person with the same top salary is silently left out."
+   }
+  },
+  {
+   "id": "da-7-2-q11",
+   "display": "Assignment 7.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A take-home task: three questions, one file each",
+   "prompt": "A typical take-home task. orders.csv has order_id, customer_id and amount; customers.csv has customer_id and city (every customer who ordered is in it). Answer three questions in three lines:\nTop city: Vishnupeta (Rs 550)\nRepeat customers: 2 of 3 (66.7%)\nBiggest customer: 1 (Rs 400)\nTop city is the city with the most revenue (merge the cities in). Repeat customers are customers with 2 or more orders, out of the customers who ordered. Biggest customer is the customer_id with the biggest total. Ties go to idxmax (the first A to Z or the smallest id). Round the percent to 1 decimal place.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,customer_id,amount\n1,1,300\n2,2,100\n3,1,100\n4,3,150\n5,2,50\n",
+    "customers.csv": "customer_id,city\n1,Vishnupeta\n2,Gunupeta\n3,Vishnupeta\n4,Neelapuram\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Top city: Vishnupeta (Rs 550)\nRepeat customers: 2 of 3 (66.7%)\nBiggest customer: 1 (Rs 400)",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,1,300\n2,2,100\n3,1,100\n4,3,150\n5,2,50\n",
+      "customers.csv": "customer_id,city\n1,Vishnupeta\n2,Gunupeta\n3,Vishnupeta\n4,Neelapuram\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top city: Kusumapuri (Rs 99)\nRepeat customers: 0 of 1 (0.0%)\nBiggest customer: 7 (Rs 99)",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,7,99\n",
+      "customers.csv": "customer_id,city\n7,Kusumapuri\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top city: Warapuram (Rs 100)\nRepeat customers: 0 of 3 (0.0%)\nBiggest customer: 1 (Rs 50)",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,1,50\n2,2,50\n3,3,50\n",
+      "customers.csv": "customer_id,city\n1,Warapuram\n2,Khadgapuram\n3,Warapuram\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top city: Kadambapuri (Rs 500)\nRepeat customers: 1 of 2 (50.0%)\nBiggest customer: 5 (Rs 500)",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,4,10\n2,4,20\n3,5,500\n4,4,30\n",
+      "customers.csv": "customer_id,city\n4,Omkarapuram\n5,Kadambapuri\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top city: Elampeta (Rs 400)\nRepeat customers: 2 of 3 (66.7%)\nBiggest customer: 3 (Rs 250)",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,1,100\n2,1,100\n3,2,100\n4,2,100\n5,3,250\n",
+      "customers.csv": "customer_id,city\n1,Elampeta\n2,Elampeta\n3,Tilakapuri\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top city: Karunapuram (Rs 70)\nRepeat customers: 1 of 2 (50.0%)\nBiggest customer: 9 (Rs 70)",
+     "files": {
+      "orders.csv": "order_id,customer_id,amount\n1,9,40\n2,8,60\n3,9,30\n",
+      "customers.csv": "customer_id,city\n8,Nidhipuram\n9,Karunapuram\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Vishnupeta (customers 1 and 3) earns 400 + 150 = 550. Customers 1 and 2 ordered twice: 2 of 3. Customer 1 spent 400."
+    },
+    {
+     "test": 1,
+     "why": "One order: Kusumapuri, 0 of 1 repeat customers, customer 7."
+    },
+    {
+     "test": 2,
+     "why": "Warapuram 100 beats Khadgapuram 50. Nobody ordered twice: 0 of 3. All three spent 50, so the smallest id, 1."
+    }
+   ],
+   "hints": {
+    "idea": "Three questions, three small pieces: a merge and groupby for cities, one row per customer for the other two.",
+    "approach": "orders.merge(customers, on=\"customer_id\") brings the city in. orders.groupby(\"customer_id\").agg(orders=(\"order_id\", \"size\"), total=(\"amount\", \"sum\")) answers questions 2 and 3.",
+    "outline": "table = merge; by_city and idxmax; per_customer = agg orders and total; repeat = (orders >= 2).sum(); biggest = total.idxmax(); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Merge the cities into the orders and total amount per city; idxmax() is the top city.",
+     "Make one row per customer with the number of orders and the total spend.",
+     "Repeat customers: count rows with orders >= 2, out of all customers who ordered.",
+     "Biggest customer: idxmax() of total.",
+     "Print the three lines in the asked format."
+    ],
+    "why": "Take-home tasks test the whole course in one go: merges (3.3), groupby with agg (3.1), filters (1.4) and clear write-up (5.3). Answer exactly the format asked; reviewers check it line by line. O(n + m) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncustomers = pd.read_csv(\"customers.csv\")\ntable = orders.merge(customers, on=\"customer_id\")\nby_city = table.groupby(\"city\")[\"amount\"].sum()\ncity = by_city.idxmax()\nper_customer = orders.groupby(\"customer_id\").agg(orders=(\"order_id\", \"size\"), total=(\"amount\", \"sum\"))\nrepeat = (per_customer[\"orders\"] >= 2).sum()\nbuyers = len(per_customer)\nbiggest = per_customer[\"total\"].idxmax()\nprint(f\"Top city: {city} (Rs {by_city[city]})\")\nprint(f\"Repeat customers: {repeat} of {buyers} ({round(repeat / buyers * 100, 1)}%)\")\nprint(f\"Biggest customer: {biggest} (Rs {per_customer['total'][biggest]})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncustomers = pd.read_csv(\"customers.csv\")\n# 1: merge the cities in; 2 and 3: one row per customer with groupby\nprint(\"Top city: - (Rs 0)\")\nprint(f\"Repeat customers: 0 of {len(customers)} (0.0%)\")\nprint(\"Biggest customer: - (Rs 0)\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the repeat customers by everyone in customers.csv.",
+    "why": "Customers who never ordered cannot repeat. The question is out of the customers who ordered: one row per customer in orders."
+   }
+  }
+ ]
+}

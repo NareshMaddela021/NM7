@@ -1,0 +1,99 @@
+{
+ "lesson": "da-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Unique values: s.drop_duplicates(); then sort_values(ascending=False).",
+   "Group stat back on every row: agg -> reset_index -> merge on the key.",
+   "Not in another table: df[~df[\"k\"].isin(other[\"k\"])].",
+   "Distinct pairs: df.drop_duplicates(subset=[\"a\", \"b\"]).",
+   "Long to wide: pd.pivot_table(df, index=..., columns=..., values=..., aggfunc=\"sum\", fill_value=0)."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nrunners = pd.DataFrame({\"runner\": [\"A\", \"B\", \"C\"], \"seconds\": [61, 58, 58]})\nfastest = runners[\"seconds\"].drop_duplicates().sort_values()\nprint(fastest.iloc[1])\n# 61",
+    "note": "A sports day: the second best different time. Ties count once."
+   },
+   {
+    "code": "best = runners.groupby(\"house\").agg(best=(\"seconds\", \"min\")).reset_index()\nboth = runners.merge(best, on=\"house\")\nwinners = both[both[\"seconds\"] == both[\"best\"]]",
+    "note": "Every runner who equals their house's best time, ties included."
+   },
+   {
+    "code": "absent = runners[~runners[\"runner\"].isin(results[\"runner\"])]",
+    "note": "Runners with no result: an anti-join with ~isin."
+   },
+   {
+    "code": "ranked = runners.sort_values([\"house\", \"seconds\", \"runner\"])\nfor house in ranked[\"house\"].drop_duplicates():\n    print(house, list(ranked[ranked[\"house\"] == house][\"runner\"].head(3)))",
+    "note": "Top 3 per house: sort with a tie rule, then head per group."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "sort + iloc[1] for the second highest.",
+    "fix": "drop_duplicates first, and check there are two values."
+   },
+   {
+    "mistake": "idxmax() per group when ties must be shown.",
+    "fix": "max per group, merge back, keep rows equal to it."
+   },
+   {
+    "mistake": "Counting rows when the question asks for people.",
+    "fix": "drop_duplicates on the person (and day) first."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A salary column has 4 rows and one blank. What do df[\"salary\"].count() and len(df) give?",
+   "options": [
+    "4 and 4",
+    "3 and 3",
+    "3 and 4",
+    "4 and 3"
+   ],
+   "answer": 2,
+   "explain": "count() counts filled values only; len() counts rows."
+  },
+  {
+   "q": "customers has 3 rows; one customer has 2 orders, one has 1 and one has none. How many rows does customers.merge(orders, on=\"customer_id\", how=\"inner\") have?",
+   "options": [
+    "3",
+    "2",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "Inner keeps matching pairs only: 2 rows for the first customer and 1 for the second, so 3. The customer with no orders is dropped; a left merge would give 4."
+  },
+  {
+   "q": "Which line keeps the rows where marks are over 50 AND attendance is over 75?",
+   "options": [
+    "df[(df[\"marks\"] > 50) & (df[\"attendance\"] > 75)]",
+    "df[df[\"marks\"] > 50 and df[\"attendance\"] > 75]",
+    "df[df[\"marks\"] > 50 & df[\"attendance\"] > 75]",
+    "df[(df[\"marks\"] > 50) | (df[\"attendance\"] > 75)]"
+   ],
+   "answer": 0,
+   "explain": "pandas uses & (not and), and each condition needs its own brackets. | means OR."
+  },
+  {
+   "q": "Salaries are 90, 90, 70, 50. What is the second highest salary, counting equal salaries once?",
+   "options": [
+    "90",
+    "50",
+    "70"
+   ],
+   "answer": 2,
+   "explain": "The different salaries are 90, 70 and 50, so the second highest is 70."
+  },
+  {
+   "q": "What does df.drop_duplicates(subset=[\"user\", \"date\"]) keep?",
+   "options": [
+    "One row per user",
+    "One row per date",
+    "The first row of each (user, date) pair",
+    "Only the users who logged in once on every single day of the month"
+   ],
+   "answer": 2,
+   "explain": "Rows are repeats when both user and date match; the first of each pair is kept. That is how you count daily active users."
+  }
+ ]
+}

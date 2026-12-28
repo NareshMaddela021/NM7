@@ -1,0 +1,459 @@
+{
+ "id": "da-7-2",
+ "course": "da",
+ "chapter": 7,
+ "n": 2,
+ "title": "Data analyst interview practice",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student solves the most asked analyst interview tasks in pandas (second highest, top N per group, group averages, anti-joins, distinct counts, reshaping, retention) and checks ties, blanks and empty results.",
+ "words": [
+  {
+   "te": "ఇంటర్వ్యూ ప్రశ్నలో దాగిన ఉచ్చు",
+   "en": "edge case",
+   "meaning": "A small special case that breaks easy code: a tie, a blank, one row, an empty answer."
+  },
+  {
+   "te": "సమాన విలువలు",
+   "en": "tie",
+   "meaning": "Two rows with the same value, like two people with the top salary."
+  },
+  {
+   "te": "జత లేని వరుసలు",
+   "en": "anti-join",
+   "meaning": "Rows of one table with no match in another, like customers who never ordered."
+  },
+  {
+   "te": "వేర్వేరు విలువల సంఖ్య",
+   "en": "distinct count",
+   "meaning": "How many different values there are, each counted once."
+  },
+  {
+   "te": "మళ్ళీ వచ్చినవారి శాతం",
+   "en": "retention",
+   "meaning": "The share of customers from one period who come back in the next."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A small table and one question",
+   "text": "Interview tasks look simple on purpose. The interviewer gives a small table like this one and asks: what is the second highest salary? Before coding, look for the edge cases: Asha and Ravi share the top salary, a table could have only one row, a cell could be blank. Say them out loud and ask how to treat them.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "employees = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+    "    \"salary\": [90, 90, 70, 50, 60],",
+    "})",
+    "print(employees.to_string())",
+    "print(\"Salaries, high to low:\", list(employees[\"salary\"].sort_values(ascending=False)))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "    name dept  salary",
+    "0   Asha  CSE      90",
+    "1   Ravi  CSE      90",
+    "2  Priya  ECE      70",
+    "3  Kiran  ECE      50",
+    "4   Sita  CSE      60",
+    "Salaries, high to low: [90, 90, 70, 60, 50]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "employees = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+        "    \"salary\": [90, 90, 70, 50, 60],",
+        "})",
+        "print(employees.to_string())",
+        "print(\"Salaries, high to low:\", list(employees[\"salary\"].sort_values(ascending=False)))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    name dept  salary",
+        "0   Asha  CSE      90",
+        "1   Ravi  CSE      90",
+        "2  Priya  ECE      70",
+        "3  Kiran  ECE      50",
+        "4   Sita  CSE      60",
+        "Salaries, high to low: [90, 90, 70, 60, 50]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Second highest: unique values first",
+   "text": "Equal salaries count once, so drop the repeated values, sort high to low and take position 1. Check the length first: with one different salary there is no second one. Four short lines, each doing one thing, is what interviewers like to read.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "employees = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+    "    \"salary\": [90, 90, 70, 50, 60],",
+    "})",
+    "salaries = employees[\"salary\"].drop_duplicates().sort_values(ascending=False)",
+    "if len(salaries) < 2:",
+    "    print(\"No second salary\")",
+    "else:",
+    "    print(\"Second highest:\", salaries.iloc[1])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Second highest: 70"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "employees = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+        "    \"salary\": [90, 90, 70, 50, 60],",
+        "})",
+        "salaries = employees[\"salary\"].drop_duplicates().sort_values(ascending=False)",
+        "if len(salaries) < 2:",
+        "    print(\"No second salary\")",
+        "else:",
+        "    print(\"Second highest:\", salaries.iloc[1])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Second highest: 70"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Compare each row with its group",
+   "text": "Another favourite: who earns more than their department's average? Work out the averages as a small table, merge it back so each person has their department's avg, then filter. CSE averages 80, so Asha and Ravi; ECE averages 60, so Priya.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "employees = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+    "    \"salary\": [90, 90, 70, 50, 60],",
+    "})",
+    "averages = employees.groupby(\"dept\").agg(avg=(\"salary\", \"mean\")).reset_index()",
+    "table = employees.merge(averages, on=\"dept\")",
+    "print(table[table[\"salary\"] > table[\"avg\"]].to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "    name dept  salary   avg",
+    "0   Asha  CSE      90  80.0",
+    "1   Ravi  CSE      90  80.0",
+    "2  Priya  ECE      70  60.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "employees = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+        "    \"salary\": [90, 90, 70, 50, 60],",
+        "})",
+        "averages = employees.groupby(\"dept\").agg(avg=(\"salary\", \"mean\")).reset_index()",
+        "table = employees.merge(averages, on=\"dept\")",
+        "print(table[table[\"salary\"] > table[\"avg\"]].to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    name dept  salary   avg",
+        "0   Asha  CSE      90  80.0",
+        "1   Ravi  CSE      90  80.0",
+        "2  Priya  ECE      70  60.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many rows after a left merge?",
+   "text": "Three customers; Asha has two orders, Ravi one, Kiran none. Interviewers love this one. Read the code and guess how many rows the merged table has.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Asha\", \"Ravi\", \"Kiran\"]})",
+    "orders = pd.DataFrame({\"order_id\": [10, 11, 12], \"customer_id\": [1, 1, 2]})",
+    "both = customers.merge(orders, on=\"customer_id\", how=\"left\")",
+    "print(both.to_string())",
+    "print(\"Rows:\", len(both))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "   customer_id   name  order_id",
+    "0            1   Asha      10.0",
+    "1            1   Asha      11.0",
+    "2            2   Ravi      12.0",
+    "3            3  Kiran       NaN",
+    "Rows: 4"
+   ],
+   "guess": {
+    "question": "How many rows does the left merge give?",
+    "options": [
+     "3: one per customer",
+     "4: Asha twice, Ravi once, Kiran once with a blank order",
+     "2: only the customers with orders"
+    ],
+    "answer": 1,
+    "explain": "A merge makes one row per matching pair, so Asha appears twice. how=\"left\" keeps Kiran too, with a blank order_id. An inner merge would give 3 rows."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Asha\", \"Ravi\", \"Kiran\"]})",
+        "orders = pd.DataFrame({\"order_id\": [10, 11, 12], \"customer_id\": [1, 1, 2]})",
+        "both = customers.merge(orders, on=\"customer_id\", how=\"left\")",
+        "print(both.to_string())",
+        "print(\"Rows:\", len(both))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Asha\", \"Ravi\", \"Kiran\"]})",
+        "orders = pd.DataFrame({\"order_id\": [10, 11, 12], \"customer_id\": [1, 1, 2]})",
+        "both = customers.merge(orders, on=\"customer_id\", how=\"left\")",
+        "print(both.to_string())",
+        "print(\"Rows:\", len(both))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   customer_id   name  order_id",
+        "0            1   Asha      10.0",
+        "1            1   Asha      11.0",
+        "2            2   Ravi      12.0",
+        "3            3  Kiran       NaN",
+        "Rows: 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting ties",
+   "text": "Kiran answers the second highest salary with sort and iloc[1]. On this table it prints 90: the top salary again, because Asha and Ravi share it. The right answer is 70. Interviewers add a tie on purpose; drop repeated values first.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "employees = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+    "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+    "    \"salary\": [90, 90, 70, 50, 60],",
+    "})",
+    "wrong = employees[\"salary\"].sort_values(ascending=False).iloc[1]",
+    "right = employees[\"salary\"].drop_duplicates().sort_values(ascending=False).iloc[1]",
+    "print(\"Without drop_duplicates:\", wrong)",
+    "print(\"With drop_duplicates:\", right)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "Without drop_duplicates: 90",
+    "With drop_duplicates: 70"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "employees = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\"],",
+        "    \"dept\": [\"CSE\", \"CSE\", \"ECE\", \"ECE\", \"CSE\"],",
+        "    \"salary\": [90, 90, 70, 50, 60],",
+        "})",
+        "wrong = employees[\"salary\"].sort_values(ascending=False).iloc[1]",
+        "right = employees[\"salary\"].drop_duplicates().sort_values(ascending=False).iloc[1]",
+        "print(\"Without drop_duplicates:\", wrong)",
+        "print(\"With drop_duplicates:\", right)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Without drop_duplicates: 90",
+        "With drop_duplicates: 70"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Data analyst interview practice",
+   "text": "How to answer: repeat the question in your words, ask about ties, blanks and empty results, then write small steps (filter, groupby, merge, sort) and test on a tiny case. The usual tasks: second highest, top N per group, compare with the group average, customers who never ordered (anti-join with ~isin), distinct counts, long to wide, retention.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "customers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Asha\", \"Ravi\", \"Kiran\"]})",
+    "orders = pd.DataFrame({\"order_id\": [10, 11, 12], \"customer_id\": [1, 1, 2]})",
+    "never = customers[~customers[\"customer_id\"].isin(orders[\"customer_id\"])]",
+    "print(\"Never ordered:\", list(never[\"name\"]))",
+    "print(\"Orders per customer:\")",
+    "print(orders.groupby(\"customer_id\").size().to_string())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Never ordered: ['Kiran']",
+    "Orders per customer:",
+    "customer_id",
+    "1    2",
+    "2    1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "customers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Asha\", \"Ravi\", \"Kiran\"]})",
+        "orders = pd.DataFrame({\"order_id\": [10, 11, 12], \"customer_id\": [1, 1, 2]})",
+        "never = customers[~customers[\"customer_id\"].isin(orders[\"customer_id\"])]",
+        "print(\"Never ordered:\", list(never[\"name\"]))",
+        "print(\"Orders per customer:\")",
+        "print(orders.groupby(\"customer_id\").size().to_string())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Never ordered: ['Kiran']",
+        "Orders per customer:",
+        "customer_id",
+        "1    2",
+        "2    1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Before coding, say the edge cases: ties, blanks, one row, an empty answer.",
+  "Second highest: drop_duplicates, sort descending, iloc[1], after checking the length.",
+  "Compare with the group: groupby + agg + reset_index, merge back on the key, then filter.",
+  "Anti-join: df[~df[\"id\"].isin(other[\"id\"])]; distinct counts: drop_duplicates first.",
+  "Top N per group: sort with a tie rule, then head(N) per group; ties included: max, merge back, ==."
+ ],
+ "recap": [
+  "Restate, list the edge cases, then write small steps.",
+  "Group, merge back, filter solves most compare questions.",
+  "Test on a tiny table with a tie and an empty case before you say done."
+ ]
+}

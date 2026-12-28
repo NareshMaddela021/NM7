@@ -1,0 +1,1098 @@
+{
+ "lesson": "da-7-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Six boxes in a row: question, get the data, first look, clean, analyse, write findings. Each box takes a messy file one step closer to a clear answer."
+  },
+  "example": "The owner of Annapurna Tiffins asks Ravi: where should I hire my next delivery rider? Ravi turns that into questions, opens the raw export, cleans it, works out the numbers and writes three lines the owner can act on.",
+  "name": "An end-to-end analysis project",
+  "definition": "One analysis from start to end: a business question, the raw data, a first look, cleaning, the analysis and a short write-up with a recommendation.",
+  "usedIn": "Every analyst job, take-home tasks in interviews, college projects and a portfolio project that shows employers what you can do."
+ },
+ "questions": [
+  {
+   "id": "da-7-1-q1",
+   "display": "7.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "First look: size and blanks",
+   "prompt": "The project: Annapurna Tiffins (a made-up tiffin delivery service) wants to know where to improve. Step 1 is a first look at orders.csv, with the columns order_id, area, dish, qty and rating. Some cells are blank.\nPrint Rows: and Columns: on one line, like Rows: 5, columns: 5 (use .shape), then one line per column in the file's order with its number of blank cells (isna().sum()), like rating: 2. Columns with no blanks print 0.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area,dish,qty,rating\n1,Lake View,Idli,2,5\n2,Old Town,Dosa,,4\n3,Lake View,,1,\n4,Rail Colony,Pongal,3,\n5,Old Town,Idli,1,3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 5, columns: 5\norder_id: 0\narea: 0\ndish: 1\nqty: 1\nrating: 2",
+     "files": {
+      "orders.csv": "order_id,area,dish,qty,rating\n1,Lake View,Idli,2,5\n2,Old Town,Dosa,,4\n3,Lake View,,1,\n4,Rail Colony,Pongal,3,\n5,Old Town,Idli,1,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 1, columns: 5\norder_id: 0\narea: 0\ndish: 0\nqty: 0\nrating: 0",
+     "files": {
+      "orders.csv": "order_id,area,dish,qty,rating\n1,Market Road,Upma,1,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 3, columns: 5\norder_id: 0\narea: 2\ndish: 0\nqty: 1\nrating: 2",
+     "files": {
+      "orders.csv": "order_id,area,dish,qty,rating\n1,,Dosa,2,\n2,,Dosa,,\n3,Old Town,Vada,4,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2, columns: 5\norder_id: 0\narea: 0\ndish: 0\nqty: 0\nrating: 0",
+     "files": {
+      "orders.csv": "order_id,area,dish,qty,rating\n1,Lake View,Idli,1,5\n2,Lake View,Idli,2,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4, columns: 5\norder_id: 0\narea: 0\ndish: 0\nqty: 0\nrating: 3",
+     "files": {
+      "orders.csv": "order_id,area,dish,qty,rating\n1,Gandhi Nagar,Pesarattu,1,\n2,Old Town,Upma,2,\n3,Old Town,Idli,2,\n4,Gandhi Nagar,Dosa,1,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2, columns: 5\norder_id: 0\narea: 0\ndish: 1\nqty: 1\nrating: 1",
+     "files": {
+      "orders.csv": "order_id,area,dish,qty,rating\n1,Rail Colony,,,\n2,Rail Colony,Vada,3,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 rows and 5 columns. qty has 1 blank, dish 1, rating 2 (orders 3 and 4)."
+    },
+    {
+     "test": 1,
+     "why": "One complete row: every column prints 0."
+    },
+    {
+     "test": 2,
+     "why": "area is blank twice, qty once and rating twice: only order 3 has a rating."
+    }
+   ],
+   "hints": {
+    "idea": "Before any analysis, know the size of the data and where it has holes.",
+    "approach": "orders.shape is (rows, columns). orders.isna().sum() counts the blanks of every column, in the file's column order.",
+    "outline": "rows, cols = orders.shape; print the first line; for column, n in orders.isna().sum().items(): print(f\"{column}: {n}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read orders.csv.",
+     "Unpack orders.shape into rows and columns and print them.",
+     "orders.isna() is True for every blank cell; .sum() counts the Trues of each column.",
+     "Loop over the counts and print each column with its blanks."
+    ],
+    "why": "A first look decides the cleaning plan: a column with many blanks may be left out, one with a few blanks may be dropped row by row. O(rows x columns) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nrows, cols = orders.shape\nprint(f\"Rows: {rows}, columns: {cols}\")\nfor column, n in orders.isna().sum().items():\n    print(f\"{column}: {n}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nrows, cols = orders.shape\nprint(f\"Rows: {rows}, columns: {cols}\")\n# then the blanks of every column\n"
+   },
+   "mistake": {
+    "text": "Printing len(orders.columns) as the number of rows.",
+    "why": "shape is (rows, columns) in that order. len(orders) is the rows; len(orders.columns) is the columns."
+   }
+  },
+  {
+   "id": "da-7-1-q2",
+   "display": "7.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Remove repeated rows",
+   "prompt": "Step 2 of the project is cleaning. The app of Annapurna Tiffins (a made-up tiffin delivery service) sometimes exports an order twice, as two identical rows. orders.csv has the columns order_id, area and amount.\nDrop the exact repeated rows with drop_duplicates() and print three lines like:\nBefore: 6\nAfter: 5\nRemoved: 1",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area,amount\n1,Lake View,120\n2,Old Town,90\n2,Old Town,90\n3,Rail Colony,150\n4,Lake View,60\n5,Old Town,80\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Before: 6\nAfter: 5\nRemoved: 1",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Lake View,120\n2,Old Town,90\n2,Old Town,90\n3,Rail Colony,150\n4,Lake View,60\n5,Old Town,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Before: 2\nAfter: 2\nRemoved: 0",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Market Road,100\n2,Market Road,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Before: 4\nAfter: 2\nRemoved: 2",
+     "files": {
+      "orders.csv": "order_id,area,amount\n7,Old Town,50\n7,Old Town,50\n7,Old Town,50\n8,Lake View,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Before: 1\nAfter: 1\nRemoved: 0",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Gandhi Nagar,200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Before: 5\nAfter: 3\nRemoved: 2",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Lake View,90\n2,Lake View,90\n1,Lake View,90\n3,Old Town,40\n3,Old Town,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Before: 3\nAfter: 3\nRemoved: 0",
+     "files": {
+      "orders.csv": "order_id,area,amount\n4,Rail Colony,70\n4,Rail Colony,80\n5,Old Town,30\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Order 2 is in the file twice: 6 rows, 5 after cleaning."
+    },
+    {
+     "test": 1,
+     "why": "Orders 1 and 2 have the same area and amount but different ids, so they are not repeats: nothing removed."
+    },
+    {
+     "test": 2,
+     "why": "Order 7 is there three times: 2 copies removed."
+    }
+   ],
+   "hints": {
+    "idea": "A repeated row is a row whose every column matches an earlier row. Remove those, keep the first.",
+    "approach": "orders.drop_duplicates() with no arguments compares whole rows. len() before and after gives the number removed.",
+    "outline": "before = len(orders); orders = orders.drop_duplicates(); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and remember before = len(orders).",
+     "orders = orders.drop_duplicates(): keeps the first of every set of identical rows.",
+     "Print before, after and the difference."
+    ],
+    "why": "A repeated order adds its money twice, so every total in the report would be too high. Always report how many rows cleaning removed. O(n) time with hashing."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nbefore = len(orders)\norders = orders.drop_duplicates()\nprint(\"Before:\", before)\nprint(\"After:\", len(orders))\nprint(\"Removed:\", before - len(orders))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nbefore = len(orders)\n# drop the repeated rows here\nprint(\"Before:\", before)\nprint(\"After:\", len(orders))\nprint(\"Removed:\", before - len(orders))\n"
+   },
+   "mistake": {
+    "text": "Writing orders.drop_duplicates() without saving the result.",
+    "why": "drop_duplicates returns a new table; orders itself does not change. Write orders = orders.drop_duplicates()."
+   }
+  },
+  {
+   "id": "da-7-1-q3",
+   "display": "7.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fix the price column",
+   "prompt": "The price column of Annapurna Tiffins (a made-up tiffin delivery service)'s orders.csv was saved as text: Rs 120, Rs90, \"Rs 45 \". The columns are order_id, dish and price.\nRemove \"Rs\" with .str.replace(\"Rs\", \"\"), strip the spaces, turn it into whole numbers with .astype(int) and print the total and the most expensive order, like:\nTotal: Rs 255\nMost expensive: Rs 120",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,dish,price\n1,Thali,Rs 120\n2,Dosa,Rs90\n3,Idli,Rs 45 \n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Total: Rs 255\nMost expensive: Rs 120",
+     "files": {
+      "orders.csv": "order_id,dish,price\n1,Thali,Rs 120\n2,Dosa,Rs90\n3,Idli,Rs 45 \n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 250\nMost expensive: Rs 250",
+     "files": {
+      "orders.csv": "order_id,dish,price\n1,Biryani,Rs 250\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 165\nMost expensive: Rs 55",
+     "files": {
+      "orders.csv": "order_id,dish,price\n1,Upma,Rs40\n2,Upma,Rs 40\n3,Pongal, Rs 55\n4,Vada,Rs 30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 1430\nMost expensive: Rs 1300",
+     "files": {
+      "orders.csv": "order_id,dish,price\n1,Thali,Rs 130\n2,Thali,Rs 1300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 154\nMost expensive: Rs 85",
+     "files": {
+      "orders.csv": "order_id,dish,price\n1,Pesarattu,Rs 60\n2,Idli,Rs 9\n3,Dosa,Rs 85\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Total: Rs 170\nMost expensive: Rs 100",
+     "files": {
+      "orders.csv": "order_id,dish,price\n1,Meals,Rs  100\n2,Curd rice,Rs 70\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "120 + 90 + 45 = 255; the biggest is 120."
+    },
+    {
+     "test": 1,
+     "why": "One order: total and most expensive are both 250."
+    },
+    {
+     "test": 2,
+     "why": "As text, \"Rs 40\" would sort after \"Rs 300\". As numbers the biggest of 40, 40, 55, 30 is 55."
+    }
+   ],
+   "hints": {
+    "idea": "Text cannot be added up. Take out what is not a number, then change the type.",
+    "approach": ".str.replace(\"Rs\", \"\") removes the Rs, .str.strip() the spaces around, .astype(int) makes numbers.",
+    "outline": "orders[\"price\"] = orders[\"price\"].str.replace(\"Rs\", \"\").str.strip().astype(int); print the sum and the max."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file: price is a text column.",
+     "Remove Rs with .str.replace(\"Rs\", \"\").",
+     "Strip the spaces left around the number, then .astype(int).",
+     "Print the sum and the max."
+    ],
+    "why": "Money saved as text is one of the most common problems in real files. sum() on text joins the strings instead of adding. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders[\"price\"] = orders[\"price\"].str.replace(\"Rs\", \"\").str.strip().astype(int)\nprint(\"Total: Rs\", orders[\"price\"].sum())\nprint(\"Most expensive: Rs\", orders[\"price\"].max())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# price is text like \"Rs 120\": clean it into numbers first\nprint(\"Total: Rs\", len(orders))\nprint(\"Most expensive: Rs\", 0)\n"
+   },
+   "mistake": {
+    "text": "Calling .astype(int) before removing Rs.",
+    "why": "\"Rs 120\" is not a number, so pandas stops with a ValueError. Remove the text and spaces first."
+   }
+  },
+  {
+   "id": "da-7-1-q4",
+   "display": "7.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which area orders most?",
+   "prompt": "Step 3 is the questions. Question 1 of Annapurna Tiffins (a made-up tiffin delivery service): which area orders the most? orders.csv has order_id and area.\nCount the orders of each area with groupby and size(), then print the top area like Top area: Old Town (orders: 3). If two areas tie, print the one first alphabetically (idxmax() on the groupby answer does that).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area\n1,Old Town\n2,Lake View\n3,Old Town\n4,Rail Colony\n5,Old Town\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Top area: Old Town (orders: 3)",
+     "files": {
+      "orders.csv": "order_id,area\n1,Old Town\n2,Lake View\n3,Old Town\n4,Rail Colony\n5,Old Town\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top area: Market Road (orders: 1)",
+     "files": {
+      "orders.csv": "order_id,area\n1,Market Road\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top area: Lake View (orders: 2)",
+     "files": {
+      "orders.csv": "order_id,area\n1,Rail Colony\n2,Lake View\n3,Rail Colony\n4,Lake View\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top area: Gandhi Nagar (orders: 3)",
+     "files": {
+      "orders.csv": "order_id,area\n1,Gandhi Nagar\n2,Gandhi Nagar\n3,Old Town\n4,Gandhi Nagar\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top area: Market Road (orders: 3)",
+     "files": {
+      "orders.csv": "order_id,area\n1,Lake View\n2,Old Town\n3,Market Road\n4,Market Road\n5,Old Town\n6,Market Road\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Top area: Bank Street (orders: 1)",
+     "files": {
+      "orders.csv": "order_id,area\n1,Station Road\n2,Bank Street\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Old Town has orders 1, 3 and 5: 3 orders."
+    },
+    {
+     "test": 1,
+     "why": "One order from Market Road."
+    },
+    {
+     "test": 2,
+     "why": "Lake View and Rail Colony both have 2. Lake View comes first alphabetically."
+    }
+   ],
+   "hints": {
+    "idea": "Orders per area is a count per group; the top is the biggest count.",
+    "approach": "orders.groupby(\"area\").size() counts rows per area (in alphabetical order); idxmax() gives the first area with the biggest count.",
+    "outline": "counts = orders.groupby(\"area\").size(); top = counts.idxmax(); print(f\"Top area: {top} (orders: {counts[top]})\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Count rows per area with groupby(\"area\").size().",
+     "idxmax() gives the area with the most orders; on a tie, the first alphabetically.",
+     "Print it with its count, counts[top]."
+    ],
+    "why": "Each analysis question should be answered by a small, clear piece of code with one number as its answer. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ncounts = orders.groupby(\"area\").size()\ntop = counts.idxmax()\nprint(f\"Top area: {top} (orders: {counts[top]})\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# count the orders of every area first\ntop = orders[\"area\"].iloc[0]\nprint(f\"Top area: {top} (orders: 1)\")\n"
+   },
+   "mistake": {
+    "text": "Taking the first area of the file.",
+    "why": "The file is in order of time, not of size. Count per area first, then pick the biggest."
+   }
+  },
+  {
+   "id": "da-7-1-q5",
+   "display": "7.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Slow delivery areas",
+   "prompt": "Question 2 of Annapurna Tiffins (a made-up tiffin delivery service): where is delivery slow? orders.csv has order_id, area and minutes (delivery time). The promise is 40 minutes.\nWork out the average minutes of each area, rounded to 1 decimal place, and print one line per area in the order groupby gives, with SLOW if the average is more than 40 and OK otherwise, like Old Town 44.5 SLOW.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area,minutes\n1,Old Town,45\n2,Old Town,44\n3,Lake View,25\n4,Rail Colony,38\n5,Lake View,31\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Lake View 28.0 OK\nOld Town 44.5 SLOW\nRail Colony 38.0 OK",
+     "files": {
+      "orders.csv": "order_id,area,minutes\n1,Old Town,45\n2,Old Town,44\n3,Lake View,25\n4,Rail Colony,38\n5,Lake View,31\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Market Road 40.0 OK",
+     "files": {
+      "orders.csv": "order_id,area,minutes\n1,Market Road,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Gandhi Nagar 40.5 SLOW\nStation Road 60.0 SLOW",
+     "files": {
+      "orders.csv": "order_id,area,minutes\n1,Gandhi Nagar,41\n2,Gandhi Nagar,40\n3,Station Road,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lake View 21.0 OK",
+     "files": {
+      "orders.csv": "order_id,area,minutes\n1,Lake View,20\n2,Lake View,22\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bank Street 40.0 OK\nOld Town 41.0 SLOW\nRail Colony 41.0 SLOW",
+     "files": {
+      "orders.csv": "order_id,area,minutes\n1,Old Town,39\n2,Old Town,43\n3,Bank Street,50\n4,Bank Street,30\n5,Rail Colony,41\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Market Road 55.0 SLOW\nStation Road 41.0 SLOW",
+     "files": {
+      "orders.csv": "order_id,area,minutes\n1,Station Road,35\n2,Market Road,55\n3,Station Road,47\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Old Town (45 + 44) / 2 = 44.5 is over 40: SLOW. Lake View 28.0 and Rail Colony 38.0 are OK."
+    },
+    {
+     "test": 1,
+     "why": "Exactly 40.0 is not more than 40, so OK."
+    },
+    {
+     "test": 2,
+     "why": "Gandhi Nagar (41 + 40) / 2 = 40.5: just over the promise, SLOW."
+    }
+   ],
+   "hints": {
+    "idea": "An average per area, then a rule that turns each average into a label.",
+    "approach": "orders.groupby(\"area\")[\"minutes\"].mean().round(1); in the loop, \"SLOW\" if avg > 40 else \"OK\".",
+    "outline": "average = group by area, mean minutes, round 1; for area, avg in average.items(): label = ...; print(area, avg, label)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Group by area, take the mean of minutes and round to 1 place.",
+     "For each area pick a label: SLOW if the average is more than 40, else OK.",
+     "Print area, average and label."
+    ],
+    "why": "Comparing each group with a target turns numbers into a decision: which areas need a rider. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\naverage = orders.groupby(\"area\")[\"minutes\"].mean().round(1)\nfor area, avg in average.items():\n    label = \"SLOW\" if avg > 40 else \"OK\"\n    print(area, avg, label)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\naverage = orders.groupby(\"area\")[\"minutes\"].mean().round(1)\n# add SLOW or OK after each average\nfor area, avg in average.items():\n    print(area, avg)\n"
+   },
+   "mistake": {
+    "text": "Using >= 40 for SLOW.",
+    "why": "The promise is 40 minutes, so 40 on average keeps it. Only more than 40 breaks it."
+   }
+  },
+  {
+   "id": "da-7-1-q6",
+   "display": "7.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Dishes with many low ratings",
+   "prompt": "Question 3 of Annapurna Tiffins (a made-up tiffin delivery service): which dishes disappoint? orders.csv has order_id, dish and rating (1 to 5, blank if the customer did not rate).\nDrop the blank ratings. Make low = 1 for a rating of 2 or less, else 0. For each dish build agg(ratings=(\"low\", \"size\"), low=(\"low\", \"mean\")) and keep dishes with at least 3 ratings. Sort by low (highest first), then dish (A to Z), and print each like Vada: 66.7% low of 3 ratings (rounded to 1 decimal place). If no dish has 3 ratings, print No dish has 3 ratings yet.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,dish,rating\n1,Vada,1\n2,Vada,2\n3,Vada,5\n4,Idli,5\n5,Idli,4\n6,Idli,\n7,Idli,2\n8,Dosa,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Vada: 66.7% low of 3 ratings\nIdli: 33.3% low of 3 ratings",
+     "files": {
+      "orders.csv": "order_id,dish,rating\n1,Vada,1\n2,Vada,2\n3,Vada,5\n4,Idli,5\n5,Idli,4\n6,Idli,\n7,Idli,2\n8,Dosa,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No dish has 3 ratings yet",
+     "files": {
+      "orders.csv": "order_id,dish,rating\n1,Upma,1\n2,Upma,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Thali: 50.0% low of 4 ratings\nPongal: 0.0% low of 3 ratings",
+     "files": {
+      "orders.csv": "order_id,dish,rating\n1,Pongal,4\n2,Pongal,5\n3,Pongal,3\n4,Thali,2\n5,Thali,2\n6,Thali,5\n7,Thali,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Dosa: 100.0% low of 3 ratings",
+     "files": {
+      "orders.csv": "order_id,dish,rating\n1,Dosa,\n2,Dosa,1\n3,Dosa,1\n4,Dosa,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Idli: 33.3% low of 3 ratings\nVada: 33.3% low of 3 ratings",
+     "files": {
+      "orders.csv": "order_id,dish,rating\n1,Idli,2\n2,Idli,4\n3,Idli,4\n4,Vada,1\n5,Vada,5\n6,Vada,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Meals: 33.3% low of 3 ratings",
+     "files": {
+      "orders.csv": "order_id,dish,rating\n1,Meals,3\n2,Meals,\n3,Meals,3\n4,Biryani,5\n5,Meals,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Vada: 1 and 2 are low of 3 ratings, 66.7%. Idli has 3 ratings after the blank is dropped, one low: 33.3%. Dosa has only 1 rating and is left out."
+    },
+    {
+     "test": 1,
+     "why": "Upma has only 2 ratings: No dish has 3 ratings yet."
+    },
+    {
+     "test": 2,
+     "why": "Thali: 2 low of 4, 50.0%. Pongal: none of 3 is low, 0.0%."
+    }
+   ],
+   "hints": {
+    "idea": "A share of low ratings per dish, but only for dishes with enough ratings to judge.",
+    "approach": "dropna(subset=[\"rating\"]), a 0/1 low column, then groupby(\"dish\").agg(ratings=(\"low\", \"size\"), low=(\"low\", \"mean\")).reset_index(). Filter ratings >= 3 and sort by two columns.",
+    "outline": "rated = dropna; low column; dishes = agg + reset_index; keep ratings >= 3; empty: message; else sort by low desc, dish asc; print with zip."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop rows with a blank rating.",
+     "Make low: 1 for a rating of 2 or less.",
+     "Group by dish: ratings is the size, low is the mean of the 0/1 column.",
+     "Keep dishes with at least 3 ratings; if none are left, print the message.",
+     "Sort by low and dish and print each line with low times 100."
+    ],
+    "why": "The share of bad ratings points at a problem more clearly than an average of 3.4. The minimum of 3 ratings keeps one angry customer from condemning a dish. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nrated = orders.dropna(subset=[\"rating\"])\nrated[\"low\"] = (rated[\"rating\"] <= 2).astype(int)\ndishes = rated.groupby(\"dish\").agg(ratings=(\"low\", \"size\"), low=(\"low\", \"mean\")).reset_index()\ndishes = dishes[dishes[\"ratings\"] >= 3]\nif len(dishes) == 0:\n    print(\"No dish has 3 ratings yet\")\nelse:\n    dishes = dishes.sort_values([\"low\", \"dish\"], ascending=[False, True])\n    for dish, n, low in zip(dishes[\"dish\"], dishes[\"ratings\"], dishes[\"low\"]):\n        print(f\"{dish}: {round(low * 100, 1)}% low of {n} ratings\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# drop blanks, keep dishes with at least 3 ratings, sort by the share of low ratings\nfor dish, avg in orders.groupby(\"dish\")[\"rating\"].mean().items():\n    print(f\"{dish}: {avg}\")\n"
+   },
+   "mistake": {
+    "text": "Ranking dishes by their average rating, blanks and tiny dishes included.",
+    "why": "A dish with one 1-star rating then looks like the worst. Count the low ratings as a share, and only where there are enough."
+   }
+  },
+  {
+   "id": "da-7-1-q7",
+   "display": "7.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Revenue by delivery zone",
+   "prompt": "Annapurna Tiffins (a made-up tiffin delivery service) plans riders by zone, not by area. orders.csv has order_id, area and amount; areas.csv has area and zone. A new area may be missing from areas.csv.\nMerge areas.csv into the orders with how=\"left\" on area and fill a missing zone with \"Unmapped\". Print the revenue (sum of amount) of each zone, the biggest first, like Zone A 450 (no two zones tie).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area,amount\n1,Old Town,100\n2,Lake View,200\n3,Old Town,150\n4,New Layout,80\n",
+    "areas.csv": "area,zone\nOld Town,Zone A\nLake View,Zone B\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Zone A 250\nZone B 200\nUnmapped 80",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Old Town,100\n2,Lake View,200\n3,Old Town,150\n4,New Layout,80\n",
+      "areas.csv": "area,zone\nOld Town,Zone A\nLake View,Zone B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Zone C 120",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Market Road,120\n",
+      "areas.csv": "area,zone\nMarket Road,Zone C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Zone B 300\nZone A 130",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Rail Colony,60\n2,Station Road,70\n3,Bank Street,300\n",
+      "areas.csv": "area,zone\nRail Colony,Zone A\nStation Road,Zone A\nBank Street,Zone B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unmapped 130",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Hill Top,90\n2,River Side,40\n",
+      "areas.csv": "area,zone\nOld Town,Zone A\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Zone C 100\nZone B 75\nZone A 20",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Gandhi Nagar,50\n2,Gandhi Nagar,50\n3,Lake View,75\n4,Old Town,20\n",
+      "areas.csv": "area,zone\nGandhi Nagar,Zone C\nLake View,Zone B\nOld Town,Zone A\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Zone A 510",
+     "files": {
+      "orders.csv": "order_id,area,amount\n1,Old Town,10\n2,Lake View,500\n",
+      "areas.csv": "area,zone\nOld Town,Zone A\nLake View,Zone A\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Zone A (Old Town) 100 + 150 = 250, Zone B 200, and New Layout is not in areas.csv: Unmapped 80."
+    },
+    {
+     "test": 1,
+     "why": "One order in Zone C."
+    },
+    {
+     "test": 2,
+     "why": "Zone B has one big order (300) and beats Zone A's two small ones (60 + 70 = 130)."
+    }
+   ],
+   "hints": {
+    "idea": "Look up each order's zone with a merge, keep orders with no zone under their own label, then total per zone.",
+    "approach": "orders.merge(areas, on=\"area\", how=\"left\") keeps every order; table[\"zone\"].fillna(\"Unmapped\") names the missing ones.",
+    "outline": "left merge; fillna(\"Unmapped\"); by_zone = group by zone, sum amount, sort descending; loop and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files and merge on area with how=\"left\".",
+     "Orders whose area is not in areas.csv get a blank zone; fill it with \"Unmapped\".",
+     "Group by zone, sum amount and sort biggest first.",
+     "Print each zone and its revenue."
+    ],
+    "why": "Real projects join a fact table (orders) with a lookup table (areas). A left merge and an Unmapped label make sure no money is lost from the total and the gap in the lookup is visible. O(n + m) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nareas = pd.read_csv(\"areas.csv\")\ntable = orders.merge(areas, on=\"area\", how=\"left\")\ntable[\"zone\"] = table[\"zone\"].fillna(\"Unmapped\")\nby_zone = table.groupby(\"zone\")[\"amount\"].sum().sort_values(ascending=False)\nfor zone, total in by_zone.items():\n    print(zone, total)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nareas = pd.read_csv(\"areas.csv\")\n# keep every order: a left merge, and \"Unmapped\" for a missing zone\ntable = orders.merge(areas, on=\"area\")\nby_zone = table.groupby(\"zone\")[\"amount\"].sum().sort_values(ascending=False)\nfor zone, total in by_zone.items():\n    print(zone, total)\n"
+   },
+   "mistake": {
+    "text": "Using the default inner merge.",
+    "why": "Orders from areas missing in areas.csv disappear, so the zone totals no longer add up to the revenue, and nobody sees why."
+   }
+  },
+  {
+   "id": "da-7-1-q8",
+   "display": "7.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Dish by area order counts",
+   "prompt": "The kitchen of Annapurna Tiffins (a made-up tiffin delivery service) wants to cook the right amounts for each area. orders.csv has order_id, dish and area.\nBuild a table with a row per dish and a column per area that counts the orders: pd.pivot_table(orders, index=\"dish\", columns=\"area\", values=\"order_id\", aggfunc=\"count\", fill_value=0). Print it with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,dish,area\n1,Idli,Old Town\n2,Dosa,Old Town\n3,Idli,Lake View\n4,Idli,Old Town\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area  Lake View  Old Town\ndish\nDosa          0         1\nIdli          1         2",
+     "files": {
+      "orders.csv": "order_id,dish,area\n1,Idli,Old Town\n2,Dosa,Old Town\n3,Idli,Lake View\n4,Idli,Old Town\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area  Market Road\ndish\nUpma            1",
+     "files": {
+      "orders.csv": "order_id,dish,area\n1,Upma,Market Road\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area  Rail Colony\ndish\nVada            3",
+     "files": {
+      "orders.csv": "order_id,dish,area\n1,Vada,Rail Colony\n2,Vada,Rail Colony\n3,Vada,Rail Colony\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area    Lake View  Old Town\ndish\nPongal          2         1\nThali           1         1",
+     "files": {
+      "orders.csv": "order_id,dish,area\n1,Thali,Lake View\n2,Pongal,Old Town\n3,Thali,Old Town\n4,Pongal,Lake View\n5,Pongal,Lake View\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area       Gandhi Nagar  Station Road\ndish\nDosa                  1             0\nIdli                  0             1\nPesarattu             1             0",
+     "files": {
+      "orders.csv": "order_id,dish,area\n1,Dosa,Gandhi Nagar\n2,Idli,Station Road\n3,Pesarattu,Gandhi Nagar\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area   Bank Street  Old Town\ndish\nMeals            1         1",
+     "files": {
+      "orders.csv": "order_id,dish,area\n1,Meals,Bank Street\n2,Meals,Old Town\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Idli: 2 orders in Old Town and 1 in Lake View. Dosa was never ordered in Lake View, so 0."
+    },
+    {
+     "test": 1,
+     "why": "One order: a 1 by 1 table."
+    },
+    {
+     "test": 2,
+     "why": "Three orders of the same dish in the same area: one cell with 3."
+    }
+   ],
+   "hints": {
+    "idea": "Counting with two keys, dish down the side and area across, is a pivot table with aggfunc count.",
+    "approach": "pd.pivot_table(orders, index=\"dish\", columns=\"area\", values=\"order_id\", aggfunc=\"count\", fill_value=0).",
+    "outline": "table = pd.pivot_table(...); print(table.to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read orders.csv.",
+     "pivot_table with index dish, columns area, values order_id and aggfunc count: the number of orders in each cell.",
+     "fill_value=0 for dish and area pairs with no orders.",
+     "Print with .to_string()."
+    ],
+    "why": "A count table is the kitchen's planning sheet and a typical project output. One O(n) pass."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\ntable = pd.pivot_table(orders, index=\"dish\", columns=\"area\", values=\"order_id\", aggfunc=\"count\", fill_value=0)\nprint(table.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# a row per dish, a column per area\nprint(orders.groupby(\"dish\").size().to_string())\n"
+   },
+   "mistake": {
+    "text": "Using aggfunc=\"sum\" on order_id.",
+    "why": "That adds the id numbers (1 + 4 = 5), which mean nothing. You want how many orders: count."
+   }
+  },
+  {
+   "id": "da-7-1-q9",
+   "display": "7.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean, then summarise by area",
+   "prompt": "The raw export of Annapurna Tiffins (a made-up tiffin delivery service) has every problem at once. orders.csv has order_id, area, qty and price: some rows are exact repeats, area is typed in mixed case with spaces, and some qty cells are blank.\nClean in this order: drop_duplicates(), area with .str.strip().str.title(), dropna(subset=[\"qty\"]). Print Clean rows: n. Then make revenue = qty * price as whole numbers (.astype(int)) and print a table with one row per area and the columns orders (size) and revenue (sum), sorted by revenue (biggest first, no ties), with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area,qty,price\n1,old town,2,60\n1,old town,2,60\n2,Old Town ,1,90\n3,LAKE VIEW,,50\n4,Lake View,3,40\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Clean rows: 3\n           orders  revenue\narea\nOld Town        2      210\nLake View       1      120",
+     "files": {
+      "orders.csv": "order_id,area,qty,price\n1,old town,2,60\n1,old town,2,60\n2,Old Town ,1,90\n3,LAKE VIEW,,50\n4,Lake View,3,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Clean rows: 1\n             orders  revenue\narea\nMarket Road       1      100",
+     "files": {
+      "orders.csv": "order_id,area,qty,price\n1,Market Road,1,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Clean rows: 2\n              orders  revenue\narea\nStation Road       1      120\nRail Colony        1       90",
+     "files": {
+      "orders.csv": "order_id,area,qty,price\n1, rail colony,2,45\n2,Rail Colony,,45\n3,STATION ROAD,4,30\n3,STATION ROAD,4,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Clean rows: 3\n           orders  revenue\narea\nLake View       3      240",
+     "files": {
+      "orders.csv": "order_id,area,qty,price\n1,lake view,1,80\n2,Lake view,1,80\n3,lake view ,1,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Clean rows: 3\n              orders  revenue\narea\nOld Town           1      150\nGandhi Nagar       1      100\nBank Street        1       50",
+     "files": {
+      "orders.csv": "order_id,area,qty,price\n1,Gandhi Nagar,,10\n2,gandhi nagar,5,20\n3,Old Town,1,150\n4,old town,,99\n5,Bank Street,2,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Clean rows: 2\n            orders  revenue\narea\nHill Top         1      210\nRiver Side       1       50",
+     "files": {
+      "orders.csv": "order_id,area,qty,price\n9,hill top,3,70\n9,hill top,3,70\n10,River Side,1,50\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The repeat of order 1 goes, the names become Old Town and Lake View, order 3 has no qty: 3 clean rows. Old Town 120 + 90 = 210, Lake View 120."
+    },
+    {
+     "test": 1,
+     "why": "Nothing to clean: one area, one order."
+    },
+    {
+     "test": 2,
+     "why": "Order 3 is a repeat and order 2 has no qty: 2 clean rows. Station Road 120 beats Rail Colony 90."
+    }
+   ],
+   "hints": {
+    "idea": "Clean step by step, each fixing one problem, then the same summary you would do on clean data.",
+    "approach": "drop_duplicates(); .str.strip().str.title() on area; dropna(subset=[\"qty\"]). Then groupby(\"area\").agg(orders=(\"order_id\", \"size\"), revenue=(\"revenue\", \"sum\")).",
+    "outline": "the three cleaning lines; print Clean rows; revenue as int; summary with agg; sort by revenue descending; print to_string."
+   },
+   "tutorial": {
+    "steps": [
+     "drop_duplicates() removes the exact repeats.",
+     "Clean area with strip and title, so \"old town\" and \"Old Town \" are one area.",
+     "dropna(subset=[\"qty\"]) drops orders with no quantity; print the rows left.",
+     "revenue = qty * price; qty was decimal because of the blanks, so .astype(int).",
+     "agg orders and revenue per area, sort by revenue and print."
+    ],
+    "why": "This is the cleaning stage of every project, in a fixed order you can explain. Repeats go first, while the rows are still identical. O(n) per step."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders = orders.drop_duplicates()\norders[\"area\"] = orders[\"area\"].str.strip().str.title()\norders = orders.dropna(subset=[\"qty\"])\nprint(\"Clean rows:\", len(orders))\norders[\"revenue\"] = (orders[\"qty\"] * orders[\"price\"]).astype(int)\nsummary = orders.groupby(\"area\").agg(orders=(\"order_id\", \"size\"), revenue=(\"revenue\", \"sum\"))\nprint(summary.sort_values(\"revenue\", ascending=False).to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# clean: repeats, area names, blank qty\nprint(\"Clean rows:\", len(orders))\norders[\"revenue\"] = (orders[\"qty\"] * orders[\"price\"]).fillna(0).astype(int)\nsummary = orders.groupby(\"area\").agg(orders=(\"order_id\", \"size\"), revenue=(\"revenue\", \"sum\"))\nprint(summary.sort_values(\"revenue\", ascending=False).to_string())\n"
+   },
+   "mistake": {
+    "text": "Forgetting .astype(int) on revenue.",
+    "why": "qty was read as decimals because of its blank cells, so revenue prints as 210.0. After the blanks are dropped, turn it into whole numbers."
+   }
+  },
+  {
+   "id": "da-7-1-q10",
+   "display": "7.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Write the findings",
+   "prompt": "The last step of the project is the write-up for the owner of Annapurna Tiffins (a made-up tiffin delivery service). orders.csv has order_id, area, amount and minutes (delivery time).\nPrint exactly three lines, like:\nOrders: 5, revenue: Rs 600\nTop area: Old Town, 50.0% of revenue\nSlowest area: Lake View, 42.5 minutes on average\nThe top area has the biggest revenue and the slowest area the biggest average minutes (on a tie, the one first alphabetically: idxmax() on the groupby answer). Round the percent and the minutes to 1 decimal place.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,area,amount,minutes\n1,Old Town,200,30\n2,Lake View,150,45\n3,Old Town,100,35\n4,Lake View,100,40\n5,Rail Colony,50,20\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Orders: 5, revenue: Rs 600\nTop area: Old Town, 50.0% of revenue\nSlowest area: Lake View, 42.5 minutes on average",
+     "files": {
+      "orders.csv": "order_id,area,amount,minutes\n1,Old Town,200,30\n2,Lake View,150,45\n3,Old Town,100,35\n4,Lake View,100,40\n5,Rail Colony,50,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 1, revenue: Rs 120\nTop area: Market Road, 100.0% of revenue\nSlowest area: Market Road, 25.0 minutes on average",
+     "files": {
+      "orders.csv": "order_id,area,amount,minutes\n1,Market Road,120,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 3, revenue: Rs 210\nTop area: Bank Street, 57.1% of revenue\nSlowest area: Station Road, 50.0 minutes on average",
+     "files": {
+      "orders.csv": "order_id,area,amount,minutes\n1,Station Road,90,50\n2,Bank Street,90,50\n3,Bank Street,30,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 2, revenue: Rs 200\nTop area: Gandhi Nagar, 50.0% of revenue\nSlowest area: Gandhi Nagar, 41.0 minutes on average",
+     "files": {
+      "orders.csv": "order_id,area,amount,minutes\n1,Gandhi Nagar,100,41\n2,Old Town,100,41\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 4, revenue: Rs 500\nTop area: Lake View, 80.0% of revenue\nSlowest area: Hill Top, 60.0 minutes on average",
+     "files": {
+      "orders.csv": "order_id,area,amount,minutes\n1,Lake View,300,22\n2,Lake View,100,24\n3,Hill Top,80,60\n4,River Side,20,33\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 4, revenue: Rs 200\nTop area: Old Town, 60.0% of revenue\nSlowest area: Old Town, 44.0 minutes on average",
+     "files": {
+      "orders.csv": "order_id,area,amount,minutes\n1,Old Town,70,38\n2,Rail Colony,30,39\n3,Old Town,50,50\n4,Rail Colony,50,45\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Old Town earns 300 of 600: 50.0%. Lake View averages (45 + 40) / 2 = 42.5 minutes, the slowest."
+    },
+    {
+     "test": 1,
+     "why": "One order: its area is both the top and the slowest, with 100.0% of revenue."
+    },
+    {
+     "test": 2,
+     "why": "Bank Street earns 90 + 30 = 120 of 210: 57.1%. Its average time is (50 + 30) / 2 = 40.0, so Station Road (50.0) is the slowest."
+    }
+   ],
+   "hints": {
+    "idea": "Three numbers, three sentences: the size of the business, where the money comes from, where the problem is.",
+    "approach": "by_area = groupby sum of amount, minutes = groupby mean of minutes; idxmax() of each gives the area; divide by the total revenue for the percent.",
+    "outline": "revenue; by_area; minutes; top = by_area.idxmax(); slow = minutes.idxmax(); print the three f-string lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Total revenue and the number of orders.",
+     "Revenue per area; the top area is its idxmax, its share is by_area[top] / revenue * 100.",
+     "Average minutes per area; the slowest is its idxmax.",
+     "Print the three lines with rounded numbers."
+    ],
+    "why": "A project ends with findings a non-technical owner can read in ten seconds: a number, what it belongs to, and why it matters. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nrevenue = orders[\"amount\"].sum()\nby_area = orders.groupby(\"area\")[\"amount\"].sum()\nminutes = orders.groupby(\"area\")[\"minutes\"].mean()\ntop = by_area.idxmax()\nslow = minutes.idxmax()\nprint(f\"Orders: {len(orders)}, revenue: Rs {revenue}\")\nprint(f\"Top area: {top}, {round(by_area[top] / revenue * 100, 1)}% of revenue\")\nprint(f\"Slowest area: {slow}, {round(minutes[slow], 1)} minutes on average\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nrevenue = orders[\"amount\"].sum()\nprint(f\"Orders: {len(orders)}, revenue: Rs {revenue}\")\n# the top area by revenue and the slowest area by average minutes\n"
+   },
+   "mistake": {
+    "text": "Printing the raw groupby tables as the findings.",
+    "why": "The owner wants answers, not tables. Pick the one number that answers each question and put it in a plain sentence."
+   }
+  },
+  {
+   "id": "da-7-1-q11",
+   "display": "Assignment 7.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Mini project: from raw export to a recommendation",
+   "prompt": "The whole project for Annapurna Tiffins (a made-up tiffin delivery service). orders.csv (order_id, date, area, amount, minutes) has exact repeated rows; areas.csv has area and zone, and every area is in it.\nDrop the repeats, merge the zones in (on area), make a month column (to_datetime, .dt.month) and print:\nOrders: 5\nBest month: 2 (Rs 400)\nSlowest zone: Zone B (44.0 minutes)\nRecommendation: add a rider in Zone B\nBest month is the month with the biggest revenue and the slowest zone the one with the biggest average minutes (ties: idxmax). Round the minutes to 1 decimal place. If the slowest zone averages 40 minutes or less, the last line is Recommendation: delivery times are fine.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "order_id,date,area,amount,minutes\n1,2026-01-10,Old Town,100,30\n2,2026-02-03,Lake View,250,45\n2,2026-02-03,Lake View,250,45\n3,2026-02-20,Old Town,150,35\n4,2026-01-25,Rail Colony,80,43\n5,2026-03-01,Old Town,60,25\n",
+    "areas.csv": "area,zone\nOld Town,Zone A\nLake View,Zone B\nRail Colony,Zone B\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Orders: 5\nBest month: 2 (Rs 400)\nSlowest zone: Zone B (44.0 minutes)\nRecommendation: add a rider in Zone B",
+     "files": {
+      "orders.csv": "order_id,date,area,amount,minutes\n1,2026-01-10,Old Town,100,30\n2,2026-02-03,Lake View,250,45\n2,2026-02-03,Lake View,250,45\n3,2026-02-20,Old Town,150,35\n4,2026-01-25,Rail Colony,80,43\n5,2026-03-01,Old Town,60,25\n",
+      "areas.csv": "area,zone\nOld Town,Zone A\nLake View,Zone B\nRail Colony,Zone B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 1\nBest month: 5 (Rs 120)\nSlowest zone: Zone C (20.0 minutes)\nRecommendation: delivery times are fine",
+     "files": {
+      "orders.csv": "order_id,date,area,amount,minutes\n1,2026-05-05,Market Road,120,20\n",
+      "areas.csv": "area,zone\nMarket Road,Zone C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 3\nBest month: 6 (Rs 300)\nSlowest zone: Zone D (40.0 minutes)\nRecommendation: delivery times are fine",
+     "files": {
+      "orders.csv": "order_id,date,area,amount,minutes\n1,2026-04-01,Hill Top,90,41\n2,2026-04-02,Hill Top,90,39\n2,2026-04-02,Hill Top,90,39\n3,2026-06-01,River Side,300,15\n",
+      "areas.csv": "area,zone\nHill Top,Zone D\nRiver Side,Zone E\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 3\nBest month: 8 (Rs 130)\nSlowest zone: Zone A (52.5 minutes)\nRecommendation: add a rider in Zone A",
+     "files": {
+      "orders.csv": "order_id,date,area,amount,minutes\n1,2026-07-07,Old Town,50,55\n2,2026-08-08,Old Town,60,50\n3,2026-08-09,Lake View,70,30\n",
+      "areas.csv": "area,zone\nOld Town,Zone A\nLake View,Zone B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 3\nBest month: 10 (Rs 250)\nSlowest zone: Zone A (42.7 minutes)\nRecommendation: add a rider in Zone A",
+     "files": {
+      "orders.csv": "order_id,date,area,amount,minutes\n1,2026-09-01,Station Road,200,42\n1,2026-09-01,Station Road,200,42\n2,2026-10-01,Bank Street,100,39\n3,2026-10-15,Bank Street,150,47\n",
+      "areas.csv": "area,zone\nStation Road,Zone A\nBank Street,Zone A\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Orders: 3\nBest month: 12 (Rs 50)\nSlowest zone: Zone C (40.0 minutes)\nRecommendation: delivery times are fine",
+     "files": {
+      "orders.csv": "order_id,date,area,amount,minutes\n1,2026-11-11,Gandhi Nagar,40,40\n2,2026-12-12,Gandhi Nagar,40,40\n3,2026-12-13,Lake View,10,28\n",
+      "areas.csv": "area,zone\nGandhi Nagar,Zone C\nLake View,Zone B\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The repeat of order 2 goes: 5 orders. February 250 + 150 = 400. Zone B (Lake View 45, Rail Colony 43) averages 44.0, over 40: add a rider."
+    },
+    {
+     "test": 1,
+     "why": "One order of 20 minutes: delivery times are fine."
+    },
+    {
+     "test": 2,
+     "why": "Zone D averages (41 + 39) / 2 = 40.0 after the repeat goes, which is not over 40: fine. June (300) is the best month."
+    }
+   ],
+   "hints": {
+    "idea": "Run the project steps in order: clean, enrich (merge), derive (month), analyse (groupby), decide (a rule), report.",
+    "approach": "drop_duplicates(); merge on area; pd.to_datetime(...).dt.month; groupby month (sum of amount) and zone (mean of minutes); idxmax() each; an if for the recommendation.",
+    "outline": "clean; merge; month; monthly; zones; best and slow with idxmax; print the three lines; if zones[slow] > 40 print add a rider else fine."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop the repeated rows first, so no order counts twice.",
+     "Merge areas.csv on area to get the zone of each order.",
+     "Make the month column from date.",
+     "Monthly revenue and average minutes per zone; idxmax() of each.",
+     "Print the findings and the recommendation from the 40-minute rule."
+    ],
+    "why": "This is the full loop of an analysis project: question, clean, join, analyse, decide. Every lesson of the course meets here: cleaning (2.2), dates (2.3), groupby (3.1), merge (3.3) and findings (5.3). O(n + m) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nareas = pd.read_csv(\"areas.csv\")\norders = orders.drop_duplicates()\ntable = orders.merge(areas, on=\"area\")\ntable[\"month\"] = pd.to_datetime(table[\"date\"]).dt.month\nmonthly = table.groupby(\"month\")[\"amount\"].sum()\nzones = table.groupby(\"zone\")[\"minutes\"].mean()\nbest = monthly.idxmax()\nslow = zones.idxmax()\nprint(\"Orders:\", len(table))\nprint(f\"Best month: {best} (Rs {monthly[best]})\")\nprint(f\"Slowest zone: {slow} ({round(zones[slow], 1)} minutes)\")\nif zones[slow] > 40:\n    print(f\"Recommendation: add a rider in {slow}\")\nelse:\n    print(\"Recommendation: delivery times are fine\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\nareas = pd.read_csv(\"areas.csv\")\n# clean, merge, month, then the four lines\nprint(\"Orders:\", len(orders))\n"
+   },
+   "mistake": {
+    "text": "Counting the orders and the month totals before dropping the repeats.",
+    "why": "A repeated order is counted twice: 6 orders instead of 5 and February at 650 instead of 400. Clean first, then count."
+   }
+  }
+ ]
+}
