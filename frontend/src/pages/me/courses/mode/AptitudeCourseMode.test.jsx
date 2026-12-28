@@ -173,8 +173,8 @@ describe('the Aptitude course in the course mode', () => {
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
   });
 
-  it('a new lesson (3.1) shows coming soon; a chapter with no quiz yet says 15 questions are coming', async () => {
-    await show('/me/courses/aptitude/aptitude-n3-1?part=watch');
+  it('a lesson not written yet (18.1) shows coming soon; a chapter with no quiz yet says 15 questions are coming', async () => {
+    await show('/me/courses/aptitude/aptitude-n18-1?part=watch');
     await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
     await show('/me/courses/aptitude/quiz/aptitude-ch3', 'cm-chquiz');
     expect(q('cm-chquiz').textContent).toContain('15 questions. Coming soon.');
