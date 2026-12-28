@@ -17,7 +17,8 @@ const GLOSSARY = {
 };
 const IDS = COURSE.chapters.flatMap((ch) => ch.lessons.map((l) => l.id));
 const ORDER = Object.fromEntries(IDS.map((id, k) => [id, k]));
-const CHAPTER_END = Object.fromEntries(COURSE.chapters.map((ch, ci) => [ci + COURSE.chapterBase, ORDER[ch.lessons[ch.lessons.length - 1].id]]));
+// chapter numbers as the quiz files give them (the long-format course has no chapterBase: Chapter 1 is the first)
+const CHAPTER_END = Object.fromEntries(COURSE.chapters.map((ch, ci) => [ci + (COURSE.chapterBase ?? 1), ORDER[ch.lessons[ch.lessons.length - 1].id]]));
 const QUIZZES = Object.values(QUIZ_FILES);
 
 describe('the glossary', () => {
