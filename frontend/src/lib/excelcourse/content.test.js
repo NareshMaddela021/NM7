@@ -43,10 +43,14 @@ describe('the course shape', () => {
   it('the 49 lessons of the first course keep their ids and chapters; course.json lists the same as order.json', () => {
     expect(COURSE.chapters.map((c) => [c.id, c.title, c.lessons.map((l) => [l.id, l.title])])).toEqual(CHAPTERS.map((c) => [c.id, c.title, c.lessons.map((l) => [l.id, l.title])]));
     const old = Object.keys(STEPS);
-    expect(old).toHaveLength(49);
+    const OLD_49 = CHAPTERS.filter((c) => c.n <= 11).flatMap((c) => c.lessons.map((l) => l.id));
+    expect(OLD_49).toHaveLength(49);
+    for (const id of OLD_49) expect(old, id).toContain(id); // every old lesson keeps its step-through
     for (const id of old) expect(lessonEntry(id), id).not.toBeNull();
-    // chapters 1 to 11 keep their quizzes; the new chapters have none yet
-    expect(COURSE.chapters.map((c) => c.quiz)).toEqual([...Array.from({ length: 11 }, (_, k) => `excel-q${k + 1}`), ...Array(7).fill(null)]);
+    // a new lesson (chapters 12 to 18) has a step-through only once it is finished
+    for (const id of old.filter((x) => !OLD_49.includes(x))) expect(FINISHED, id).toContain(id);
+    // chapters 1 to 11 keep their quizzes; chapters 12 to 18 have theirs too (excel-q12 to excel-q18)
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(Array.from({ length: 18 }, (_, k) => `excel-q${k + 1}`));
   });
 
   it('every file belongs to a lesson in order.json', () => {
@@ -66,6 +70,11 @@ describe('the course shape', () => {
     expect(earlyFunctions('excel-6-4', '=IF(XLOOKUP(TRIM(A2),B2:B9,C2:C9,0)=0,"x",ROUND(C2,0))')).toEqual([]);
     expect(earlyFunctions('excel-6-3', '=XLOOKUP(A2,B2:B9,C2:C9)')).toEqual(['XLOOKUP (taught in 6.4)']);
     expect(earlyFunctions('excel-6-4', '=ABS(A2)')).toEqual(['ABS (not taught in this course)']);
+    expect(earlyFunctions('excel-13-1', '=LET(x,A2,x*2)')).toEqual(['LET (taught in 14.1)']);
+    expect(earlyFunctions('excel-16-2', '=NPV(5%,B2:B6)')).toEqual(['NPV (taught in 16.3)']);
+    expect(earlyFunctions('excel-14-1', '=GST(B2)')).toEqual(['GST (not taught in this course)']);
+    expect(earlyFunctions('excel-14-1', '=GST(B2)', ['GST'])).toEqual([]); // a name the task's sheet defines
+    expect(earlyFunctions('excel-14-2', '=GST(B2)')).toEqual([]); // from 14.2: a LAMBDA of your own
   });
 
   it('the new words are Telugu first, then the English term', () => {
@@ -73,8 +82,9 @@ describe('the course shape', () => {
     expect(wordsProblems([{ te: 'వెతికే విలువ', en: 'lookup value', meaning: 'What you want to find.' }])).toEqual([]);
   });
 
-  it('the sample lesson 6.4 is finished; no other lesson is yet', () => {
-    expect(FINISHED).toEqual(['excel-6-4']);
+  it('the sample lesson 6.4 and the two templates (13.1 and 14.1) are finished, each with all three files', () => {
+    expect(FINISHED).toEqual(expect.arrayContaining(['excel-6-4', 'excel-13-1', 'excel-14-1']));
+    for (const id of FINISHED) { expect(STEPS[id], id).toBeTruthy(); expect(EXTRAS[id], id).toBeTruthy(); }
   });
 });
 

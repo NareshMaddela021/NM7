@@ -15,7 +15,8 @@
 //   /me/courses/sql/quiz/<chapter id>          a chapter's Chapter quiz
 //   /me/courses/sql/exam                       the Course exam
 import MINUTES from '../../../../content/sqlcourse/minutes.json';
-import { EXAM, TOPIC, VIDEO_PLAN, videoMinutes } from '../../../../lib/sqlcourse/minutes';
+import { CHQUIZ_EACH, EXAM, TOPIC, VIDEO_PLAN, videoMinutes } from '../../../../lib/sqlcourse/minutes';
+import { QUIZ_QUESTIONS, quizSize } from '../../../../lib/lessons/quizLite';
 import { videoOf } from '../../../../lib/lessons/videos';
 
 export const BASE = '/me/courses/sql';
@@ -35,6 +36,9 @@ export function itemMinutes(part, id, vids = {}) {
   const known = part === 'grand' || part === 'chquiz' ? MINUTES.chapters?.[id] : MINUTES.lessons?.[id];
   return Number.isFinite(known?.[part]) ? known[part] : ITEM_MINUTES[part];
 }
+/** A chapter quiz's minutes: a long-format quiz (the Aptitude course's 15 questions) takes its questions times
+ *  CHQUIZ_EACH; the others as itemMinutes says. */
+const chquizMinutes = (quiz, n) => (quizSize(quiz).questions !== QUIZ_QUESTIONS ? quizSize(quiz).questions * CHQUIZ_EACH : itemMinutes('chquiz', n));
 /** Each part's short name (the title line and the workspace). */
 export const PART_NAME = { topic: 'Introduction', watch: 'Video', cheatsheet: 'Cheat Sheet', quiz: 'MCQ Practice', practise: 'Coding Practice', assignment: 'Assignment', grand: 'Grand Assignment', chquiz: 'Chapter Quiz', exam: 'Course Exam' };
 /** Each item's name in the sidebar, as the mock words it: "3.2 INNER JOIN", "INNER JOIN | Cheat Sheet", "MCQ Practice",
@@ -103,7 +107,7 @@ export function buildItems(order, course, vids = {}, cfg = {}) {
     }
     // cfg.noGrand: a course with no grand assignments at all (the Prompt engineering course)
     if (!noCode && !cfg.noGrand) items.push({ ...base, key: `grand:${ch.n}`, kind: 'grand', part: 'grand', screen: SCREEN.grand, title: `Grand Assignment ${ch.n}`, minutes: itemMinutes('grand', ch.n), icon: ICON.grand, path: `${BASE}/grand/${chId}` });
-    items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: itemMinutes('chquiz', ch.n), icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
+    items.push({ ...base, key: `chquiz:${ch.n}`, kind: 'chquiz', part: 'chquiz', screen: SCREEN.chquiz, quizId: cat?.quiz || null, title: `Chapter ${ch.n} Quiz`, minutes: chquizMinutes(cat?.quiz, ch.n), icon: ICON.chquiz, path: `${BASE}/quiz/${chId}` });
   }
   items.push({ key: 'exam', group: 'exam', kind: 'exam', part: 'exam', screen: SCREEN.exam, title: PART_NAME.exam, minutes: ITEM_MINUTES.exam, icon: ICON.exam, path: `${BASE}/exam` });
   return items;

@@ -7,9 +7,13 @@
 //   { "rows": [["Item", "Price"], ["Mouse", 450]], "cells": {"E1": "=B2"}, "fmt": {"B2:B5": "₹#,##0"}, "today": "2026-04-15" }
 // rows start at A1; text that looks like an ISO date ("2026-04-15") becomes a date like typing it in Excel; text
 // starting with ' stays text ("'900" is the text 900).
+// Chapter 12: "names": { "Rate": "$F$1", "Prices": "B2:B9", "GST": "=LAMBDA(amt, amt*18%)" } are names from the Name
+// Manager (a named range, a constant or a LAMBDA); "tables": { "Sales": "A1:D9" } are Excel Tables (Ctrl+T), the
+// header row first. A table grows down by itself when the row under it gets a value in its first column, like typing
+// under a table in Excel. Formulas read them as Rate, Sales[Amount], Sales[@Qty] (formula.js, evaluate.js).
 import { FormulaError, parse, isFormula, normalize, shiftFormula, refsOf } from './formula.js';
 import { evalNode } from './evaluate.js';
-import { ERR, Arr, formatValue, isArr, isErr, isoSerial, serial, tidy } from './values.js';
+import { ERR, Arr, formatValue, isArr, isErr, isLambda, isoSerial, serial, tidy } from './values.js';
 import { addr, cellsIn, colName, parseRange, parseRef } from './refs.js';
 
 const DEFAULT_TODAY = '2026-04-15';
@@ -32,7 +36,54 @@ export class Sheet {
     (spec.rows || []).forEach((row, r) => row.forEach((v, c) => { if (v !== null && v !== undefined && v !== '') this.put(addr(c, r), v); }));
     for (const [a, v] of Object.entries(spec.cells || {})) this.put(a, v);
     for (const [range, f] of Object.entries(spec.fmt || {})) for (const a of cellsIn(range)) this.fmt.set(a, f);
+    this.names = new Map(Object.entries(spec.names || {}).map(([k, v]) => [k.toUpperCase(), String(v)]));
+    this.tables = new Map(Object.entries(spec.tables || {}).map(([k, v]) => {
+      const g = parseRange(v);
+      if (!g) throw new Error(`table ${k}: bad range ${v}`);
+      return [k.toUpperCase(), g];
+    }));
+    this.naming = new Set();
     this.dirty = true;
+  }
+
+  /** The value of a name the sheet defines (undefined when it has none): a range, a constant or a LAMBDA. */
+  nameValue(name) {
+    const text = this.names.get(name);
+    if (text === undefined) return undefined;
+    if (this.naming.has(name)) return ERR['#CYCLE!'];
+    this.naming.add(name);
+    try {
+      const tree = parse(text.startsWith('=') ? text : `=${text}`);
+      return evalNode(tree, this.ctxAt(0, 0));
+    } catch (e) {
+      if (e instanceof FormulaError) return ERR['#NAME?'];
+      throw e;
+    } finally { this.naming.delete(name); }
+  }
+
+  /** An Excel Table's range now: { c1, r1 (the header row), c2, r2 }, grown down over new rows typed under it. */
+  tableRange(name) {
+    const g = this.tables.get(name);
+    if (!g) return null;
+    let r2 = g.r2;
+    const filled = (c, r) => { const v = this.raw.get(addr(c, r)); return v !== undefined && v !== null && v !== ''; };
+    while (r2 - g.r1 < 1000 && filled(g.c1, r2 + 1)) r2 += 1;
+    return { c1: g.c1, r1: g.r1, c2: g.c2, r2 };
+  }
+
+  /** What a formula typed in (col, row) works with: the cells, today, the sheet's names and tables. */
+  ctxAt(col, row) {
+    return {
+      get: (c, rr) => this.at(c, rr), col, row, maxRow: this.maxRow, today: this.today,
+      name: (n) => this.nameValue(n),
+      table: (n) => this.tableRange(n),
+      // the table whose data rows hold row r: the one that also covers column c when two sit side by side (as Excel
+      // reads a bare [@Qty] in the table of the formula's own cell), else the first on that row
+      tableAt: (r, c) => {
+        const on = [...this.tables.keys()].map((n) => this.tableRange(n)).filter((t) => r > t.r1 && r <= t.r2);
+        return on.find((t) => c >= t.c1 && c <= t.c2) || on[0] || null;
+      },
+    };
   }
 
   /** Put what was typed into a cell (null or '' empties it). Formulas are stored as Excel writes them back. */
@@ -103,8 +154,9 @@ export class Sheet {
     const r = parseRef(key);
     let tree = null;
     try { tree = parse(raw); } catch (e) { if (!(e instanceof FormulaError)) throw e; }
-    let v = tree ? evalNode(tree, { get: (c, rr) => this.at(c, rr), col: r.col, row: r.row, maxRow: this.maxRow, today: this.today }) : ERR['#NAME?'];
+    let v = tree ? evalNode(tree, this.ctxAt(r.col, r.row)) : ERR['#NAME?'];
     this.computing.delete(key);
+    if (isLambda(v)) v = ERR['#CALC!'];
     if (isArr(v)) v = this.spill(key, r, v);
     if (v === null || v === undefined) v = 0;
     if (typeof v === 'number') v = Number.isFinite(v) ? v : ERR['#NUM!'];
@@ -180,6 +232,8 @@ export class Sheet {
     s.raw = new Map(this.raw);
     s.fmt = new Map(this.fmt);
     s.today = this.today;
+    s.names = new Map(this.names);
+    s.tables = new Map(this.tables);
     s.dirty = true;
     return s;
   }
@@ -191,8 +245,8 @@ export const makeSheet = (spec) => new Sheet(spec);
 export function evaluateIn(sheet, formula, at = 'A1') {
   sheet.calc();
   const r = parseRef(at);
-  const v = evalNode(parse(formula), { get: (c, rr) => sheet.at(c, rr), col: r.col, row: r.row, maxRow: sheet.maxRow, today: sheet.today });
-  return v;
+  const v = evalNode(parse(formula), sheet.ctxAt(r.col, r.row));
+  return isLambda(v) ? ERR['#CALC!'] : v;
 }
 
 export { Arr };

@@ -13,6 +13,21 @@ export const ERR = Object.fromEntries(['#N/A', '#DIV/0!', '#VALUE!', '#REF!', '#
 export const ERROR_CODES = Object.keys(ERR);
 export const isErr = (v) => v instanceof XlError;
 
+/** A LAMBDA (lesson 14.2): its parameter names, its body and the names it can see where it was written. Called with
+ *  values, it works out its body with each parameter set. In a cell on its own it is #CALC!, like Excel. */
+export class Lambda {
+  constructor(params, body, ctx, ev) { this.params = params; this.body = body; this.ctx = ctx; this.ev = ev; }
+  call(values) {
+    if (values.length !== this.params.length) return ERR['#VALUE!'];
+    const scope = Object.create(this.ctx.scope || null);
+    this.params.forEach((p, k) => { scope[p] = values[k] ?? null; });
+    const depth = (this.ctx.depth || 0) + 1;
+    if (depth > 200) return ERR['#NUM!'];
+    return this.ev(this.body, { ...this.ctx, scope, depth });
+  }
+}
+export const isLambda = (v) => v instanceof Lambda;
+
 /** A block of values, rows of columns. `ref` is set when it came from a range on the sheet. */
 export class Arr {
   constructor(rows, ref = null) { this.rows = rows; this.ref = ref; }

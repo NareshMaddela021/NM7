@@ -62,7 +62,8 @@ async def test_an_excel_lesson_needs_one_of_its_tasks_solved_and_counts_x_of_49(
     r = await L.finish("excel-2-3", L.DoneIn(tries=2), AUTH, db)
     assert r["first"] is True and r["points"] == 5
     # PR EXCEL-L: the course now plans 71 lessons (49 live); progress counts of the planned total
-    assert r["courses"]["excel"]["total"] == 71 and r["courses"]["excel"]["live"] == 49
+    # (the new lessons of chapters 12 to 18 go live as they are written)
+    assert r["courses"]["excel"]["total"] == 71 and r["courses"]["excel"]["live"] == len(C.LESSONS["excel"]) >= 51
     assert r["courses"]["excel"]["done"] == 1
     assert r["courses"]["excel"]["finished"] is False
     assert db[LESSON_PROGRESS].docs[f"{UID}:excel-2-3"]["course"] == "excel"
@@ -75,7 +76,7 @@ def test_the_practice_tasks_of_excel_lessons_are_real_tasks():
 
     tasks = ROOT / "frontend" / "src" / "content" / "excel" / "tasks"
     ids = {t["id"] for f in tasks.glob("*.json") for t in json.loads(f.read_text(encoding="utf-8"))["tasks"]}
-    for lid in C.LESSONS["excel"]:
+    for lid in C.CERT_LESSONS["excel"]:  # the 49 lessons of the first course (a new lesson has only course tasks)
         assert set(C.PRACTICE[lid]) <= ids, lid
         assert all(X.TASK.match(t) for t in C.PRACTICE[lid])
 

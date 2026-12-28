@@ -156,7 +156,8 @@ export const SERVER_KEYED_EXTRAS = /\/content\/(courses\/(sql|dsa|py|js|pe|ge|ag
 export function withoutQuizKey(code) {
   const x = JSON.parse(code);
   if (!Array.isArray(x?.quiz)) return code;
-  return JSON.stringify({ ...x, quiz: x.quiz.map(({ answer: _a, explain: _e, ...q }) => q) });
+  // (the Aptitude course's MCQs also carry how their answer is worked out, `solve`: it goes too)
+  return JSON.stringify({ ...x, quiz: x.quiz.map(({ answer: _a, explain: _e, solve: _s, ...q }) => q) });
 }
 export const quizKeyPlugin = () => {
   let live = false;

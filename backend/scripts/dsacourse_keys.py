@@ -112,9 +112,17 @@ def prompt_keys(q: dict) -> dict:
     return {"type": "prompt", "mustHaves": must, "refTokens": int(q.get("refTokens") or 0)}
 
 
-def answer_keys(q: dict) -> dict:
-    """What the server marks an Aptitude question with (nothing for any other question): a multiple-choice question's
-    right option, or a number answer with how close it must be."""
+# the courses whose "put the steps in order" exercises are marked again on the server (the Excel course's action
+# lessons, app/lessons/excelcourse.py); the Python and JavaScript courses' Chapter 0 exercises are the browser's
+MARKED_ORDER = ("excel",)
+
+
+def answer_keys(q: dict, course: str = "") -> dict:
+    """What the server marks an Aptitude or Excel question with (nothing for any other question): a multiple-choice
+    question's right option, a number answer with how close it must be, or (the Excel course) how many steps an order
+    exercise has (its steps are stored in the right order, so the right answer is 0, 1, 2, ...)."""
+    if q.get("type") == "order" and course in MARKED_ORDER:
+        return {"type": "order", "steps": len(q["steps"])}
     if q.get("type") == "choice":
         return {"type": "choice", "answer": int(q["answer"]), "options": len(q["options"])}
     if q.get("type") == "number":
@@ -149,7 +157,7 @@ def build(p: Paths = P) -> dict:
         lessons[x["lesson"]] = {"practice": practice, "assignment": assignment[0] if assignment else None}
         for q in qs:
             questions[q["id"]] = {"lesson": x["lesson"], "kind": q["kind"], "level": q["level"], **prompt_keys(q),
-                                  **answer_keys(q)}  # fmt: skip
+                                  **answer_keys(q, p.course)}  # fmt: skip
     grand: dict[str, str] = {}
     for f in sorted(p.grand.glob("*.json"), key=lambda p: int(p.stem.rsplit("ch", 1)[-1])):
         x = read(f)

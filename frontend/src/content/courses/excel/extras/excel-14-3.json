@@ -1,0 +1,105 @@
+{
+ "lesson": "excel-14-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "SEQUENCE(rows, [columns], [start], [step]): a list of numbers that spills; columns, start and step are 1 when left out.",
+   "TEXTSPLIT(text, cut mark): the pieces spill to the right, as text. Put VALUE around them before adding.",
+   "XMATCH(what, list, [match mode], [search mode]): the place of a value; exact by default, -1 exact or next smaller, 1 exact or next bigger, -1 as search mode looks from the end.",
+   "A spill formula is typed once. If a cell in its way is not empty, it shows #SPILL!.",
+   "INDEX with XMATCH looks up by place; two XMATCHes give a row and a column in a grid."
+  ],
+  "syntax": [
+   {
+    "code": "=SEQUENCE(12,1,1001)",
+    "note": "Bill numbers 1001 to 1012, down one column."
+   },
+   {
+    "code": "=SEQUENCE(1,5,0,10)",
+    "note": "0, 10, 20, 30, 40 across one row: start 0, step 10."
+   },
+   {
+    "code": "=TEXTSPLIT(H2,\"-\")",
+    "note": "\"HYD-25-RICE\" in H2 spills HYD, 25 and RICE to the right."
+   },
+   {
+    "code": "=XMATCH(J2,$K$2:$K$20,0,-1)",
+    "note": "The place of the last time J2 appears in the list (search from the end)."
+   },
+   {
+    "code": "=INDEX($M$2:$M$9,XMATCH(L2,$K$2:$K$9,-1))",
+    "note": "A slab lookup: the slab whose start is L2 or the next smaller."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Filling a SEQUENCE or TEXTSPLIT formula down.",
+    "fix": "Type it once; it spills by itself. Copies get in each other's way: #SPILL!."
+   },
+   {
+    "mistake": "Adding TEXTSPLIT's pieces with SUM and getting 0.",
+    "fix": "The pieces are text: SUM(VALUE(TEXTSPLIT(...)))."
+   },
+   {
+    "mistake": "Looking for a slab with XMATCH and no match mode.",
+    "fix": "The default is exact, so a value between two slab starts gives #N/A. Add -1."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does =SEQUENCE(4,1,10,5) spill?",
+   "options": [
+    "10, 11, 12, 13",
+    "10, 15, 20, 25",
+    "5, 10, 15, 20",
+    "4, 9, 14, 19"
+   ],
+   "answer": 1,
+   "explain": "4 rows, starting at 10, each next number 5 more: 10, 15, 20, 25."
+  },
+  {
+   "q": "A2 holds \"Guntur-Tirupati-Nellore\". What does =TEXTSPLIT(A2,\"-\") give?",
+   "options": [
+    "Guntur only",
+    "Three cells: Guntur, Tirupati, Nellore",
+    "#VALUE!",
+    "One cell with the hyphens removed"
+   ],
+   "answer": 1,
+   "explain": "TEXTSPLIT cuts the text at every hyphen and spills the three pieces into three cells side by side."
+  },
+  {
+   "q": "=XMATCH(\"Ravi\",{\"Asha\",\"Ravi\",\"Priya\"}) gives what?",
+   "options": [
+    "Ravi",
+    "1",
+    "2",
+    "#N/A"
+   ],
+   "answer": 2,
+   "explain": "XMATCH gives the place, not the value: Ravi is the 2nd item."
+  },
+  {
+   "q": "Slab starts 0, 300 and 800 are in E2:E4. What does =XMATCH(500,E2:E4,-1) give?",
+   "options": [
+    "#N/A",
+    "3",
+    "1",
+    "2"
+   ],
+   "answer": 3,
+   "explain": "500 is not a start. -1 takes the next smaller start, 300, which is 2nd in the list."
+  },
+  {
+   "q": "A formula =SEQUENCE(5) shows #SPILL!. What is the most likely cause?",
+   "options": [
+    "A cell in the 5 cells it needs already holds something",
+    "SEQUENCE needs 4 parts",
+    "5 is too many rows",
+    "The cell is formatted as text"
+   ],
+   "answer": 0,
+   "explain": "A spill needs empty cells for all its answers. Clear the cell in the way and it spills."
+  }
+ ]
+}
