@@ -3,10 +3,18 @@
 // (lib/aptitudecourse/answer.js) and sends the answer to the server, which marks it again
 // (app/lessons/aptitudecourse.py); then the full worked solution shows, step by step, with the speed trick where the
 // question has one. A wrong answer can be tried again; Practice questions complete once all 10 are right.
-import { useState } from 'react';
+// Part 2: a question may also have a reading passage, tables, charts and figures (`visuals`), a figure per option
+// (`optionFigs`) and a figure with its solution (`solutionVisual`); they are drawn by AptVisual, loaded only when a
+// question has one.
+import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { answerText, isRight } from '../../../../../lib/aptitudecourse/answer';
+import { lazyRetry } from '../../../../../lib/chunks';
 import '../../../../../styles/aptitude-course.css';
+
+const AptVisuals = lazy(lazyRetry(() => import('../../apt/AptVisual')));
+const OptionFigure = lazy(lazyRetry(() => import('../../apt/AptVisual').then((m) => ({ default: m.Figure }))));
+const Wait = () => <span className="cm-wait" aria-busy="true" />;
 
 export default function AptExercise({ q, back, prev, next, solved = false, onResult }) {
   const [pick, setPick] = useState(null);
@@ -36,15 +44,18 @@ export default function AptExercise({ q, back, prev, next, solved = false, onRes
       <p className="cm-mut cm-small">{q.display} · {q.level}{solved || res === 'right' ? ' · Solved' : ''}</p>
       <h1>{q.title}</h1>
       <p className="cm-task">{q.prompt}</p>
+      {q.passage && <div className="apt-passage" data-testid="apt-passage">{q.passage}</div>}
       {q.equations?.length > 0 && <div className="apt-eqs" data-testid="apt-eqs">{q.equations.map((x) => <span key={x}>{x}</span>)}</div>}
+      {q.visuals?.length > 0 && <Suspense fallback={<Wait />}><AptVisuals list={q.visuals} /></Suspense>}
       <form onSubmit={check}>
         {q.type === 'choice' ? (
-          <fieldset className="py-options" data-testid="apt-options">
+          <fieldset className={q.optionFigs ? 'py-options apt-figopts' : 'py-options'} data-testid="apt-options">
             <legend className="cm-mut cm-small">Pick one answer</legend>
             {q.options.map((o, k) => (
               <label key={o} className="cm-mcq-opt" data-state={locked ? (k === q.answer && res === 'right' ? 'right' : pick === k && res === 'wrong' ? 'wrong' : undefined) : undefined}>
                 <input type="radio" name={`apt-${q.id}`} checked={pick === k} disabled={locked} onChange={() => setPick(k)} data-testid={`apt-opt-${k}`} />
                 <span>{o}</span>
+                {q.optionFigs?.[k] && <Suspense fallback={<Wait />}><span className="apt-figopt"><OptionFigure fig={q.optionFigs[k]} label={o} inline testid={`apt-optfig-${k}`} /></span></Suspense>}
               </label>
             ))}
           </fieldset>
@@ -67,6 +78,7 @@ export default function AptExercise({ q, back, prev, next, solved = false, onRes
         <section className="cm-callout apt-solution" data-testid="apt-solution">
           <b>Worked solution</b>
           <ol>{q.solution.map((l) => <li key={l}>{l}</li>)}</ol>
+          {q.solutionVisual && <Suspense fallback={<Wait />}><AptVisuals list={[q.solutionVisual]} testid="apt-solution-visual" /></Suspense>}
           {q.trick && <p className="apt-trick" data-testid="apt-trick">{q.trick}</p>}
         </section>
       )}

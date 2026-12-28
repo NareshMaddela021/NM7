@@ -32,11 +32,12 @@ def right_answers(quiz: str) -> list[int]:
     return [q["answer"] for q in C.quiz_key(quiz)]
 
 
-async def exam_live_later(db, monkeypatch) -> None:
-    """SQL has a course exam (PR L3): the old rule (every lesson and quiz) earns its certificate only before the exam
-    went live, so these tests finish the course a day after AT and store the exam's go-live a day after that."""
+async def exam_live_later(db, monkeypatch, course: str = "sql") -> None:
+    """SQL has a course exam (PR L3), and Excel too (its chapters 1 to 18): the old rule (every lesson and quiz) earns
+    its certificate only before the exam went live, so these tests finish the course a day after AT and store the
+    exam's go-live a day after that."""
     monkeypatch.setattr(L, "now", lambda: AT + timedelta(days=1))
-    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.sql", "at": AT + timedelta(days=2)})
+    await db[SETTINGS].insert_one({"_id": f"course_exam_live_at.{course}", "at": AT + timedelta(days=2)})
 
 
 def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
@@ -47,20 +48,24 @@ def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
         complete = len(C.LESSONS[course]) == C.PLANNED[course]
         # PLAN DSA-BEGINNER, PLAN PY, JavaScript and Prompt engineering: a chapter names its quiz only once the quiz
         # file is written
-        building = course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb")
+        building = course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude")
         listed = {ch["id"]: ch.get("quiz") for ch in plan["chapters"] if ch.get("quiz") or (complete and not building)}
         assert listed == quizzes
         assert plan["certificate"]
         files = {p.stem for p in (CONTENT / course / "quizzes").glob("*.json")}
-        assert files == set(quizzes.values())
-        for quiz in quizzes.values():
+        # Aptitude: the 11 old 5-question quizzes keep their files (still marked, the first certificate rule names
+        # them) next to the 22 chapter quizzes of 15 questions with up to 5 options (WRITING.md section 7)
+        old = set(C.CERT_QUIZZES.get(course, {}).values()) - set(quizzes.values()) if course == "aptitude" else set()
+        assert files == set(quizzes.values()) | old
+        for quiz in sorted(set(quizzes.values()) | old):
             text = (CONTENT / course / "quizzes" / f"{quiz}.json").read_text(encoding="utf-8")
             assert '"answer' not in text and '"why"' not in text  # the browser never gets the key
             questions = json.loads(text)["questions"]
             key = C.quiz_key(quiz)
-            assert len(questions) == len(key) == C.QUIZ_QUESTIONS
+            assert len(questions) == len(key) == C.quiz_size(quiz)[0]
             for q, k in zip(questions, key, strict=True):
-                assert 2 <= len(q["options"]) <= 4 and 0 <= k["answer"] < len(q["options"])
+                assert 2 <= len(q["options"]) <= (5 if quiz in C.LONG_QUIZZES else 4)
+                assert 0 <= k["answer"] < len(q["options"])
                 assert len(k["why"]) > 20
             assert C.quiz_course(quiz) == course
     assert C.quiz_course("sql-q99") is None and C.quiz_key("sql-q99") == []
@@ -183,7 +188,7 @@ def test_dpdp_retention_erase_and_export():
     assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
 
 
-async def test_excel_quizzes_and_certificate_work_like_sql():
+async def test_excel_quizzes_and_certificate_work_like_sql(monkeypatch):
     """Excel for data analysts (E3): 11 chapter quizzes marked on the server from quiz_keys.json, 10 points once each,
     every question points at a lesson of its chapter, and the certificate with its share card once all 49 lessons (E1,
     E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on. PR EXCEL-L:
@@ -191,23 +196,25 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     11 quizzes (catalog.CERT_LESSONS), so no certificate is lost to the new lessons."""
     from app.social.practice import card_record
 
-    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 19)}  # 12 to 18 are new
     plan = json.loads((CONTENT / "excel" / "course.json").read_text(encoding="utf-8"))
-    for ch in [c for c in plan["chapters"] if c["quiz"]]:  # chapters 12 to 18: no quiz yet
+    for ch in plan["chapters"]:
         quiz = json.loads((CONTENT / "excel" / "quizzes" / f"{ch['quiz']}.json").read_text(encoding="utf-8"))
         mine = {lesson["id"] for lesson in ch["lessons"]}
         assert all(q["lesson"] in mine for q in quiz["questions"]), ch["id"]
     db = FakeDB()
+    await exam_live_later(db, monkeypatch, "excel")  # the old way, before the Excel exam went live
     r = await L.take_quiz("excel-q9", L.QuizIn(answers=right_answers("excel-q9")), AUTH, db)
     assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
     assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"
     every = tuple(lesson["id"] for ch in plan["chapters"][:11] for lesson in ch["lessons"])
-    assert C.LESSONS["excel"] == every == C.CERT_LESSONS["excel"] and len(every) == 49  # E1, E2 and E3 all live
+    # E1, E2 and E3 all live (and new lessons of chapters 12 to 18 once written; the certificate stays the 49)
+    assert C.LESSONS["excel"][:49] == every == C.CERT_LESSONS["excel"] and len(every) == 49
     assert C.PLANNED["excel"] == 71 and len(plan["chapters"]) == 18
     for lesson in every:
         doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
         await db[LESSON_PROGRESS].insert_one(doc)
-    quizzes = list(C.QUIZZES["excel"].values())
+    quizzes = list(C.CERT_QUIZZES["excel"].values())  # the certificate asks the 11 old quizzes, not the new ones
     for quiz in quizzes[:-1]:
         await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
     assert await L.finished(db, UID, "excel") is False

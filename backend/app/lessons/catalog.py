@@ -81,8 +81,11 @@ def _keys() -> dict[str, list[dict[str, Any]]]:
 
 
 def quiz_course(quiz: str) -> str | None:
-    """The course a quiz belongs to (None for an unknown id)."""
-    return next((c for c, qs in QUIZZES.items() if quiz in qs.values()), None)
+    """The course a quiz belongs to (None for an unknown id). A quiz the first certificate rule still names
+    (CERT_QUIZZES: the 11 old 5-question Aptitude quizzes, now that each chapter has its 15-question quiz) is still
+    marked, so an old link keeps working and a pass stays counted for that rule."""
+    every = [*QUIZZES.items(), *CERT_QUIZZES.items()]
+    return next((c for c, qs in every if quiz in qs.values()), None)
 
 
 def quiz_key(quiz: str) -> list[dict[str, Any]]:
@@ -611,6 +614,10 @@ QUIZZES["aptitude"] = {f"aptitude-ch{n}": f"aptitude-q{n}" for n in range(11)}
 # it still works until the whole course is written and has its course exam.
 CERT_LESSONS["aptitude"] = LESSONS["aptitude"]
 CERT_QUIZZES["aptitude"] = dict(QUIZZES["aptitude"])
+# Aptitude quizzes and exam: every chapter now has its 15-question quiz (aptitude-q21 to aptitude-q42, QUIZZES from
+# aptitudecourse_keys.json below), which completes the chapter for the exam lock. The 11 old quizzes stay in
+# CERT_QUIZZES only: still marked (quiz_course), their passes and points kept. The course has its exam bank
+# (content/courses/aptitude/exam.json), so the certificate is now earned by the exam (exams.merge_certificate).
 
 
 # ---- I1: AI basics for everyone, chapters 1 to 4 (the plan's Chapter 0 to 3; I2 adds 5 to 8, the quizzes and the

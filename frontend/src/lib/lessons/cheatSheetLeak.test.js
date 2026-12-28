@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { checklistLeaks, codeKey, codeLeaks, equationLeaks, isHeader, sheetLeaks, sqlClauses, sqlLeaks, sqlStatements } from './cheatSheetLeak';
 import { submitSheet } from '../excelcourse/judge';
 import { equationsIn, normalEquation, questionEquations } from '../aptitudecourse/quad';
+import { aptLeaks } from '../aptitudecourse/leak';
 import { scorePrompt } from '../promptChallenges/scoring';
 import DSA_ORDER from '../../content/dsacourse/order.json';
 import SQL_ORDER from '../../content/sqlcourse/order.json';
@@ -52,8 +53,9 @@ const COURSES = [
   // the Excel course: every task is a formula judged on nm7's own sheet with hidden checks, so a task leaks when a
   // cheat sheet example typed into its cell would pass it; the course grows from its sample lesson 6.4
   { course: 'excel', extras: byId(EXCEL_EXTRAS), lessons: byId(EXCEL_LESSONS), display: displayOf(EXCEL_ORDER), engine: 'sheet', least: 1 },
-  // the Aptitude course (PR APT-L): no equation on a cheat sheet is one its lesson's questions ask to solve; the course
-  // grows from its sample lesson 3.2
+  // the Aptitude course (PR APT-L): no equation on a cheat sheet is one its lesson's questions ask to solve, and (part 2,
+  // lib/aptitudecourse/leak.js) no cheat sheet entry holds a question's numbers with its answer, or an English
+  // question's sentence; the course grows from its sample lesson 3.2
   { course: 'aptitude', extras: byId(APT_EXTRAS), lessons: byId(APT_LESSONS), display: displayOf(APT_ORDER), engine: 'equation', least: 1 },
 ];
 
@@ -134,6 +136,15 @@ describe('the sheet leak rule (the Excel course)', () => {
     expect(sheetLeaks({ syntax: [{ code: '=XLOOKUP(B2,$A$5:$A$6,$B$5:$B$6)' }] }, [q], submitSheet).map((x) => x.question)).toEqual(['6.4.1']);
     expect(sheetLeaks({ syntax: [{ code: '=XLOOKUP(H2,$A$2:$A$9,$C$2:$C$9)' }, { code: 'Ctrl+T' }] }, [q], submitSheet)).toEqual([]);
   });
+  it('a choice task leaks when the cheat sheet holds its right option; an order task when it lists every step in order', () => {
+    const c = { display: '13.1.1', title: 'Spaces', kind: 'practice', type: 'choice', options: ['Transform, Format, Trim', 'Home, Sort', 'Insert, Chart'], answer: 0 };
+    const o = { display: '13.1.2', title: 'Load', kind: 'practice', type: 'order', steps: ['Data, From Text/CSV', 'Transform Data', 'Remove blank rows', 'Close & Load'] };
+    expect(sheetLeaks({ keyPoints: ['Trim spaces with Transform, Format, Trim.'] }, [c], submitSheet).map((x) => x.question)).toEqual([]); // 3 words: a menu path may be taught
+    const c4 = { ...c, options: ['Transform, Format, Trim, then Close', 'Home', 'Insert'] };
+    expect(sheetLeaks({ keyPoints: ['Do Transform, Format, Trim, then Close.'] }, [c4], submitSheet).map((x) => x.question)).toEqual(['13.1.1']);
+    expect(sheetLeaks({ syntax: [{ code: 'Data, From Text/CSV; Transform Data; Remove blank rows; Close & Load', note: 'n' }] }, [o], submitSheet).map((x) => x.question)).toEqual(['13.1.2']);
+    expect(sheetLeaks({ syntax: [{ code: 'Close & Load; Transform Data', note: 'n' }] }, [o], submitSheet)).toEqual([]);
+  });
 });
 
 describe('the equation leak rule (the Aptitude course)', () => {
@@ -149,6 +160,20 @@ describe('the equation leak rule (the Aptitude course)', () => {
   });
 });
 
+describe('the number and sentence leak rule (the Aptitude course, part 2)', () => {
+  const q = { display: '1.6.1', title: 'T', kind: 'practice', type: 'number', prompt: 'Simplify 18 + 24 ÷ 6 × 2 - 5.', answer: 21, solve: { kind: 'expr', expr: '18 + 24 / 6 * 2 - 5' } };
+  it('an entry with every number of the prompt and the answer leaks; the same idea with other numbers does not', () => {
+    expect(aptLeaks({ syntax: [{ code: '18 + 24 ÷ 6 × 2 - 5\n= 18 + 8 - 5 = 21', note: 'n' }] }, [q]).map((x) => x.question)).toEqual(['1.6.1']);
+    expect(aptLeaks({ syntax: [{ code: '20 + 36 ÷ 6 × 2 - 4\n= 20 + 12 - 4 = 28', note: 'n' }] }, [q])).toEqual([]);
+  });
+  it('an English question\'s sentence or its corrected form leaks', () => {
+    const e = { display: '21.2.1', title: 'T', kind: 'practice', type: 'choice', prompt: 'Find the part with the error.', options: ['Each of the boys', 'have done', 'the homework', 'on time.', 'No error'], answer: 1,
+      solve: { kind: 'edit', parts: ['Each of the boys', 'have done', 'the homework', 'on time.'], fixed: ['Each of the boys', 'has done', 'the homework', 'on time.'] } };
+    expect(aptLeaks({ keyPoints: ['Each of the boys has done the homework on time.'] }, [e])).toHaveLength(1);
+    expect(aptLeaks({ keyPoints: ['Each of the girls has a bag.'] }, [e])).toEqual([]);
+  });
+});
+
 describe('no cheat sheet gives away a coding question of its lesson', () => {
   for (const c of COURSES) {
     it(`${c.course}: every lesson`, () => {
@@ -159,7 +184,7 @@ describe('no cheat sheet gives away a coding question of its lesson', () => {
         const qs = c.lessons[id].questions;
         if (c.engine === 'checklist') return report(c, id, checklistLeaks(sheet, qs, scorePrompt));
         if (c.engine === 'sheet') return report(c, id, sheetLeaks(sheet, qs, submitSheet));
-        if (c.engine === 'equation') return report(c, id, equationLeaks(sheet, qs, APT_RULE));
+        if (c.engine === 'equation') return report(c, id, aptLeaks(sheet, qs));
         return report(c, id, c.engine === 'code' ? codeLeaks(sheet, qs, c.codeLang) : sqlLeaks(sheet, qs));
       });
       expect(problems, problems.join('\n')).toEqual([]);

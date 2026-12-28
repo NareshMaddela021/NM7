@@ -23,15 +23,21 @@ const PLANNED = COURSE.chapters.flatMap((c, ci) => c.lessons.map((l, li) => ({ .
 const LABELS = ['concept', 'result', 'guess', 'mistake'];
 
 describe('the Excel course plan', () => {
-  it('has 18 chapters and 71 lessons with course ids; the 49 lessons of chapters 1 to 11 have their files', () => {
+  it('has 18 chapters and 71 lessons with course ids; the 49 lessons of chapters 1 to 11 have their files, a new one only once written', () => {
     expect(COURSE.chapters).toHaveLength(18);
     expect(PLANNED).toHaveLength(71);
     PLANNED.forEach((l) => expect(l.id).toBe(`excel-${l.chapter}-${l.n}`));
     expect(PLANNED.find((l) => l.id === 'excel-2-3').title).toBe('Absolute references - lock a cell with $');
-    expect(FILES.map((f) => f.replace('.json', '')).sort()).toEqual(PLANNED.filter((l) => l.chapter <= 11).map((l) => l.id).sort());
+    const ids = FILES.map((f) => f.replace('.json', ''));
+    expect(ids.filter((id) => PLANNED.find((l) => l.id === id)?.chapter <= 11).sort()).toEqual(PLANNED.filter((l) => l.chapter <= 11).map((l) => l.id).sort());
+    for (const id of ids) expect(PLANNED.some((l) => l.id === id), id).toBe(true);
   });
   it('has the reference lesson', () => expect(FILES).toContain('excel-2-3.json'));
 });
+
+// a lesson of chapters 12 to 18 is new in the course mode: no Try it and no old Practise tasks (its practice is its
+// course file, lib/excelcourse)
+const isNew = (lesson) => lesson.chapter >= 12;
 
 describe.each(LESSONS)('$file', ({ file, text, lesson }) => {
   it('is stored exactly as the engine records it (run node scripts/excel-steps.mjs)', () => {
@@ -75,6 +81,7 @@ describe.each(LESSONS)('$file', ({ file, text, lesson }) => {
     expect(lesson.keyPoints.length).toBeLessThanOrEqual(4);
   });
   it('Try it: the solution is right, the starter is wrong and gets a hint for the classic mistake', () => {
+    if (isNew(lesson)) { expect(lesson.tryIt).toBeUndefined(); return; }
     const tr = { ...lesson.tryIt, sheet: lesson.tryIt.sheet || lesson.sheet };
     expect(tr.task.length).toBeGreaterThan(20);
     expect(refsOf(tr.solution).length).toBeGreaterThan(0);
@@ -88,6 +95,7 @@ describe.each(LESSONS)('$file', ({ file, text, lesson }) => {
     expect(judge(tr, '1620').reason).toBe('notFormula');
   });
   it('Practise links 3 different Excel practice tasks', () => {
+    if (isNew(lesson)) { expect(lesson.practice).toBeUndefined(); return; }
     expect(lesson.practice).toHaveLength(3);
     expect(new Set(lesson.practice).size).toBe(3);
     lesson.practice.forEach((id) => expect(TASK_IDS.has(id), id).toBe(true));

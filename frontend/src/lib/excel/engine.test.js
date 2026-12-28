@@ -341,3 +341,78 @@ describe('E3: PMT, TAKE and UNIQUE options', () => {
     expect(FUNCTION_NAMES).toEqual(expect.arrayContaining(['PMT', 'TAKE']));
   });
 });
+
+describe('Excel course chapters 12 to 18: tables, names, LET, LAMBDA and the new functions (results from Excel)', () => {
+  const T = () => makeSheet({
+    rows: [['Item', 'Qty', 'Unit Price'], ['Pen', 2, 10], ['Book', 1, 60], ['Bag', 3, 400]],
+    tables: { Sales: 'A1:C4' }, names: { Rate: '$F$1', GST: '=LAMBDA(amt, amt*18%)', Two: '2' }, cells: { F1: 0.1 },
+  });
+  const at = (s, f, cell = 'H2') => { const v = evaluateIn(s, f, cell); return v?.rows ? v.rows : v?.code ?? v; };
+  it('structured references: a column, this row, two columns, the parts, and #REF! for a missing column', () => {
+    const s = T();
+    expect(at(s, '=SUM(Sales[Qty])')).toBe(6);
+    expect(at(s, '=Sales[@[Unit Price]]*Sales[@Qty]', 'D3')).toBe(60);
+    expect(at(s, '=[@Qty]', 'D4')).toBe(3);
+    expect(at(s, '=Sales[@Qty]', 'D9')).toBe('#VALUE!');
+    expect(at(s, '=SUM(Sales[[Qty]:[Unit Price]])')).toBe(476);
+    expect(at(s, '=ROWS(Sales[#All])')).toBe(4);
+    expect(at(s, '=COUNTA(Sales[#Headers])')).toBe(3);
+    expect(at(s, '=SUM(Sales)')).toBe(476);
+    expect(at(s, '=SUM(sales[qty])')).toBe(6); // names are not case-sensitive
+    expect(at(s, '=SUM(Sales[Price])')).toBe('#REF!');
+    expect(tokenize('=Sales[@[Unit Price]]*2')[0]).toMatchObject({ t: 'sref', table: 'SALES', spec: { col: 'UNIT PRICE', at: true } });
+    expect(shiftFormula('=Sales[@Qty]*B2', 1, 0)).toBe('=Sales[@Qty]*B3'); // a table reference never moves
+  });
+  it('a bare [@Col] reads the table the cell sits in when two tables share the row', () => {
+    const s = makeSheet({
+      rows: [['Bill', 'Amount', null, 'Shop', 'Amount', 'Twice'], ['B-1', 450, null, 'Guntur', 2500], ['B-2', 1200, null, 'Warangal', 5000]],
+      tables: { Bills: 'A1:B3', Targets: 'D1:F3' },
+    });
+    expect(at(s, '=[@Amount]*2', 'F2')).toBe(5000); // Targets, not Bills (450), as in Excel
+    expect(at(s, '=[@Amount]', 'B3')).toBe(1200);
+    expect(at(s, '=[@Amount]', 'C2')).toBe(450); // in no table: the first table on the row, as before
+  });
+  it('a table grows when a row is typed under it', () => {
+    const s = T();
+    s.put('A5', 'Cap'); s.put('B5', 4);
+    expect(at(s, '=SUM(Sales[Qty])')).toBe(10);
+  });
+  it('names from the Name Manager: a range, a constant and a LAMBDA', () => {
+    const s = T();
+    expect(at(s, '=Rate*1000')).toBe(100);
+    expect(at(s, '=Two*Two')).toBe(4);
+    expect(at(s, '=GST(500)')).toBe(90);
+    expect(at(s, '=Nope')).toBe('#NAME?');
+    expect(at(s, '=Nope(2)')).toBe('#NAME?');
+  });
+  it('LET names a value once; later names may use earlier ones', () => {
+    expect(ev('=LET(x,5,SUM(x,1))')).toBe(6);
+    expect(ev('=LET(total,SUM(C2:C4),total/COUNT(C2:C4))')).toBeCloseTo(3500 / 3);
+    expect(ev('=LET(a,2,b,a*3,b+a)')).toBe(8);
+    expect(err('=LET(x,1)')).toBe('#VALUE!');
+    expect(err('=LET(1,2,3)')).toBe('#NAME?');
+  });
+  it('LAMBDA: called in place, through LET, uncalled is #CALC!', () => {
+    expect(ev('=LAMBDA(x,y,x+y)(1,2)')).toBe(3);
+    expect(ev('=LET(sq,LAMBDA(n,n*n),sq(4)+sq(3))')).toBe(25);
+    expect(err('=LAMBDA(x,x*2)')).toBe('#CALC!');
+    expect(err('=LAMBDA(x,x*2)(1,2)')).toBe('#VALUE!');
+    expect(print(parse('=LAMBDA(x,x*2)(A2)'))).toBe('LAMBDA(X,X*2)(A2)');
+  });
+  it('PERCENTILE and QUARTILE (inclusive), NPV, IRR and FORECAST.LINEAR as Excel gives them', () => {
+    expect(ev('=PERCENTILE({1,2,3,4},0.3)')).toBeCloseTo(1.9, 12);
+    expect(ev('=PERCENTILE.INC({1,2,3,4},1)')).toBe(4);
+    expect(err('=PERCENTILE({1,2,3,4},1.5)')).toBe('#NUM!');
+    expect(ev('=QUARTILE({1,2,4,7,8,9,10,12},1)')).toBeCloseTo(3.5, 12);
+    expect(ev('=QUARTILE.INC({1,2,4,7,8,9,10,12},2)')).toBeCloseTo(7.5, 12);
+    expect(ev('=NPV(10%,-10000,3000,4200,6800)')).toBeCloseTo(1188.4434123352, 8);
+    expect(ev('=NPV(8%,{8000,9200,10000,12000,14500})-40000')).toBeCloseTo(1922.0615549, 6);
+    expect(ev('=IRR({-70000,12000,15000,18000,21000,26000})')).toBeCloseTo(0.0866309480, 9);
+    expect(ev('=IRR({-70000,12000,15000,18000,21000})')).toBeCloseTo(-0.0212448483, 9);
+    expect(ev('=IRR({-70000,12000,15000},-10%)')).toBeCloseTo(-0.4435069413, 9);
+    expect(err('=IRR({100,200})')).toBe('#NUM!');
+    expect(ev('=FORECAST.LINEAR(30,{6,7,9,15,21},{20,28,31,38,40})')).toBeCloseTo(10.607253, 6);
+    expect(ev('=FORECAST(30,{6,7,9,15,21},{20,28,31,38,40})')).toBeCloseTo(10.607253, 6);
+    expect(FUNCTION_NAMES).toEqual(expect.arrayContaining(['LET', 'LAMBDA', 'PERCENTILE.INC', 'QUARTILE.INC', 'NPV', 'IRR', 'FORECAST.LINEAR']));
+  });
+});
