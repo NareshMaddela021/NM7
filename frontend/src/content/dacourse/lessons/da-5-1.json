@@ -1,0 +1,1082 @@
+{
+ "lesson": "da-5-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A new file opened on a desk with a checklist next to it: size, columns, blanks, different values, summary numbers, odd values, copies."
+  },
+  "example": "Ravi gets a survey file from the warden and is asked which mess is better. Before any average, he checks how many rows came in, which ratings are blank, and whether some students sent their answers twice.",
+  "name": "A first look at a dataset",
+  "definition": "The checks done on every new file before analysis: shape, columns, blanks, different values, describe() and value_counts(), impossible values and duplicates.",
+  "usedIn": "The first ten minutes of every analysis job, and the first question in data analyst interviews: what would you check first?"
+ },
+ "questions": [
+  {
+   "id": "da-5-1-q1",
+   "display": "5.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Rows, columns and names",
+   "prompt": "Before any analysis, an analyst checks what a file holds. data.csv can be any table.\nRead data.csv and print three lines: Rows: and the number of rows, Columns: and the number of columns (use shape), and Names: with the column names in file order, joined with \", \".",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "data.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 3\nColumns: 3\nNames: name, branch, marks",
+     "files": {
+      "data.csv": "name,branch,marks\nRavi,CSE,78\nSita,ECE,91\nAnil,CSE,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 1\nColumns: 5\nNames: bill_id, item, qty, amount, paid",
+     "files": {
+      "data.csv": "bill_id,item,qty,amount,paid\n1,Tea,2,20,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4\nColumns: 1\nNames: town",
+     "files": {
+      "data.csv": "town\nAmaravalli\nBhimanagar\nChandrapeta\nHamsavaram\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 12\nColumns: 4\nNames: roll, maths, physics, chemistry",
+     "files": {
+      "data.csv": "roll,maths,physics,chemistry\n58,72,60,58\n66,76,25,24\n66,61,81,79\n24,13,58,39\n19,12,69,89\n82,6,77,51\n58,84,95,79\n84,21,80,2\n68,9,8,5\n25,31,77,4\n60,42,57,76\n26,67,30,82\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 30\nColumns: 2\nNames: day, visitors",
+     "files": {
+      "data.csv": "day,visitors\n61,35\n85,68\n86,45\n19,49\n2,48\n62,36\n83,59\n89,77\n30,72\n1,85\n80,19\n57,48\n21,44\n27,8\n74,26\n10,66\n88,44\n88,52\n12,3\n8,85\n66,29\n12,55\n57,15\n85,55\n18,70\n41,80\n72,21\n90,7\n72,22\n65,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nColumns: 6\nNames: a, b, c, d, e, f",
+     "files": {
+      "data.csv": "a,b,c,d,e,f\n34,38,88,88,24,84\n30,86,19,29,83,94\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Three students, three columns."
+    },
+    {
+     "test": 1,
+     "why": "One bill with five columns: one row is still a table."
+    },
+    {
+     "test": 2,
+     "why": "One column of towns: Columns: 1 and the only name is town."
+    }
+   ],
+   "hints": {
+    "idea": "shape is (rows, columns); columns holds the names.",
+    "approach": "rows, cols = data.shape unpacks the pair; \", \".join(data.columns) joins the names.",
+    "outline": "read; rows, cols = data.shape; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read data.csv.",
+     "data.shape is a pair (rows, columns): unpack it into two names.",
+     "data.columns lists the names in file order; join them with \", \"."
+    ],
+    "why": "Size and names are the first thing to check: they tell you whether the file is the one you expected. shape is O(1)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\nrows, cols = data.shape\nprint(\"Rows:\", rows)\nprint(\"Columns:\", cols)\nprint(\"Names:\", \", \".join(data.columns))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\n# shape gives (rows, columns)\nprint(\"Rows:\", 3)\n"
+   },
+   "mistake": {
+    "text": "Using len(data.columns) for the rows.",
+    "why": "len(data) and shape[0] are the rows; len(data.columns) and shape[1] are the columns."
+   }
+  },
+  {
+   "id": "da-5-1-q2",
+   "display": "5.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Blanks in each column",
+   "prompt": "admissions.csv has the columns name, town, age and fee, filled in by hand, so some cells are blank.\nPrint Blanks: then one line per column that has at least one blank, in column order, like town 2. If no column has a blank, print No blanks in place of those lines. Then print Rows with a blank: and how many rows have at least one blank cell.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "admissions.csv": "name,town,age,fee\nRavi,Amaravalli,18,30000\nSita,,19,\nAnil,Bhimanagar,,25000\nLata,,18,30000\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Blanks:\ntown 2\nage 1\nfee 1\nRows with a blank: 3",
+     "files": {
+      "admissions.csv": "name,town,age,fee\nRavi,Amaravalli,18,30000\nSita,,19,\nAnil,Bhimanagar,,25000\nLata,,18,30000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Blanks:\nNo blanks\nRows with a blank: 0",
+     "files": {
+      "admissions.csv": "name,town,age,fee\nTeja,Hamsavaram,20,42000\nVamsi,Indrapuri,21,25000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Blanks:\ntown 1\nage 1\nfee 1\nRows with a blank: 1",
+     "files": {
+      "admissions.csv": "name,town,age,fee\nMeena,,,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Blanks:\ntown 1\nage 2\nfee 2\nRows with a blank: 5",
+     "files": {
+      "admissions.csv": "name,town,age,fee\nKiran K,Bhimanagar,17,42000\nBhavya R,Bhimanagar,18,\nRahul M,Hamsavaram,20,25000\nMeena M,Gowripalli,17,\nAsha R,Hamsavaram,17,25000\nTeja S,Gowripalli,20,25000\nMeena K,Durgapuram,,25000\nLata S,Indrapuri,23,42000\nSuresh S,,20,30000\nAnil K,Bhimanagar,20,30000\nDivya S,Chandrapeta,20,25000\nHarsha S,Hamsavaram,,25000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Blanks:\ntown 2\nage 2\nfee 2\nRows with a blank: 5",
+     "files": {
+      "admissions.csv": "name,town,age,fee\nBhavya,Hamsavaram,21,42000\nHarsha K,Durgapuram,23,42000\nKiran,Indrapuri,,30000\nLata M,Chandrapeta,20,42000\nKiran S,Chandrapeta,22,\nAnil K,Gowripalli,20,42000\nBhavya M,Durgapuram,18,30000\nSwathi,Amaravalli,21,42000\nSuresh M,Hamsavaram,20,30000\nVamsi R,Durgapuram,17,25000\nDivya,,20,\nSuresh K,Durgapuram,19,42000\nRahul K,,18,42000\nLata,Hamsavaram,17,25000\nSita R,Gowripalli,23,42000\nSita M,Gowripalli,22,30000\nSita K,Amaravalli,19,25000\nRahul S,Gowripalli,,42000\nSwathi M,Amaravalli,18,42000\nRavi S,Chandrapeta,17,30000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Blanks:\nage 2\nfee 2\nRows with a blank: 4",
+     "files": {
+      "admissions.csv": "name,town,age,fee\nRavi R,Durgapuram,18,30000\nDivya,Bhimanagar,,42000\nPriya,Amaravalli,22,\nKiran M,Amaravalli,,25000\nKiran R,Chandrapeta,23,\nAsha S,Chandrapeta,23,42000\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "town has 2 blanks, age 1, fee 1; name has none, so it is not printed. Sita, Anil and Lata each have a blank: 3 rows."
+    },
+    {
+     "test": 1,
+     "why": "Nothing is blank: No blanks, and 0 rows."
+    },
+    {
+     "test": 2,
+     "why": "One row with three blanks: each of town, age and fee has 1, but it is still only 1 row."
+    }
+   ],
+   "hints": {
+    "idea": "isna() marks every blank cell True; sum() counts the Trues of each column.",
+    "approach": "data.isna().sum() gives one count per column; data.isna().any(axis=1) is True for a row with any blank, and .sum() counts those rows.",
+    "outline": "blanks = data.isna().sum(); print Blanks: and No blanks or the columns with n > 0; print the row count with any(axis=1)."
+   },
+   "tutorial": {
+    "steps": [
+     "data.isna() is a table of True and False, the same shape as data.",
+     ".sum() adds each column: the blanks per column.",
+     "Print only the columns with at least one; if the total is 0 print No blanks.",
+     ".any(axis=1) looks across each row: True when any cell of that row is blank; .sum() counts those rows."
+    ],
+    "why": "Blanks decide what cleaning a dataset needs (2.1). One pass over every cell: O(rows x columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"admissions.csv\")\nblanks = data.isna().sum()\nprint(\"Blanks:\")\nif blanks.sum() == 0:\n    print(\"No blanks\")\nfor col, n in blanks.items():\n    if n > 0:\n        print(col, n)\nprint(\"Rows with a blank:\", data.isna().any(axis=1).sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"admissions.csv\")\nprint(\"Blanks:\")\n# count the blanks of each column, then the rows with any blank\nprint(\"Rows with a blank:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Adding up the blanks of all columns to get the rows with a blank.",
+    "why": "A row with three blanks counts three times in that sum. Use any(axis=1) to count each row once."
+   }
+  },
+  {
+   "id": "da-5-1-q3",
+   "display": "5.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Different values and the id column",
+   "prompt": "students.csv can have any columns. An id column has a different value in every row, so it names each row.\nPrint one line per column, in column order: the column and how many different values it has (.nunique()), like branch: 3. Then print Id columns: and the columns whose number of different values equals the number of rows, joined with \", \", or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "roll,name,branch\n101,Ravi,CSE\n102,Sita,ECE\n103,Anil,CSE\n104,Lata,CSE\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "roll: 4\nname: 4\nbranch: 2\nId columns: roll, name",
+     "files": {
+      "students.csv": "roll,name,branch\n101,Ravi,CSE\n102,Sita,ECE\n103,Anil,CSE\n104,Lata,CSE\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll: 1\nname: 1\nbranch: 1\nId columns: none",
+     "files": {
+      "students.csv": "roll,name,branch\n201,Asha,IT\n201,Asha,IT\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill: 3\nitem: 3\nId columns: bill, item",
+     "files": {
+      "students.csv": "bill,item\n1,Tea\n2,Coffee\n3,Juice\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll: 10\nname: 10\nbranch: 2\nyear: 4\nId columns: roll, name",
+     "files": {
+      "students.csv": "roll,name,branch,year\n112,Suresh K,CSE,1\n580,Bhavya,CSE,1\n215,Asha K,ECE,3\n882,Sita,CSE,2\n502,Kavya M,ECE,4\n244,Teja,ECE,2\n800,Naveen S,CSE,2\n144,Kiran S,ECE,1\n242,Harsha S,CSE,2\n648,Rahul R,ECE,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll: 14\nname: 15\nbranch: 3\nyear: 4\nId columns: name",
+     "files": {
+      "students.csv": "roll,name,branch,year\n179,Teja,CSE,3\n318,Kavya S,CSE,1\n248,Rahul M,MECH,1\n410,Lata S,MECH,2\n815,Suresh R,ECE,1\n343,Sita M,ECE,1\n608,Asha,CSE,3\n124,Swathi S,CSE,2\n837,Rahul,ECE,3\n139,Harsha S,MECH,4\n202,Ravi,CSE,3\n432,Vamsi S,MECH,1\n621,Teja K,CSE,3\n438,Asha R,CSE,3\n179,Kiran S,ECE,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll: 5\nname: 5\nbranch: 3\nyear: 3\nId columns: roll, name",
+     "files": {
+      "students.csv": "roll,name,branch,year\n684,Bhavya K,CSE,3\n271,Teja S,MECH,4\n747,Suresh M,ECE,3\n338,Naveen S,MECH,1\n936,Harsha S,ECE,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "roll and name differ in every row (4 of 4); branch has only CSE and ECE. roll and name are both id columns here."
+    },
+    {
+     "test": 1,
+     "why": "The same row twice: every column has 1 different value, but 2 rows, so no id column. That is a duplicate to look at."
+    },
+    {
+     "test": 2,
+     "why": "Every value is different in both columns, so both are id columns."
+    }
+   ],
+   "hints": {
+    "idea": "nunique() counts the different values in each column; an id column has as many as there are rows.",
+    "approach": "data.nunique() gives one count per column; compare each with len(data).",
+    "outline": "counts = data.nunique(); print each; ids = [col for col, n in counts.items() if n == len(data)]; print joined or none."
+   },
+   "tutorial": {
+    "steps": [
+     "data.nunique() counts the different values of every column (blanks are not counted).",
+     "Print each column with its count.",
+     "A column whose count equals len(data) has no value twice: it can name the rows.",
+     "Join those names, or print none."
+    ],
+    "why": "A column that should be an id but is not unique means duplicate rows or typing mistakes. O(rows x columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"students.csv\")\ncounts = data.nunique()\nfor col, n in counts.items():\n    print(f\"{col}: {n}\")\nids = [col for col, n in counts.items() if n == len(data)]\nprint(\"Id columns:\", \", \".join(ids) if ids else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"students.csv\")\n# nunique() counts the different values of each column\nfor col in data.columns:\n    print(f\"{col}: {len(data)}\")\n"
+   },
+   "mistake": {
+    "text": "Using len(data[col].unique()) and nunique() as if they were always the same.",
+    "why": "unique() lists a blank as a value, nunique() does not. For a column with blanks they differ by 1."
+   }
+  },
+  {
+   "id": "da-5-1-q4",
+   "display": "5.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The most common town",
+   "prompt": "hostel.csv has the columns name and town: the home town of each hostel student.\nCount each town with .value_counts(). Print Towns: and how many different towns there are. Then print Most common: the town with the most students and its count, like Most common: Amaravalli 4. On a tie, the town first in alphabetical order (sort the counts with .sort_index() before .idxmax()).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "hostel.csv": "name,town\nRavi,Amaravalli\nSita,Bhimanagar\nAnil,Amaravalli\nLata,Chandrapeta\nKiran,Amaravalli\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Towns: 3\nMost common: Amaravalli 3",
+     "files": {
+      "hostel.csv": "name,town\nRavi,Amaravalli\nSita,Bhimanagar\nAnil,Amaravalli\nLata,Chandrapeta\nKiran,Amaravalli\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Towns: 2\nMost common: Hamsavaram 1",
+     "files": {
+      "hostel.csv": "name,town\nAsha,Indrapuri\nTeja,Hamsavaram\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Towns: 1\nMost common: Durgapuram 1",
+     "files": {
+      "hostel.csv": "name,town\nVamsi,Durgapuram\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Towns: 4\nMost common: Bhimanagar 4",
+     "files": {
+      "hostel.csv": "name,town\nHarsha R,Chandrapeta\nRavi M,Bhimanagar\nRahul M,Chandrapeta\nAsha R,Bhimanagar\nRahul S,Durgapuram\nBhavya K,Durgapuram\nRavi,Durgapuram\nHarsha K,Gowripalli\nKavya M,Bhimanagar\nPriya,Chandrapeta\nPriya S,Durgapuram\nRavi K,Bhimanagar\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Towns: 7\nMost common: Hamsavaram 6",
+     "files": {
+      "hostel.csv": "name,town\nHarsha,Indrapuri\nNaveen M,Amaravalli\nSwathi S,Amaravalli\nSuresh,Bhimanagar\nKiran M,Indrapuri\nAsha S,Hamsavaram\nSita,Hamsavaram\nKiran,Chandrapeta\nRahul M,Hamsavaram\nMeena K,Indrapuri\nSuresh K,Bhimanagar\nDivya S,Indrapuri\nAnil M,Gowripalli\nDivya M,Indrapuri\nBhavya S,Bhimanagar\nTeja K,Hamsavaram\nSwathi M,Durgapuram\nBhavya R,Chandrapeta\nDivya K,Gowripalli\nKiran S,Hamsavaram\nBhavya K,Chandrapeta\nAsha,Hamsavaram\nPriya K,Gowripalli\nKavya M,Indrapuri\nTeja R,Bhimanagar\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Towns: 2\nMost common: Chandrapeta 5",
+     "files": {
+      "hostel.csv": "name,town\nBhavya M,Chandrapeta\nAsha K,Amaravalli\nAnil S,Chandrapeta\nSuresh R,Chandrapeta\nHarsha M,Chandrapeta\nKavya,Chandrapeta\nSita S,Amaravalli\nSita M,Amaravalli\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Amaravalli 3, Chandrapeta 1, Bhimanagar 1: three towns, Amaravalli most common."
+    },
+    {
+     "test": 1,
+     "why": "Indrapuri and Hamsavaram both have 1: sorted alphabetically, Hamsavaram comes first, so it wins the tie."
+    },
+    {
+     "test": 2,
+     "why": "One student: one town, Durgapuram 1."
+    }
+   ],
+   "hints": {
+    "idea": "value_counts() counts every value of one column, biggest first.",
+    "approach": "On a tie its order is not alphabetical, so sort_index() first; then idxmax() gives the first, alphabetical, biggest.",
+    "outline": "counts = value_counts().sort_index(); Towns: len(counts); top = counts.idxmax(); print top and counts[top]."
+   },
+   "tutorial": {
+    "steps": [
+     "hostel[\"town\"].value_counts() counts each town.",
+     "len(counts) is the number of different towns.",
+     ".sort_index() puts the towns in alphabetical order, so idxmax() returns the alphabetically first of the biggest.",
+     "Print the town and its count."
+    ],
+    "why": "value_counts() is the quickest look at a text column: which values exist and how often. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\ncounts = hostel[\"town\"].value_counts().sort_index()\nprint(\"Towns:\", len(counts))\ntop = counts.idxmax()\nprint(\"Most common:\", top, counts[top])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\ncounts = hostel[\"town\"].value_counts()\n# the number of towns, and the most common one (ties: alphabetical)\nprint(\"Towns:\", len(hostel))\n"
+   },
+   "mistake": {
+    "text": "Taking the first line of value_counts() as the answer on a tie.",
+    "why": "value_counts() sorts by count only; tied values can come in any order. Sort by the name first, then take idxmax()."
+   }
+  },
+  {
+   "id": "da-5-1-q5",
+   "display": "5.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Summary numbers with describe()",
+   "prompt": "scores.csv has a name column and some number columns (which ones changes from file to file); some cells are blank.\nPrint data.describe().round(1).to_string(): describe() works only on the number columns and gives count (the values that are not blank), mean, std (how spread out), min, the quartiles and max. Then print Most spread: and the number column with the biggest std, and Fewest values: and the number column with the smallest count (on a tie, the first in column order for both).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "scores.csv": "name,maths,physics\nRavi,78,60\nSita,91,62\nAnil,65,\nLata,88,64\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "       maths  physics\ncount    4.0      3.0\nmean    80.5     62.0\nstd     11.7      2.0\nmin     65.0     60.0\n25%     74.8     61.0\n50%     83.0     62.0\n75%     88.8     63.0\nmax     91.0     64.0\nMost spread: maths\nFewest values: physics",
+     "files": {
+      "scores.csv": "name,maths,physics\nRavi,78,60\nSita,91,62\nAnil,65,\nLata,88,64\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "       attendance\ncount         2.0\nmean         80.0\nstd          14.1\nmin          70.0\n25%          75.0\n50%          80.0\n75%          85.0\nmax          90.0\nMost spread: attendance\nFewest values: attendance",
+     "files": {
+      "scores.csv": "name,attendance\nAsha,90\nTeja,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "       quiz1  quiz2  quiz3\ncount    3.0    2.0    2.0\nmean     6.0    8.0    6.0\nstd      1.0    1.4    4.2\nmin      5.0    7.0    3.0\n25%      5.5    7.5    4.5\n50%      6.0    8.0    6.0\n75%      6.5    8.5    7.5\nmax      7.0    9.0    9.0\nMost spread: quiz3\nFewest values: quiz2",
+     "files": {
+      "scores.csv": "name,quiz1,quiz2,quiz3\nVamsi,5,7,9\nMeena,6,,3\nDivya,7,9,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "       maths  physics  chemistry\ncount    9.0      8.0       10.0\nmean    53.2     59.4       67.1\nstd     20.4      9.9        6.7\nmin     30.0     41.0       56.0\n25%     33.0     56.8       64.2\n50%     52.0     61.0       69.0\n75%     73.0     64.5       71.5\nmax     85.0     71.0       75.0\nMost spread: maths\nFewest values: physics",
+     "files": {
+      "scores.csv": "name,maths,physics,chemistry\nHarsha K,73,63,63\nDivya S,30,41,56\nRahul S,52,59,75\nPriya K,33,50,56\nSuresh K,43,69,68\nNaveen K,55,63,72\nNaveen R,75,71,69\nAnil S,85,,70\nBhavya M,,59,69\nHarsha S,33,,73\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "       height  weight\ncount    15.0    12.0\nmean    169.5    67.8\nstd      10.0    16.4\nmin     154.0    47.0\n25%     160.5    53.8\n50%     173.0    65.5\n75%     177.5    82.0\nmax     183.0    90.0\nMost spread: weight\nFewest values: weight",
+     "files": {
+      "scores.csv": "name,height,weight\nRahul K,174,\nLata,160,85\nSuresh S,181,47\nTeja S,174,81\nSuresh R,173,54\nRahul R,183,\nSita,161,72\nBhavya,177,\nPriya K,183,53\nAnil K,157,50\nVamsi R,163,80\nPriya S,154,90\nVamsi M,159,59\nAsha,178,54\nSwathi S,165,88\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "         a     b\ncount  6.0   5.0\nmean   4.5  45.8\nstd    2.1  33.9\nmin    1.0   8.0\n25%    3.5  26.0\n50%    5.5  45.0\n75%    6.0  52.0\nmax    6.0  98.0\nMost spread: b\nFewest values: b",
+     "files": {
+      "scores.csv": "name,a,b\nLata M,6,\nMeena K,1,45\nSita S,5,8\nDivya S,6,26\nTeja S,3,98\nKavya S,6,52\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "physics has a blank, so its count is 3.0. Its marks are close together (std 2.0) while maths is spread out (std 11.7): maths is most spread, physics has fewest values."
+    },
+    {
+     "test": 1,
+     "why": "One number column: describe() still gives its 8 rows; it is both the most spread and the one with the fewest values."
+    },
+    {
+     "test": 2,
+     "why": "quiz2 and quiz3 both have 2 values (a tie): quiz2 comes first in column order. quiz3 has the biggest std."
+    }
+   ],
+   "hints": {
+    "idea": "describe() is the summary of every number column in one table.",
+    "approach": "describe() returns a table whose rows are count, mean, std, min, 25%, 50%, 75%, max; .loc[\"std\"] is one row of it, a Series with one value per column.",
+    "outline": "summary = data.describe(); print(summary.round(1).to_string()); summary.loc[\"std\"].idxmax(); summary.loc[\"count\"].idxmin()."
+   },
+   "tutorial": {
+    "steps": [
+     "describe() leaves out the text column on its own.",
+     "Round to 1 place and print with to_string().",
+     "summary.loc[\"std\"] is the std row: idxmax() gives the column with the biggest spread.",
+     "summary.loc[\"count\"] counts the filled-in values: idxmin() gives the column with the most blanks."
+    ],
+    "why": "describe() shows at a glance the ranges (min and max catch impossible values), the centre and the spread. O(rows x columns log rows) for the quartiles."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"scores.csv\")\nsummary = data.describe()\nprint(summary.round(1).to_string())\nprint(\"Most spread:\", summary.loc[\"std\"].idxmax())\nprint(\"Fewest values:\", summary.loc[\"count\"].idxmin())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"scores.csv\")\n# describe() gives the summary numbers of every number column\nprint(data.head().to_string())\n"
+   },
+   "mistake": {
+    "text": "Reading the count row as the number of rows.",
+    "why": "count is the number of values that are not blank. A column with blanks has a smaller count than len(data)."
+   }
+  },
+  {
+   "id": "da-5-1-q6",
+   "display": "5.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A profile of every column",
+   "prompt": "survey.csv can have any columns. A profile is one small table that describes every column.\nBuild a table with one row per column of the file (in column order) and three columns: blanks (how many blank cells, isna().sum()), unique (.nunique()) and first (the first value of that column that is not blank, as text with str(); write - when the whole column is blank). Build it with pd.DataFrame({\"blanks\": ..., \"unique\": ..., \"first\": ...}) and print it with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "name,branch,marks\nRavi,CSE,\nSita,,91\nAnil,CSE,65\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "        blanks  unique first\nname         0       3  Ravi\nbranch       1       1   CSE\nmarks        1       2  91.0",
+     "files": {
+      "survey.csv": "name,branch,marks\nRavi,CSE,\nSita,,91\nAnil,CSE,65\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        blanks  unique first\nbill         0       2     1\namount       2       0     -",
+     "files": {
+      "survey.csv": "bill,amount\n1,\n2,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "      blanks  unique       first\ntown       0       1  Amaravalli",
+     "files": {
+      "survey.csv": "town\nAmaravalli\nAmaravalli\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        blanks  unique       first\nname         0      10     Meena S\nbranch       2       3         CSE\ntown         1       5  Durgapuram\nmarks        1       8        50.0",
+     "files": {
+      "survey.csv": "name,branch,town,marks\nMeena S,,Durgapuram,50\nAnil K,CSE,,51\nBhavya S,ECE,Bhimanagar,58\nMeena K,IT,Chandrapeta,60\nAnil R,IT,Indrapuri,56\nRavi R,CSE,Amaravalli,\nRahul M,,Chandrapeta,67\nKiran,ECE,Amaravalli,47\nVamsi S,IT,Indrapuri,67\nMeena R,CSE,Durgapuram,83\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        blanks  unique      first\nname         0      18     Ravi M\nbranch       2       3        ECE\ntown         2       7  Indrapuri\nmarks        4      12       77.0",
+     "files": {
+      "survey.csv": "name,branch,town,marks\nRavi M,ECE,Indrapuri,77\nSita K,IT,Amaravalli,68\nVamsi,IT,Chandrapeta,63\nKavya K,CSE,Chandrapeta,55\nAnil S,ECE,Gowripalli,76\nKiran R,,,81\nHarsha M,ECE,Indrapuri,76\nMeena R,CSE,Durgapuram,64\nKiran K,,Gowripalli,\nSuresh S,CSE,,82\nAnil K,IT,Chandrapeta,\nPriya K,ECE,Chandrapeta,65\nAsha,ECE,Gowripalli,43\nSwathi K,CSE,Hamsavaram,64\nMeena M,IT,Bhimanagar,\nSwathi,ECE,Durgapuram,\nKiran,CSE,Amaravalli,89\nLata S,ECE,Bhimanagar,86\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "        blanks  unique        first\nname         0       4      Priya S\nbranch       2       2          CSE\ntown         2       2  Chandrapeta\nmarks        1       3         82.0",
+     "files": {
+      "survey.csv": "name,branch,town,marks\nPriya S,,,82\nRavi R,CSE,Chandrapeta,\nNaveen K,IT,,55\nTeja S,,Amaravalli,96\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "marks has a blank in the first row, so its first value is 91.0 (a number column with a blank holds decimals). branch has 1 blank and 1 different value."
+    },
+    {
+     "test": 1,
+     "why": "amount is blank in every row: 2 blanks, 0 different values, and - for first."
+    },
+    {
+     "test": 2,
+     "why": "One column, the same town twice: 0 blanks, 1 different value."
+    }
+   ],
+   "hints": {
+    "idea": "A profile puts one row per column: what is missing, how varied, and an example value.",
+    "approach": "isna().sum() and nunique() are already one value per column; the first values need a loop over data.columns with dropna() and iloc[0].",
+    "outline": "loop: filled = data[col].dropna(); first.append(str(filled.iloc[0]) if len(filled) else \"-\"); profile = pd.DataFrame({...}); print it."
+   },
+   "tutorial": {
+    "steps": [
+     "data.isna().sum() and data.nunique() each give one number per column, labelled by the column name.",
+     "For the example value, drop the blanks of each column and take the first with iloc[0]; str() turns it into text.",
+     "A list in pd.DataFrame lines up by position, and the two Series by the column names, so they fit together.",
+     "Print with .to_string()."
+    ],
+    "why": "Analysts make a profile of every new file before using it: blanks, variety and an example tell you what cleaning it needs. O(rows x columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"survey.csv\")\nfirst = []\nfor col in data.columns:\n    filled = data[col].dropna()\n    first.append(str(filled.iloc[0]) if len(filled) else \"-\")\nprofile = pd.DataFrame({\"blanks\": data.isna().sum(), \"unique\": data.nunique(), \"first\": first})\nprint(profile.to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"survey.csv\")\n# one row per column: blanks, unique, first value\nprint(data.isna().sum().to_string())\n"
+   },
+   "mistake": {
+    "text": "Taking data[col].iloc[0] without dropping blanks.",
+    "why": "If the first row is blank you print nan as the example. Drop the blanks first, and handle a column that is all blank."
+   }
+  },
+  {
+   "id": "da-5-1-q7",
+   "display": "5.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Values that cannot be true",
+   "prompt": "students.csv has the columns name, age, marks and attendance (percent), typed by hand. A first look checks that the values are possible: age from 15 to 60, marks from 0 to 100, attendance from 0 to 100 (both ends allowed).\nPrint Age out of range:, Marks out of range: and Attendance out of range: with how many rows break each rule. Then Duplicate rows: and how many rows are exact copies of an earlier row (.duplicated().sum()). Then Rows to check: and how many rows break at least one of the three rules or are duplicates.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "students.csv": "name,age,marks,attendance\nRavi,19,78,90\nSita,2,91,85\nAnil,20,105,110\nLata,18,64,70\nRavi,19,78,90\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Age out of range: 1\nMarks out of range: 1\nAttendance out of range: 1\nDuplicate rows: 1\nRows to check: 3",
+     "files": {
+      "students.csv": "name,age,marks,attendance\nRavi,19,78,90\nSita,2,91,85\nAnil,20,105,110\nLata,18,64,70\nRavi,19,78,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Age out of range: 0\nMarks out of range: 0\nAttendance out of range: 0\nDuplicate rows: 0\nRows to check: 0",
+     "files": {
+      "students.csv": "name,age,marks,attendance\nAsha,15,0,100\nTeja,60,100,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Age out of range: 1\nMarks out of range: 1\nAttendance out of range: 0\nDuplicate rows: 0\nRows to check: 1",
+     "files": {
+      "students.csv": "name,age,marks,attendance\nVamsi,120,-5,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Age out of range: 1\nMarks out of range: 1\nAttendance out of range: 2\nDuplicate rows: 1\nRows to check: 5",
+     "files": {
+      "students.csv": "name,age,marks,attendance\nAnil R,17,97,73\nSuresh S,24,46,72\nTeja M,17,74,110\nRavi,19,71,77\nSwathi K,18,32,65\nRavi K,19,61,97\nTeja K,22,105,87\nSuresh,120,33,54\nTeja,19,83,80\nSita M,22,67,110\nLata K,19,86,80\nDivya S,21,42,93\nAnil R,17,97,73\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Age out of range: 0\nMarks out of range: 1\nAttendance out of range: 0\nDuplicate rows: 1\nRows to check: 2",
+     "files": {
+      "students.csv": "name,age,marks,attendance\nMeena,17,87,54\nSita M,18,94,70\nAnil K,23,62,67\nVamsi R,20,77,81\nBhavya M,22,870,94\nSwathi S,22,49,79\nTeja M,20,35,53\nSuresh R,17,78,54\nKiran R,19,68,53\nSwathi M,24,35,92\nRahul,23,59,57\nRahul M,24,40,66\nTeja R,24,37,55\nSuresh K,21,76,65\nKavya R,20,94,67\nAsha K,19,42,76\nMeena M,17,36,91\nKiran,17,70,62\nDivya K,20,45,70\nSita S,20,75,87\nMeena,17,87,54\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Age out of range: 0\nMarks out of range: 3\nAttendance out of range: 2\nDuplicate rows: 1\nRows to check: 5",
+     "files": {
+      "students.csv": "name,age,marks,attendance\nLata M,20,870,57\nSuresh S,21,87,110\nNaveen,17,46,-1\nSita R,20,64,66\nSwathi,23,30,85\nKiran R,19,105,97\nAnil K,17,32,94\nLata M,20,870,57\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sita's age 2, Anil's marks 105 and attendance 110 break rules, and the second Ravi row is a duplicate. Anil breaks two rules but is one row: 3 rows to check."
+    },
+    {
+     "test": 1,
+     "why": "15, 60, 0 and 100 are on the ends of the ranges, which are allowed: nothing to check."
+    },
+    {
+     "test": 2,
+     "why": "One row breaks two rules (age 120, marks -5): it counts once in Rows to check."
+    }
+   ],
+   "hints": {
+    "idea": "Each rule is a True/False column; | joins them so a row counts once.",
+    "approach": "col.between(lo, hi) is True inside the range, ends included; ~ turns it around; data.duplicated() marks copies of an earlier row.",
+    "outline": "bad_age = ~between(15, 60), bad_marks, bad_att; dups = duplicated(); print each .sum(); print (a | b | c | d).sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "between(15, 60) is True for a possible age; ~ makes it True for an impossible one.",
+     "The same for marks and attendance with 0 and 100.",
+     "data.duplicated() is True for every row that repeats an earlier row exactly.",
+     "Each .sum() counts its Trues; the | of all four counts the rows with any problem once."
+    ],
+    "why": "Impossible values are typing mistakes; finding them before analysis stops one wrong 870 from moving every average. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"students.csv\")\nbad_age = ~data[\"age\"].between(15, 60)\nbad_marks = ~data[\"marks\"].between(0, 100)\nbad_att = ~data[\"attendance\"].between(0, 100)\ndups = data.duplicated()\nprint(\"Age out of range:\", bad_age.sum())\nprint(\"Marks out of range:\", bad_marks.sum())\nprint(\"Attendance out of range:\", bad_att.sum())\nprint(\"Duplicate rows:\", dups.sum())\nprint(\"Rows to check:\", (bad_age | bad_marks | bad_att | dups).sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"students.csv\")\n# check each rule, then the duplicates, then the rows with any problem\nprint(\"Age out of range:\", (data[\"age\"] < 15).sum())\n"
+   },
+   "mistake": {
+    "text": "Adding the four counts to get the rows to check.",
+    "why": "A row that breaks two rules is counted twice in the sum. Combine the conditions with | and count the rows once."
+   }
+  },
+  {
+   "id": "da-5-1-q8",
+   "display": "5.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How students come to college, blanks included",
+   "prompt": "travel.csv has the columns name and transport (Bus, Bike, Walk and so on); students who skipped the question left it blank. value_counts() leaves blanks out unless you pass dropna=False.\nCount transport with .value_counts(dropna=False). Print one line per answer, most students first (on a tie, alphabetical; the blank counts as (blank) and sorts like that text), like Bus 5 (50%), with the share of all rows rounded to a whole number. Then print Answered: and the percent of rows that are not blank, rounded.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "travel.csv": "name,transport\nRavi,Bus\nSita,\nAnil,Bus\nLata,Walk\nKiran,\nAsha,Bus\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Bus 3 (50%)\n(blank) 2 (33%)\nWalk 1 (17%)\nAnswered: 67%",
+     "files": {
+      "travel.csv": "name,transport\nRavi,Bus\nSita,\nAnil,Bus\nLata,Walk\nKiran,\nAsha,Bus\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bike 2 (100%)\nAnswered: 100%",
+     "files": {
+      "travel.csv": "name,transport\nTeja,Bike\nVamsi,Bike\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "(blank) 2 (67%)\nAuto 1 (33%)\nAnswered: 33%",
+     "files": {
+      "travel.csv": "name,transport\nMeena,\nDivya,\nSuresh,Auto\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bike 4 (27%)\nWalk 4 (27%)\n(blank) 3 (20%)\nAuto 3 (20%)\nTrain 1 (7%)\nAnswered: 80%",
+     "files": {
+      "travel.csv": "name,transport\nDivya S,Walk\nSita S,Bike\nTeja R,Bike\nBhavya S,Bike\nNaveen S,Walk\nHarsha R,Train\nTeja S,\nPriya,Bike\nPriya K,Auto\nRavi K,\nKiran S,Auto\nNaveen M,Walk\nAnil M,Walk\nAsha,\nSita R,Auto\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Auto 6 (25%)\nWalk 5 (21%)\n(blank) 4 (17%)\nBus 4 (17%)\nTrain 3 (12%)\nBike 2 (8%)\nAnswered: 83%",
+     "files": {
+      "travel.csv": "name,transport\nAsha K,Auto\nVamsi S,Bus\nDivya S,\nRavi R,Walk\nSita K,Auto\nKiran K,Walk\nSwathi K,\nPriya K,Walk\nSita,Bike\nRavi S,Bike\nLata S,Walk\nPriya M,Bus\nKavya,Walk\nTeja K,Auto\nKiran R,Train\nBhavya S,Bus\nBhavya,Train\nSwathi,Bus\nTeja S,Auto\nDivya,\nAnil R,Auto\nVamsi R,Train\nRahul M,\nSuresh,Auto\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bike 4 (57%)\nWalk 2 (29%)\nBus 1 (14%)\nAnswered: 100%",
+     "files": {
+      "travel.csv": "name,transport\nMeena S,Bike\nSita S,Walk\nSuresh,Bus\nRahul,Walk\nKavya R,Bike\nSita,Bike\nLata,Bike\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bus 3 of 6 is 50%, the blanks 2 (33%), Walk 1 (17%). 4 of 6 answered: 67%."
+    },
+    {
+     "test": 1,
+     "why": "Everyone answered Bike: one line, 100%, and Answered: 100%."
+    },
+    {
+     "test": 2,
+     "why": "Two blanks and one Auto: the blank is the biggest group here, a finding in itself. Answered: 33%."
+    }
+   ],
+   "hints": {
+    "idea": "Blanks are an answer too: how many people did not answer.",
+    "approach": "value_counts(dropna=False) keeps NaN as a value; reset_index() makes a table you can rename, fill and sort by two columns.",
+    "outline": "counts = value_counts(dropna=False).reset_index(); columns = [\"answer\", \"n\"]; fillna(\"(blank)\"); sort by [\"n\", \"answer\"]; print lines; Answered from notna().sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "value_counts(dropna=False) counts every answer and the blanks.",
+     "reset_index() turns it into a table; name its columns answer and n.",
+     "fillna(\"(blank)\") gives the blank a printable name, then sort by n (biggest first) and answer.",
+     "Shares are out of all rows; notna().sum() counts the answered rows."
+    ],
+    "why": "A first look reports how much of each column is missing, because a share of only the answered rows can mislead. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ntravel = pd.read_csv(\"travel.csv\")\ncounts = travel[\"transport\"].value_counts(dropna=False).reset_index()\ncounts.columns = [\"answer\", \"n\"]\ncounts[\"answer\"] = counts[\"answer\"].fillna(\"(blank)\")\ncounts = counts.sort_values([\"n\", \"answer\"], ascending=[False, True])\nfor answer, n in zip(counts[\"answer\"], counts[\"n\"]):\n    print(f\"{answer} {n} ({round(n * 100 / len(travel))}%)\")\nprint(f\"Answered: {round(travel['transport'].notna().sum() * 100 / len(travel))}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ntravel = pd.read_csv(\"travel.csv\")\n# keep the blanks in the counts with dropna=False\nfor answer, n in travel[\"transport\"].value_counts().items():\n    print(f\"{answer} {n}\")\n"
+   },
+   "mistake": {
+    "text": "Using value_counts() without dropna=False and dividing by the answered rows.",
+    "why": "The shares then add up to 100% of only the students who answered; the readers never learn that a third skipped the question."
+   }
+  },
+  {
+   "id": "da-5-1-q9",
+   "display": "5.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Number columns that came in as text",
+   "prompt": "marks.csv can have any columns. When one cell of a number column holds text, like absent, pandas reads the whole column as text, and its numbers cannot be added up.\nFor each column, in column order, turn it into numbers with pd.to_numeric(data[col], errors=\"coerce\"): values that are not numbers become blank. Count the filled cells before and after. Print one line per column: col: number when nothing was lost, col: text when no value at all is a number, else col: mostly numbers, not numbers: followed by the different values that were lost, alphabetical, joined with \", \".",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "marks.csv": "name,marks,age\nRavi,78,19\nSita,absent,20\nAnil,65,18\nLata,not given,19\nKiran,absent,21\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "name: text\nmarks: mostly numbers, not numbers: absent, not given\nage: number",
+     "files": {
+      "marks.csv": "name,marks,age\nRavi,78,19\nSita,absent,20\nAnil,65,18\nLata,not given,19\nKiran,absent,21\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bill: number\namount: number",
+     "files": {
+      "marks.csv": "bill,amount\n1,20\n2,\n3,45\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "roll: number\nremark: text",
+     "files": {
+      "marks.csv": "roll,remark\n1,good\n2,late\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: text\nmarks: mostly numbers, not numbers: absent\nfee: mostly numbers, not numbers: paid\nage: number",
+     "files": {
+      "marks.csv": "name,marks,fee,age\nDivya,69,30000,18\nKiran M,78,42000,18\nSita K,90,42000,17\nSwathi M,89,42000,22\nNaveen M,74,42000,21\nPriya K,90,42000,22\nSwathi R,absent,30000,19\nSita S,absent,paid,22\nPriya S,96,paid,17\nAnil S,73,42000,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "name: text\nmarks: mostly numbers, not numbers: ab\nfee: mostly numbers, not numbers: paid\nage: number",
+     "files": {
+      "marks.csv": "name,marks,fee,age\nBhavya R,43,25000,22\nKavya S,96,30000,21\nAsha M,79,42000,20\nRahul S,87,25000,22\nBhavya S,95,42000,17\nKiran M,67,42000,17\nRahul K,57,30000,18\nNaveen M,78,30000,21\nKavya,ab,25000,20\nLata S,81,paid,19\nPriya K,82,25000,19\nMeena,64,paid,19\nRavi M,85,25000,22\nHarsha M,ab,42000,18\nVamsi M,58,30000,19\nTeja R,ab,30000,18\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "a: text\nb: mostly numbers, not numbers: two",
+     "files": {
+      "marks.csv": "a,b\nx,1.5\ny,two\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "marks has 78 and 65 but also absent (twice) and not given: 2 of 5 cells are numbers, so mostly numbers, and the lost values are listed once each."
+    },
+    {
+     "test": 1,
+     "why": "amount has a blank, but a blank stays a blank: 2 filled cells before and after, so number."
+    },
+    {
+     "test": 2,
+     "why": "remark has no number at all: text. roll is a number column."
+    }
+   ],
+   "hints": {
+    "idea": "pd.to_numeric with errors=\"coerce\" keeps the numbers and blanks the rest; compare how many cells are filled before and after.",
+    "approach": "data[col].notna().sum() before, nums.notna().sum() after; the lost cells are filled before and blank after: data[col][data[col].notna() & nums.isna()].",
+    "outline": "loop over columns; nums = to_numeric(coerce); before, after; number / text / mostly numbers with sorted(set(lost))."
+   },
+   "tutorial": {
+    "steps": [
+     "Loop over data.columns.",
+     "pd.to_numeric(..., errors=\"coerce\") gives numbers, with NaN for each value that is not one.",
+     "Same filled count before and after: number. Nothing filled after: text.",
+     "Otherwise, the lost values are filled before and blank after; set() keeps each once and sorted() orders them."
+    ],
+    "why": "Finding absent in a marks column is a first-look job; 2.2 showed how to fix it. O(rows x columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"marks.csv\")\nfor col in data.columns:\n    nums = pd.to_numeric(data[col], errors=\"coerce\")\n    before, after = data[col].notna().sum(), nums.notna().sum()\n    if after == before:\n        print(f\"{col}: number\")\n    elif after == 0:\n        print(f\"{col}: text\")\n    else:\n        lost = sorted(set(data[col][data[col].notna() & nums.isna()]))\n        print(f\"{col}: mostly numbers, not numbers: {', '.join(lost)}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"marks.csv\")\n# try pd.to_numeric(..., errors=\"coerce\") on every column\nfor col in data.columns:\n    print(f\"{col}: number\")\n"
+   },
+   "mistake": {
+    "text": "Checking the type with data[col].dtype == object.",
+    "why": "The dtype only says the column was read as text, not why. A column of names and a marks column with one absent look the same; to_numeric tells them apart."
+   }
+  },
+  {
+   "id": "da-5-1-q10",
+   "display": "5.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A first-look report",
+   "prompt": "data.csv holds a class list with the columns name, branch, marks and town. Write the first-look report, exactly:\nRows: n, Columns: m (one line)\nDuplicates: how many rows repeat an earlier row\nMost blanks: the column with the most blank cells and its count, like marks 2 (column order on a tie), or Most blanks: none\nMarks: min to max, mean m (min and max as int(), the mean with :.1f, blanks skipped)\nThen one line per text column (branch, town): the column, its number of different values and its most common value (ties alphabetical), like branch: values 3, most CSE.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "data.csv": "name,branch,marks,town\nRavi,CSE,78,Amaravalli\nSita,ECE,,Bhimanagar\nAnil,CSE,65,Amaravalli\nLata,,,Hamsavaram\nRavi,CSE,78,Amaravalli\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 5, Columns: 4\nDuplicates: 1\nMost blanks: marks 2\nMarks: 65 to 78, mean 73.7\nbranch: values 2, most CSE\ntown: values 3, most Amaravalli",
+     "files": {
+      "data.csv": "name,branch,marks,town\nRavi,CSE,78,Amaravalli\nSita,ECE,,Bhimanagar\nAnil,CSE,65,Amaravalli\nLata,,,Hamsavaram\nRavi,CSE,78,Amaravalli\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 1, Columns: 4\nDuplicates: 0\nMost blanks: none\nMarks: 90 to 90, mean 90.0\nbranch: values 1, most IT\ntown: values 1, most Indrapuri",
+     "files": {
+      "data.csv": "name,branch,marks,town\nAsha,IT,90,Indrapuri\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 4, Columns: 4\nDuplicates: 0\nMost blanks: none\nMarks: 55 to 85, mean 67.5\nbranch: values 2, most CSE\ntown: values 2, most Chandrapeta",
+     "files": {
+      "data.csv": "name,branch,marks,town\nTeja,ECE,55,Hamsavaram\nVamsi,CSE,70,Chandrapeta\nMeena,CSE,85,Hamsavaram\nDivya,ECE,60,Chandrapeta\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 11, Columns: 4\nDuplicates: 1\nMost blanks: marks 1\nMarks: 44 to 97, mean 72.1\nbranch: values 4, most MECH\ntown: values 6, most Bhimanagar",
+     "files": {
+      "data.csv": "name,branch,marks,town\nPriya M,ECE,97,Bhimanagar\nLata K,MECH,44,Bhimanagar\nSwathi S,CSE,81,Indrapuri\nMeena R,MECH,86,Amaravalli\nAnil S,IT,62,Indrapuri\nLata,MECH,69,Durgapuram\nKavya M,ECE,86,Durgapuram\nDivya S,CSE,62,Chandrapeta\nMeena K,CSE,,Gowripalli\nAnil M,ECE,90,Amaravalli\nLata K,MECH,44,Bhimanagar\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 21, Columns: 4\nDuplicates: 1\nMost blanks: branch 3\nMarks: 52 to 95, mean 73.2\nbranch: values 4, most ECE\ntown: values 7, most Bhimanagar",
+     "files": {
+      "data.csv": "name,branch,marks,town\nAsha K,IT,,Amaravalli\nNaveen M,ECE,91,Indrapuri\nLata M,ECE,53,Durgapuram\nMeena R,IT,66,Indrapuri\nKiran K,MECH,59,Hamsavaram\nRahul S,IT,52,Bhimanagar\nKavya M,MECH,65,Durgapuram\nAnil M,ECE,91,Indrapuri\nAnil K,MECH,95,Gowripalli\nHarsha R,IT,61,Hamsavaram\nRavi R,ECE,55,Chandrapeta\nTeja M,CSE,95,Bhimanagar\nAsha S,,84,Durgapuram\nAsha M,ECE,92,Bhimanagar\nPriya M,ECE,52,Durgapuram\nAnil,,65,Bhimanagar\nHarsha S,CSE,,Chandrapeta\nSwathi S,MECH,91,Bhimanagar\nKavya S,IT,73,Hamsavaram\nKavya R,,59,Indrapuri\nNaveen M,ECE,91,Indrapuri\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 7, Columns: 4\nDuplicates: 1\nMost blanks: branch 1\nMarks: 48 to 95, mean 71.0\nbranch: values 4, most CSE\ntown: values 4, most Indrapuri",
+     "files": {
+      "data.csv": "name,branch,marks,town\nSita S,CSE,94,Indrapuri\nBhavya M,CSE,51,Indrapuri\nMeena K,,48,Gowripalli\nRahul M,MECH,87,Gowripalli\nMeena,IT,,Bhimanagar\nAnil M,ECE,95,Hamsavaram\nBhavya M,CSE,51,Indrapuri\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The last Ravi row repeats the first: 1 duplicate. marks has 2 blanks, branch 1. Marks 65 to 78 over 3 values, mean 73.7 (the duplicate counts too)."
+    },
+    {
+     "test": 1,
+     "why": "One row: no duplicates, no blanks, and every column has 1 value."
+    },
+    {
+     "test": 2,
+     "why": "branch: CSE and ECE tie at 2: CSE is first alphabetically. town: Chandrapeta and Hamsavaram tie: Chandrapeta."
+    }
+   ],
+   "hints": {
+    "idea": "Put together the first-look checks of this lesson into one fixed report.",
+    "approach": "shape; duplicated().sum(); isna().sum() with idxmax() and max(); min, max and mean of marks; nunique() and value_counts().sort_index().idxmax() per text column.",
+    "outline": "print each line in order; for the last lines loop over [\"branch\", \"town\"]."
+   },
+   "tutorial": {
+    "steps": [
+     "Size from data.shape in one f-string.",
+     "duplicated().sum() counts the repeated rows.",
+     "isna().sum() per column; idxmax() gives the first column with the most blanks; print none when the max is 0.",
+     "min(), max() and mean() skip blanks; int() drops the .0 of a column with blanks.",
+     "For each text column: nunique() and the alphabetically first most common value."
+    ],
+    "why": "This is the report an analyst writes in the first ten minutes with any new file. O(rows x columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\nprint(f\"Rows: {data.shape[0]}, Columns: {data.shape[1]}\")\nprint(\"Duplicates:\", data.duplicated().sum())\nblanks = data.isna().sum()\nprint(\"Most blanks:\", f\"{blanks.idxmax()} {blanks.max()}\" if blanks.max() > 0 else \"none\")\nm = data[\"marks\"]\nprint(f\"Marks: {int(m.min())} to {int(m.max())}, mean {m.mean():.1f}\")\nfor col in [\"branch\", \"town\"]:\n    counts = data[col].value_counts().sort_index()\n    print(f\"{col}: values {data[col].nunique()}, most {counts.idxmax()}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\nprint(f\"Rows: {data.shape[0]}, Columns: {data.shape[1]}\")\n# duplicates, blanks, the marks range and the text columns\n"
+   },
+   "mistake": {
+    "text": "Removing the duplicates before writing the first-look report.",
+    "why": "The first look describes the file as it came. Report the duplicates; cleaning comes after, as its own step."
+   }
+  },
+  {
+   "id": "da-5-1-q11",
+   "display": "Assignment 5.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Mess survey: look, clean, summarise",
+   "prompt": "survey.csv has the hostel mess survey: student, mess, dish and rating (1 to 5). It was typed by hand: mess has mixed case and spaces, some rows were sent twice, some ratings are blank.\n1. First look, before cleaning: print Rows:, Duplicates: (after making mess .str.strip().str.title(), since only then do the copies match) and Blank ratings:.\n2. Clean: drop the duplicates and the blank ratings. Print Kept: and the rows left.\n3. Print By mess: then one line per mess, best average rating first (ties alphabetical), like South 4.20, ratings 3, the average with :.2f.\n4. Print Lowest dish: and the dish with the lowest average rating and that average with :.2f (ties alphabetical).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "student,mess,dish,rating\nRavi,South,Idli,5\nSita,south ,Dosa,4\nAnil,North,Meals,2\nRavi, SOUTH,Idli,5\nLata,North,Upma,\nKiran,East,Upma,3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Rows: 6\nDuplicates: 1\nBlank ratings: 1\nKept: 4\nBy mess:\nSouth 4.50, ratings 2\nEast 3.00, ratings 1\nNorth 2.00, ratings 1\nLowest dish: Meals 2.00",
+     "files": {
+      "survey.csv": "student,mess,dish,rating\nRavi,South,Idli,5\nSita,south ,Dosa,4\nAnil,North,Meals,2\nRavi, SOUTH,Idli,5\nLata,North,Upma,\nKiran,East,Upma,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 2\nDuplicates: 0\nBlank ratings: 0\nKept: 2\nBy mess:\nEast 4.00, ratings 2\nLowest dish: Biryani 4.00",
+     "files": {
+      "survey.csv": "student,mess,dish,rating\nAsha,east,Meals,4\nTeja,East,Biryani,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 5\nDuplicates: 0\nBlank ratings: 1\nKept: 4\nBy mess:\nNorth 3.50, ratings 2\nSouth 3.00, ratings 2\nLowest dish: Meals 1.00",
+     "files": {
+      "survey.csv": "student,mess,dish,rating\nVamsi,North,Dosa,3\nMeena,South,Dosa,5\nDivya,north,Idli,4\nSuresh,South,Idli,\nKavya,South,Meals,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 14\nDuplicates: 2\nBlank ratings: 2\nKept: 10\nBy mess:\nSouth 4.33, ratings 3\nEast 3.00, ratings 5\nNorth 2.00, ratings 2\nLowest dish: Biryani 1.00",
+     "files": {
+      "survey.csv": "student,mess,dish,rating\nVamsi,SOUTH,Dosa,5\nAnil R,north,Dosa,\nBhavya R,north,Upma,3\nAsha,EAST,Idli,5\nAsha R,EAST,Upma,5\nBhavya M, East,Biryani,1\nRahul M, South,Upma,4\nSwathi M,SOUTH,Idli,4\nLata S,South,Dosa,\nTeja M,east,Upma,1\nRahul K, East,Idli,3\nKiran S, North,Upma,1\nVamsi,SOUTH,Dosa,5\nBhavya R,north,Upma,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 22\nDuplicates: 2\nBlank ratings: 3\nKept: 17\nBy mess:\nSouth 3.50, ratings 6\nEast 3.33, ratings 6\nNorth 2.40, ratings 5\nLowest dish: Biryani 2.00",
+     "files": {
+      "survey.csv": "student,mess,dish,rating\nHarsha R, South,Biryani,2\nDivya M,East,Upma,2\nLata S,SOUTH,Biryani,3\nRahul R,North,Idli,4\nTeja K,north,Dosa,1\nNaveen M,north,Biryani,2\nNaveen R, East,Dosa,3\nTeja,south,Meals,1\nAsha S,SOUTH,Upma,5\nPriya S,south,Dosa,5\nKiran S,South,Dosa,5\nSita,NORTH,Upma,\nHarsha S,east,Meals,5\nAnil R, East,Dosa,5\nKavya K,EAST,Dosa,\nMeena S,north,Meals,4\nVamsi M,east,Idli,\nLata M,east,Idli,1\nKavya S,NORTH,Biryani,1\nLata K,East,Dosa,4\nHarsha R, South,Biryani,2\nLata S,SOUTH,Biryani,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Rows: 10\nDuplicates: 2\nBlank ratings: 1\nKept: 7\nBy mess:\nNorth 3.50, ratings 2\nSouth 3.33, ratings 3\nEast 1.50, ratings 2\nLowest dish: Idli 1.50",
+     "files": {
+      "survey.csv": "student,mess,dish,rating\nSuresh,North,Dosa,3\nAnil,east,Idli,1\nVamsi S, South,Upma,4\nSita M,South,Meals,1\nMeena K, South,Upma,\nKiran,south,Biryani,5\nSwathi K,NORTH,Meals,4\nLata M, East,Idli,2\nSuresh,North,Dosa,3\nVamsi S, South,Upma,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The two Ravi rows match once mess is cleaned: 1 duplicate. Lata's rating is blank. 4 rows are kept. South (5 + 4) / 2 = 4.50 is best; Meals has the lowest average, 2.00."
+    },
+    {
+     "test": 1,
+     "why": "Two rows from East, both 4: East 4.00 (2 ratings). Biryani and Meals tie at 4.00: Biryani is first alphabetically."
+    },
+    {
+     "test": 2,
+     "why": "Suresh's blank goes: 4 kept. North 3.50, South 3.00. Meals 1.00 is the lowest dish."
+    }
+   ],
+   "hints": {
+    "idea": "A real task starts with a first look (5.1), then cleans (Chapter 2), then summarises (3.1).",
+    "approach": "Fix the text first so the duplicates show; duplicated().sum() and isna().sum() for the look; drop_duplicates() and dropna(subset=[\"rating\"]) to clean; groupby with agg([\"mean\", \"count\"]).",
+    "outline": "clean mess text; print the three look lines; drop; Kept; mess table sorted by [\"mean\", \"mess\"]; dish means; idxmin()."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean the mess text first: \" SOUTH\" and \"South\" must match before copies can be found.",
+     "Print the first-look numbers, then drop the duplicates and the blank ratings.",
+     "groupby(\"mess\")[\"rating\"].agg([\"mean\", \"count\"]) gives both numbers; reset_index() and sort by mean (big first) and mess.",
+     "groupby(\"dish\")[\"rating\"].mean() and idxmin(): the groups are alphabetical, so a tie gives the first."
+    ],
+    "why": "Reporting what was dropped (duplicates, blanks) next to the results lets the reader trust them. O(n) to clean and group."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nsurvey[\"mess\"] = survey[\"mess\"].str.strip().str.title()\nprint(\"Rows:\", len(survey))\nprint(\"Duplicates:\", survey.duplicated().sum())\nprint(\"Blank ratings:\", survey[\"rating\"].isna().sum())\n\nsurvey = survey.drop_duplicates().dropna(subset=[\"rating\"])\nprint(\"Kept:\", len(survey))\n\nprint(\"By mess:\")\nmess = survey.groupby(\"mess\")[\"rating\"].agg([\"mean\", \"count\"]).reset_index()\nmess = mess.sort_values([\"mean\", \"mess\"], ascending=[False, True])\nfor name, avg, n in zip(mess[\"mess\"], mess[\"mean\"], mess[\"count\"]):\n    print(f\"{name} {avg:.2f}, ratings {n}\")\n\ndish = survey.groupby(\"dish\")[\"rating\"].mean()\nlow = dish.idxmin()\nprint(f\"Lowest dish: {low} {dish[low]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# 1. first look  2. clean  3. by mess  4. lowest dish\nprint(\"Rows:\", len(survey))\n"
+   },
+   "mistake": {
+    "text": "Counting duplicates before cleaning the text.",
+    "why": "\" SOUTH\" and \"South\" are different text, so the copy is not found and the student's rating counts twice. Clean the text, then look for duplicates."
+   }
+  }
+ ]
+}

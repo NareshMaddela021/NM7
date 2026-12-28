@@ -1,0 +1,1091 @@
+{
+ "lesson": "da-4-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two pictures of the canteen's money: bars standing side by side, one per item, and a line climbing and dipping across the days of a week."
+  },
+  "example": "Ravi asks two questions about the canteen: which item earns the most, and are sales going up this month? The first is answered by putting the items side by side, the second by following the days in order.",
+  "name": "Line and bar charts",
+  "definition": "A bar chart shows one bar per group to compare them. A line chart joins points in time order to show change. Both are drawn from a small grouped table, with a title and axis labels.",
+  "usedIn": "Every report and dashboard: sales by item, marks by branch, visitors per day, fees per month. Spreadsheets and BI tools draw the same two charts."
+ },
+ "questions": [
+  {
+   "id": "da-4-1-q1",
+   "display": "4.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Bar chart of sales by item",
+   "prompt": "Godavari Stores (a made-up college shop) writes every bill into sales.csv with the columns item and amount (rupees). The owner wants a bar chart of the total sales of each item, biggest bar first.\nRead sales.csv, add up the amount of each item, and draw the chart in text: one line per item, biggest total first (on a tie, alphabetical), like Notebook: ############# 135. The bar has one # for every full 10 rupees (total // 10), then a space and the total.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "item,amount\nPen,20\nNotebook,45\nPen,40\nEraser,5\nNotebook,90\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Notebook: ############# 135\nPen: ###### 60\nEraser:  5",
+     "files": {
+      "sales.csv": "item,amount\nPen,20\nNotebook,45\nPen,40\nEraser,5\nNotebook,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Glue: ##### 50\nMarker: ##### 50",
+     "files": {
+      "sales.csv": "item,amount\nGlue,30\nMarker,25\nGlue,20\nMarker,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Stapler: ############ 120",
+     "files": {
+      "sales.csv": "item,amount\nStapler,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Files: ########################### 270\nRuler: ############ 120\nGlue: ##### 50\nNotebook: ### 30\nMarker: ## 25",
+     "files": {
+      "sales.csv": "item,amount\nRuler,120\nGlue,25\nFiles,90\nMarker,25\nFiles,120\nFiles,60\nGlue,25\nNotebook,10\nNotebook,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Marker: ######################### 250\nFiles: ######################## 240\nNotebook: ######### 95\nEraser: ##### 55\nGlue: ##### 55",
+     "files": {
+      "sales.csv": "item,amount\nEraser,10\nFiles,90\nFiles,90\nNotebook,30\nNotebook,10\nNotebook,25\nEraser,45\nGlue,45\nGlue,10\nNotebook,30\nMarker,120\nFiles,60\nMarker,10\nMarker,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Files: # 15\nRuler: # 10",
+     "files": {
+      "sales.csv": "item,amount\nRuler,9\nFiles,15\nRuler,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Notebook 45 + 90 = 135 gets 13 #, Pen 20 + 40 = 60 gets 6, Eraser 5 gets no # at all (5 // 10 is 0), but its line is still printed."
+    },
+    {
+     "test": 1,
+     "why": "Glue and Marker both total 50, a tie, so they come alphabetically: Glue first."
+    },
+    {
+     "test": 2,
+     "why": "One bill, one bar: 120 // 10 = 12 #."
+    }
+   ],
+   "hints": {
+    "idea": "A bar chart shows one bar per group, so first make one number per item, then order the bars.",
+    "approach": "groupby(\"item\")[\"amount\"].sum().reset_index() gives a small table; sort it by [\"amount\", \"item\"] with ascending=[False, True]; \"#\" * (total // 10) is the bar.",
+    "outline": "totals = group, sum, reset_index; sort by amount (big first) then item; for item, total in zip(...): print(f\"{item}: {'#' * (total // 10)} {total}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sales.csv and add up the amount of each item with groupby.",
+     "reset_index() turns the result into a table with the columns item and amount, so you can sort by both.",
+     "Sort by amount, biggest first, and by item for ties.",
+     "For each row, the bar is \"#\" * (total // 10): // keeps whole numbers, and a string times a whole number repeats it."
+    ],
+    "why": "This is the table df.plot(kind=\"bar\") would draw: one row per bar, in the order of the bars. Grouping reads every row once, O(n); sorting g items is O(g log g)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntotals = sales.groupby(\"item\")[\"amount\"].sum().reset_index()\ntotals = totals.sort_values([\"amount\", \"item\"], ascending=[False, True])\nfor item, total in zip(totals[\"item\"], totals[\"amount\"]):\n    print(f\"{item}: {'#' * (total // 10)} {total}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# one bar per item: add up each item, biggest first, one # per 10 rupees\nfor item, amount in zip(sales[\"item\"], sales[\"amount\"]):\n    print(f\"{item}: {amount}\")\n"
+   },
+   "mistake": {
+    "text": "Drawing one bar per row of sales.csv instead of one per item.",
+    "why": "Pen would get two bars, and no bar shows Pen's total. A bar chart compares groups: group and add up first, then draw."
+   }
+  },
+  {
+   "id": "da-4-1-q2",
+   "display": "4.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Library visitors in date order",
+   "prompt": "The Kaveri College library counts its visitors every day in library.csv with the columns date (like 2026-04-03) and visitors. The rows were typed in any order. A line chart joins its points from left to right, so they must be in date order.\nRead library.csv, turn date into real dates with pd.to_datetime, sort the rows by date, and print one point per line: the date as YYYY-MM-DD and the visitors, separated by a space. Then print Busiest: and the date with the most visitors (on a tie, the earlier date).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "library.csv": "date,visitors\n2026-04-03,80\n2026-04-01,55\n2026-04-02,120\n2026-04-04,90\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2026-04-01 55\n2026-04-02 120\n2026-04-03 80\n2026-04-04 90\nBusiest: 2026-04-02",
+     "files": {
+      "library.csv": "date,visitors\n2026-04-03,80\n2026-04-01,55\n2026-04-02,120\n2026-04-04,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-04-09 40\n2026-04-10 40\nBusiest: 2026-04-09",
+     "files": {
+      "library.csv": "date,visitors\n2026-04-10,40\n2026-04-09,40\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-03-29 75\n2026-03-30 140\n2026-03-31 65\n2026-04-01 70\n2026-04-02 30\nBusiest: 2026-03-30",
+     "files": {
+      "library.csv": "date,visitors\n2026-03-31,65\n2026-04-01,70\n2026-03-30,140\n2026-04-02,30\n2026-03-29,75\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-04-01 62\n2026-04-02 127\n2026-04-03 127\n2026-04-04 92\n2026-04-05 142\n2026-04-06 75\n2026-04-07 141\nBusiest: 2026-04-05",
+     "files": {
+      "library.csv": "date,visitors\n2026-04-04,92\n2026-04-03,127\n2026-04-01,62\n2026-04-06,75\n2026-04-02,127\n2026-04-05,142\n2026-04-07,141\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-04-05 55\n2026-04-06 82\n2026-04-07 26\n2026-04-08 134\n2026-04-09 67\n2026-04-10 50\n2026-04-11 108\n2026-04-12 40\n2026-04-13 79\n2026-04-14 88\nBusiest: 2026-04-08",
+     "files": {
+      "library.csv": "date,visitors\n2026-04-06,82\n2026-04-11,108\n2026-04-12,40\n2026-04-14,88\n2026-04-08,134\n2026-04-13,79\n2026-04-09,67\n2026-04-07,26\n2026-04-10,50\n2026-04-05,55\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-04-20 12\nBusiest: 2026-04-20",
+     "files": {
+      "library.csv": "date,visitors\n2026-04-20,12\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The file starts with 3 April. Sorted, the points go 1, 2, 3, 4 April. The highest is 120 on 2 April."
+    },
+    {
+     "test": 1,
+     "why": "Both days have 40 visitors. After sorting, 9 April comes first, and idxmax() gives the first highest, so Busiest: 2026-04-09."
+    },
+    {
+     "test": 2,
+     "why": "The dates cross from March into April. Real dates sort in time order: 29, 30, 31 March, then 1 and 2 April."
+    }
+   ],
+   "hints": {
+    "idea": "A line chart's x values must go in time order; the file's order is not time order.",
+    "approach": "pd.to_datetime turns the text into dates, sort_values(\"date\") orders the rows, and idxmax() on visitors gives the row label of the biggest value.",
+    "outline": "to_datetime; sort_values(\"date\"); loop and print strftime(\"%Y-%m-%d\") and visitors; busiest = library.loc[visitors.idxmax(), \"date\"]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read library.csv and turn the date column into dates.",
+     "sort_values(\"date\") puts the points from left to right in time order.",
+     "Print each point: strftime(\"%Y-%m-%d\") writes the date back as text without a time.",
+     "idxmax() gives the label of the first row with the most visitors; .loc reads that row's date. Sorting first makes the earlier date win a tie."
+    ],
+    "why": "df.plot(kind=\"line\", x=\"date\", y=\"visitors\") joins the points in row order, so sorting is the real work. Sorting n rows is O(n log n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nlibrary = pd.read_csv(\"library.csv\")\nlibrary[\"date\"] = pd.to_datetime(library[\"date\"])\nlibrary = library.sort_values(\"date\")\nfor day, n in zip(library[\"date\"], library[\"visitors\"]):\n    print(day.strftime(\"%Y-%m-%d\"), n)\nbusiest = library.loc[library[\"visitors\"].idxmax(), \"date\"]\nprint(\"Busiest:\", busiest.strftime(\"%Y-%m-%d\"))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nlibrary = pd.read_csv(\"library.csv\")\n# turn date into dates and sort before printing the points\nfor day, n in zip(library[\"date\"], library[\"visitors\"]):\n    print(day, n)\n"
+   },
+   "mistake": {
+    "text": "Sorting the date column while it is still text, with dates written like 4/9/2026.",
+    "why": "Text sorts letter by letter, so 10/4 comes before 9/4. Turn the column into real dates first; then sorting is time order whatever way the dates were written."
+   }
+  },
+  {
+   "id": "da-4-1-q3",
+   "display": "4.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A chart card with its labels",
+   "prompt": "Every chart needs a kind, a title, an x-axis label and a y-axis label. The file data.csv has two columns: the first is a group (like branch) and the second a number (like marks). The column names change from file to file.\nRead data.csv and print the card of a bar chart of the average of the second column for each group:\nkind: bar\ntitle: Average <second column> by <first column>\nx: <first column>\ny: <second column>\nthen one line per bar in the order groupby gives (alphabetical): the group and its average rounded to 1 decimal place with round(avg, 1), like CSE 71.5. Take the column names from the file, not from this text.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "data.csv": "branch,marks\nCSE,78\nECE,91\nCSE,65\nMECH,88\nECE,72\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "kind: bar\ntitle: Average marks by branch\nx: branch\ny: marks\nCSE 71.5\nECE 81.5\nMECH 88.0",
+     "files": {
+      "data.csv": "branch,marks\nCSE,78\nECE,91\nCSE,65\nMECH,88\nECE,72\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kind: bar\ntitle: Average bill by shop\nx: shop\ny: bill\nGodavari 107.5\nKrishna 80.0",
+     "files": {
+      "data.csv": "shop,bill\nGodavari,120\nKrishna,80\nGodavari,95\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kind: bar\ntitle: Average rent by hostel\nx: hostel\ny: rent\nNilgiri 3000.0",
+     "files": {
+      "data.csv": "hostel,rent\nNilgiri,3000\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kind: bar\ntitle: Average orders by day\nx: day\ny: orders\nMon 72.3\nThu 97.0\nTue 51.6",
+     "files": {
+      "data.csv": "day,orders\nMon,90\nMon,80\nTue,35\nTue,44\nTue,47\nTue,34\nMon,47\nTue,98\nThu,97\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kind: bar\ntitle: Average score by section\nx: section\ny: score\nA 73.0\nB 33.0\nC 55.3",
+     "files": {
+      "data.csv": "section,score\nA,57\nA,68\nC,60\nB,33\nC,34\nA,71\nC,72\nA,96\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kind: bar\ntitle: Average goals by team\nx: team\ny: goals\nBlue 2.0\nGreen 0.0\nRed 1.5",
+     "files": {
+      "data.csv": "team,goals\nRed,1\nBlue,2\nRed,2\nBlue,2\nGreen,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The columns are branch and marks, so the title is Average marks by branch. CSE (78 + 65) / 2 = 71.5, ECE 81.5, MECH 88.0."
+    },
+    {
+     "test": 1,
+     "why": "Here the columns are shop and bill: the same code gives title: Average bill by shop. Godavari (120 + 95) / 2 = 107.5."
+    },
+    {
+     "test": 2,
+     "why": "One row: one bar, Nilgiri 3000.0. round() keeps a .0 on a whole average."
+    }
+   ],
+   "hints": {
+    "idea": "A chart is its data plus its labels. Here the labels come from the column names.",
+    "approach": "data.columns[0] and data.columns[1] are the two names; use them in the title and in groupby(x)[y].mean().",
+    "outline": "x, y = data.columns[0], data.columns[1]; print the four card lines with f-strings; loop over the group averages."
+   },
+   "tutorial": {
+    "steps": [
+     "Read data.csv and take the two column names: x, y = data.columns[0], data.columns[1].",
+     "Print kind: bar, then the title, x and y lines built from x and y with f-strings.",
+     "groupby(x)[y].mean() gives one average per group: one bar each.",
+     "Loop over .items() and print each group with round(avg, 1)."
+    ],
+    "why": "In a notebook the same card is df.groupby(x)[y].mean().plot(kind=\"bar\", title=..., xlabel=x, ylabel=y). A chart without a title or axis labels makes the reader guess. Grouping is O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\nx, y = data.columns[0], data.columns[1]\nprint(\"kind: bar\")\nprint(f\"title: Average {y} by {x}\")\nprint(\"x:\", x)\nprint(\"y:\", y)\naverages = data.groupby(x)[y].mean()\nfor group, avg in averages.items():\n    print(group, round(avg, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ndata = pd.read_csv(\"data.csv\")\n# read the two column names from data.columns\nprint(\"kind: bar\")\nprint(\"title: Average marks by branch\")\n"
+   },
+   "mistake": {
+    "text": "Typing the title as \"Average marks by branch\" because the first file has those columns.",
+    "why": "The hidden files have other columns (shop and bill, team and goals), so a typed title is wrong there. Build it from data.columns."
+   }
+  },
+  {
+   "id": "da-4-1-q4",
+   "display": "4.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Hostel blocks as percent bars",
+   "prompt": "hostel.csv lists the students of Tungabhadra Degree College hostel (made up) with the columns name and block. The warden wants a bar chart of each block's share of all students, in percent.\nCount the students of each block (groupby and .size()), turn each count into a percent of all students rounded to a whole number with round(count * 100 / total), and print one line per block, alphabetical, like A: ###### 30%. The bar has one # for every full 5 percent (pct // 5).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "hostel.csv": "name,block\nRavi,A\nKiran,B\nAnil,A\nTeja,C\nVamsi,A\nNaveen,B\nSita,C\nLata,A\nPriya,B\nAsha,A\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "A: ########## 50%\nB: ###### 30%\nC: #### 20%",
+     "files": {
+      "hostel.csv": "name,block\nRavi,A\nKiran,B\nAnil,A\nTeja,C\nVamsi,A\nNaveen,B\nSita,C\nLata,A\nPriya,B\nAsha,A\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "D: #################### 100%",
+     "files": {
+      "hostel.csv": "name,block\nRavi,D\nKiran,D\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A: ###### 33%\nB: ###### 33%\nC: ###### 33%",
+     "files": {
+      "hostel.csv": "name,block\nRavi,A\nKiran,B\nAnil,C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A: ## 12%\nB: ####### 35%\nC: ##### 29%\nD: #### 24%",
+     "files": {
+      "hostel.csv": "name,block\nS1,D\nS2,C\nS3,B\nS4,B\nS5,D\nS6,C\nS7,C\nS8,D\nS9,A\nS10,B\nS11,A\nS12,D\nS13,B\nS14,B\nS15,C\nS16,B\nS17,C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "E: ############## 74%\nF: ##### 26%",
+     "files": {
+      "hostel.csv": "name,block\nS1,E\nS2,E\nS3,F\nS4,E\nS5,E\nS6,E\nS7,E\nS8,E\nS9,F\nS10,E\nS11,E\nS12,E\nS13,E\nS14,E\nS15,E\nS16,E\nS17,F\nS18,E\nS19,F\nS20,F\nS21,E\nS22,E\nS23,F\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "A: #### 22%\nB: ## 11%\nC: #### 22%\nD: ###### 33%\nE: ## 11%",
+     "files": {
+      "hostel.csv": "name,block\nS1,A\nS2,C\nS3,B\nS4,D\nS5,C\nS6,A\nS7,D\nS8,E\nS9,D\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "10 students: A has 5, so 50% and 10 #. B has 3 (30%, 6 #), C has 2 (20%, 4 #)."
+    },
+    {
+     "test": 1,
+     "why": "Everyone is in block D: 100%, 20 #."
+    },
+    {
+     "test": 2,
+     "why": "Three blocks, one student each: 100 / 3 = 33.3, rounded to 33%, 6 #. The three shares add up to 99, not 100, because of rounding."
+    }
+   ],
+   "hints": {
+    "idea": "A share bar is a count divided by the total, times 100.",
+    "approach": "groupby(\"block\").size() counts each block; len(hostel) is the total; round(n * 100 / total) is the percent; \"#\" * (pct // 5) is the bar.",
+    "outline": "counts = group size; total = len; for block, n in counts.items(): pct = round(...); print(f\"{block}: {'#' * (pct // 5)} {pct}%\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read hostel.csv and count the rows of each block with groupby(\"block\").size().",
+     "The total is the number of rows, len(hostel).",
+     "For each block, pct = round(n * 100 / total) gives a whole percent.",
+     "Draw the bar with \"#\" * (pct // 5) and print the percent after it."
+    ],
+    "why": "Percent bars let blocks of any size be compared on one scale. O(n) to count, O(g) for g blocks."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\ncounts = hostel.groupby(\"block\").size()\ntotal = len(hostel)\nfor block, n in counts.items():\n    pct = round(n * 100 / total)\n    print(f\"{block}: {'#' * (pct // 5)} {pct}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nhostel = pd.read_csv(\"hostel.csv\")\ncounts = hostel.groupby(\"block\").size()\n# turn each count into a percent of all students\nfor block, n in counts.items():\n    print(f\"{block}: {n}\")\n"
+   },
+   "mistake": {
+    "text": "Writing pct // 5 before rounding, as n * 100 / total // 5.",
+    "why": "The bar then comes from the unrounded share and can be one # different from the printed percent. Round the percent first, then make the bar from it."
+   }
+  },
+  {
+   "id": "da-4-1-q5",
+   "display": "4.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Monthly line in calendar order",
+   "prompt": "The canteen of Kaveri College writes each bill into bills.csv with the columns date (like 2026-02-14) and amount. The manager wants a line chart of the total of each month of 2026, so the points must go January, February, March, not alphabetical.\nTurn date into dates. Make two columns: month_no with .dt.month (1 to 12) and month with .dt.month_name() (like February). Group by both columns [\"month_no\", \"month\"] and add up amount: groupby sorts by month_no first, which is calendar order. Print one line per month that has bills, like February 450.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "bills.csv": "date,amount\n2026-02-14,100\n2026-01-05,50\n2026-04-01,80\n2026-02-20,120\n2026-08-30,60\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "January 50\nFebruary 220\nApril 80\nAugust 60",
+     "files": {
+      "bills.csv": "date,amount\n2026-02-14,100\n2026-01-05,50\n2026-04-01,80\n2026-02-20,120\n2026-08-30,60\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "September 25\nNovember 40\nDecember 100",
+     "files": {
+      "bills.csv": "date,amount\n2026-12-01,30\n2026-11-15,40\n2026-09-09,25\n2026-12-24,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "March 200",
+     "files": {
+      "bills.csv": "date,amount\n2026-03-03,200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January 350\nFebruary 450\nMarch 440\nMay 280\nJune 470",
+     "files": {
+      "bills.csv": "date,amount\n2026-02-27,150\n2026-05-06,80\n2026-02-27,150\n2026-03-28,120\n2026-05-15,200\n2026-06-18,150\n2026-06-11,150\n2026-06-12,120\n2026-03-13,200\n2026-01-28,50\n2026-01-18,100\n2026-01-16,200\n2026-02-12,150\n2026-03-12,120\n2026-06-07,50\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "May 150\nJuly 400\nOctober 200\nNovember 230",
+     "files": {
+      "bills.csv": "date,amount\n2026-10-02,200\n2026-11-28,100\n2026-11-02,80\n2026-07-26,120\n2026-07-12,120\n2026-05-02,150\n2026-11-15,50\n2026-07-03,80\n2026-07-16,80\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "January 470\nFebruary 50\nMarch 880\nApril 460\nJune 320\nAugust 820\nSeptember 240\nOctober 80\nNovember 300\nDecember 50",
+     "files": {
+      "bills.csv": "date,amount\n2026-10-28,80\n2026-08-17,200\n2026-08-23,150\n2026-06-24,120\n2026-12-01,50\n2026-03-12,200\n2026-03-09,200\n2026-01-06,50\n2026-06-08,120\n2026-04-08,80\n2026-03-12,150\n2026-11-28,100\n2026-09-22,120\n2026-01-11,100\n2026-03-03,200\n2026-09-14,120\n2026-08-08,200\n2026-03-25,50\n2026-08-21,120\n2026-04-12,150\n2026-04-05,50\n2026-01-25,200\n2026-02-27,50\n2026-08-13,150\n2026-06-09,80\n2026-01-13,120\n2026-03-27,80\n2026-04-18,100\n2026-11-12,200\n2026-04-16,80\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Grouped by month name alone, the order would be April, August, February, January. With month_no first: January 50, February 100 + 120 = 220, April 80, August 60."
+    },
+    {
+     "test": 1,
+     "why": "September, November, December: 9, 11, 12. December has 30 + 70 = 100. Months with no bills are not printed."
+    },
+    {
+     "test": 2,
+     "why": "One bill in March: one point, March 200."
+    }
+   ],
+   "hints": {
+    "idea": "groupby sorts its keys. Month names sort alphabetically; month numbers sort in calendar order.",
+    "approach": "Group by the list [\"month_no\", \"month\"]: pandas sorts by month_no first, and each label is a pair (number, name).",
+    "outline": "to_datetime; month_no = dt.month; month = dt.month_name(); totals = groupby([\"month_no\", \"month\"])[\"amount\"].sum(); for (no, month), total in totals.items(): print(month, total)."
+   },
+   "tutorial": {
+    "steps": [
+     "Turn date into dates with pd.to_datetime.",
+     "Make month_no with .dt.month and month with .dt.month_name().",
+     "Group by [\"month_no\", \"month\"] and sum amount. The groups come sorted by month_no.",
+     "Each label is a (number, name) pair: unpack it in the loop and print the name with the total."
+    ],
+    "why": "A line chart in a notebook (totals.plot(kind=\"line\")) joins its points in the order of the rows; alphabetical months would make the line jump back and forth in time. O(n) to group."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nbills[\"date\"] = pd.to_datetime(bills[\"date\"])\nbills[\"month_no\"] = bills[\"date\"].dt.month\nbills[\"month\"] = bills[\"date\"].dt.month_name()\ntotals = bills.groupby([\"month_no\", \"month\"])[\"amount\"].sum()\nfor (no, month), total in totals.items():\n    print(month, total)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nbills = pd.read_csv(\"bills.csv\")\nbills[\"date\"] = pd.to_datetime(bills[\"date\"])\nbills[\"month\"] = bills[\"date\"].dt.month_name()\ntotals = bills.groupby(\"month\")[\"amount\"].sum()\nfor month, total in totals.items():\n    print(month, total)\n"
+   },
+   "mistake": {
+    "text": "Grouping by the month name alone.",
+    "why": "groupby sorts text alphabetically: April, August, February, January. The line then goes back and forth in time. Group by the month number too."
+   }
+  },
+  {
+   "id": "da-4-1-q6",
+   "display": "4.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rise and fall between points",
+   "prompt": "fees.csv has the hostel fees collected each month, with the columns month (like 2026-03) and amount. The rows are in any order. Months written YYYY-MM sort in time order as text.\nSort the rows by month. Make a change column with .diff() on amount: each month minus the month before (the first month has none). Print one line per month, like 2026-02 350 +50. The first month prints start in place of a change; a change is written with its sign, +50, -30 or +0 (f\"{int(c):+d}\").\nThen print Biggest rise: and the month with the biggest change above 0 and its change, like Biggest rise: 2026-02 +50, or Biggest rise: none. On a tie, the earlier month.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "fees.csv": "month,amount\n2026-02,350\n2026-01,300\n2026-03,320\n2026-04,400\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2026-01 300 start\n2026-02 350 +50\n2026-03 320 -30\n2026-04 400 +80\nBiggest rise: 2026-04 +80",
+     "files": {
+      "fees.csv": "month,amount\n2026-02,350\n2026-01,300\n2026-03,320\n2026-04,400\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-05 600 start\n2026-06 500 -100\nBiggest rise: none",
+     "files": {
+      "fees.csv": "month,amount\n2026-06,500\n2026-05,600\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-11 300 start\n2025-12 300 +0\n2026-01 350 +50\n2026-02 400 +50\nBiggest rise: 2026-01 +50",
+     "files": {
+      "fees.csv": "month,amount\n2025-12,300\n2026-01,350\n2025-11,300\n2026-02,400\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-01 400 start\n2025-02 320 -80\n2025-03 380 +60\n2025-04 320 -60\n2025-05 350 +30\n2025-06 350 +0\n2025-07 350 +0\n2025-08 350 +0\nBiggest rise: 2025-03 +60",
+     "files": {
+      "fees.csv": "month,amount\n2025-07,350\n2025-05,350\n2025-02,320\n2025-08,350\n2025-06,350\n2025-03,380\n2025-04,320\n2025-01,400\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-10 380 start\n2025-11 320 -60\n2025-12 300 -20\n2026-01 350 +50\n2026-02 320 -30\nBiggest rise: 2026-01 +50",
+     "files": {
+      "fees.csv": "month,amount\n2025-10,380\n2025-11,320\n2026-02,320\n2025-12,300\n2026-01,350\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2026-07 200 start\nBiggest rise: none",
+     "files": {
+      "fees.csv": "month,amount\n2026-07,200\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted: 300, 350, 320, 400. Changes: start, +50, -30, +80. The biggest rise is +80 in 2026-04."
+    },
+    {
+     "test": 1,
+     "why": "May 600 then June 500: the only change is -100, a fall, so Biggest rise: none."
+    },
+    {
+     "test": 2,
+     "why": "Sorting crosses a year: 2025-11, 2025-12, 2026-01, 2026-02. Changes +0, +50, +50: a tie, so the earlier month 2026-01 wins."
+    }
+   ],
+   "hints": {
+    "idea": "A line chart's story is how much it goes up or down between points. diff() is that change.",
+    "approach": "Sort by month first. amount.diff() subtracts the row before. The first row gets a blank (NaN): test it with pd.isna. Keep the rows with change > 0 and take idxmax().",
+    "outline": "sort; change = diff(); loop: start if pd.isna(c) else f\"{int(c):+d}\"; rises = fees[fees[\"change\"] > 0]; none, or the idxmax row."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort by month: YYYY-MM text sorts in time order.",
+     "fees[\"amount\"].diff() gives each month minus the one before; the first month has no month before, so it is NaN.",
+     "Print start for the NaN, else the change with its sign: f\"{int(c):+d}\".",
+     "Keep the rises with fees[fees[\"change\"] > 0]. If none are left print none, else take the row of idxmax(): the first biggest, so the earlier month on a tie."
+    ],
+    "why": "diff() is one pass over the sorted column, O(n) after the O(n log n) sort. The changes are what the slope of each line segment shows."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nfees = fees.sort_values(\"month\")\nfees[\"change\"] = fees[\"amount\"].diff()\nfor month, amount, c in zip(fees[\"month\"], fees[\"amount\"], fees[\"change\"]):\n    print(month, amount, \"start\" if pd.isna(c) else f\"{int(c):+d}\")\nrises = fees[fees[\"change\"] > 0]\nif len(rises) == 0:\n    print(\"Biggest rise: none\")\nelse:\n    best = rises.loc[rises[\"change\"].idxmax()]\n    print(f\"Biggest rise: {best['month']} {int(best['change']):+d}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nfees = pd.read_csv(\"fees.csv\")\nfees = fees.sort_values(\"month\")\n# add a change column with .diff(), then print each month with its change\nfor month, amount in zip(fees[\"month\"], fees[\"amount\"]):\n    print(month, amount)\n"
+   },
+   "mistake": {
+    "text": "Calling diff() before sorting by month.",
+    "why": "diff() subtracts the row above, whatever month it is. On unsorted rows the changes are between random months. Sort first."
+   }
+  },
+  {
+   "id": "da-4-1-q7",
+   "display": "4.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two bars per shop: one for each year",
+   "prompt": "sales.csv has the columns shop, year and amount, one row per sale, from the shops of a made-up college campus. A grouped bar chart draws, for every shop, one bar per year side by side, from a table with one row per shop and one column per year.\nMake that table with pd.pivot_table: index shop, columns year, values amount, aggfunc \"sum\", fill_value 0, and print it with .to_string(). Then print Grew: and the shops whose total in the last year column is bigger than in the first year column, alphabetical, joined with \", \", or none.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "shop,year,amount\nCanteen,2025,300\nCanteen,2026,400\nPhotocopy,2025,200\nPhotocopy,2026,150\nCanteen,2026,100\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "year       2025  2026\nshop\nCanteen     300   500\nPhotocopy   200   150\nGrew: Canteen",
+     "files": {
+      "sales.csv": "shop,year,amount\nCanteen,2025,300\nCanteen,2026,400\nPhotocopy,2025,200\nPhotocopy,2026,150\nCanteen,2026,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year   2024  2026\nshop\nBooks     0   250\nJuice   100   100\nGrew: Books",
+     "files": {
+      "sales.csv": "shop,year,amount\nJuice,2024,100\nJuice,2026,100\nBooks,2026,250\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year       2026\nshop\nCanteen     300\nPhotocopy   200\nGrew: none",
+     "files": {
+      "sales.csv": "shop,year,amount\nCanteen,2026,300\nPhotocopy,2026,200\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year       2024  2025  2026\nshop\nBooks         0   100     0\nCanteen     300   850     0\nJuice         0   450   450\nPhotocopy   350   100   200\nGrew: Juice",
+     "files": {
+      "sales.csv": "shop,year,amount\nJuice,2026,300\nCanteen,2025,150\nPhotocopy,2025,100\nPhotocopy,2026,100\nPhotocopy,2026,100\nJuice,2025,150\nJuice,2026,150\nCanteen,2025,300\nCanteen,2025,400\nPhotocopy,2024,200\nBooks,2025,100\nCanteen,2024,300\nPhotocopy,2024,150\nJuice,2025,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year        2025  2026\nshop\nStationery   700   400\nTea stall    450   250\nGrew: none",
+     "files": {
+      "sales.csv": "shop,year,amount\nTea stall,2025,200\nStationery,2026,400\nTea stall,2026,150\nStationery,2025,400\nTea stall,2025,250\nTea stall,2026,100\nStationery,2025,300\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year     2023  2024\nshop\nBakery    400   150\nCanteen   200   300\nJuice    1300   250\nGrew: Canteen",
+     "files": {
+      "sales.csv": "shop,year,amount\nJuice,2023,300\nJuice,2023,250\nJuice,2023,250\nJuice,2023,250\nCanteen,2023,200\nJuice,2023,250\nJuice,2024,250\nBakery,2024,150\nCanteen,2024,300\nBakery,2023,400\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Canteen 300 in 2025 and 400 + 100 = 500 in 2026, so it grew. Photocopy fell from 200 to 150."
+    },
+    {
+     "test": 1,
+     "why": "Books sold nothing in 2024, so fill_value puts 0 there; 0 to 250 is growth. Juice stayed at 100: not bigger, so not listed."
+    },
+    {
+     "test": 2,
+     "why": "Only one year: the first and last column are the same, so nothing grew."
+    }
+   ],
+   "hints": {
+    "idea": "A grouped bar chart is drawn from a wide table: rows are the groups on the x-axis, columns are the bars side by side.",
+    "approach": "pd.pivot_table(sales, index=\"shop\", columns=\"year\", values=\"amount\", aggfunc=\"sum\", fill_value=0). table.columns[0] and [-1] are the first and last year.",
+    "outline": "table = pivot_table(...); print(table.to_string()); first, last = columns[0], columns[-1]; grew = index where table[last] > table[first]; print joined or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the wide table with pivot_table; fill_value=0 puts 0 where a shop sold nothing in a year.",
+     "Print it with .to_string().",
+     "table.columns holds the years in order; take the first and the last.",
+     "Filter the rows where the last year is bigger, and print the index (the shop names), which pivot_table already sorts."
+    ],
+    "why": "table.plot(kind=\"bar\") would draw this table directly: one group of bars per row, one colour per column. O(n) to build."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ntable = pd.pivot_table(sales, index=\"shop\", columns=\"year\", values=\"amount\", aggfunc=\"sum\", fill_value=0)\nprint(table.to_string())\nfirst, last = table.columns[0], table.columns[-1]\ngrew = list(table[table[last] > table[first]].index)\nprint(\"Grew:\", \", \".join(grew) if grew else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\n# one row per shop, one column per year\nprint(sales.groupby(\"shop\")[\"amount\"].sum().to_string())\n"
+   },
+   "mistake": {
+    "text": "Leaving out fill_value=0.",
+    "why": "A shop with no sales in a year gets NaN, the bar is missing, and NaN > 100 is False, so growth from nothing is not seen. Fill the gaps with 0."
+   }
+  },
+  {
+   "id": "da-4-1-q8",
+   "display": "4.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Top 4 bars and Other",
+   "prompt": "complaints.csv has one row per hostel complaint, with the columns id and category. A bar chart with many small bars is hard to read, so the warden wants the 4 biggest categories and one Other bar for the rest.\nCount the rows of each category. Keep the 4 with the most rows (on a tie, alphabetical) and print them biggest first, like Water: 6. If any categories are left, print one more line Other: and the sum of their counts. If there are 4 categories or fewer, there is no Other line.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "complaints.csv": "id,category\n1,Water\n2,Wifi\n3,Water\n4,Food\n5,Fan\n6,Noise\n7,Wifi\n8,Water\n9,Laundry\n10,Food\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Water: 3\nFood: 2\nWifi: 2\nFan: 1\nOther: 2",
+     "files": {
+      "complaints.csv": "id,category\n1,Water\n2,Wifi\n3,Water\n4,Food\n5,Fan\n6,Noise\n7,Wifi\n8,Water\n9,Laundry\n10,Food\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Wifi: 2\nFan: 1",
+     "files": {
+      "complaints.csv": "id,category\n1,Wifi\n2,Fan\n3,Wifi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Fan: 1\nFood: 1\nLights: 1\nNoise: 1\nOther: 2",
+     "files": {
+      "complaints.csv": "id,category\n1,Fan\n2,Food\n3,Lights\n4,Noise\n5,Water\n6,Wifi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Wifi: 6\nCleaning: 5\nFan: 5\nFood: 3\nOther: 6",
+     "files": {
+      "complaints.csv": "id,category\n1,Wifi\n2,Wifi\n3,Noise\n4,Food\n5,Water\n6,Water\n7,Fan\n8,Lights\n9,Cleaning\n10,Cleaning\n11,Food\n12,Cleaning\n13,Wifi\n14,Cleaning\n15,Food\n16,Wifi\n17,Fan\n18,Lights\n19,Wifi\n20,Fan\n21,Water\n22,Cleaning\n23,Fan\n24,Fan\n25,Wifi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Laundry: 5\nFan: 3\nCleaning: 2\nWifi: 2",
+     "files": {
+      "complaints.csv": "id,category\n1,Fan\n2,Laundry\n3,Laundry\n4,Fan\n5,Laundry\n6,Wifi\n7,Cleaning\n8,Cleaning\n9,Wifi\n10,Laundry\n11,Fan\n12,Laundry\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Wifi: 6\nFan: 5\nWater: 5\nLights: 4\nOther: 10",
+     "files": {
+      "complaints.csv": "id,category\n1,Water\n2,Water\n3,Fan\n4,Food\n5,Laundry\n6,Lights\n7,Cleaning\n8,Fan\n9,Noise\n10,Food\n11,Water\n12,Wifi\n13,Water\n14,Wifi\n15,Fan\n16,Lights\n17,Lights\n18,Lights\n19,Wifi\n20,Noise\n21,Cleaning\n22,Fan\n23,Noise\n24,Wifi\n25,Wifi\n26,Noise\n27,Wifi\n28,Water\n29,Fan\n30,Cleaning\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Water 3, Food 2, Wifi 2 (Food before Wifi on the tie), then Fan, Laundry and Noise have 1 each: Fan is the 4th alphabetically. Laundry and Noise make Other: 2."
+    },
+    {
+     "test": 1,
+     "why": "Only two categories, so no Other line."
+    },
+    {
+     "test": 2,
+     "why": "Six categories with 1 each: all tie, so the first 4 alphabetically are kept and the last two make Other: 2."
+    }
+   ],
+   "hints": {
+    "idea": "Sort the counts, take the top rows for the bars, add up the rest for one Other bar.",
+    "approach": "groupby(\"category\").size().reset_index(name=\"n\") gives a table with a count column n; sort by [\"n\", \"category\"]; head(4) and iloc[4:] split it.",
+    "outline": "counts = size table; sort big first, ties alphabetical; print head(4); rest = iloc[4:]; if rest is not empty print Other: rest[\"n\"].sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Count each category: groupby(\"category\").size(); reset_index(name=\"n\") names the count column n.",
+     "Sort by n, biggest first, then by category for ties.",
+     "head(4) is the top 4; print each.",
+     "iloc[4:] is everything after the 4th row. If it has rows, print Other with the sum of their n."
+    ],
+    "why": "Grouping small categories keeps a chart readable: 5 bars instead of 8. O(n) to count and O(g log g) to sort g categories."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncomplaints = pd.read_csv(\"complaints.csv\")\ncounts = complaints.groupby(\"category\").size().reset_index(name=\"n\")\ncounts = counts.sort_values([\"n\", \"category\"], ascending=[False, True])\ntop = counts.head(4)\nfor cat, n in zip(top[\"category\"], top[\"n\"]):\n    print(f\"{cat}: {n}\")\nrest = counts.iloc[4:]\nif len(rest) > 0:\n    print(\"Other:\", rest[\"n\"].sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncomplaints = pd.read_csv(\"complaints.csv\")\ncounts = complaints.groupby(\"category\").size()\n# sort biggest first, keep 4, add the rest as Other\nfor cat, n in counts.items():\n    print(f\"{cat}: {n}\")\n"
+   },
+   "mistake": {
+    "text": "Printing Other: 0 when there are 4 categories or fewer.",
+    "why": "An Other bar of 0 is an empty bar that means nothing. Print the Other line only when something is left."
+   }
+  },
+  {
+   "id": "da-4-1-q9",
+   "display": "4.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Monthly line from a messy file",
+   "prompt": "orders.csv (columns date, item, amount) was typed by hand: some dates have spaces around them, some amounts are blank, and some rows were typed twice.\nClean in this order: 1. drop rows with a blank amount; 2. strip the spaces of date; 3. drop exact duplicate rows; 4. turn date into dates. Make a month column with .dt.strftime(\"%Y-%m\") and add up amount per month.\nPrint Points: and the number of months, then one line per month in time order with a bar of one # per full 100 rupees, like 2025-11 ##### 520 (int(total) // 100 #, then int(total)). Then print Best month: and the month with the biggest total (on a tie, the earlier).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "orders.csv": "date,item,amount\n2026-01-05,Tea,60\n 2026-01-05,Tea,60\n2026-02-11,Meals,340\n2026-01-20 ,Juice,210\n2026-02-12,Tea,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Points: 2\n2026-01 ## 270\n2026-02 ### 340\nBest month: 2026-02",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-01-05,Tea,60\n 2026-01-05,Tea,60\n2026-02-11,Meals,340\n2026-01-20 ,Juice,210\n2026-02-12,Tea,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Points: 2\n2025-12 # 120\n2026-01 # 120\nBest month: 2025-12",
+     "files": {
+      "orders.csv": "date,item,amount\n2025-12-30,Meals,120\n2026-01-02,Meals,120\n2025-12-30,Meals,120\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Points: 1\n2026-03  90\nBest month: 2026-03",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-03-01,Tea,\n 2026-03-02 ,Juice,90\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Points: 10\n2025-02 ###### 680\n2025-09  60\n2025-10  60\n2026-03 ###### 680\n2026-05  90\n2026-07 ### 340\n2026-08 ## 240\n2026-09 ## 210\n2026-11  90\n2026-12  90\nBest month: 2025-02",
+     "files": {
+      "orders.csv": "date,item,amount\n2025-02-26 ,Meals,340\n2025-10-06 ,Juice,60\n 2026-07-18,Meals,340\n 2026-11-11,Juice,90\n 2026-09-27,Tea,210\n2026-12-18,Meals,90\n2025-10-06 ,Juice,60\n2026-03-11,Meals,340\n2026-08-28 ,Meals,150\n 2025-11-12,Meals,\n2026-05-08,Juice,90\n2026-03-24 ,Juice,340\n2026-05-08,Juice,90\n 2025-09-02,Meals,60\n2026-08-07,Meals,90\n 2025-02-18,Meals,340\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Points: 15\n2025-01 # 150\n2025-02 ### 340\n2025-04  90\n2025-06 ## 210\n2025-08 ### 340\n2025-10  60\n2025-11 # 150\n2026-01 ### 340\n2026-03 ### 340\n2026-04  90\n2026-05  90\n2026-06 # 150\n2026-08 #### 400\n2026-09 # 150\n2026-11 ## 210\nBest month: 2026-08",
+     "files": {
+      "orders.csv": "date,item,amount\n2025-11-18 ,Meals,150\n2026-11-25,Juice,210\n2026-09-07 ,Juice,60\n2026-06-14,Meals,60\n2026-09-19 ,Juice,90\n2026-01-02,Juice,340\n2025-10-06 ,Juice,60\n2026-03-27,Juice,340\n2025-04-20,Tea,90\n2026-09-19 ,Juice,90\n2025-01-23 ,Tea,150\n2026-03-27,Juice,340\n2025-03-11,Tea,\n2026-05-10 ,Tea,90\n2026-06-23,Tea,90\n2025-11-28,Meals,\n2026-08-24 ,Tea,340\n2025-08-26,Meals,340\n2025-02-06 ,Meals,340\n 2026-08-05,Meals,60\n2026-04-18 ,Meals,90\n2025-06-13,Juice,210\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Points: 7\n2025-02  60\n2025-04 ## 210\n2025-10 # 150\n2026-02 ## 210\n2026-03  90\n2026-07  90\n2026-10  90\nBest month: 2025-04",
+     "files": {
+      "orders.csv": "date,item,amount\n2026-07-04 ,Tea,90\n 2026-10-24,Tea,\n 2026-10-24,Tea,\n2025-10-02 ,Juice,\n 2025-04-21,Tea,210\n2025-10-13,Meals,150\n 2026-10-10,Tea,90\n2025-10-02 ,Juice,\n2026-02-03,Tea,210\n 2025-02-03,Tea,60\n 2026-03-06,Tea,90\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second row is the first with a space: after strip it is a duplicate and goes. The blank amount goes too. January 60 + 210 = 270 (2 #), February 340 (3 #)."
+    },
+    {
+     "test": 1,
+     "why": "The two 30 December rows are the same: one stays. Two points, 120 each: a tie, so the earlier month 2025-12 is best."
+    },
+    {
+     "test": 2,
+     "why": "The blank amount goes, so one point is left: 2026-03 with 90, and 90 // 100 is 0 #, so the bar is empty but the line is printed."
+    }
+   ],
+   "hints": {
+    "idea": "Clean first (Chapter 2), then build the line's points (one per month), then draw them.",
+    "approach": "dropna(subset=[\"amount\"]); .str.strip() on date; drop_duplicates(); to_datetime; .dt.strftime(\"%Y-%m\") gives month labels that sort in time order.",
+    "outline": "clean in 4 steps; month column; totals = groupby(\"month\")[\"amount\"].sum(); Points: len(totals); loop with \"#\" * (int(total) // 100); Best month: totals.idxmax()."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop the blank amounts with dropna(subset=[\"amount\"]). The amount column has blanks, so pandas reads it as floats: 60.0.",
+     "Strip date before drop_duplicates(): \" 2026-01-05\" and \"2026-01-05\" are only the same row after stripping.",
+     "Turn date into dates and make month with .dt.strftime(\"%Y-%m\").",
+     "Group by month and sum. groupby sorts the YYYY-MM labels, which is time order. Print int(total) to drop the .0.",
+     "idxmax() gives the first month with the biggest total: the earlier month on a tie."
+    ],
+    "why": "The order of the cleaning steps changes the answer: duplicates hide behind spaces. O(n) to clean and group, O(m log m) to sort m months."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\norders = orders.dropna(subset=[\"amount\"])\norders[\"date\"] = orders[\"date\"].str.strip()\norders = orders.drop_duplicates()\norders[\"date\"] = pd.to_datetime(orders[\"date\"])\norders[\"month\"] = orders[\"date\"].dt.strftime(\"%Y-%m\")\ntotals = orders.groupby(\"month\")[\"amount\"].sum()\nprint(\"Points:\", len(totals))\nfor month, total in totals.items():\n    print(month, \"#\" * (int(total) // 100), int(total))\nprint(\"Best month:\", totals.idxmax())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\norders = pd.read_csv(\"orders.csv\")\n# clean in the order the task gives, then one total per month\norders[\"date\"] = pd.to_datetime(orders[\"date\"].str.strip())\norders[\"month\"] = orders[\"date\"].dt.strftime(\"%Y-%m\")\nprint(orders.groupby(\"month\")[\"amount\"].sum().to_string())\n"
+   },
+   "mistake": {
+    "text": "Dropping duplicates before stripping the spaces.",
+    "why": "\" 2026-01-05\" and \"2026-01-05\" are different text, so both rows stay and that sale counts twice. Strip first, then drop duplicates."
+   }
+  },
+  {
+   "id": "da-4-1-q10",
+   "display": "4.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Percent table for a stacked bar chart",
+   "prompt": "results.csv has the columns name, branch and grade (A, B, C or F). A 100% stacked bar chart draws one bar per branch, split into the share of each grade, so branches of different sizes can be compared.\nMake a table with one row per branch and one column per grade that appears in the file, holding the number of students: pd.pivot_table with index branch, columns grade, aggfunc \"size\", fill_value 0. Divide every row by its own total: table.div(table.sum(axis=1), axis=0) * 100, round to whole numbers with .round() and make them whole with .astype(int). Print the table with .to_string(). Then print Most A: and the branch with the biggest A percent (on a tie, alphabetical first), or Most A: none when no student has an A.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "results.csv": "name,branch,grade\nRavi,CSE,A\nSita,CSE,B\nAnil,ECE,A\nLata,ECE,A\nKiran,ECE,F\nAsha,CSE,B\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "grade    A   B   F\nbranch\nCSE     33  67   0\nECE     67   0  33\nMost A: ECE",
+     "files": {
+      "results.csv": "name,branch,grade\nRavi,CSE,A\nSita,CSE,B\nAnil,ECE,A\nLata,ECE,A\nKiran,ECE,F\nAsha,CSE,B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "grade    B   C\nbranch\nIT      50  50\nMost A: none",
+     "files": {
+      "results.csv": "name,branch,grade\nTeja,IT,C\nVamsi,IT,B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "grade    A   B   C\nbranch\nCSE     50  50   0\nMECH    50   0  50\nMost A: CSE",
+     "files": {
+      "results.csv": "name,branch,grade\nPriya,MECH,A\nDivya,CSE,A\nMeena,CSE,B\nSuresh,MECH,C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "grade    A   B   C   F\nbranch\nCSE     17  17  17  50\nECE     17  33  17  33\nMECH     0  50  38  12\nMost A: CSE",
+     "files": {
+      "results.csv": "name,branch,grade\nS1,MECH,B\nS2,MECH,C\nS3,ECE,A\nS4,MECH,B\nS5,MECH,B\nS6,ECE,F\nS7,MECH,B\nS8,ECE,F\nS9,CSE,C\nS10,CSE,B\nS11,CSE,F\nS12,MECH,C\nS13,CSE,F\nS14,ECE,B\nS15,MECH,F\nS16,ECE,B\nS17,CSE,F\nS18,ECE,C\nS19,CSE,A\nS20,MECH,C\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "grade    A   B    C\nbranch\nAIML    50   0   50\nCIVIL    0   0  100\nCSE      0  33   67\nIT      12  25   62\nMost A: AIML",
+     "files": {
+      "results.csv": "name,branch,grade\nS1,IT,C\nS2,AIML,A\nS3,IT,B\nS4,AIML,C\nS5,CSE,C\nS6,CIVIL,C\nS7,IT,C\nS8,CSE,B\nS9,IT,C\nS10,IT,A\nS11,CIVIL,C\nS12,IT,C\nS13,CSE,C\nS14,IT,C\nS15,IT,B\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "grade    B   F\nbranch\nCSE     29  71\nMost A: none",
+     "files": {
+      "results.csv": "name,branch,grade\nS1,CSE,F\nS2,CSE,F\nS3,CSE,F\nS4,CSE,F\nS5,CSE,B\nS6,CSE,F\nS7,CSE,B\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE has 3 students: A 1 (33%), B 2 (67%). ECE has 3: A 2 (67%), F 1 (33%). ECE has the biggest A share."
+    },
+    {
+     "test": 1,
+     "why": "No A in the file, so the table has only the columns B and C, and Most A: none."
+    },
+    {
+     "test": 2,
+     "why": "CSE and MECH both have 50% A: a tie, and idxmax() gives the first row, CSE, which is first alphabetically."
+    }
+   ],
+   "hints": {
+    "idea": "Counts are not fair between a branch of 3 and a branch of 30; percents of each row are.",
+    "approach": "pivot_table(..., aggfunc=\"size\", fill_value=0) counts; table.sum(axis=1) is each row's total; .div(..., axis=0) divides each row by its own total.",
+    "outline": "table = pivot_table size; shares = (table.div(table.sum(axis=1), axis=0) * 100).round().astype(int); print; if \"A\" in shares.columns: idxmax else none."
+   },
+   "tutorial": {
+    "steps": [
+     "Count students per branch and grade with pivot_table and aggfunc=\"size\"; fill_value=0 for missing pairs.",
+     "table.sum(axis=1) adds across each row: the number of students of each branch.",
+     "table.div(totals, axis=0) divides every row by its own total; times 100 gives percents; .round().astype(int) makes them whole.",
+     "Grade A may not be a column at all: check \"A\" in shares.columns before using it. idxmax() gives the first branch with the biggest A share, and the rows are alphabetical."
+    ],
+    "why": "Each row then adds up to about 100, which is how a 100% stacked bar is drawn (shares.plot(kind=\"bar\", stacked=True)). O(n) to count, O(b x g) to divide."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\ntable = pd.pivot_table(results, index=\"branch\", columns=\"grade\", aggfunc=\"size\", fill_value=0)\nshares = (table.div(table.sum(axis=1), axis=0) * 100).round().astype(int)\nprint(shares.to_string())\nif \"A\" in shares.columns:\n    print(\"Most A:\", shares[\"A\"].idxmax())\nelse:\n    print(\"Most A: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")\ntable = pd.pivot_table(results, index=\"branch\", columns=\"grade\", aggfunc=\"size\", fill_value=0)\n# turn every row into percents of its own total\nprint(table.to_string())\n"
+   },
+   "mistake": {
+    "text": "Dividing by the total of the whole table: table / table.values.sum() * 100.",
+    "why": "Then each cell is a share of all students, and a big branch gets a tall bar. A 100% stacked bar needs each row divided by its own row total."
+   }
+  },
+  {
+   "id": "da-4-1-q11",
+   "display": "Assignment 4.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Shop report with a bar chart and a line chart",
+   "prompt": "Godavari Stores sends two files. sales.csv: date (like 2026-05-02), item and qty, typed by hand, so item has mixed case and spaces. prices.csv: item and price (rupees), clean.\n1. Clean item with .str.strip().str.title() (pen and PEN become Pen). Join the price to every sale with sales.merge(prices, on=\"item\") and make amount = qty * price.\n2. Print Bar chart: then one line per item, biggest total first (ties alphabetical), like Notebook: ######### 450, one # per full 50 rupees.\n3. Print Line chart: then one line per day in date order with the day's total, like 2026-05-02 210.\n4. Print Best day: and the day with the biggest total (on a tie, the earlier).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "sales.csv": "date,item,qty\n2026-05-02,pen,3\n2026-05-01,Notebook,2\n2026-05-02, Marker,2\n2026-05-01,NOTEBOOK,1\n",
+    "prices.csv": "item,price\nPen,10\nNotebook,45\nMarker,35\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Bar chart:\nNotebook: ## 135\nMarker: # 70\nPen:  30\nLine chart:\n2026-05-01 135\n2026-05-02 100\nBest day: 2026-05-01",
+     "files": {
+      "sales.csv": "date,item,qty\n2026-05-02,pen,3\n2026-05-01,Notebook,2\n2026-05-02, Marker,2\n2026-05-01,NOTEBOOK,1\n",
+      "prices.csv": "item,price\nPen,10\nNotebook,45\nMarker,35\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bar chart:\nFiles:  40\nLine chart:\n2026-05-03 20\n2026-05-04 20\nBest day: 2026-05-03",
+     "files": {
+      "sales.csv": "date,item,qty\n2026-05-04,Files,1\n2026-05-03,files ,1\n",
+      "prices.csv": "item,price\nFiles,20\nPen,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bar chart:\nMarker: # 70\nFiles: # 60\nPen: # 50\nLine chart:\n2026-05-05 95\n2026-05-06 85\nBest day: 2026-05-05",
+     "files": {
+      "sales.csv": "date,item,qty\n2026-05-06,Pen,5\n2026-05-05,Marker,1\n2026-05-06,marker,1\n2026-05-05,Files,3\n",
+      "prices.csv": "item,price\nPen,10\nMarker,35\nFiles,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bar chart:\nMarker: ############## 735\nFiles: ### 180\nPen: ## 130\nNotebook:  45\nLine chart:\n2026-05-01 175\n2026-05-02 180\n2026-05-03 40\n2026-05-04 350\n2026-05-05 175\n2026-05-06 170\nBest day: 2026-05-04",
+     "files": {
+      "sales.csv": "date,item,qty\n2026-05-06, Pen,4\n2026-05-03, Pen,4\n2026-05-04,MARKER,5\n2026-05-02,FILES,1\n2026-05-02,notebook,1\n2026-05-01,marker,5\n2026-05-02,MARKER,1\n2026-05-06,PEN,5\n2026-05-04,Marker,5\n2026-05-05, Marker,5\n2026-05-02,Files,4\n2026-05-06,Files,4\n",
+      "prices.csv": "item,price\nPen,10\nNotebook,45\nMarker,35\nFiles,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bar chart:\nMarker: ########### 595\nNotebook: ########### 585\nFiles: ###### 320\nPen: ## 110\nLine chart:\n2026-05-01 205\n2026-05-02 410\n2026-05-03 310\n2026-05-04 485\n2026-05-05 120\n2026-05-06 80\nBest day: 2026-05-04",
+     "files": {
+      "sales.csv": "date,item,qty\n2026-05-06,FILES,4\n2026-05-02,NOTEBOOK,1\n2026-05-04,FILES,1\n2026-05-02,marker,4\n2026-05-04, Notebook,4\n2026-05-04,NOTEBOOK,1\n2026-05-03,NOTEBOOK,4\n2026-05-03,Files,2\n2026-05-01,PEN,3\n2026-05-02,pen,2\n2026-05-03,pen,2\n2026-05-04,notebook,3\n2026-05-02, Marker,3\n2026-05-04,marker,3\n2026-05-05,pen,4\n2026-05-05, Files,3\n2026-05-02,files,5\n2026-05-03,Marker,2\n2026-05-01,Marker,5\n2026-05-05, Files,1\n",
+      "prices.csv": "item,price\nPen,10\nNotebook,45\nMarker,35\nFiles,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Bar chart:\nNotebook: ###### 315\nMarker: #### 210\nPen: ## 100\nLine chart:\n2026-05-01 325\n2026-05-05 140\n2026-05-06 160\nBest day: 2026-05-01",
+     "files": {
+      "sales.csv": "date,item,qty\n2026-05-01,PEN,5\n2026-05-01, Notebook,5\n2026-05-06,Notebook,2\n2026-05-06,Marker,2\n2026-05-01, Pen,5\n2026-05-05,MARKER,4\n",
+      "prices.csv": "item,price\nPen,10\nNotebook,45\nMarker,35\nFiles,20\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning, Notebook is 2 + 1 = 3 at 45 = 135 (2 #), Marker 2 x 35 = 70, Pen 3 x 10 = 30. 1 May has 135; 2 May has 30 + 70 = 100, so 1 May is the best day."
+    },
+    {
+     "test": 1,
+     "why": "\"files \" and \"Files\" are the same item after cleaning: 2 x 20 = 40, 0 #. Two days with 20 each: the earlier, 2026-05-03, is best."
+    },
+    {
+     "test": 2,
+     "why": "Marker 35 + 35 = 70 comes first, then Files 60 and Pen 50. 5 May has 35 + 60 = 95 and 6 May 50 + 35 = 85, so 5 May is the best day."
+    }
+   ],
+   "hints": {
+    "idea": "Clean (2.3), join (3.3), group (3.1), then draw the bar and the line (4.1).",
+    "approach": "str.strip().str.title() makes the names match prices.csv; merge on item adds price; amount = qty * price; then one groupby by item and one by date.",
+    "outline": "clean item; merge; amount; bars = groupby item, sum, reset_index, sort; print bars; dates = to_datetime; days = groupby date sum; print points; Best day: idxmax."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean item first, or merge finds no price for pen and PEN.",
+     "merge(prices, on=\"item\") adds the price column; amount = qty * price.",
+     "Bar chart: total per item, sorted by [\"amount\", \"item\"] with ascending=[False, True]; the bar is \"#\" * (total // 50).",
+     "Line chart: turn date into dates and group by date: the groups come in time order.",
+     "idxmax() gives the first day with the biggest total; strftime(\"%Y-%m-%d\") prints it without a time."
+    ],
+    "why": "One cleaned, joined table answers both charts: the bar compares items, the line shows days in order. O(n) to clean, join and group, O(g log g) to sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nprices = pd.read_csv(\"prices.csv\")\nsales[\"item\"] = sales[\"item\"].str.strip().str.title()\nsales = sales.merge(prices, on=\"item\")\nsales[\"amount\"] = sales[\"qty\"] * sales[\"price\"]\n\nprint(\"Bar chart:\")\nbars = sales.groupby(\"item\")[\"amount\"].sum().reset_index()\nbars = bars.sort_values([\"amount\", \"item\"], ascending=[False, True])\nfor item, total in zip(bars[\"item\"], bars[\"amount\"]):\n    print(f\"{item}: {'#' * (total // 50)} {total}\")\n\nprint(\"Line chart:\")\nsales[\"date\"] = pd.to_datetime(sales[\"date\"])\ndays = sales.groupby(\"date\")[\"amount\"].sum()\nfor day, total in days.items():\n    print(day.strftime(\"%Y-%m-%d\"), total)\nprint(\"Best day:\", days.idxmax().strftime(\"%Y-%m-%d\"))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nprices = pd.read_csv(\"prices.csv\")\n# 1. clean item, merge the prices, amount = qty * price\n# 2. bar chart  3. line chart  4. best day\nprint(\"Bar chart:\")\nprint(\"Line chart:\")\n"
+   },
+   "mistake": {
+    "text": "Merging before cleaning the item names.",
+    "why": "merge keeps only rows whose item matches exactly, so \"pen\" and \" Marker\" find no price and vanish without an error. The totals come out too small. Clean first."
+   }
+  }
+ ]
+}

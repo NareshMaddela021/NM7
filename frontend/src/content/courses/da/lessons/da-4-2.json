@@ -1,0 +1,420 @@
+{
+ "id": "da-4-2",
+ "course": "da",
+ "chapter": 4,
+ "n": 2,
+ "title": "Histograms and box plots",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student draws the spread of a column: a histogram from pd.cut bins and their counts, and a box plot from the quartiles, the IQR, the fences, the whiskers and the outliers, also per group.",
+ "words": [
+  {
+   "te": "విలువల పంపిణీ చిత్రం",
+   "en": "histogram",
+   "meaning": "Bars that count how many values fall into each range (bin) of a number column."
+  },
+  {
+   "te": "విలువల గది",
+   "en": "bin",
+   "meaning": "One range of a histogram, like (40, 60]: more than 40 and up to 60."
+  },
+  {
+   "te": "పెట్టె చిత్రం",
+   "en": "box plot",
+   "meaning": "A box from Q1 to Q3 with the median inside, whiskers out to the last normal values, and dots for outliers."
+  },
+  {
+   "te": "నాలుగో వంతు బిందువు",
+   "en": "quartile",
+   "meaning": "Q1 has a quarter of the values below it, Q3 three quarters; quantile(0.25) and quantile(0.75)."
+  },
+  {
+   "te": "మధ్య సగం పరిధి",
+   "en": "IQR",
+   "meaning": "Q3 - Q1: the width of the box, where the middle half of the values sit."
+  },
+  {
+   "te": "అసాధారణ విలువ",
+   "en": "outlier",
+   "meaning": "A value beyond Q1 - 1.5 x IQR or Q3 + 1.5 x IQR, drawn as a dot."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Twelve marks: where do most of them sit?",
+   "text": "The mean of a column is one number. It does not say whether most marks are close together, spread out, or whether one student is far away from everyone else. Sort the twelve marks of a small class and look: most sit between 40 and 75, and one is far below everyone else. A histogram and a box plot are two pictures of this spread.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({\"marks\": [35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88, 12]})",
+    "print(sorted(marks[\"marks\"].tolist()))",
+    "print(\"Mean:\", round(marks[\"marks\"].mean(), 1))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "[12, 35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88]",
+    "Mean: 56.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({\"marks\": [35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88, 12]})",
+        "print(sorted(marks[\"marks\"].tolist()))",
+        "print(\"Mean:\", round(marks[\"marks\"].mean(), 1))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[12, 35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88]",
+        "Mean: 56.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A histogram counts values in bins",
+   "text": "pd.cut gives every value its bin: (40, 60] means more than 40 and up to 60. value_counts() counts each bin, empty bins too, and sort_index() puts the bins in number order. Each count is one bar of the histogram; here the bars are drawn in text. The tallest bars show where most marks are.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({\"marks\": [35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88, 12]})",
+    "bins = pd.cut(marks[\"marks\"], bins=[0, 20, 40, 60, 80, 100])",
+    "# In a notebook: marks[\"marks\"].plot(kind=\"hist\", bins=[0, 20, 40, 60, 80, 100], title=\"Marks\")",
+    "for b, n in bins.value_counts().sort_index().items():",
+    "    print(b, \"#\" * n, n)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "(0, 20] # 1",
+    "(20, 40] # 1",
+    "(40, 60] #### 4",
+    "(60, 80] ##### 5",
+    "(80, 100] # 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({\"marks\": [35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88, 12]})",
+        "bins = pd.cut(marks[\"marks\"], bins=[0, 20, 40, 60, 80, 100])",
+        "# In a notebook: marks[\"marks\"].plot(kind=\"hist\", bins=[0, 20, 40, 60, 80, 100], title=\"Marks\")",
+        "for b, n in bins.value_counts().sort_index().items():",
+        "    print(b, \"#\" * n, n)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(0, 20] # 1",
+        "(20, 40] # 1",
+        "(40, 60] #### 4",
+        "(60, 80] ##### 5",
+        "(80, 100] # 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A box plot is five numbers",
+   "text": "Sort the values. Q1 is a quarter of the way along, the median halfway, Q3 three quarters: quantile(0.25), median(), quantile(0.75). The box goes from Q1 to Q3 and holds the middle half; its width is the IQR. Values more than 1.5 IQR beyond the box (past the fences) are drawn as dots: outliers.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({\"marks\": [35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88, 12]})",
+    "m = marks[\"marks\"]",
+    "q1, q3 = m.quantile(0.25), m.quantile(0.75)",
+    "iqr = q3 - q1",
+    "print(\"Min, Q1, median, Q3, max:\", m.min(), q1, m.median(), q3, m.max())",
+    "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "print(\"IQR:\", iqr, \" Fences:\", low, high)",
+    "print(\"Outliers:\", m[(m < low) | (m > high)].tolist())",
+    "# In a notebook: marks.plot(kind=\"box\", title=\"Marks\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "Min, Q1, median, Q3, max: 12 46.5 59.5 67.0 88",
+    "IQR: 20.5  Fences: 15.75 97.75",
+    "Outliers: [12]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({\"marks\": [35, 42, 48, 55, 58, 61, 64, 66, 70, 73, 88, 12]})",
+        "m = marks[\"marks\"]",
+        "q1, q3 = m.quantile(0.25), m.quantile(0.75)",
+        "iqr = q3 - q1",
+        "print(\"Min, Q1, median, Q3, max:\", m.min(), q1, m.median(), q3, m.max())",
+        "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"IQR:\", iqr, \" Fences:\", low, high)",
+        "print(\"Outliers:\", m[(m < low) | (m > high)].tolist())",
+        "# In a notebook: marks.plot(kind=\"box\", title=\"Marks\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Min, Q1, median, Q3, max: 12 46.5 59.5 67.0 88",
+        "IQR: 20.5  Fences: 15.75 97.75",
+        "Outliers: [12]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which bin does 40 go into?",
+   "text": "The bins are (0, 20], (20, 40], (40, 60]. Read the code and guess where the mark 40 lands.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "s = pd.Series([40, 41])",
+    "print([str(b) for b in pd.cut(s, bins=[0, 20, 40, 60])])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "['(20, 40]', '(40, 60]']"
+   ],
+   "guess": {
+    "question": "Which bin does 40 go into?",
+    "options": [
+     "(40, 60]",
+     "(20, 40]",
+     "Both bins",
+     "No bin"
+    ],
+    "answer": 1,
+    "explain": "A square bracket means the edge is in, a round bracket means it is out. pd.cut includes the right edge by default, so 40 is in (20, 40] and 41 starts (40, 60]. right=False flips this."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "s = pd.Series([40, 41])",
+        "print([str(b) for b in pd.cut(s, bins=[0, 20, 40, 60])])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "s = pd.Series([40, 41])",
+        "print([str(b) for b in pd.cut(s, bins=[0, 20, 40, 60])])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['(20, 40]', '(40, 60]']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a value outside every bin",
+   "text": "Asha's bins start at 0, but with the right edge in, the first bin (0, 20] leaves 0 out. A mark of 0 gets no bin (NaN), and value_counts() quietly skips it: the bars add up to 3, but there are 4 students. Check that the counts add up to the rows. Start the bins below the smallest value, or use right=False.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "s = pd.Series([0, 15, 35, 50])",
+    "counts = pd.cut(s, bins=[0, 20, 40, 60]).value_counts().sort_index()",
+    "print(counts.tolist(), \"sum\", counts.sum(), \"rows\", len(s))",
+    "fixed = pd.cut(s, bins=[0, 20, 40, 60], right=False).value_counts().sort_index()",
+    "print(fixed.tolist(), \"sum\", fixed.sum(), \"rows\", len(s))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "[1, 1, 1] sum 3 rows 4",
+    "[2, 1, 1] sum 4 rows 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "s = pd.Series([0, 15, 35, 50])",
+        "counts = pd.cut(s, bins=[0, 20, 40, 60]).value_counts().sort_index()",
+        "print(counts.tolist(), \"sum\", counts.sum(), \"rows\", len(s))",
+        "fixed = pd.cut(s, bins=[0, 20, 40, 60], right=False).value_counts().sort_index()",
+        "print(fixed.tolist(), \"sum\", fixed.sum(), \"rows\", len(s))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[1, 1, 1] sum 3 rows 4",
+        "[2, 1, 1] sum 4 rows 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Histograms and box plots",
+   "text": "A histogram shows the shape of one column: bins and counts. A box plot shows five numbers and the outliers, and is best for comparing groups side by side: groupby the group, then quantile for each. Here ECE and CSE have the same median, but ECE's box is twice as wide: its marks are more spread out.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "marks = pd.DataFrame({",
+    "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"ECE\"],",
+    "    \"marks\": [60, 70, 80, 50, 70, 90],",
+    "})",
+    "g = marks.groupby(\"branch\")[\"marks\"]",
+    "box = pd.DataFrame({\"q1\": g.quantile(0.25), \"median\": g.median(), \"q3\": g.quantile(0.75)})",
+    "# In a notebook: marks.boxplot(column=\"marks\", by=\"branch\")",
+    "print(box.to_string())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "          q1  median    q3",
+    "branch",
+    "CSE     65.0    70.0  75.0",
+    "ECE     60.0    70.0  80.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "marks = pd.DataFrame({",
+        "    \"branch\": [\"CSE\", \"CSE\", \"CSE\", \"ECE\", \"ECE\", \"ECE\"],",
+        "    \"marks\": [60, 70, 80, 50, 70, 90],",
+        "})",
+        "g = marks.groupby(\"branch\")[\"marks\"]",
+        "box = pd.DataFrame({\"q1\": g.quantile(0.25), \"median\": g.median(), \"q3\": g.quantile(0.75)})",
+        "# In a notebook: marks.boxplot(column=\"marks\", by=\"branch\")",
+        "print(box.to_string())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "          q1  median    q3",
+        "branch",
+        "CSE     65.0    70.0  75.0",
+        "ECE     60.0    70.0  80.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "pd.cut(col, bins=[...]) gives each value its bin; value_counts().sort_index() counts the bins in order, empty bins too.",
+  "Bins include the right edge by default, (40, 60]; right=False includes the left edge instead. labels= names the bins.",
+  "A box plot: min, Q1, median, Q3, max from quantile(); IQR = Q3 - Q1.",
+  "Fences at Q1 - 1.5 x IQR and Q3 + 1.5 x IQR; whiskers stop at the last values inside; values outside are outliers.",
+  "Compare groups with one box each: groupby, then quantile per group."
+ ],
+ "recap": [
+  "A histogram shows the shape: counts per bin.",
+  "A box plot shows the middle half, the spread and the outliers.",
+  "Check that the bin counts add up to the rows, so no value fell outside the bins."
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "lesson": "da-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Two number columns: a.corr(b). |r| 0.7+ strong, 0.4+ moderate, else weak; the sign is the direction.",
+   "All pairs: df.corr(numeric_only=True); rank by .abs().",
+   "Groups: groupby mean minus the overall mean; rates: mean of a True/False column.",
+   "Time: dt.dayofweek for weekday patterns; diff() and runs of rises for trends.",
+   "Two things at once: pivot_table(index=..., columns=..., values=..., aggfunc=\"mean\")."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\ncrop = pd.DataFrame({\"rain\": [10, 20, 30, 40], \"yield_kg\": [200, 260, 330, 390], \"pests\": [9, 8, 4, 3]})\nprint(round(crop[\"rain\"].corr(crop[\"yield_kg\"]), 2))   # 1.0\nprint(crop.corr().round(2).to_dict()[\"rain\"])\n# {'rain': 1.0, 'yield_kg': 1.0, 'pests': -0.96}",
+    "note": "One pair, then every pair with one column."
+   },
+   {
+    "code": "farms[\"good\"] = farms[\"yield_kg\"] >= 300\nfarms.groupby(\"village\")[\"good\"].mean()      # share of good farms per village\nfarms.groupby(\"village\")[\"yield_kg\"].mean() - farms[\"yield_kg\"].mean()",
+    "note": "A rate per group, and each group against the whole."
+   },
+   {
+    "code": "visits[\"day_no\"] = visits[\"date\"].dt.dayofweek   # Monday 0 ... Sunday 6\nvisits.groupby([\"day_no\", visits[\"date\"].dt.day_name()])[\"n\"].mean()",
+    "note": "A weekday pattern in Monday-to-Sunday order."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling a correlation a cause.",
+    "fix": "Say the columns move together, and name what else could explain it."
+   },
+   {
+    "mistake": "A pattern made by one extreme row.",
+    "fix": "Look at the rows; check r again without the extreme one."
+   },
+   {
+    "mistake": "Comparing counts of groups of different sizes.",
+    "fix": "Compare rates (mean of True/False) or per-person numbers."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "hours.corr(marks) is 0.85. What does it say?",
+   "options": [
+    "Studying more hours is the cause of the higher marks",
+    "Students who study more tend to have higher marks",
+    "85% of the students in the class study every week",
+    "Each student's marks are 0.85 times their hours"
+   ],
+   "answer": 1,
+   "explain": "A strong positive r means the columns rise together. It does not show a cause."
+  },
+  {
+   "q": "Which r shows the strongest pattern?",
+   "options": [
+    "0.45",
+    "0.695",
+    "-0.055",
+    "-0.92"
+   ],
+   "answer": 3,
+   "explain": "Strength is the size, abs(r): 0.92 is the largest. The minus only says the direction."
+  },
+  {
+   "q": "results[\"ok\"] is True for passed students. What does results.groupby(\"branch\")[\"ok\"].mean() give?",
+   "options": [
+    "The pass rate of each branch, from 0 to 1",
+    "The number of students who passed in each branch",
+    "The average marks of each branch"
+   ],
+   "answer": 0,
+   "explain": "True counts as 1 and False as 0, so the mean is the share that passed."
+  },
+  {
+   "q": "r between spend and marks is 0.84 with one student who spent 900 and scored 95; without that student it is -0.3. What should you report?",
+   "options": [
+    "A strong positive pattern between canteen spend and marks across the college",
+    "That one student makes the pattern; without them it is not strong",
+    "Nothing, and delete the student from the data"
+   ],
+   "answer": 1,
+   "explain": "One extreme row can make a correlation. Report it honestly and show what happens without it."
+  },
+  {
+   "q": "You group daily sales by day name to find a weekly pattern. Why add dt.dayofweek to the groupby?",
+   "options": [
+    "To count how many bills each day of the week has",
+    "Because dayofweek removes the weekends from the data first",
+    "So the days come Monday to Sunday, not alphabetical"
+   ],
+   "answer": 2,
+   "explain": "groupby sorts names alphabetically; grouping by the day number first keeps the week's order."
+  }
+ ]
+}
