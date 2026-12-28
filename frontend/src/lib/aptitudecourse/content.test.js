@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import COURSE from '../../content/courses/aptitude/course.json';
 import ORDER from '../../content/aptitudecourse/order.json';
 import { courseFileProblems, extrasProblems, wordsProblems } from './check';
+import { solveSpec } from './solve';
 import { CHAPTERS, EXAMS, courseTotals, lessonEntry, lessonName, lessonsInOrder } from './order';
 
 const name = (p) => p.split('/').pop().replace(/\.json$/, '');
@@ -91,9 +92,36 @@ describe('the course shape', () => {
     }
   });
 
-  it('every file belongs to a lesson in order.json, and 3.2 (the sample) is finished', () => {
+  it('every file belongs to a lesson in order.json; 3.2 (the sample) and the three part 2 templates are finished', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    expect(FINISHED).toEqual(['aptitude-n3-2']);
+    for (const id of ['aptitude-n3-2', 'aptitude-n1-6', 'aptitude-n19-2', 'aptitude-n21-2']) expect(FINISHED, id).toContain(id);
+    // a finished lesson is always a new one (aptitude-n...): the 46 lessons of Aptitude, visually stay as they are
+    for (const id of FINISHED) expect(id).toMatch(/^aptitude-n\d+-\d+$/);
+  });
+});
+
+// a chapter's 15-question quiz (aptitude-q21 for Chapter 1 to aptitude-q42 for Chapter 22; WRITING.md section 7): its
+// keys sit on the server (backend/app/lessons/quiz_keys.json), each with the solve spec that works its answer out
+const QUIZ_KEYS = JSON.parse(readFileSync(fileURLToPath(new URL('../../../../backend/app/lessons/quiz_keys.json', import.meta.url)), 'utf8')).quizzes;
+const LONG_QUIZZES = Object.entries(OLD_QUIZZES).filter(([id]) => Number(id.replace('aptitude-q', '')) >= 21);
+describe.each(LONG_QUIZZES.length ? LONG_QUIZZES : [['(none yet)', null]])('chapter quiz %s', (qid, quiz) => {
+  it('15 questions over its chapter\'s lessons, no answers in the file, every key worked out by its solve spec', () => {
+    if (!quiz) return;
+    expect(quiz.id).toBe(qid);
+    expect(Number(qid.replace('aptitude-q', '')) - 20).toBe(quiz.chapter);
+    expect(quiz.questions).toHaveLength(15);
+    const lessons = CHAPTERS[quiz.chapter - 1].lessons.map((l) => l.id);
+    for (const x of quiz.questions) {
+      expect(lessons, x.q).toContain(x.lesson);
+      expect(x.answer, x.q).toBeUndefined();
+      expect(x.options.length >= 4 && x.options.length <= 5, x.q).toBe(true);
+    }
+    const keys = QUIZ_KEYS[qid];
+    expect(keys).toHaveLength(15);
+    keys.forEach((k, i) => {
+      expect(k.why, `${qid} ${i + 1}`).toBeTruthy();
+      expect(solveSpec(k.solve || {}, { type: 'choice', options: quiz.questions[i].options }).answer, `${qid} ${i + 1}`).toBe(k.answer);
+    });
   });
 });
 
@@ -108,11 +136,16 @@ describe.each(FINISHED)('finished lesson %s', (id) => {
     expect(s.steps.length).toBeLessThanOrEqual(7);
     expect(s.steps.filter((x) => x.label === 'guess')).toHaveLength(1);
     expect(s.steps.filter((x) => x.label === 'mistake')).toHaveLength(1);
-    if (lessonEntry(id).chapter === 21) expect(JSON.stringify(s)).not.toMatch(TELUGU);
-    else expect(wordsProblems(s.words)).toEqual([]);
+    if (lessonEntry(id).chapter === 21) {
+      // Chapter 21 is taught in English only: its new words are { en, meaning }, no Telugu anywhere
+      expect(JSON.stringify(s)).not.toMatch(TELUGU);
+      expect(s.words.length >= 1 && s.words.length <= 5 && s.words.every((w) => w.te === undefined && w.en && w.meaning)).toBe(true);
+    } else expect(wordsProblems(s.words)).toEqual([]);
   });
-  it('its extras: a cheat sheet and 5 MCQs', () => {
+  it('its extras: a cheat sheet and 5 MCQs, each MCQ answer worked out by its solve spec', () => {
     expect(extrasProblems(EXTRAS[id], id)).toEqual([]);
+    if (id === 'aptitude-n3-2') return; // the sample, written before MCQs had solve specs (lesson files are never changed)
+    for (const m of EXTRAS[id].quiz) expect(solveSpec(m.solve || {}, { type: 'choice', options: m.options }).answer, m.q).toBe(m.answer);
   });
   it('no emoji, arrows or links anywhere, and Telugu only in the new words', () => {
     for (const x of [COURSE_FILES[id], EXTRAS[id], STEPS[id]]) {
@@ -120,6 +153,7 @@ describe.each(FINISHED)('finished lesson %s', (id) => {
       expect(JSON.stringify(x)).not.toMatch(/https?:|www\./);
     }
     expect(JSON.stringify({ ...STEPS[id], words: [] })).not.toMatch(TELUGU);
+    expect(JSON.stringify([COURSE_FILES[id], EXTRAS[id]])).not.toMatch(/<->|->|<-|=>/);
     expect(JSON.stringify([COURSE_FILES[id], EXTRAS[id]])).not.toMatch(TELUGU);
   });
 });

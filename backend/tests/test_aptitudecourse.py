@@ -32,6 +32,7 @@ from app.lessons import exams as EX
 from app.lessons import router as L
 from app.lessons import steps as S
 from app.lessons.codecourse import course_module
+from tests import apt_solve as AS
 from tests.points_fakedb import FakeDB
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,8 +82,15 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("aptitude")["titles"]["aptitude-ch3"] == "Algebra"
     assert course_module("aptitude") is G and G.RUN_LANGS == ("aptitude",)
     assert [c["lang"] for c in order["chapters"]] == ["aptitude"] * 22
-    # live: the 46 first lessons and the sample, in course order
-    assert set(C.LESSONS["aptitude"]) == {*C.CERT_LESSONS["aptitude"], SAMPLE}
+    # live: the 46 first lessons and every long-format lesson whose course file is finished (the sample 3.2, the
+    # part 2 templates 1.6, 19.2 and 21.2, and the lessons the later parts add)
+    written = {
+        f.stem
+        for f in (CONTENT / "aptitudecourse" / "lessons").glob("*.json")
+        if json.loads(f.read_text(encoding="utf-8")).get("finished")
+    }
+    assert {SAMPLE, "aptitude-n1-6", "aptitude-n19-2", "aptitude-n21-2"} <= written
+    assert set(C.LESSONS["aptitude"]) == {*C.CERT_LESSONS["aptitude"], *written}
     k = C.code_keys("aptitude")["lessons"][SAMPLE]
     assert len(k["practice"]) == 10 and k["assignment"] == f"{SAMPLE}-q11"
     assert order["exam"] == {"passPercent": ER.PASS_MARK, "tries": ER.TRIES, "waitHours": 24}
@@ -235,22 +243,109 @@ def _solve(spec: dict):
     raise AssertionError(spec["kind"])
 
 
+def _stored_answer_ok(q: dict) -> None:
+    if q["solve"]["kind"] in ("compare", "sum", "coefficient"):
+        got = _solve(q["solve"])
+        assert Fraction(q["answer"]) == got, (q["id"], q["answer"], got)
+        if q["solve"]["kind"] == "compare":
+            assert q["options"] == RELATIONS
+        return
+    got = AS.solve(q["solve"], q)  # the generic verifier, worked again in Python (tests/apt_solve.py)
+    if q["type"] == "choice":
+        assert got == q["answer"], (q["id"], q["answer"], got)
+    else:
+        assert abs(float(got) - float(q["answer"])) <= float(q.get("tolerance") or 0) + 1e-9, (
+            q["id"],
+            q["answer"],
+            got,
+        )
+
+
 def test_every_stored_answer_is_the_solved_one():
     keys = C.code_keys("aptitude")["questions"]
     files = sorted((CONTENT / "aptitudecourse" / "lessons").glob("*.json"))
     assert files
     n = 0
     for path in files:
-        for q in json.loads(path.read_text(encoding="utf-8"))["questions"]:
-            got = _solve(q["solve"])
-            assert Fraction(q["answer"]) == got, (q["id"], q["answer"], got)
+        lesson = json.loads(path.read_text(encoding="utf-8"))
+        for q in lesson["questions"]:
+            _stored_answer_ok(q)
             assert keys[q["id"]]["answer"] == q["answer"] and keys[q["id"]]["type"] == q["type"]
-            if q["solve"]["kind"] == "compare":
-                assert q["options"] == RELATIONS
             n += 1
-    assert n >= 11
-    levels = [q["level"] for q in course_file(SAMPLE)["questions"] if q["kind"] == "practice"]
-    assert levels == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 2
+        levels = [q["level"] for q in lesson["questions"] if q["kind"] == "practice"]
+        assert levels == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 2, path.name
+    assert n >= 11 * len(files)
+
+
+def test_the_python_verifier_works_specs_out_like_the_browser():
+    """tests/apt_solve.py on the cases lib/aptitudecourse/solve.test.js works by hand: the two verifiers agree."""
+    ev = AS.evaluate
+    assert ev("0.1 + 0.2 == 0.3") == 1 and ev("-2**2") == -4 and ev("-7 // 2") == -4 and ev("-7 % 3") == 2
+    assert ev("rnd(2.345, 2)") == Fraction(47, 20) and ev("rnd(-2.5)") == -3  # half away from zero, not round()
+    assert (
+        ev("8 ** (2/3)") == 4
+        and ev("log(1/9, 3) + log(1000, 10)") == 1
+        and ev("sqrt(49/4) + cbrt(27)") == Fraction(13, 2)
+    )
+    assert ev("nCr(9, 2) + nPr(5, 2) + fact(5)") == 176 and ev("10000 * (1 + 10/100)**3") == 13310
+    for bad in ("x = 2", "__import__('os')", "a.b", "1/0", "[1][0]", "f(2)"):
+        with pytest.raises((ValueError, SyntaxError, ZeroDivisionError)):
+            ev(bad, {"a": Fraction(1)})
+    choice = lambda opts, **kw: {"type": "choice", "options": opts, **kw}  # noqa: E731
+    assert (
+        AS.option_value("₹1,250") == 1250
+        and AS.option_value("2 1/2") == Fraction(5, 2)
+        and AS.option_value("x > y") is None
+    )
+    assert (
+        AS.solve(
+            {"kind": "expr", "vars": {"cp": "400", "sp": "cp * 1.25"}, "expr": "sp"},
+            choice(["₹450", "₹500", "₹525", "₹550"]),
+        )
+        == 1
+    )
+    q = {"type": "number", "visuals": [{"table": {"head": ["Y", "A"], "rows": [["2021", 120], ["2022", 150]]}}]}
+    assert AS.solve({"kind": "expr", "expr": "(cell(1, 1) - cell(0, 1)) / cell(0, 1) * 100"}, q) == 25
+    spec = {
+        "kind": "arrange",
+        "sets": {"p": ["A", "B", "C", "D", "E"]},
+        "rules": ["A == 1", "near(B, A)", "C - D == 2", "E != 5"],
+        "of": ["C == 3", "C == 4", "C == 5", "D == 4"],
+        "want": "true",
+    }
+    assert AS.solve(spec, choice(["3", "4", "5", "D 4"])) == 2
+    with pytest.raises(ValueError):
+        AS.solve({**spec, "rules": ["A == 1"]}, choice(["3", "4", "5", "D 4"]))
+    figq = lambda items: {"type": "number", "visuals": [{"fig": {"items": items}}]}  # noqa: E731
+    sq = [{"rect": [10, 10, 80, 80]}, {"line": [10, 10, 90, 90]}, {"line": [90, 10, 10, 90]}]
+    assert AS.solve({"kind": "count", "shape": "triangle"}, figq(sq)) == 8
+    tri = [
+        {"poly": [50, 10, 10, 90, 90, 90]},
+        {"line": [50, 10, 30, 90]},
+        {"line": [50, 10, 70, 90]},
+        {"line": [30, 50, 70, 50]},
+    ]
+    assert AS.solve({"kind": "count", "shape": "triangle"}, figq(tri)) == 12
+    grid = [{"rect": [0, 0, 100, 100]}, {"line": [50, 0, 50, 100]}, {"line": [0, 50, 100, 50]}]
+    assert (
+        AS.solve({"kind": "count", "shape": "rectangle"}, figq(grid)) == 9
+        and AS.solve({"kind": "count", "shape": "square"}, figq(grid)) == 5
+    )
+    clock = lambda t: {"items": [{"clock": [50, 50, 40], "time": t}]}  # noqa: E731
+    assert AS.fig_key(clock("3:40"), {"flip": "lr"}) == AS.fig_key(clock("8:20"))
+    assert AS.fig_key({"items": [{"text": "R", "at": [50, 50]}]}, {"flip": "lr"}) != AS.fig_key(
+        {"items": [{"text": "R", "at": [50, 50]}]}
+    )
+    parts = ["Each of the boys", "have done", "the homework", "on time."]
+    fixed = ["Each of the boys", "has done", "the homework", "on time."]
+    assert AS.solve({"kind": "edit", "parts": parts, "fixed": fixed}, choice([*parts, "No error"])) == 1
+    assert (
+        AS.solve(
+            {"kind": "fill", "text": "She has lived here ___ 2019.", "fixed": "She has lived here since 2019."},
+            choice(["for", "since", "from", "by"]),
+        )
+        == 1
+    )
 
 
 # ---------- the 15-question chapter quiz ----------

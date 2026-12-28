@@ -1,11 +1,14 @@
 // Aptitude course (PR APT-L): every answer is worked out, never typed by hand. For every question of every lesson's
-// course file this solves its equations again (lib/aptitudecourse/quad.js, exact fractions) and checks the stored
-// answer, that the worked solution states the roots it finds, and that the browser's marking (./answer.js) takes the
-// right answer and refuses the others. The backend test (tests/test_aptitudecourse.py) solves them a third way, in
-// Python. The 5 MCQs and the step-through's guesses and examples are checked the same way here.
+// course file this works its `solve` spec out again (./solve.js, the generic verifier: expressions in exact fractions,
+// puzzles tried every way, figures flipped and compared, sentences corrected; the bank-style equations of 3.2 by
+// ./quad.js) and checks the stored answer, that the worked solution states it, and that the browser's marking
+// (./answer.js) takes the right answer and refuses the others. The backend test (tests/test_aptitudecourse.py with
+// tests/apt_solve.py) works them out again in Python. The step-through's equations and guesses are checked here and
+// in lib/lessons/apt/aptLessons.test.js.
 import { describe, expect, it } from 'vitest';
 import { isRight } from './answer';
-import { RELATIONS, equationText, equationsIn, parseEquation, relationOf, rootsOf, rootsText, signRule, solveQuestion } from './quad';
+import { RELATIONS, equationText, equationsIn, parseEquation, relationOf, rootsOf, rootsText, signRule } from './quad';
+import { optionValue, show, solveSpec } from './solve';
 import { sceneOf } from '../lessons/apt';
 
 const name = (p) => p.split('/').pop().replace(/\.json$/, '');
@@ -32,22 +35,37 @@ describe('the solver', () => {
   });
 });
 
+const QUAD = ['compare', 'sum', 'coefficient'];
+const LETTER = ['(a)', '(b)', '(c)', '(d)', '(e)'];
+const flat = (t) => String(t).replace(/(\d),(?=\d{3}\b)/g, '$1');
+
 describe.each(QUESTIONS.map((q) => [q.display, q]))('question %s', (_, q) => {
-  const got = solveQuestion(q.solve);
-  it('the stored answer is the one solving gives', () => {
+  const got = solveSpec(q.solve, q);
+  const quad = QUAD.includes(q.solve.kind);
+  it('the stored answer is the one the solve spec gives', () => {
     expect(q.answer).toBe(got.answer);
-    if (q.type === 'choice') expect(q.options[q.answer]).toBe(RELATIONS[got.answer]);
+    if (q.solve.kind === 'compare') expect(q.options[q.answer]).toBe(RELATIONS[got.answer]);
   });
   it('the equations shown are the ones solved', () => {
     if (q.solve.kind !== 'compare' || q.solve.params) return;
     const shown = q.equations.map((e, k) => parseEquation(e, k ? 'y' : 'x'));
     expect(shown).toEqual([got.x, got.y]);
   });
-  it('the worked solution states the roots and the answer', () => {
-    const all = q.solution.join(' ');
-    for (const r of [...(got.xs || []), ...(got.ys || [])]) expect(all).toContain(rootsText([r]));
-    if (q.type === 'choice') expect(q.solution[q.solution.length - 1]).toMatch(q.answer === 4 ? /x = y|cannot be established/ : new RegExp(`so ${RELATIONS[q.answer]}\\.$`));
-    else expect(all).toContain(String(q.answer));
+  it('the worked solution states the answer', () => {
+    const all = flat(q.solution.join(' '));
+    if (quad) {
+      for (const r of [...(got.xs || []), ...(got.ys || [])]) expect(all).toContain(rootsText([r]));
+      if (q.type === 'choice') expect(q.solution[q.solution.length - 1]).toMatch(q.answer === 4 ? /x = y|cannot be established/ : new RegExp(`so ${RELATIONS[q.answer]}\\.$`));
+      else expect(all).toContain(String(q.answer));
+      return;
+    }
+    const last = flat(q.solution[q.solution.length - 1]);
+    if (q.type === 'number') { expect(last).toContain(show(got.value)); return; }
+    const opt = q.options[q.answer];
+    if (['edit', 'fill'].includes(q.solve.kind)) expect(all).toContain(String(got.value).replace(/\s+/g, ' '));
+    if (q.solve.kind === 'fig') expect(last).toContain(opt);
+    else if (optionValue(opt) !== null) expect(last).toContain(flat(opt).replace(/^₹/, ''));
+    else expect(last.toLowerCase()).toContain(String(opt).toLowerCase().replace(/\.$/, ''));
   });
   it('the browser marks the right answer right and every other one wrong', () => {
     if (q.type === 'choice') q.options.forEach((_o, k) => expect(isRight(q, k)).toBe(k === q.answer));
@@ -59,15 +77,21 @@ describe.each(QUESTIONS.map((q) => [q.display, q]))('question %s', (_, q) => {
     }
   });
   it('a speed trick that claims the answer from the signs is true', () => {
-    if (!q.trick || !/without solving/.test(q.trick)) return;
+    if (!quad || !q.trick || !/without solving/.test(q.trick)) return;
     const [sx, sy] = [signRule(got.x), signRule(got.y)];
     expect([sx, sy].sort()).toEqual(['negative', 'positive']);
     expect(got.answer).toBe(sx === 'negative' ? 1 : 0);
   });
+  it('a figure question names its options (a), (b), ... in order', () => {
+    if (!q.optionFigs) return;
+    expect(q.options).toEqual(LETTER.slice(0, q.options.length));
+  });
 });
 
 describe.each(Object.entries(STEPS))('step-through %s', (_, lesson) => {
+  const quadLesson = lesson.steps.some((st) => st.view?.kind === 'quad');
   it('every equation in its words has the roots its words give', () => {
+    if (!quadLesson) return;
     for (const st of lesson.steps) {
       for (const e of equationsIn(st.text)) {
         const rs = rootsOf(e);
@@ -78,6 +102,7 @@ describe.each(Object.entries(STEPS))('step-through %s', (_, lesson) => {
   });
   it('the common mistake shows what the flipped roots really give', () => {
     const st = lesson.steps.find((x) => x.label === 'mistake');
+    if (st.view?.kind !== 'quad') return;
     const d = sceneOf(st.view);
     expect(d.wrong.length).toBeGreaterThan(0);
     for (const w of d.wrong.slice(0, 1)) expect(st.text).toContain(`= ${w.gives}, not 0`);
