@@ -1,0 +1,99 @@
+{
+ "lesson": "da-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "First look: df.shape, df.isna().sum(), print(df.head().to_string()).",
+   "Clean: drop_duplicates(), .str.strip().str.title(), dropna(subset=[...]), .astype(int).",
+   "Lookup: df.merge(lookup, on=\"key\", how=\"left\"), then fillna(\"Unmapped\").",
+   "Analyse: groupby(...).agg(name=(\"col\", \"function\")).",
+   "Findings: f-strings with rounded numbers, then one recommendation."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nloans = pd.DataFrame({\"book\": [\"Maths\", \"maths \", \"Physics\"], \"days\": [12, None, 30]})\nprint(loans.shape)\nprint(loans.isna().sum().to_string())\n# (3, 2)\n# book    0\n# days    1",
+    "note": "A college library's loans: size and blanks before any change."
+   },
+   {
+    "code": "loans = loans.drop_duplicates()\nloans[\"book\"] = loans[\"book\"].str.strip().str.title()\nloans = loans.dropna(subset=[\"days\"])\nprint(\"Rows used:\", len(loans))",
+    "note": "One problem per line; say how many rows are left."
+   },
+   {
+    "code": "shelves = pd.DataFrame({\"book\": [\"Maths\"], \"shelf\": [\"S1\"]})\nloans = loans.merge(shelves, on=\"book\", how=\"left\")\nloans[\"shelf\"] = loans[\"shelf\"].fillna(\"Unmapped\")",
+    "note": "Add a lookup column and name the rows that found no match."
+   },
+   {
+    "code": "late = loans.groupby(\"shelf\")[\"days\"].mean()\nworst = late.idxmax()\nprint(f\"Slowest returns: {worst} ({round(late[worst], 1)} days)\")\nif late[worst] > 14:\n    print(\"Recommendation: send reminders for\", worst)",
+    "note": "A finding and a rule-based recommendation."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Analysing the raw export.",
+    "fix": "Look, then clean; one name per group and one row per order."
+   },
+   {
+    "mistake": "Not saving a cleaning step: df.drop_duplicates() alone.",
+    "fix": "df = df.drop_duplicates(); these return a new table."
+   },
+   {
+    "mistake": "Ending with tables and no answer.",
+    "fix": "Write the finding and the recommendation in plain sentences."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What should come first in an analysis project?",
+   "options": [
+    "A chart",
+    "The business question",
+    "Dropping every row with a blank",
+    "A pivot table"
+   ],
+   "answer": 1,
+   "explain": "The question decides which data, which cleaning and which numbers you need."
+  },
+  {
+   "q": "orders.shape is (250, 6). What does that mean?",
+   "options": [
+    "250 columns and 6 rows",
+    "250 blanks in 6 columns",
+    "250 rows and 6 columns"
+   ],
+   "answer": 2,
+   "explain": "shape is (rows, columns)."
+  },
+  {
+   "q": "Why drop exact repeated rows before working out revenue?",
+   "options": [
+    "They slow pandas down",
+    "groupby fails on repeats",
+    "They always have blank cells, which make every groupby total fail",
+    "A repeated order would add its money twice"
+   ],
+   "answer": 3,
+   "explain": "A repeat is the same order exported twice; it would make every total too high."
+  },
+  {
+   "q": "orders.drop_duplicates() is run, but the next line still sees the repeats. Why?",
+   "options": [
+    "drop_duplicates only works on one column",
+    "The result was not saved: write orders = orders.drop_duplicates()",
+    "Repeats can only be dropped after a merge with another table that has the same columns"
+   ],
+   "answer": 1,
+   "explain": "drop_duplicates returns a new table and leaves the old one unchanged."
+  },
+  {
+   "q": "Which is the best last line of a project write-up for a shop owner?",
+   "options": [
+    "print(summary.to_string())",
+    "Recommendation: add a rider in Zone B, where delivery averages 44 minutes against a 40-minute promise.",
+    "Here is the full table of every area, every zone and every month, so you can work out the answer yourself.",
+    "Old Town, Lake View, Rail Colony."
+   ],
+   "answer": 1,
+   "explain": "A finding ends with an action and the number behind it, in plain words."
+  }
+ ]
+}

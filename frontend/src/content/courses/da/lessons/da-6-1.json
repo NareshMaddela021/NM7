@@ -1,0 +1,516 @@
+{
+ "id": "da-6-1",
+ "course": "da",
+ "chapter": 6,
+ "n": 1,
+ "title": "Sales analysis",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student turns order lines into revenue and answers the standard sales questions: totals, monthly totals and growth, product shares, a region by month table and the top product per region.",
+ "words": [
+  {
+   "te": "అమ్మకాల ద్వారా వచ్చిన మొత్తం డబ్బు",
+   "en": "revenue",
+   "meaning": "The money that came in: qty times price for each line, added up."
+  },
+  {
+   "te": "ఒక బిల్లుకు సగటు విలువ",
+   "en": "average order value",
+   "meaning": "Total revenue divided by the number of orders (bills), not by the number of lines."
+  },
+  {
+   "te": "గత నెలతో పోలిస్తే పెరుగుదల",
+   "en": "month-on-month growth",
+   "meaning": "(this month - last month) / last month * 100: how much a month grew or fell, in percent."
+  },
+  {
+   "te": "మొత్తంలో వాటా",
+   "en": "share",
+   "meaning": "One part's total divided by the overall total, times 100."
+  },
+  {
+   "te": "ఎక్కువగా అమ్ముడైనది",
+   "en": "best seller",
+   "meaning": "The product with the most pieces or the most revenue; say which one you mean."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Six order lines, four questions",
+   "text": "Godavari Stores sold pens and notebooks in two regions over three months. The owner asks four things: how much money came in, how it changed month by month, which product earns most, and which region. Every sales analysis starts with the same move: revenue for each line, which is qty times price. Then every question is a sum of that revenue, split a different way.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "orders = pd.DataFrame({",
+    "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+    "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+    "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+    "    \"qty\": [10, 3, 5, 8, 12, 2],",
+    "    \"price\": [10, 40, 40, 10, 10, 40],",
+    "})",
+    "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+    "print(orders.to_string())",
+    "print(\"Revenue:\", orders[\"revenue\"].sum())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "         date region   product  qty  price  revenue",
+    "0  2026-01-08  North       Pen   10     10      100",
+    "1  2026-01-21  South  Notebook    3     40      120",
+    "2  2026-02-03  North  Notebook    5     40      200",
+    "3  2026-02-17  North       Pen    8     10       80",
+    "4  2026-03-05  South       Pen   12     10      120",
+    "5  2026-03-26  South  Notebook    2     40       80",
+    "Revenue: 700"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+        "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+        "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+        "    \"qty\": [10, 3, 5, 8, 12, 2],",
+        "    \"price\": [10, 40, 40, 10, 10, 40],",
+        "})",
+        "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+        "print(orders.to_string())",
+        "print(\"Revenue:\", orders[\"revenue\"].sum())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "         date region   product  qty  price  revenue",
+        "0  2026-01-08  North       Pen   10     10      100",
+        "1  2026-01-21  South  Notebook    3     40      120",
+        "2  2026-02-03  North  Notebook    5     40      200",
+        "3  2026-02-17  North       Pen    8     10       80",
+        "4  2026-03-05  South       Pen   12     10      120",
+        "5  2026-03-26  South  Notebook    2     40       80",
+        "Revenue: 700"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Revenue over time: one total per month",
+   "text": "To see sales over time, turn the date text into dates with pd.to_datetime and take .dt.month. Group by the month and add up revenue. Then compare each month with the one before: growth = (this - previous) / previous * 100. February grew and March fell back. A trend like this is what a line chart of sales shows.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "orders = pd.DataFrame({",
+    "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+    "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+    "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+    "    \"qty\": [10, 3, 5, 8, 12, 2],",
+    "    \"price\": [10, 40, 40, 10, 10, 40],",
+    "})",
+    "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+    "orders[\"month\"] = pd.to_datetime(orders[\"date\"]).dt.month",
+    "monthly = orders.groupby(\"month\")[\"revenue\"].sum()",
+    "previous = None",
+    "for month, total in monthly.items():",
+    "    if previous is None:",
+    "        print(month, total)",
+    "    else:",
+    "        print(month, total, f\"{(total - previous) / previous * 100:+.1f}%\")",
+    "    previous = total"
+   ],
+   "newLine": 10,
+   "answer": [
+    "1 220",
+    "2 280 +27.3%",
+    "3 200 -28.6%"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+        "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+        "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+        "    \"qty\": [10, 3, 5, 8, 12, 2],",
+        "    \"price\": [10, 40, 40, 10, 10, 40],",
+        "})",
+        "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+        "orders[\"month\"] = pd.to_datetime(orders[\"date\"]).dt.month",
+        "monthly = orders.groupby(\"month\")[\"revenue\"].sum()",
+        "previous = None",
+        "for month, total in monthly.items():",
+        "    if previous is None:",
+        "        print(month, total)",
+        "    else:",
+        "        print(month, total, f\"{(total - previous) / previous * 100:+.1f}%\")",
+        "    previous = total"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 220",
+        "2 280 +27.3%",
+        "3 200 -28.6%"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Who brings the money: shares and a region by month table",
+   "text": "Divide each product's total by the overall total for its share in percent. Then a pivot table puts regions down the side and months across the top, with fill_value=0 for a month a region sold nothing. Together they answer what sells and where.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "orders = pd.DataFrame({",
+    "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+    "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+    "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+    "    \"qty\": [10, 3, 5, 8, 12, 2],",
+    "    \"price\": [10, 40, 40, 10, 10, 40],",
+    "})",
+    "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+    "orders[\"month\"] = pd.to_datetime(orders[\"date\"]).dt.month",
+    "by_product = orders.groupby(\"product\")[\"revenue\"].sum()",
+    "print((by_product / by_product.sum() * 100).round(1).to_string())",
+    "table = pd.pivot_table(orders, index=\"region\", columns=\"month\", values=\"revenue\", aggfunc=\"sum\", fill_value=0)",
+    "print(table.to_string())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "product",
+    "Notebook    57.1",
+    "Pen         42.9",
+    "month     1    2    3",
+    "region",
+    "North   100  280    0",
+    "South   120    0  200"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+        "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+        "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+        "    \"qty\": [10, 3, 5, 8, 12, 2],",
+        "    \"price\": [10, 40, 40, 10, 10, 40],",
+        "})",
+        "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+        "orders[\"month\"] = pd.to_datetime(orders[\"date\"]).dt.month",
+        "by_product = orders.groupby(\"product\")[\"revenue\"].sum()",
+        "print((by_product / by_product.sum() * 100).round(1).to_string())",
+        "table = pd.pivot_table(orders, index=\"region\", columns=\"month\", values=\"revenue\", aggfunc=\"sum\", fill_value=0)",
+        "print(table.to_string())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "product",
+        "Notebook    57.1",
+        "Pen         42.9",
+        "month     1    2    3",
+        "region",
+        "North   100  280    0",
+        "South   120    0  200"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which product sells more?",
+   "text": "Pens sold more pieces than notebooks. Read the code and guess which product the line Most revenue: names.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "orders = pd.DataFrame({",
+    "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+    "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+    "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+    "    \"qty\": [10, 3, 5, 8, 12, 2],",
+    "    \"price\": [10, 40, 40, 10, 10, 40],",
+    "})",
+    "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+    "pieces = orders.groupby(\"product\")[\"qty\"].sum()",
+    "money = orders.groupby(\"product\")[\"revenue\"].sum()",
+    "print(\"Most pieces:\", pieces.idxmax(), pieces.max())",
+    "print(\"Most revenue:\", money.idxmax(), money.max())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Most pieces: Pen 30",
+    "Most revenue: Notebook 400"
+   ],
+   "guess": {
+    "question": "Which product has the most revenue?",
+    "options": [
+     "Pen, because it sold the most pieces",
+     "Notebook, because each piece costs 4 times as much",
+     "They earn the same"
+    ],
+    "answer": 1,
+    "explain": "Pens sold 30 pieces at 10 (300). Notebooks sold 10 at 40 (400). Pieces and money can rank products differently, so say which one you mean."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+        "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+        "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+        "    \"qty\": [10, 3, 5, 8, 12, 2],",
+        "    \"price\": [10, 40, 40, 10, 10, 40],",
+        "})",
+        "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+        "pieces = orders.groupby(\"product\")[\"qty\"].sum()",
+        "money = orders.groupby(\"product\")[\"revenue\"].sum()",
+        "print(\"Most pieces:\", pieces.idxmax(), pieces.max())",
+        "print(\"Most revenue:\", money.idxmax(), money.max())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+        "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+        "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+        "    \"qty\": [10, 3, 5, 8, 12, 2],",
+        "    \"price\": [10, 40, 40, 10, 10, 40],",
+        "})",
+        "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+        "pieces = orders.groupby(\"product\")[\"qty\"].sum()",
+        "money = orders.groupby(\"product\")[\"revenue\"].sum()",
+        "print(\"Most pieces:\", pieces.idxmax(), pieces.max())",
+        "print(\"Most revenue:\", money.idxmax(), money.max())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Most pieces: Pen 30",
+        "Most revenue: Notebook 400"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the average line is not the average order",
+   "text": "Ravi wants the average order value. Order 1 has two lines (a pen and a notebook), order 2 has one. orders[\"revenue\"].mean() averages the 3 lines and gives 50.0. But there are 2 bills: 100 and 50, so the average order is 75.0. Add up the lines of each order first, then take the mean.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({\"order_id\": [1, 1, 2], \"revenue\": [20, 80, 50]})",
+    "print(\"Mean of lines:\", bills[\"revenue\"].mean())",
+    "per_order = bills.groupby(\"order_id\")[\"revenue\"].sum()",
+    "print(\"Mean of orders:\", per_order.mean())"
+   ],
+   "newLine": 3,
+   "answer": [
+    "Mean of lines: 50.0",
+    "Mean of orders: 75.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({\"order_id\": [1, 1, 2], \"revenue\": [20, 80, 50]})",
+        "print(\"Mean of lines:\", bills[\"revenue\"].mean())",
+        "per_order = bills.groupby(\"order_id\")[\"revenue\"].sum()",
+        "print(\"Mean of orders:\", per_order.mean())"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Mean of lines: 50.0",
+        "Mean of orders: 75.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Sales analysis",
+   "text": "A sales analysis asks the same few questions every time: total revenue, revenue over time (and its growth), revenue by product and its share, revenue by region, and the top product in each region. Each answer is revenue added up a different way. End with a short findings block in plain words: the numbers, then what they mean for the owner.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "orders = pd.DataFrame({",
+    "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+    "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+    "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+    "    \"qty\": [10, 3, 5, 8, 12, 2],",
+    "    \"price\": [10, 40, 40, 10, 10, 40],",
+    "})",
+    "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+    "by_region = orders.groupby(\"region\")[\"revenue\"].sum()",
+    "by_product = orders.groupby(\"product\")[\"revenue\"].sum()",
+    "total = orders[\"revenue\"].sum()",
+    "print(f\"Revenue: {total}\")",
+    "print(f\"Top region: {by_region.idxmax()} ({by_region.max() / total * 100:.1f}% of revenue)\")",
+    "print(f\"Top product: {by_product.idxmax()} ({by_product.max() / total * 100:.1f}% of revenue)\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "Revenue: 700",
+    "Top region: North (54.3% of revenue)",
+    "Top product: Notebook (57.1% of revenue)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "orders = pd.DataFrame({",
+        "    \"date\": [\"2026-01-08\", \"2026-01-21\", \"2026-02-03\", \"2026-02-17\", \"2026-03-05\", \"2026-03-26\"],",
+        "    \"region\": [\"North\", \"South\", \"North\", \"North\", \"South\", \"South\"],",
+        "    \"product\": [\"Pen\", \"Notebook\", \"Notebook\", \"Pen\", \"Pen\", \"Notebook\"],",
+        "    \"qty\": [10, 3, 5, 8, 12, 2],",
+        "    \"price\": [10, 40, 40, 10, 10, 40],",
+        "})",
+        "orders[\"revenue\"] = orders[\"qty\"] * orders[\"price\"]",
+        "by_region = orders.groupby(\"region\")[\"revenue\"].sum()",
+        "by_product = orders.groupby(\"product\")[\"revenue\"].sum()",
+        "total = orders[\"revenue\"].sum()",
+        "print(f\"Revenue: {total}\")",
+        "print(f\"Top region: {by_region.idxmax()} ({by_region.max() / total * 100:.1f}% of revenue)\")",
+        "print(f\"Top product: {by_product.idxmax()} ({by_product.max() / total * 100:.1f}% of revenue)\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Revenue: 700",
+        "Top region: North (54.3% of revenue)",
+        "Top product: Notebook (57.1% of revenue)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Start every sales analysis with revenue = qty * price for each line.",
+  "Over time: pd.to_datetime(...).dt.month, then group by month; growth = (this - previous) / previous * 100.",
+  "Share of a product = its total / the overall total * 100.",
+  "pivot_table(index=..., columns=\"month\", aggfunc=\"sum\", fill_value=0) gives a region by month table.",
+  "Average order value: total each order first, then take the mean."
+ ],
+ "recap": [
+  "Revenue first; every question is that revenue added up a different way.",
+  "Pieces and money can rank products differently, so name the measure.",
+  "Clean names and drop blank rows before grouping, and say what you left out."
+ ]
+}

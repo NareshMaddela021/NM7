@@ -1,0 +1,1091 @@
+{
+ "lesson": "da-6-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A stack of filled-in forms: some questions skipped, some answers typed in odd ways. They are cleaned, counted and turned into a few clear percentages."
+  },
+  "example": "Kaveri College asked 600 students about the new library. The principal asks Priya: how many answered, how many are happy, and would they recommend it? Priya cleans the answers in survey.csv and reports percentages.",
+  "name": "Survey data",
+  "definition": "Answers people give to questions: ratings, agree scales, yes or no, ticks and text. Analysing it means cleaning answers, handling skipped questions and reporting shares.",
+  "usedIn": "Course feedback, customer satisfaction, NPS in companies, market research, elections and government surveys."
+ },
+ "questions": [
+  {
+   "id": "da-6-3-q1",
+   "display": "6.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Responses per branch",
+   "prompt": "Kaveri College (made up) asked its students to rate the new library from 1 to 5. Each answer is a row of survey.csv with the columns respondent (an id), branch and rating. A respondent is a person who answered.\nPrint Responses: and the number of rows, then one line per branch with its number of responses, in the order groupby gives (alphabetical), like CSE 3.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,branch,rating\n1,CSE,5\n2,ECE,4\n3,CSE,3\n4,MECH,2\n5,CSE,4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Responses: 5\nCSE 3\nECE 1\nMECH 1",
+     "files": {
+      "survey.csv": "respondent,branch,rating\n1,CSE,5\n2,ECE,4\n3,CSE,3\n4,MECH,2\n5,CSE,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses: 1\nIT 1",
+     "files": {
+      "survey.csv": "respondent,branch,rating\n1,IT,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses: 4\nCIVIL 1\nECE 3",
+     "files": {
+      "survey.csv": "respondent,branch,rating\n1,ECE,1\n2,ECE,2\n3,CIVIL,5\n4,ECE,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses: 2\nAIML 1\nCSE 1",
+     "files": {
+      "survey.csv": "respondent,branch,rating\n7,AIML,4\n8,CSE,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses: 6\nCSE 1\nIT 2\nMECH 3",
+     "files": {
+      "survey.csv": "respondent,branch,rating\n1,MECH,3\n2,CSE,5\n3,IT,4\n4,MECH,2\n5,IT,5\n6,MECH,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses: 3\nCSE 3",
+     "files": {
+      "survey.csv": "respondent,branch,rating\n1,CSE,2\n2,CSE,3\n3,CSE,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 rows in all. CSE has respondents 1, 3 and 5: 3. ECE and MECH have 1 each."
+    },
+    {
+     "test": 1,
+     "why": "One response, from IT."
+    },
+    {
+     "test": 2,
+     "why": "ECE has 3 responses and CIVIL 1. CIVIL comes first alphabetically."
+    }
+   ],
+   "hints": {
+    "idea": "The first thing to know about a survey is how many answered, overall and in each group.",
+    "approach": "len(survey) is the number of responses. survey.groupby(\"branch\").size() counts the rows per branch.",
+    "outline": "print(\"Responses:\", len(survey)); loop over survey.groupby(\"branch\").size().items() and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read survey.csv.",
+     "Print len(survey): one row is one response.",
+     "Group by branch and count rows with size().",
+     "Print each branch and its count."
+    ],
+    "why": "A survey result means little until you know how many answered and from where. 4 happy answers from one branch is not the college's opinion. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nprint(\"Responses:\", len(survey))\nfor branch, n in survey.groupby(\"branch\").size().items():\n    print(branch, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nprint(\"Responses:\", len(survey))\n# then one line per branch\n"
+   },
+   "mistake": {
+    "text": "Printing the sum of the rating column as the number of responses.",
+    "why": "The sum adds up the ratings (5 + 4 + 3 ...), not people. One row is one response: count rows."
+   }
+  },
+  {
+   "id": "da-6-3-q2",
+   "display": "6.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Average rating, skipping blanks",
+   "prompt": "Some students skipped the rating question, so its cell in survey.csv is blank. The columns are respondent and rating (1 to 5).\nPrint how many answered out of all respondents, like Answered: 5 of 6, then the average of the ratings that were given, rounded to 1 decimal place, like Average: 3.8. (.count() counts the filled cells; .mean() skips blanks.)",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,rating\n1,5\n2,4\n3,\n4,3\n5,2\n6,5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Answered: 5 of 6\nAverage: 3.8",
+     "files": {
+      "survey.csv": "respondent,rating\n1,5\n2,4\n3,\n4,3\n5,2\n6,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Answered: 2 of 2\nAverage: 4.5",
+     "files": {
+      "survey.csv": "respondent,rating\n1,4\n2,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Answered: 1 of 3\nAverage: 1.0",
+     "files": {
+      "survey.csv": "respondent,rating\n1,\n2,\n3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Answered: 3 of 4\nAverage: 3.7",
+     "files": {
+      "survey.csv": "respondent,rating\n1,3\n2,\n3,4\n4,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Answered: 4 of 5\nAverage: 2.8",
+     "files": {
+      "survey.csv": "respondent,rating\n1,2\n2,2\n3,2\n4,\n5,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Answered: 1 of 1\nAverage: 5.0",
+     "files": {
+      "survey.csv": "respondent,rating\n1,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 of 6 answered. (5 + 4 + 3 + 2 + 5) / 5 = 3.8. Counting the blank as 0 would give 3.2."
+    },
+    {
+     "test": 1,
+     "why": "Nobody skipped: Answered: 2 of 2, average 4.5."
+    },
+    {
+     "test": 2,
+     "why": "Only one rating is given, so the average is that rating: 1.0."
+    }
+   ],
+   "hints": {
+    "idea": "A blank is a skipped answer, not a zero. Count the answers and average only those.",
+    "approach": "survey[\"rating\"].count() counts the filled cells; len(survey) counts all respondents; .mean() skips blanks by itself.",
+    "outline": "answered = survey[\"rating\"].count(); print(f\"Answered: {answered} of {len(survey)}\"); print(\"Average:\", round(survey[\"rating\"].mean(), 1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read survey.csv. Blank ratings come in as missing values (NaN).",
+     "count() gives the number of filled ratings; len() the number of respondents.",
+     "mean() leaves the blanks out.",
+     "Print both lines."
+    ],
+    "why": "Every survey has skipped questions. Reporting how many answered next to the average keeps it honest. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nanswered = survey[\"rating\"].count()\nprint(f\"Answered: {answered} of {len(survey)}\")\nprint(\"Average:\", round(survey[\"rating\"].mean(), 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# blanks are skipped answers, not zeros\nsurvey[\"rating\"] = survey[\"rating\"].fillna(0)\nprint(f\"Answered: {len(survey)} of {len(survey)}\")\nprint(\"Average:\", round(survey[\"rating\"].mean(), 1))\n"
+   },
+   "mistake": {
+    "text": "Filling the blanks with 0 before taking the mean.",
+    "why": "0 is not on the 1 to 5 scale, and the student did not say 0. It pulls the average down. Leave blanks out."
+   }
+  },
+  {
+   "id": "da-6-3-q3",
+   "display": "6.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Percent satisfied",
+   "prompt": "Survey reports often give the share of satisfied people: those who chose 4 or 5 on a 1 to 5 scale. survey.csv has the columns respondent and rating; some ratings are blank (skipped).\nDrop the blank ratings, then print the percent of the remaining answers that are 4 or more, rounded to 1 decimal place, like Satisfied: 60.0%.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,rating\n1,5\n2,3\n3,4\n4,2\n5,4\n6,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Satisfied: 60.0%",
+     "files": {
+      "survey.csv": "respondent,rating\n1,5\n2,3\n3,4\n4,2\n5,4\n6,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Satisfied: 100.0%",
+     "files": {
+      "survey.csv": "respondent,rating\n1,5\n2,4\n3,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Satisfied: 33.3%",
+     "files": {
+      "survey.csv": "respondent,rating\n1,3\n2,\n3,4\n4,\n5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Satisfied: 0.0%",
+     "files": {
+      "survey.csv": "respondent,rating\n1,1\n2,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Satisfied: 66.7%",
+     "files": {
+      "survey.csv": "respondent,rating\n1,4\n2,3\n3,4\n4,5\n5,2\n6,4\n7,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Satisfied: 25.0%",
+     "files": {
+      "survey.csv": "respondent,rating\n1,3\n2,3\n3,3\n4,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "5 answers (one blank dropped): 5, 4 and 4 are satisfied. 3 / 5 = 60.0%."
+    },
+    {
+     "test": 1,
+     "why": "Everyone chose 4 or 5: 100.0%."
+    },
+    {
+     "test": 2,
+     "why": "Two blanks dropped, 3 answers left, and only the 4 counts: 1 / 3 = 33.3%."
+    }
+   ],
+   "hints": {
+    "idea": "Satisfied is a condition (rating >= 4). Count it, and divide by the number of real answers.",
+    "approach": "answers = survey.dropna(subset=[\"rating\"]); (answers[\"rating\"] >= 4).sum() counts the satisfied.",
+    "outline": "drop blanks; happy = (answers[\"rating\"] >= 4).sum(); print happy / len(answers) * 100, rounded."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and drop rows with a blank rating.",
+     "Compare rating >= 4: True for satisfied answers.",
+     "Sum the Trues and divide by the number of answers left.",
+     "Multiply by 100, round to 1 place and print."
+    ],
+    "why": "A percent satisfied is easier to read than an average of 3.6: people understand 6 in 10 students liked it. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nanswers = survey.dropna(subset=[\"rating\"])\nhappy = (answers[\"rating\"] >= 4).sum()\nprint(f\"Satisfied: {round(happy / len(answers) * 100, 1)}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# drop the blanks, then divide by the number of answers\nhappy = (survey[\"rating\"] >= 4).sum()\nprint(f\"Satisfied: {round(happy / len(survey) * 100, 1)}%\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by all respondents, blanks included.",
+    "why": "Students who skipped the question did not say they were unhappy. Divide by the number of answers."
+   }
+  },
+  {
+   "id": "da-6-3-q4",
+   "display": "6.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Clean the yes or no answers",
+   "prompt": "The survey asked: would you recommend the library to a friend? Students typed the answer, so survey.csv has values like Yes, \" yes\", YES, no and \"No \". The columns are respondent and recommend.\nClean the answers with .str.strip().str.lower(), then print how many said yes and how many said no, like:\nyes 3\nno 2",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,recommend\n1,Yes\n2, yes\n3,no\n4,YES\n5,No \n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "yes 3\nno 2",
+     "files": {
+      "survey.csv": "respondent,recommend\n1,Yes\n2, yes\n3,no\n4,YES\n5,No \n"
+     }
+    },
+    {
+     "in": "",
+     "out": "yes 0\nno 2",
+     "files": {
+      "survey.csv": "respondent,recommend\n1,no\n2,NO\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "yes 4\nno 0",
+     "files": {
+      "survey.csv": "respondent,recommend\n1, Yes \n2,yes\n3,yES\n4,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "yes 1\nno 4",
+     "files": {
+      "survey.csv": "respondent,recommend\n1,No\n2,Yes\n3, no\n4,no \n5,NO\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "yes 1\nno 0",
+     "files": {
+      "survey.csv": "respondent,recommend\n1,yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "yes 3\nno 3",
+     "files": {
+      "survey.csv": "respondent,recommend\n1,Yes\n2,No\n3,Yes\n4,No\n5, Yes\n6,nO\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Yes, \" yes\" and YES all become yes: 3. no and \"No \" become no: 2."
+    },
+    {
+     "test": 1,
+     "why": "Two noes, and yes 0 is still printed."
+    },
+    {
+     "test": 2,
+     "why": "Every spelling is a yes once stripped and lowered: yes 4, no 0."
+    }
+   ],
+   "hints": {
+    "idea": "Typed answers must be made the same before they are counted.",
+    "approach": ".str.strip() removes the spaces around; .str.lower() makes YES and Yes into yes. Then compare with \"yes\" and \"no\" and sum.",
+    "outline": "answer = survey[\"recommend\"].str.strip().str.lower(); print(\"yes\", (answer == \"yes\").sum()); print(\"no\", (answer == \"no\").sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Clean recommend with .str.strip().str.lower().",
+     "Count answer == \"yes\" and answer == \"no\" with sum().",
+     "Print both lines."
+    ],
+    "why": "Survey text is never clean. Two lines of cleaning turn five spellings into one answer. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nanswer = survey[\"recommend\"].str.strip().str.lower()\nprint(\"yes\", (answer == \"yes\").sum())\nprint(\"no\", (answer == \"no\").sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# clean the text first: \" yes\" and \"YES\" are both yes\nprint(\"yes\", (survey[\"recommend\"] == \"Yes\").sum())\nprint(\"no\", (survey[\"recommend\"] == \"No\").sum())\n"
+   },
+   "mistake": {
+    "text": "Comparing the raw column with \"Yes\".",
+    "why": "\" yes\" and \"YES\" are different text, so they are not counted. Clean first, then compare."
+   }
+  },
+  {
+   "id": "da-6-3-q5",
+   "display": "6.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Net Promoter Score",
+   "prompt": "Many companies ask: from 0 to 10, how likely are you to recommend us? survey.csv has the columns respondent and score. People who give 9 or 10 are promoters, 0 to 6 are detractors, and 7 or 8 are passives. The Net Promoter Score (NPS) is the percent of promoters minus the percent of detractors (from -100 to 100).\nPrint three lines, the NPS rounded to 1 decimal place:\nPromoters: 3\nDetractors: 1\nNPS: 40.0",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,score\n1,10\n2,9\n3,7\n4,3\n5,9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Promoters: 3\nDetractors: 1\nNPS: 40.0",
+     "files": {
+      "survey.csv": "respondent,score\n1,10\n2,9\n3,7\n4,3\n5,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Promoters: 2\nDetractors: 0\nNPS: 100.0",
+     "files": {
+      "survey.csv": "respondent,score\n1,10\n2,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Promoters: 1\nDetractors: 2\nNPS: -25.0",
+     "files": {
+      "survey.csv": "respondent,score\n1,6\n2,0\n3,8\n4,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Promoters: 0\nDetractors: 0\nNPS: 0.0",
+     "files": {
+      "survey.csv": "respondent,score\n1,7\n2,8\n3,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Promoters: 0\nDetractors: 3\nNPS: -100.0",
+     "files": {
+      "survey.csv": "respondent,score\n1,2\n2,5\n3,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Promoters: 2\nDetractors: 2\nNPS: 0.0",
+     "files": {
+      "survey.csv": "respondent,score\n1,9\n2,6\n3,7\n4,10\n5,4\n6,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Promoters 10, 9 and 9; detractor 3; the 7 is passive. (3 - 1) / 5 * 100 = 40.0."
+    },
+    {
+     "test": 1,
+     "why": "Everyone is a promoter: NPS 100.0."
+    },
+    {
+     "test": 2,
+     "why": "6 and 0 are detractors, 9 a promoter, 8 passive: (1 - 2) / 4 * 100 = -25.0."
+    }
+   ],
+   "hints": {
+    "idea": "Count promoters and detractors with two conditions. Passives count in the total but in neither group.",
+    "approach": "(survey[\"score\"] >= 9).sum() and (survey[\"score\"] <= 6).sum(). NPS = (promoters - detractors) / len(survey) * 100.",
+    "outline": "promoters; detractors; nps = (promoters - detractors) / len(survey) * 100; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Count scores of 9 or more (promoters) and 6 or less (detractors).",
+     "NPS = (promoters - detractors) / all respondents * 100: percent promoters minus percent detractors.",
+     "Print the counts and the NPS rounded to 1 place."
+    ],
+    "why": "NPS is one of the most used survey numbers in companies. It is just two filters and a subtraction. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\npromoters = (survey[\"score\"] >= 9).sum()\ndetractors = (survey[\"score\"] <= 6).sum()\nnps = (promoters - detractors) / len(survey) * 100\nprint(\"Promoters:\", promoters)\nprint(\"Detractors:\", detractors)\nprint(\"NPS:\", round(nps, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# promoters 9-10, detractors 0-6, passives 7-8 count in neither\npromoters = (survey[\"score\"] >= 9).sum()\nprint(\"Promoters:\", promoters)\nprint(\"Detractors:\", 0)\nprint(\"NPS:\", round(promoters / len(survey) * 100, 1))\n"
+   },
+   "mistake": {
+    "text": "Treating 7 and 8 as promoters, or leaving passives out of the total.",
+    "why": "Only 9 and 10 are promoters. Passives still answered, so they stay in the total and pull the NPS towards 0."
+   }
+  },
+  {
+   "id": "da-6-3-q6",
+   "display": "6.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Agree scale to numbers",
+   "prompt": "The survey had statements like Q1 The library is clean, answered on a 5-point scale: Strongly disagree, Disagree, Neutral, Agree, Strongly agree. answers.csv has one row per answer with the columns respondent, question and answer, typed in mixed case.\nClean answer with .str.strip().str.lower(). Build a small table scale with pd.DataFrame: answer (the five lower-case answers) and score (1 to 5), and merge it into the answers on answer. Print the average score of each question in the order groupby gives, rounded to 2 decimal places, like Q1 4.5.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "answers.csv": "respondent,question,answer\n1,Q1,Agree\n2,Q1,Strongly agree\n1,Q2,Disagree\n2,Q2,neutral\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Q1 4.5\nQ2 2.5",
+     "files": {
+      "answers.csv": "respondent,question,answer\n1,Q1,Agree\n2,Q1,Strongly agree\n1,Q2,Disagree\n2,Q2,neutral\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Q1 1.0",
+     "files": {
+      "answers.csv": "respondent,question,answer\n1,Q1,strongly disagree\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Q1 5.0\nQ3 3.67",
+     "files": {
+      "answers.csv": "respondent,question,answer\n1,Q3,AGREE\n2,Q3, agree\n3,Q3,Neutral\n1,Q1,Strongly Agree\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Q2 1.67",
+     "files": {
+      "answers.csv": "respondent,question,answer\n1,Q2,Disagree\n2,Q2,Strongly disagree\n3,Q2,Disagree\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Q1 4.0\nQ2 3.33",
+     "files": {
+      "answers.csv": "respondent,question,answer\n1,Q1,neutral\n2,Q1,agree \n3,Q1,Strongly agree\n1,Q2,Agree\n2,Q2,agree\n3,Q2,disagree\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Q4 5.0\nQ5 3.0",
+     "files": {
+      "answers.csv": "respondent,question,answer\n1,Q4,Strongly agree\n2,Q4,strongly agree\n1,Q5,Neutral\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Q1: Agree 4 and Strongly agree 5, average 4.5. Q2: Disagree 2 and Neutral 3, average 2.5."
+    },
+    {
+     "test": 1,
+     "why": "One answer, Strongly disagree: 1.0."
+    },
+    {
+     "test": 2,
+     "why": "AGREE and \" agree\" both become agree (4), Neutral is 3: Q3 is 11 / 3 = 3.67. Q1 is 5.0."
+    }
+   ],
+   "hints": {
+    "idea": "Words cannot be averaged. Give each answer a number from a small lookup table, then average the numbers.",
+    "approach": "A lookup table is just a DataFrame: answer and score. answers.merge(scale, on=\"answer\") adds the score next to each answer, once the answers are cleaned to match.",
+    "outline": "clean answer; scale = pd.DataFrame({answer: [...], score: [1, 2, 3, 4, 5]}); scored = answers.merge(scale, on=\"answer\"); group by question, mean score; print rounded to 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Read answers.csv and clean answer with strip and lower.",
+     "Build scale: the five answers in lower case and their scores 1 to 5.",
+     "Merge scale into the answers on answer: every row gets its score.",
+     "Group by question, take the mean of score and print it rounded to 2 places."
+    ],
+    "why": "Agree scales (called Likert scales) are in almost every survey. Turning words into numbers with a lookup table is the standard way, and a merge does it in one line. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nanswers = pd.read_csv(\"answers.csv\")\nanswers[\"answer\"] = answers[\"answer\"].str.strip().str.lower()\nscale = pd.DataFrame({\n    \"answer\": [\"strongly disagree\", \"disagree\", \"neutral\", \"agree\", \"strongly agree\"],\n    \"score\": [1, 2, 3, 4, 5],\n})\nscored = answers.merge(scale, on=\"answer\")\nfor question, avg in scored.groupby(\"question\")[\"score\"].mean().items():\n    print(question, round(avg, 2))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nanswers = pd.read_csv(\"answers.csv\")\nscale = pd.DataFrame({\n    \"answer\": [\"strongly disagree\", \"disagree\", \"neutral\", \"agree\", \"strongly agree\"],\n    \"score\": [1, 2, 3, 4, 5],\n})\n# clean the answers first: \"Agree\" and \" agree\" must match \"agree\"\nscored = answers.merge(scale, on=\"answer\")\nfor question, avg in scored.groupby(\"question\")[\"score\"].mean().items():\n    print(question, round(avg, 2))\n"
+   },
+   "mistake": {
+    "text": "Merging before cleaning the answers.",
+    "why": "\"Agree\" and \" agree\" do not match \"agree\" in the scale, and a merge keeps only matching rows, so those answers silently vanish."
+   }
+  },
+  {
+   "id": "da-6-3-q7",
+   "display": "6.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Count the ticks of a multiple-choice question",
+   "prompt": "The question What do you like about the campus? allowed several ticks among Canteen, Library, Sports and Wifi. survey.csv stores them in one column likes, joined by ; like Library;Wifi. A student who ticked nothing has a blank cell. The columns are respondent and likes.\nFill the blanks with \"\" (fillna). For each of the four options count the rows whose likes contains it (.str.contains). Put the counts in a table with the columns option and count, sort it by count (biggest first) and option (A to Z), and print one line per option, like Wifi 3. Options with 0 are printed too.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,likes\n1,Library;Wifi\n2,Wifi\n3,Canteen;Sports;Wifi\n4,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Wifi 3\nCanteen 1\nLibrary 1\nSports 1",
+     "files": {
+      "survey.csv": "respondent,likes\n1,Library;Wifi\n2,Wifi\n3,Canteen;Sports;Wifi\n4,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sports 1\nCanteen 0\nLibrary 0\nWifi 0",
+     "files": {
+      "survey.csv": "respondent,likes\n1,Sports\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Library 3\nCanteen 2\nSports 0\nWifi 0",
+     "files": {
+      "survey.csv": "respondent,likes\n1,Canteen;Library\n2,Library;Canteen\n3,Library\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Canteen 0\nLibrary 0\nSports 0\nWifi 0",
+     "files": {
+      "survey.csv": "respondent,likes\n1,\n2,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Sports 3\nWifi 3\nCanteen 2\nLibrary 2",
+     "files": {
+      "survey.csv": "respondent,likes\n1,Wifi;Sports\n2,Sports;Library\n3,Canteen\n4,Wifi\n5,Library;Canteen;Sports;Wifi\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Canteen 2\nLibrary 2\nWifi 2\nSports 1",
+     "files": {
+      "survey.csv": "respondent,likes\n1,Canteen\n2,Canteen;Wifi\n3,Library;Wifi\n4,Sports;Library\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wifi is in 3 rows, the other three in 1 each. The ties are printed A to Z: Canteen, Library, Sports."
+    },
+    {
+     "test": 1,
+     "why": "One student ticked Sports only, so the other options print 0."
+    },
+    {
+     "test": 2,
+     "why": "Library;Canteen and Canteen;Library are the same ticks in another order: Library 3, Canteen 2."
+    }
+   ],
+   "hints": {
+    "idea": "One cell holds several answers. Ask, for each option, how many cells contain it.",
+    "approach": "likes.str.contains(\"Wifi\") is True for each row that ticked Wifi; .sum() counts them. Blank cells must be \"\" first, or contains gives a missing value.",
+    "outline": "likes = fillna(\"\"); counts = [likes.str.contains(o).sum() for o in options]; table = DataFrame(option, count); sort by count desc, option asc; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and fill blank likes with \"\".",
+     "For each option, count the rows whose likes contains it.",
+     "Put the options and counts in a DataFrame.",
+     "Sort by count (biggest first) and option (A to Z), then print each line."
+    ],
+    "why": "Multiple-choice answers are stored joined in one cell by most survey tools. Counting each option separately is the usual fix. O(n * k) for k options."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nlikes = survey[\"likes\"].fillna(\"\")\noptions = [\"Canteen\", \"Library\", \"Sports\", \"Wifi\"]\ncounts = [likes.str.contains(o).sum() for o in options]\ntable = pd.DataFrame({\"option\": options, \"count\": counts})\ntable = table.sort_values([\"count\", \"option\"], ascending=[False, True])\nfor option, n in zip(table[\"option\"], table[\"count\"]):\n    print(option, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# one row can tick several options: count each option on its own\nfor likes, n in survey.groupby(\"likes\").size().items():\n    print(likes, n)\n"
+   },
+   "mistake": {
+    "text": "Grouping by the likes column as it is.",
+    "why": "\"Library;Wifi\" and \"Wifi;Library\" become two different groups, and Wifi's real count is spread over many groups. Count each option on its own."
+   }
+  },
+  {
+   "id": "da-6-3-q8",
+   "display": "6.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rating by branch and year",
+   "prompt": "The principal wants to see if the rating changes by branch and by year of study. survey.csv has the columns respondent, branch, year (1 to 4) and rating. Every branch has answers from every year in the file.\nBuild pd.pivot_table(survey, index=\"branch\", columns=\"year\", values=\"rating\", aggfunc=\"mean\"), round it to 1 decimal place with .round(1) and print it with .to_string().",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,branch,year,rating\n1,CSE,1,4\n2,CSE,2,3\n3,ECE,1,5\n4,ECE,2,2\n5,CSE,1,5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "year      1    2\nbranch\nCSE     4.5  3.0\nECE     5.0  2.0",
+     "files": {
+      "survey.csv": "respondent,branch,year,rating\n1,CSE,1,4\n2,CSE,2,3\n3,ECE,1,5\n4,ECE,2,2\n5,CSE,1,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year      3\nbranch\nIT      4.0",
+     "files": {
+      "survey.csv": "respondent,branch,year,rating\n1,IT,3,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year      4\nbranch\nMECH    2.7",
+     "files": {
+      "survey.csv": "respondent,branch,year,rating\n1,MECH,4,2\n2,MECH,4,3\n3,MECH,4,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year      1    2    3\nbranch\nCSE     5.0  4.0  3.0\nECE     4.0  4.0  1.5",
+     "files": {
+      "survey.csv": "respondent,branch,year,rating\n1,CSE,1,5\n2,CSE,2,4\n3,CSE,3,3\n4,ECE,1,4\n5,ECE,2,4\n6,ECE,3,1\n7,ECE,3,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year      2\nbranch\nAIML    4.5\nCIVIL   1.5",
+     "files": {
+      "survey.csv": "respondent,branch,year,rating\n1,CIVIL,2,1\n2,AIML,2,5\n3,CIVIL,2,2\n4,AIML,2,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "year      1    4\nbranch\nCSE     4.0  1.0\nIT      3.5  5.0",
+     "files": {
+      "survey.csv": "respondent,branch,year,rating\n1,IT,1,3\n2,IT,4,5\n3,CSE,1,4\n4,CSE,4,1\n5,IT,1,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "CSE year 1 has 4 and 5: 4.5. ECE year 2 has one rating: 2.0."
+    },
+    {
+     "test": 1,
+     "why": "One answer makes a 1 by 1 table."
+    },
+    {
+     "test": 2,
+     "why": "One branch and one year with three answers: (2 + 3 + 3) / 3 = 2.666..., rounded to 2.7."
+    }
+   ],
+   "hints": {
+    "idea": "Two keys at once, branch down the side and year across, is a pivot table; mean is the summary.",
+    "approach": "pd.pivot_table(survey, index=\"branch\", columns=\"year\", values=\"rating\", aggfunc=\"mean\").round(1).",
+    "outline": "table = pd.pivot_table(...); print(table.round(1).to_string())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read survey.csv.",
+     "pivot_table with index branch, columns year, values rating, aggfunc mean.",
+     "Round every cell to 1 place with .round(1).",
+     "Print with .to_string()."
+    ],
+    "why": "Splitting a survey by two groups shows where opinions differ: maybe first years love the library and final years do not. One O(n) pass."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\ntable = pd.pivot_table(survey, index=\"branch\", columns=\"year\", values=\"rating\", aggfunc=\"mean\")\nprint(table.round(1).to_string())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# a row per branch and a column per year\nprint(survey.groupby(\"branch\")[\"rating\"].mean().round(1).to_string())\n"
+   },
+   "mistake": {
+    "text": "Using aggfunc=\"sum\" for ratings.",
+    "why": "A sum grows with the number of answers, so a big branch looks happier. Opinions are compared by the mean."
+   }
+  },
+  {
+   "id": "da-6-3-q9",
+   "display": "6.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Drop speeders and repeat answers",
+   "prompt": "Online surveys need cleaning before analysis. survey.csv has the columns respondent, branch, seconds (time taken) and rating. Some students sent the form twice: keep only their last row with drop_duplicates(subset=\"respondent\", keep=\"last\"). Some clicked through in under 30 seconds (speeders): drop rows with seconds less than 30.\nDo both, in that order, then print Kept: n of m (rows kept of the rows in the file) and the average rating of each branch in the order groupby gives, rounded to 2 decimal places, like CSE 4.5. Every file keeps at least one row.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,branch,seconds,rating\n1,CSE,120,2\n2,ECE,15,5\n1,CSE,90,4\n3,CSE,60,5\n4,ECE,45,3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Kept: 3 of 5\nCSE 4.5\nECE 3.0",
+     "files": {
+      "survey.csv": "respondent,branch,seconds,rating\n1,CSE,120,2\n2,ECE,15,5\n1,CSE,90,4\n3,CSE,60,5\n4,ECE,45,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 1 of 1\nIT 4.0",
+     "files": {
+      "survey.csv": "respondent,branch,seconds,rating\n1,IT,200,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 1 of 3\nCSE 4.0",
+     "files": {
+      "survey.csv": "respondent,branch,seconds,rating\n1,CSE,40,1\n1,CSE,10,5\n2,CSE,50,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 2 of 3\nMECH 2.5",
+     "files": {
+      "survey.csv": "respondent,branch,seconds,rating\n5,MECH,29,1\n6,MECH,30,2\n7,MECH,31,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 3 of 6\nAIML 2.0\nECE 4.0",
+     "files": {
+      "survey.csv": "respondent,branch,seconds,rating\n1,ECE,100,5\n2,ECE,100,4\n2,ECE,100,3\n3,AIML,80,5\n3,AIML,25,1\n4,AIML,70,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kept: 2 of 3\nCSE 3.0\nECE 3.0",
+     "files": {
+      "survey.csv": "respondent,branch,seconds,rating\n1,CSE,60,3\n2,ECE,60,3\n3,CSE,5,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Respondent 1 sent twice: only the second row (rating 4) stays. Respondent 2 took 15 seconds and is dropped. Kept 3 of 5: CSE (4 + 5) / 2 = 4.5, ECE 3.0."
+    },
+    {
+     "test": 1,
+     "why": "Nothing to clean: Kept: 1 of 1."
+    },
+    {
+     "test": 2,
+     "why": "Respondent 1's last row took 10 seconds, so after keeping it, it is dropped as a speeder: only respondent 2 is left."
+    }
+   ],
+   "hints": {
+    "idea": "Clean in two steps: one row per respondent (their last), then remove answers too fast to be real.",
+    "approach": "drop_duplicates(subset=\"respondent\", keep=\"last\") keeps the last row of each respondent; survey[survey[\"seconds\"] >= 30] keeps the rest.",
+    "outline": "rows = len; drop_duplicates(keep=\"last\"); filter seconds >= 30; print Kept; group by branch, mean rating, round 2; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Remember rows = len(survey).",
+     "drop_duplicates(subset=\"respondent\", keep=\"last\"): one row per person, their latest answer.",
+     "Keep rows with seconds >= 30.",
+     "Print Kept: and then the average rating per branch."
+    ],
+    "why": "Duplicates count one person twice, and speeders click without reading. Both bend the result. The order matters: the last answer is what the person meant, even if that one was rushed. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nrows = len(survey)\nsurvey = survey.drop_duplicates(subset=\"respondent\", keep=\"last\")\nsurvey = survey[survey[\"seconds\"] >= 30]\nprint(f\"Kept: {len(survey)} of {rows}\")\nfor branch, avg in survey.groupby(\"branch\")[\"rating\"].mean().items():\n    print(branch, round(avg, 2))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nrows = len(survey)\n# keep each respondent's last row, then drop the speeders\nprint(f\"Kept: {len(survey)} of {rows}\")\nfor branch, avg in survey.groupby(\"branch\")[\"rating\"].mean().items():\n    print(branch, round(avg, 2))\n"
+   },
+   "mistake": {
+    "text": "Dropping the speeders first and then the duplicates.",
+    "why": "If a student's last answer was rushed, dropping speeders first brings back their older answer, which they replaced. Keep the last answer first, then judge it."
+   }
+  },
+  {
+   "id": "da-6-3-q10",
+   "display": "6.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hostel students and day scholars",
+   "prompt": "Do hostel students like the canteen more? survey.csv has respondent and rating (1 to 5); students.csv has respondent and hostel (Yes or No). Some respondents are missing from students.csv.\nMerge students.csv into the survey with how=\"left\" on respondent and fill a missing hostel with \"Unknown\". Make satisfied = 1 if rating is 4 or more, else 0. Group by hostel and print, in the order groupby gives, one line per group like No: responses 3, 33.3% satisfied (rounded to 1 decimal place).",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,rating\n1,5\n2,2\n3,4\n4,3\n5,5\n",
+    "students.csv": "respondent,hostel\n1,Yes\n2,No\n3,Yes\n4,No\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "No: responses 2, 0.0% satisfied\nUnknown: responses 1, 100.0% satisfied\nYes: responses 2, 100.0% satisfied",
+     "files": {
+      "survey.csv": "respondent,rating\n1,5\n2,2\n3,4\n4,3\n5,5\n",
+      "students.csv": "respondent,hostel\n1,Yes\n2,No\n3,Yes\n4,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No: responses 1, 100.0% satisfied",
+     "files": {
+      "survey.csv": "respondent,rating\n1,4\n",
+      "students.csv": "respondent,hostel\n1,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Unknown: responses 3, 66.7% satisfied",
+     "files": {
+      "survey.csv": "respondent,rating\n1,1\n2,5\n3,4\n",
+      "students.csv": "respondent,hostel\n9,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No: responses 2, 100.0% satisfied\nYes: responses 2, 50.0% satisfied",
+     "files": {
+      "survey.csv": "respondent,rating\n1,4\n2,4\n3,2\n4,5\n",
+      "students.csv": "respondent,hostel\n1,No\n2,Yes\n3,Yes\n4,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No: responses 1, 0.0% satisfied\nYes: responses 2, 50.0% satisfied",
+     "files": {
+      "survey.csv": "respondent,rating\n10,3\n11,3\n12,5\n",
+      "students.csv": "respondent,hostel\n10,Yes\n12,Yes\n11,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No: responses 2, 100.0% satisfied\nUnknown: responses 2, 50.0% satisfied\nYes: responses 2, 50.0% satisfied",
+     "files": {
+      "survey.csv": "respondent,rating\n1,5\n2,5\n3,1\n4,2\n5,4\n6,4\n",
+      "students.csv": "respondent,hostel\n1,Yes\n3,Yes\n5,No\n6,No\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Hostel (Yes): ratings 5 and 4, both satisfied. Day scholars (No): 2 and 3, none. Respondent 5 is not in students.csv: Unknown, satisfied."
+    },
+    {
+     "test": 1,
+     "why": "One response, from a day scholar, rated 4: No: responses 1, 100.0% satisfied."
+    },
+    {
+     "test": 2,
+     "why": "No respondent is in students.csv, so all three are Unknown: 2 of 3 satisfied, 66.7%."
+    }
+   ],
+   "hints": {
+    "idea": "Bring the hostel column next to each response, keep responses with no match as Unknown, then a rate per group.",
+    "approach": "survey.merge(students, on=\"respondent\", how=\"left\") keeps every response. fillna(\"Unknown\") names the missing group. A 0/1 satisfied column with agg(size, mean) gives responses and rate.",
+    "outline": "left merge; fillna(\"Unknown\"); satisfied = (rating >= 4).astype(int); report = group by hostel, agg responses=size, rate=mean; print each with rate * 100 rounded."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files and merge with how=\"left\" on respondent.",
+     "Fill missing hostel values with \"Unknown\" so those responses still count.",
+     "Make the 0/1 satisfied column.",
+     "Group by hostel and agg responses (size) and rate (mean).",
+     "Print each group with the rate times 100, rounded."
+    ],
+    "why": "Surveys are often joined with records (hostel, year, marks) to find who is happy. A left merge keeps every response; an inner merge would quietly lose people. O(n + m) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nstudents = pd.read_csv(\"students.csv\")\ntable = survey.merge(students, on=\"respondent\", how=\"left\")\ntable[\"hostel\"] = table[\"hostel\"].fillna(\"Unknown\")\ntable[\"satisfied\"] = (table[\"rating\"] >= 4).astype(int)\nreport = table.groupby(\"hostel\").agg(responses=(\"satisfied\", \"size\"), rate=(\"satisfied\", \"mean\"))\nfor hostel, responses, rate in zip(report.index, report[\"responses\"], report[\"rate\"]):\n    print(f\"{hostel}: responses {responses}, {round(rate * 100, 1)}% satisfied\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nstudents = pd.read_csv(\"students.csv\")\n# a left merge keeps every response; missing hostel becomes \"Unknown\"\ntable = survey.merge(students, on=\"respondent\")\ntable[\"satisfied\"] = (table[\"rating\"] >= 4).astype(int)\nreport = table.groupby(\"hostel\").agg(responses=(\"satisfied\", \"size\"), rate=(\"satisfied\", \"mean\"))\nfor hostel, responses, rate in zip(report.index, report[\"responses\"], report[\"rate\"]):\n    print(f\"{hostel}: responses {responses}, {round(rate * 100, 1)}% satisfied\")\n"
+   },
+   "mistake": {
+    "text": "Merging without how=\"left\".",
+    "why": "The default inner merge drops responses whose respondent is not in students.csv, so the Unknown group disappears and the totals shrink without warning."
+   }
+  },
+  {
+   "id": "da-6-3-q11",
+   "display": "Assignment 6.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "NPS by branch",
+   "prompt": "Kaveri College (made up) asked: from 0 to 10, would you recommend the college to a younger friend? survey.csv has respondent, branch (typed in mixed case, like \" cse\") and score (blank if skipped).\nClean branch with .str.strip().str.upper() and drop the rows with a blank score. Make promoter (score 9 or 10) and detractor (0 to 6) 0/1 columns; a branch's NPS is (mean of promoter - mean of detractor) * 100. Print Responses used: n, then one line per branch with its NPS rounded to 1 decimal place, highest first (no two branches tie), like CSE 50.0, and last a finding: Finding: CSE has the highest NPS (50.0) and ECE the lowest (-25.0). If there is only one branch, the same branch is named twice.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "survey.csv": "respondent,branch,score\n1,cse,10\n2,CSE,9\n3, ece,3\n4,ECE,9\n5,Cse,6\n6,ece,\n7,ECE ,5\n8,cse,8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Responses used: 7\nCSE 25.0\nECE -33.3\nFinding: CSE has the highest NPS (25.0) and ECE the lowest (-33.3).",
+     "files": {
+      "survey.csv": "respondent,branch,score\n1,cse,10\n2,CSE,9\n3, ece,3\n4,ECE,9\n5,Cse,6\n6,ece,\n7,ECE ,5\n8,cse,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses used: 2\nIT 50.0\nFinding: IT has the highest NPS (50.0) and IT the lowest (50.0).",
+     "files": {
+      "survey.csv": "respondent,branch,score\n1,IT,10\n2,it,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses used: 4\nAIML 100.0\nCIVIL 0.0\nMECH -100.0\nFinding: AIML has the highest NPS (100.0) and MECH the lowest (-100.0).",
+     "files": {
+      "survey.csv": "respondent,branch,score\n1,MECH,2\n2,mech,\n3,CIVIL,7\n4,civil,8\n5,AIML,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses used: 4\nCSE 100.0\nECE 0.0\nEEE -100.0\nFinding: CSE has the highest NPS (100.0) and EEE the lowest (-100.0).",
+     "files": {
+      "survey.csv": "respondent,branch,score\n1,CSE,9\n2,ECE,9\n3,ECE,1\n4,CSE,\n5,eee,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses used: 6\nECE 66.7\nCSE -33.3\nFinding: ECE has the highest NPS (66.7) and CSE the lowest (-33.3).",
+     "files": {
+      "survey.csv": "respondent,branch,score\n1,ece,7\n2,ECE,10\n3,ece,10\n4,cse,10\n5,cse,4\n6,CSE,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Responses used: 4\nCSE 50.0\nIT -100.0\nFinding: CSE has the highest NPS (50.0) and IT the lowest (-100.0).",
+     "files": {
+      "survey.csv": "respondent,branch,score\n1, it ,6\n2,IT,6\n3,cse,9\n4,CSE,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The blank score is dropped: 7 used. CSE has 4 answers: promoters 10 and 9, detractor 6: (2 - 1) / 4 * 100 = 25.0. ECE: 9 promoter, 3 and 5 detractors: (1 - 2) / 3 = -33.3."
+    },
+    {
+     "test": 1,
+     "why": "One branch, so it is both the highest and the lowest: 10 promoter, 7 passive: 50.0."
+    },
+    {
+     "test": 2,
+     "why": "AIML 100.0 (one promoter), CIVIL 0.0 (two passives), MECH -100.0 (its blank is dropped, its 2 is a detractor)."
+    }
+   ],
+   "hints": {
+    "idea": "Clean, then turn each score into two 0/1 columns. The mean of each per branch is the share of promoters and of detractors.",
+    "approach": "branch: .str.strip().str.upper(); dropna(subset=[\"score\"]). groupby(\"branch\")[[\"promoter\", \"detractor\"]].mean() gives both shares; subtract and multiply by 100.",
+    "outline": "clean; dropna; promoter and detractor columns; print Responses used; shares per branch; nps sorted; print each; the finding from index[0] and index[-1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean branch with strip and upper, and drop rows with a blank score.",
+     "Make promoter (score >= 9) and detractor (score <= 6) as 0/1 columns.",
+     "Print the number of rows used.",
+     "Group by branch and take the mean of both columns; NPS = (promoter - detractor) * 100, rounded and sorted.",
+     "Print each branch, then the finding with the first and last rows of the sorted NPS."
+    ],
+    "why": "This is a whole survey analysis: cleaning (2.1, 2.3), 0/1 columns and groupby (3.1), and a finding in words (5.3). The mean trick gives percentages per group without a loop. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\nsurvey[\"branch\"] = survey[\"branch\"].str.strip().str.upper()\nsurvey = survey.dropna(subset=[\"score\"])\nsurvey[\"promoter\"] = (survey[\"score\"] >= 9).astype(int)\nsurvey[\"detractor\"] = (survey[\"score\"] <= 6).astype(int)\nprint(\"Responses used:\", len(survey))\nby_branch = survey.groupby(\"branch\")[[\"promoter\", \"detractor\"]].mean()\nnps = ((by_branch[\"promoter\"] - by_branch[\"detractor\"]) * 100).round(1).sort_values(ascending=False)\nfor branch, value in nps.items():\n    print(branch, value)\nprint(f\"Finding: {nps.index[0]} has the highest NPS ({nps.iloc[0]}) and {nps.index[-1]} the lowest ({nps.iloc[-1]}).\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsurvey = pd.read_csv(\"survey.csv\")\n# clean branch, drop blank scores, then promoter and detractor columns per branch\nprint(\"Responses used:\", len(survey))\nfor branch, n in survey.groupby(\"branch\").size().items():\n    print(branch, n)\n"
+   },
+   "mistake": {
+    "text": "Working out NPS as the mean score times 10.",
+    "why": "NPS is not an average. Passives (7, 8) count for nothing, and it is promoters minus detractors as shares of the answers."
+   }
+  }
+ ]
+}

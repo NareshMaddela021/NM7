@@ -1,0 +1,99 @@
+{
+ "lesson": "da-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "0/1 column: df[\"flag\"] = (df[\"col\"] == \"Yes\").astype(int).",
+   "Rate per group: df.groupby(\"g\")[\"flag\"].mean() * 100.",
+   "Size and rate together: .agg(n=(\"flag\", \"size\"), rate=(\"flag\", \"mean\")).",
+   "Bands: df.loc[condition, \"band\"] = \"name\", conditions in brackets joined with &.",
+   "Days since a date: (pd.to_datetime(\"2026-06-30\") - df[\"date\"]).dt.days."
+  ],
+  "syntax": [
+   {
+    "code": "import pandas as pd\n\nmembers = pd.DataFrame({\"batch\": [\"Morning\", \"Morning\", \"Evening\"], \"renewed\": [\"No\", \"Yes\", \"Yes\"]})\nmembers[\"lapsed\"] = (members[\"renewed\"] == \"No\").astype(int)\nprint((members.groupby(\"batch\")[\"lapsed\"].mean() * 100).to_string())\n# batch\n# Evening     0.0\n# Morning    50.0",
+    "note": "A gym's members who did not renew, per batch: the mean of a 0/1 column is a rate."
+   },
+   {
+    "code": "summary = members.groupby(\"batch\").agg(members=(\"lapsed\", \"size\"), rate=(\"lapsed\", \"mean\"))\nsummary = summary[summary[\"members\"] >= 20]",
+    "note": "Keep the group size next to the rate, and drop groups too small to trust."
+   },
+   {
+    "code": "members.loc[members[\"visits\"] < 4, \"band\"] = \"rare\"\nmembers.loc[(members[\"visits\"] >= 4) & (members[\"visits\"] < 12), \"band\"] = \"weekly\"",
+    "note": "Bands from a number, each condition in its own brackets."
+   },
+   {
+    "code": "members[\"last_visit\"] = pd.to_datetime(members[\"last_visit\"])\ngap = (pd.to_datetime(\"2026-03-31\") - members[\"last_visit\"]).dt.days\nprint((gap > 45).sum())",
+    "note": "Define churn by days since the last visit when there is no churned column."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Ranking groups by the number of leavers.",
+    "fix": "Rank by rate; big groups always have more leavers."
+   },
+   {
+    "mistake": "Filtering the Yes rows, then grouping.",
+    "fix": "Groups with no leavers vanish. Group all rows and sum or mean a 0/1 column."
+   },
+   {
+    "mistake": "Saying complaints cause churn.",
+    "fix": "Say they go together: leavers had 3 times the complaints."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Sahyadri Fibre had 200 customers and 30 of them left. What is the churn rate?",
+   "options": [
+    "30%",
+    "6.7%",
+    "15%",
+    "85%"
+   ],
+   "answer": 2,
+   "explain": "30 / 200 * 100 = 15%. The rate divides the leavers by all customers."
+  },
+  {
+   "q": "left is 1 for a leaver and 0 for a stayer. What does customers.groupby(\"plan\")[\"left\"].mean() give?",
+   "options": [
+    "The number of leavers per plan",
+    "The number of customers in each plan, leavers included",
+    "The plan with most leavers",
+    "The share of leavers in each plan"
+   ],
+   "answer": 3,
+   "explain": "The mean of 0s and 1s is the share of 1s: each plan's churn rate (times 100 for percent)."
+  },
+  {
+   "q": "Plan A lost 40 of 400 customers; plan B lost 6 of 20. Which plan has the bigger churn problem?",
+   "options": [
+    "A, because 40 is more than 6",
+    "B: 30% against 10%",
+    "They are the same"
+   ],
+   "answer": 1,
+   "explain": "Compare rates: A is 40 / 400 = 10%, B is 6 / 20 = 30%."
+  },
+  {
+   "q": "Leavers made 3 complaints on average and stayers 0.5. What is the right way to write this finding?",
+   "options": [
+    "Complaints make customers leave, so complaints must be stopped first.",
+    "Leavers made 6 times as many complaints as stayers.",
+    "Stayers never complain.",
+    "Complaints do not matter."
+   ],
+   "answer": 1,
+   "explain": "The data shows the two go together. It does not show which causes which; something else (slow internet) may cause both."
+  },
+  {
+   "q": "A group of 1 customer has a churn rate of 100%. Why do analysts often leave such groups out of a ranking?",
+   "options": [
+    "One person makes the rate 0% or 100% by chance, so it says little",
+    "The rate is calculated wrong",
+    "groupby leaves out groups of one customer, so pandas works out their rate incorrectly"
+   ],
+   "answer": 0,
+   "explain": "Small groups swing wildly. Set a minimum size (like 2, or 30 in real data) before ranking rates."
+  }
+ ]
+}

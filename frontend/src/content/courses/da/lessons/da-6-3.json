@@ -1,0 +1,480 @@
+{
+ "id": "da-6-3",
+ "course": "da",
+ "chapter": 6,
+ "n": 3,
+ "title": "Survey data",
+ "minutes": 6,
+ "video": null,
+ "goal": "The student counts responses and answers, cleans typed answers, leaves skipped answers out, scores agree scales and multiple-choice ticks, and reports percent satisfied and NPS per group.",
+ "words": [
+  {
+   "te": "జవాబు ఇచ్చిన వ్యక్తి",
+   "en": "respondent",
+   "meaning": "A person who filled in the survey; one respondent is usually one row."
+  },
+  {
+   "te": "వదిలేసిన ప్రశ్న",
+   "en": "skipped answer",
+   "meaning": "A question left blank. Leave it out of averages; never count it as 0."
+  },
+  {
+   "te": "ఒప్పుకోలు స్థాయి",
+   "en": "agree scale",
+   "meaning": "Answers from Strongly disagree to Strongly agree, scored 1 to 5 (a Likert scale)."
+  },
+  {
+   "te": "సంతృప్తి చెందినవారి శాతం",
+   "en": "percent satisfied",
+   "meaning": "The share of answers of 4 or 5 on a 1 to 5 scale."
+  },
+  {
+   "te": "సిఫారసు చేసే స్కోరు",
+   "en": "Net Promoter Score",
+   "meaning": "Percent who give 9 or 10 minus percent who give 0 to 6, on a 0 to 10 question."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Six forms, one skipped question, messy answers",
+   "text": "Six students rated the library from 1 to 5 and said if they would recommend it. Priya skipped the rating (blank, shown as NaN). The recommend answers were typed, so Yes, \" yes\" and \"NO \" all appear. Every survey looks like this. Start by counting: how many responded, and how many answered each question. count() counts filled cells only.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+    "    \"rating\": [5, 4, None, 2, 4, 5],",
+    "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+    "})",
+    "print(survey.to_string())",
+    "print(\"Responses:\", len(survey))",
+    "print(\"Answered the rating:\", survey[\"rating\"].count())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "    name branch  rating recommend",
+    "0   Asha    CSE     5.0       Yes",
+    "1   Ravi    ECE     4.0       yes",
+    "2  Priya    CSE     NaN        No",
+    "3  Kiran    ECE     2.0       NO",
+    "4   Sita    CSE     4.0       Yes",
+    "5   Anil    ECE     5.0       yes",
+    "Responses: 6",
+    "Answered the rating: 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+        "    \"rating\": [5, 4, None, 2, 4, 5],",
+        "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+        "})",
+        "print(survey.to_string())",
+        "print(\"Responses:\", len(survey))",
+        "print(\"Answered the rating:\", survey[\"rating\"].count())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    name branch  rating recommend",
+        "0   Asha    CSE     5.0       Yes",
+        "1   Ravi    ECE     4.0       yes",
+        "2  Priya    CSE     NaN        No",
+        "3  Kiran    ECE     2.0       NO",
+        "4   Sita    CSE     4.0       Yes",
+        "5   Anil    ECE     5.0       yes",
+        "Responses: 6",
+        "Answered the rating: 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Clean the typed answers, then count",
+   "text": "Clean text answers with .str.strip().str.lower(), so \" yes\", Yes and yes are one answer. Then counting is easy: compare with \"yes\" and sum. 4 of 6 students would recommend the library. Grouping by the cleaned answer shows every answer once.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+    "    \"rating\": [5, 4, None, 2, 4, 5],",
+    "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+    "})",
+    "survey[\"recommend\"] = survey[\"recommend\"].str.strip().str.lower()",
+    "print(survey.groupby(\"recommend\").size().to_string())",
+    "print(\"Would recommend:\", round((survey[\"recommend\"] == \"yes\").sum() / len(survey) * 100, 1), \"%\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "recommend",
+    "no     2",
+    "yes    4",
+    "Would recommend: 66.7 %"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+        "    \"rating\": [5, 4, None, 2, 4, 5],",
+        "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+        "})",
+        "survey[\"recommend\"] = survey[\"recommend\"].str.strip().str.lower()",
+        "print(survey.groupby(\"recommend\").size().to_string())",
+        "print(\"Would recommend:\", round((survey[\"recommend\"] == \"yes\").sum() / len(survey) * 100, 1), \"%\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "recommend",
+        "no     2",
+        "yes    4",
+        "Would recommend: 66.7 %"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "From ratings to a share of satisfied students",
+   "text": "Leave the skipped rating out: dropna(subset=[\"rating\"]). Then satisfied means a rating of 4 or 5. A 0/1 column makes it a rate for the whole survey and for each branch. Report the number of answers next to every rate.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+    "    \"rating\": [5, 4, None, 2, 4, 5],",
+    "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+    "})",
+    "answers = survey.dropna(subset=[\"rating\"])",
+    "answers[\"satisfied\"] = (answers[\"rating\"] >= 4).astype(int)",
+    "print(\"Satisfied:\", round(answers[\"satisfied\"].mean() * 100, 1), \"%\")",
+    "report = answers.groupby(\"branch\").agg(answers=(\"satisfied\", \"size\"), satisfied=(\"satisfied\", \"mean\"))",
+    "report[\"satisfied\"] = (report[\"satisfied\"] * 100).round(1)",
+    "print(report.to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Satisfied: 80.0 %",
+    "        answers  satisfied",
+    "branch",
+    "CSE           2      100.0",
+    "ECE           3       66.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+        "    \"rating\": [5, 4, None, 2, 4, 5],",
+        "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+        "})",
+        "answers = survey.dropna(subset=[\"rating\"])",
+        "answers[\"satisfied\"] = (answers[\"rating\"] >= 4).astype(int)",
+        "print(\"Satisfied:\", round(answers[\"satisfied\"].mean() * 100, 1), \"%\")",
+        "report = answers.groupby(\"branch\").agg(answers=(\"satisfied\", \"size\"), satisfied=(\"satisfied\", \"mean\"))",
+        "report[\"satisfied\"] = (report[\"satisfied\"] * 100).round(1)",
+        "print(report.to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Satisfied: 80.0 %",
+        "        answers  satisfied",
+        "branch",
+        "CSE           2      100.0",
+        "ECE           3       66.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What is the average rating?",
+   "text": "Five students gave a rating and one skipped it. Read the code and guess what the average is.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+    "    \"rating\": [5, 4, None, 2, 4, 5],",
+    "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+    "})",
+    "print(\"Average:\", survey[\"rating\"].mean())",
+    "print(\"Blank as 0:\", survey[\"rating\"].fillna(0).mean())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Average: 4.0",
+    "Blank as 0: 3.3333333333333335"
+   ],
+   "guess": {
+    "question": "What does survey[\"rating\"].mean() print?",
+    "options": [
+     "4.0: the skipped rating is left out",
+     "3.3333333333333335: the blank counts as 0",
+     "An error, because of the blank"
+    ],
+    "answer": 0,
+    "explain": "mean() skips blanks: (5 + 4 + 2 + 4 + 5) / 5 = 4.0. Filling the blank with 0 adds an answer nobody gave and pulls the average down."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+        "    \"rating\": [5, 4, None, 2, 4, 5],",
+        "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+        "})",
+        "print(\"Average:\", survey[\"rating\"].mean())",
+        "print(\"Blank as 0:\", survey[\"rating\"].fillna(0).mean())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+        "    \"rating\": [5, 4, None, 2, 4, 5],",
+        "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+        "})",
+        "print(\"Average:\", survey[\"rating\"].mean())",
+        "print(\"Blank as 0:\", survey[\"rating\"].fillna(0).mean())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Average: 4.0",
+        "Blank as 0: 3.3333333333333335"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: counting raw typed answers",
+   "text": "Ravi counts the recommend answers without cleaning them. pandas sees Yes, \" yes\", yes, No and \"NO \" as five different answers, so Yes looks like 2 votes when it is really 4. Always strip and lower typed answers before counting.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "survey = pd.DataFrame({",
+    "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+    "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+    "    \"rating\": [5, 4, None, 2, 4, 5],",
+    "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+    "})",
+    "print(survey.groupby(\"recommend\").size().to_string())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "recommend",
+    " yes    1",
+    "NO      1",
+    "No      1",
+    "Yes     2",
+    "yes     1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "survey = pd.DataFrame({",
+        "    \"name\": [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sita\", \"Anil\"],",
+        "    \"branch\": [\"CSE\", \"ECE\", \"CSE\", \"ECE\", \"CSE\", \"ECE\"],",
+        "    \"rating\": [5, 4, None, 2, 4, 5],",
+        "    \"recommend\": [\"Yes\", \" yes\", \"No\", \"NO \", \"Yes\", \"yes\"],",
+        "})",
+        "print(survey.groupby(\"recommend\").size().to_string())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "recommend",
+        " yes    1",
+        "NO      1",
+        "No      1",
+        "Yes     2",
+        "yes     1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Survey data",
+   "text": "Survey analysis: count the responses and the answers to each question, clean typed answers, leave skipped answers out (never count them as 0), turn scales into numbers, and report shares (percent satisfied, NPS) with the number of answers. Clean duplicates and speeders first.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "scores = pd.DataFrame({\"score\": [10, 9, 8, 7, 6, 3, 9, 10]})",
+    "promoters = (scores[\"score\"] >= 9).sum()",
+    "detractors = (scores[\"score\"] <= 6).sum()",
+    "nps = (promoters - detractors) / len(scores) * 100",
+    "print(f\"Answers: {len(scores)}, promoters: {promoters}, detractors: {detractors}\")",
+    "print(\"NPS:\", nps)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Answers: 8, promoters: 4, detractors: 2",
+    "NPS: 25.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "scores = pd.DataFrame({\"score\": [10, 9, 8, 7, 6, 3, 9, 10]})",
+        "promoters = (scores[\"score\"] >= 9).sum()",
+        "detractors = (scores[\"score\"] <= 6).sum()",
+        "nps = (promoters - detractors) / len(scores) * 100",
+        "print(f\"Answers: {len(scores)}, promoters: {promoters}, detractors: {detractors}\")",
+        "print(\"NPS:\", nps)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Answers: 8, promoters: 4, detractors: 2",
+        "NPS: 25.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "One row is one response; count() counts the answers to a question, len() the respondents.",
+  "Clean typed answers with .str.strip().str.lower() before counting.",
+  "Skipped answers stay out of averages and percents: mean() skips blanks, dropna() removes them.",
+  "Percent satisfied = answers of 4 or 5 / answers * 100; NPS = % of 9-10 minus % of 0-6.",
+  "Score words with a small lookup table and a merge; count multiple-choice ticks with str.contains."
+ ],
+ "recap": [
+  "Count responses and answers first, and show them next to every result.",
+  "Clean the text, leave the blanks out, then turn answers into numbers and shares.",
+  "Remove duplicates and speeders before you analyse."
+ ]
+}

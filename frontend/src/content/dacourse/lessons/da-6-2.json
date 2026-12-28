@@ -1,0 +1,1092 @@
+{
+ "lesson": "da-6-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A list of customers, each marked stayed or left. The leavers are counted per plan, compared with the stayers, and turned into a rate."
+  },
+  "example": "Sahyadri Fibre lost many customers this year. The manager asks Kiran: what part of our customers left, which plan loses the most, and do leavers look different from stayers? Kiran answers with customers.csv and a 0/1 column.",
+  "name": "Customer churn",
+  "definition": "Churn is customers leaving. The churn rate is leavers divided by all customers; analysts compare it across groups to find who is at risk.",
+  "usedIn": "Telecom, internet and phone plans, apps, gyms, banks and food delivery: every business that wants customers to keep paying."
+ },
+ "questions": [
+  {
+   "id": "da-6-2-q1",
+   "display": "6.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Churn rate",
+   "prompt": "Sahyadri Fibre (a made-up internet provider) keeps its customers in customers.csv with the columns customer_id, plan and churned. churned is Yes if the customer left (stopped paying) this year and No if they stayed.\nPrint the churn rate: the number of Yes rows divided by the number of customers, times 100, rounded to 1 decimal place, like Churn rate: 25.0%.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,No\n3,Premium,No\n4,Standard,No\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Churn rate: 25.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,No\n3,Premium,No\n4,Standard,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churn rate: 0.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n10,Basic,No\n11,Premium,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churn rate: 66.7%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Standard,Yes\n3,Basic,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churn rate: 100.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n5,Premium,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churn rate: 28.6%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,No\n2,Basic,Yes\n3,Standard,No\n4,Standard,No\n5,Premium,No\n6,Basic,Yes\n7,Premium,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churn rate: 16.7%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Standard,No\n2,Standard,No\n3,Standard,No\n4,Standard,No\n5,Basic,Yes\n6,Basic,No\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 customer of 4 left: 1 / 4 * 100 = 25.0%."
+    },
+    {
+     "test": 1,
+     "why": "Nobody left: 0.0%."
+    },
+    {
+     "test": 2,
+     "why": "2 of 3 left: 66.666..., rounded to 66.7%."
+    }
+   ],
+   "hints": {
+    "idea": "Churn rate is the share of customers who left: leavers over all customers.",
+    "approach": "customers[\"churned\"] == \"Yes\" is True for each leaver; .sum() counts the Trues. len(customers) is the number of customers.",
+    "outline": "left = (customers[\"churned\"] == \"Yes\").sum(); rate = left / len(customers) * 100; print(f\"Churn rate: {round(rate, 1)}%\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv.",
+     "Compare churned with \"Yes\": a True or False per customer.",
+     "Sum it: True counts as 1, so the sum is the number of leavers.",
+     "Divide by len(customers), multiply by 100, round to 1 place and print."
+    ],
+    "why": "Churn rate is the first number in any retention report: it says what part of the customers a business loses. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\nleft = (customers[\"churned\"] == \"Yes\").sum()\nrate = left / len(customers) * 100\nprint(f\"Churn rate: {round(rate, 1)}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\n# leavers divided by all customers, times 100\nleft = (customers[\"churned\"] == \"Yes\").sum()\nprint(f\"Churn rate: {left}%\")\n"
+   },
+   "mistake": {
+    "text": "Printing the number of leavers as if it were the rate.",
+    "why": "3 leavers out of 10 and 3 out of 300 are very different. A rate divides by the number of customers."
+   }
+  },
+  {
+   "id": "da-6-2-q2",
+   "display": "6.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Leavers in each plan",
+   "prompt": "Sahyadri Fibre (a made-up internet provider) wants to know how many customers left from each plan. customers.csv has the columns customer_id, plan and churned (Yes or No).\nMake a number column left that is 1 for Yes and 0 for No: (customers[\"churned\"] == \"Yes\").astype(int). Add it up for each plan and print one line per plan in the order groupby gives (alphabetical), like Basic 2. A plan where nobody left still prints 0.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,Yes\n3,Premium,No\n4,Standard,Yes\n5,Standard,No\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Basic 2\nPremium 0\nStandard 1",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,Yes\n3,Premium,No\n4,Standard,Yes\n5,Standard,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic 0",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic 0\nPremium 1",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Premium,Yes\n2,Basic,No\n3,Premium,No\n4,Basic,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Standard 3",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Standard,Yes\n2,Standard,Yes\n3,Standard,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic 1\nPremium 0\nStudent 2",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,No\n2,Student,Yes\n3,Premium,No\n4,Student,No\n5,Student,Yes\n6,Basic,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Premium 0\nStandard 0",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Premium,No\n2,Standard,No\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Basic 2, Premium 0 (its one customer stayed), Standard 1."
+    },
+    {
+     "test": 1,
+     "why": "One plan, nobody left: Basic 0."
+    },
+    {
+     "test": 2,
+     "why": "Basic has two customers and both stayed, so Basic 0 is printed. Premium 1."
+    }
+   ],
+   "hints": {
+    "idea": "Turn Yes and No into 1 and 0. Then adding up per plan counts the leavers, and a plan with none adds up to 0.",
+    "approach": "(customers[\"churned\"] == \"Yes\").astype(int) gives 1 or 0. groupby(\"plan\")[\"left\"].sum() counts per plan.",
+    "outline": "customers[\"left\"] = (... == \"Yes\").astype(int); per_plan = group by plan, sum left; loop and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Make the left column: 1 for Yes, 0 for No, with astype(int).",
+     "Group by plan and sum left.",
+     "Print each plan and its count."
+    ],
+    "why": "A 0/1 column is the analyst's favourite trick: its sum is a count and its mean is a rate, for any group. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\nper_plan = customers.groupby(\"plan\")[\"left\"].sum()\nfor plan, n in per_plan.items():\n    print(plan, n)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\n# a plan with no leavers must still print 0\nleavers = customers[customers[\"churned\"] == \"Yes\"]\nfor plan, n in leavers.groupby(\"plan\").size().items():\n    print(plan, n)\n"
+   },
+   "mistake": {
+    "text": "Filtering the Yes rows first and then grouping them.",
+    "why": "A plan where nobody left has no rows after the filter, so it disappears instead of showing 0. Keep every customer and add up the 0/1 column."
+   }
+  },
+  {
+   "id": "da-6-2-q3",
+   "display": "6.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Churn rate by plan, highest first",
+   "prompt": "Sahyadri Fibre (a made-up internet provider) wants to compare plans fairly, by rate and not by count. customers.csv has the columns customer_id, plan and churned (Yes or No).\nMake left = (churned == \"Yes\").astype(int). The mean of a 0/1 column is the share of 1s, so groupby(\"plan\")[\"left\"].mean() * 100 is each plan's churn rate. Round to 1 decimal place and print one line per plan, the highest rate first, like Basic 50.0%. (No two plans have the same rate.)",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,No\n3,Premium,No\n4,Premium,No\n5,Premium,No\n6,Standard,Yes\n7,Standard,No\n8,Standard,No\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Basic 50.0%\nStandard 33.3%\nPremium 0.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,No\n3,Premium,No\n4,Premium,No\n5,Premium,No\n6,Standard,Yes\n7,Standard,No\n8,Standard,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Student 33.3%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Student,Yes\n2,Student,No\n3,Student,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Premium 100.0%\nBasic 25.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Premium,Yes\n2,Basic,No\n3,Basic,Yes\n4,Basic,No\n5,Basic,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic 100.0%\nStandard 0.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Standard,No\n2,Basic,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic 66.7%\nPremium 25.0%\nStudent 0.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,Yes\n2,Basic,Yes\n3,Basic,No\n4,Premium,No\n5,Premium,Yes\n6,Premium,No\n7,Premium,No\n8,Student,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Silver 20.0%\nGold 0.0%",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Gold,No\n2,Gold,No\n3,Silver,Yes\n4,Silver,No\n5,Silver,No\n6,Silver,No\n7,Silver,No\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Basic 1 of 2 = 50.0%, Standard 1 of 3 = 33.3%, Premium 0 of 3 = 0.0%."
+    },
+    {
+     "test": 1,
+     "why": "One plan: 1 of 3 = 33.3%."
+    },
+    {
+     "test": 2,
+     "why": "Premium has one customer and lost them: 100.0%. Basic lost 1 of 4: 25.0%. A tiny group can top the list."
+    }
+   ],
+   "hints": {
+    "idea": "The mean of 0s and 1s is the share of 1s. So the mean of left in a group is that group's churn rate.",
+    "approach": "customers.groupby(\"plan\")[\"left\"].mean() * 100, then .round(1) and .sort_values(ascending=False).",
+    "outline": "left column; rates = (group by plan, mean of left * 100).round(1).sort_values(ascending=False); loop and print with %."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the 0/1 left column.",
+     "Group by plan and take the mean of left: each plan's share of leavers.",
+     "Multiply by 100 and round to 1 place.",
+     "Sort highest first and print each plan with a % sign."
+    ],
+    "why": "Rates make plans of different sizes comparable. A plan with 1000 customers will always have more leavers than one with 10. O(n) plus a sort of the plans."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\nrates = (customers.groupby(\"plan\")[\"left\"].mean() * 100).round(1).sort_values(ascending=False)\nfor plan, rate in rates.items():\n    print(f\"{plan} {rate}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\n# a rate per plan, not a count\ncounts = customers.groupby(\"plan\")[\"left\"].sum().sort_values(ascending=False)\nfor plan, n in counts.items():\n    print(f\"{plan} {n}%\")\n"
+   },
+   "mistake": {
+    "text": "Ranking plans by the number of leavers.",
+    "why": "Big plans lose more people just because they are big. The rate divides by each plan's own number of customers."
+   }
+  },
+  {
+   "id": "da-6-2-q4",
+   "display": "6.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How long stayers and leavers stayed",
+   "prompt": "Sahyadri Fibre (a made-up internet provider) wonders if new customers leave more. customers.csv has the columns customer_id, months (how many months they have been a customer) and churned (Yes or No).\nGroup by churned and take the mean of months. Print one line per group in the order groupby gives (No before Yes), with the mean rounded to 1 decimal place, like No 18.5. If a file has only one group, print only that one.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,months,churned\n1,24,No\n2,3,Yes\n3,13,No\n4,5,Yes\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "No 18.5\nYes 4.0",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,24,No\n2,3,Yes\n3,13,No\n4,5,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 21.0",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,12,No\n2,30,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 20.3\nYes 3.0",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,2,Yes\n2,40,No\n3,1,Yes\n4,6,Yes\n5,10,No\n6,11,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Yes 1.0",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,1,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 17.3\nYes 22.0",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,36,No\n2,36,Yes\n3,7,No\n4,8,Yes\n5,9,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 4.0\nYes 4.5",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,4,Yes\n2,4,No\n3,5,Yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Stayers: (24 + 13) / 2 = 18.5 months. Leavers: (3 + 5) / 2 = 4.0. Leavers were much newer."
+    },
+    {
+     "test": 1,
+     "why": "Nobody left, so only No is printed: (12 + 30) / 2 = 21.0."
+    },
+    {
+     "test": 2,
+     "why": "Leavers (2 + 1 + 6) / 3 = 3.0 months, stayers (40 + 10 + 11) / 3 = 20.3."
+    }
+   ],
+   "hints": {
+    "idea": "Compare the two groups, stayers and leavers, on one number: the average months.",
+    "approach": "customers.groupby(\"churned\")[\"months\"].mean() gives one mean for No and one for Yes.",
+    "outline": "tenure = group by churned, mean of months; loop over tenure.items(); print(group, round(avg, 1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file.",
+     "Group by churned: one group of stayers (No), one of leavers (Yes).",
+     "Take the mean of months in each group.",
+     "Print each group with its mean rounded to 1 place."
+    ],
+    "why": "Comparing leavers with stayers on every column is how analysts find who is at risk. Here it shows if churn is a new-customer problem. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ntenure = customers.groupby(\"churned\")[\"months\"].mean()\nfor group, avg in tenure.items():\n    print(group, round(avg, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\n# one mean for stayers, one for leavers\nprint(\"All\", round(customers[\"months\"].mean(), 1))\n"
+   },
+   "mistake": {
+    "text": "Printing one average for everybody.",
+    "why": "The question is about the difference between the two groups. One overall mean hides it; group by churned."
+   }
+  },
+  {
+   "id": "da-6-2-q5",
+   "display": "6.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Churn by tenure band",
+   "prompt": "Tenure is how long someone has been a customer. customers.csv has the columns customer_id, months and churned (Yes or No). Put each customer in a band: new (months less than 6), regular (6 to 23) and loyal (24 or more).\nMake a band column with customers.loc[condition, \"band\"] = \"new\" and so on. Then for each band in the order new, regular, loyal print the band, its customers and its churn rate rounded to 1 decimal place, like new: customers 4, 50.0% left. A band with no customers prints new: no customers.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,months,churned\n1,2,Yes\n2,3,No\n3,10,No\n4,30,No\n5,4,Yes\n6,12,Yes\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "new: customers 3, 66.7% left\nregular: customers 2, 50.0% left\nloyal: customers 1, 0.0% left",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,2,Yes\n2,3,No\n3,10,No\n4,30,No\n5,4,Yes\n6,12,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "new: no customers\nregular: no customers\nloyal: customers 2, 50.0% left",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,24,No\n2,48,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "new: customers 1, 100.0% left\nregular: customers 2, 50.0% left\nloyal: customers 1, 0.0% left",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,5,Yes\n2,6,No\n3,23,Yes\n4,24,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "new: customers 3, 33.3% left\nregular: no customers\nloyal: no customers",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,1,Yes\n2,1,No\n3,2,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "new: customers 2, 100.0% left\nregular: customers 3, 33.3% left\nloyal: customers 2, 50.0% left",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,7,No\n2,8,No\n3,60,No\n4,0,Yes\n5,25,Yes\n6,13,Yes\n7,3,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "new: no customers\nregular: customers 3, 33.3% left\nloyal: no customers",
+     "files": {
+      "customers.csv": "customer_id,months,churned\n1,6,No\n2,18,Yes\n3,22,No\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "new: months 2, 3 and 4, and 2 of them left (66.7%). regular: months 10 and 12, 1 of 2 left (50.0%). loyal: months 30, nobody left."
+    },
+    {
+     "test": 1,
+     "why": "Both customers have 24 months or more, so new and regular have no customers."
+    },
+    {
+     "test": 2,
+     "why": "The edges: 5 is new, 6 and 23 are regular, 24 is loyal."
+    }
+   ],
+   "hints": {
+    "idea": "First give every customer a band, then work out the rate inside each band, in a fixed order.",
+    "approach": "customers.loc[customers[\"months\"] < 6, \"band\"] = \"new\" sets the band on the matching rows; combine two conditions with & and brackets. Then filter each band and take the mean of the 0/1 left column.",
+    "outline": "left column; three .loc lines for new, regular, loyal; for band in [\"new\", \"regular\", \"loyal\"]: group = rows of that band; empty: no customers; else len and mean * 100."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the 0/1 left column.",
+     "Set the band with three .loc lines: < 6 new; >= 6 and < 24 regular; >= 24 loyal.",
+     "Loop over the bands in the order you want them, not the order groupby would give.",
+     "For each band, filter its rows. If there are none, say so; otherwise print len and the mean of left * 100."
+    ],
+    "why": "Bands turn a number into a few groups people can act on (call new customers in their first months, for example). O(n) per band, three bands."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\ncustomers.loc[customers[\"months\"] < 6, \"band\"] = \"new\"\ncustomers.loc[(customers[\"months\"] >= 6) & (customers[\"months\"] < 24), \"band\"] = \"regular\"\ncustomers.loc[customers[\"months\"] >= 24, \"band\"] = \"loyal\"\nfor band in [\"new\", \"regular\", \"loyal\"]:\n    group = customers[customers[\"band\"] == band]\n    if len(group) == 0:\n        print(f\"{band}: no customers\")\n    else:\n        rate = group[\"left\"].mean() * 100\n        print(f\"{band}: customers {len(group)}, {round(rate, 1)}% left\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\n# make the band column, then one line per band in the order new, regular, loyal\nfor band in [\"new\", \"regular\", \"loyal\"]:\n    print(f\"{band}: no customers\")\n"
+   },
+   "mistake": {
+    "text": "Writing customers[\"months\"] >= 6 & customers[\"months\"] < 24 without brackets.",
+    "why": "& is done before >= and <, so pandas tries 6 & customers[...] and fails. Put each condition in its own brackets."
+   }
+  },
+  {
+   "id": "da-6-2-q6",
+   "display": "6.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Do complaints come before churn?",
+   "prompt": "Sahyadri Fibre (a made-up internet provider) logs complaints. customers.csv has the columns customer_id, complaints (how many this year) and churned (Yes or No). Every file has customers with and without complaints, and at least one customer without complaints left.\nPrint the churn rate of customers with 0 complaints and of customers with 1 or more, each rounded to 1 decimal place, then how many times higher the second rate is, rounded to 1 decimal place:\nNo complaints: 20.0%\nComplaints: 60.0%\nTimes higher: 3.0",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,complaints,churned\n1,0,No\n2,0,Yes\n3,0,No\n4,0,No\n5,0,No\n6,2,Yes\n7,1,No\n8,3,Yes\n9,1,No\n10,4,Yes\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "No complaints: 20.0%\nComplaints: 60.0%\nTimes higher: 3.0",
+     "files": {
+      "customers.csv": "customer_id,complaints,churned\n1,0,No\n2,0,Yes\n3,0,No\n4,0,No\n5,0,No\n6,2,Yes\n7,1,No\n8,3,Yes\n9,1,No\n10,4,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No complaints: 100.0%\nComplaints: 0.0%\nTimes higher: 0.0",
+     "files": {
+      "customers.csv": "customer_id,complaints,churned\n1,0,Yes\n2,1,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No complaints: 25.0%\nComplaints: 100.0%\nTimes higher: 4.0",
+     "files": {
+      "customers.csv": "customer_id,complaints,churned\n1,0,Yes\n2,0,No\n3,0,No\n4,0,No\n5,5,Yes\n6,2,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No complaints: 100.0%\nComplaints: 50.0%\nTimes higher: 0.5",
+     "files": {
+      "customers.csv": "customer_id,complaints,churned\n1,0,Yes\n2,0,Yes\n3,1,Yes\n4,2,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No complaints: 33.3%\nComplaints: 33.3%\nTimes higher: 1.0",
+     "files": {
+      "customers.csv": "customer_id,complaints,churned\n1,0,No\n2,0,No\n3,0,Yes\n4,1,Yes\n5,1,No\n6,1,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No complaints: 12.5%\nComplaints: 100.0%\nTimes higher: 8.0",
+     "files": {
+      "customers.csv": "customer_id,complaints,churned\n1,0,Yes\n2,0,No\n3,0,No\n4,0,No\n5,0,No\n6,0,No\n7,0,No\n8,0,No\n9,3,Yes\n10,1,Yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Without complaints 1 of 5 left (20.0%); with complaints 3 of 5 (60.0%). 60 / 20 = 3.0 times."
+    },
+    {
+     "test": 1,
+     "why": "The customer without complaints left (100.0%) and the one with a complaint stayed (0.0%): 0.0 times. Not every file tells the same story."
+    },
+    {
+     "test": 2,
+     "why": "1 of 4 without complaints (25.0%), 2 of 2 with (100.0%): 4.0 times."
+    }
+   ],
+   "hints": {
+    "idea": "Split the customers into two groups by a condition, and work out the churn rate of each.",
+    "approach": "customers[customers[\"complaints\"] == 0][\"left\"].mean() * 100 is the rate without complaints; >= 1 for the other group. Divide the two rates for times higher.",
+    "outline": "left column; none = rate where complaints == 0; some = rate where complaints >= 1; print both rounded; print round(some / none, 1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the 0/1 left column.",
+     "Filter complaints == 0 and take the mean of left, times 100.",
+     "Filter complaints >= 1 and do the same.",
+     "Print both rates, then some / none rounded to 1 place."
+    ],
+    "why": "A ratio like 3 times higher is how a finding gets attention in a meeting. It is also a warning sign the business can act on early. Two O(n) filters."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\nnone = customers[customers[\"complaints\"] == 0][\"left\"].mean() * 100\nsome = customers[customers[\"complaints\"] >= 1][\"left\"].mean() * 100\nprint(f\"No complaints: {round(none, 1)}%\")\nprint(f\"Complaints: {round(some, 1)}%\")\nprint(\"Times higher:\", round(some / none, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\n# split the customers by complaints == 0 and complaints >= 1\nrate = customers[\"left\"].mean() * 100\nprint(f\"No complaints: {round(rate, 1)}%\")\nprint(f\"Complaints: {round(rate, 1)}%\")\nprint(\"Times higher:\", 1.0)\n"
+   },
+   "mistake": {
+    "text": "Reading Times higher as proof that complaints cause churn.",
+    "why": "The numbers show the two go together. Maybe slow internet causes both. Say \"customers with complaints left 3 times as often\", not \"complaints make them leave\"."
+   }
+  },
+  {
+   "id": "da-6-2-q7",
+   "display": "6.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Monthly money lost, by city",
+   "prompt": "Each customer of Sahyadri Fibre (a made-up internet provider) pays a monthly fee. customers.csv has the columns customer_id, city, fee and churned (Yes or No). When a customer leaves, their fee is lost every month.\nKeep only the leavers. Print Lost per month: and their total fee, then one line per city with its lost fees, the biggest first, like Vishnupeta 1200. Cities where nobody left are not printed. Every file has at least one leaver, and no two cities tie.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,city,fee,churned\n1,Vishnupeta,500,Yes\n2,Vishnupeta,700,Yes\n3,Gunupeta,400,Yes\n4,Gunupeta,900,No\n5,Neelapuram,600,No\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Lost per month: 1600\nVishnupeta 1200\nGunupeta 400",
+     "files": {
+      "customers.csv": "customer_id,city,fee,churned\n1,Vishnupeta,500,Yes\n2,Vishnupeta,700,Yes\n3,Gunupeta,400,Yes\n4,Gunupeta,900,No\n5,Neelapuram,600,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lost per month: 450\nKusumapuri 450",
+     "files": {
+      "customers.csv": "customer_id,city,fee,churned\n1,Kusumapuri,450,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lost per month: 1600\nKarunapuram 1100\nWarapuram 500",
+     "files": {
+      "customers.csv": "customer_id,city,fee,churned\n1,Warapuram,300,No\n2,Karunapuram,800,Yes\n3,Warapuram,500,Yes\n4,Karunapuram,300,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lost per month: 1098\nKadambapuri 599\nOmkarapuram 499",
+     "files": {
+      "customers.csv": "customer_id,city,fee,churned\n1,Omkarapuram,999,No\n2,Omkarapuram,499,Yes\n3,Kadambapuri,599,Yes\n4,Kadambapuri,699,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lost per month: 2700\nElampeta 1500\nTilakapuri 1200",
+     "files": {
+      "customers.csv": "customer_id,city,fee,churned\n1,Tilakapuri,400,Yes\n2,Tilakapuri,400,Yes\n3,Tilakapuri,400,Yes\n4,Elampeta,1500,Yes\n5,Elampeta,100,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lost per month: 950\nKhadgapuram 700\nNidhipuram 250",
+     "files": {
+      "customers.csv": "customer_id,city,fee,churned\n1,Nidhipuram,650,No\n2,Khadgapuram,350,Yes\n3,Nidhipuram,250,Yes\n4,Khadgapuram,350,Yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Leavers pay 500 + 700 + 400 = 1600 a month. Vishnupeta lost 1200, Gunupeta 400. Neelapuram had no leaver, so it is not printed."
+    },
+    {
+     "test": 1,
+     "why": "One leaver: 450, all in Kusumapuri."
+    },
+    {
+     "test": 2,
+     "why": "Karunapuram 800 + 300 = 1100, Warapuram 500 (its 300 customer stayed). Total 1600."
+    }
+   ],
+   "hints": {
+    "idea": "Money lost to churn is the fees of the people who left. Filter them first, then add up.",
+    "approach": "leavers = customers[customers[\"churned\"] == \"Yes\"]; leavers[\"fee\"].sum() is the total; leavers.groupby(\"city\")[\"fee\"].sum() splits it.",
+    "outline": "leavers = filter Yes; print total fee; by_city = group leavers by city, sum fee, sort descending; loop and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Filter the leavers.",
+     "Print the sum of their fees as Lost per month.",
+     "Group the leavers by city and sum the fee, biggest first.",
+     "Print each city and its loss."
+    ],
+    "why": "A churn rate says how many; lost revenue says how much it costs, which is what decides where to spend on keeping customers. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\nleavers = customers[customers[\"churned\"] == \"Yes\"]\nprint(\"Lost per month:\", leavers[\"fee\"].sum())\nby_city = leavers.groupby(\"city\")[\"fee\"].sum().sort_values(ascending=False)\nfor city, lost in by_city.items():\n    print(city, lost)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\n# only the leavers' fees are lost\nprint(\"Lost per month:\", customers[\"fee\"].sum())\nby_city = customers.groupby(\"city\")[\"fee\"].sum().sort_values(ascending=False)\nfor city, lost in by_city.items():\n    print(city, lost)\n"
+   },
+   "mistake": {
+    "text": "Adding up the fee of every customer.",
+    "why": "Stayers still pay. Only the leavers' fees are lost, so filter churned == \"Yes\" first."
+   }
+  },
+  {
+   "id": "da-6-2-q8",
+   "display": "6.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Spot churn from the last order date",
+   "prompt": "Annapurna Tiffins (a made-up food delivery service) has no churned column. It counts a customer as churned if their last order was more than 60 days before 2026-06-30. customers.csv has the columns customer_id and last_order (like 2026-04-15).\nTurn last_order into dates with pd.to_datetime, work out the days since with (pd.to_datetime(\"2026-06-30\") - customers[\"last_order\"]).dt.days and count the customers with more than 60 days. Print it like Churned: 2 of 5 (40.0%), with the percent rounded to 1 decimal place.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,last_order\n1,2026-06-20\n2,2026-03-01\n3,2026-05-01\n4,2026-01-15\n5,2026-06-29\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Churned: 2 of 5 (40.0%)",
+     "files": {
+      "customers.csv": "customer_id,last_order\n1,2026-06-20\n2,2026-03-01\n3,2026-05-01\n4,2026-01-15\n5,2026-06-29\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churned: 0 of 1 (0.0%)",
+     "files": {
+      "customers.csv": "customer_id,last_order\n1,2026-06-30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churned: 2 of 3 (66.7%)",
+     "files": {
+      "customers.csv": "customer_id,last_order\n1,2026-05-01\n2,2026-04-30\n3,2026-04-29\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churned: 2 of 2 (100.0%)",
+     "files": {
+      "customers.csv": "customer_id,last_order\n1,2025-12-31\n2,2026-02-02\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churned: 1 of 6 (16.7%)",
+     "files": {
+      "customers.csv": "customer_id,last_order\n1,2026-06-01\n2,2026-06-02\n3,2026-06-03\n4,2026-03-03\n5,2026-06-10\n6,2026-06-11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Churned: 2 of 4 (50.0%)",
+     "files": {
+      "customers.csv": "customer_id,last_order\n1,2026-04-01\n2,2026-06-15\n3,2026-02-28\n4,2026-06-28\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Customer 2 (121 days) and customer 4 (166 days) are over 60. Customer 3 is exactly 60 days, which is not more than 60."
+    },
+    {
+     "test": 1,
+     "why": "One customer who ordered on the day itself: 0 days, so 0 of 1."
+    },
+    {
+     "test": 2,
+     "why": "The edge: 2026-05-01 is 60 days back (not churned), 2026-04-30 is 61 and 2026-04-29 is 62: 2 of 3."
+    }
+   ],
+   "hints": {
+    "idea": "With no churned column, define churn yourself: too long since the last order.",
+    "approach": "Subtracting dates gives a gap; .dt.days turns it into a number of days. (days > 60).sum() counts the churned.",
+    "outline": "last_order to dates; days = (pd.to_datetime(\"2026-06-30\") - customers[\"last_order\"]).dt.days; churned = (days > 60).sum(); print with the percent."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and turn last_order into dates.",
+     "Subtract each date from 2026-06-30 and take .dt.days: days since the last order.",
+     "Count the customers with more than 60 days.",
+     "Print the count, the number of customers and the percent rounded to 1 place."
+    ],
+    "why": "Many businesses (food apps, shops) never get a cancel button press: customers just stop. A days-since-last-order rule is the usual definition. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"last_order\"] = pd.to_datetime(customers[\"last_order\"])\ndays = (pd.to_datetime(\"2026-06-30\") - customers[\"last_order\"]).dt.days\nchurned = (days > 60).sum()\nrate = churned / len(customers) * 100\nprint(f\"Churned: {churned} of {len(customers)} ({round(rate, 1)}%)\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\n# days since the last order, then count those over 60\nprint(f\"Churned: 0 of {len(customers)} (0.0%)\")\n"
+   },
+   "mistake": {
+    "text": "Using >= 60 when the rule says more than 60 days.",
+    "why": "The edge customer with exactly 60 days then counts as churned. Read the rule carefully: more than means >."
+   }
+  },
+  {
+   "id": "da-6-2-q9",
+   "display": "6.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The riskiest plan and city",
+   "prompt": "Sahyadri Fibre (a made-up internet provider) wants to find the riskiest group of customers. customers.csv has the columns customer_id, plan, city and churned (Yes or No).\nMake left (1 for Yes, 0 for No). Group by [\"plan\", \"city\"] and build a table with agg(customers=(\"left\", \"size\"), rate=(\"left\", \"mean\")), then reset_index(). Keep only groups with at least 2 customers (a group of 1 says little). Sort by rate (highest first), then customers (most first), then plan and city (A to Z), and print the first one like Basic in Vishnupeta: 3 customers, 66.7% left (rate times 100, rounded to 1 decimal place). If no group has 2 customers, print Not enough data.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,plan,city,churned\n1,Basic,Vishnupeta,Yes\n2,Basic,Vishnupeta,Yes\n3,Basic,Vishnupeta,No\n4,Premium,Vishnupeta,Yes\n5,Basic,Gunupeta,No\n6,Basic,Gunupeta,Yes\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Basic in Vishnupeta: 3 customers, 66.7% left",
+     "files": {
+      "customers.csv": "customer_id,plan,city,churned\n1,Basic,Vishnupeta,Yes\n2,Basic,Vishnupeta,Yes\n3,Basic,Vishnupeta,No\n4,Premium,Vishnupeta,Yes\n5,Basic,Gunupeta,No\n6,Basic,Gunupeta,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Not enough data",
+     "files": {
+      "customers.csv": "customer_id,plan,city,churned\n1,Basic,Vishnupeta,Yes\n2,Premium,Gunupeta,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Premium in Neelapuram: 4 customers, 50.0% left",
+     "files": {
+      "customers.csv": "customer_id,plan,city,churned\n1,Basic,Neelapuram,Yes\n2,Basic,Neelapuram,No\n3,Premium,Neelapuram,Yes\n4,Premium,Neelapuram,No\n5,Premium,Neelapuram,No\n6,Premium,Neelapuram,Yes\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic in Warapuram: 2 customers, 0.0% left",
+     "files": {
+      "customers.csv": "customer_id,plan,city,churned\n1,Student,Warapuram,No\n2,Student,Warapuram,No\n3,Basic,Warapuram,No\n4,Basic,Warapuram,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Standard in Omkarapuram: 2 customers, 100.0% left",
+     "files": {
+      "customers.csv": "customer_id,plan,city,churned\n1,Standard,Omkarapuram,Yes\n2,Standard,Omkarapuram,Yes\n3,Basic,Kadambapuri,Yes\n4,Basic,Kadambapuri,Yes\n5,Basic,Kadambapuri,No\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Basic in Elampeta: 2 customers, 50.0% left",
+     "files": {
+      "customers.csv": "customer_id,plan,city,churned\n1,Premium,Elampeta,No\n2,Premium,Elampeta,Yes\n3,Basic,Elampeta,Yes\n4,Basic,Elampeta,No\n5,Gold,Tilakapuri,Yes\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Premium in Vishnupeta lost its only customer (100%) but is too small. Basic in Vishnupeta (2 of 3) beats Basic in Gunupeta (1 of 2)."
+    },
+    {
+     "test": 1,
+     "why": "Both groups have one customer, so nothing is big enough: Not enough data."
+    },
+    {
+     "test": 2,
+     "why": "Basic in Neelapuram and Premium in Neelapuram are both 50.0%. Premium has more customers (4), so it wins the tie."
+    }
+   ],
+   "hints": {
+    "idea": "A rate per (plan, city) pair, but only for pairs big enough to trust, then the highest with clear tie rules.",
+    "approach": "groupby([\"plan\", \"city\"]).agg(customers=(\"left\", \"size\"), rate=(\"left\", \"mean\")).reset_index() gives one row per pair. Filter customers >= 2, then sort_values with four columns and four ascending flags.",
+    "outline": "left column; groups = agg + reset_index; keep customers >= 2; if empty: Not enough data; else sort by rate, customers (both descending), plan, city; top = groups.iloc[0]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the 0/1 left column.",
+     "Group by plan and city and agg two named columns: customers (size) and rate (mean of left). reset_index() makes plan and city columns.",
+     "Keep only rows with customers >= 2; if none are left, print Not enough data.",
+     "Sort by rate and customers (high first), then plan and city (A to Z), and take iloc[0].",
+     "Print it with the rate times 100, rounded to 1 place."
+    ],
+    "why": "Small groups give extreme rates (0% or 100%) by chance. Analysts set a minimum group size before they rank. O(n) for the groupby and O(g log g) for the sort."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\ngroups = customers.groupby([\"plan\", \"city\"]).agg(customers=(\"left\", \"size\"), rate=(\"left\", \"mean\")).reset_index()\ngroups = groups[groups[\"customers\"] >= 2]\nif len(groups) == 0:\n    print(\"Not enough data\")\nelse:\n    groups = groups.sort_values([\"rate\", \"customers\", \"plan\", \"city\"], ascending=[False, False, True, True])\n    top = groups.iloc[0]\n    print(f\"{top['plan']} in {top['city']}: {top['customers']} customers, {round(top['rate'] * 100, 1)}% left\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\n# a group of 1 customer says little: keep groups of at least 2\ngroups = customers.groupby([\"plan\", \"city\"]).agg(customers=(\"left\", \"size\"), rate=(\"left\", \"mean\")).reset_index()\ngroups = groups.sort_values([\"rate\", \"customers\", \"plan\", \"city\"], ascending=[False, False, True, True])\ntop = groups.iloc[0]\nprint(f\"{top['plan']} in {top['city']}: {top['customers']} customers, {round(top['rate'] * 100, 1)}% left\")\n"
+   },
+   "mistake": {
+    "text": "Ranking every group, even those of one customer.",
+    "why": "One leaver in a group of one is 100%, which would top the list every time. That is noise, not a finding; set a minimum size."
+   }
+  },
+  {
+   "id": "da-6-2-q10",
+   "display": "6.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Do leavers spend less?",
+   "prompt": "Annapurna Tiffins has two files. customers.csv has customer_id and churned (Yes or No); orders.csv has one row per order with customer_id and amount. Some customers never ordered.\nTotal the orders of each customer (groupby customer_id, sum amount, reset_index), merge that into customers with how=\"left\" so every customer stays, and fill a missing total with 0 (fillna(0)). Then print the average total spend of stayers and of leavers, rounded to 1 decimal place, one line per group in the order groupby gives (No, then Yes), like No 450.0. Every file has both groups.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,churned\n1,No\n2,No\n3,Yes\n4,Yes\n",
+    "orders.csv": "customer_id,amount\n1,300\n1,200\n2,400\n3,100\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "No 450.0\nYes 50.0",
+     "files": {
+      "customers.csv": "customer_id,churned\n1,No\n2,No\n3,Yes\n4,Yes\n",
+      "orders.csv": "customer_id,amount\n1,300\n1,200\n2,400\n3,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 120.0\nYes 0.0",
+     "files": {
+      "customers.csv": "customer_id,churned\n1,Yes\n2,No\n",
+      "orders.csv": "customer_id,amount\n2,50\n2,70\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 100.0\nYes 600.0",
+     "files": {
+      "customers.csv": "customer_id,churned\n1,No\n2,Yes\n3,No\n",
+      "orders.csv": "customer_id,amount\n1,120\n3,80\n2,500\n2,100\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 100.0\nYes 15.0",
+     "files": {
+      "customers.csv": "customer_id,churned\n10,No\n11,Yes\n12,No\n13,Yes\n",
+      "orders.csv": "customer_id,amount\n10,90\n12,90\n13,30\n10,20\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 1000.0\nYes 10.0",
+     "files": {
+      "customers.csv": "customer_id,churned\n1,Yes\n2,Yes\n3,Yes\n4,No\n",
+      "orders.csv": "customer_id,amount\n4,1000\n1,30\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "No 100.5\nYes 200.0",
+     "files": {
+      "customers.csv": "customer_id,churned\n5,No\n6,Yes\n7,No\n",
+      "orders.csv": "customer_id,amount\n5,200\n6,200\n7,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Stayers spent 500 and 400: 450.0. Leaver 3 spent 100 and leaver 4 never ordered (0): 50.0."
+    },
+    {
+     "test": 1,
+     "why": "The leaver never ordered, so 0.0. The stayer spent 50 + 70 = 120.0."
+    },
+    {
+     "test": 2,
+     "why": "Customer 2 left after spending 600, more than both stayers (120 and 80, average 100.0)."
+    }
+   ],
+   "hints": {
+    "idea": "One number per customer first (their total spend), then attach it to every customer, including those with no orders, then compare the groups.",
+    "approach": "orders.groupby(\"customer_id\")[\"amount\"].sum().reset_index() is a table of totals. customers.merge(..., how=\"left\") keeps every customer; fillna(0) gives the non-buyers 0.",
+    "outline": "spend = group orders by customer_id, sum, reset_index; table = customers.merge(spend, on=\"customer_id\", how=\"left\"); fillna(0); group by churned, mean of amount; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both files.",
+     "Total the orders per customer and reset_index() so customer_id is a column.",
+     "Merge into customers with how=\"left\": customers without orders get a blank amount.",
+     "Fill those blanks with 0: they spent nothing.",
+     "Group by churned, take the mean of amount, and print each group rounded to 1 place."
+    ],
+    "why": "Totalling per customer before merging keeps one row per customer, so each person counts once in the average. O(n + m) for n customers and m orders."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\norders = pd.read_csv(\"orders.csv\")\nspend = orders.groupby(\"customer_id\")[\"amount\"].sum().reset_index()\ntable = customers.merge(spend, on=\"customer_id\", how=\"left\")\ntable[\"amount\"] = table[\"amount\"].fillna(0)\navg = table.groupby(\"churned\")[\"amount\"].mean()\nfor group, value in avg.items():\n    print(group, round(value, 1))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\norders = pd.read_csv(\"orders.csv\")\n# a customer with no orders spent 0 and must still count\ntable = orders.merge(customers, on=\"customer_id\")\navg = table.groupby(\"churned\")[\"amount\"].mean()\nfor group, value in avg.items():\n    print(group, round(value, 1))\n"
+   },
+   "mistake": {
+    "text": "Merging the orders straight into customers and averaging the order rows.",
+    "why": "A customer with 5 orders then counts 5 times and the averages are per order, not per customer. Customers with no orders vanish too. Total per customer first."
+   }
+  },
+  {
+   "id": "da-6-2-q11",
+   "display": "Assignment 6.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Churn report from a messy file",
+   "prompt": "The staff of Sahyadri Fibre (a made-up internet provider) typed customers.csv by hand: the columns are customer_id, plan and churned, but plan is written as \"basic\", \" Basic\" or \"BASIC \", and churned as Yes, yes, Y, y, No, no, N or n, sometimes with spaces.\nClean plan with .str.strip().str.title(). For churned, strip and lower it, and count it as left when it is \"yes\" or \"y\" (isin). Then print:\nCustomers: 6\nChurn rate: 33.3%\nthen one line per plan with its churn rate, highest first, like Basic 50.0% (no two plans tie), and last a finding like Finding: Basic customers leave most (50.0%). All rates are rounded to 1 decimal place.",
+   "packages": [
+    "pandas"
+   ],
+   "files": {
+    "customers.csv": "customer_id,plan,churned\n1,basic,Yes\n2, Basic,n\n3,PREMIUM ,No\n4,Premium,no\n5,Standard, y\n6,standard ,N\n7,Standard,NO\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Customers: 7\nChurn rate: 28.6%\nBasic 50.0%\nStandard 33.3%\nPremium 0.0%\nFinding: Basic customers leave most (50.0%).",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,basic,Yes\n2, Basic,n\n3,PREMIUM ,No\n4,Premium,no\n5,Standard, y\n6,standard ,N\n7,Standard,NO\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Customers: 2\nChurn rate: 100.0%\nStudent 100.0%\nFinding: Student customers leave most (100.0%).",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Student,yes\n2,student,Y\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Customers: 5\nChurn rate: 60.0%\nPremium 66.7%\nBasic 50.0%\nFinding: Premium customers leave most (66.7%).",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic, no \n2,basic,YES\n3,Premium,y\n4,premium,Y\n5,Premium,n\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Customers: 5\nChurn rate: 20.0%\nSilver 50.0%\nGold 0.0%\nFinding: Silver customers leave most (50.0%).",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Gold,N\n2,Silver,n\n3,SILVER,Yes\n4,gold ,no\n5,Gold,no\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Customers: 8\nChurn rate: 37.5%\nBasic 66.7%\nPremium 33.3%\nStandard 0.0%\nFinding: Basic customers leave most (66.7%).",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1, standard,No\n2,Standard,NO\n3,Basic,no\n4,basic,Yes\n5,BASIC,yes\n6,Premium,y\n7,Premium,N\n8,Premium,N\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Customers: 5\nChurn rate: 20.0%\nPremium 25.0%\nBasic 0.0%\nFinding: Premium customers leave most (25.0%).",
+     "files": {
+      "customers.csv": "customer_id,plan,churned\n1,Basic,n\n2,Premium,n\n3,premium,Y\n4,Premium,n\n5,Premium,n\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Yes and \" y\" are leavers: 2 of 7 (28.6%). The plans clean to Basic (1 of 2), Premium (0 of 2) and Standard (1 of 3)."
+    },
+    {
+     "test": 1,
+     "why": "Both spellings of Student are one plan, and both customers left: 100.0%."
+    },
+    {
+     "test": 2,
+     "why": "Premium: \"y\" and \"Y\" left, \"n\" stayed: 66.7%. Basic: 1 of 2, 50.0%."
+    }
+   ],
+   "hints": {
+    "idea": "Clean both columns first, then it is the churn report you already know: overall rate, rate per plan, one finding.",
+    "approach": "plan: .str.strip().str.title(). churned: .str.strip().str.lower(), then .isin([\"yes\", \"y\"]).astype(int) for the 0/1 left column.",
+    "outline": "clean plan; answer = churned stripped and lowered; left = answer.isin([\"yes\", \"y\"]).astype(int); print Customers and Churn rate; rates per plan sorted; print each; print the finding from rates.index[0] and rates.iloc[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Clean plan with strip and title so \"basic\" and \" Basic\" become Basic.",
+     "Strip and lower churned, then left = isin([\"yes\", \"y\"]).astype(int).",
+     "Print the number of customers and the overall rate (mean of left times 100).",
+     "Group by plan, mean times 100, round, sort highest first, and print each plan.",
+     "The first row of the sorted rates is the finding: rates.index[0] and rates.iloc[0]."
+    ],
+    "why": "This is a whole churn analysis: cleaning text (2.3), a 0/1 column and groupby (3.1) and a finding in words (5.3). Each step is O(n); sorting the plans is tiny."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers[\"plan\"] = customers[\"plan\"].str.strip().str.title()\nanswer = customers[\"churned\"].str.strip().str.lower()\ncustomers[\"left\"] = answer.isin([\"yes\", \"y\"]).astype(int)\nprint(\"Customers:\", len(customers))\nprint(f\"Churn rate: {round(customers['left'].mean() * 100, 1)}%\")\nrates = (customers.groupby(\"plan\")[\"left\"].mean() * 100).round(1).sort_values(ascending=False)\nfor plan, rate in rates.items():\n    print(f\"{plan} {rate}%\")\nprint(f\"Finding: {rates.index[0]} customers leave most ({rates.iloc[0]}%).\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\n# clean plan and churned first: \"basic\" and \" Basic\" are one plan, \"y\" and \"Yes\" both mean left\ncustomers[\"left\"] = (customers[\"churned\"] == \"Yes\").astype(int)\nprint(\"Customers:\", len(customers))\nprint(f\"Churn rate: {round(customers['left'].mean() * 100, 1)}%\")\nrates = (customers.groupby(\"plan\")[\"left\"].mean() * 100).round(1).sort_values(ascending=False)\nfor plan, rate in rates.items():\n    print(f\"{plan} {rate}%\")\nprint(f\"Finding: {rates.index[0]} customers leave most ({rates.iloc[0]}%).\")\n"
+   },
+   "mistake": {
+    "text": "Comparing churned == \"Yes\" on the raw column.",
+    "why": "\"yes\", \"y\" and \" Y\" are then counted as stayers, and the churn rate comes out too low. Clean the answers first."
+   }
+  }
+ ]
+}

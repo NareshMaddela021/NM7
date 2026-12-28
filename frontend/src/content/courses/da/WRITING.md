@@ -95,7 +95,9 @@ options, one right answer and an `explain`. A cheat sheet example never solves a
 - Chapter quiz: `{ "id": "da-q3", "course": "da", "chapter": 3, "title": "Chapter 3 quiz: Summarising",
   "questions": [{ "q": "...", "options": [...] }] }`, exactly 5 questions spread over the chapter's lessons, no
   answers in the file. The answers go in `backend/app/lessons/quiz_keys.json` under `quizzes.da-q3`.
-- The final exam: 85% to pass, 3 tries, 24 hours between (`content/courses/da/exam.json`, added with the bank).
+- The final exam (`content/courses/da/exam.json`): 49 MCQs, 7 per chapter, with their answers (copied to the server
+  only by `scripts/lesson_extras.py`); a try takes 3 from each chapter (21), 60 minutes, 85% to pass, 3 tries, 24 hours
+  between.
 
 ## 6. Checks
 
