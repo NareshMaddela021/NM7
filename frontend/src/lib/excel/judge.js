@@ -6,16 +6,22 @@
 // Hints: the first rule that fits, else the task's own hint.
 //   when: { formula: 'regex' } (on my formula, case-insensitive) | { result: 'error' | 'first' | 'number' | 'norefs' }
 //   'first': my first cell is right but a filled cell is not (the classic fill-down mistake).
+// A formula that spills (SEQUENCE, TEXTSPLIT, FILTER, SORT, UNIQUE) is typed once and not filled: `spill` is the last
+// cell of the block it must spill into ("E6"), and every cell from cell to spill is checked.
 import { makeSheet } from './sheet.js';
-import { functionsOf, isFormula, normalize, parse, refsOf, FormulaError } from './formula.js';
+import { functionsOf, isFormula, normalize, parse, readsCells, FormulaError } from './formula.js';
 import { cellsIn, parseRange, parseRef, addr } from './refs.js';
 import { isErr, numberFromText, tidy } from './values.js';
 
-/** The cells a task checks: the formula's cell, then every cell it is filled into. */
+/** The names and tables a task's sheet defines (a formula that reads one of them reads the sheet). */
+export const sheetNames = (task) => [...Object.keys(task?.sheet?.names || {}), ...Object.keys(task?.sheet?.tables || {})];
+
+/** The cells a task checks: the formula's cell, then every cell it is filled (or spills) into. */
 export function targetCells(task) {
-  if (!task.fill) return [task.cell];
+  const end = task.fill || task.spill;
+  if (!end) return [task.cell];
   const a = parseRef(task.cell);
-  const b = parseRef(task.fill);
+  const b = parseRef(end);
   return cellsIn({ c1: a.col, r1: a.row, c2: b.col, r2: b.row });
 }
 
@@ -55,7 +61,7 @@ export function judge(task, formula) {
   if (!f) return res('empty');
   if (!isFormula(f)) return res('notFormula');
   if (readable(f)) return res('unreadable', { why: readable(f) });
-  if (!refsOf(f).length) return res('norefs');
+  if (!readsCells(f, sheetNames(task))) return res('norefs');
   const mine = sheetWith(task, normalize(f));
   const right = sheetWith(task, task.solution);
   const cells = targetCells(task).map((cell) => {

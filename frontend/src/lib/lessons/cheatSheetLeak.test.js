@@ -136,6 +136,15 @@ describe('the sheet leak rule (the Excel course)', () => {
     expect(sheetLeaks({ syntax: [{ code: '=XLOOKUP(B2,$A$5:$A$6,$B$5:$B$6)' }] }, [q], submitSheet).map((x) => x.question)).toEqual(['6.4.1']);
     expect(sheetLeaks({ syntax: [{ code: '=XLOOKUP(H2,$A$2:$A$9,$C$2:$C$9)' }, { code: 'Ctrl+T' }] }, [q], submitSheet)).toEqual([]);
   });
+  it('a choice task leaks when the cheat sheet holds its right option; an order task when it lists every step in order', () => {
+    const c = { display: '13.1.1', title: 'Spaces', kind: 'practice', type: 'choice', options: ['Transform, Format, Trim', 'Home, Sort', 'Insert, Chart'], answer: 0 };
+    const o = { display: '13.1.2', title: 'Load', kind: 'practice', type: 'order', steps: ['Data, From Text/CSV', 'Transform Data', 'Remove blank rows', 'Close & Load'] };
+    expect(sheetLeaks({ keyPoints: ['Trim spaces with Transform, Format, Trim.'] }, [c], submitSheet).map((x) => x.question)).toEqual([]); // 3 words: a menu path may be taught
+    const c4 = { ...c, options: ['Transform, Format, Trim, then Close', 'Home', 'Insert'] };
+    expect(sheetLeaks({ keyPoints: ['Do Transform, Format, Trim, then Close.'] }, [c4], submitSheet).map((x) => x.question)).toEqual(['13.1.1']);
+    expect(sheetLeaks({ syntax: [{ code: 'Data, From Text/CSV; Transform Data; Remove blank rows; Close & Load', note: 'n' }] }, [o], submitSheet).map((x) => x.question)).toEqual(['13.1.2']);
+    expect(sheetLeaks({ syntax: [{ code: 'Close & Load; Transform Data', note: 'n' }] }, [o], submitSheet)).toEqual([]);
+  });
 });
 
 describe('the equation leak rule (the Aptitude course)', () => {

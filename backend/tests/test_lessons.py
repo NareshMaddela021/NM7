@@ -69,9 +69,9 @@ def test_the_practice_problems_are_the_lesson_files():
             lesson = json.loads((CONTENT / course / "lessons" / f"{lid}.json").read_text(encoding="utf-8"))
             if "practice" not in lesson:
                 # PLAN DSA-BEGINNER, PLAN PY, JavaScript and Prompt engineering: a code course lesson's problems are its
-                # course questions (PR APT-L: and a long-format Aptitude lesson's)
+                # course questions (PR APT-L: a long-format Aptitude lesson's; a new Excel lesson, chapters 12 to 18)
                 assert (
-                    course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude")
+                    course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude", "excel")
                     and lid not in C.PRACTICE
                 ), lid
                 continue

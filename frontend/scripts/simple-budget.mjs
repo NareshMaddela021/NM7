@@ -78,7 +78,9 @@ export const LESSON_BUDGET = 103 * 1024;
 // 26 Dec 2026: 23 KB for the Excel course in the course mode (PR EXCEL-L). Its practice workspace and step-through use
 // the sheet grid and the formula engine too, so the build splits them into one more shared file (ExcelGrid); the same
 // code in one more file costs about 0.6 KB gzipped (measured 22.6 KB)
-export const EXCEL_BUDGET = 23 * 1024;
+// 27 Dec 2026: 25 KB for Excel chapters 12 to 18 (Excel course part 2): the engine learns Excel Tables and structured
+// references, Name Manager names, LET, LAMBDA, PERCENTILE, QUARTILE, NPV, IRR and FORECAST (measured 24.7 KB)
+export const EXCEL_BUDGET = 25 * 1024;
 // the course page and the Courses list together, on top of the main bundle (measured 9 Dec 2026: 84.9 KB, most of it the
 // /me layout and the course words that every /me page and lesson share)
 // 24 Dec 2026: 103 KB for AI product management with GenAI engineering and Agentic AI (the three courses' titles,
