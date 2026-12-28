@@ -85,7 +85,9 @@ def test_the_49_old_lessons_keep_their_ids_quizzes_and_practice_tasks():
     assert all(int(C.chapter_id(x).removeprefix("excel-ch")) >= 12 for x in new)
     assert {"excel-13-1", "excel-14-1"} <= set(C.LESSONS["excel"])
     assert C.CERT_LESSONS["excel"] == OLD_49
-    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+    # chapters 1 to 11 keep their quizzes; a new chapter names its quiz once its lessons are written (12 to 14 now)
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 15)}
+    assert C.CERT_QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
     assert all(C.course_of(x) == "excel" for x in OLD_49)
     assert all(len(C.PRACTICE[x]) == 3 for x in OLD_49)  # the old Practise tasks are still the lessons'
     assert C.PRACTICE[LESSON] == ("excel-m19", "excel-m20", "excel-m21")
@@ -109,7 +111,7 @@ def test_the_exam_lock_asks_every_lesson_and_no_grand_assignment():
     assert [x for its in items.values() for x in its if x["kind"] == "grand"] == []
     assert len([x["id"] for its in items.values() for x in its if x["kind"] == "lesson"]) == 71
     quizzes = [x["id"] for its in items.values() for x in its if x["kind"] == "quiz"]
-    assert quizzes == [f"excel-q{n}" for n in range(1, 12)]
+    assert quizzes == [f"excel-q{n}" for n in range(1, 15)]
     assert all(f"excel-ch{n}" in EX.NO_GRAND for n in range(1, 19))
 
 

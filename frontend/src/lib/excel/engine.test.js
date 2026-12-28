@@ -363,6 +363,15 @@ describe('Excel course chapters 12 to 18: tables, names, LET, LAMBDA and the new
     expect(tokenize('=Sales[@[Unit Price]]*2')[0]).toMatchObject({ t: 'sref', table: 'SALES', spec: { col: 'UNIT PRICE', at: true } });
     expect(shiftFormula('=Sales[@Qty]*B2', 1, 0)).toBe('=Sales[@Qty]*B3'); // a table reference never moves
   });
+  it('a bare [@Col] reads the table the cell sits in when two tables share the row', () => {
+    const s = makeSheet({
+      rows: [['Bill', 'Amount', null, 'Shop', 'Amount', 'Twice'], ['B-1', 450, null, 'Guntur', 2500], ['B-2', 1200, null, 'Warangal', 5000]],
+      tables: { Bills: 'A1:B3', Targets: 'D1:F3' },
+    });
+    expect(at(s, '=[@Amount]*2', 'F2')).toBe(5000); // Targets, not Bills (450), as in Excel
+    expect(at(s, '=[@Amount]', 'B3')).toBe(1200);
+    expect(at(s, '=[@Amount]', 'C2')).toBe(450); // in no table: the first table on the row, as before
+  });
   it('a table grows when a row is typed under it', () => {
     const s = T();
     s.put('A5', 'Cap'); s.put('B5', 4);

@@ -195,9 +195,9 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     11 quizzes (catalog.CERT_LESSONS), so no certificate is lost to the new lessons."""
     from app.social.practice import card_record
 
-    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 12)}
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 15)}  # 12 to 14 are new
     plan = json.loads((CONTENT / "excel" / "course.json").read_text(encoding="utf-8"))
-    for ch in [c for c in plan["chapters"] if c["quiz"]]:  # chapters 12 to 18: no quiz yet
+    for ch in [c for c in plan["chapters"] if c["quiz"]]:  # chapters 15 to 18: no quiz yet
         quiz = json.loads((CONTENT / "excel" / "quizzes" / f"{ch['quiz']}.json").read_text(encoding="utf-8"))
         mine = {lesson["id"] for lesson in ch["lessons"]}
         assert all(q["lesson"] in mine for q in quiz["questions"]), ch["id"]
@@ -212,7 +212,7 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     for lesson in every:
         doc = {"_id": f"{UID}:{lesson}", "user_id": UID, "lesson": lesson, "done_at": AT}
         await db[LESSON_PROGRESS].insert_one(doc)
-    quizzes = list(C.QUIZZES["excel"].values())
+    quizzes = list(C.CERT_QUIZZES["excel"].values())  # the certificate asks the 11 old quizzes, not the new ones
     for quiz in quizzes[:-1]:
         await L.take_quiz(quiz, L.QuizIn(answers=right_answers(quiz)), AUTH, db)
     assert await L.finished(db, UID, "excel") is False

@@ -49,8 +49,8 @@ describe('the course shape', () => {
     for (const id of old) expect(lessonEntry(id), id).not.toBeNull();
     // a new lesson (chapters 12 to 18) has a step-through only once it is finished
     for (const id of old.filter((x) => !OLD_49.includes(x))) expect(FINISHED, id).toContain(id);
-    // chapters 1 to 11 keep their quizzes; the new chapters have none yet
-    expect(COURSE.chapters.map((c) => c.quiz)).toEqual([...Array.from({ length: 11 }, (_, k) => `excel-q${k + 1}`), ...Array(7).fill(null)]);
+    // chapters 1 to 11 keep their quizzes; chapters 12 to 14 have theirs (excel-q12 to excel-q14), 15 to 18 none yet
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual([...Array.from({ length: 14 }, (_, k) => `excel-q${k + 1}`), ...Array(4).fill(null)]);
   });
 
   it('every file belongs to a lesson in order.json', () => {
