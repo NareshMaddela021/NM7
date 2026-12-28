@@ -3,8 +3,8 @@
 // Video and Practice screens: Start here (0.1, 0.2), Chapters 1 to 18 with the titles of the 73 videos, no Grand
 // Assignment. The sample lesson 6.4 (XLOOKUP) is upgraded: its step-through on the live sheet with the new words in
 // Telugu first, 10 practice tasks and the assignment, each a formula judged on nm7's sheet. A lesson of the first
-// course not upgraded yet keeps its step-through and its 3 old tasks; a new lesson whose files are not written yet
-// (18.2) shows coming soon; a lesson finished before (old learners) shows every part done.
+// course not upgraded yet keeps its step-through and its 3 old tasks; every new lesson (12.1 to 18.2) is written, so
+// none shows coming soon; a lesson finished before (old learners) shows every part done.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -179,9 +179,11 @@ describe('the Excel course in the course mode', () => {
     expect(q('cm-q-title').textContent).toBe('14.1.1. Price with GST');
   });
 
-  it('a lesson whose files are not written yet (18.2) shows coming soon', async () => {
+  it('every new lesson is written now: 18.2, the last, lists its 10 tasks and the assignment, nothing coming soon', async () => {
     await show('/me/courses/excel/excel-18-2?part=practise');
-    await wait(() => /coming soon/i.test(host.textContent), 'coming soon');
+    await wait(() => host.textContent.includes('Jump to the last bill'), 'the 18.2 tasks');
+    expect(host.textContent).toContain('18.2.10');
+    expect(host.textContent).not.toMatch(/coming soon/i);
   });
 
   it('old learners: a lesson finished before shows every part done, also 6.4 that has new parts now', async () => {

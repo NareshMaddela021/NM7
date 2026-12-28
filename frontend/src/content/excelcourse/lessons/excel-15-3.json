@@ -1,0 +1,692 @@
+{
+ "lesson": "excel-15-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A small bakery's week: how many cakes and how many biscuit trays, with only so many oven hours and so much flour. Solver finds the mix with the most profit."
+  },
+  "example": "Divya can bake cakes or biscuit trays, but her oven and her flour run out. Trying plans by hand takes an evening. Solver tries them for her and keeps the best one that fits.",
+  "name": "Solver",
+  "definition": "An Excel add-in that changes several input cells to make one formula as big or as small as possible (or equal to a value), while keeping every constraint you set.",
+  "usedIn": "Production plans, staff rosters, delivery routes, budgets across branches, and any best mix under limits."
+ },
+ "questions": [
+  {
+   "id": "excel-15-3-q1",
+   "display": "15.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "choice",
+   "title": "Solver is not on the ribbon",
+   "prompt": "Divya opens the Data tab to use Solver, but there is no Solver button. What does she do?",
+   "options": [
+    "Data, What-If Analysis, Goal Seek, then tick Use Solver in the Goal Seek box",
+    "Insert, PivotTable",
+    "Review, Protect Sheet, then look again",
+    "File, Options, Add-ins, Manage Excel Add-ins, Go, and tick Solver Add-in"
+   ],
+   "answer": 3,
+   "hint": "Solver comes with Excel but is switched off until you turn it on.",
+   "solution": [
+    "Solver is an add-in: it comes with Excel but has to be turned on once.",
+    "File, Options, Add-ins; at the bottom, Manage: Excel Add-ins, Go; tick Solver Add-in, OK.",
+    "A Solver button then appears on the Data tab, in the Analyze group, at the right end.",
+    "Goal Seek (11.2) is a different, smaller tool: one input, one answer."
+   ]
+  },
+  {
+   "id": "excel-15-3-q2",
+   "display": "15.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "choice",
+   "title": "The cell to make as big as possible",
+   "prompt": "Divya bakes cakes and biscuit trays. The plan (how many of each) is in B2:C2, and D3 has the week's total profit, a formula. She wants the plan with the most profit. In Solver, what goes in Set Objective, with To: Max?",
+   "sheet": {
+    "rows": [
+     [
+      "",
+      "Cakes",
+      "Biscuit trays",
+      "Total",
+      "Limit"
+     ],
+     [
+      "Make",
+      10,
+      10
+     ],
+     [
+      "Profit each",
+      90,
+      60,
+      "=SUMPRODUCT(B2:C2,B3:C3)"
+     ],
+     [
+      "Oven hours",
+      2,
+      1,
+      "=SUMPRODUCT($B$2:$C$2,B4:C4)",
+      50
+     ],
+     [
+      "Flour (kg)",
+      1,
+      1,
+      "=SUMPRODUCT($B$2:$C$2,B5:C5)",
+      35
+     ]
+    ]
+   },
+   "options": [
+    "D3",
+    "B3:C3",
+    "B2:C2",
+    "E4"
+   ],
+   "answer": 0,
+   "hint": "The objective is the one number you want at its best.",
+   "solution": [
+    "Set Objective is the single formula cell Solver makes as big (Max) or as small (Min) as it can: the total profit, D3.",
+    "B2:C2 is the plan, the cells Solver may change.",
+    "B3:C3 are the profits of one cake and one tray: fixed numbers.",
+    "E4 is a limit, used in a constraint."
+   ]
+  },
+  {
+   "id": "excel-15-3-q3",
+   "display": "15.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "sheet",
+   "title": "The objective: total profit",
+   "prompt": "Solver needs the total profit as a formula of the plan. The plan is in B2:C2 (cakes, biscuit trays) and the profit of one of each is in B3:C3. In D3, use SUMPRODUCT (10.4) to work out the week's total profit.",
+   "sheet": {
+    "rows": [
+     [
+      "",
+      "Cakes",
+      "Biscuit trays",
+      "Total",
+      "Limit"
+     ],
+     [
+      "Make",
+      10,
+      10
+     ],
+     [
+      "Profit each",
+      90,
+      60,
+      null
+     ],
+     [
+      "Oven hours",
+      2,
+      1,
+      null,
+      50
+     ],
+     [
+      "Flour (kg)",
+      1,
+      1,
+      null,
+      35
+     ]
+    ]
+   },
+   "cell": "D3",
+   "fill": null,
+   "solution": "=SUMPRODUCT(B2:C2,B3:C3)",
+   "starter": "=",
+   "needs": [
+    "SUMPRODUCT"
+   ],
+   "checks": [
+    {
+     "name": "the plan Solver finds",
+     "set": {
+      "B2": 15,
+      "C2": 20
+     }
+    },
+    {
+     "name": "other profits",
+     "set": {
+      "B3": 100,
+      "C3": 45,
+      "B2": 12
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "D3",
+     "why": "10 cakes x 90 + 10 trays x 60 = 900 + 600 = 1500."
+    },
+    {
+     "cell": "D3",
+     "set": {
+      "B2": 15,
+      "C2": 20
+     },
+     "why": "15 x 90 + 20 x 60 = 1350 + 1200 = 2550."
+    },
+    {
+     "cell": "D3",
+     "set": {
+      "B2": 25,
+      "C2": 0
+     },
+     "why": "25 x 90 + 0 x 60 = 2250."
+    }
+   ],
+   "hints": {
+    "idea": "Total profit is each amount times its profit, added up: that is what SUMPRODUCT does.",
+    "approach": "SUMPRODUCT(B2:C2,B3:C3) multiplies B2 by B3 and C2 by C3, then adds.",
+    "outline": "=SUMPRODUCT(plan, profit each)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. Solver changes the plan, so the cell must follow it."
+    },
+    {
+     "when": {
+      "result": "norefs"
+     },
+     "text": "Your formula must read the plan in B2:C2, so it changes when Solver tries a new plan."
+    },
+    {
+     "when": {
+      "formula": "^=SUM\\("
+     },
+     "text": "SUM adds the cells but does not multiply each amount by its profit. Use SUMPRODUCT."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The plan: B2:C2.",
+     "Profit of one of each: B3:C3.",
+     "=SUMPRODUCT(B2:C2,B3:C3)."
+    ],
+    "why": "Solver will try many plans in B2:C2. This formula gives the profit of each plan it tries."
+   },
+   "mistake": {
+    "text": "Typing the profit you see today, 1500.",
+    "why": "Solver changes B2:C2 and reads D3. A typed number never changes, so Solver cannot tell a good plan from a bad one."
+   }
+  },
+  {
+   "id": "excel-15-3-q4",
+   "display": "15.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "choice",
+   "title": "The cells Solver may change",
+   "prompt": "In Divya's model on the sheet, Solver must decide how many cakes and biscuit trays to bake. What goes in the By Changing Variable Cells box?",
+   "sheet": {
+    "rows": [
+     [
+      "",
+      "Cakes",
+      "Biscuit trays",
+      "Total",
+      "Limit"
+     ],
+     [
+      "Make",
+      10,
+      10
+     ],
+     [
+      "Profit each",
+      90,
+      60,
+      "=SUMPRODUCT(B2:C2,B3:C3)"
+     ],
+     [
+      "Oven hours",
+      2,
+      1,
+      "=SUMPRODUCT($B$2:$C$2,B4:C4)",
+      50
+     ],
+     [
+      "Flour (kg)",
+      1,
+      1,
+      "=SUMPRODUCT($B$2:$C$2,B5:C5)",
+      35
+     ]
+    ]
+   },
+   "options": [
+    "D3",
+    "E4:E5",
+    "B2:C2",
+    "B4:C5"
+   ],
+   "answer": 2,
+   "hint": "These are the cells whose numbers are the plan.",
+   "solution": [
+    "Variable cells are the decisions: how many cakes (B2) and trays (C2).",
+    "Solver tries numbers in B2:C2 and watches the objective D3.",
+    "E4:E5 are limits, the oven hours and flour Divya has; they do not change.",
+    "B4:C5 is what one cake or tray uses: fixed facts of the recipe."
+   ]
+  },
+  {
+   "id": "excel-15-3-q5",
+   "display": "15.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "sheet",
+   "title": "How much each limit uses",
+   "prompt": "Solver also needs a formula for what each plan uses. The plan is in B2:C2; what one cake and one tray use is in B4:C5 (oven hours, flour). In D4, use SUMPRODUCT to work out the oven hours the plan uses. It is filled down to D5 (the flour used).",
+   "sheet": {
+    "rows": [
+     [
+      "",
+      "Cakes",
+      "Biscuit trays",
+      "Total",
+      "Limit"
+     ],
+     [
+      "Make",
+      10,
+      10
+     ],
+     [
+      "Profit each",
+      90,
+      60,
+      null
+     ],
+     [
+      "Oven hours",
+      2,
+      1,
+      null,
+      50
+     ],
+     [
+      "Flour (kg)",
+      1,
+      1,
+      null,
+      35
+     ]
+    ]
+   },
+   "cell": "D4",
+   "fill": "D5",
+   "solution": "=SUMPRODUCT($B$2:$C$2,B4:C4)",
+   "starter": "=",
+   "needs": [
+    "SUMPRODUCT"
+   ],
+   "checks": [
+    {
+     "name": "the plan Solver finds",
+     "set": {
+      "B2": 15,
+      "C2": 20
+     }
+    },
+    {
+     "name": "a new recipe",
+     "set": {
+      "B4": 3,
+      "C5": 2,
+      "B2": 8,
+      "C2": 14
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "D4",
+     "why": "10 cakes x 2 hours + 10 trays x 1 hour = 30 oven hours."
+    },
+    {
+     "cell": "D5",
+     "why": "10 x 1 + 10 x 1 = 20 kg of flour."
+    },
+    {
+     "cell": "D4",
+     "set": {
+      "B2": 15,
+      "C2": 20
+     },
+     "why": "15 x 2 + 20 x 1 = 50: all 50 oven hours."
+    }
+   ],
+   "hints": {
+    "idea": "Same idea as the profit: amount times use, added up. The plan row is shared by both limits.",
+    "approach": "Lock the plan, $B$2:$C$2. Leave B4:C4 plain so it moves to B5:C5.",
+    "outline": "=SUMPRODUCT($plan$, use of one)"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "first"
+     },
+     "text": "D4 is right but D5 is not. Lock the plan with $ ($B$2:$C$2) before you fill down."
+    },
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. Solver changes the plan, so the cell must follow it."
+    },
+    {
+     "when": {
+      "result": "norefs"
+     },
+     "text": "Your formula must read the plan in B2:C2, so it changes when Solver tries a new plan."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "The plan, locked: $B$2:$C$2.",
+     "What one of each uses: B4:C4.",
+     "=SUMPRODUCT($B$2:$C$2,B4:C4), filled down to D5."
+    ],
+    "why": "In Solver each limit is then one line: D4:D5 <= E4:E5."
+   },
+   "mistake": {
+    "text": "Leaving the plan without $.",
+    "why": "Filled down, D5 reads B3:C3 (the profits) as the plan, and the flour used is wrong."
+   }
+  },
+  {
+   "id": "excel-15-3-q6",
+   "display": "15.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "order",
+   "title": "From switched off to a solution",
+   "prompt": "Solver is not turned on yet on Divya's laptop. Her model is ready (D3 total profit, B2:C2 the plan, D4:D5 used, E4:E5 limits). Put the steps in order to get the best plan onto the sheet.",
+   "steps": [
+    "File, Options, Add-ins, Manage Excel Add-ins, Go, tick Solver Add-in, OK",
+    "Data, Solver (in the Analyze group)",
+    "Fill in the box: Set Objective D3, To Max, By Changing Variable Cells B2:C2, and Add the constraint D4:D5 <= E4:E5",
+    "Press Solve",
+    "In Solver Results, choose Keep Solver Solution and press OK"
+   ],
+   "hint": "Each step needs the one before it: the button, then the box, then the result.",
+   "solution": [
+    "The add-in must be on before the Solver button appears.",
+    "Data, Solver opens the Solver Parameters box.",
+    "Everything in the box is filled in before Solve.",
+    "Solve tries plans and shows Solver Results.",
+    "Keep Solver Solution leaves the best plan in B2:C2; Restore Original Values would put 10 and 10 back."
+   ]
+  },
+  {
+   "id": "excel-15-3-q7",
+   "display": "15.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "choice",
+   "title": "No half cakes",
+   "prompt": "Solver suggests 16.5 cakes in another model of Divya's. She can only bake whole cakes. Which constraint does she add?",
+   "options": [
+    "B2:C2 >= 0",
+    "B2:C2 bin",
+    "B2:C2 dif",
+    "B2:C2 int"
+   ],
+   "answer": 3,
+   "hint": "In the Add Constraint box the middle drop-down has <=, =, >=, int, bin and dif.",
+   "solution": [
+    "int makes the cells whole numbers (integers).",
+    "bin allows only 0 or 1, for yes or no decisions.",
+    "dif makes the cells all different numbers.",
+    ">= 0 only stops negative numbers; 16.5 would still be allowed."
+   ]
+  },
+  {
+   "id": "excel-15-3-q8",
+   "display": "15.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "choice",
+   "title": "Pick the solving method",
+   "prompt": "In Divya's model the profit and every limit are amounts times fixed numbers, added up: straight-line (linear) formulas. Which Solving Method suits it best?",
+   "options": [
+    "GRG Nonlinear",
+    "Simplex LP",
+    "Evolutionary"
+   ],
+   "answer": 1,
+   "hint": "LP stands for linear programming.",
+   "solution": [
+    "Simplex LP is made for linear models like this one: fast, and it finds the true best answer.",
+    "GRG Nonlinear (the default) is for smooth curved formulas, like prices that fall as you sell more.",
+    "Evolutionary is for rough models with IF, lookups or jumps; it is slower and gives a good answer, not always the best."
+   ]
+  },
+  {
+   "id": "excel-15-3-q9",
+   "display": "15.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "choice",
+   "title": "What Solver finds",
+   "prompt": "Divya has 50 oven hours and 35 kg of flour a week. A cake earns 90 and uses 2 hours and 1 kg; a tray earns 60 and uses 1 hour and 1 kg. Solver is set to Max D3, changing B2:C2, with D4:D5 <= E4:E5, whole numbers and no negatives. Which plan does it keep?",
+   "sheet": {
+    "rows": [
+     [
+      "",
+      "Cakes",
+      "Biscuit trays",
+      "Total",
+      "Limit"
+     ],
+     [
+      "Make",
+      10,
+      10
+     ],
+     [
+      "Profit each",
+      90,
+      60,
+      "=SUMPRODUCT(B2:C2,B3:C3)"
+     ],
+     [
+      "Oven hours",
+      2,
+      1,
+      "=SUMPRODUCT($B$2:$C$2,B4:C4)",
+      50
+     ],
+     [
+      "Flour (kg)",
+      1,
+      1,
+      "=SUMPRODUCT($B$2:$C$2,B5:C5)",
+      35
+     ]
+    ]
+   },
+   "options": [
+    "15 cakes and 20 trays, profit 2550",
+    "25 cakes and 0 trays, profit 2250",
+    "0 cakes and 35 trays, profit 2100",
+    "20 cakes and 10 trays, profit 2400"
+   ],
+   "answer": 0,
+   "hint": "Every plan shown fits both limits. Work out each profit, or look for the plan that uses all the hours and all the flour.",
+   "solution": [
+    "All four plans fit the limits; their profits are 2550, 2250, 2100 and 2400.",
+    "15 cakes and 20 trays use 15 x 2 + 20 = 50 hours and 15 + 20 = 35 kg: both limits fully used.",
+    "Only cakes is limited by the oven (25); only trays by the flour (35). Mixing uses both.",
+    "No whole-number plan inside the limits beats 2550, so Solver keeps it."
+   ]
+  },
+  {
+   "id": "excel-15-3-q10",
+   "display": "15.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "choice",
+   "title": "A rule that cannot be met",
+   "prompt": "A wedding order means Divya must bake at least 30 cakes, so she adds B2 >= 30 to her Solver model (50 oven hours, 2 hours a cake). She presses Solve. What happens?",
+   "options": [
+    "Solver makes 30 cakes and 0 trays",
+    "Solver says it could not find a feasible solution",
+    "Solver ignores the new rule",
+    "Solver makes 25 cakes, the most the oven allows"
+   ],
+   "answer": 1,
+   "hint": "Work out the oven hours 30 cakes need.",
+   "solution": [
+    "30 cakes need 30 x 2 = 60 oven hours, but there are only 50.",
+    "No plan can meet B2 >= 30 and D4 <= 50 together.",
+    "Solver reports: Solver could not find a feasible solution.",
+    "Fix the model: more oven hours, or a smaller order. Solver never breaks a constraint on its own."
+   ]
+  },
+  {
+   "id": "excel-15-3-q11",
+   "display": "Assignment 15.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "sheet",
+   "title": "Check a plan against every limit",
+   "prompt": "This joins Solver's constraints with SUMPRODUCT (10.4), IF (3.4) and LET (14.1). Ravi typed his own plan in B2:C2. In E3, check the oven limit: work out what the plan uses (SUMPRODUCT of the plan and B3:C3), then show OK when it is not more than the limit in D3, else Over by and the amount, like Over by 4. It is filled down to E5.",
+   "sheet": {
+    "rows": [
+     [
+      "",
+      "Cakes",
+      "Biscuit trays",
+      "Limit",
+      "Check"
+     ],
+     [
+      "Make",
+      18,
+      15
+     ],
+     [
+      "Oven hours",
+      2,
+      1,
+      50
+     ],
+     [
+      "Flour (kg)",
+      1,
+      1,
+      35
+     ],
+     [
+      "Sugar (kg)",
+      0.5,
+      0.5,
+      20
+     ]
+    ]
+   },
+   "cell": "E3",
+   "fill": "E5",
+   "solution": "=LET(u,SUMPRODUCT($B$2:$C$2,B3:C3),IF(u<=D3,\"OK\",\"Over by \"&(u-D3)))",
+   "starter": "=",
+   "needs": [
+    "LET",
+    "SUMPRODUCT",
+    "IF"
+   ],
+   "checks": [
+    {
+     "name": "the plan Solver finds",
+     "set": {
+      "B2": 15,
+      "C2": 20
+     }
+    },
+    {
+     "name": "a plan over two limits",
+     "set": {
+      "B2": 10,
+      "C2": 30,
+      "D5": 18
+     }
+    },
+    {
+     "name": "less flour",
+     "set": {
+      "D4": 30
+     }
+    }
+   ],
+   "examples": [
+    {
+     "cell": "E3",
+     "why": "18 x 2 + 15 x 1 = 51 oven hours, 1 more than 50: Over by 1."
+    },
+    {
+     "cell": "E4",
+     "why": "18 + 15 = 33 kg of flour, within 35: OK."
+    },
+    {
+     "cell": "E5",
+     "why": "18 x 0.5 + 15 x 0.5 = 16.5 kg of sugar, within 20: OK."
+    }
+   ],
+   "hints": {
+    "idea": "Each row: what the plan uses, then a test against the limit. Name the use once with LET.",
+    "approach": "u is SUMPRODUCT($B$2:$C$2,B3:C3). Then IF(u<=D3,\"OK\",\"Over by \"&(u-D3)).",
+    "outline": "=LET(u, SUMPRODUCT($plan$, use), IF(u <= limit, \"OK\", \"Over by \" & (u - limit)))"
+   },
+   "fixes": [
+    {
+     "when": {
+      "result": "first"
+     },
+     "text": "E3 is right but the rows below are not. Lock the plan, $B$2:$C$2, before you fill down."
+    },
+    {
+     "when": {
+      "result": "number"
+     },
+     "text": "Type a formula that starts with =, not the answer itself. Solver changes the plan, so the cell must follow it."
+    },
+    {
+     "when": {
+      "result": "norefs"
+     },
+     "text": "Your formula must read the plan in B2:C2, so it changes when Solver tries a new plan."
+    },
+    {
+     "when": {
+      "formula": "u<D3"
+     },
+     "text": "Using exactly the limit is allowed: test u<=D3."
+    }
+   ],
+   "tutorial": {
+    "steps": [
+     "u: SUMPRODUCT($B$2:$C$2,B3:C3), what the plan uses.",
+     "The test: u<=D3.",
+     "Else: \"Over by \"&(u-D3).",
+     "=LET(u,...,IF(u<=D3,\"OK\",\"Over by \"&(u-D3))), filled down to E5."
+    ],
+    "why": "This is what Solver checks for every plan it tries. A check column shows at once which limit a hand-made plan breaks."
+   },
+   "mistake": {
+    "text": "Testing u<D3.",
+    "why": "A plan that uses exactly 50 hours, like Solver's best plan, would show Over by 0."
+   }
+  }
+ ]
+}

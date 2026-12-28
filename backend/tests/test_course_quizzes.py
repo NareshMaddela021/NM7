@@ -32,11 +32,12 @@ def right_answers(quiz: str) -> list[int]:
     return [q["answer"] for q in C.quiz_key(quiz)]
 
 
-async def exam_live_later(db, monkeypatch) -> None:
-    """SQL has a course exam (PR L3): the old rule (every lesson and quiz) earns its certificate only before the exam
-    went live, so these tests finish the course a day after AT and store the exam's go-live a day after that."""
+async def exam_live_later(db, monkeypatch, course: str = "sql") -> None:
+    """SQL has a course exam (PR L3), and Excel too (its chapters 1 to 18): the old rule (every lesson and quiz) earns
+    its certificate only before the exam went live, so these tests finish the course a day after AT and store the
+    exam's go-live a day after that."""
     monkeypatch.setattr(L, "now", lambda: AT + timedelta(days=1))
-    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.sql", "at": AT + timedelta(days=2)})
+    await db[SETTINGS].insert_one({"_id": f"course_exam_live_at.{course}", "at": AT + timedelta(days=2)})
 
 
 def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
@@ -183,7 +184,7 @@ def test_dpdp_retention_erase_and_export():
     assert "Courses chapter quizzes" in legal and "Show my course certificates" in legal
 
 
-async def test_excel_quizzes_and_certificate_work_like_sql():
+async def test_excel_quizzes_and_certificate_work_like_sql(monkeypatch):
     """Excel for data analysts (E3): 11 chapter quizzes marked on the server from quiz_keys.json, 10 points once each,
     every question points at a lesson of its chapter, and the certificate with its share card once all 49 lessons (E1,
     E2 and E3) are live, done, and every quiz is passed. Off the Job Profile until the student turns it on. PR EXCEL-L:
@@ -191,13 +192,14 @@ async def test_excel_quizzes_and_certificate_work_like_sql():
     11 quizzes (catalog.CERT_LESSONS), so no certificate is lost to the new lessons."""
     from app.social.practice import card_record
 
-    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 15)}  # 12 to 14 are new
+    assert C.QUIZZES["excel"] == {f"excel-ch{n}": f"excel-q{n}" for n in range(1, 19)}  # 12 to 18 are new
     plan = json.loads((CONTENT / "excel" / "course.json").read_text(encoding="utf-8"))
-    for ch in [c for c in plan["chapters"] if c["quiz"]]:  # chapters 15 to 18: no quiz yet
+    for ch in plan["chapters"]:
         quiz = json.loads((CONTENT / "excel" / "quizzes" / f"{ch['quiz']}.json").read_text(encoding="utf-8"))
         mine = {lesson["id"] for lesson in ch["lessons"]}
         assert all(q["lesson"] in mine for q in quiz["questions"]), ch["id"]
     db = FakeDB()
+    await exam_live_later(db, monkeypatch, "excel")  # the old way, before the Excel exam went live
     r = await L.take_quiz("excel-q9", L.QuizIn(answers=right_answers("excel-q9")), AUTH, db)
     assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("excel-q9")
     assert db[COURSE_QUIZZES].docs[f"{UID}:excel-q9"]["course"] == "excel"

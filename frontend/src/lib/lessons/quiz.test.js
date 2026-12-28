@@ -79,10 +79,9 @@ describe('chapter quizzes', () => {
   });
 
   it('Excel: every chapter has a quiz whose questions point at lessons of that chapter (E3)', async () => {
-    expect(EXCEL.chapters).toHaveLength(18); // PR EXCEL-L; chapters 12 to 14 have their quizzes, 15 to 18 none yet
-    expect(EXCEL.chapters.slice(14).every((ch) => ch.quiz === null)).toBe(true);
+    expect(EXCEL.chapters).toHaveLength(18); // PR EXCEL-L; chapters 12 to 18 have their quizzes too
     expect(EXCEL.certificate?.title).toBe('Excel for data analysts');
-    for (const ch of EXCEL.chapters.slice(0, 14)) {
+    for (const ch of EXCEL.chapters) {
       expect(hasQuiz('excel', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('excel', ch.quiz);
       expect(q.id).toBe(ch.quiz);
@@ -94,7 +93,7 @@ describe('chapter quizzes', () => {
         expect(item.options.length).toBeLessThanOrEqual(4);
       }
     }
-    expect(Object.keys(FILES).filter((p) => p.includes('/excel/'))).toHaveLength(14);
+    expect(Object.keys(FILES).filter((p) => p.includes('/excel/'))).toHaveLength(18);
   });
 
   it('never ships the answers to the browser', () => {
