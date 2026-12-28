@@ -20,12 +20,21 @@ const QUIZ_RANGES = { ai: [1, 8], excel: [1, 14], git: [1, 10], sql: [1, 10], we
 // PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives), and
 // the JavaScript course (js-q<n>), the Prompt engineering course (pe-q<n>) the GenAI engineering course (ge-q<n>),
 // the Agentic AI course (ag-q<n>), the AI product management course (pm-q<n>) and the Data analysis course (da-q<n>).
-// PR APT-L: the Aptitude course too: its chapters name their quizzes (the 11 old 5-question ones, aptitude-q0 to
-// aptitude-q10, on the chapters that hold their lessons; a chapter's 15-question quiz, aptitude-q<20 + n>, later)
+// PR APT-L: the Aptitude course too: every chapter names its 15-question quiz (aptitude-q<20 + n>); the 11 old
+// 5-question quizzes (aptitude-q0 to aptitude-q10) keep their files, so they stay listed (a pass is still counted).
 const named = (course) => new Set(course.chapters.map((c) => c.quiz).filter(Boolean));
-const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), da: named(DA), st: named(ST), pb: named(PB), aptitude: named(APT) };
+const APT_OLD = Array.from({ length: 11 }, (_, n) => `aptitude-q${n}`);
+const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), da: named(DA), st: named(ST), pb: named(PB), aptitude: new Set([...APT_OLD, ...named(APT)]) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
+export const QUIZ_QUESTIONS = 5;
+export const QUIZ_PASS = 4; // backend catalog.QUIZ_PASS
+/** PR APT-L: the long-format Aptitude course's chapter quizzes (aptitude-q21 to aptitude-q42, chapter n's is
+ *  aptitude-q<20 + n>) have 15 questions and 12 right pass (backend catalog.LONG_QUIZZES and quiz_size). */
+export const LONG_QUIZ = { questions: 15, pass: 12 };
+const LONG = /^aptitude-q(2[1-9]|3\d|4[0-2])$/;
+/** { questions, pass } of a chapter quiz. */
+export const quizSize = (id) => (LONG.test(String(id || '')) ? LONG_QUIZ : { questions: QUIZ_QUESTIONS, pass: QUIZ_PASS });
 
 /** Is the quiz in the app (its question file exists)? The same answer as quiz.js hasQuiz. */
 export function quizListed(course, id) {

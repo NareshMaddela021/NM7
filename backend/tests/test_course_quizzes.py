@@ -47,20 +47,24 @@ def test_every_chapter_has_a_quiz_and_the_key_matches_the_questions():
         complete = len(C.LESSONS[course]) == C.PLANNED[course]
         # PLAN DSA-BEGINNER, PLAN PY, JavaScript and Prompt engineering: a chapter names its quiz only once the quiz
         # file is written
-        building = course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb")
+        building = course in ("dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "aptitude")
         listed = {ch["id"]: ch.get("quiz") for ch in plan["chapters"] if ch.get("quiz") or (complete and not building)}
         assert listed == quizzes
         assert plan["certificate"]
         files = {p.stem for p in (CONTENT / course / "quizzes").glob("*.json")}
-        assert files == set(quizzes.values())
-        for quiz in quizzes.values():
+        # Aptitude: the 11 old 5-question quizzes keep their files (still marked, the first certificate rule names
+        # them) next to the 22 chapter quizzes of 15 questions with up to 5 options (WRITING.md section 7)
+        old = set(C.CERT_QUIZZES.get(course, {}).values()) - set(quizzes.values()) if course == "aptitude" else set()
+        assert files == set(quizzes.values()) | old
+        for quiz in sorted(set(quizzes.values()) | old):
             text = (CONTENT / course / "quizzes" / f"{quiz}.json").read_text(encoding="utf-8")
             assert '"answer' not in text and '"why"' not in text  # the browser never gets the key
             questions = json.loads(text)["questions"]
             key = C.quiz_key(quiz)
-            assert len(questions) == len(key) == C.QUIZ_QUESTIONS
+            assert len(questions) == len(key) == C.quiz_size(quiz)[0]
             for q, k in zip(questions, key, strict=True):
-                assert 2 <= len(q["options"]) <= 4 and 0 <= k["answer"] < len(q["options"])
+                assert 2 <= len(q["options"]) <= (5 if quiz in C.LONG_QUIZZES else 4)
+                assert 0 <= k["answer"] < len(q["options"])
                 assert len(k["why"]) > 20
             assert C.quiz_course(quiz) == course
     assert C.quiz_course("sql-q99") is None and C.quiz_key("sql-q99") == []
