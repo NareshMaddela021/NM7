@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import COURSE_QUIZZES, LESSON_PROGRESS
+from app.core.db import COURSE_QUIZZES, LESSON_PROGRESS, SETTINGS
 from app.core.errors import ApiError
 from app.lessons import catalog as C
 from app.lessons import router as L
@@ -66,6 +66,9 @@ async def test_quizzes_and_certificate_need_all_46_lessons_and_11_quizzes():
     from app.social.practice import card_record
 
     db = FakeDB()
+    # the course now has its exam bank: this is the first rule as it works until the exam goes live (exams.mark_live
+    # stores that moment at the first server start with the bank; a certificate earned before it stays valid)
+    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.aptitude", "at": datetime(2100, 1, 1, tzinfo=UTC)})
     r = await L.take_quiz("aptitude-q8", L.QuizIn(answers=right_answers("aptitude-q8")), AUTH, db)
     assert r["passed"] is True and r["points"] == 10 and r["key"] == right_answers("aptitude-q8")
     assert db[COURSE_QUIZZES].docs[f"{UID}:aptitude-q8"]["course"] == "aptitude"

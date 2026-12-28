@@ -82,14 +82,14 @@ describe('the course shape', () => {
     for (const e of EXAMS) expect(lessonsInOrder().filter((l) => l.exams.includes(e.id)).length, e.id).toBeGreaterThan(20);
   });
 
-  it('the 11 old chapter quizzes each sit on the new chapter that holds their lessons; the others wait for their 15-question quiz', () => {
-    const named = COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz]);
-    expect(named).toHaveLength(11);
-    for (const [ch, q] of named) {
-      expect(OLD_QUIZZES[q], q).toBeTruthy();
-      expect(`aptitude-ch${OLD_QUIZZES[q].chapter}`, q).toBe(ch);
-      expect(OLD_QUIZZES[q].questions, q).toHaveLength(5);
-    }
+  it('every chapter names its 15-question quiz; the 11 old quizzes keep their files on the chapters that hold their lessons', () => {
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(CHAPTERS.map((c) => `aptitude-q${20 + c.n}`));
+    for (const c of COURSE.chapters) expect(OLD_QUIZZES[c.quiz]?.questions, c.quiz).toHaveLength(15);
+    // the interim quizzes of Aptitude, visually: learners' passes stay counted on the server (backend CERT_QUIZZES)
+    const old = Object.entries(OLD_QUIZZES).filter(([id]) => Number(id.replace('aptitude-q', '')) <= 10);
+    expect(old.map(([, q]) => q.chapter)).toEqual(expect.arrayContaining([1, 2, 5, 6, 7, 8, 9, 10, 17, 20, 22]));
+    expect(old).toHaveLength(11);
+    for (const [id, q] of old) expect(q.questions, id).toHaveLength(5);
   });
 
   it('every file belongs to a lesson in order.json; 3.2 (the sample) and the three part 2 templates are finished', () => {
@@ -122,6 +122,26 @@ describe.each(LONG_QUIZZES.length ? LONG_QUIZZES : [['(none yet)', null]])('chap
       expect(k.why, `${qid} ${i + 1}`).toBeTruthy();
       expect(solveSpec(k.solve || {}, { type: 'choice', options: quiz.questions[i].options }).answer, `${qid} ${i + 1}`).toBe(k.answer);
     });
+    // simple English, no Telugu (the quiz is not a lesson's words), no arrows or emoji; the right option moves around
+    const texts = quiz.questions.flatMap((x) => [x.q, x.code || '', ...x.options]);
+    for (const t of texts) expect(TELUGU.test(t) || BANNED.test(t), t).toBe(false);
+    expect(new Set(keys.map((k) => k.answer)).size, qid).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// the course exam (WRITING.md section 7): a bank of 60 over all 22 chapters, every answer worked out by its solve spec
+const BANK = JSON.parse(readFileSync(fileURLToPath(new URL('../../content/courses/aptitude/exam.json', import.meta.url)), 'utf8'));
+describe('the course exam bank', () => {
+  it('60 questions over all 22 chapters, papers of 40 in 60 minutes, every answer worked out by its solve spec', () => {
+    expect(BANK.questions).toHaveLength(60);
+    expect(BANK.settings).toMatchObject({ minutes: 60, count: 40 });
+    const per = Object.fromEntries(CHAPTERS.map((c) => [c.id, BANK.questions.filter((q) => q.chapter === c.id).length]));
+    for (const c of CHAPTERS) expect(per[c.id], c.id).toBeGreaterThanOrEqual(2);
+    for (const q of BANK.questions) {
+      expect(CHAPTERS.find((c) => c.id === q.chapter).lessons.map((l) => l.id), q.id).toContain(q.lesson);
+      expect(solveSpec(q.solve || {}, { type: 'choice', options: q.options }).answer, q.id).toBe(q.answer);
+      for (const t of [q.q, ...q.options]) expect(TELUGU.test(t) || BANNED.test(t), t).toBe(false);
+    }
   });
 });
 

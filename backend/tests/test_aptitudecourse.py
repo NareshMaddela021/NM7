@@ -8,13 +8,16 @@
   - a chapter quiz of 15 questions (aptitude-q<20 + chapter>) takes 15 answers and passes at 12; the old 5-question
     quizzes still take 5 and pass at 4;
   - existing learners keep everything: a lesson finished before stays finished (and its old URL is still its id), an old
-    quiz pass still counts on its new chapter, an old lesson's Practise is still its Placement aptitude answers, and the
-    certificate stays on its first rule (the 46 lessons and the 11 old quizzes).
+    quiz pass stays counted (the old quizzes are still marked), an old lesson's Practise is still its Placement aptitude
+    answers, and the certificate keeps its first rule (the 46 lessons and the 11 old quizzes) for anyone who met it
+    before the course exam went live;
+  - every chapter ends with its 15-question quiz (aptitude-q21 to aptitude-q42) and the course has its exam bank (60
+    questions, papers of 40): every key and every exam answer is worked out again here from its solve spec.
 Runs on the test MongoDB (or a fake one) with fake people only."""
 
 import importlib.util
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 from math import isqrt
 from pathlib import Path
@@ -22,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.db import APTITUDE_ANSWERS, COURSE_QUIZZES, LESSON_PROGRESS, LESSON_STEPS
+from app.core.db import APTITUDE_ANSWERS, COURSE_QUIZZES, LESSON_PROGRESS, LESSON_STEPS, SETTINGS
 from app.core.errors import ApiError
 from app.courses import videos as V
 from app.lessons import aptitudecourse as G
@@ -111,7 +114,9 @@ def test_the_exam_asks_every_lesson_and_no_grand_assignment():
     assert [x for its in items.values() for x in its if x["kind"] == "grand"] == []
     assert len([x for its in items.values() for x in its if x["kind"] == "lesson"]) == 120
     quizzes = {ch: x["id"] for ch, its in items.items() for x in its if x["kind"] == "quiz"}
-    assert quizzes == C.QUIZZES["aptitude"] and len(quizzes) == 11  # the old quizzes, each on its new chapter
+    # every chapter ends with its 15-question quiz (aptitude-q<20 + chapter>); the old 5-question ones complete nothing
+    assert quizzes == C.QUIZZES["aptitude"] == {f"aptitude-ch{n}": f"aptitude-q{20 + n}" for n in range(1, 23)}
+    assert all(C.quiz_size(q) == (15, 12) and len(C.quiz_key(q)) == 15 for q in quizzes.values())
 
 
 def test_admin_has_120_video_slots():
@@ -413,7 +418,7 @@ async def test_an_old_lessons_practise_is_still_its_placement_aptitude_answers()
     assert "practise" in got["steps"]
 
 
-async def test_old_quiz_passes_count_on_their_new_chapters_and_the_certificate_keeps_its_rule():
+async def test_old_quiz_passes_stay_counted_and_the_certificate_keeps_its_first_rule_until_the_exam():
     db = FakeDB()
     uid = "apt-old-3"
     for lesson in C.CERT_LESSONS["aptitude"]:
@@ -423,15 +428,70 @@ async def test_old_quiz_passes_count_on_their_new_chapters_and_the_certificate_k
         db[COURSE_QUIZZES].docs[f"{uid}:{quiz}"] = {"_id": f"{uid}:{quiz}", "user_id": uid, "quiz": quiz,
                                                     "course": "aptitude", "passed": True, "passed_at": AT,
                                                     "best": 5, "tries": 1}  # fmt: skip
+    # the first rule is unchanged: the 46 lessons and the 11 old quizzes (3.2 and the new quizzes are not asked)
+    done = dict.fromkeys(C.CERT_LESSONS["aptitude"], AT)
+    passed = dict.fromkeys(C.CERT_QUIZZES["aptitude"].values(), AT)
+    old = C.certificate("aptitude", done, passed)
+    assert old["earned"] is True and old["lessons"] == 46 and old["quizzes"] == 11
+    assert C.certificate("aptitude", dict.fromkeys(C.CERT_LESSONS["aptitude"][1:], AT), passed)["earned"] is False
+    # the course has its exam now: a certificate earned the first way before the exam went live stays valid
+    assert EX.bank("aptitude") is not None
+    await db[SETTINGS].insert_one({"_id": "course_exam_live_at.aptitude", "at": AT + timedelta(days=1)})
     mine = await L.mine(auth(uid), db)
     cert = mine["certificates"]["aptitude"]
-    assert cert["earned"] is True and cert["lessons"] == 46 and cert["quizzes"] == 11  # 3.2 is not asked
+    assert cert["earned"] is True and cert["rule"] == "exam" and cert["lessons"] == 46 and cert["quizzes"] == 11
     assert all(mine["quizzes"][q]["passed"] for q in C.CERT_QUIZZES["aptitude"].values())
-    # the old quiz of Number basics (aptitude-q0) is now Chapter 1's: its pass counts there
-    assert C.QUIZZES["aptitude"]["aptitude-ch1"] == "aptitude-q0"
+    # an old quiz is still marked (a pass stays counted), but Chapter 1 is now completed by its new quiz
+    assert C.quiz_course("aptitude-q0") == "aptitude" and C.quiz_size("aptitude-q0") == (5, 4)
+    assert C.QUIZZES["aptitude"]["aptitude-ch1"] == "aptitude-q21"
     items = dict(EX.chapter_items("aptitude"))
-    assert {"kind": "quiz", "id": "aptitude-q0"} in [{"kind": x["kind"], "id": x["id"]} for x in items["aptitude-ch1"]]
-    # one old lesson missing: not earned, as before
-    gone = dict.fromkeys(C.CERT_LESSONS["aptitude"][1:], AT)
-    passed = dict.fromkeys(C.CERT_QUIZZES["aptitude"].values(), AT)
-    assert C.certificate("aptitude", gone, passed)["earned"] is False
+    assert [x["id"] for x in items["aptitude-ch1"] if x["kind"] == "quiz"] == ["aptitude-q21"]
+    # once the exam was live before the first rule was met, only the exam earns it
+    db2 = FakeDB()
+    db2[LESSON_PROGRESS].docs.update(db[LESSON_PROGRESS].docs)
+    db2[COURSE_QUIZZES].docs.update(db[COURSE_QUIZZES].docs)
+    await db2[SETTINGS].insert_one({"_id": "course_exam_live_at.aptitude", "at": AT - timedelta(days=1)})
+    assert (await L.mine(auth(uid), db2))["certificates"]["aptitude"]["earned"] is False
+
+
+async def test_an_old_quiz_is_still_marked_with_5_answers():
+    db = FakeDB()
+    me = auth("apt-old-4")
+    right = [k["answer"] for k in C.quiz_key("aptitude-q0")]
+    r = await L.take_quiz("aptitude-q0", L.QuizIn(answers=right), me, db)
+    assert r["passed"] is True and r["total"] == 5
+    assert db[COURSE_QUIZZES].docs["apt-old-4:aptitude-q0"]["course"] == "aptitude"
+
+
+# ---------- the chapter quizzes and the course exam: every answer worked out again in Python ----------
+
+
+def _solved(spec: dict, options: list[str]) -> int:
+    if spec["kind"] in ("compare", "sum", "coefficient"):
+        assert options == RELATIONS
+        return int(_solve(spec))
+    return AS.solve(spec, {"type": "choice", "options": options})
+
+
+def test_every_chapter_quiz_key_is_the_solved_one():
+    for n in range(1, 23):
+        qid = f"aptitude-q{20 + n}"
+        quiz = json.loads((CONTENT / "courses" / "aptitude" / "quizzes" / f"{qid}.json").read_text(encoding="utf-8"))
+        assert quiz["chapter"] == n and len(quiz["questions"]) == 15
+        lessons = set(C.CODE_CHAPTERS["aptitude"][f"aptitude-ch{n}"])
+        for i, (q, k) in enumerate(zip(quiz["questions"], C.quiz_key(qid), strict=True)):
+            assert q["lesson"] in lessons and 4 <= len(q["options"]) <= 5
+            assert _solved(k["solve"], q["options"]) == k["answer"], (qid, i + 1)
+
+
+def test_the_exam_bank_is_solved_again_and_drawn_from_every_chapter():
+    bank = EX.bank("aptitude")
+    assert bank and len(bank["questions"]) == 60
+    assert ER.BANK_MIN <= len(bank["questions"]) <= ER.BANK_MAX
+    assert ER.MIN_MINUTES <= bank["settings"]["minutes"] <= ER.MAX_MINUTES
+    assert {q["chapter"] for q in bank["questions"]} == {f"aptitude-ch{n}" for n in range(1, 23)}
+    for q in bank["questions"]:
+        assert q["type"] == "mcq" and _solved(q["solve"], q["options"]) == q["answer"], q["id"]
+        assert set(ER.question_view(q)) == {"id", "type", "chapter", "q", "options"}  # no answer, no spec
+    paper = ER.pick_paper(bank, "seed-1")
+    assert len(paper) == bank["settings"]["count"] == 40

@@ -33,7 +33,7 @@ export function QuizBody({ course, quizId, t, onClose, onDone }) {
   }, [course, quizId]);
   const all = quiz && quiz.questions.every((_, k) => Number.isInteger(answers[k]));
   const check = async () => {
-    if (!all) { setError(t('cx.quizAnswerAll')); return; }
+    if (!all) { setError(long ? t('cx.quizAnswerAllN', { n: size.questions }) : t('cx.quizAnswerAll')); return; }
     setBusy(true); setError('');
     try {
       const r = await submitQuiz(quizId, answers);
@@ -50,7 +50,7 @@ export function QuizBody({ course, quizId, t, onClose, onDone }) {
   return (
     <div className="stack g16" data-testid="cx-quiz-dialog">
         {!quiz && !error && <p className="small muted">Loading...</p>}
-        {quiz && !res && <p className="small muted">{t('cx.quizOpen', { n: POINTS_PER_QUIZ })}</p>}
+        {quiz && !res && <p className="small muted">{long ? t('cx.quizOpenN', { q: size.questions, p: size.pass, n: POINTS_PER_QUIZ }) : t('cx.quizOpen', { n: POINTS_PER_QUIZ })}</p>}
         {res && (
           <p className={`mcard mcard-tight ${res.passed ? 'cx-quiz-pass' : 'cx-quiz-fail'}`} role="status" data-testid="cx-quiz-result">
             <strong>{res.passed ? passText(res.right) : failText(res.right)}</strong>
