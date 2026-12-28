@@ -46,6 +46,7 @@ function Chart({ d }) {
       </figure>
     );
   }
+  if (d.type === 'mixed') return <Mixed d={d} />;
   return (
     <figure className="ax-stack" data-testid="ax-chart">
       <figcaption className="ax-cap">{d.title}</figcaption>
@@ -58,6 +59,29 @@ function Chart({ d }) {
         ))}
       </div>
       {d.series.length > 1 && <ul className="ax-legend">{d.series.map((s, j) => <li key={s.name}><i style={{ background: TONE_COLORS[j] }} />{s.name}</li>)}</ul>}
+    </figure>
+  );
+}
+
+/** Mixed: the first series as bars, the others as lines with their values, on one scale (Aptitude course part 2). */
+function Mixed({ d }) {
+  const n = d.labels.length;
+  const slot = 88 / n;
+  const x = (k) => 8 + slot * (k + 0.5);
+  const y = (v) => 52 - (44 * v) / d.max;
+  const [bars, ...lines] = d.series;
+  return (
+    <figure className="ax-stack" data-testid="ax-chart">
+      <figcaption className="ax-cap">{d.title}</figcaption>
+      <svg className="ax-line ax-mixed" viewBox="0 0 100 62" role="img" aria-label={d.title}>
+        {bars.values.map((v, k) => <rect key={d.labels[k]} x={x(k) - slot * 0.3} y={y(v)} width={slot * 0.6} height={52 - y(v)} style={{ fill: TONE_COLORS[0], stroke: 'none' }} />)}
+        {bars.values.map((v, k) => <text key={`b${d.labels[k]}`} x={x(k)} y={y(v) - 1.2} className="ax-val">{show(v)}</text>)}
+        {lines.map((s, j) => <polyline key={s.name} points={s.values.map((v, k) => `${x(k)},${y(v)}`).join(' ')} style={{ stroke: TONE_COLORS[j + 1] }} />)}
+        {lines.map((s, j) => s.values.map((v, k) => <circle key={`${s.name}${k}`} cx={x(k)} cy={y(v)} r="1.6" style={{ fill: TONE_COLORS[j + 1] }} />))}
+        {lines.map((s) => s.values.map((v, k) => <text key={`v${s.name}${k}`} x={x(k) + 2.4} y={y(v) - 2} className="ax-val">{show(v)}</text>))}
+        {d.labels.map((l, k) => <text key={l} x={x(k)} y="60">{l}</text>)}
+      </svg>
+      <ul className="ax-legend">{d.series.map((s, j) => <li key={s.name}><i style={{ background: TONE_COLORS[j] }} />{s.name}{j ? ' (line)' : ' (bars)'}</li>)}</ul>
     </figure>
   );
 }

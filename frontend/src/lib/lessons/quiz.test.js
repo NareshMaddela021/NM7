@@ -49,18 +49,24 @@ describe('chapter quizzes', () => {
       expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
       for (const item of q.questions) expect(item.options.length).toBeGreaterThanOrEqual(2);
     }
-    // PR APT-L: the 11 old 5-question quizzes sit on the new chapters that hold their lessons (the others wait for
-    // their 15-question quiz); each question names a lesson of the first course's chapter it tests
-    const aptIds = APT.chapters.flatMap((c) => c.lessons.map((l) => l.id));
-    for (const ch of APT.chapters.filter((c) => c.quiz)) {
+    // PR APT-L: every chapter names its 15-question quiz (aptitude-q<20 + n>, up to 5 options, each question on a lesson
+    // of that chapter); the 11 old 5-question quizzes keep their files on the chapters that hold their lessons
+    for (const ch of APT.chapters) {
+      const n = Number(ch.id.replace('aptitude-ch', ''));
+      expect(ch.quiz).toBe(`aptitude-q${20 + n}`);
       expect(hasQuiz('aptitude', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('aptitude', ch.quiz);
-      expect(q).toMatchObject({ id: ch.quiz, course: 'aptitude', chapter: Number(ch.id.replace('aptitude-ch', '')) });
+      expect(q).toMatchObject({ id: ch.quiz, course: 'aptitude', chapter: n });
+      expect(q.questions).toHaveLength(15);
+      const lessons = ch.lessons.map((l) => l.id);
+      for (const item of q.questions) { expect(lessons, item.q).toContain(item.lesson); expect(item.options.length).toBeLessThanOrEqual(5); }
+    }
+    const aptIds = APT.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+    for (let old = 0; old <= 10; old += 1) {
+      const q = await loadQuiz('aptitude', `aptitude-q${old}`);
       expect(q.questions).toHaveLength(QUIZ_QUESTIONS);
-      const old = Number(ch.quiz.replace('aptitude-q', ''));
       for (const item of q.questions) { expect(aptIds, item.q).toContain(item.lesson); expect(item.lesson.startsWith(`aptitude-${old}-`), item.q).toBe(true); }
     }
-    expect(APT.chapters.filter((c) => c.quiz)).toHaveLength(11);
     for (const ch of WEB.chapters) {
       expect(hasQuiz('web', ch.quiz), ch.id).toBe(true);
       const q = await loadQuiz('web', ch.quiz);
@@ -71,10 +77,11 @@ describe('chapter quizzes', () => {
     expect(Object.keys(FILES).filter((p) => p.includes('/sql/'))).toHaveLength(10);
     expect(Object.keys(FILES).filter((p) => p.includes('/dsa/'))).toHaveLength(DSA.chapters.filter((c) => c.quiz).length);
     expect(Object.keys(FILES).filter((p) => p.includes('/web/'))).toHaveLength(10);
-    expect(Object.keys(FILES).filter((p) => p.includes('/aptitude/'))).toHaveLength(11);
-    // one quiz file per chapter that names a quiz, in every course (courses without quizzes yet add none)
+    expect(Object.keys(FILES).filter((p) => p.includes('/aptitude/'))).toHaveLength(11 + 22); // the old 11 and the 22 chapter quizzes
+    // one quiz file per chapter that names a quiz, in every course (courses without quizzes yet add none), and the 11
+    // old Aptitude quizzes that keep their files
     const planned = Object.values(PLANS).flatMap((c) => c.chapters || []).filter((ch) => ch.quiz).length;
-    expect(Object.keys(FILES)).toHaveLength(planned);
+    expect(Object.keys(FILES)).toHaveLength(planned + 11);
     expect(QUIZ_PASS).toBe(4);
   });
 
@@ -111,6 +118,7 @@ describe('chapter quizzes', () => {
     const dsaQuizzes = DSA.chapters.filter((c) => c.quiz).length;
     expect(quizProgress(DSA, { 'dsa-q16': { passed: true } })).toEqual({ done: 0, total: dsaQuizzes }); // old quiz ids never count
     expect(quizProgress(WEB, { 'web-q0': { passed: true }, 'web-q9': { passed: true } })).toEqual({ done: 2, total: 10 });
-    expect(quizProgress(APT, { 'aptitude-q0': { passed: true }, 'aptitude-q10': { passed: false } })).toEqual({ done: 1, total: 11 });
+    // Aptitude: a chapter is counted by its 15-question quiz; an old 5-question pass (still kept) is not one of them
+    expect(quizProgress(APT, { 'aptitude-q0': { passed: true }, 'aptitude-q21': { passed: true }, 'aptitude-q42': { passed: false } })).toEqual({ done: 1, total: 22 });
   });
 });

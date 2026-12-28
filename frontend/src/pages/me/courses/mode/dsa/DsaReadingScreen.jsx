@@ -53,7 +53,8 @@ function StartReading({ item, markGate, course }) {
   );
 }
 
-/** PLAN PY: the lesson's new words, each explained in Telugu first, then its English name and what it means. */
+/** PLAN PY: the lesson's new words, each explained in Telugu first, then its English name and what it means (the
+ *  Aptitude course's Chapter 21, taught in English, has no Telugu: the English word alone). */
 export function NewWords({ words, testid = 'cm-words' }) {
   if (!words?.length) return null;
   return (
@@ -62,7 +63,7 @@ export function NewWords({ words, testid = 'cm-words' }) {
       <dl className="cm-words-list">
         {words.map((w) => (
           <div key={w.en} className="cm-word">
-            <dt><span lang="te">{w.te}</span> <span className="cm-word-en">({w.en})</span></dt>
+            <dt>{w.te ? <><span lang="te">{w.te}</span> <span className="cm-word-en">({w.en})</span></> : <span>{w.en}</span>}</dt>
             <dd>{w.meaning}</dd>
           </div>
         ))}

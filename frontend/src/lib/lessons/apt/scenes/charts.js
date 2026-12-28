@@ -1,9 +1,9 @@
-// Aptitude scene for data interpretation: chart. A bar chart, a line chart, a pie chart or a table from labels and
-// series. Totals, each label's share of the total (per cent), pie angles and the biggest and smallest are worked out
+// Aptitude scene for data interpretation: chart. A bar chart, a line chart, a pie chart, a mixed chart (the first
+// series as bars, the others as lines; Aptitude course part 2, chapter 20) or a table from labels and series. Totals, each label's share of the total (per cent), pie angles and the biggest and smallest are worked out
 // from the numbers, so a question's answer can be checked against the chart itself.
 import { show } from '../num.js';
 
-const TYPES = ['bar', 'line', 'pie', 'table'];
+const TYPES = ['bar', 'line', 'pie', 'table', 'mixed'];
 
 const chart = {
   compute(v) {
@@ -33,6 +33,7 @@ const chart = {
     if (!Array.isArray(v.labels) || v.labels.length < 2 || v.labels.length > 10) out.push('needs 2 to 10 labels');
     if (!Array.isArray(v.series) || !v.series.length || v.series.length > 3) out.push('needs 1 to 3 series');
     if (v.type === 'pie' && (v.series || []).length !== 1) out.push('a pie has one series');
+    if (v.type === 'mixed' && (v.series || []).length < 2) out.push('a mixed chart has bars and at least one line');
     for (const s of v.series || []) {
       if (!s.name || !Array.isArray(s.values) || s.values.length !== (v.labels || []).length) out.push('each series needs a name and one value per label');
       if ((s.values || []).some((x) => typeof x !== 'number' || x < 0)) out.push('values are numbers >= 0');
