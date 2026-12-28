@@ -85,7 +85,9 @@ export const EXCEL_BUDGET = 23 * 1024;
 // chapters and card words on the Courses list and the course menu; measured 101.7 KB with all three)
 // 25 Dec 2026: 106 KB for Power BI next to Data analysis and Statistics (each course adds its titles and card words;
 // measured 103.3 KB with all three)
-export const COURSE_PAGE_BUDGET = 106 * 1024;
+// 28 Dec 2026: 109 KB as the missing Aptitude, Excel and Data analysis lessons and the role programs go live
+// (measured 105.5 KB with Aptitude chapters 12-15 and 19-20).
+export const COURSE_PAGE_BUDGET = 109 * 1024;
 // Words only these files have (they survive minifying): the formula engine, the .xlsx writer, the sheet drawing, the
 // coding problems.
 export const MARKERS = {
