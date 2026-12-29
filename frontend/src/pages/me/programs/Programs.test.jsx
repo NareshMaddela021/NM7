@@ -51,7 +51,7 @@ describe('the program page', () => {
   it('the path: numbered steps with their pills, the overall bar and the certificate box', () => {
     const d = wrap(createElement(Path, { p: view('data-scientist') }));
     const pills = [...d.querySelectorAll('[data-testid="rp-pill"]')].map((x) => x.textContent);
-    expect(pills).toEqual(['Completed', `Continue · 0 of ${courseById('sql').total}`, 'Opens after SQL', 'Locked', 'Coming soon', 'Coming soon', 'Locked', 'Coming soon']);
+    expect(pills).toEqual(['Completed', `Continue · 0 of ${courseById('sql').total}`, 'Opens after SQL', 'Locked', 'Locked', 'Coming soon', 'Locked', 'Coming soon']);
     expect(d.querySelector('[data-testid="rp-finished"]').textContent).toBe('1 of 8 courses finished');
     expect(d.querySelector('[data-testid="rp-percent"]').textContent).toMatch(/^\d+% of the program done$/);
     expect(d.querySelector('[data-testid="rp-step-py"] .rp-meta').textContent).toBe(`${courseById('py').total} lessons · basics to files, functions and classes`);
